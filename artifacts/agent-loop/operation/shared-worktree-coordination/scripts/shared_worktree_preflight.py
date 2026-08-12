@@ -238,6 +238,69 @@ def require_paths(value: Any, name: str) -> tuple[str, ...]:
     return tuple(sorted({normalize_path(require_nonempty_string(item, name)) for item in value}))
 
 
+def require_closed_value(value: Any, name: str, allowed: set[str]) -> str:
+    result = require_nonempty_string(value, name)
+    if result not in allowed:
+        raise ValueError(f"{name} must be one of: {', '.join(sorted(allowed))}")
+    return result
+
+
+def generated_output_findings(data: dict[str, Any], baseline: GitBaseline) -> list[Finding]:
+    proposed = require_object(data.get("proposedAssignment"), "proposedAssignment")
+    raw_outputs = proposed.get("generatedOutputs")
+    if not isinstance(raw_outputs, list):
+        raise ValueError("proposedAssignment.generatedOutputs must be an array")
+    access = require_nonempty_string(proposed.get("access"), "proposedAssignment.access")
+    write_paths = require_paths(proposed.get("writePaths"), "proposedAssignment.writePaths")
+    findings: list[Finding] = []
+    seen: set[str] = set()
+    if access == "read_only" and raw_outputs:
+        findings.append(Finding("read_only_generated_output", "read-only assignments cannot declare generated filesystem effects"))
+    for index, raw_output in enumerate(raw_outputs):
+        name = f"proposedAssignment.generatedOutputs[{index}]"
+        output = require_object(raw_output, name)
+        output_id = require_nonempty_string(output.get("id"), f"{name}.id")
+        if output_id in seen:
+            raise ValueError(f"duplicate generated output id: {output_id}")
+        seen.add(output_id)
+        require_nonempty_string(output.get("producerCommand"), f"{name}.producerCommand")
+        source_ref = require_commit_id(output.get("sourceRef"), f"{name}.sourceRef")
+        path_roots = require_paths(output.get("pathRoots"), f"{name}.pathRoots")
+        if not path_roots:
+            raise ValueError(f"{name}.pathRoots must be non-empty")
+        ignore_policy = require_closed_value(
+            output.get("ignorePolicy"),
+            f"{name}.ignorePolicy",
+            {"ignored", "tracked", "unknown"},
+        )
+        reproducibility = require_closed_value(
+            output.get("reproducibility"),
+            f"{name}.reproducibility",
+            {"reproducible", "non_reproducible", "unknown"},
+        )
+        settlement_policy = require_closed_value(
+            output.get("settlementPolicy"),
+            f"{name}.settlementPolicy",
+            {"remove_before_ref_change", "retain_with_checkpoint", "commit_as_source", "unknown"},
+        )
+        evidence_refs = require_strings(output.get("evidenceRefs"), f"{name}.evidenceRefs")
+        if not evidence_refs:
+            raise ValueError(f"{name}.evidenceRefs must be non-empty")
+        if source_ref != baseline.head:
+            findings.append(Finding("generated_output_source_drift", f"generated output {output_id} is bound to a different source ref"))
+        if "unknown" in {ignore_policy, reproducibility, settlement_policy}:
+            findings.append(Finding("generated_output_policy_unknown", f"generated output {output_id} lacks a complete provenance or settlement policy"))
+        if settlement_policy == "commit_as_source":
+            if ignore_policy != "tracked" or not all(
+                any(paths_overlap(path_root, write_path) for write_path in write_paths)
+                for path_root in path_roots
+            ):
+                findings.append(Finding("generated_source_claim_missing", f"generated source {output_id} must be tracked and included in the declared write set"))
+        elif ignore_policy == "tracked":
+            findings.append(Finding("generated_output_policy_conflict", f"generated output {output_id} is tracked but has no commit-as-source policy"))
+    return findings
+
+
 def require_assignment_claim(value: Any, name: str) -> AssignmentClaim:
     assignment = require_object(value, name)
     access = require_nonempty_string(assignment.get("access"), f"{name}.access")
@@ -755,14 +818,37 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
     if version == 2:
         report = _evaluate_v2(data, baseline)
         return replace(report, findings=report.findings + (Finding("legacy_topology_unavailable", "v2 input is compatible but cannot claim task-root topology readiness"), Finding("topology_migration_required", "supply v3 topology evidence before claiming root-only readiness")))
-    if version != 3:
-        raise ValueError("schemaVersion must equal 2 or 3")
+    if version not in {3, 4}:
+        raise ValueError("schemaVersion must equal 2, 3, or 4")
     legacy_data = dict(data)
     legacy_data["schemaVersion"] = 2
     report = _evaluate_v2(legacy_data, baseline)
     findings = _topology_findings(data)
+    if version == 3:
+        findings.extend([
+            Finding("legacy_generated_outputs_unavailable", "v3 input cannot prove which commands may create ignored or untracked outputs"),
+            Finding("generated_outputs_migration_required", "supply v4 generated-output provenance before dispatching filesystem-producing validation"),
+        ])
+    else:
+        findings.extend(generated_output_findings(data, baseline))
     if findings and report.decision.startswith("allow"):
-        return replace(report, decision="deny_topology", findings=report.findings + tuple(findings))
+        decision = "deny_topology" if any(
+            finding.code in {
+                "ambiguous_worktree_selector",
+                "worktree_selector_receipt_mismatch",
+                "task_root_placement_mismatch",
+                "orphan_delegated_child",
+                "invalid_delegated_child_reason",
+                "delegated_child_depth_exceeded",
+                "active_delegated_child_limit",
+                "unresolved_descendant",
+                "child_external_delivery_forbidden",
+                "non_leaf_integration_blocked",
+                "root_horizontal_integration_required",
+            }
+            for finding in findings
+        ) else ("deny_config" if version == 4 else report.decision)
+        return replace(report, decision=decision, findings=report.findings + tuple(findings))
     return replace(report, findings=report.findings + tuple(findings))
 
 

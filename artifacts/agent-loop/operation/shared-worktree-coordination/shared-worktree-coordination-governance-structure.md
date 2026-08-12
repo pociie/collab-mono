@@ -52,15 +52,19 @@ Settlement additionally discovers actual Git dirty state, workspace-manager
 lineage, comments and card state, session/checkpoint freshness, contribution
 reachability, task-owned resources, and external-effect outcomes. Provider
 metadata remains evidence and does not replace canonical lifecycle facts.
+Generated-effect discovery records the producer command and assignment before
+execution, then preserves source HEAD, output roots, ignore policy,
+reproducibility, settlement state, and receipt across ref changes; ignored
+outputs are not assumed absent.
 
 ## Role Separation
 
-| Role                  | Owns                                                     | Must not own                                              |
-| --------------------- | -------------------------------------------------------- | --------------------------------------------------------- |
-| coordinator           | baseline, dispatch DAG, backpressure, lifecycle consumer | worker implementation or independent acceptance           |
+| Role                  | Owns                                                               | Must not own                                              |
+| --------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| coordinator           | baseline, dispatch DAG, backpressure, lifecycle consumer           | worker implementation or independent acceptance           |
 | bounded source worker | one task root claim (or named exception child) and exact write set | target-branch integration or DAG mutation                 |
-| independent reviewer  | contract and commit validation                           | repair, staging, or commit creation                       |
-| integration owner     | accepted commit verification and scoped integration      | accepting unvalidated content or broad dirty-tree cleanup |
+| independent reviewer  | contract and commit validation                                     | repair, staging, or commit creation                       |
+| integration owner     | accepted commit verification and scoped integration                | accepting unvalidated content or broad dirty-tree cleanup |
 
 ## Governance And Guardrails
 
@@ -184,7 +188,9 @@ python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shar
 ```
 
 Run settlement before current-checkout reuse, interruption recovery,
-abandonment, integration, or retirement:
+ref change, abandonment, integration, or retirement. Current inputs are
+preflight v4 and settlement v3; older supported inputs remain diagnostic but
+cannot prove generated-output provenance:
 
 ```sh
 python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \

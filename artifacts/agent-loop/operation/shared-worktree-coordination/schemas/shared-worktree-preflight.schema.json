@@ -16,7 +16,7 @@
     "gates"
   ],
   "properties": {
-    "schemaVersion": { "enum": [2, 3] },
+    "schemaVersion": { "enum": [2, 3, 4] },
     "topology": { "$ref": "#/$defs/topology" },
     "operation": {
       "enum": ["dispatch", "resume", "review", "integrate", "retire"]
@@ -75,18 +75,43 @@
       }
     }
   },
-  "allOf": [{
-    "if": { "properties": { "schemaVersion": { "const": 3 } } },
-    "then": { "required": ["topology"] }
-  }, {
-    "if": { "properties": { "topology": { "properties": { "placement": { "const": "delegated_child" } } } } },
-    "then": { "properties": { "topology": { "required": ["delegatedChild"] } } }
-  }],
+  "allOf": [
+    {
+      "if": { "properties": { "schemaVersion": { "enum": [3, 4] } } },
+      "then": { "required": ["topology"] }
+    },
+    {
+      "if": { "properties": { "schemaVersion": { "const": 4 } } },
+      "then": {
+        "properties": {
+          "proposedAssignment": { "required": ["generatedOutputs"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "topology": { "properties": { "placement": { "const": "delegated_child" } } }
+        }
+      },
+      "then": { "properties": { "topology": { "required": ["delegatedChild"] } } }
+    }
+  ],
   "$defs": {
     "topology": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["taskRootWorktreeId", "requestedWorktreeId", "placement", "integrationKind", "integrationTargetWorktreeId", "externalDelivery", "selector", "activeDelegatedChildren", "descendants"],
+      "required": [
+        "taskRootWorktreeId",
+        "requestedWorktreeId",
+        "placement",
+        "integrationKind",
+        "integrationTargetWorktreeId",
+        "externalDelivery",
+        "selector",
+        "activeDelegatedChildren",
+        "descendants"
+      ],
       "properties": {
         "taskRootWorktreeId": { "type": "string", "minLength": 1 },
         "requestedWorktreeId": { "type": "string", "minLength": 1 },
@@ -94,22 +119,91 @@
         "integrationKind": { "enum": ["vertical", "horizontal"] },
         "integrationTargetWorktreeId": { "type": "string", "minLength": 1 },
         "externalDelivery": { "type": "boolean" },
-        "selector": { "type": "object", "additionalProperties": false, "required": ["value", "resolvedWorktreeId", "workerStartReceiptWorktreeId"], "properties": { "value": {"type":"string","pattern":"^(id:|path:).+"}, "resolvedWorktreeId": {"type":"string","minLength":1}, "workerStartReceiptWorktreeId": {"type":"string","minLength":1} } },
+        "selector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "resolvedWorktreeId", "workerStartReceiptWorktreeId"],
+          "properties": {
+            "value": { "type": "string", "pattern": "^(id:|path:).+" },
+            "resolvedWorktreeId": { "type": "string", "minLength": 1 },
+            "workerStartReceiptWorktreeId": { "type": "string", "minLength": 1 }
+          }
+        },
         "delegatedChild": { "$ref": "#/$defs/delegatedChild" },
-        "activeDelegatedChildren": { "type": "array", "maxItems": 3, "items": {"type":"string"} },
-        "descendants": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["state"], "properties": { "state": { "type": "string" } } } }
+        "activeDelegatedChildren": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "type": "string" }
+        },
+        "descendants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state"],
+            "properties": { "state": { "type": "string" } }
+          }
+        }
       }
     },
     "delegatedChild": {
-      "type": "object", "additionalProperties": false,
-      "required": ["taskRootWorktreeId", "parentWorktreeId", "depth", "closedReasonCode", "parentCheckpointRef", "parentCheckpointHead", "parentCheckpointDigest", "selectedGitBaseRef", "selectedGitBaseCommit", "actualChildHead", "pathClaims", "domainClaims", "predecessor", "validatorId", "integrationOwnerId"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskRootWorktreeId",
+        "parentWorktreeId",
+        "depth",
+        "closedReasonCode",
+        "parentCheckpointRef",
+        "parentCheckpointHead",
+        "parentCheckpointDigest",
+        "selectedGitBaseRef",
+        "selectedGitBaseCommit",
+        "actualChildHead",
+        "pathClaims",
+        "domainClaims",
+        "predecessor",
+        "validatorId",
+        "integrationOwnerId"
+      ],
       "properties": {
-        "taskRootWorktreeId": {"type":"string","minLength":1}, "parentWorktreeId": {"type":"string","minLength":1}, "depth": {"type":"integer","minimum":1,"maximum":2},
-        "closedReasonCode": {"enum":["concurrent_writer_isolation","different_accepted_git_base","broad_or_destructive_tooling","immutable_checkpoint_recovery","long_running_availability","serialized_semantic_conflict"]},
-        "parentCheckpointRef": {"type":"string","minLength":1}, "parentCheckpointHead": {"$ref":"#/$defs/commitId"}, "parentCheckpointDigest": {"$ref":"#/$defs/digest"}, "selectedGitBaseRef": {"type":"string","minLength":1}, "selectedGitBaseCommit": {"$ref":"#/$defs/commitId"}, "actualChildHead": {"$ref":"#/$defs/commitId"},
-        "pathClaims": {"type":"array","items":{"$ref":"#/$defs/path"}}, "domainClaims": {"type":"array","items":{"$ref":"#/$defs/conflictDomain"}}, "predecessor": {"type":"string","minLength":1}, "validatorId": {"type":"string","minLength":1}, "integrationOwnerId": {"type":"string","minLength":1}
+        "taskRootWorktreeId": { "type": "string", "minLength": 1 },
+        "parentWorktreeId": { "type": "string", "minLength": 1 },
+        "depth": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "closedReasonCode": {
+          "enum": [
+            "concurrent_writer_isolation",
+            "different_accepted_git_base",
+            "broad_or_destructive_tooling",
+            "immutable_checkpoint_recovery",
+            "long_running_availability",
+            "serialized_semantic_conflict"
+          ]
+        },
+        "parentCheckpointRef": { "type": "string", "minLength": 1 },
+        "parentCheckpointHead": { "$ref": "#/$defs/commitId" },
+        "parentCheckpointDigest": { "$ref": "#/$defs/digest" },
+        "selectedGitBaseRef": { "type": "string", "minLength": 1 },
+        "selectedGitBaseCommit": { "$ref": "#/$defs/commitId" },
+        "actualChildHead": { "$ref": "#/$defs/commitId" },
+        "pathClaims": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+        "domainClaims": { "type": "array", "items": { "$ref": "#/$defs/conflictDomain" } },
+        "predecessor": { "type": "string", "minLength": 1 },
+        "validatorId": { "type": "string", "minLength": 1 },
+        "integrationOwnerId": { "type": "string", "minLength": 1 }
       },
-      "allOf": [{"if":{"properties":{"depth":{"const":2}}},"then":{"properties":{"closedReasonCode":{"enum":["immutable_checkpoint_recovery","broad_or_destructive_tooling"]}}}}]
+      "allOf": [
+        {
+          "if": { "properties": { "depth": { "const": 2 } } },
+          "then": {
+            "properties": {
+              "closedReasonCode": {
+                "enum": ["immutable_checkpoint_recovery", "broad_or_destructive_tooling"]
+              }
+            }
+          }
+        }
+      ]
     },
     "commitId": {
       "type": "string",
@@ -146,6 +240,47 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/governingContract" }
+    },
+    "generatedOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "producerCommand",
+        "sourceRef",
+        "pathRoots",
+        "ignorePolicy",
+        "reproducibility",
+        "settlementPolicy",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "producerCommand": { "type": "string", "minLength": 1 },
+        "sourceRef": { "$ref": "#/$defs/commitId" },
+        "pathRoots": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "ignorePolicy": { "enum": ["ignored", "tracked", "unknown"] },
+        "reproducibility": { "enum": ["reproducible", "non_reproducible", "unknown"] },
+        "settlementPolicy": {
+          "enum": [
+            "remove_before_ref_change",
+            "retain_with_checkpoint",
+            "commit_as_source",
+            "unknown"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
     },
     "activeAssignment": {
       "type": "object",
@@ -245,6 +380,11 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
+        },
+        "generatedOutputs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/generatedOutput" }
         },
         "contributionState": {
           "enum": [

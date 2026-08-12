@@ -31,7 +31,7 @@ CONTRACT_DIGEST = "a" * 64
 
 def input_for(head: str, **overrides: object) -> dict[str, object]:
     value: dict[str, object] = {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "operation": "dispatch",
         "expectedHead": head,
         "repository": {
@@ -55,6 +55,7 @@ def input_for(head: str, **overrides: object) -> dict[str, object]:
                 {"id": "worktree-coordination", "digest": CONTRACT_DIGEST},
             ],
             "integrationPredecessors": [],
+            "generatedOutputs": [],
             "contributionState": "none",
             "retryFingerprint": None,
             "retryCount": 0,
@@ -135,6 +136,45 @@ class PreflightTests(unittest.TestCase):
         report = MODULE.evaluate(data, self.baseline)
         self.assertEqual("allow_single_writer", report.decision)
         self.assertIn("legacy_topology_unavailable", [item.code for item in report.findings])
+
+    def test_v3_is_compatible_but_cannot_prove_generated_outputs(self) -> None:
+        data = input_for(self.baseline.head)
+        data["schemaVersion"] = 3
+        data["proposedAssignment"].pop("generatedOutputs")  # type: ignore[union-attr]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_single_writer", report.decision)
+        self.assertIn("legacy_generated_outputs_unavailable", [item.code for item in report.findings])
+
+    def test_v4_accepts_reproducible_ignored_output_policy(self) -> None:
+        data = input_for(self.baseline.head)
+        data["proposedAssignment"]["generatedOutputs"] = [{  # type: ignore[index]
+            "id": "prisma-client",
+            "producerCommand": "npm run prisma:generate",
+            "sourceRef": self.baseline.head,
+            "pathRoots": ["generated/prisma"],
+            "ignorePolicy": "ignored",
+            "reproducibility": "reproducible",
+            "settlementPolicy": "remove_before_ref_change",
+            "evidenceRefs": ["package.json#scripts.prisma:generate"],
+        }]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_single_writer", report.decision)
+
+    def test_v4_denies_unknown_generated_output_policy(self) -> None:
+        data = input_for(self.baseline.head)
+        data["proposedAssignment"]["generatedOutputs"] = [{  # type: ignore[index]
+            "id": "unknown-generator",
+            "producerCommand": "tool generate",
+            "sourceRef": self.baseline.head,
+            "pathRoots": ["generated/output"],
+            "ignorePolicy": "unknown",
+            "reproducibility": "unknown",
+            "settlementPolicy": "unknown",
+            "evidenceRefs": ["task:generator"],
+        }]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_config", report.decision)
+        self.assertIn("generated_output_policy_unknown", [item.code for item in report.findings])
 
     def test_denies_ambiguous_or_mismatched_root_placement(self) -> None:
         data = input_for(self.baseline.head)

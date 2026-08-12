@@ -98,6 +98,9 @@ Before a worker starts, persist:
 - parent and child worktree identity, branch, baseline commit, and dirty-state
   digest;
 - exact write paths, read paths, excluded paths, and generated-output policy;
+- for each filesystem-producing command, its source HEAD, generated output
+  roots, ignore/tracking rule, reproducibility, settlement policy, and evidence
+  refs, including outputs that `git status` will hide;
 - expected output, acceptance criteria, validation commands, and commit policy;
 - dependency edges, reviewer identity, retry budget, timeout, and stop
   conditions;
@@ -106,6 +109,12 @@ Before a worker starts, persist:
 
 The dispatch is invalid if any required value is unknown or if an active claim
 intersects the proposed write set.
+
+Before changing refs, the producing assignment settles its generated effects
+and records the receipt. Reproducible ignored output is removed, non-reproducible
+output is checkpointed, and generated source is committed only when explicitly
+selected. Ref changes must not transfer anonymous generated files into a branch
+whose ignore rules differ.
 
 ## Cross-Worktree Conflict Domains
 

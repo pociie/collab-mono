@@ -17,10 +17,19 @@ Capture one immutable evidence packet:
 - session, task, dispatch, terminal, checkpoint, claim, and lifecycle refs;
 - contribution, review, integration, retained-ref, and reachability state;
 - task-owned resources and external-effect outcomes;
+- generated effects, including ignored paths: producer assignment/command,
+  source HEAD, output roots, ignore policy, reproducibility, settlement policy,
+  state, and evidence refs;
 - observed workspace card/comment metadata.
 
 Do not repeatedly rediscover a moving checkout while deciding. If any
 authority-bearing input changes, capture a new packet.
+
+Before checkout, switch, rebase, reset, or another ref change, run settlement
+with operation `change_ref`. Do not proceed while a generated effect is
+planned, present, or unknown. Remove reproducible ignored output, checkpoint
+non-reproducible output, or commit explicitly selected generated source, then
+record the settlement receipt.
 
 ## Decide Execution Surface
 
@@ -65,7 +74,7 @@ worktree removal are distinct receipts.
 Translate recurring incidents into closed fingerprints and fixtures. Candidate
 signals include stale comments, read-only mutation, terminal/lifecycle drift,
 unknown dirty owners, stale checkpoints, target drift, duplicate retained
-contributions, and task resource leaks. Keep new automated controls
+contributions, generated-output provenance gaps, and task resource leaks. Keep new automated controls
 report-only until real runs and recovery behavior are accepted.
 
 Run:
