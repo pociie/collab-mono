@@ -172,14 +172,17 @@ export const moduleBoundaries = [
     governance: {
       shapePolicy: {
         allowedRootFiles: [
+          '.gitignore',
           'app.module.ts',
           'client.ts',
           'engine.ts',
           'main.ts',
+          'prisma.config.ts',
           'report-http.controller.ts',
           'report.controller.ts',
           'ui.ts',
         ],
+        allowedRootDirectories: ['generated', 'prisma'],
       },
     },
   },
