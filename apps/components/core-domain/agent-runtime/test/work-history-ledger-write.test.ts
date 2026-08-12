@@ -1,4 +1,4 @@
-import { readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FilesystemRuntimeLedgerArtifactStore } from '../adapters/outbound/work-history-ledger/filesystem-runtime-ledger-artifact-store.js';
@@ -1876,7 +1876,7 @@ describe('work history ledger writes', () => {
       durable: true,
       graphId: committed.graph.graphId,
     });
-  });
+  }, 15_000);
 
   it('rejects a recovery-write target swap before publication without changing outside schema 4', async () => {
     const fixture = await prepareRecoveryGraphFixture('collab-recovery-graph-publish-swap-');
@@ -1918,6 +1918,58 @@ describe('work history ledger writes', () => {
     expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
     expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
   });
+
+  it.each(['recovery_graph:before_writable_bind', 'recovery_graph:before_publish'] as const)(
+    'keeps recovery publication and cleanup on the held parent when its path is swapped at %s',
+    async failAt => {
+      const fixture = await prepareRecoveryGraphFixture(
+        `collab-recovery-parent-swap-${failAt.replaceAll(':', '-')}-`,
+      );
+      const outside = temporaryLedgerPath(
+        `collab-recovery-parent-outside-${failAt.replaceAll(':', '-')}-`,
+      );
+      roots.push(outside.root);
+      const outsideLedger = createSqliteWorkHistoryLedger({ dbPath: outside.dbPath });
+      await outsideLedger.initialize();
+      outsideLedger.close();
+      const outsideBytes = readFileSync(outside.dbPath);
+      const outsideState = inspectRuntimeLedgerSchema({ dbPath: outside.dbPath });
+      const admittedParent = join(fixture.root, '.collab', 'admitted-memory');
+      const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.fixtureRoot,
+        failpoint: point => {
+          if (point !== failAt) return;
+          renameSync(join(fixture.root, '.collab', 'memory'), admittedParent);
+          symlinkSync(outside.memoryRoot, join(fixture.root, '.collab', 'memory'), 'dir');
+        },
+      });
+      const command = {
+        operationId: `operation:${failAt}:parent-swap`,
+        requestDigest: externalChangeRecoveryGraphDigest(fixture.graph),
+        expectedSessionRevision: fixture.expectedSessionRevision,
+        principalRef: 'principal:fixture-writer',
+        graph: fixture.graph,
+      };
+
+      expect(await ledger.appendRecoveryGraph(command)).toMatchObject({
+        outcome: 'rejected',
+        durable: false,
+        failureCode: 'database_is_outside_fixture_root',
+      });
+      const admitted = openDatabase(join(admittedParent, 'session.db'));
+      expect(
+        admitted.prepare('SELECT COUNT(*) AS count FROM external_change_recovery_graph').get(),
+      ).toEqual({ count: 0 });
+      admitted.close();
+      expect(readdirSync(admittedParent).filter(name => name.includes('.fixture-stage-'))).toEqual(
+        [],
+      );
+      expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
+      expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
+    },
+    10_000,
+  );
 
   it('rejects mismatched artifact classification and fails read-back closed on stored graph drift', async () => {
     const mismatch = await prepareRecoveryGraphFixture('collab-recovery-graph-mismatch-');

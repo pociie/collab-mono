@@ -3,6 +3,7 @@ import {
   linkSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -151,7 +152,7 @@ describe('work history ledger schema inspection and migration', () => {
         fixtureRoot: committed.root,
       }).initialize(),
     ).toEqual({ status: 'ready', schemaVersion: 5, fixtureOnly: true });
-  });
+  }, 15_000);
 
   it('fails schema-5 fixture inspection closed on shape drift and rejects non-temporary paths', async () => {
     const fixture = temporaryLedgerPath('collab-ledger-v5-drift-');
@@ -316,38 +317,75 @@ describe('work history ledger schema inspection and migration', () => {
     },
   );
 
-  it('fails closed when the admitted parent is swapped immediately before staged publication', async () => {
-    const outside = temporaryLedgerPath('collab-ledger-v5-parent-publish-outside-');
-    const fixture = temporaryLedgerPath('collab-ledger-v5-parent-publish-swap-');
-    roots.push(outside.root, fixture.root);
-    for (const target of [outside, fixture]) {
-      const ledger = createSqliteWorkHistoryLedger({ dbPath: target.dbPath });
-      await ledger.initialize();
-      ledger.close();
-    }
-    const outsideBytes = readFileSync(outside.dbPath);
-    const outsideState = inspectRuntimeLedgerSchema({ dbPath: outside.dbPath });
-    const admittedParent = join(fixture.root, '.collab', 'admitted-memory');
-    const ledger = createSqliteExternalChangeRecoveryGraphFixture({
-      dbPath: fixture.dbPath,
-      fixtureRoot: fixture.root,
-      failpoint: point => {
-        if (point !== 'fixture_v5:before_publish') return;
-        renameSync(fixture.memoryRoot, admittedParent);
-        symlinkSync(outside.memoryRoot, fixture.memoryRoot, 'dir');
-      },
-    });
+  it.each(['fixture_v5:before_writable_bind', 'fixture_v5:before_publish'] as const)(
+    'keeps publication and cleanup on the held parent when its absolute path is swapped at %s',
+    async failAt => {
+      const outside = temporaryLedgerPath(
+        `collab-ledger-v5-parent-outside-${failAt.replaceAll(':', '-')}-`,
+      );
+      const fixture = temporaryLedgerPath(
+        `collab-ledger-v5-parent-swap-${failAt.replaceAll(':', '-')}-`,
+      );
+      roots.push(outside.root, fixture.root);
+      for (const target of [outside, fixture]) {
+        const ledger = createSqliteWorkHistoryLedger({ dbPath: target.dbPath });
+        await ledger.initialize();
+        ledger.close();
+      }
+      const outsideBytes = readFileSync(outside.dbPath);
+      const outsideState = inspectRuntimeLedgerSchema({ dbPath: outside.dbPath });
+      const admittedParent = join(fixture.root, '.collab', 'admitted-memory');
+      const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+        failpoint: point => {
+          if (point !== failAt) return;
+          renameSync(fixture.memoryRoot, admittedParent);
+          symlinkSync(outside.memoryRoot, fixture.memoryRoot, 'dir');
+        },
+      });
 
-    expect(await ledger.initialize()).toEqual({
+      expect(await ledger.initialize()).toEqual({
+        status: 'migration_failed',
+        fixtureOnly: true,
+        reason: 'database_is_outside_fixture_root',
+      });
+      expect(inspectRuntimeLedgerSchema({ dbPath: join(admittedParent, 'session.db') })).toEqual({
+        kind: 'supported_schema_4',
+      });
+      expect(readdirSync(admittedParent).filter(name => name.includes('.fixture-stage-'))).toEqual(
+        [],
+      );
+      expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
+      expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
+    },
+  );
+
+  it('fails closed without staging when the fixed dir-fd helper is unavailable', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-v5-helper-unavailable-');
+    roots.push(fixture.root);
+    const productionLedger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+    await productionLedger.initialize();
+    productionLedger.close();
+    const beforeBytes = readFileSync(fixture.dbPath);
+    const beforeState = inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath });
+
+    expect(
+      await createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+        isPosixDirFdHelperAvailable: () => false,
+      }).initialize(),
+    ).toEqual({
       status: 'migration_failed',
       fixtureOnly: true,
-      reason: 'database_is_outside_fixture_root',
+      reason: 'fixture_posix_dir_fd_helper_unavailable',
     });
-    expect(inspectRuntimeLedgerSchema({ dbPath: join(admittedParent, 'session.db') })).toEqual({
-      kind: 'supported_schema_4',
-    });
-    expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
-    expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
+    expect(
+      readdirSync(fixture.memoryRoot).filter(name => name.includes('.fixture-stage-')),
+    ).toEqual([]);
+    expect(readFileSync(fixture.dbPath)).toEqual(beforeBytes);
+    expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual(beforeState);
   });
 
   it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {

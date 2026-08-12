@@ -1,0 +1,136 @@
+/** Fixed fixture-only Python contract for POSIX operations Node cannot express with dir_fd. */
+export const FIXTURE_POSIX_DIR_FD_HELPER_SOURCE = String.raw`
+import json
+import os
+import secrets
+import stat
+import sys
+
+def valid_name(value):
+    return isinstance(value, str) and value not in ("", ".", "..") and "/" not in value and "\x00" not in value
+
+def require_name(request, key):
+    value = request.get(key)
+    if not valid_name(value):
+        raise ValueError(f"invalid_{key}")
+    return value
+
+def require_identity(request, key, entry):
+    expected = request.get(key)
+    if not isinstance(expected, dict):
+        raise ValueError(f"invalid_{key}")
+    if str(entry.st_dev) != expected.get("device") or str(entry.st_ino) != expected.get("inode"):
+        raise ValueError(f"mismatched_{key}")
+
+def remove_tree(parent_fd, name):
+    child_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+    try:
+        for entry in os.listdir(child_fd):
+            if not valid_name(entry):
+                raise ValueError("invalid_child_name")
+            entry_stat = os.stat(entry, dir_fd=child_fd, follow_symlinks=False)
+            if stat.S_ISDIR(entry_stat.st_mode):
+                remove_tree(child_fd, entry)
+            else:
+                os.unlink(entry, dir_fd=child_fd)
+    finally:
+        os.close(child_fd)
+    os.rmdir(name, dir_fd=parent_fd)
+
+def identity(entry):
+    kind = "file" if stat.S_ISREG(entry.st_mode) else "directory" if stat.S_ISDIR(entry.st_mode) else "symlink" if stat.S_ISLNK(entry.st_mode) else "other"
+    return {"device": str(entry.st_dev), "inode": str(entry.st_ino), "links": str(entry.st_nlink), "size": str(entry.st_size), "kind": kind}
+
+def inspect(parent_fd, names):
+    result = {}
+    for name in names:
+        if not valid_name(name):
+            raise ValueError("invalid_inspection_name")
+        try:
+            result[name] = identity(os.stat(name, dir_fd=parent_fd, follow_symlinks=False))
+        except FileNotFoundError:
+            result[name] = None
+    return {"parent": identity(os.fstat(parent_fd)), "entries": result}
+
+def handle(request):
+    parent_fd = int(request["parentFd"])
+    action = request.get("action")
+    if action == "create_stage":
+        prefix = require_name(request, "prefix")
+        database_name = require_name(request, "databaseName")
+        for _ in range(32):
+            stage_name = f"{prefix}{secrets.token_hex(16)}"
+            try:
+                os.mkdir(stage_name, mode=0o700, dir_fd=parent_fd)
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise FileExistsError("stage_name_exhausted")
+        database_fd = None
+        try:
+            stage_fd = os.open(stage_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+            try:
+                database_fd = os.open(database_name, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600, dir_fd=stage_fd)
+            finally:
+                os.close(stage_fd)
+            database_identity = identity(os.fstat(database_fd))
+            os.close(database_fd)
+            database_fd = None
+            return {"stageName": stage_name, "stage": identity(os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False)), "database": database_identity}
+        except BaseException:
+            if database_fd is not None:
+                os.close(database_fd)
+            try:
+                remove_tree(parent_fd, stage_name)
+            except BaseException:
+                pass
+            raise
+    if action == "publish":
+        stage_name = require_name(request, "stageName")
+        database_name = require_name(request, "databaseName")
+        stage_fd = os.open(stage_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        try:
+            require_identity(request, "stageIdentity", os.fstat(stage_fd))
+            database_entry = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
+            require_identity(request, "databaseIdentity", database_entry)
+            if not stat.S_ISREG(database_entry.st_mode) or database_entry.st_nlink != 1:
+                raise ValueError("invalid_database_identity")
+            os.rename(database_name, database_name, src_dir_fd=stage_fd, dst_dir_fd=parent_fd)
+        finally:
+            os.close(stage_fd)
+        os.fsync(parent_fd)
+        return {"published": True, "parent": identity(os.fstat(parent_fd)), "database": identity(os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False))}
+    if action == "cleanup":
+        stage_name = require_name(request, "stageName")
+        try:
+            stage_entry = os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False)
+            require_identity(request, "stageIdentity", stage_entry)
+            remove_tree(parent_fd, stage_name)
+            removed = True
+        except FileNotFoundError:
+            removed = False
+        return {"removed": removed}
+    if action == "inspect":
+        names = request.get("names")
+        if not isinstance(names, list):
+            raise ValueError("invalid_names")
+        return inspect(parent_fd, names)
+    raise ValueError("unsupported_action")
+
+def main():
+    try:
+        for line in sys.stdin:
+            try:
+                request = json.loads(line)
+                response = {"ok": True, "result": handle(request)}
+            except BaseException as error:
+                response = {"ok": False, "error": type(error).__name__, "message": str(error)}
+            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+    finally:
+        os.close(3)
+
+if __name__ == "__main__":
+    main()
+`;
