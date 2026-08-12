@@ -1,54 +1,54 @@
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import type { INestApplicationContext } from '@nestjs/common';
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PostgresqlReportEventJournal } from '../../adapters/outbound/postgresql/postgresql-report-event-journal.js';
 import { createUuidEventIdGenerator } from '../../adapters/outbound/postgresql/uuid-event-id-generator.js';
 import type { EventEnvelope } from '../../adapters/outbound/event-sourcing/event-envelope.js';
 import { ReportingPrismaClientService } from '../../composition/runtime/reporting-prisma-client.service.js';
-import type { ReportingRuntimeOptions } from '../../composition/runtime/reporting-runtime.options.js';
 import type { ReportEvent } from '../../domain/report/report-event.js';
+import {
+  PostgresqlTestEnvironment,
+  POSTGRESQL_TEST_IMAGE,
+} from '../support/postgresql-test-environment.js';
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
-const prismaCli = join(packageRoot, '../../../../node_modules/.bin/prisma');
 const occurredAt = '2026-08-12T00:00:00.000Z';
+const initialMigration = '20260812000000_init_reporting_event_store';
 
 describe('PostgreSQL report event journal', () => {
-  let container: StartedPostgreSqlContainer;
-  let database: ReportingPrismaClientService;
-  let options: ReportingRuntimeOptions;
+  let environment: PostgresqlTestEnvironment;
 
   beforeAll(async () => {
-    container = await new PostgreSqlContainer('postgres:17.10-alpine3.23')
-      .withDatabase('reporting')
-      .withUsername('reporting')
-      .withPassword('reporting-test')
-      .start();
-    options = runtimeOptions(container.getConnectionUri());
-    execFileSync(prismaCli, ['migrate', 'deploy', '--config', 'prisma.config.ts'], {
-      cwd: packageRoot,
-      env: { ...process.env, DATABASE_URL: container.getConnectionUri() },
-      stdio: 'pipe',
-    });
-    database = new ReportingPrismaClientService(options);
-    await database.onModuleInit();
+    environment = await PostgresqlTestEnvironment.start(packageRoot);
   }, 120_000);
 
   beforeEach(async () => {
-    await database.client().reportEventRecord.deleteMany();
-    await database.client().reportStream.deleteMany();
+    await environment.reset();
+    await environment.assertClean();
+  });
+
+  afterEach(async () => {
+    await environment.reset();
+    await environment.assertClean();
   });
 
   afterAll(async () => {
-    await database?.onModuleDestroy();
-    await container?.stop();
+    await environment?.stop();
+  });
+
+  it('deploys the committed migration into an empty PostgreSQL schema', () => {
+    expect(environment.observation).toMatchObject({
+      image: POSTGRESQL_TEST_IMAGE,
+      emptySchemaTableCount: 0,
+      appliedMigrationNames: [initialMigration],
+    });
+    expect(environment.observation.containerStartupMilliseconds).toBeGreaterThan(0);
+    expect(environment.observation.migrationMilliseconds).toBeGreaterThan(0);
   });
 
   it('round-trips every supported event variant in contiguous order', async () => {
-    const journal = new PostgresqlReportEventJournal(database.client());
+    const journal = new PostgresqlReportEventJournal(environment.client());
     const events = eventFixtures().map((payload, index) =>
       envelope('report:all-events', index + 1, payload),
     );
@@ -58,7 +58,7 @@ describe('PostgreSQL report event journal', () => {
 
     await expect(journal.read('report:all-events')).resolves.toEqual(events);
     await expect(
-      database.client().reportStream.findUniqueOrThrow({
+      environment.client().reportStream.findUniqueOrThrow({
         where: { streamId: 'report:all-events' },
         select: { revision: true },
       }),
@@ -66,7 +66,7 @@ describe('PostgreSQL report event journal', () => {
   });
 
   it('preserves matching empty appends and rejects stale empty appends', async () => {
-    const journal = new PostgresqlReportEventJournal(database.client());
+    const journal = new PostgresqlReportEventJournal(environment.client());
     const first = envelope('report:empty', 1, eventFixtures()[0]!);
     await journal.append({ streamId: 'report:empty', expectedSequence: 0, events: [first] });
 
@@ -88,7 +88,7 @@ describe('PostgreSQL report event journal', () => {
   });
 
   it('allows exactly one concurrent writer at a shared expected revision', async () => {
-    const journal = new PostgresqlReportEventJournal(database.client());
+    const journal = new PostgresqlReportEventJournal(environment.client());
     const attempts = await Promise.allSettled([
       journal.append({
         streamId: 'report:race',
@@ -108,7 +108,7 @@ describe('PostgreSQL report event journal', () => {
   });
 
   it('rolls back revision and rows when a batch contains a duplicate event id', async () => {
-    const journal = new PostgresqlReportEventJournal(database.client());
+    const journal = new PostgresqlReportEventJournal(environment.client());
     const first = envelope('report:rollback', 1, eventFixtures()[0]!);
     await journal.append({ streamId: 'report:rollback', expectedSequence: 0, events: [first] });
     const duplicateId = randomUUID();
@@ -125,15 +125,51 @@ describe('PostgreSQL report event journal', () => {
     ).rejects.toThrow();
     await expect(journal.read('report:rollback')).resolves.toEqual([first]);
     await expect(
-      database.client().reportStream.findUniqueOrThrow({
+      environment.client().reportStream.findUniqueOrThrow({
         where: { streamId: 'report:rollback' },
         select: { revision: true },
       }),
     ).resolves.toEqual({ revision: 1 });
   });
 
+  it('enforces PostgreSQL sequence and envelope constraints', async () => {
+    await environment.client().reportStream.create({
+      data: { streamId: 'report:constraints' },
+    });
+    const invalidSequence = envelope('report:constraints', 0, eventFixtures()[0]!);
+    await expect(
+      environment
+        .client()
+        .$executeRawUnsafe(
+          'INSERT INTO "report_events" ("event_id", "stream_id", "sequence", "occurred_at", "envelope") VALUES ($1::uuid, $2, $3, $4::timestamptz, $5::jsonb)',
+          invalidSequence.eventId,
+          invalidSequence.streamId,
+          invalidSequence.sequence,
+          invalidSequence.occurredAt,
+          JSON.stringify(invalidSequence),
+        ),
+    ).rejects.toThrow(/report_events_sequence_positive/);
+
+    const unsupportedSchema = {
+      ...envelope('report:constraints', 1, eventFixtures()[0]!),
+      schemaVersion: 2,
+    };
+    await expect(
+      environment
+        .client()
+        .$executeRawUnsafe(
+          'INSERT INTO "report_events" ("event_id", "stream_id", "sequence", "occurred_at", "envelope") VALUES ($1::uuid, $2, $3, $4::timestamptz, $5::jsonb)',
+          unsupportedSchema.eventId,
+          unsupportedSchema.streamId,
+          unsupportedSchema.sequence,
+          unsupportedSchema.occurredAt,
+          JSON.stringify(unsupportedSchema),
+        ),
+    ).rejects.toThrow(/report_events_envelope_schema_version_supported/);
+  });
+
   it('fails closed for malformed persisted JSON and survives a client restart', async () => {
-    const journal = new PostgresqlReportEventJournal(database.client());
+    const journal = new PostgresqlReportEventJournal(environment.client());
     const first = envelope('report:restart', 1, eventFixtures()[0]!);
     const second = envelope('report:restart', 2, eventFixtures()[1]!);
     await journal.append({
@@ -142,14 +178,12 @@ describe('PostgreSQL report event journal', () => {
       events: [first, second],
     });
 
-    await database.onModuleDestroy();
-    database = new ReportingPrismaClientService(options);
-    await database.onModuleInit();
-    const restartedJournal = new PostgresqlReportEventJournal(database.client());
+    await environment.restartDatabaseService();
+    const restartedJournal = new PostgresqlReportEventJournal(environment.client());
     await expect(restartedJournal.read('report:restart')).resolves.toEqual([first, second]);
 
     const malformed = { ...first, payload: { type: 'report.unknown' } };
-    await database
+    await environment
       .client()
       .$executeRawUnsafe(
         'UPDATE "report_events" SET "envelope" = $1::jsonb WHERE "event_id" = $2::uuid',
@@ -169,19 +203,23 @@ describe('PostgreSQL report event journal', () => {
   });
 
   it('creates one client per Nest application-scoped provider instance', async () => {
+    const options = reportingRuntimeOptions(environment.connectionString());
     const first = new ReportingPrismaClientService(options);
     const second = new ReportingPrismaClientService(options);
-    expect(first.client()).not.toBe(second.client());
-    await Promise.all([first.onModuleInit(), second.onModuleInit()]);
-    await expect(Promise.all([first.isReady(), second.isReady()])).resolves.toEqual([true, true]);
-    await Promise.all([first.onModuleDestroy(), second.onModuleDestroy()]);
+    try {
+      expect(first.client()).not.toBe(second.client());
+      await Promise.all([first.onModuleInit(), second.onModuleInit()]);
+      await expect(Promise.all([first.isReady(), second.isReady()])).resolves.toEqual([true, true]);
+    } finally {
+      await Promise.all([first.onModuleDestroy(), second.onModuleDestroy()]);
+    }
   });
 
   it('boots the Nest composition with the explicit PostgreSQL adapter', async () => {
-    const environment = {
+    const runtimeEnvironment = {
       NODE_ENV: 'test',
       REPORTING_PERSISTENCE_DRIVER: 'postgresql',
-      DATABASE_URL: container.getConnectionUri(),
+      DATABASE_URL: environment.connectionString(),
       REPORTING_DATABASE_POOL_MAX: '5',
       COLLAB_TRUSTED_ORIGINS: 'https://collab.example',
       TEAM_SERVICE_URL: 'https://admin.internal',
@@ -194,9 +232,9 @@ describe('PostgreSQL report event journal', () => {
       ]),
     } as const;
     const previous = Object.fromEntries(
-      Object.keys(environment).map(key => [key, process.env[key]]),
+      Object.keys(runtimeEnvironment).map(key => [key, process.env[key]]),
     );
-    Object.assign(process.env, environment);
+    Object.assign(process.env, runtimeEnvironment);
     let application: INestApplicationContext | undefined;
 
     try {
@@ -229,7 +267,7 @@ describe('PostgreSQL report event journal', () => {
       application = undefined;
 
       await expect(
-        new PostgresqlReportEventJournal(database.client()).read('report:nest-composition'),
+        new PostgresqlReportEventJournal(environment.client()).read('report:nest-composition'),
       ).resolves.toHaveLength(1);
     } finally {
       await application?.close();
@@ -241,7 +279,9 @@ describe('PostgreSQL report event journal', () => {
   });
 });
 
-function runtimeOptions(url: string): ReportingRuntimeOptions {
+function reportingRuntimeOptions(
+  url: string,
+): ConstructorParameters<typeof ReportingPrismaClientService>[0] {
   return {
     nodeEnvironment: 'test',
     http: { port: 3004 },

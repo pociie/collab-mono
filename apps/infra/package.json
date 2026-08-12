@@ -32,6 +32,11 @@
     "start:admin": "npm --workspace @collab/app-admin run start",
     "start:plugin-catalog": "npm --workspace @collab/app-plugin-catalog run start",
     "dev:local": "node dapr/scripts/run-profile.mjs --profile profiles/local-dev.json",
-    "health:dapr": "node dapr/scripts/check-dapr-health.mjs --profile profiles/local-dev.json"
+    "health:dapr": "node dapr/scripts/check-dapr-health.mjs --profile profiles/local-dev.json",
+    "postgresql:start": "node postgresql/scripts/start.mjs",
+    "postgresql:health": "node postgresql/scripts/health.mjs",
+    "postgresql:logs": "node postgresql/scripts/logs.mjs",
+    "postgresql:stop": "node postgresql/scripts/stop.mjs",
+    "postgresql:reset": "node postgresql/scripts/reset.mjs"
   }
 }
