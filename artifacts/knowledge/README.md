@@ -36,6 +36,7 @@ artifacts/knowledge/
 | decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`                  | characteristic tradeoff page                                 |
 | DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`                    | repository boundary and owner documents                      |
 | NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime       | `knowledge:architecture:nestjs-prisma-postgresql-platform` | owning module, data-authority decision, and project baseline |
+| Docker image build, BuildKit, Buildx Bake, linux/amd64, GHCR, SBOM, provenance  | `knowledge:tool:docker-buildkit-buildx-bake`               | Phase 3 effect contract and current builder observation      |
 | evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`            | repository policy                                            |
 | stalled coordination, terminal polling, completion events, repeated waits       | `knowledge:operation:event-driven-orchestration`           | Orca capability profile and session supervision              |
 | worker/phase/PR completion, merge follow-up, issue/session close, cleanup       | `knowledge:operation:post-completion-reconciliation`       | delivery, work-item, knowledge and settlement owners         |
