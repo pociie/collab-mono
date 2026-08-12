@@ -13,11 +13,12 @@ tool mutation.
 
 ## Architecture And Domain
 
-| Knowledge ID                                       | Type               | Status  | Tags                                                       | Page                                                                                                     |
-| -------------------------------------------------- | ------------------ | ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `knowledge:architecture:characteristics-tradeoffs` | `decision-context` | current | quality-attribute, tradeoff, ATAM, emergent-value          | [Architecture characteristics and tradeoffs](architecture/architecture-characteristics-and-tradeoffs.md) |
-| `knowledge:architecture:decision-records`          | `decision-context` | current | ADR, rationale, consequence, supersession                  | [Architecture decision records](architecture/architecture-decision-records.md)                           |
-| `knowledge:domain:ddd-strategic-design`            | `concept`          | current | DDD, Core-Domain, Domain-Vision-Statement, Bounded-Context | [DDD strategic design](domain/ddd-strategic-design.md)                                                   |
+| Knowledge ID                                               | Type               | Status  | Tags                                                                  | Page                                                                                                                 |
+| ---------------------------------------------------------- | ------------------ | ------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `knowledge:architecture:characteristics-tradeoffs`         | `decision-context` | current | quality-attribute, tradeoff, ATAM, emergent-value                     | [Architecture characteristics and tradeoffs](architecture/architecture-characteristics-and-tradeoffs.md)             |
+| `knowledge:architecture:decision-records`                  | `decision-context` | current | ADR, rationale, consequence, supersession                             | [Architecture decision records](architecture/architecture-decision-records.md)                                       |
+| `knowledge:architecture:nestjs-prisma-postgresql-platform` | `system`           | current | NestJS, Prisma, PostgreSQL, configuration, migration, testing, Docker | [NestJS, Prisma, and PostgreSQL application platform](architecture/nestjs-prisma-postgresql-application-platform.md) |
+| `knowledge:domain:ddd-strategic-design`                    | `concept`          | current | DDD, Core-Domain, Domain-Vision-Statement, Bounded-Context            | [DDD strategic design](domain/ddd-strategic-design.md)                                                               |
 
 ## Tools
 
