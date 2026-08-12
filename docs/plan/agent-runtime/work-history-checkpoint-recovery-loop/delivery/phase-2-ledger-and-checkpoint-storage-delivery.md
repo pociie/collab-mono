@@ -25,6 +25,11 @@ and settlement checks both admitted this isolated writer.
   projections under the operating-system temporary directory;
 - migration and graph writes are transactional, idempotent, fail closed on
   shape or digest drift, and expose pre-commit plus after-commit failpoints;
+- fixture publication is anchored to a held parent directory descriptor,
+  rejects symlink escapes, binds staged writes to the admitted inode, uses an
+  atomic destination exchange with identity verification and rollback, and
+  quarantines cleanup under the held parent so a replacement directory cannot
+  be deleted;
 - schema-4 compatibility read, metadata-only generation-GC eligibility, and
   activation-off rollback selection remain dormant residual behavior.
 
@@ -53,23 +58,29 @@ integration hardening.
 ## Validation Evidence
 
 ```text
-focused schema/write Vitest -> passed, 2 files and 27 tests
+focused schema/write Vitest in the integrated checkout -> passed, 2 files and 40 tests
 Agent Runtime typecheck -> passed
-Agent Runtime full test -> passed, 148 files and 1,840 tests
+Agent Runtime full test in the final writer checkout -> passed, 148 files and 1,853 tests
 targeted ESLint on owned TypeScript paths -> passed
-Agent Runtime full lint -> failed on 4 pre-existing errors in unowned runtime-context/execution-routing paths
 targeted Prettier check -> passed
 work-history contract checker -> passed, 0 issues and 0 warnings
 npm run fitness -> passed; governance, documentation, plugin, and Turbo fitness entrypoints passed
-npm run typecheck -> failed in unowned workspace/team-collaboration Notion adapters against the available dependency declarations
 ```
 
-The widened failures do not name an owned path. They were preserved rather
-than repaired outside this dispatch.
+The independent final validator accepted fixture candidate
+`476abbe5765086ca4867eb2d7e1f12e18df13876` with tree
+`9bdec6071c260905de5b7669d4e631964b256c48`. It passed the replacement cleanup
+regression, 45 focused ledger tests, package typecheck, targeted ESLint and
+Prettier, the work-history contract, fitness, diff, and clean settlement. The
+coordinator integrated the six-commit contribution as `509f519` through
+`c335f14` on local `main`, then independently reran package typecheck, the 40
+schema/write tests, the work-history contract, repository fitness, and clean
+status checks.
 
 ## Acceptance Residual
 
-Promotion requires coordinator review of the committed tree and digest-bound
-transition evidence after worker and integration settlement. Schema-v5 support
-must not be enabled in the production inspector or composed into runtime
-writers without a separately authorized phase.
+The fixture-only Phase 2 residual is accepted and integrated locally. This
+acceptance authorizes an exact storage/read base for successor planning only.
+Schema-v5 support must not be enabled in the production inspector, composed
+into runtime writers, migrated against real `.collab/memory/**` state, pushed,
+or externally delivered without a separately authorized phase.
