@@ -59,8 +59,8 @@ declarations, and dependency lockfile effects:
 - `apps/components/generic-sub-domain/reporting/package.json`
 - `apps/components/generic-sub-domain/reporting/prisma.config.ts`
 - `apps/components/generic-sub-domain/reporting/prisma/**`
-- `apps/components/generic-sub-domain/reporting/src/adapters/outbound/postgresql/**`
-- `apps/components/generic-sub-domain/reporting/src/composition/**`
+- `apps/components/generic-sub-domain/reporting/adapters/outbound/postgresql/**`
+- `apps/components/generic-sub-domain/reporting/composition/**`
 - focused Reporting tests and private generated-client ignore/config paths
 - `.nvmrc`
 - root `package.json` engine field only
