@@ -19,7 +19,7 @@ group "default" {
 
 target "reporting" {
   context    = "."
-  dockerfile = "apps/components/generic-sub-domain/reporting/Dockerfile"
+  dockerfile = "apps/components/generic-sub-domain/reporting/composition/container/Dockerfile"
   platforms  = ["linux/amd64"]
   args = {
     GIT_SHA = GIT_SHA

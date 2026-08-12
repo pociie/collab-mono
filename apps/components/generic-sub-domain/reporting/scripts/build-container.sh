@@ -43,5 +43,5 @@ for argument in "$@"; do
 done
 
 exec docker buildx bake \
-  --file apps/components/generic-sub-domain/reporting/docker-bake.hcl \
+  --file apps/components/generic-sub-domain/reporting/composition/container/docker-bake.hcl \
   "$@"
