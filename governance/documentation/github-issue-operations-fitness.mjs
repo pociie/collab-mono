@@ -23,6 +23,8 @@ const required = {
     '`Promotion Boundary`',
     'github-work-item-hook-set.json',
     'harness-hook-receipt/v1',
+    '### Shadow pilot operation',
+    'github-shadow-pilot-record/v1',
   ],
   'docs/reference/README.md': [
     '# Project Reference Wiki',
@@ -61,6 +63,14 @@ const required = {
     '## GitHub Planning Binding Set',
     '## Risks And Remaining Work',
   ],
+  'docs/report/github-work-item-shadow-pilot-pre-entry.md': [
+    '# GitHub Work-Item Shadow Pilot Pre-Entry Report',
+    '## Observed Entry State',
+    '## Delivered Pilot Machinery',
+    'pilotExecutable: false',
+    'pilotComplete: false',
+    '## Remaining Execution',
+  ],
   'docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md': [
     '# GitHub Work-Item Standardization Roadmap',
     '## Phase Ordering',
@@ -78,10 +88,13 @@ const required = {
   'docs/plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md': [
     'Phase ID: `github-standardization-repository-migration`',
     'Plan status: `selected`',
+    'Phase revision: `3`',
   ],
   'docs/plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md': [
     'Phase ID: `github-standardization-shadow-pilot`',
     'Plan status: `planned`',
+    'Phase revision: `3`',
+    '`github-shadow-pilot-record/v1`',
   ],
   'docs/reference/templates/knowledge-page.md': [
     '## Knowledge Identity',
@@ -160,7 +173,7 @@ const required = {
   ],
   'artifacts/agent-loop/operation/github-issue-planning/loop.yaml': [
     'id: github-issue-planning',
-    'version: 4',
+    'version: 5',
     'status: report_only',
     'skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
     'id: snapshot-and-reconcile',
@@ -171,6 +184,9 @@ const required = {
     'structured_planning_axes_use_typed_fields',
     'harnessHookContract:',
     'providerHookAdapter: not_selected',
+    'shadowPilotProtocol:',
+    'shadowPilotSchema:',
+    'valid_pre_entry_evidence_does_not_make_the_pilot_executable',
   ],
   'artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md':
     [
@@ -178,6 +194,7 @@ const required = {
       '## Knowledge And Issue Boundary',
       '## Reclassification Rules',
       '## PreHook And PostHook Operation',
+      '## Shadow Pilot Boundary',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
     [
@@ -186,6 +203,7 @@ const required = {
       '## Procedure',
       '## Guardrails',
       'github-work-item-hook-set.json',
+      'github-shadow-pilot-record/v1',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md':
     [
@@ -194,6 +212,45 @@ const required = {
       'Apply exactly one category label',
       '## Publish And Verify',
       '## Resolve Lifecycle Hooks',
+      '## Shadow Pilot Route',
+    ],
+  'artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md':
+    [
+      '# GitHub Work-Item Shadow Pilot Protocol',
+      '## Step 0: Pre-Entry Reconciliation',
+      '## Step 6: Failure Scenarios',
+      '## Step 8: Phase Acceptance And Disposition',
+      'pilotExecutable: false',
+    ],
+  'artifacts/agent-loop/operation/github-issue-planning/schemas/github-shadow-pilot-record.schema.json':
+    [
+      '"const": "github-shadow-pilot-record/v1"',
+      '"providerAdapterState"',
+      '"expectedHookSequence"',
+      '"failureScenarios"',
+      '"stateAxes"',
+    ],
+  'artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json':
+    [
+      '"schemaVersion": "github-shadow-pilot-record/v1"',
+      '"status": "pre_entry"',
+      '"providerAdapterState": "inactive"',
+      '"selection": "not_selected"',
+      '"disposition": "pending"',
+    ],
+  'artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py': [
+    'SCHEMA_VERSION = "github-shadow-pilot-record/v1"',
+    'EXPECTED_HOOK_SEQUENCE',
+    'pilotExecutable',
+    'pilotComplete',
+    'post_effect_authority_claim',
+  ],
+  'artifacts/agent-loop/operation/github-issue-planning/scripts/test_check_shadow_pilot_record.py':
+    [
+      'class ShadowPilotRecordTest',
+      'test_accepts_truthful_pre_entry_record',
+      'test_accepts_complete_terminal_record',
+      'test_rejects_provider_adapter_activation',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json': [
     '"schemaVersion": "harness-hook-set/v1"',

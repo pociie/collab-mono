@@ -91,3 +91,15 @@ the write or grants its authority.
 - `In review` routes to candidate/PR review and delivery settlement.
 - `Promotion Boundary: Tracking` selects and reconciles children; it is not a
   writer assignment.
+
+## Shadow Pilot Route
+
+Use the loop-level GitHub Work-Item Shadow Pilot Protocol when the selected
+plan evaluates one issue-to-effect trace. Before predecessor integration,
+publish only a `pre_entry` record with the immutable blocker fingerprint, no
+payload selection, and no Phase 40 hook invocations. After an accepted
+predecessor transition and default-branch verification, select one low-risk
+meaningful payload, require `execute_now`, and preserve the canonical hook
+sequence, failure fixtures, measures, state-axis settlement, and owner
+disposition. Checker acceptance is evidence validation, not runtime or merge
+authority.

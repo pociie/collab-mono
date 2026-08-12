@@ -3,7 +3,7 @@
 - Phase ID: `github-standardization-shadow-pilot`
 - Plan status: `planned`
 - Plan ref: `docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `owner:github-work-item-adoption`
 - Predecessor phase: `github-standardization-repository-migration`
 - Successor phase: `none`
@@ -32,6 +32,9 @@ Use the migrated provider model, issue execution intake, selected phase,
 knowledge Projection, worktree settlement, Orca capability evidence, branch
 governance, PR contract, validation ladder, completion reconciliation, current
 hook-set revision, and expected pre/post receipt sequence.
+Use the GitHub Work-Item Shadow Pilot Protocol and a fresh
+`github-shadow-pilot-record/v1`; the tracked pre-entry example is historical
+input, not mutable phase state.
 
 ## Owned Scope
 
@@ -64,6 +67,11 @@ each applicable boundary resolve the exact pre binding and receipt; after an
 attempted effect use fresh evidence for the post binding. Preserve explicit
 order, pair, input digest, idempotency key, timeout/failure outcome, limitations,
 and side-effect proof.
+Select the payload only after mainline verification. Prefer one meaningful
+post-merge child when default-branch Issue Form behavior must be evaluated;
+use #77 itself only for a bounded non-manufactured outcome. Write each state
+change as a new digest-bound record and validate it with the shadow-pilot
+checker.
 
 ## Observation
 
@@ -80,6 +88,9 @@ worktree, contribution, branch, PR, Field, relationship, and effect is settled
 or explicitly blocked; the owner accepts, narrows, rejects, or defers adoption.
 Every applicable lifecycle boundary has a reconstructable receipt in the
 declared order, and no PostHook claims prevention, rewrite, or rollback.
+The terminal `github-shadow-pilot-record/v1` passes strict validation with
+`pilotComplete: true`, every failure scenario settled, all measures observed,
+and no pending resource.
 
 ## Stop Conditions
 
@@ -108,6 +119,8 @@ Run the selected slice checks, repository fitness proportional to blast radius,
 exact-tree review, provider read-back, PR/issue relationship validation,
 post-completion reconciliation, strict hook-set validation, receipt sequence and
 simulated failure-case review, and evaluation against predeclared measures.
+Run `test_check_shadow_pilot_record.py` and strict validation of the exact pilot
+record at every entry, active, and terminal decision boundary.
 
 ## Retry And Replan
 
@@ -145,3 +158,5 @@ provider-adapter state.
 
 Produce one end-to-end pilot record, gap list, operator-cost assessment, hook
 receipt evaluation, promotion packet, and explicit adoption disposition.
+Preserve the pre-entry record separately; never rewrite it to imply that the
+predecessor gate was open earlier.

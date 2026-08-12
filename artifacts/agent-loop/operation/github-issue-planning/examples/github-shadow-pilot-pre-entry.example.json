@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "github-shadow-pilot-record/v1",
+  "pilotId": "github-work-item-standardization-shadow-pilot",
+  "owner": "owner:github-work-item-adoption",
+  "controlIssueRef": "github:pociie/collab-mono#77",
+  "phaseRef": "docs/plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md",
+  "phaseRevision": 3,
+  "hookSetRef": "artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json",
+  "hookSetRevision": "git:c4d99806eb4ffb34231debd52bdd10f10a2e7cc3",
+  "controlStrength": "report_only",
+  "status": "pre_entry",
+  "providerAdapterState": "inactive",
+  "observedAt": "2026-08-13T01:23:37+09:00",
+  "entryGate": {
+    "phase30Acceptance": "pending",
+    "independentReview": "pending",
+    "mainlineContract": "candidate_only",
+    "resourceSettlement": "pending",
+    "hookSetValidation": "accepted",
+    "intakeDecision": "blocked"
+  },
+  "pilotPayload": {
+    "selection": "not_selected",
+    "issueRef": "",
+    "outcome": "",
+    "riskClass": "not_assessed",
+    "pathRefs": [],
+    "validationRefs": []
+  },
+  "expectedHookSequence": [
+    "pre-context-discovery",
+    "post-knowledge-publication",
+    "pre-provider-reconciliation",
+    "post-provider-reconciliation",
+    "pre-execution-readiness",
+    "pre-integration-settlement",
+    "post-integration-reconciliation",
+    "post-phase-acceptance"
+  ],
+  "invocations": [],
+  "failureScenarios": [
+    {
+      "id": "missing_receipt",
+      "expectedDecision": "hold",
+      "status": "planned",
+      "evidenceRefs": ["contract:harness-hook-receipt/v1"]
+    },
+    {
+      "id": "stale_hook_set",
+      "expectedDecision": "hold",
+      "status": "planned",
+      "evidenceRefs": ["hook-set:github-work-item-planning-hooks"]
+    },
+    {
+      "id": "timeout",
+      "expectedDecision": "hold",
+      "status": "planned",
+      "evidenceRefs": ["hook-policy:timeout-60-seconds"]
+    },
+    {
+      "id": "malformed_output",
+      "expectedDecision": "hold",
+      "status": "planned",
+      "evidenceRefs": ["hook-policy:failure-hold"]
+    },
+    {
+      "id": "duplicate_idempotency",
+      "expectedDecision": "hold",
+      "status": "planned",
+      "evidenceRefs": ["hook-contract:idempotency-key"]
+    },
+    {
+      "id": "post_effect_claim",
+      "expectedDecision": "stop",
+      "status": "planned",
+      "evidenceRefs": ["hook-contract:post-effect-asymmetry"]
+    }
+  ],
+  "measures": {
+    "triggerCoverage": "not_observed",
+    "receiptLatency": "not_observed",
+    "falseHoldOrContinue": "not_observed",
+    "duplicateSuppression": "not_observed",
+    "postEffectDrift": "not_observed",
+    "operatorCost": "not_observed"
+  },
+  "stateAxes": [
+    {
+      "axis": "github_intent",
+      "state": "settled",
+      "evidenceRefs": ["github:pociie/collab-mono#77"]
+    },
+    {
+      "axis": "orca_execution",
+      "state": "not_started",
+      "evidenceRefs": ["orca-worktree:issue-77"]
+    },
+    {
+      "axis": "git_contribution",
+      "state": "working",
+      "evidenceRefs": ["git:c4d99806eb4ffb34231debd52bdd10f10a2e7cc3"]
+    },
+    {
+      "axis": "pr_delivery",
+      "state": "working",
+      "evidenceRefs": ["github:pociie/collab-mono/pull/75"]
+    },
+    {
+      "axis": "runtime_effect",
+      "state": "not_applicable",
+      "evidenceRefs": ["decision:provider-adapter-inactive"]
+    }
+  ],
+  "resources": [
+    {
+      "id": "issue-77-worktree",
+      "kind": "worktree",
+      "settlement": "pending",
+      "evidenceRefs": ["orca-worktree:issue-77"]
+    },
+    {
+      "id": "pull-request-75",
+      "kind": "pull_request",
+      "settlement": "pending",
+      "evidenceRefs": ["github:pociie/collab-mono/pull/75"]
+    },
+    {
+      "id": "provider-runtime-adapter",
+      "kind": "provider_effect",
+      "settlement": "not_applicable",
+      "evidenceRefs": ["decision:provider-adapter-inactive"]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "phase30-review-merge-and-transition",
+      "owner": "owner:repository-maintainer",
+      "resumeCondition": "PR #75 receives independent review, merges to main, passes default-branch validation, and Phase 30 publishes an accepted settlement-bound transition",
+      "fingerprint": "sha256:phase30-candidate-c4d9980-draft-unreviewed-unmerged",
+      "evidenceRefs": [
+        "github:pociie/collab-mono/pull/75",
+        "git:c4d99806eb4ffb34231debd52bdd10f10a2e7cc3"
+      ]
+    }
+  ],
+  "decision": {
+    "disposition": "pending",
+    "authorityRef": "",
+    "limitations": [
+      "Phase 40 is not selected or active",
+      "pilot payload is not selected before mainline verification",
+      "no provider runtime adapter is selected or active",
+      "pre-entry evidence cannot satisfy terminal pilot completion"
+    ]
+  },
+  "nonAuthority": [
+    "issue state does not dispatch work",
+    "pre-entry record does not advance Phase 40",
+    "hook receipts do not grant provider or merge authority",
+    "checker acceptance does not activate a provider adapter"
+  ]
+}

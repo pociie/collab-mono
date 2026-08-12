@@ -40,6 +40,11 @@ description: Use when project instructions require creating follow-up GitHub iss
    graph.
 9. Report the hook receipt refs, next ready work, and every remaining blocker
    or unavailable field.
+10. When a work-item standardization shadow pilot is requested, read the
+    shadow-pilot protocol and validate a fresh `github-shadow-pilot-record/v1`.
+    Accept a truthful `pre_entry` record without treating it as executable;
+    select a payload or create a writer Task only after the predecessor,
+    mainline, review, settlement, hook-set, and intake gates pass.
 
 ## Required References
 
@@ -48,7 +53,9 @@ description: Use when project instructions require creating follow-up GitHub iss
 - `../../../../../loop-architecture/core/knowledge-governance.md`
 - `../../../../../loop-architecture/package/knowledge-context-contract/README.md`
 - `../../../../../loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md`
-- `../../../hooks/github-work-item-hook-set.json`
+- `../../hooks/github-work-item-hook-set.json`
+- `../../references/github-shadow-pilot-protocol.md`
+- `../../schemas/github-shadow-pilot-record.schema.json`
 - `../../../../../../docs/operations/github-issue-operations.md`
 - `../../../../../../docs/reference/README.md`
 - `references/issue-planning-protocol.md`
@@ -69,5 +76,9 @@ description: Use when project instructions require creating follow-up GitHub iss
 - Do not mark a blocker resolved from issue age, worker completion, or checkbox
   state.
 - Do not dispatch source work from an epic or multi-phase roadmap.
+- Do not turn a valid pre-entry pilot record into Phase 40 activation or
+  completion.
+- Do not select a new-form pilot payload before the form is verified on the
+  default branch.
 - Stop on contradictory ownership, unknown external effects, circular
   dependency, or material priority disagreement.

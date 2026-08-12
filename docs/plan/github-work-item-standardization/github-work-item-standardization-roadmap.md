@@ -45,8 +45,10 @@
    are available.
 3. [Repository enforcement and migration](phases/30-repository-enforcement-and-migration.md) —
    selected; provider item migration is settled and the repository contract,
-   source-backed report-only hook model, and GitHub planning bindings are
-   awaiting review and integration in PR #75.
+   source-backed report-only hook model, GitHub planning bindings, and
+   fail-closed shadow-pilot execution machinery are awaiting review and
+   integration in PR #75. The current pre-entry record is valid but not
+   executable.
 4. [Shadow pilot and promotion](phases/40-shadow-pilot-and-promotion.md) — one
    bounded issue-to-effect pilot including lifecycle-hook receipts, followed by
    an explicit adoption decision;

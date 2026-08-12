@@ -143,6 +143,23 @@ capabilities, failure tests, rollback, and explicit promotion authority. See
 [Harness PreHook/PostHook management](../reference/operations/harness-pre-post-hook-management.md)
 for the source-backed project composition.
 
+### Shadow pilot operation
+
+Use the
+[GitHub Work-Item Shadow Pilot Protocol](../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md)
+and `github-shadow-pilot-record/v1` for one bounded Phase 40 evaluation. A valid
+`pre_entry` record is expected before PR #75 review/merge and Phase 30
+settlement; it must project `pilotExecutable: false`, contain no Phase 40 hook
+invocations, retain one blocker fingerprint, and leave the payload unselected.
+
+After an accepted predecessor transition and default-branch verification,
+select one low-risk meaningful payload, require `execute_now`, and record the
+canonical eight-hook sequence. Terminal evidence also requires six
+side-effect-free failure scenarios, all declared measures, separate GitHub,
+Orca, Git, PR, and effect settlement, exact resource settlement, and an owner
+disposition. Checker acceptance never grants merge, dispatch, adapter, or
+promotion authority.
+
 ## Execution Environment Selection
 
 | Situation                                     | Environment                                                                |
@@ -190,6 +207,10 @@ python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/t
 python3 artifacts/loop-architecture/package/harness-engineering/scripts/test_check_harness_hook_set.py
 python3 artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_hook_set.py \
   artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json --strict
+python3 artifacts/agent-loop/operation/github-issue-planning/scripts/test_check_shadow_pilot_record.py
+python3 artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py \
+  artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json \
+  --strict
 python3 artifacts/loop-architecture/scripts/loop_fitness.py \
   artifacts/agent-loop/operation/github-issue-planning
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \

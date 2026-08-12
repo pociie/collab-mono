@@ -13,6 +13,10 @@ const harnessPhaseContractPackage = 'artifacts/loop-architecture/package/harness
 const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
 const githubHookSet =
   'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json';
+const githubIssuePlanningPackage = 'artifacts/agent-loop/operation/github-issue-planning';
+const shadowPilotScript = `${githubIssuePlanningPackage}/scripts/check_shadow_pilot_record.py`;
+const shadowPilotTest = `${githubIssuePlanningPackage}/scripts/test_check_shadow_pilot_record.py`;
+const shadowPilotExample = `${githubIssuePlanningPackage}/examples/github-shadow-pilot-pre-entry.example.json`;
 const phaseContractScriptDir = `${harnessPhaseContractPackage}/scripts`;
 const phaseVocabularyDir = `${harnessPhaseContractPackage}/vocabularies`;
 const selectedPhasePlan = 'docs/plan/harness/phase-transition-stabilization';
@@ -35,10 +39,12 @@ function main() {
   assertHarnessScriptsUseCurrentPaths();
   assertHarnessVocabulariesExist();
   assertHookContractSurfacesExist();
+  assertShadowPilotSurfacesExist();
   assertPythonCompiles();
   assertHarnessPlanPacketsPass();
   assertPhaseContractChecksPass();
   assertHookContractChecksPass();
+  assertShadowPilotChecksPass();
   assertRegistryIncludesHarnessPackages();
 
   if (failures.length > 0) {
@@ -148,10 +154,25 @@ function assertHookContractSurfacesExist() {
   }
 }
 
+function assertShadowPilotSurfacesExist() {
+  for (const path of [
+    `${githubIssuePlanningPackage}/references/github-shadow-pilot-protocol.md`,
+    `${githubIssuePlanningPackage}/schemas/github-shadow-pilot-record.schema.json`,
+    shadowPilotScript,
+    shadowPilotTest,
+    shadowPilotExample,
+    'docs/report/github-work-item-shadow-pilot-pre-entry.md',
+  ]) {
+    assertExists(path);
+  }
+}
+
 function assertPythonCompiles() {
   const files = [
     ...sourceFiles(resolve(projectRoot, harnessScriptDir), file => file.endsWith('.py')),
     ...sourceFiles(resolve(projectRoot, phaseContractScriptDir), file => file.endsWith('.py')),
+    resolve(projectRoot, shadowPilotScript),
+    resolve(projectRoot, shadowPilotTest),
   ].map(file => relative(projectRoot, file));
 
   if (files.length === 0) {
@@ -231,6 +252,27 @@ function assertHookContractChecksPass() {
     if (result.status !== 0) {
       failures.push(
         `hook contract check failed (${command} ${args.join(' ')}):\n${
+          result.stdout || result.stderr
+        }`,
+      );
+    }
+  }
+}
+
+function assertShadowPilotChecksPass() {
+  const commands = [
+    ['python3', [shadowPilotTest]],
+    ['python3', [shadowPilotScript, shadowPilotExample, '--strict']],
+  ];
+
+  for (const [command, args] of commands) {
+    const result = spawnSync(command, args, {
+      cwd: projectRoot,
+      encoding: 'utf8',
+    });
+    if (result.status !== 0) {
+      failures.push(
+        `shadow pilot check failed (${command} ${args.join(' ')}):\n${
           result.stdout || result.stderr
         }`,
       );

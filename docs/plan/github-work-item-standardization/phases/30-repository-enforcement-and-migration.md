@@ -3,7 +3,7 @@
 - Phase ID: `github-standardization-repository-migration`
 - Plan status: `selected`
 - Plan ref: `docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `owner:github-work-item-migration`
 - Predecessor phase: `github-standardization-provider-foundation`
 - Successor phase: `github-standardization-shadow-pilot`
@@ -43,6 +43,9 @@ an explicit disposition for each historical pull request. Also own the
 provider-neutral hook contract/schema/checker, generic pre/post archetypes,
 report-only GitHub planning bindings, project reference composition, detailed
 implementation report, and loop/runbook integration.
+Own the fail-closed shadow-pilot record/schema/checker, regression fixtures,
+operating protocol, and truthful pre-entry report needed to start Phase 40 only
+after predecessor acceptance.
 
 ## Non-Scope
 
@@ -76,6 +79,11 @@ protocols in report-only mode. A pre hook runs before its effect boundary; a
 post hook validates/reconciles after the attempted effect and may fence a
 successor but cannot claim rollback or prevention.
 
+Prepare, but do not activate, the Phase 40 execution machinery. Validate a
+`pre_entry` record that retains the review/merge/transition blocker, leaves the
+payload unselected, contains no Phase 40 invocation, and projects both
+`pilotExecutable: false` and `pilotComplete: false`.
+
 ## Observation
 
 Capture exact changed files/tree, form behavior, check outputs, per-item before
@@ -94,6 +102,9 @@ The repository candidate also contains source-backed reusable hook knowledge,
 the project reference/report, a schema-valid report-only hook set with both
 timing roles, passing checker tests, and an explicit provider-adapter promotion
 boundary.
+The shadow-pilot checker accepts the current pre-entry evidence, rejects closed
+gate activation and false terminal claims, and is wired into governance
+fitness. Its valid blocked result is not Phase 40 completion.
 
 ## Stop Conditions
 
@@ -127,6 +138,8 @@ reference and phase-plan checks, loop links/fitness, formatting, exact migration
 diff validation, provider read-back, idempotency, hook checker unit tests, strict
 GitHub hook-set validation, harness fitness, full `npm run fitness`, and `git
 diff --check`.
+Also run the shadow-pilot checker regression suite and strict validation of the
+tracked pre-entry example.
 
 ## Retry And Replan
 
@@ -145,6 +158,9 @@ Bind repository candidate tree, provider migration digest, exceptions, label
 settlement, exact counts, hook-set digest, source/reference/report revisions,
 checker results, and no-adapter-activation evidence in an accepted transition
 before selecting the shadow pilot.
+Bind the shadow-pilot protocol/schema/checker revisions and pre-entry blocker
+fingerprint so the successor refreshes rather than mutating the candidate-only
+record into success.
 
 ## Rollback
 
@@ -164,4 +180,4 @@ non-activation statement.
 Produce aligned repository contracts, reconciled backlog metadata, retired or
 explicitly retained legacy labels, migration report, reusable hook research,
 project hook reference/report, validated report-only binding set, and a
-pilot-ready baseline.
+pilot-ready baseline with machine-checkable pre-entry evidence.

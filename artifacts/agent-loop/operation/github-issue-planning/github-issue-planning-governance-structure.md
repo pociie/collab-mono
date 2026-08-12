@@ -15,6 +15,15 @@ artifacts/agent-loop/operation/github-issue-planning/
   github-issue-planning-governance-structure.md
   hooks/
     github-work-item-hook-set.json
+  examples/
+    github-shadow-pilot-pre-entry.example.json
+  references/
+    github-shadow-pilot-protocol.md
+  schemas/
+    github-shadow-pilot-record.schema.json
+  scripts/
+    check_shadow_pilot_record.py
+    test_check_shadow_pilot_record.py
   skill/github-issue-planning-loop-operation/
     SKILL.md
     agents/openai.yaml
@@ -33,6 +42,8 @@ artifacts/agent-loop/operation/github-issue-planning/
 - [Harness PreHook/PostHook Contract](../../../loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md)
 - [GitHub Work-Item Hook Set](hooks/github-work-item-hook-set.json)
 - [Harness PreHook/PostHook Management](../../../../docs/reference/operations/harness-pre-post-hook-management.md)
+- [GitHub Work-Item Shadow Pilot Protocol](references/github-shadow-pilot-protocol.md)
+- [Shadow Pilot Pre-Entry Example](examples/github-shadow-pilot-pre-entry.example.json)
 - [Issue Worktree Orchestration](../issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Issue Planning Protocol](skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md)
 
@@ -99,6 +110,22 @@ selected, reviewed, failure-tested, and explicitly promoted before any binding
 is mapped into a command hook, middleware callback, CI action, or service
 event. Acceptance and external-effect authority remain outside the hook.
 
+## Shadow Pilot Boundary
+
+Phase 40 uses `github-shadow-pilot-record/v1` to keep entry, execution, hook,
+state-axis, settlement, measure, and owner-decision evidence reconstructable.
+A valid `pre_entry` record may be accepted as evidence while projecting both
+`pilotExecutable: false` and `pilotComplete: false`. It contains no Phase 40
+hook invocation and does not create a Task.
+
+Open the pilot only after the Phase 30 transition is accepted, the repository
+contract is verified on the default branch, independent review is accepted,
+resources are settled, and the hook set passes strict validation. Select one
+low-risk payload after those checks. Terminal evidence requires the canonical
+eight-hook sequence, six side-effect-free failure scenarios, all measures,
+independent state-axis/resource settlement, and an owner disposition. Follow
+the [shadow pilot protocol](references/github-shadow-pilot-protocol.md).
+
 ## Reclassification Rules
 
 - Recompute priority after predecessor integration, new risk, target drift, or
@@ -138,5 +165,9 @@ python3 artifacts/loop-architecture/scripts/check_loop_links.py \
 node governance/documentation/github-issue-operations-fitness.mjs
 python3 artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_hook_set.py \
   artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json --strict
+python3 artifacts/agent-loop/operation/github-issue-planning/scripts/test_check_shadow_pilot_record.py
+python3 artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py \
+  artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json \
+  --strict
 git diff --check
 ```

@@ -193,6 +193,15 @@ The GitHub planning loop binds its current report-only hooks in
 The manifest documents when the existing protocols apply; it does not install
 runtime command hooks.
 
+For a GitHub work-item shadow pilot, validate
+[`github-shadow-pilot-record/v1`](../../artifacts/agent-loop/operation/github-issue-planning/schemas/github-shadow-pilot-record.schema.json)
+through the
+[shadow pilot protocol](../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md).
+A valid pre-entry record can remain non-executable; do not select a payload,
+emit Phase 40 invocations, or create a writer dispatch before predecessor
+acceptance, default-branch verification, independent review, settlement, and
+`execute_now`.
+
 ## Implementation Gate
 
 During implementation:

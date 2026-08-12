@@ -84,6 +84,8 @@ not invoke them or load them into a provider.
 - GitHub planning hook manifest and loop/skill/protocol integration;
 - engineering operating model and agent/issue runbook gates;
 - phase-plan revisions for repository enforcement and a later shadow pilot;
+- a fail-closed shadow-pilot record/schema/checker, ten regression tests,
+  operational protocol, and truthful pre-entry example/report;
 - governance fitness that proves required surfaces and validates the manifest.
 
 ## Execution And Validation
@@ -114,6 +116,11 @@ planned and must collect a real report-only issue-to-effect trace with pre/post
 receipt order, timing, timeout/failure, duplicate suppression, drift, and
 operator-load evidence. Its owner must explicitly accept, narrow, reject, or
 defer adoption.
+
+The current pre-entry record is accepted as structurally valid evidence while
+projecting `pilotExecutable: false` and `pilotComplete: false`. It names the
+unchanged predecessor-review/merge/transition blocker and contains no Phase 40
+invocations or selected payload.
 
 Runtime provider activation is not a Phase 30 completion condition. If later
 desired, it requires its own bounded adapter plan and authority because project

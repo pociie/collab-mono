@@ -10,7 +10,7 @@
 - Tags: `harness, prehook, posthook, lifecycle, github, issue, pull-request, receipt, provider-adapter`
 - Last reviewed: `2026-08-13`
 - Review cadence: `on contract, provider lifecycle, or promotion change`
-- Content revision: `Phase 30 revision 2 candidate`
+- Content revision: `Phase 30 revision 3 candidate`
 - Projection profile ref: `knowledge-projection:harness-pre-post-hook-management/v1`
 
 ## Summary
@@ -39,7 +39,7 @@ deployment, permission widening, and production activation.
 - Intended consumers and use: harness owners define contracts; planning owners
   select bindings; operators produce receipts; reviewers verify timing and
   authority; provider owners decide later adapter promotion.
-- Target refs and revisions: Phase 30 revision 2, planned Phase 40 revision 2,
+- Target refs and revisions: Phase 30 revision 3, planned Phase 40 revision 3,
   GitHub issue-planning loop version 4, and PR #75 candidate.
 - Risk class and failure concerns: high; false readiness, post-effect rollback
   claims, hidden provider activation, stale evidence, and duplicated effects.
@@ -125,6 +125,12 @@ sensitive content. Phase 40 must measure missed triggers, false holds, timeout
 behavior, duplicate suppression, operator load, and post-effect drift before an
 owner accepts, narrows, rejects, or defers adoption.
 
+The [GitHub shadow pilot protocol](../../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md)
+turns those measures into `github-shadow-pilot-record/v1`. Its checker keeps
+evidence validity separate from executability and completion: the current
+pre-entry record is valid evidence but cannot open Phase 40 while PR #75 is an
+unreviewed, unmerged candidate.
+
 ## Execution-context Boundary
 
 Harness and planning operators may derive `execution-context/v1` from this
@@ -143,6 +149,7 @@ mutable terminal/worktree handles must never be persisted here.
 - Consumer: [GitHub issue-planning loop](../../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
 - Plan: [Phase 30](../../plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md) and [Phase 40](../../plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md)
 - Report: [GitHub standardization harness-hook implementation report](../../report/github-work-item-standardization-harness-hooks.md)
+- Pre-entry report: [GitHub work-item shadow pilot pre-entry](../../report/github-work-item-shadow-pilot-pre-entry.md)
 - Work items: issue #77 and PR #75.
 
 ## Retrieval Cues
