@@ -20,12 +20,13 @@ No standalone decision-context pages have been published yet.
 
 ## Operations
 
-| Knowledge ID                                                 | Type        | Status  | Tags                                                         | Page                                                                                           |
-| ------------------------------------------------------------ | ----------- | ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `knowledge:operation:issue-execution-pre-route-lane`         | `procedure` | current | github-issue, pre-route, knowledge, readiness, orchestration | [Issue execution pre-route lane](operations/issue-execution-pre-route-lane.md)                 |
-| `knowledge:operation:bounded-parallel-lane-planning`         | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in         | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                 |
-| `knowledge:operation:event-driven-orchestration-runtime`     | `procedure` | current | orca, event-wait, inspector, checkpoint, hitl                | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md) |
-| `knowledge:operation:post-completion-reconciliation-runtime` | `procedure` | current | completion, pr-review, post-merge, knowledge, settlement     | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                 |
+| Knowledge ID                                                 | Type        | Status  | Tags                                                         | Page                                                                                                                     |
+| ------------------------------------------------------------ | ----------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `knowledge:operation:issue-execution-pre-route-lane`         | `procedure` | current | github-issue, pre-route, knowledge, readiness, orchestration | [Issue execution pre-route lane](operations/issue-execution-pre-route-lane.md)                                           |
+| `knowledge:operation:bounded-parallel-lane-planning`         | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in         | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                                           |
+| `knowledge:operation:event-driven-orchestration-runtime`     | `procedure` | current | orca, event-wait, inspector, checkpoint, hitl                | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md)                           |
+| `knowledge:operation:post-completion-reconciliation-runtime` | `procedure` | current | completion, pr-review, post-merge, knowledge, settlement     | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                                           |
+| `knowledge:operation:runtime-context-lifecycle-convergence`  | `procedure` | current | context-admission, disclosure, worktree, completion, outbox  | [Runtime context admission and lifecycle convergence](operations/runtime-context-admission-and-lifecycle-convergence.md) |
 
 ## Sources
 

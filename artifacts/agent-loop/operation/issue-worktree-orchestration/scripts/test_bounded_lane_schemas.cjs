@@ -12,6 +12,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const validateInput = ajv.compile(readJson('schemas/bounded-lane-plan-input.schema.json'));
 const validateDecision = ajv.compile(readJson('schemas/bounded-lane-plan-decision.schema.json'));
+const validateIntake = ajv.compile(readJson('schemas/issue-execution-intake.schema.json'));
 
 function assertValid(validate, value, name) {
   if (!validate(value))
@@ -46,4 +47,21 @@ const undeclaredLaneField = structuredClone(decision);
 undeclaredLaneField.lanes[0].runtimeHandle = 'term-secret';
 assertInvalid(validateDecision, undeclaredLaneField, 'runtime-only lane field');
 
-console.log('bounded lane-plan schemas: valid and adversarial fixtures passed');
+const intake = readJson('examples/runtime-context-lifecycle-intake-v2.example.json');
+assertValid(validateIntake, intake, 'runtime-context lifecycle intake v2');
+
+const missingAdmission = structuredClone(intake);
+delete missingAdmission.contextAdmission;
+assertInvalid(validateIntake, missingAdmission, 'v2 intake without context admission');
+
+const rawTranscriptIntake = structuredClone(intake);
+rawTranscriptIntake.contextAdmission.executionContext.rawTranscriptRefs = [
+  '.codex/sessions/raw.jsonl',
+];
+assertInvalid(validateIntake, rawTranscriptIntake, 'raw transcript intake');
+
+const effectfulProjection = structuredClone(intake);
+effectfulProjection.contextAdmission.knowledgeProjection.authorityEffect = 'dispatch_workers';
+assertInvalid(validateIntake, effectfulProjection, 'effectful knowledge projection');
+
+console.log('issue-worktree orchestration schemas: valid and adversarial fixtures passed');

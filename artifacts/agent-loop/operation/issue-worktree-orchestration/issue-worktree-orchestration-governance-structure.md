@@ -11,9 +11,9 @@ worker, provider, or declarative catalog the source of authority.
 
 Every issue execution starts with a serial pre-route intake lane. The lane
 discovers reusable knowledge and capability packages, materializes one active
-phase plan, checks readiness and worktree/tool ownership, derives a bounded
-component lane plan, and freezes the completion-signal policy before any writer
-dispatch.
+phase plan, admits a digest-bound progressive execution context, verifies exact
+placement and completion delivery, derives a bounded component lane plan, and
+freezes the completion-signal policy before any writer dispatch.
 
 ## Role Separation
 
@@ -68,10 +68,14 @@ unknown state. The report-only loop does not activate runtime mutation.
 1. Run the always-on pre-route intake lane. Query `artifacts/knowledge/**` and
    `docs/reference/**`, inventory reusable `artifacts/agent-loop/**` and
    `artifacts/agents/**` packages, select one active phase plan, run readiness
-   and worktree/tool preflight, and validate one `issue-execution-intake/v1`
-   record. Only `execute_now` opens a writer lane; `ask_human` publishes one
-   consolidated HITL packet and `blocked` records the condition that must
-   change.
+   and worktree/tool preflight, and validate one `issue-execution-intake/v2`
+   record for a new material dispatch. Version 1 remains readable for legacy
+   evidence and replay; it is not the new-dispatch target. Version 2 binds a
+   portable Knowledge Projection and Execution Context to a runtime-only Local
+   Execution Envelope, progressive-disclosure decision, exact pre-start
+   placement receipt, and completion-delivery receipt. Only `execute_now` opens
+   a writer lane; `ask_human` publishes one consolidated HITL packet and
+   `blocked` records the condition that must change.
 2. Before assembling instructions for a material knowledge-consuming agent,
    bind one phase-aware Projection through `knowledge-projection-curator`. Check
    registered profiles first. Only an explicit outcome, evidence, isolation,
