@@ -31,22 +31,23 @@ artifacts/knowledge/
 
 ## Task Routing
 
-| Work cue                                                                          | Start with                                                   | Add when needed                                                  |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
-| architecture review, quality attribute, tradeoff, emergent value                  | `knowledge:architecture:characteristics-tradeoffs`           | ADR practice and a domain page                                   |
-| decision rationale, alternatives, consequences, supersession                      | `knowledge:architecture:decision-records`                    | characteristic tradeoff page                                     |
-| DDD, Core Domain, value proposition, Domain Vision Statement                      | `knowledge:domain:ddd-strategic-design`                      | repository boundary and owner documents                          |
-| NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime         | `knowledge:architecture:nestjs-prisma-postgresql-platform`   | owning module, data-authority decision, and project baseline     |
-| LLM application, structured generation, tool calls, model evaluation              | `knowledge:ai:llm-application-engineering`                   | RAG lifecycle and evidence validation                            |
-| RAG, retrieval, reranking, grounding, corpus lifecycle, deletion                  | `knowledge:ai:rag-knowledge-system-lifecycle`                | LLM application engineering and repository policy                |
-| task context, knowledge reuse, reference composition, context budget              | `knowledge:operation:task-context-knowledge-reuse`           | relevant project reference and owner documents                   |
-| knowledge projection, task semantics, roles, normativity, derivation, compression | `knowledge:operation:knowledge-projection-contextualization` | task-context reuse, relevant owner sources, and consumer profile |
-| evidence quality, truth checking, conflicting sources, multi-perspective review   | `knowledge:operation:evidence-cross-validation`              | repository policy                                                |
-| stalled coordination, terminal polling, completion events, repeated waits         | `knowledge:operation:event-driven-orchestration`             | Orca capability profile and session supervision                  |
-| component-bounded parallel lanes, capacity, worktree placement, fan-in            | `knowledge:operation:bounded-parallel-lane-planning`         | issue intake and orchestration policy                            |
-| worker/phase/PR completion, merge follow-up, issue/session close, cleanup         | `knowledge:operation:post-completion-reconciliation`         | delivery, work-item, knowledge and settlement owners             |
-| Orca worktree, terminal, orchestration, automation, browser, artifact             | `knowledge:tool:orca-cli`                                    | source-control governance and Git profile                        |
-| Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                         | branch-operation governance and provider PR evidence             |
+| Work cue                                                                          | Start with                                                   | Add when needed                                                        |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| architecture review, quality attribute, tradeoff, emergent value                  | `knowledge:architecture:characteristics-tradeoffs`           | ADR practice and a domain page                                         |
+| decision rationale, alternatives, consequences, supersession                      | `knowledge:architecture:decision-records`                    | characteristic tradeoff page                                           |
+| DDD, Core Domain, value proposition, Domain Vision Statement                      | `knowledge:domain:ddd-strategic-design`                      | repository boundary and owner documents                                |
+| NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime         | `knowledge:architecture:nestjs-prisma-postgresql-platform`   | owning module, data-authority decision, and project baseline           |
+| LLM application, structured generation, tool calls, model evaluation              | `knowledge:ai:llm-application-engineering`                   | RAG lifecycle and evidence validation                                  |
+| RAG, retrieval, reranking, grounding, corpus lifecycle, deletion                  | `knowledge:ai:rag-knowledge-system-lifecycle`                | LLM application engineering and repository policy                      |
+| task context, knowledge reuse, reference composition, context budget              | `knowledge:operation:task-context-knowledge-reuse`           | relevant project reference and owner documents                         |
+| knowledge projection, task semantics, roles, normativity, derivation, compression | `knowledge:operation:knowledge-projection-contextualization` | task-context reuse, relevant owner sources, and consumer profile       |
+| agent role, persona, instructions, authority, knowledge use, dynamic composition  | `knowledge:operation:agent-role-persona-dynamic-composition` | Projection guidance, responsibility catalog, and project authority map |
+| evidence quality, truth checking, conflicting sources, multi-perspective review   | `knowledge:operation:evidence-cross-validation`              | repository policy                                                      |
+| stalled coordination, terminal polling, completion events, repeated waits         | `knowledge:operation:event-driven-orchestration`             | Orca capability profile and session supervision                        |
+| component-bounded parallel lanes, capacity, worktree placement, fan-in            | `knowledge:operation:bounded-parallel-lane-planning`         | issue intake and orchestration policy                                  |
+| worker/phase/PR completion, merge follow-up, issue/session close, cleanup         | `knowledge:operation:post-completion-reconciliation`         | delivery, work-item, knowledge and settlement owners                   |
+| Orca worktree, terminal, orchestration, automation, browser, artifact             | `knowledge:tool:orca-cli`                                    | source-control governance and Git profile                              |
+| Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                         | branch-operation governance and provider PR evidence                   |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed

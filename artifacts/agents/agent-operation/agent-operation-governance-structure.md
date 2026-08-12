@@ -8,10 +8,11 @@ This document explains how agent-operation guidance is managed inside:
 artifacts/agents/agent-operation/
 ```
 
-The package owns loop-aware agent roles and skills for context curation, safe
+The package owns loop-aware agent roles and skills for context curation,
+Knowledge Projection binding, dynamic-agent composition and validation, safe
 shared-document publication, plan slicing, skill routing, issue execution
-orchestration, and incremental execution across loop packages. Its
-current rules are expressed only through local package files under
+orchestration, and incremental execution across loop packages. Its current
+rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
 ## Artifact Layout
@@ -21,6 +22,9 @@ artifacts/agents/agent-operation/
   agent-operation-governance-structure.md
   agents/
     context-curator.yaml
+    knowledge-projection-curator.yaml
+    dynamic-agent-composition-designer.yaml
+    knowledge-role-validator.yaml
     document-integration-owner.yaml
     execution-bottleneck-inspector.yaml
     plan-slicer.yaml
@@ -107,6 +111,13 @@ When this package is used:
     Compose independent validation, source delivery and document publication
     owners around it; do not create a second completion orchestrator or let the
     coordinator acquire acceptance, merge, issue, knowledge or close authority.
+11. Bind `knowledge-projection-curator` before instructions are assembled for a
+    material knowledge-consuming agent. It produces a bounded binding report;
+    it does not accept the Projection or grant authority.
+12. Bind `dynamic-agent-composition-designer` only after registered-profile
+    coverage is explicitly insufficient. Bind `knowledge-role-validator` to
+    the exact immutable blueprint before dispatch. Author, validator, and
+    acceptance owner remain distinct.
 
 ## Guardrails
 
@@ -120,6 +131,8 @@ When this package is used:
   duration, terminal output, heartbeat freshness, or a single wait timeout.
 - Do not add a post-completion role when existing coordinator, validator and
   integration profiles already provide the distinct output contracts.
+- Do not synthesize a dynamic agent from a role label or persona alone, create a
+  new authority mode, or promote an ephemeral blueprint automatically.
 
 ## Guaranteed Local References
 
@@ -139,6 +152,9 @@ Common loop architecture references:
 
 - [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
+- [Agent Knowledge-role Governance](../../loop-architecture/core/agent-knowledge-role-governance.md)
+- [Dynamic Agent Composition Contract](../../loop-architecture/package/dynamic-agent-composition-contract/README.md)
+- [Knowledge-role Agent Instructions](./references/knowledge-role-agent-instructions.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
 - [Post-Completion Reconciliation](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)

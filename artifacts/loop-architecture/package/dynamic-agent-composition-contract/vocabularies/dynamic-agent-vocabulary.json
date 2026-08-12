@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "dynamic-agent-vocabulary/v1",
+  "responsibilityClasses": [
+    "orchestrator",
+    "domain_lead",
+    "builder",
+    "validator",
+    "integration_owner",
+    "specialist"
+  ],
+  "workKinds": [
+    "research",
+    "planning",
+    "design",
+    "implementation",
+    "debugging",
+    "review",
+    "testing",
+    "migration",
+    "operation",
+    "documentation",
+    "decision_support"
+  ],
+  "phaseViews": ["planning", "execution", "validation"],
+  "coverageGapTypes": [
+    "outcome_contract",
+    "evidence_domain",
+    "capability_isolation",
+    "independence",
+    "validation_contract"
+  ],
+  "instructionLayers": [
+    "framework_boundary",
+    "reusable_profile",
+    "loop_specialization",
+    "knowledge_projection",
+    "task_objective",
+    "runtime_narrowing"
+  ],
+  "personaNonImplications": ["permission", "expertise", "truth", "acceptance"],
+  "terminalDispositions": ["expired", "revised", "promotion_candidate", "quarantined"],
+  "authorityEffect": "none"
+}

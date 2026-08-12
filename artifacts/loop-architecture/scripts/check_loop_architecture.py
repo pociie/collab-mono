@@ -16,6 +16,7 @@ REQUIRED_PATHS = (
     "core/loop-execution-guardrails.md",
     "core/plan-execution-efficiency-governance.md",
     "core/agent-configuration-governance.md",
+    "core/agent-knowledge-role-governance.md",
     "core/ai-execution-governance.md",
     "core/runtime-work-session-governance.md",
     "core/slice-delivery-observability-governance.md",
@@ -33,6 +34,12 @@ REQUIRED_PATHS = (
     "package/loop-fitness-checks.md",
     "package/runtime-operation-convergence-contract.md",
     "package/agent-composition-binding-contract.md",
+    "package/dynamic-agent-composition-contract/README.md",
+    "package/dynamic-agent-composition-contract/schemas/dynamic-agent-blueprint.schema.json",
+    "package/dynamic-agent-composition-contract/vocabularies/dynamic-agent-vocabulary.json",
+    "package/dynamic-agent-composition-contract/examples/dynamic-agent-blueprint.example.json",
+    "package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs",
+    "package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs",
     "package/agent-capability-package/README.md",
     "package/agent-capability-package/schemas/source-agent-capability-manifest.schema.json",
     "package/agent-capability-package/scripts/check_agent_capability_package.py",
@@ -108,6 +115,19 @@ REQUIRED_PATHS = (
 )
 
 REQUIRED_CONTENT = {
+    "core/agent-knowledge-role-governance.md": (
+        "Persona Contract",
+        "Knowledge-use Contract",
+        "Instruction Contract",
+        "Dynamic-agent Synthesis",
+        "authorityEffect: none",
+    ),
+    "package/dynamic-agent-composition-contract/README.md": (
+        "dynamic-agent-blueprint/v1",
+        "coverage gap",
+        "ephemeral",
+        "report-only",
+    ),
     "core/ai-execution-governance.md": (
         "AI Execution Modes",
         "communication",

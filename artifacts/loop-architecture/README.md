@@ -46,6 +46,7 @@ artifacts/loop-architecture/
     pre-route-workflow-resolution.md
     agent-composition-governance.md
     agent-configuration-governance.md
+    agent-knowledge-role-governance.md
     ai-execution-governance.md
     model-cost-routing-governance.md
     execution-provenance-governance.md
@@ -75,6 +76,7 @@ artifacts/loop-architecture/
     agent-role-profile-contract.md
     agent-capability-package/
     agent-composition-binding-contract.md
+    dynamic-agent-composition-contract/
     agent-responsibility-catalog.json
     ai-execution-envelope-contract.md
     ai-execution-mode-catalog.json
@@ -159,6 +161,9 @@ For ordinary loop operation:
 7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
    when framework defaults, project profiles, loop-local agents and user
    runtime selection must resolve into one authority-bounded composition.
+   Apply [Agent Knowledge-role Governance](./core/agent-knowledge-role-governance.md)
+   when a bound agent consumes a Knowledge Projection, receives persona or
+   task-aware instructions, or is synthesized for an uncovered responsibility.
 8. [AI Execution Governance](./core/ai-execution-governance.md) when a request
    needs a high-level participation mode, capability decisions, and an evidence
    tier without confusing them with coordinator authority or execution surface.
@@ -241,6 +246,10 @@ For creating or reviewing a context-specific loop package:
 6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
    when a loop resolves framework, project, local and user configuration into
    provider-neutral responsibility and authority bindings.
+   Use the
+   [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
+   when registered profiles do not cover one bounded responsibility and the
+   loop must produce a validated ephemeral blueprint.
 7. [Source-Managed Agent Capability Package Contract](./package/agent-capability-package/README.md)
    when reusable project profiles need runtime-loadable instructions, skills,
    MCP adapter refs, or initialization assets without storing personal state.

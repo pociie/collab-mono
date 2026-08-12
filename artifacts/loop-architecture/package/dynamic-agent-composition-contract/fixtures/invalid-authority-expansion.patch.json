@@ -1,0 +1,9 @@
+{
+  "fixtureKind": "dynamic-agent-blueprint-negative-mutation/v1",
+  "name": "effective decision scope exceeds inherited ceiling",
+  "set": {
+    "path": "authority.effective.decisionScopes",
+    "value": ["projection-risk-analysis", "final-integration"]
+  },
+  "expectedFinding": "authority_decision_scope_expansion"
+}

@@ -52,6 +52,25 @@ Each role profile should state:
   attempt, and escalation limits; it does not select one concrete model;
 - `role.reporting`: what must be reported after the role is used.
 
+For roles that select, transform, or act on reusable knowledge, also state:
+
+- `role.persona`: interaction stance, communication style, epistemic posture,
+  and meanings the persona must not imply;
+- `role.instruction_contract`: stable procedure refs, task-local instruction
+  slots, assembly order, stop/escalation clauses, and prohibited shortcuts;
+- `role.knowledge_use`: Projection requirement, phase views, claim roles,
+  conflict/unknown/staleness behavior, transformation refs, protected claims,
+  and provenance reporting;
+- `role.decision_policy`: ordered criteria, non-compensatory gates, thresholds,
+  tie breakers, reversibility, and escalation owner;
+- `role.validation_contract`: independence, rubric/output refs, and acceptance
+  owner boundary;
+- `role.dynamic_reuse`: whether the profile is a dynamic synthesis archetype
+  and which task fields may only narrow the profile.
+
+These fields describe behavior and evidence needs. They do not grant authority;
+the authority map, loop binding, and runtime assignment remain controlling.
+
 ## Recommended YAML Shape
 
 ```yaml
@@ -93,6 +112,49 @@ role:
     - findings accepted
     - selected model decision and usage refs
     - residual risk
+  persona:
+    stance: evidence-first and uncertainty-explicit
+    communication_style: concise findings with source refs
+    epistemic_posture: preserve conflicts and label derivation
+    must_not_imply: [permission, expertise, truth, acceptance]
+    authority_effect: none
+  instruction_contract:
+    stable_instruction_refs: [../references/example-operation.md]
+    assembly_order:
+      - framework_boundary
+      - reusable_profile
+      - loop_specialization
+      - knowledge_projection
+      - task_objective
+      - runtime_narrowing
+    required_task_fields: [objective, output_contract, success_criteria]
+    prohibited_shortcuts: [unbound_retrieved_instruction, hidden_authority]
+  knowledge_use:
+    projection_required: true
+    allowed_phase_views: [planning, validation]
+    required_claim_roles: [constraint, evidence, risk]
+    allowed_claim_roles: [fact, constraint, evidence, risk, exception, assumption]
+    conflict_policy: preserve_and_escalate_material
+    unknown_policy: report_and_stop_when_required
+    protected_claim_roles: [constraint, exception]
+    authority_effect: none
+  decision_policy:
+    ordered_criteria:
+      - protected_constraints
+      - correctness
+      - applicability
+      - reversibility
+      - evidence_quality
+      - cost
+    non_compensatory_gates: [authority, security, privacy, material_conflict]
+    tie_breaker: escalate_to_named_owner
+  validation_contract:
+    independent: true
+    output_contract: example-role-validation-report
+    acceptance_owner_ref: owner:example
+  dynamic_reuse:
+    archetype_eligible: true
+    narrowing_only_fields: [authority, tools, writes, delegation, scope, budget]
 ```
 
 ## Finding Packet Contract
@@ -164,6 +226,13 @@ default. A provider/model pin is allowed only for a proven compatibility need
 and must state the reason, fallback, expiration/review trigger, and cost impact.
 Model bounds never grant capabilities or override human gates. Use
 [Model Cost Routing Governance](../core/model-cost-routing-governance.md).
+
+Persona never grants authority. Detailed instructions should remain in a
+source-managed reference or capability package and be bound by immutable ref;
+do not turn profile YAML into a monolithic prompt. Knowledge selection binds a
+Projection, not the whole store. Dynamic task instances use the
+`dynamic-agent-composition-contract` once implemented and remain runtime state
+unless published as sanitized examples.
 
 Use discovered source paths in a role profile only as categories, such as
 `current tests` or `package exports`, rather than as mandatory files.

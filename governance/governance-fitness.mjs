@@ -246,6 +246,26 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-010',
+    label: 'dynamic agent blueprint example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs',
+      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/examples/dynamic-agent-blueprint.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-011',
+    label: 'dynamic agent blueprint tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

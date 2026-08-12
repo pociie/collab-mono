@@ -1,0 +1,9 @@
+{
+  "fixtureKind": "dynamic-agent-blueprint-negative-mutation/v1",
+  "name": "blueprint author is its validator",
+  "set": {
+    "path": "output.validatorAgentId",
+    "value": "dynamic-agent-composition-designer"
+  },
+  "expectedFinding": "self_validation"
+}

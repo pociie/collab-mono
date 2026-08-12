@@ -88,9 +88,16 @@ Resolution rules:
 4. Apply user runtime selection only after the authority envelope is frozen.
 5. Materialize selected bindings as `.collab/memory` assignments with claims.
 6. Record the resolved source chain and any narrowed fields.
+7. Bind the accepted Knowledge Projection, persona, instruction assembly,
+   decision policy, and independent validation contract before dispatch.
 
 If a profile is missing, duplicated, wider than its parent contract, or has no
 distinct output, keep the binding `composition_unresolved` and do not dispatch.
+
+If no registered profile covers the outcome, use
+[Agent Knowledge-role Governance](agent-knowledge-role-governance.md) and the
+`dynamic-agent-composition-contract` once implemented.
+An ad hoc prompt is not a resolved configuration.
 
 Reusable instructions, skill refs, MCP adapter refs and initialization assets
 follow the

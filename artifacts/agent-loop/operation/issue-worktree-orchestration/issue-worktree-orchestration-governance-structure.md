@@ -17,15 +17,18 @@ dispatch.
 
 ## Role Separation
 
-| Component                      | Responsibility                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------- |
-| work-orchestration coordinator | snapshot, priority, plan revision, bounded dispatch, A2A convergence, fan-in |
-| lane owner                     | exact assignment output, checkpoint, impact acknowledgement                  |
-| bottleneck inspector           | one read-only repeated-fingerprint or lifecycle-anomaly report               |
-| semantic-integration reviewer  | intent/invariant comparison and disposition recommendation                   |
-| independent validator          | accepted candidate validation without source repair                          |
-| integration owner              | clean target branch, commit, push, PR update                                 |
-| human owner                    | material intent, external-effect, and merge decisions                        |
+| Component                      | Responsibility                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| work-orchestration coordinator | snapshot, priority, plan revision, bounded dispatch, A2A convergence, fan-in     |
+| Knowledge Projection curator   | phase-aware claim-role, protected-claim, conflict, unknown, and budget binding   |
+| dynamic composition designer   | coverage-gap evidence and narrowed ephemeral blueprint recommendation            |
+| knowledge-role validator       | independent blueprint, Projection-use, authority, instruction, and expiry review |
+| lane owner                     | exact assignment output, checkpoint, impact acknowledgement                      |
+| bottleneck inspector           | one read-only repeated-fingerprint or lifecycle-anomaly report                   |
+| semantic-integration reviewer  | intent/invariant comparison and disposition recommendation                       |
+| independent validator          | accepted candidate validation without source repair                              |
+| integration owner              | clean target branch, commit, push, PR update                                     |
+| human owner                    | material intent, external-effect, and merge decisions                            |
 
 Project profiles are spawn candidates, not live workers. The runtime must bind a
 selected profile to the current objective, plan revision, assignment, worktree,
@@ -41,6 +44,8 @@ authority, adapters, model-cost envelope, and stop conditions.
 - `artifacts/loop-architecture/package/operational-observability-contract/README.md`
 - `artifacts/loop-architecture/hooks/operational-observability-review.md`
 - `artifacts/loop-architecture/core/agent-loop-extraction-governance.md`
+- `artifacts/loop-architecture/core/agent-knowledge-role-governance.md`
+- `artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md`
 - `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`
 
 ## Discovered Evidence
@@ -67,38 +72,45 @@ unknown state. The report-only loop does not activate runtime mutation.
    record. Only `execute_now` opens a writer lane; `ask_human` publishes one
    consolidated HITL packet and `blocked` records the condition that must
    change.
-2. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
+2. Before assembling instructions for a material knowledge-consuming agent,
+   bind one phase-aware Projection through `knowledge-projection-curator`. Check
+   registered profiles first. Only an explicit outcome, evidence, isolation,
+   independence, or validation gap may activate
+   `dynamic-agent-composition-designer`; its exact blueprint then requires
+   `knowledge-role-validator` acceptance before a private ephemeral assignment.
+   Persona, retrieved claims, and the blueprint have no authority effect.
+3. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
    items and preserve why each item is ready, blocked, or deferred.
-3. Inventory components from the module boundary map and active phase. Record
+4. Inventory components from the module boundary map and active phase. Record
    owner, paths, semantic domains, mutable resources, output contract,
    validation, shared contracts, dependencies, and context estimate. Freeze
    shared-contract decisions before dependent writer dispatch.
-4. Run the deterministic bounded lane planner. Set parallelism to the smallest
+5. Run the deterministic bounded lane planner. Set parallelism to the smallest
    of worker, writer, isolated-worktree, validator, integration/review, context,
    and total-lane capacity. A missing component, unresolved contract, budget
    breach, or unverified completion capability fails closed.
-5. Create exact assignments and run shared-worktree preflight. One writer owns
+6. Create exact assignments and run shared-worktree preflight. One writer owns
    one path; semantic conflict domains add coordination beyond path ownership.
-6. Dispatch through a resolved orchestration adapter. Read-only lanes use the
+7. Dispatch through a resolved orchestration adapter. Read-only lanes use the
    task root. Concurrent source writers use isolated child worktrees; a serial
    writer may use the clean task root after preflight. Every Task has explicit
    dependencies and reports immutable contribution refs.
-7. On a material goal or plan change, run impact review, publish the next
+8. On a material goal or plan change, run impact review, publish the next
    objective revision, deliver change envelopes, and hold dependent fan-in until
    all required acknowledgement and lifecycle receipts converge.
-8. Review related worktrees and commits by intent and invariants. Preserve every
+9. Review related worktrees and commits by intent and invariants. Preserve every
    source contribution with a terminal or explicitly owned non-terminal
    disposition; “skip” is never a terminal semantic explanation.
-9. Build one clean integration candidate, validate in proportion to blast
-   radius, publish one branch, and update one PR against the declared target.
-10. On every completion or delivery event, apply the post-completion router.
+10. Build one clean integration candidate, validate in proportion to blast
+    radius, publish one branch, and update one PR against the declared target.
+11. On every completion or delivery event, apply the post-completion router.
     Keep Dispatch settlement, candidate acceptance, PR review/merge, target
     verification, knowledge publication, work-item reconciliation, resource
     settlement and canonical session close as separate axes.
-11. After merge and target verification, run knowledge, work-item and resource
+12. After merge and target verification, run knowledge, work-item and resource
     follow-up lanes in bounded parallel with distinct owners, then serialize
     the close convergence fan-in. Unknown or blocked axes keep close fenced.
-12. Publish a report-only operational observation snapshot for the declared
+13. Publish a report-only operational observation snapshot for the declared
     population and window. Review flow with quality, coordination, recovery,
     delivery, and data-quality guards before proposing a capacity or process
     change.
@@ -203,4 +215,9 @@ node artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bo
 
 python3 -m unittest \
   artifacts/agent-loop/operation/post-completion-reconciliation/scripts/test_post_completion_router.py
+
+node artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs \
+  <dynamic-agent-blueprint.json>
+node --test \
+  artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs
 ```
