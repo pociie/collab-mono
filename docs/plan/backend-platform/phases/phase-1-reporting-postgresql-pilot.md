@@ -50,6 +50,8 @@ test baseline.
 - Unit and focused adapter tests that do not require the Phase 2 shared test
   harness.
 - Root lockfile changes caused by the explicitly selected dependencies.
+- The Reporting entry in the central module boundary map, limited to the
+  service-owned Prisma config, schema, migration, and private generated paths.
 - Root Node runtime declarations limited to `.nvmrc` and the root
   `package.json` engine field, enforcing `>=22.22 <23` without changing
   workspaces, scripts, or TypeScript references.
@@ -58,8 +60,8 @@ test baseline.
 
 - Team, Workspace, Admin, Agent Runtime, Conversation, or provider adapter
   migration.
-- Root workspace membership, root script, or unrelated TypeScript reference
-  changes.
+- Root workspace membership, root script, unrelated boundary-map entries, or
+  unrelated TypeScript reference changes.
 - Global generated-model package or public Prisma exports.
 - Docker Compose, shared Testcontainers utilities, production Docker, CI
   migration delivery, data backfill, or live deployment.

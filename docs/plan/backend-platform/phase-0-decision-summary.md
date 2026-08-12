@@ -62,12 +62,15 @@ declarations, and dependency lockfile effects:
 - `apps/components/generic-sub-domain/reporting/adapters/outbound/postgresql/**`
 - `apps/components/generic-sub-domain/reporting/composition/**`
 - focused Reporting tests and private generated-client ignore/config paths
+- `config/project-structure/module-boundary-map.mjs`, limited to allowing the
+  accepted Reporting-owned Prisma config, schema, and private generated paths
 - `.nvmrc`
 - root `package.json` engine field only
 - root `package-lock.json`
 
-Root workspaces, root scripts, root TypeScript references, other packages, CI,
-Compose, production Docker, and deployment targets are not Phase 1 writes.
+Other boundary entries, root workspaces, root scripts, root TypeScript
+references, other packages, CI, Compose, production Docker, and deployment
+targets are not Phase 1 writes.
 
 ## Ownership And Deferred Operational Gates
 
