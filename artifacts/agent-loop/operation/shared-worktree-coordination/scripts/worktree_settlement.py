@@ -16,6 +16,7 @@ OPERATIONS = {
     "assess_writer",
     "resume",
     "settle_interruption",
+    "change_ref",
     "integrate",
     "retire",
     "abandon",
@@ -63,6 +64,7 @@ PROBLEM_FINGERPRINTS = {
     "worktree.target_drift",
     "worktree.duplicate_retained_contribution",
     "worktree.task_resource_leak",
+    "worktree.generated_output_provenance_gap",
 }
 CHILD_REASON_CODES = {
     "concurrent_writer_isolation", "different_accepted_git_base", "broad_or_destructive_tooling",
@@ -247,6 +249,94 @@ def require_domains(value: Any, name: str) -> tuple[str, ...]:
     if any(not item[0].isalnum() or any(char not in allowed for char in item) for item in result):
         raise ValueError(f"{name} contains an invalid semantic conflict domain")
     return result
+
+
+def require_generated_effects(value: Any) -> tuple[dict[str, Any], ...]:
+    if not isinstance(value, list):
+        raise ValueError("resources.generatedEffects must be an array")
+    effects: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for index, raw_effect in enumerate(value):
+        name = f"resources.generatedEffects[{index}]"
+        effect = require_object(raw_effect, name)
+        effect_id = require_string(effect.get("id"), f"{name}.id")
+        if effect_id in seen:
+            raise ValueError(f"duplicate generated effect id: {effect_id}")
+        seen.add(effect_id)
+        producer_assignment_id = require_string(
+            effect.get("producerAssignmentId"),
+            f"{name}.producerAssignmentId",
+        )
+        producer_command = require_string(effect.get("producerCommand"), f"{name}.producerCommand")
+        source_ref = require_commit(effect.get("sourceRef"), f"{name}.sourceRef")
+        path_roots = require_paths(effect.get("pathRoots"), f"{name}.pathRoots")
+        if not path_roots:
+            raise ValueError(f"{name}.pathRoots must be non-empty")
+        ignore_policy = require_enum(
+            effect.get("ignorePolicy"),
+            f"{name}.ignorePolicy",
+            {"ignored", "tracked", "unknown"},
+        )
+        reproducibility = require_enum(
+            effect.get("reproducibility"),
+            f"{name}.reproducibility",
+            {"reproducible", "non_reproducible", "unknown"},
+        )
+        settlement_policy = require_enum(
+            effect.get("settlementPolicy"),
+            f"{name}.settlementPolicy",
+            {"remove_before_ref_change", "retain_with_checkpoint", "commit_as_source", "unknown"},
+        )
+        state = require_enum(
+            effect.get("state"),
+            f"{name}.state",
+            {"planned", "present", "settled", "unknown"},
+        )
+        evidence_refs_raw = effect.get("evidenceRefs")
+        if not isinstance(evidence_refs_raw, list) or not evidence_refs_raw:
+            raise ValueError(f"{name}.evidenceRefs must be a non-empty array")
+        evidence_refs = tuple(sorted({require_string(item, f"{name}.evidenceRefs") for item in evidence_refs_raw}))
+        effects.append({
+            "id": effect_id,
+            "producerAssignmentId": producer_assignment_id,
+            "producerCommand": producer_command,
+            "sourceRef": source_ref,
+            "pathRoots": path_roots,
+            "ignorePolicy": ignore_policy,
+            "reproducibility": reproducibility,
+            "settlementPolicy": settlement_policy,
+            "state": state,
+            "evidenceRefs": evidence_refs,
+        })
+    return tuple(effects)
+
+
+def generated_effect_findings(
+    effects: tuple[dict[str, Any], ...],
+    snapshot: GitSnapshot,
+) -> tuple[list[Finding], set[str]]:
+    findings: list[Finding] = []
+    improvements: set[str] = set()
+    for effect in effects:
+        unknown_policy = (
+            effect["ignorePolicy"] == "unknown"
+            or effect["reproducibility"] == "unknown"
+            or effect["settlementPolicy"] == "unknown"
+            or effect["state"] == "unknown"
+        )
+        if unknown_policy:
+            improvements.add("worktree.generated_output_provenance_gap")
+            findings.append(Finding(
+                "generated_output_provenance_gap",
+                f"generated effect {effect['id']} lacks complete producer, ownership, or settlement evidence",
+            ))
+        if effect["state"] == "present" and effect["sourceRef"] != snapshot.head:
+            improvements.add("worktree.generated_output_provenance_gap")
+            findings.append(Finding(
+                "generated_output_source_drift",
+                f"generated effect {effect['id']} was produced at a different source ref",
+            ))
+    return findings, improvements
 
 
 def decision_report(
@@ -811,16 +901,67 @@ def evaluate(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
     version = data.get("schemaVersion")
     if version == 1:
         report = _evaluate_v1(data, snapshot)
-        return replace(report, findings=report.findings + (Finding("legacy_topology_unavailable", "v1 input cannot establish task-root topology readiness"), Finding("topology_migration_required", "supply v2 topology evidence before claiming root-only readiness")))
-    if version != 2:
-        raise ValueError("schemaVersion must be 1 or 2")
+        return replace(report, findings=report.findings + (
+            Finding("legacy_topology_unavailable", "v1 input cannot establish task-root topology readiness"),
+            Finding("topology_migration_required", "supply v2 topology evidence before claiming root-only readiness"),
+            Finding("legacy_generated_effects_unavailable", "v1 input cannot establish generated-output provenance"),
+            Finding("generated_effects_migration_required", "supply v3 generated-effect evidence before changing refs or settling the worktree"),
+        ))
+    if version not in {2, 3}:
+        raise ValueError("schemaVersion must be 1, 2, or 3")
     legacy = dict(data)
     legacy["schemaVersion"] = 1
     report = _evaluate_v1(legacy, snapshot)
     findings = _topology_findings(data)
-    if findings and report.decision.startswith("allow"):
-        return replace(report, decision="deny_topology", findings=report.findings + tuple(findings))
-    return replace(report, findings=report.findings + tuple(findings))
+    improvements = set(report.improvement_signals)
+    if version == 2:
+        findings.extend([
+            Finding("legacy_generated_effects_unavailable", "v2 input cannot establish generated-output provenance"),
+            Finding("generated_effects_migration_required", "supply v3 generated-effect evidence before changing refs or settling the worktree"),
+        ])
+    else:
+        resources = require_object(data.get("resources"), "resources")
+        effects = require_generated_effects(resources.get("generatedEffects"))
+        effect_findings, effect_improvements = generated_effect_findings(effects, snapshot)
+        findings.extend(effect_findings)
+        improvements.update(effect_improvements)
+        unsettled_effects = [effect for effect in effects if effect["state"] != "settled"]
+        if data.get("operation") == "change_ref" and unsettled_effects:
+            improvements.add("worktree.generated_output_provenance_gap")
+            findings.append(Finding(
+                "generated_output_ref_change_unsettled",
+                "a branch, checkout, rebase, or reset would cross source refs while generated filesystem effects remain unsettled",
+            ))
+            if report.decision.startswith("allow"):
+                return replace(
+                    report,
+                    decision="require_safe_checkpoint",
+                    next_action="settle each generated effect according to its recorded remove, checkpoint, or commit policy before changing refs",
+                    findings=report.findings + tuple(findings),
+                    improvement_signals=tuple(sorted(improvements)),
+                )
+    if findings and report.decision.startswith("allow") and any(
+        finding.code in {
+            "ambiguous_worktree_selector",
+            "worktree_selector_receipt_mismatch",
+            "task_root_placement_mismatch",
+            "orphan_delegated_child",
+            "invalid_delegated_child_reason",
+            "delegated_child_depth_exceeded",
+            "active_delegated_child_limit",
+            "unresolved_descendant",
+            "child_external_delivery_forbidden",
+            "non_leaf_integration_blocked",
+            "root_horizontal_integration_required",
+        }
+        for finding in findings
+    ):
+        report = replace(report, decision="deny_topology")
+    return replace(
+        report,
+        findings=report.findings + tuple(findings),
+        improvement_signals=tuple(sorted(improvements)),
+    )
 
 
 def print_markdown(report: Report) -> None:

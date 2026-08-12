@@ -67,6 +67,9 @@ A worktree snapshot contains:
 - porcelain-v1 `-z` manifest digest with rename and copy source/destination;
 - staged, unstaged, conflicted, and untracked exact path sets;
 - classified immutable content refs for safe untracked material;
+- generated-effect records with producer assignment/command, source HEAD,
+  output roots, ignore policy, reproducibility, settlement policy, state, and
+  evidence refs, including effects currently hidden by ignore rules;
 - exact dirty-path owners and unresolved paths;
 - active writer, reader, session, task, dispatch, and terminal refs;
 - path and semantic-domain claims;
@@ -79,6 +82,13 @@ The snapshot is stale when the HEAD, index, dirty manifest, claim set, target
 HEAD, contract digest, canonical offset, or external-effect status changes.
 Worktree comments and workspace cards may be included as observed metadata but
 never participate in the snapshot authority digest.
+
+Before changing the checked-out ref, use settlement operation `change_ref`.
+Any generated effect in `planned`, `present`, or `unknown` state requires a safe
+settlement receipt. Reproducible ignored output may be removed; non-reproducible
+output requires an immutable checkpoint; generated source may be committed only
+when the assignment explicitly selected and claimed it. A destination ref's
+ignore rules are not evidence of origin or ownership.
 
 ## Writer Eligibility Decision
 
@@ -213,6 +223,7 @@ Initial closed fingerprints include:
 - `worktree.target_drift`;
 - `worktree.duplicate_retained_contribution`;
 - `worktree.task_resource_leak`.
+- `worktree.generated_output_provenance_gap`.
 
 The report may recommend documentation, contract, hook, checker, adapter, or
 runtime changes. It must not automatically strengthen a policy from one
@@ -235,5 +246,6 @@ The first checker remains report-only. Hard-gate promotion requires fixtures
 for clean current work, same-slice dirty work, unrelated dirty work, second
 writer, untracked writer, interrupted dirty work, orphaned commit, target
 drift, lifecycle divergence, unknown external effects, read-only mutation,
-retirement denial, and preserved abandonment, followed by successful real
-runs and an explicit governance decision.
+retirement denial, preserved abandonment, generated-effect attribution, and
+ref-change settlement, followed by successful real runs and an explicit
+governance decision.

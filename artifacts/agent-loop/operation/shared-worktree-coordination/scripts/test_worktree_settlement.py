@@ -30,7 +30,7 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
     head = snapshot.head  # type: ignore[attr-defined]
     dirty_digest = snapshot.dirty_digest  # type: ignore[attr-defined]
     data: dict[str, object] = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "operation": "assess_writer",
         "expectedHead": head,
         "expectedDirtyDigest": dirty_digest,
@@ -85,6 +85,7 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
             "externalEffectsState": "none",
             "activeTaskOwnedResources": 0,
             "activeTerminals": 0,
+            "generatedEffects": [],
         },
         "approvals": {"abandon": False},
         "observations": [],
@@ -148,6 +149,85 @@ class WorktreeSettlementTests(unittest.TestCase):
         data.pop("topology")
         report = self.evaluate(data, self.snapshot)
         self.assertEqual("allow_current_writer", report.decision)
+
+    def test_v2_is_compatible_but_cannot_prove_generated_effects(self) -> None:
+        data = input_for(self.snapshot)
+        data["schemaVersion"] = 2
+        data["resources"].pop("generatedEffects")  # type: ignore[union-attr]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("allow_current_writer", report.decision)
+        self.assertIn("legacy_generated_effects_unavailable", [item.code for item in report.findings])
+
+    def test_blocks_ref_change_until_generated_output_is_settled(self) -> None:
+        data = input_for(self.snapshot, operation="change_ref")
+        data["resources"]["generatedEffects"] = [{  # type: ignore[index]
+            "id": "prisma-client",
+            "producerAssignmentId": "writer-1",
+            "producerCommand": "npm run prisma:generate",
+            "sourceRef": self.snapshot.head,
+            "pathRoots": ["generated/prisma"],
+            "ignorePolicy": "ignored",
+            "reproducibility": "reproducible",
+            "settlementPolicy": "remove_before_ref_change",
+            "state": "present",
+            "evidenceRefs": ["package.json#scripts.prisma:generate"],
+        }]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("require_safe_checkpoint", report.decision)
+        self.assertIn("generated_output_ref_change_unsettled", [item.code for item in report.findings])
+
+    def test_allows_ref_change_after_generated_output_settlement(self) -> None:
+        data = input_for(self.snapshot, operation="change_ref")
+        data["resources"]["generatedEffects"] = [{  # type: ignore[index]
+            "id": "prisma-client",
+            "producerAssignmentId": "writer-1",
+            "producerCommand": "npm run prisma:generate",
+            "sourceRef": self.snapshot.head,
+            "pathRoots": ["generated/prisma"],
+            "ignorePolicy": "ignored",
+            "reproducibility": "reproducible",
+            "settlementPolicy": "remove_before_ref_change",
+            "state": "settled",
+            "evidenceRefs": ["receipt:generated-output-removed"],
+        }]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("allow_current_writer", report.decision)
+
+    def test_ref_change_does_not_mask_existing_lifecycle_block(self) -> None:
+        data = input_for(self.snapshot, operation="change_ref")
+        data["lifecycle"]["unresolvedEvents"] = 1  # type: ignore[index]
+        data["resources"]["generatedEffects"] = [{  # type: ignore[index]
+            "id": "prisma-client",
+            "producerAssignmentId": "writer-1",
+            "producerCommand": "npm run prisma:generate",
+            "sourceRef": self.snapshot.head,
+            "pathRoots": ["generated/prisma"],
+            "ignorePolicy": "ignored",
+            "reproducibility": "reproducible",
+            "settlementPolicy": "remove_before_ref_change",
+            "state": "present",
+            "evidenceRefs": ["package.json#scripts.prisma:generate"],
+        }]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("require_lifecycle_reconciliation", report.decision)
+        self.assertIn("generated_output_ref_change_unsettled", [item.code for item in report.findings])
+
+    def test_reports_unknown_generated_output_provenance(self) -> None:
+        data = input_for(self.snapshot)
+        data["resources"]["generatedEffects"] = [{  # type: ignore[index]
+            "id": "unknown-output",
+            "producerAssignmentId": "writer-1",
+            "producerCommand": "tool generate",
+            "sourceRef": self.snapshot.head,
+            "pathRoots": ["generated/output"],
+            "ignorePolicy": "unknown",
+            "reproducibility": "unknown",
+            "settlementPolicy": "unknown",
+            "state": "unknown",
+            "evidenceRefs": ["observation:unclassified-output"],
+        }]
+        report = self.evaluate(data, self.snapshot)
+        self.assertIn("worktree.generated_output_provenance_gap", report.improvement_signals)
 
     def test_blocks_ambiguous_selector_and_unsettled_descendant(self) -> None:
         data = input_for(self.snapshot)

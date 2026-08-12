@@ -171,8 +171,19 @@ During implementation:
 - add or update tests when behavior changes;
 - update docs when the change affects module responsibility or operating
   intent;
-- leave generated files alone unless the task is explicitly about generated
-  artifacts.
+- treat generated runtime code as a filesystem effect, not automatically as
+  source. Before running an install, typecheck, build, test, or generator that
+  can write outside ignored caches, record the producer command, source HEAD,
+  output roots, ignore/tracking rule, reproducibility, settlement policy, and
+  evidence refs in the assignment. A generated client may be required by the
+  runtime while still being regenerated rather than committed.
+- leave generated files alone unless the task explicitly selects them as
+  committed source or the recorded settlement policy authorizes removal.
+- before checkout, switch, rebase, reset, or another ref-changing operation,
+  settle every present generated effect: remove reproducible ignored output,
+  preserve non-reproducible output in a digest-bound checkpoint, or commit
+  explicitly selected generated source. Record the receipt before changing
+  refs; do not rely on the destination ref's ignore rules to classify leftovers.
 
 ## Verification Gate
 
@@ -241,6 +252,14 @@ path in the accepted slice and the worktree checkpoint is fresh. Route a known
 disjoint writer to a child; quarantine writes and resolve ownership when the
 writer or dirty state is untracked. Orca lineage and the selected Git base are
 separate facts and both must be recorded.
+
+Use settlement operation `change_ref` before a command changes the checked-out
+source ref when the assignment ran a filesystem-producing tool. Version 3 of
+the settlement input records each generated effect and returns
+`require_safe_checkpoint` while any effect is still planned, present, or
+unknown. Version 4 of shared-worktree preflight requires the corresponding
+generated-output policy at dispatch, so later sessions can attribute output to
+its producer without reconstructing terminal history.
 
 Different child worktrees isolate local edits but may still conflict when they
 target the same integration branch, exact paths, schema, public contract,

@@ -9,6 +9,8 @@ Run this hook:
 - after a terminal, worker, task, or session interruption;
 - when a requirement change pauses, supersedes, or transfers active work;
 - before integration, abandonment, or worktree retirement;
+- before checkout, switch, rebase, reset, or another ref-changing operation
+  after a filesystem-producing command;
 - when Git, Orca, task, terminal, session, or contribution state disagree.
 
 Apply the
@@ -27,10 +29,17 @@ cross-worktree path and semantic-domain conflicts.
    projection facts.
 5. Capture contribution, review, integration, reachability, validation,
    external-effect, and task-owned resource state.
-6. Map every dirty path and semantic conflict domain to a current owner or mark
+6. Capture each generated effect even when it is ignored: producer assignment
+   and command, source HEAD, output roots, ignore policy, reproducibility,
+   settlement policy, state, and evidence refs.
+7. Map every dirty path and semantic conflict domain to a current owner or mark
    it unresolved.
-7. Record mismatches as closed improvement fingerprints; do not repair state
+8. Record mismatches as closed improvement fingerprints; do not repair state
    during capture.
+
+For `change_ref`, return `require_safe_checkpoint` while a generated effect is
+planned, present, or unknown. The next action must name the recorded removal,
+checkpoint, or commit policy and preserve its receipt before the ref changes.
 
 ## Decide Current Or Child
 
@@ -120,7 +129,9 @@ checkpoint and recovery refs, lifecycle/external-effect status, contribution
 retention, improvement fingerprints, and exact next action.
 Legacy v1 input preserves its prior decision and appends the findings
 `legacy_topology_unavailable` and `topology_migration_required`; it cannot
-prove root-only topology readiness.
+prove root-only topology readiness or generated-effect provenance. Version 2
+adds topology but remains compatible-only for generated effects. Version 3 is
+the current input and requires `resources.generatedEffects`.
 
 The hook must not edit source, create a child, transfer ownership, acknowledge
 a Task, stop a terminal, integrate a commit, or remove a worktree.

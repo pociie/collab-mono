@@ -26,6 +26,11 @@ may this assignment continue in the observed worktree?
   -> no, lifecycle diverged: reconcile canonical facts before source work
 ```
 
+Generated runtime clients, registries, schemas, and other tool outputs are
+filesystem effects even when Git ignores them. Runtime necessity does not make
+them committed source: the assignment records whether they are reproducible
+ignored output, non-reproducible evidence, or explicitly tracked source.
+
 ## Task-Root-First Topology
 
 The **Task Root Worktree** is the one explicitly selected worktree for a task;
@@ -154,6 +159,14 @@ writers by accident.
 
 ## Checkpoint Boundaries
 
+Record generated effects that may be invisible to `git status`: producer
+assignment and command, source HEAD, output roots, ignore/tracking policy,
+reproducibility, settlement policy, current state, and evidence refs. Before a
+checkout, switch, rebase, reset, or equivalent ref change, require every
+present effect to be removed, checkpointed, or committed according to that
+policy. Otherwise a destination ref can expose an ignored output as anonymous
+untracked work and sever it from the producing assignment.
+
 Capture a worktree-aware checkpoint:
 
 - before writer activation;
@@ -253,7 +266,8 @@ have prevented recurrence.
 
 Examples include stale worktree comments, read-only validator mutation,
 terminal/canonical lifecycle divergence, unknown dirty ownership, duplicate
-review worktrees, target drift, and resource leaks. Do not grow `AGENTS.md`
+review worktrees, target drift, generated-output provenance loss, and resource
+leaks. Do not grow `AGENTS.md`
 with incident history; route stable guidance here and encode repeated defects
 in fixtures.
 

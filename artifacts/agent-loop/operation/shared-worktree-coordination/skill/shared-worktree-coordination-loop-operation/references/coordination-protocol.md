@@ -10,6 +10,9 @@ Record:
   messages;
 - `assignment`: task, child worktree, branch, exact read/write/excluded paths,
   semantic conflict domains, and integration predecessors;
+- `generated_outputs`: producer commands, source HEADs, output roots,
+  ignore/tracking rules, reproducibility, settlement policies, and evidence
+  refs for any install, validation, build, test, or generator side effect;
 - `delivery`: output contract, validation, reviewer, commit policy, integration
   owner;
 - `control`: governing contract ids and digests, dependency gate, timeout, retry
@@ -101,5 +104,6 @@ target. Only a new accepted review may move it to `integration_ready`.
 | retry exhausted                         | settle blocked/escalated; do not recreate the same correction task         |
 | interrupted dirty work, owner known     | create a safety checkpoint, then plan resume, transfer, fork, or preserve  |
 | interrupted dirty work, owner unknown   | quarantine mutation and resolve ownership                                  |
+| ref change with generated effect        | remove, checkpoint, or commit it by policy; record the receipt first       |
 | clean orphaned commit                   | preserve and assign read-only independent review                           |
 | retirement requested                    | require clean state, settled lifecycle/effects/resources, reachable result |

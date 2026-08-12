@@ -18,6 +18,8 @@ worker commit into a target branch.
 - contribution commit, parent, and state when a contribution already exists;
 - retained branch, tag, or remote ref for worktree retirement;
 - integration owner, reviewer, dependency gate, retry budget, and commit policy;
+- filesystem-producing commands with source HEAD, generated-output roots,
+  ignore/tracking rule, reproducibility, settlement policy, and evidence refs;
 - queued accepted contributions and unresolved lifecycle events.
 - task-root id, exact non-empty `id:` or `path:` selector resolution,
   worker-start receipt, and
@@ -88,6 +90,7 @@ acknowledge an event, or change a task from this report-only hook.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).
-Its current input schema is v3; v2 remains readable, preserves its prior
-decision, and appends `legacy_topology_unavailable` plus
-`topology_migration_required`; it never proves root-only topology readiness.
+Its current input schema is v4. Version 3 remains readable but cannot prove
+generated-output provenance; version 2 additionally cannot prove task-root
+topology. Legacy inputs preserve their prior decision and append migration
+findings rather than silently inferring missing evidence.
