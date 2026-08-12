@@ -42,6 +42,7 @@
     "zod": "4.1.12"
   },
   "devDependencies": {
+    "@nestjs/cli": "10.4.9",
     "@testcontainers/postgresql": "12.1.0",
     "@vitejs/plugin-rsc": "^0.5.27",
     "dotenv": "17.4.2",
@@ -63,7 +64,7 @@
     "prisma:validate": "prisma validate --config prisma.config.ts",
     "prisma:migrate:dev": "prisma migrate dev --config prisma.config.ts",
     "prisma:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
-    "dev": "tsc -p tsconfig.json --watch",
+    "dev": "nest start --watch --config nest-cli.json",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   }
