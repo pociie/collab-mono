@@ -1,6 +1,6 @@
 # Event-Driven Orchestration Supervision Roadmap
 
-- Plan status: `active`
+- Plan status: `completed`
 
 ## Plan Contract
 
@@ -43,3 +43,8 @@ Completion requires validated loop and agent bindings, deterministic
 checkpoint routing with the recorded startup-stall regression, source and
 knowledge documentation, repository fitness, settled Orca worker resources,
 and a draft pull request. `worker_done` alone is not acceptance.
+
+## Delivery Record
+
+- Draft pull request: `pociie/collab-mono#68`.
+- Issue #67 remains open for runtime enforcement promotion and shadow DoD.

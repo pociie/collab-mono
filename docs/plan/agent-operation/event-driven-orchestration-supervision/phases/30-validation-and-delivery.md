@@ -1,7 +1,7 @@
 # Phase 30: Validation And Delivery
 
 - Phase ID: `event-supervision-validation-delivery`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/event-driven-orchestration-supervision/00-roadmap.md`
 - Phase revision: `1`
 - Owner: `owner:bounded-integration`
@@ -137,7 +137,8 @@ commit preserve work; no broad cleanup or history rewrite is required.
 ## Evidence
 
 Preserve validation, commit, push, PR and worker-settlement receipts outside
-mutable prose. GitHub receives only a sanitized summary.
+mutable prose. GitHub receives only a sanitized summary. Draft pull request
+`pociie/collab-mono#68` is the durable delivery projection for this phase.
 
 ## Outputs
 
