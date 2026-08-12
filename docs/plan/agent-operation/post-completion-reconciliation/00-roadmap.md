@@ -1,6 +1,6 @@
 # Post-Completion Reconciliation Roadmap
 
-- Plan status: `active`
+- Plan status: `completed`
 
 ## Plan Contract
 
@@ -52,3 +52,16 @@ decision schemas, a deterministic report-only router with adversarial tests,
 existing-agent composition, issue-execution integration, cataloged metrics,
 knowledge and project references, accepted repository fitness, target-drift
 reconciliation, and an updated draft pull request.
+
+## Delivery Record
+
+- Feature commit: `3cc54de4757d705c9358f11860112a95f05dd276`.
+- Target refresh: `d1cb3b16d30e303ddb55a2e1c2a1f18bcae4ad3d`.
+- Validated integration head:
+  `c87f056ec6a61ffd7786d655d7bfb4ea2484a3f2`; this completion projection is
+  published by a forward-only documentation commit in the same pull request.
+- Draft pull request: `pociie/collab-mono#68`.
+- Provider reconciliation observed the pull request as mergeable with the
+  published head and refreshed target. Review, merge, post-merge verification,
+  Issue #67 closure, enforcement promotion, and worktree retirement remain
+  successor lifecycle decisions rather than completed effects of this plan.
