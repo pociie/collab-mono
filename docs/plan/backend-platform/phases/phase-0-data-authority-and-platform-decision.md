@@ -1,7 +1,7 @@
 # Phase 0: Data Authority And Platform Decision
 
 - Phase ID: `phase-0-data-authority-and-platform-decision`
-- Plan status: `planned`
+- Plan status: `completed`
 - Plan ref: `docs/plan/backend-platform/nestjs-prisma-postgresql-adoption-roadmap.md`
 - Phase revision: `1`
 - Owner: `backend-platform-architecture-owner`
@@ -176,3 +176,7 @@ settlement, and transition record outside mutable plan prose where required.
 Produce accepted ADRs, a data-authority matrix, dependency/image compatibility
 baseline, pilot compatibility contract, exact Phase 1 write set, validation
 receipt, and either a completion transition or a typed blocked/replan decision.
+
+The accepted outputs are consolidated in the
+[Phase 0 decision summary](../phase-0-decision-summary.md). Mutable acceptance,
+settlement, and transition evidence remains under the canonical state ref.

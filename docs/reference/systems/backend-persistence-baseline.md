@@ -28,13 +28,14 @@ Woodpecker configuration has a Docker Compose file; there is no application
 PostgreSQL Compose service or application production Dockerfile in the
 observed baseline.
 
-The recommended first implementation slice is the Reporting service. It is
+The accepted first implementation slice is the Reporting service. It is
 already a NestJS service, owns repository and event-journal ports, and currently
 selects an in-memory composition. That makes it a smaller PostgreSQL pilot than
 changing Team or Workspace, whose Notion and Obsidian adapters carry product
-storage semantics and provisioning behavior. This is a proposed sequencing
-decision and requires plan readiness and architecture acceptance before code
-changes.
+storage semantics and provisioning behavior. The project operator accepted
+this sequencing and PostgreSQL authority on 2026-08-12; the exact boundary is
+recorded in the
+[Phase 0 decision summary](../../plan/backend-platform/phase-0-decision-summary.md).
 
 ## Scope And Applicability
 
@@ -51,18 +52,18 @@ preserved.
 
 ## Knowledge Claims
 
-| Claim ID                         | Kind             | Statement                                                                                                                                                                                                                                             | Confidence | Source refs                                                                                              |
-| -------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| `claim:baseline:nest-existing`   | fact             | Admin, Board, Chat Gateway, Reporting, and both Plugin Catalog runtimes already declare NestJS dependencies; Admin, Board, Chat Gateway, and Reporting expose concrete Nest modules.                                                                  | high       | `source:repo:package-manifests`, `source:repo:nest-modules`                                              |
-| `claim:baseline:stack-gap`       | observation      | Prisma, `@prisma/adapter-pg`, `pg`, `@nestjs/config`, Testcontainers, and PGlite are not present in the root lockfile or workspace manifests at the baseline.                                                                                         | high       | `source:repo:dependency-search`                                                                          |
-| `claim:baseline:config-gap`      | fact             | Backend runtimes primarily use custom option resolvers and direct `process.env` reads; Zod exists in selected packages but is not wired through a shared Nest `ConfigModule` bootstrap contract.                                                      | high       | `source:repo:runtime-options`, `source:repo:dependency-search`                                           |
-| `claim:baseline:notion-obsidian` | fact             | Team Collaboration and Workspace own concrete outbound Notion and Obsidian adapters; Admin and Board composition select these adapters through storage configuration and factories.                                                                   | high       | `source:repo:team-storage`, `source:repo:workspace-storage`                                              |
-| `claim:baseline:sqlite`          | fact             | Agent Runtime uses `node:sqlite` for workspace-local session, model-cost, projection, and work-history records under `.collab/memory`; Admin uses `node:sqlite` for its local control/security store.                                                 | high       | `source:repo:agent-sqlite`, `source:repo:admin-sqlite`                                                   |
-| `claim:baseline:memory-defaults` | fact             | Conversation composition and Reporting runtime select in-memory repositories or journals by default; additional in-memory adapters support Agent Runtime, Workspace workflow journals, Chat Gateway coordination, and tests.                          | high       | `source:repo:conversation-composition`, `source:repo:reporting-providers`, `source:repo:memory-search`   |
-| `claim:baseline:redis-state`     | fact             | Conversation contains Redis-compatible channel, execution, and share-session adapters, but no concrete Redis client dependency or current Chat Gateway composition binding was observed; the active share-session provider selects in-memory storage. | high       | `source:repo:conversation-redis`, `source:repo:gateway-composition`, `source:repo:package-manifests`     |
-| `claim:baseline:infra-gap`       | observation      | The repository has Dapr runtime profiles and a Woodpecker Docker Compose file, but no application PostgreSQL Compose service, Testcontainers setup, Prisma schema, or application production Dockerfile at the baseline.                              | high       | `source:repo:infra-inventory`, `source:repo:dependency-search`                                           |
-| `claim:baseline:reporting-pilot` | inference        | Reporting is the lowest-coupling first relational persistence pilot because it already exposes repository/event-journal ports, runs in NestJS, and currently loses data on process restart through its selected in-memory composition.                | medium     | `source:repo:reporting-readme`, `source:repo:reporting-providers`, `source:local:module-operating-model` |
-| `claim:baseline:no-big-bang`     | decision-context | PostgreSQL adoption should not perform a big-bang replacement of Notion, Obsidian, SQLite, Redis, or all in-memory adapters; every data class needs an explicit authority, durability, synchronization, and cutover decision.                         | high       | `source:local:engineering-operating-model`, `source:knowledge:platform-profile`                          |
+| Claim ID                         | Kind             | Statement                                                                                                                                                                                                                                             | Confidence | Source refs                                                                                                                                |
+| -------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `claim:baseline:nest-existing`   | fact             | Admin, Board, Chat Gateway, Reporting, and both Plugin Catalog runtimes already declare NestJS dependencies; Admin, Board, Chat Gateway, and Reporting expose concrete Nest modules.                                                                  | high       | `source:repo:package-manifests`, `source:repo:nest-modules`                                                                                |
+| `claim:baseline:stack-gap`       | observation      | Prisma, `@prisma/adapter-pg`, `pg`, `@nestjs/config`, Testcontainers, and PGlite are not present in the root lockfile or workspace manifests at the baseline.                                                                                         | high       | `source:repo:dependency-search`                                                                                                            |
+| `claim:baseline:config-gap`      | fact             | Backend runtimes primarily use custom option resolvers and direct `process.env` reads; Zod exists in selected packages but is not wired through a shared Nest `ConfigModule` bootstrap contract.                                                      | high       | `source:repo:runtime-options`, `source:repo:dependency-search`                                                                             |
+| `claim:baseline:notion-obsidian` | fact             | Team Collaboration and Workspace own concrete outbound Notion and Obsidian adapters; Admin and Board composition select these adapters through storage configuration and factories.                                                                   | high       | `source:repo:team-storage`, `source:repo:workspace-storage`                                                                                |
+| `claim:baseline:sqlite`          | fact             | Agent Runtime uses `node:sqlite` for workspace-local session, model-cost, projection, and work-history records under `.collab/memory`; Admin uses `node:sqlite` for its local control/security store.                                                 | high       | `source:repo:agent-sqlite`, `source:repo:admin-sqlite`                                                                                     |
+| `claim:baseline:memory-defaults` | fact             | Conversation composition and Reporting runtime select in-memory repositories or journals by default; additional in-memory adapters support Agent Runtime, Workspace workflow journals, Chat Gateway coordination, and tests.                          | high       | `source:repo:conversation-composition`, `source:repo:reporting-providers`, `source:repo:memory-search`                                     |
+| `claim:baseline:redis-state`     | fact             | Conversation contains Redis-compatible channel, execution, and share-session adapters, but no concrete Redis client dependency or current Chat Gateway composition binding was observed; the active share-session provider selects in-memory storage. | high       | `source:repo:conversation-redis`, `source:repo:gateway-composition`, `source:repo:package-manifests`                                       |
+| `claim:baseline:infra-gap`       | observation      | The repository has Dapr runtime profiles and a Woodpecker Docker Compose file, but no application PostgreSQL Compose service, Testcontainers setup, Prisma schema, or application production Dockerfile at the baseline.                              | high       | `source:repo:infra-inventory`, `source:repo:dependency-search`                                                                             |
+| `claim:baseline:reporting-pilot` | decision-context | Reporting is the accepted first relational persistence pilot because it already exposes repository/event-journal ports, runs in NestJS, and currently loses data on process restart through its selected in-memory composition.                       | high       | `source:repo:reporting-readme`, `source:repo:reporting-providers`, `source:local:module-operating-model`, `source:local:phase-0-decisions` |
+| `claim:baseline:no-big-bang`     | decision-context | PostgreSQL adoption should not perform a big-bang replacement of Notion, Obsidian, SQLite, Redis, or all in-memory adapters; every data class needs an explicit authority, durability, synchronization, and cutover decision.                         | high       | `source:local:engineering-operating-model`, `source:knowledge:platform-profile`                                                            |
 
 ## Sources And Provenance
 
@@ -86,6 +87,7 @@ preserved.
 | `source:local:module-operating-model`      | owner-document      | [Module Operating Model](../../architecture/module-operating-model.md)                                                                                                         | same baseline                                                          | `claim:baseline:reporting-pilot`                                                    | Architecture guidance only.                                         |
 | `source:local:engineering-operating-model` | owner-document      | [Engineering Operating Model](../../architecture/engineering-operating-model.md)                                                                                               | same baseline                                                          | `claim:baseline:no-big-bang`                                                        | Decision support only.                                              |
 | `source:knowledge:platform-profile`        | owner-document      | [NestJS, Prisma, and PostgreSQL application platform](../../../artifacts/knowledge/architecture/nestjs-prisma-postgresql-application-platform.md)                              | initial profile 2026-08-12                                             | `claim:baseline:no-big-bang`                                                        | Reusable guidance, not project-state evidence.                      |
+| `source:local:phase-0-decisions`           | owner-decision      | [Phase 0 decision summary](../../plan/backend-platform/phase-0-decision-summary.md)                                                                                            | accepted 2026-08-12                                                    | `claim:baseline:reporting-pilot`                                                    | Authorizes Reporting only; no other store is promoted.              |
 
 ## Current Capability Map
 
@@ -128,9 +130,10 @@ preserved.
 | production delivery             | deployment/CI owners                                         | Docker image, migration job, readiness, rollback evidence            | app startup racing migrations or unbounded pools                |
 | legacy coexistence              | Team, Workspace, Admin, Agent Runtime, Conversation owners   | per-store retain/migrate/synchronize decisions                       | data loss, dual-write divergence, secret exposure               |
 
-## Recommended Pilot Boundary
+## Accepted Pilot Boundary
 
-Reporting is the recommended pilot, subject to readiness review:
+Reporting is the accepted pilot under the Phase 0 decision and readiness
+review:
 
 1. Keep report domain, application ports, commands, readers, and public exports
    unchanged.
@@ -170,8 +173,8 @@ Compose`, `database migration plan`, `storage source of truth`.
 
 ## Unknowns And Conflicts
 
-- No accepted project ADR currently identifies PostgreSQL as the source of
-  truth for any listed data class.
+- PostgreSQL is accepted as canonical only for Reporting production-like
+  aggregate streams and journals; no other listed data class is promoted.
 - The intended production deployment topology and replica count were not found
   in the inspected source; pool budgets cannot yet be selected.
 - Existing Notion/Obsidian production data volume, external-edit frequency,
@@ -203,5 +206,7 @@ review, owner approval, and validation evidence.
 
 ## Change History
 
+- 2026-08-12: Recorded the accepted Reporting pilot and linked the Phase 0
+  authority decision without changing other store dispositions.
 - 2026-08-12: Recorded the initial backend runtime and persistence baseline and
   proposed Reporting as the first bounded PostgreSQL pilot.
