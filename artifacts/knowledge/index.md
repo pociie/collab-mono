@@ -25,10 +25,11 @@ tool mutation.
 
 ## Tools
 
-| Knowledge ID              | Type     | Status  | Tags                                                         | Page                                                                |
-| ------------------------- | -------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `knowledge:tool:orca-cli` | `system` | current | Orca, worktree, terminal, orchestration, automation, browser | [Orca CLI capability profile](tools/orca-cli-capability-profile.md) |
-| `knowledge:tool:git`      | `system` | current | Git, commit, branch, worktree, remote, delivery              | [Git capability profile](tools/git-capability-profile.md)           |
+| Knowledge ID                                 | Type     | Status  | Tags                                                                     | Page                                                                                                            |
+| -------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `knowledge:tool:docker-buildkit-buildx-bake` | `system` | current | Docker, BuildKit, Buildx, Bake, OCI, linux/amd64, GHCR, SBOM, provenance | [Docker BuildKit, Buildx, and Bake capability profile](tools/docker-buildkit-buildx-bake-capability-profile.md) |
+| `knowledge:tool:orca-cli`                    | `system` | current | Orca, worktree, terminal, orchestration, automation, browser             | [Orca CLI capability profile](tools/orca-cli-capability-profile.md)                                             |
+| `knowledge:tool:git`                         | `system` | current | Git, commit, branch, worktree, remote, delivery                          | [Git capability profile](tools/git-capability-profile.md)                                                       |
 
 ## Retrieval Rules
 

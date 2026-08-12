@@ -7,7 +7,6 @@ import {
   HttpException,
   HttpStatus,
   Inject,
-  Optional,
   Param,
   Post,
   Req,
@@ -28,7 +27,6 @@ import {
   type ReportSecurityHttpRequest,
 } from './adapters/inbound/http/report-http-security.js';
 import { REPORT_SECURITY_OPTIONS, REPORT_SESSIONS } from './providers/report.tokens.js';
-import { ReportingPrismaClientService } from './composition/runtime/reporting-prisma-client.service.js';
 
 interface DeployMissionBody {
   reportId: string;
@@ -62,9 +60,6 @@ export class ReportHttpController {
     private readonly sessions: ReportSessionAuthorityReader,
     @Inject(REPORT_SECURITY_OPTIONS)
     private readonly security: ReportingSecurityOptions,
-    @Optional()
-    @Inject(ReportingPrismaClientService)
-    private readonly database?: ReportingPrismaClientService,
   ) {}
 
   /**
@@ -102,15 +97,6 @@ export class ReportHttpController {
       if (error instanceof HttpException) throw error;
       throw safeReportHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'service.unavailable', true);
     }
-  }
-
-  @Get('health')
-  @HttpCode(200)
-  async health() {
-    if (this.database && !(await this.database.isReady())) {
-      throw safeReportHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'service.unavailable', true);
-    }
-    return { ok: true };
   }
 
   @Get(':reportId')

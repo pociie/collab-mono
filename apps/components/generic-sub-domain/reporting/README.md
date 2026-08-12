@@ -118,8 +118,10 @@ npm --prefix apps/components/generic-sub-domain/reporting run dev
 ```
 
 The watch command uses the package-local Nest CLI configuration and restarts
-the host process after TypeScript changes. Check `/report/health` on the
-configured `REPORT_HTTP_PORT` (default `3004`). Use
+the host process after TypeScript changes. Check `/liveness` for process-only
+health and `/readiness` for runtime acceptance plus database access on the
+configured `REPORT_HTTP_PORT` (default `3004`). `/report/health` remains a
+compatibility alias for `/readiness`. Use
 `npm --prefix apps/infra run postgresql:logs` for bounded database logs and
 `npm --prefix apps/infra run postgresql:stop` for an ordinary stop that keeps
 the named volume. The separately documented reset command is destructive and
@@ -136,6 +138,45 @@ This focused gate is intentionally separate from the default unit-test command.
 PGlite is not an accepted substitute. CI must expose a Docker API before adding
 this command to the required workflow; changing that runner capability requires
 owner approval.
+
+## Phase 3B Container Build
+
+The production image uses Docker BuildKit with Buildx Bake. It is built for
+`linux/amd64`, runs as the non-root `node` user, and uses the exact source
+commit in its OCI revision label and SHA tag alias. Runtime code and
+dependencies remain root-owned and read-only to the process; `/tmp` is the only
+declared writable scratch path.
+
+Use the canonical wrapper for every evidence-bearing build. It rejects dirty or
+untracked source and rejects a `GIT_SHA` that differs from the checked-out
+commit.
+
+From the repository root, inspect the resolved target before building:
+
+```sh
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  --print reporting-local
+```
+
+Load the image into the local Docker image store without publishing it:
+
+```sh
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  reporting-local
+```
+
+Create a local OCI archive with SBOM and provenance attestations:
+
+```sh
+mkdir -p .tmp
+apps/components/generic-sub-domain/reporting/scripts/build-container.sh \
+  reporting-oci
+```
+
+The tag `ghcr.io/pociie/collab-reporting:sha-<git-sha>` is an alias only. These
+targets have no registry output and must not be invoked with `--push` during
+Phase 3B. Registry authentication/publication and deployment by the observed
+manifest digest require separate effect authority.
 
 ## Validation
 
