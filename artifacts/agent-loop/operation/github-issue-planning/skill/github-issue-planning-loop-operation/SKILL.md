@@ -1,6 +1,6 @@
 ---
 name: github-issue-planning-loop-operation
-description: Use when project instructions require creating follow-up GitHub issues, reclassifying an existing backlog, assigning issue Types/labels/priorities/parallel lanes, curating docs/reference material, or preparing an executable handoff for a later session.
+description: Use when project instructions require creating follow-up GitHub issues, reclassifying an existing backlog, assigning the category label, Issue Type, typed Project Fields, or native relationships, curating docs/reference material, or preparing an executable handoff for a later session.
 ---
 
 # GitHub Issue Planning Loop Operation
@@ -8,7 +8,7 @@ description: Use when project instructions require creating follow-up GitHub iss
 ## Use This Skill When
 
 - a project request should become one or more follow-up issues;
-- existing issues need Type, label, priority, status, lane, or relationship
+- existing issues need category label, Type, Project Field, or relationship
   reconciliation;
 - an issue contains research but no clear executable outcome;
 - a later session needs a durable, sanitized execution brief;
@@ -25,8 +25,8 @@ description: Use when project instructions require creating follow-up GitHub iss
    needed for the outcome. Compose `knowledge-context/v1`; when reusable
    material must outlive the issue body, propose and validate a knowledge
    change set for the selected store (`docs/reference/**` in this project).
-5. Select work-item kind, GitHub Type, priority, status, lane, relationships,
-   one outcome, and one next bounded action.
+5. Select one category label and matching GitHub Type, typed Project Fields,
+   native relationships, one outcome, and one next bounded action.
 6. Complete the managed handoff block with a sanitized execution brief,
    environment, entry gate, stop conditions, validation, completion evidence,
    and promotion boundary.

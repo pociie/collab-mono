@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,16 +12,55 @@ const required = {
     '## Required Handoff Block',
     '## Planning And Reclassification Loop',
     '## Execution Environment Selection',
-    'status:needs-reconciliation',
-    'work-item:delivery',
-    'lane:work-history',
+    '## Standardization Transition',
+    '| `Feature`',
+    '| `Task`',
+    '| `Docs`',
+    '| `Bug`',
+    '### Fields',
+    '`Contribution State`',
+    '`Promotion Boundary`',
   ],
   'docs/reference/README.md': [
     '# Project Reference Wiki',
     '## Cross-Session And Cross-Worktree Operation',
     'knowledge-context-contract',
   ],
-  'docs/reference/index.md': ['# Project Knowledge Index', '## Retrieval Rules'],
+  'docs/reference/index.md': [
+    '# Project Knowledge Index',
+    '## Retrieval Rules',
+    'knowledge:operation:github-work-item-standardization',
+  ],
+  'docs/reference/operations/github-work-item-standardization.md': [
+    '# GitHub Work-Item Standardization',
+    '## Target Metadata Model',
+    '### Issue migration inventory',
+    '## Observed Cross-System Drift And Failure Patterns',
+    '## Execution And Reconciliation Flow',
+    '## Non-Authority Boundary',
+  ],
+  'docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md': [
+    '# GitHub Work-Item Standardization Roadmap',
+    '## Phase Ordering',
+    '## Selection Boundary',
+  ],
+  'docs/plan/github-work-item-standardization/phases/10-baseline-and-contract.md': [
+    'Phase ID: `github-standardization-baseline-contract`',
+    'Plan status: `completed`',
+  ],
+  'docs/plan/github-work-item-standardization/phases/20-provider-metadata-foundation.md': [
+    'Phase ID: `github-standardization-provider-foundation`',
+    'Plan status: `selected`',
+    '`read:project`',
+  ],
+  'docs/plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md': [
+    'Phase ID: `github-standardization-repository-migration`',
+    'Plan status: `planned`',
+  ],
+  'docs/plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md': [
+    'Phase ID: `github-standardization-shadow-pilot`',
+    'Plan status: `planned`',
+  ],
   'docs/reference/templates/knowledge-page.md': [
     '## Knowledge Identity',
     '## Knowledge Claims',
@@ -41,9 +80,9 @@ const required = {
     '## Knowledge Claims',
   ],
   '.github/ISSUE_TEMPLATE/config.yml': ['blank_issues_enabled: false'],
-  '.github/ISSUE_TEMPLATE/planned-work.yml': [
-    'type: Task',
-    "labels: ['status:needs-refinement']",
+  '.github/ISSUE_TEMPLATE/feature.yml': [
+    'type: Feature',
+    "labels: ['Feature']",
     '<!-- collab-handoff:start -->',
     '<!-- collab-handoff:end -->',
     'id: outcome',
@@ -53,13 +92,60 @@ const required = {
     'id: validation',
     'id: completion',
   ],
+  '.github/ISSUE_TEMPLATE/task.yml': [
+    'type: Task',
+    "labels: ['Task']",
+    '<!-- collab-handoff:start -->',
+    '<!-- collab-handoff:end -->',
+    'id: outcome',
+    'id: next-action',
+    'id: execution-brief',
+    'id: environment',
+    'id: validation',
+    'id: completion',
+  ],
+  '.github/ISSUE_TEMPLATE/docs.yml': [
+    "labels: ['Docs']",
+    '<!-- collab-handoff:start -->',
+    '<!-- collab-handoff:end -->',
+    'id: outcome',
+    'id: next-action',
+    'id: execution-brief',
+    'id: environment',
+    'id: validation',
+    'id: completion',
+  ],
+  '.github/ISSUE_TEMPLATE/bug.yml': [
+    'type: Bug',
+    "labels: ['Bug']",
+    '<!-- collab-handoff:start -->',
+    '<!-- collab-handoff:end -->',
+    'id: outcome',
+    'id: observation',
+    'id: next-action',
+    'id: execution-brief',
+    'id: environment',
+    'id: validation',
+    'id: completion',
+  ],
+  '.github/pull_request_template.md': [
+    '## Work-Item Contract',
+    'Category label: `Feature | Task | Docs | Bug`',
+    '## Git And Contribution',
+    '## Effect Boundary',
+    '## Settlement And Post-Merge',
+  ],
   'artifacts/agent-loop/operation/github-issue-planning/loop.yaml': [
     'id: github-issue-planning',
+    'version: 3',
     'status: report_only',
     'skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
     'id: snapshot-and-reconcile',
     'id: discover-and-compose-knowledge',
     'id: publish-and-reconcile',
+    'category-type-and-field-projection',
+    'labels_express_exactly_one_work_category',
+    'structured_planning_axes_use_typed_fields',
   ],
   'artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md':
     [
@@ -68,11 +154,23 @@ const required = {
       '## Reclassification Rules',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
-    ['name: github-issue-planning-loop-operation', '## Procedure', '## Guardrails'],
+    [
+      'name: github-issue-planning-loop-operation',
+      'category label, Type, Project Field',
+      '## Procedure',
+      '## Guardrails',
+    ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md':
-    ['# Issue Planning Protocol', '## Compose The Handoff', '## Publish And Verify'],
+    [
+      '# Issue Planning Protocol',
+      '## Compose The Handoff',
+      'Apply exactly one category label',
+      '## Publish And Verify',
+    ],
   'artifacts/loop-architecture/package/github-work-item-contract/templates/bounded-work-item.md': [
     '<!-- collab-handoff:start -->',
+    'category label: `Feature` | `Task` | `Docs` | `Bug`',
+    '## Fields',
     '## Sanitized execution brief',
     '## Work environment',
     '<!-- collab-handoff:end -->',
@@ -86,6 +184,11 @@ const required = {
     '## Find And Compose Protocol',
     '## Add, Update, Supersede, And Archive Protocol',
     '## Cross-Session And Cross-Worktree Rules',
+  ],
+  'artifacts/loop-architecture/core/github-work-item-governance.md': [
+    '# GitHub Work Item Governance',
+    'category and Type binding',
+    'typed Project Fields own structured planning metadata',
   ],
   'artifacts/loop-architecture/package/knowledge-context-contract/README.md': [
     '# Knowledge Context Contract',
@@ -113,9 +216,39 @@ for (const [relativePath, snippets] of Object.entries(required)) {
   }
 }
 
-const form = readFileSync(resolve(projectRoot, '.github/ISSUE_TEMPLATE/planned-work.yml'), 'utf8');
-if (form.indexOf('<!-- collab-handoff:start -->') >= form.indexOf('<!-- collab-handoff:end -->')) {
-  failures.push('planned-work.yml: handoff markers are reversed');
+const categoryForms = new Map([
+  ['Feature', 'feature.yml'],
+  ['Task', 'task.yml'],
+  ['Docs', 'docs.yml'],
+  ['Bug', 'bug.yml'],
+]);
+const legacyForm = resolve(projectRoot, '.github/ISSUE_TEMPLATE/planned-work.yml');
+if (existsSync(legacyForm))
+  failures.push('planned-work.yml: legacy mixed-category form must be removed');
+
+for (const [category, filename] of categoryForms) {
+  const form = readFileSync(resolve(projectRoot, '.github/ISSUE_TEMPLATE', filename), 'utf8');
+  if (
+    form.indexOf('<!-- collab-handoff:start -->') >= form.indexOf('<!-- collab-handoff:end -->')
+  ) {
+    failures.push(`${filename}: handoff markers are reversed`);
+  }
+  const labelLines = form.match(/^labels:\s*.+$/gm) ?? [];
+  if (labelLines.length !== 1 || labelLines[0] !== `labels: ['${category}']`) {
+    failures.push(`${filename}: must declare exactly the ${category} category label`);
+  }
+  if (/^(?:\s*-\s*)?(?:status|priority|work-item|lane):/m.test(form)) {
+    failures.push(
+      `${filename}: structured planning axes must use Fields, not labels or body values`,
+    );
+  }
+}
+
+const docsForm = readFileSync(resolve(projectRoot, '.github/ISSUE_TEMPLATE/docs.yml'), 'utf8');
+if (/^type:/m.test(docsForm)) {
+  failures.push(
+    'docs.yml: must not reference the native Docs Issue Type before provider provisioning',
+  );
 }
 
 if (failures.length > 0) {

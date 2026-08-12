@@ -50,8 +50,10 @@ artifacts/agent-loop/operation/github-issue-planning/
 3. Apply Knowledge Discovery and curate the smallest current source set. Put
    reusable project prose in the `docs/reference/**` wiki through a validated
    change set; leave live or sensitive values in their owning stores.
-4. Select one work-item kind, GitHub Type, priority, status, lane, relationship
-   graph, outcome, and next bounded action.
+4. Select one category label and matching GitHub Type, populate typed Project
+   Fields for priority, status, work-item role, lane, contribution, authority,
+   promotion, plan binding, and reconciliation, then create the native
+   relationship graph, outcome, and next bounded action.
 5. Build a sanitized execution brief that tells a fresh session what to read,
    what to produce, which environment to select, what not to infer, how to
    validate, and when to stop.
@@ -62,7 +64,8 @@ artifacts/agent-loop/operation/github-issue-planning/
    handoff markers for idempotent reclassification and preserve unrelated
    discussion.
 8. Reconcile the published issue graph. Only a separate runtime decision may
-   route a `status:ready` item into `issue-worktree-orchestration`.
+   route an item whose `Status` Field is `Ready` into
+   `issue-worktree-orchestration`.
 
 ## Knowledge And Issue Boundary
 
@@ -78,12 +81,12 @@ Mutable execution belongs in Orca.
 
 - Recompute priority after predecessor integration, new risk, target drift, or
   changed review capacity.
-- Use `needs-reconciliation` when a former blocker or base changed; do not jump
-  directly to `ready` without refreshing the contract.
-- Use `tracking` for epics and roadmaps; their child slice, not the epic, becomes
-  the writer assignment.
-- Use `in-review` when an exact PR or candidate is the next action; do not create
-  a duplicate implementation dispatch.
+- Set `Status` to `Needs reconciliation` when a former blocker or base changed;
+  do not jump directly to `Ready` without refreshing the contract.
+- Use `Work Item: Epic` with `Promotion Boundary: Tracking` for roadmaps; their
+  child slice, not the epic, becomes the writer assignment.
+- Set `Status` to `In review` when an exact PR or candidate is the next action;
+  do not create a duplicate implementation dispatch.
 - Preserve blocked dependent slices while allowing explicitly disjoint
   report-only work described in the issue contract.
 
@@ -97,8 +100,8 @@ sanitized project context, not a transcript.
 
 ## Reporting Expectations
 
-Report observed provider scope, unavailable fields, created/updated issue ids,
-Type and label changes, dependency/relationship changes, reference paths,
+Report observed provider scope, unavailable Fields, created/updated issue ids,
+Type, category label, and Field changes, dependency/relationship changes, reference paths,
 duplicate/supersession decisions, validation, next ready item, and remaining
 blocked or HITL work.
 

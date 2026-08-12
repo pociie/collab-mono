@@ -1,13 +1,13 @@
 schema: harness-loop/v1
 id: github-issue-planning
-version: 2
+version: 3
 status: report_only
 
 planMatching:
   pathHints:
     [.github/ISSUE_TEMPLATE, docs/reference, docs/operations, artifacts/agent-loop/operation]
   titleHints: [GitHub Issue Planning, Follow-up Work, Backlog Reclassification, Issue Handoff]
-  sourceSectionHints: [Follow-up, References, Priority, Dependencies, Handoff]
+  sourceSectionHints: [Follow-up, References, Fields, Dependencies, Handoff]
 
 frameworkRefs:
   - artifacts/loop-architecture
@@ -135,7 +135,7 @@ phases:
       ]
   - id: classify-and-slice
     parallelism: serial
-    outputs: [type-priority-status-kind-lane, relationships, next-bounded-action]
+    outputs: [category-type-and-field-projection, relationships, next-bounded-action]
   - id: compose-and-validate-handoff
     parallelism: read_only_review
     outputs: [sanitized-execution-brief, completed-handoff-block, validation-report]
@@ -151,6 +151,8 @@ toolBindings:
 guardrails:
   - issue_state_does_not_dispatch
   - labels_do_not_grant_authority
+  - labels_express_exactly_one_work_category
+  - structured_planning_axes_use_typed_fields
   - reference_material_is_not_execution_scope
   - knowledge_context_and_publication_do_not_grant_execution_authority
   - raw_prompt_private_reasoning_credentials_and_unredacted_output_are_forbidden

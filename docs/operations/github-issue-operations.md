@@ -28,67 +28,41 @@ provider-neutral.
 
 ## Classification Axes
 
-Every open executable issue has one GitHub Type and one label from each
-applicable axis. Labels are durable triage projections, not execution authority.
+Every issue and pull request has exactly one category label. No other concern
+belongs in the label namespace.
 
-### GitHub Type
+| Category  | Use                                                                     |
+| --------- | ----------------------------------------------------------------------- |
+| `Feature` | a new user, runtime, platform, or engineering capability                |
+| `Task`    | bounded delivery, migration, policy, decision, cleanup, or coordination |
+| `Docs`    | documentation, knowledge, plan, or reference work                       |
+| `Bug`     | observed behavior contradicting an accepted contract                    |
 
-| Type      | Use                                                                  |
-| --------- | -------------------------------------------------------------------- |
-| `Bug`     | observed behavior contradicts an accepted contract                   |
-| `Feature` | adds a user, runtime, or engineering capability                      |
-| `Task`    | bounded delivery, migration, documentation, policy, or decision work |
+Issues also use the matching native Issue Type. Until the organization-level
+`Docs` Type is provisioned, the Docs form applies only its category label and
+triage records the native Type as an explicit provider blocker.
 
-### Priority
+### Fields
 
-| Label         | Meaning                                                                                |
-| ------------- | -------------------------------------------------------------------------------------- |
-| `priority:p0` | active safety, data-loss, security, or mainline outage response                        |
-| `priority:p1` | next work: unblocks several items, settles accepted work, or repairs high-impact drift |
-| `priority:p2` | planned bounded work with no immediate blocker impact                                  |
-| `priority:p3` | later work gated by predecessors, evidence, or a promotion decision                    |
+Use typed GitHub Project Fields for structured planning and reconciliation:
 
-Recompute priority from user impact, dependency unblocking, risk, evidence
-freshness, and review/integration capacity. Age or issue number alone never
-sets priority.
+| Field                | Values or contract                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `Status`             | Inbox, Needs refinement, Needs reconciliation, Blocked, Ready, In progress, In review, Done |
+| `Priority`           | P0, P1, P2, P3                                                                              |
+| `Work Item`          | Epic, Delivery, Slice, Decision                                                             |
+| `Lane`               | current bounded parallel grouping when applicable                                           |
+| `Contribution State` | None, Working, Candidate accepted, Integration ready, Integrated, Superseded                |
+| `Authority State`    | Bookkeeping only, Report only, HITL required, Bounded approval, Activated                   |
+| `Promotion Boundary` | Tracking, Report only, Candidate accepted, Integrated, Activated                            |
+| `Plan / Phase Ref`   | selected plan and phase identity, never mutable Run state                                   |
+| `Last Reconciled`    | last completed GitHub-Orca-Git-effect comparison time                                       |
+| `Disposition`        | Completed, Not planned, Duplicate, Superseded, Rejected                                     |
 
-### Status
-
-| Label                         | Meaning and allowed next action                                                                |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `status:needs-refinement`     | missing a bounded outcome, owner/base/path, validation, or first action; run the planning loop |
-| `status:needs-reconciliation` | a predecessor, base, contribution, or external fact changed; refresh before readiness          |
-| `status:blocked`              | a named dependency, authority, or external condition is unresolved                             |
-| `status:ready`                | handoff contract is complete and entry gates can be evaluated now                              |
-| `status:in-review`            | a named PR/candidate exists; review and settlement are next                                    |
-| `status:tracking`             | roadmap/epic coordinates children and is not a writer assignment                               |
-
-Do not use a GitHub label as proof that an Orca Task is active or complete.
-
-### Work-Item Kind
-
-| Label                | Meaning                                                  |
-| -------------------- | -------------------------------------------------------- |
-| `work-item:epic`     | durable outcome and child ordering                       |
-| `work-item:delivery` | clean aggregate, fan-in, and delivery gate               |
-| `work-item:slice`    | one bounded implementation/validation result             |
-| `work-item:decision` | one HITL, policy, promotion, or external-effect decision |
-
-### Parallel Lane
-
-Use exactly one `lane:*` label when concurrency matters:
-
-- `lane:coordination`
-- `lane:engineering-governance`
-- `lane:harness`
-- `lane:runtime-coordination`
-- `lane:runtime-devex`
-- `lane:runtime-observability`
-- `lane:work-history`
-
-Lane labels expose likely parallelism. Actual concurrency still requires exact
-path and semantic claims, worktree preflight, validator capacity, and one
-integration owner.
+Recompute priority from impact, dependency unblocking, risk, freshness, and
+review/integration capacity. Use native parent/sub-issue and dependency
+relationships for graph truth. A Field value, label, issue state, or checkbox
+never proves that an Orca Task is active or complete.
 
 ## Required Handoff Block
 
@@ -102,7 +76,7 @@ The issue body begins with one idempotently replaceable block delimited by:
 
 The block records:
 
-- Type, priority, status, work-item kind, and lane;
+- category, matching Issue Type, Project/phase binding, and Field read-back;
 - parent, dependencies, blocked-by, blocks, related issues, and active PR;
 - one outcome and one next bounded action;
 - required local/reference sources and refresh conditions;
@@ -133,7 +107,8 @@ handoff to a later session.
    current source set. Create or update a wiki page only when information is
    reusable beyond the issue body; use a knowledge change set and publication
    hook for shared updates.
-4. Choose work-item kind, Type, priority, status, lane, and relationships.
+4. Choose category and Issue Type, populate Fields, and create native
+   relationships.
 5. Write one outcome and one next action. Split roadmap-sized execution into
    child slices; a selected multi-phase roadmap still needs one plan per phase.
 6. Complete the handoff block and validate authority, sensitive-content, and
@@ -164,6 +139,19 @@ The initial classification and dependency rationale are preserved in
 [`open-issue-triage-2026-08-11.md`](../reference/work-items/open-issue-triage-2026-08-11.md).
 GitHub labels, Types, bodies, comments, and PR state are the current projection.
 
+## Standardization Transition
+
+The accepted target and provider baseline are recorded in
+[GitHub work-item standardization](../reference/operations/github-work-item-standardization.md),
+and execution is ordered by its
+[phase roadmap](../plan/github-work-item-standardization/github-work-item-standardization-roadmap.md).
+The target makes labels category-only (`Feature`, `Task`, `Docs`, or `Bug`) and
+moves every other classification axis into typed Fields. New intake uses four
+category-specific forms. Legacy labels remain read-only compatibility data
+until Project visibility proves that every value has a mapped Field receipt.
+Do not apply a new legacy label, reference an unprovisioned Issue Type, delete a
+legacy label, or bulk rewrite an issue or pull request ahead of that receipt.
+
 ## Validation
 
 For changes to this operating model, run:
@@ -171,6 +159,8 @@ For changes to this operating model, run:
 ```sh
 node governance/documentation/github-issue-operations-fitness.mjs
 node governance/documentation/reference-knowledge-fitness.mjs
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py \
+  docs/plan/github-work-item-standardization
 python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py
 python3 artifacts/loop-architecture/scripts/loop_fitness.py \
   artifacts/agent-loop/operation/github-issue-planning

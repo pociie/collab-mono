@@ -54,10 +54,11 @@ Use a sanitized execution brief, not a transcript. Preserve explicit unknowns.
 
 ## Classify
 
-Apply one GitHub Type, one priority, one status, one work-item kind, and one
-parallel lane when applicable. Type describes the nature of work; priority
-describes ordering; status describes handoff readiness; kind describes graph
-role; lane describes possible independent capacity.
+Apply exactly one category label (`Feature`, `Task`, `Docs`, or `Bug`) and the
+matching GitHub Type for issues. Populate typed Project Fields for `Status`,
+`Priority`, `Work Item`, `Lane`, `Contribution State`, `Authority State`,
+`Promotion Boundary`, `Plan / Phase Ref`, `Last Reconciled`, and `Disposition`
+when applicable. Labels must not encode these structured axes.
 
 ## Publish And Verify
 
@@ -68,10 +69,11 @@ permission limitation. Provider mutation never starts an Orca Task.
 
 ## Route
 
-- `needs-refinement` returns to this loop.
-- `needs-reconciliation` refreshes source, base, or dependency evidence.
-- `blocked` waits for a named condition and only independent permitted work may
+- `Needs refinement` returns to this loop.
+- `Needs reconciliation` refreshes source, base, or dependency evidence.
+- `Blocked` waits for a named condition and only independent permitted work may
   continue.
-- `ready` may be considered by issue-worktree orchestration after settlement.
-- `in-review` routes to candidate/PR review and delivery settlement.
-- `tracking` selects and reconciles children; it is not a writer assignment.
+- `Ready` may be considered by issue-worktree orchestration after settlement.
+- `In review` routes to candidate/PR review and delivery settlement.
+- `Promotion Boundary: Tracking` selects and reconciles children; it is not a
+  writer assignment.
