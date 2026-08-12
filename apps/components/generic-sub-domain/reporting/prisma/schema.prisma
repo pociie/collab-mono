@@ -1,0 +1,31 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  engineType   = "client"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ReportStream {
+  streamId String              @id @map("stream_id") @db.Text
+  revision Int                 @default(0)
+  events   ReportEventRecord[]
+
+  @@map("report_streams")
+}
+
+model ReportEventRecord {
+  eventId    String       @id @map("event_id") @db.Uuid
+  streamId   String       @map("stream_id") @db.Text
+  sequence   Int
+  occurredAt DateTime     @map("occurred_at") @db.Timestamptz(3)
+  envelope   Json         @db.JsonB
+  stream     ReportStream @relation(fields: [streamId], references: [streamId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([streamId, sequence], map: "report_events_stream_id_sequence_key")
+  @@index([occurredAt], map: "report_events_occurred_at_idx")
+  @@map("report_events")
+}
