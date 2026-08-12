@@ -8,7 +8,7 @@
 - Scope: material issue execution from context composition through settled close
 - Owners: agent-operation coordinator and runtime adapter owner
 - Tags: `context-admission, progressive-disclosure, worktree, completion, outbox, settlement`
-- Last reviewed: `2026-08-12`
+- Last reviewed: `2026-08-13`
 - Review cadence: `90 days or on intake/runtime adapter contract change`
 - Content revision: `issue-execution-intake/v2`
 - Projection profile ref: `knowledge:operation:runtime-context-lifecycle-convergence`
@@ -210,6 +210,38 @@ PR merge or worker completion can trigger reconciliation but cannot collapse
 the axes. The final close transition requires per-resource terminal settlement
 and a provider re-read where provider state is involved.
 
+## Source-Control Delivery And No-Omission Reconciliation
+
+Before a ref change, integration, PR publication or merge, freeze one Git and
+provider snapshot and run worktree settlement. Record the exact base repository,
+base commit, push repository, head branch, PR repository/base, accepted
+contributions, required checks, merge policy and cleanup gate. Orca lineage and
+a conventional remote name do not prove any of those facts.
+
+Reconcile every dirty or retained path into exactly one terminal disposition:
+integrated, already integrated, deferred with owner, independently retained,
+generated and settled, or blocked unknown. The final proof is not “everything
+is staged.” After commit, the delivery checkout is clean and these values are
+identical:
+
+```text
+local candidate HEAD
+  = pushed remote branch HEAD
+  = provider PR head object ID
+```
+
+When multiple open PRs overlap exact paths or semantic domains, serialize them.
+Merge the prerequisite PR first, re-read provider `main`, then merge that base
+into each published successor branch. Do not rebase or force-push a published
+branch. Resolve shared documents by tracing both commits and owner contracts;
+choosing an entire conflict side is not semantic reconciliation.
+
+After merge, verify the provider merge commit is reachable from provider
+`main`. A clean local main with no local-only commits may fast-forward to that
+ref. Divergence, dirty paths, an unknown generated effect, absent checks or an
+unapproved review stops synchronization or cleanup. Branch deletion and
+worktree retirement occur only after a separate settlement decision.
+
 ## Repeated Failure Policy
 
 Fingerprint failures using the stable contract revision plus failure class,
@@ -253,6 +285,9 @@ writer until the enforcement boundary is explicitly promoted.
 - [Solution ledger](../../report/runtime-context-and-lifecycle-convergence/solution.md)
 - [Issue worktree orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Post-completion reconciliation](../../../artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
+- [Branch operation governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Worktree settlement](../../../artifacts/loop-architecture/hooks/worktree-settlement.md)
+- [Source-control delivery phase](../../plan/agent-operation/runtime-context-lifecycle-convergence/phases/25-source-control-reconciliation-and-delivery.md)
 
 ## Retrieval Cues
 
@@ -289,5 +324,7 @@ contracts and fresh capabilities.
 
 ## Change History
 
+- 2026-08-13: Added digest-bound source-control delivery, path disposition,
+  overlapping-PR ordering and post-merge local synchronization procedure.
 - 2026-08-12: Published intake v2 context tiers, progressive disclosure,
   pre-start placement, completion delivery and lifecycle convergence procedure.

@@ -2,11 +2,11 @@
 
 ## 현재 상태
 
-- 전체 상태: `repository-mitigation-implemented; runtime-adoption-pending`
+- 전체 상태: `repository-mitigation-implemented; delivery-reconciliation-in-progress; runtime-adoption-pending`
 - 저장소 구현: Phase 1(보고서/운영 계약), Phase 2(intake v2) 구현 및 집중 검증 완료
 - 외부 구현: Phase 3(Orca runtime adapter, durable outbox, UI/lifecycle 수렴) 미실행
 - 호환 정책: v1 legacy/replay 유지, 신규 material dispatch 문서/loop target은 v2
-- 기준 일자: `2026-08-12`
+- 기준 일자: `2026-08-13`
 
 이번 변경은 정적 원칙을 새로 하나 더 추가한 것이 아니라, 이미 분리되어 있던
 지식, 실행 문맥, 배치, completion, settlement 증거를 하나의
@@ -71,8 +71,9 @@ outcome convergence는 여덟 completion axis와 resource settlement로 측정�
 
 ### 계획과 재사용 지식
 
-- roadmap과 세 phase 계약을 만들었다. Phase 1은 보고서/운영 계약, Phase 2는
-  intake v2, Phase 3는 제품 runtime 채택이다.
+- roadmap과 네 phase 계약을 만들었다. Phase 1은 보고서/운영 계약, Phase 2는
+  intake v2, Phase 2.5는 source-control reconciliation/delivery, Phase 3는
+  제품 runtime 채택이다.
 - 각 phase에 entry gate, owned/non-scope, completion, validation, retry/replan,
   blocker, rollback/settlement를 명시했다.
 - `runtime-context-admission-and-lifecycle-convergence.md`를 재사용 procedure로
@@ -182,6 +183,55 @@ module을 수정하지 않았다. repository 지침에 따라 생성 output을 �
 commit하지 않고 실패를 잔여 환경 조건으로 기록했다. 이 검증은 Orca runtime
 adoption이나 실제 workspace 정산을 증명하지 않는다.
 
+Dedicated child에는 `node_modules`가 없어 첫 typecheck가 Node/React/Vite와 workspace
+package를 해석하지 못했다. 동일 source 변경이 staged된 task root의 설치된
+dependency 환경에서 다시 실행해 위 Reporting Prisma 실패로 좁혔다. 두 실행이 만든
+ignored `dist`와 `*.tsbuildinfo`는 producer/source/output 정책을 먼저 기록하고
+TypeScript clean plus explicit empty/generated directory 정산으로 제거했다.
+
+`check_loop_links.py docs` 전체 실행은 이 변경 밖의 역사적 plan 문서에서 161개
+missing target을 보고했다. 선택한 roadmap/phase directory, 신규 reference와
+`docs/report`를 각각 다시 검사한 결과는 모두 0 issues/0 warnings였다. 광범위한
+기존 link debt를 이번 delivery slice에 섞지 않는다.
+
+## 2026-08-13 Source-Control Reconciliation Snapshot
+
+Git, Orca와 GitHub provider를 같은 관측 창에서 다시 읽었다.
+
+- task root는 `main@b7fe8c15aca1ebba58beede03af9fdfa1084f421`이며 provider
+  `main`과 같았다.
+- Git에는 수정 9개와 untracked 9개가 있었지만 Orca card는 clean/completed로
+  남아 있었다. 해당 projection drift를
+  `worktree.comment_git_state_drift`로 기록하고 card를 in-progress로 갱신했다.
+- 18개 경로는 모두 이 runtime-context Phase 1-2 slice 소유로 분류했다. 최초
+  dirty digest는
+  `5deb9d700cd38ea97d315c08abf5979a2dc5b94adc7ea7db0714d98f729ad759`이다.
+- `refs/collab/checkpoints/runtime-context-intake-v2-initial`에
+  `e54ab287565d439ae5c33b69119ea5fc512eefdd`를 보존했다. task root settlement는
+  checkpoint 전 `require_safe_checkpoint`, checkpoint 후
+  `require_isolated_child`를 반환했다.
+- checkpoint에서 만든 dedicated child
+  `judangs/runtime-context-intake-v2-delivery`는 exact HEAD 검증 후
+  `allow_current_writer`를 반환했다.
+- 별도 `issue63-author` worktree의 7개 dirty 경로는 이 slice에 포함하지 않고
+  독립 보존했다.
+
+Provider에는 draft PR #75, #76, #78이 열려 있었고 모두 개별적으로는 현재
+`main`에 mergeable했지만 review와 visible status가 없었다. 현재 slice는 PR #75와
+세 경로, PR #76과 한 경로, PR #78과 세 경로가 겹친다. 특히 PR #78은 같은
+runtime-context roadmap의 Phase 31-36 문서를 포함하므로 다음 순서를 선택했다.
+
+1. Phase 1-2 repository mitigation을 독립 PR로 검증·전달한다.
+2. required review/check gate 뒤 해당 PR을 먼저 `main`에 병합한다.
+3. PR #78 published branch에 새 `main`을 merge하고 공유 문서를 semantic fan-in한다.
+4. PR #78은 자체 검증과 review gate를 다시 통과해야 하며, PR #75/#76은 이
+   작업에서 병합하지 않는다.
+
+이 snapshot은 관측 및 ordering 근거다. 최종 candidate와 PR URL은 provider PR 및
+runtime transition record에, merge commit과 post-merge `main` SHA는 provider effect
+뒤 post-completion evidence에 기록한다. source commit이 자기 SHA를 포함하도록
+재귀적으로 갱신하지 않는다.
+
 ## 대안과 결정 이유
 
 ### 모든 원본 로그를 worker context로 전달
@@ -238,6 +288,16 @@ report, 재사용 절차는 reference, 실행 계약은 plan/schema/checker에 �
   `py_compile`, 전체 `npm run fitness`, diff whitespace 검사가 통과했다.
 - root typecheck는 기존 Reporting Prisma generated client 부재로 실패했다. 생성
   effect를 임의로 만들지 않고 실패 경로와 비관련 범위를 이 해결 장부에 보존했다.
+
+### 2026-08-13 — 전달 계획과 checkpoint 정산
+
+- stale Orca card와 실제 dirty Git 상태를 대조하고 projection을 갱신했다.
+- 모든 dirty 경로를 같은 Phase 1-2 slice로 소유권 지정한 뒤 immutable checkpoint
+  commit/ref를 만들었다.
+- settlement 결정에 따라 dedicated delivery child를 생성하고 exact HEAD와 clean
+  digest를 검증했다.
+- source-control delivery phase와 재사용 가능한 no-omission/overlapping-PR 절차를
+  추가하고 PR #78을 후속 serialized predecessor로 고정했다.
 
 ## 잔여 위험과 다음 단계
 

@@ -15,6 +15,8 @@ later Orca runtime adoption required for end-to-end enforcement.
 - `docs/report/runtime-context-and-lifecycle-convergence/problem.md`
 - `artifacts/loop-architecture/package/knowledge-context-contract/README.md`
 - `artifacts/loop-architecture/hooks/shared-worktree-preflight.md`
+- `artifacts/loop-architecture/hooks/worktree-settlement.md`
+- `artifacts/loop-architecture/core/branch-operation-governance.md`
 - `artifacts/loop-architecture/hooks/session-execution-supervision.md`
 - `artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml`
 - `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`
@@ -23,13 +25,17 @@ later Orca runtime adoption required for end-to-end enforcement.
 
 1. [Report and operating contract](phases/10-report-and-operating-contract.md)
 2. [Execution intake v2](phases/20-execution-intake-v2.md)
-3. [Runtime adapter and adoption](phases/30-runtime-adapter-and-adoption.md)
+3. [Source-control reconciliation and delivery](phases/25-source-control-reconciliation-and-delivery.md)
+4. [Runtime adapter and adoption](phases/30-runtime-adapter-and-adoption.md)
 
 Phase 2 depends on accepted problem IDs, context tiers, disclosure stages and
-completion semantics from Phase 1. Phase 3 depends on a valid v2 contract and
-adversarial fixtures from Phase 2. No phase status is stored in this roadmap;
-the implementation ledger is the topic `solution.md`, and live transitions
-belong in digest-bound runtime memory.
+completion semantics from Phase 1. The delivery phase depends on an exact Phase
+1-2 checkpoint and settles its overlap with draft PR #78 before either
+candidate is merged. Phase 3 depends on a valid v2 contract and adversarial
+fixtures from Phase 2, but its product work remains a separate authority and
+delivery slice. No phase status is stored in this roadmap; the implementation
+ledger is the topic `solution.md`, and live transitions belong in digest-bound
+runtime memory.
 
 ## Decision Boundaries
 
@@ -43,15 +49,20 @@ belong in digest-bound runtime memory.
 - Completion intent production, delivery and application use separate
   semantics; workspace close additionally requires post-completion convergence.
 - Static contract validity is not runtime adoption evidence.
+- The repository mitigation is delivered in its own PR before draft PR #78 is
+  refreshed from `main`; PR #75 and PR #76 remain independent slices.
+- A published branch is updated by merging the frozen `main` ref. Rebase,
+  force-push and direct push to `main` are outside this plan.
 
 ## Completion Boundary
 
-The repository roadmap is complete through Phase 2 when the reports, reference,
-v2 schema/checker/example, loop declaration, workflow and regression tests agree
-and focused plus architecture fitness checks pass. End-to-end completion remains
-open until Phase 3 proves Orca runtime creation, placement verification,
-instruction binding, completion outbox acknowledgement and lifecycle convergence
-with runtime evidence.
+The repository roadmap is delivered through Phase 2 only when the reports,
+reference, v2 schema/checker/example, loop declaration, workflow and regression
+tests agree, focused plus architecture fitness checks pass, the exact candidate
+is merged through a reviewed PR, and the resulting commit is reachable from
+the provider's `main`. End-to-end completion remains open until Phase 3 proves
+Orca runtime creation, placement verification, instruction binding, completion
+outbox acknowledgement and lifecycle convergence with runtime evidence.
 
 ## Replan And External-Blocker Policy
 
