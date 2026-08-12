@@ -465,6 +465,96 @@
       "direction": "lower"
     },
     {
+      "id": "coordination.pattern_activation_ratio",
+      "family": "coordination",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "runtime"],
+      "direction": "contextual"
+    },
+    {
+      "id": "coordination.completion_delivery_acceptance_ratio",
+      "family": "coordination",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": ["reason_code"],
+      "sourceKinds": ["orchestration", "runtime"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.pattern_selection_evidence_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": [],
+      "sourceKinds": ["orchestration", "validation"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.pattern_output_contract_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "validation"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.pattern_accepted_outcome_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "runtime", "validation"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.pattern_convergence_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "runtime", "worktree", "pull_request"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.pattern_join_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["architecture_pattern", "link_kind"],
+      "optionalDimensions": ["source_kind"],
+      "sourceKinds": ["orchestration", "runtime", "validation", "cost"],
+      "direction": "higher"
+    },
+    {
+      "id": "flow.accepted_outcome_wall_seconds",
+      "family": "progress",
+      "unit": "second",
+      "aggregationOperators": ["average", "distribution", "percentile"],
+      "requiredDimensions": ["architecture_pattern", "duration_kind"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "runtime", "validation"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.accepted_outcome_worker_seconds",
+      "family": "cost_efficiency",
+      "unit": "second",
+      "aggregationOperators": ["average", "distribution", "sum"],
+      "requiredDimensions": ["architecture_pattern", "duration_kind"],
+      "optionalDimensions": ["outcome"],
+      "sourceKinds": ["orchestration", "runtime", "validation"],
+      "direction": "contextual"
+    },
+    {
       "id": "cost.accepted_criterion_token_count",
       "family": "cost_efficiency",
       "unit": "token",
@@ -501,6 +591,9 @@
     "automatic_merge",
     "automatic_authority_widening",
     "quality_inference_from_activity_only",
-    "provider_ranking_without_equivalent_population"
+    "provider_ranking_without_equivalent_population",
+    "pattern_diversity_target",
+    "pattern_cost_attribution_without_exact_join",
+    "nested_pattern_cost_double_count"
   ]
 }

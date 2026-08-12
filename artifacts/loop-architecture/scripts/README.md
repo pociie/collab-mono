@@ -233,6 +233,20 @@ The checker validates population, catalog, ratio, distribution, source,
 data-quality, privacy, signal, and authority boundaries. It does not query
 runtime providers, mutate operation state, or activate a threshold.
 
+Check a high-cardinality workflow-pattern observation before projecting bounded
+metrics:
+
+```sh
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py \
+  --input <workflow-pattern-observation.json> --strict
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_workflow_pattern_observation.py
+```
+
+This checker separates selection, activation, completion, acceptance, and
+convergence; verifies pattern-specific bindings and completion-delivery
+receipts; and rejects token/cost attribution through incomplete joins. It is
+report-only and performs no lifecycle reconciliation.
+
 Check a GitHub work-item graph snapshot without calling GitHub or Orca:
 
 ```sh

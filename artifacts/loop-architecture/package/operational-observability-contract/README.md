@@ -7,7 +7,10 @@ flow, delivery, quality, cost efficiency, coordination, and recovery
 observations. It lets loop packages compare equivalent populations and retain
 data-quality limitations without granting authority to a metric or dashboard.
 
-The canonical record kind is `operational-observation-snapshot/v1`.
+The aggregate record kind is `operational-observation-snapshot/v1`. The
+execution-level, high-cardinality trace record is
+`workflow-pattern-observation/v1`; it is projected into bounded metrics rather
+than used as a metric dimension.
 
 ## Layout
 
@@ -15,10 +18,14 @@ The canonical record kind is `operational-observation-snapshot/v1`.
 operational-observability-contract/
   README.md
   schemas/operational-observation-snapshot.schema.json
+  schemas/workflow-pattern-observation.schema.json
   vocabularies/operational-metric-catalog.json
   examples/orca-history-baseline.example.json
+  examples/workflow-pattern-observation.example.json
   scripts/check_operational_observation.py
   scripts/test_check_operational_observation.py
+  scripts/check_workflow_pattern_observation.py
+  scripts/test_check_workflow_pattern_observation.py
 ```
 
 ## Contract Boundaries
@@ -40,6 +47,37 @@ It does not persist runtime events, decide completion, mutate a Task or
 worktree, stop a worker, transfer ownership, change a plan, publish a branch,
 or activate an alert. Those actions require their owning lifecycle and
 authority contracts.
+
+## Workflow Pattern Observation
+
+The workflow-pattern record binds one objective and phase revision to one or
+more executions. Each execution declares:
+
+- primary and nested patterns plus one cost-allocation policy;
+- the simplest viable baseline, selection evidence, expected benefits, and
+  rejected candidates;
+- separate selected, activated, completed, accepted, and converged states;
+- pattern-specific bindings and input, output, aggregation, and validation
+  contracts;
+- idempotent handoff intent, capability, send, acknowledgement,
+  reconciliation, and fallback evidence;
+- phase, Run, Task, worktree, contribution, PR, Delivery, and settlement
+  projections;
+- wall, queue, worker, validation, and fan-in time without conflating them;
+- usage attribution and every join edge from phase through acceptance and
+  delivery.
+
+The record does not score pattern diversity. A selected pattern that never
+activated is different from an activated failure. A pattern is not completed
+from worker completion alone, is not accepted without exact validation
+evidence, and is not converged while an applicable projection or settlement is
+unknown.
+
+Usage may be observed while attribution remains partial. Attributable tokens
+or cost are emitted only when usage joins exactly through session, Dispatch,
+Task, phase revision, pattern execution, and acceptance. Primary and nested
+patterns use either `root_total` or `exclusive_assignment`; aggregators must not
+sum both views as total cost.
 
 ## Source And Projection Model
 
@@ -84,12 +122,22 @@ python3 artifacts/loop-architecture/package/operational-observability-contract/s
   --input <snapshot.json> --format markdown --strict
 
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py \
+  --input <workflow-pattern-observation.json> --format markdown --strict
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_workflow_pattern_observation.py
 ```
 
 The checker validates catalog alignment, ratios, distributions, source refs,
 signal references, privacy, bounded dimensions, and authority separation. It
 does not query a provider or validate whether the source system emitted every
 fact it should have emitted.
+
+The workflow-pattern checker additionally validates pattern-specific evidence,
+state ordering, completion-signal delivery, projection convergence, join
+quality, and cost attribution. It does not query Orca, Codex, Git, a provider,
+or billing system and performs no reconciliation.
 
 Runtime event, correlation, settlement, exporter, and shadow-observation work
 is tracked in [GitHub issue 60](https://github.com/pociie/collab-mono/issues/60).
