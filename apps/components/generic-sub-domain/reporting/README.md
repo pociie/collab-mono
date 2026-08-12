@@ -118,8 +118,10 @@ npm --prefix apps/components/generic-sub-domain/reporting run dev
 ```
 
 The watch command uses the package-local Nest CLI configuration and restarts
-the host process after TypeScript changes. Check `/report/health` on the
-configured `REPORT_HTTP_PORT` (default `3004`). Use
+the host process after TypeScript changes. Check `/liveness` for process-only
+health and `/readiness` for runtime acceptance plus database access on the
+configured `REPORT_HTTP_PORT` (default `3004`). `/report/health` remains a
+compatibility alias for `/readiness`. Use
 `npm --prefix apps/infra run postgresql:logs` for bounded database logs and
 `npm --prefix apps/infra run postgresql:stop` for an ordinary stop that keeps
 the named volume. The separately documented reset command is destructive and

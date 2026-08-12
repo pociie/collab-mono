@@ -211,7 +211,7 @@ describe('PostgreSQL report event journal', () => {
       await Promise.all([first.onModuleInit(), second.onModuleInit()]);
       await expect(Promise.all([first.isReady(), second.isReady()])).resolves.toEqual([true, true]);
     } finally {
-      await Promise.all([first.onModuleDestroy(), second.onModuleDestroy()]);
+      await Promise.all([first.onApplicationShutdown(), second.onApplicationShutdown()]);
     }
   });
 
