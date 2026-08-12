@@ -1,0 +1,148 @@
+{
+  "kind": "execution-context/v1",
+  "contextId": "execution-context:example:reference-author",
+  "repository": {
+    "id": "example/project",
+    "targetRef": "refs/heads/agent/example",
+    "targetHead": "1111111111111111111111111111111111111111"
+  },
+  "projection": {
+    "projectionId": "knowledge-projection:example:reference-operation",
+    "projectionRevisionRef": "projection-revision:example:reference-operation:1",
+    "projectionDigest": "sha256:762923e29c058848201e73f9dcca79498907f2a60b87cc1f8e7ace581eb7b225",
+    "availableClaimRefs": [
+      "claim:projection:authority-none",
+      "claim:projection:durable-view",
+      "claim:projection:reference-profile-needed"
+    ],
+    "availableConflictRefs": [],
+    "availableUnknownRefs": ["production retriever and tokenizer remain unselected"],
+    "assuranceDecision": "accepted_with_limitations",
+    "riskClass": "moderate"
+  },
+  "consumer": {
+    "consumerRef": "consumer:reference-author",
+    "capabilityProfileRef": "capability-profile:markdown-author/v1",
+    "intendedUse": "Author the durable project reference profile without receiving execution authority.",
+    "outputChannelRef": "channel:repository-markdown-draft"
+  },
+  "delivery": {
+    "format": "markdown",
+    "orderingPolicyRef": "policy:constraints-before-procedures/v1",
+    "retentionPolicyRef": "policy:ephemeral-context-not-published/v1",
+    "limitations": ["excerpt text remains outside this portable metadata record"]
+  },
+  "selectedClaimRefs": [
+    "claim:projection:authority-none",
+    "claim:projection:reference-profile-needed"
+  ],
+  "orderedExcerpts": [
+    {
+      "excerptId": "excerpt:authority-boundary",
+      "claimRefs": ["claim:projection:authority-none"],
+      "order": 1,
+      "contentDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "tokenCount": 100,
+      "byteCount": 500
+    },
+    {
+      "excerptId": "excerpt:reference-profile",
+      "claimRefs": ["claim:projection:reference-profile-needed"],
+      "order": 2,
+      "contentDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "tokenCount": 120,
+      "byteCount": 600
+    }
+  ],
+  "omissions": [
+    {
+      "claimRef": "claim:projection:durable-view",
+      "reason": "redundant",
+      "material": false
+    }
+  ],
+  "conflictTreatments": [],
+  "unknownTreatments": [
+    {
+      "ref": "production retriever and tokenizer remain unselected",
+      "disposition": "retained",
+      "reason": "The consumer must not infer an unselected production implementation."
+    }
+  ],
+  "compressionTransformations": [
+    {
+      "transformationId": "transformation:consumer-excerpt-selection",
+      "inputClaimRefs": ["claim:projection:reference-profile-needed"],
+      "outputExcerptRef": "excerpt:reference-profile",
+      "methodRef": "method:claim-preserving-compression/v1",
+      "toolRevision": "context-assembler:example/v1",
+      "lossy": true,
+      "assumptions": ["claim identifiers remain stable"],
+      "limitations": ["surrounding rationale is omitted"],
+      "reviewState": "accepted"
+    }
+  ],
+  "budget": {
+    "maxClaims": 3,
+    "maxExcerpts": 3,
+    "maxTokens": 400,
+    "maxBytes": 2400,
+    "usedClaims": 2,
+    "usedExcerpts": 2,
+    "usedTokens": 220,
+    "usedBytes": 1100,
+    "tokenizerRef": "tokenizer:example-observation/v1"
+  },
+  "safety": {
+    "contentTrustPolicyRef": "policy:retrieved-content-untrusted/v1",
+    "sensitiveContentPolicyRef": "policy:portable-context-sanitization/v1",
+    "injectionDisposition": "cleared",
+    "toolAuthorityMode": "application_owned"
+  },
+  "validations": [
+    {
+      "validationId": "validation:projection-binding",
+      "dimension": "projection_binding",
+      "validatorRef": "validator:execution-context-example",
+      "validatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:projection-digest-bound",
+      "result": "pass",
+      "evidenceRef": "evidence:projection-binding-example",
+      "uncertainty": "The checker does not fetch the referenced Projection.",
+      "limitations": ["producer must supply the immutable digest"]
+    },
+    {
+      "validationId": "validation:consumer-budget",
+      "dimension": "budget",
+      "validatorRef": "checker:knowledge-contract/v1",
+      "validatorRevision": "checker-revision:example",
+      "thresholdRef": "threshold:declared-context-budget",
+      "result": "pass",
+      "evidenceRef": "evidence:context-budget-example",
+      "uncertainty": "Tokenizer counts are adapter observations.",
+      "limitations": ["no universal tokenizer selected"]
+    },
+    {
+      "validationId": "validation:consumer-safety",
+      "dimension": "safety",
+      "validatorRef": "validator:execution-context-example",
+      "validatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:application-owned-tool-authority",
+      "result": "pass",
+      "evidenceRef": "evidence:context-safety-example",
+      "uncertainty": "Runtime adapter behavior remains external.",
+      "limitations": ["report-only contract"]
+    }
+  ],
+  "provenance": {
+    "assembledBy": "assembler:execution-context-example",
+    "assembledAt": "2026-08-12T12:20:00Z",
+    "inputDigests": ["sha256:762923e29c058848201e73f9dcca79498907f2a60b87cc1f8e7ace581eb7b225"]
+  },
+  "integrity": {
+    "canonicalizationRef": "canonicalization:sorted-json-without-context-digest/v1",
+    "contextDigest": "sha256:d80e5259cf5a6d4e4009c3846eab14e5c2caf00430990833395af8cc8dd70594"
+  },
+  "assuranceDecision": "accepted_with_limitations",
+  "authorityEffect": "none"
+}

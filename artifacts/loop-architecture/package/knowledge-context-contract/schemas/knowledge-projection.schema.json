@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-projection.schema.json",
+  "title": "Task-purpose knowledge projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "projectionId",
+    "projectionRevisionRef",
+    "repository",
+    "task",
+    "sourceSnapshots",
+    "authorityPolicy",
+    "sourceClaims",
+    "derivedClaims",
+    "normalizations",
+    "transformations",
+    "conflicts",
+    "view",
+    "exclusions",
+    "unknowns",
+    "evaluations",
+    "provenance",
+    "integrity",
+    "assuranceDecision",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-projection/v1" },
+    "projectionId": { "$ref": "#/$defs/ref" },
+    "projectionRevisionRef": { "$ref": "#/$defs/ref" },
+    "repository": { "$ref": "#/$defs/repository" },
+    "task": { "$ref": "#/$defs/task" },
+    "sourceSnapshots": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/sourceSnapshot" }
+    },
+    "authorityPolicy": { "$ref": "#/$defs/authorityPolicy" },
+    "sourceClaims": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sourceClaim" }
+    },
+    "derivedClaims": { "type": "array", "items": { "$ref": "#/$defs/derivedClaim" } },
+    "normalizations": { "type": "array", "items": { "$ref": "#/$defs/normalization" } },
+    "transformations": { "type": "array", "items": { "$ref": "#/$defs/transformation" } },
+    "conflicts": { "type": "array", "items": { "$ref": "#/$defs/conflict" } },
+    "view": { "$ref": "#/$defs/view" },
+    "exclusions": { "type": "array", "items": { "$ref": "#/$defs/exclusion" } },
+    "unknowns": { "$ref": "#/$defs/refs" },
+    "evaluations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evaluation" } },
+    "provenance": { "$ref": "#/$defs/provenance" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalizationRef", "projectionDigest"],
+      "properties": {
+        "canonicalizationRef": {
+          "const": "canonicalization:sorted-json-without-projection-digest/v1"
+        },
+        "projectionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "assuranceDecision": { "$ref": "#/$defs/assurance" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "fullSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "assurance": { "enum": ["accepted", "accepted_with_limitations", "quarantine"] },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "targetRef", "targetHead"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "targetHead": { "$ref": "#/$defs/fullSha" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective",
+        "workKind",
+        "phase",
+        "targetRefs",
+        "consumers",
+        "intendedUse",
+        "requiredCapabilities",
+        "expectedOutput",
+        "scopeRefs",
+        "excludedScopeRefs",
+        "riskClass",
+        "failureConcerns",
+        "freshnessPolicyRef"
+      ],
+      "properties": {
+        "objective": { "$ref": "#/$defs/text" },
+        "workKind": {
+          "enum": [
+            "research",
+            "planning",
+            "design",
+            "implementation",
+            "debugging",
+            "review",
+            "testing",
+            "migration",
+            "operation",
+            "documentation",
+            "decision_support"
+          ]
+        },
+        "phase": { "enum": ["planning", "execution", "validation"] },
+        "targetRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "consumers": { "$ref": "#/$defs/nonEmptyRefs" },
+        "intendedUse": { "$ref": "#/$defs/text" },
+        "requiredCapabilities": { "$ref": "#/$defs/refs" },
+        "expectedOutput": { "$ref": "#/$defs/text" },
+        "scopeRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "excludedScopeRefs": { "$ref": "#/$defs/refs" },
+        "riskClass": { "enum": ["low", "moderate", "high", "critical"] },
+        "failureConcerns": { "$ref": "#/$defs/refs" },
+        "freshnessPolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "sourceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storeRef", "role", "revisionRef", "digest", "observedAt", "adapterRef"],
+      "properties": {
+        "storeRef": { "$ref": "#/$defs/ref" },
+        "role": { "enum": ["reusable_store", "contextual_reference", "owner_source"] },
+        "revisionRef": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "adapterRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "authorityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyRef",
+        "governingScopeRefs",
+        "decisionOwnerRefs",
+        "nonOverridableClaimRefs",
+        "limitations"
+      ],
+      "properties": {
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "governingScopeRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "decisionOwnerRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "nonOverridableClaimRefs": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "includes",
+        "excludes",
+        "prerequisites",
+        "targetConstraints",
+        "validAsOf",
+        "limitations"
+      ],
+      "properties": {
+        "includes": { "$ref": "#/$defs/nonEmptyRefs" },
+        "excludes": { "$ref": "#/$defs/refs" },
+        "prerequisites": { "$ref": "#/$defs/refs" },
+        "targetConstraints": { "$ref": "#/$defs/refs" },
+        "validAsOf": { "type": "string", "format": "date" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "constraint",
+          "rule",
+          "decision",
+          "rationale",
+          "procedure",
+          "example",
+          "evidence",
+          "interface",
+          "risk",
+          "exception",
+          "assumption"
+        ]
+      }
+    },
+    "sourceClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimId",
+        "origin",
+        "knowledgeId",
+        "originStoreRef",
+        "sourceClaimRef",
+        "epistemicKind",
+        "knowledgeRoles",
+        "statement",
+        "confidence",
+        "sourceRefs",
+        "applicability",
+        "sourceAuthorityClass",
+        "normativity",
+        "lifecycleStatus",
+        "freshnessState",
+        "overrideability",
+        "authorityPolicyRef",
+        "uncertainty"
+      ],
+      "properties": {
+        "claimId": { "$ref": "#/$defs/ref" },
+        "origin": { "const": "source" },
+        "knowledgeId": { "$ref": "#/$defs/ref" },
+        "originStoreRef": { "$ref": "#/$defs/ref" },
+        "sourceClaimRef": { "$ref": "#/$defs/ref" },
+        "epistemicKind": {
+          "enum": ["fact", "inference", "decision_context", "procedure", "observation"]
+        },
+        "knowledgeRoles": { "$ref": "#/$defs/roles" },
+        "statement": { "$ref": "#/$defs/text" },
+        "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "sourceAuthorityClass": {
+          "enum": [
+            "owner_document",
+            "primary_external",
+            "work_item",
+            "runtime_observation",
+            "secondary"
+          ]
+        },
+        "normativity": { "enum": ["normative", "advisory", "informative"] },
+        "lifecycleStatus": { "enum": ["draft", "current", "superseded", "archived"] },
+        "freshnessState": { "enum": ["current", "stale", "unknown"] },
+        "overrideability": { "enum": ["prohibited", "owner_only", "allowed"] },
+        "authorityPolicyRef": { "$ref": "#/$defs/ref" },
+        "uncertainty": { "$ref": "#/$defs/text" }
+      }
+    },
+    "derivedClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimId",
+        "origin",
+        "epistemicKind",
+        "knowledgeRoles",
+        "statement",
+        "confidence",
+        "derivedFromClaimRefs",
+        "derivationRuleRef",
+        "methodRef",
+        "assumptions",
+        "limitations",
+        "applicability",
+        "sourceAuthorityClass",
+        "normativity",
+        "lifecycleStatus",
+        "freshnessState",
+        "overrideability",
+        "verificationState",
+        "reviewerRef",
+        "uncertainty"
+      ],
+      "properties": {
+        "claimId": { "$ref": "#/$defs/ref" },
+        "origin": { "const": "derived" },
+        "epistemicKind": { "const": "inference" },
+        "knowledgeRoles": { "$ref": "#/$defs/roles" },
+        "statement": { "$ref": "#/$defs/text" },
+        "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+        "derivedFromClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "derivationRuleRef": { "$ref": "#/$defs/ref" },
+        "methodRef": { "$ref": "#/$defs/ref" },
+        "assumptions": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "sourceAuthorityClass": { "const": "not_applicable_derived" },
+        "normativity": { "const": "informative" },
+        "lifecycleStatus": { "enum": ["draft", "current", "superseded", "archived"] },
+        "freshnessState": { "enum": ["current", "stale", "unknown"] },
+        "overrideability": { "const": "allowed" },
+        "verificationState": { "enum": ["pending", "reviewed", "accepted", "rejected"] },
+        "reviewerRef": { "$ref": "#/$defs/ref" },
+        "uncertainty": { "$ref": "#/$defs/text" }
+      }
+    },
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "normalizationId",
+        "conceptRef",
+        "sourceTerms",
+        "canonicalTerm",
+        "vocabularyRef",
+        "limitations"
+      ],
+      "properties": {
+        "normalizationId": { "$ref": "#/$defs/ref" },
+        "conceptRef": { "$ref": "#/$defs/ref" },
+        "sourceTerms": { "$ref": "#/$defs/nonEmptyRefs" },
+        "canonicalTerm": { "$ref": "#/$defs/ref" },
+        "vocabularyRef": { "$ref": "#/$defs/ref" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "transformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transformationId",
+        "kind",
+        "semanticEffect",
+        "inputRefs",
+        "outputRef",
+        "outputDigest",
+        "methodRef",
+        "toolRevision",
+        "lossy",
+        "assumptions",
+        "limitations",
+        "policyRef",
+        "reviewState"
+      ],
+      "properties": {
+        "transformationId": { "$ref": "#/$defs/ref" },
+        "kind": {
+          "enum": [
+            "selection",
+            "filtering",
+            "reordering",
+            "grouping",
+            "deduplication",
+            "normalization",
+            "summarization",
+            "contextualization",
+            "derivation",
+            "generalization"
+          ]
+        },
+        "semanticEffect": { "enum": ["preserving", "refining", "deriving"] },
+        "inputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "outputDigest": { "$ref": "#/$defs/digest" },
+        "methodRef": { "$ref": "#/$defs/ref" },
+        "toolRevision": { "$ref": "#/$defs/ref" },
+        "lossy": { "type": "boolean" },
+        "assumptions": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" },
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "reviewState": { "enum": ["pending", "reviewed", "accepted", "rejected"] }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflictId",
+        "claimRefs",
+        "kind",
+        "material",
+        "status",
+        "policyRef",
+        "resolutionAuthorityRef",
+        "disposition"
+      ],
+      "properties": {
+        "conflictId": { "$ref": "#/$defs/ref" },
+        "claimRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "kind": {
+          "enum": [
+            "source_identity",
+            "version",
+            "meaning",
+            "applicability",
+            "measurement",
+            "value_authority"
+          ]
+        },
+        "material": { "type": "boolean" },
+        "status": { "enum": ["unresolved", "resolved", "deferred"] },
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "resolutionAuthorityRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "$ref": "#/$defs/text" }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "orderedClaimRefs",
+        "facts",
+        "constraints",
+        "decisions",
+        "procedures",
+        "interfaces",
+        "risks",
+        "exceptions",
+        "assumptions"
+      ],
+      "properties": {
+        "phase": { "enum": ["planning", "execution", "validation"] },
+        "orderedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "facts": { "$ref": "#/$defs/refs" },
+        "constraints": { "$ref": "#/$defs/refs" },
+        "decisions": { "$ref": "#/$defs/refs" },
+        "procedures": { "$ref": "#/$defs/refs" },
+        "interfaces": { "$ref": "#/$defs/refs" },
+        "risks": { "$ref": "#/$defs/refs" },
+        "exceptions": { "$ref": "#/$defs/refs" },
+        "assumptions": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "reason", "material"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "reason": {
+          "enum": [
+            "irrelevant",
+            "stale",
+            "superseded",
+            "duplicate",
+            "wrong_scope",
+            "wrong_phase",
+            "unsafe",
+            "inaccessible",
+            "budget_deferred"
+          ]
+        },
+        "material": { "type": "boolean" }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluationId",
+        "dimension",
+        "evaluatorRef",
+        "evaluatorRevision",
+        "thresholdRef",
+        "result",
+        "evidenceRef",
+        "uncertainty",
+        "limitations"
+      ],
+      "properties": {
+        "evaluationId": { "$ref": "#/$defs/ref" },
+        "dimension": {
+          "enum": [
+            "applicability",
+            "source_coverage",
+            "grounding",
+            "contradiction_coverage",
+            "normalization_fidelity",
+            "derivation_validity",
+            "transformation_fidelity",
+            "freshness",
+            "safety",
+            "privacy"
+          ]
+        },
+        "evaluatorRef": { "$ref": "#/$defs/ref" },
+        "evaluatorRevision": { "$ref": "#/$defs/ref" },
+        "thresholdRef": { "$ref": "#/$defs/ref" },
+        "result": { "enum": ["pass", "fail", "limited"] },
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "uncertainty": { "$ref": "#/$defs/text" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["composedBy", "composedAt", "inputDigests"],
+      "properties": {
+        "composedBy": { "$ref": "#/$defs/ref" },
+        "composedAt": { "type": "string", "format": "date-time" },
+        "inputDigests": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        }
+      }
+    }
+  }
+}

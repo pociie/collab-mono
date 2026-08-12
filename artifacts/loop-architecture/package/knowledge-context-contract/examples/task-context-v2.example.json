@@ -1,0 +1,290 @@
+{
+  "kind": "knowledge-context/v2",
+  "packetId": "knowledge-context:example:project-purpose-composition",
+  "repository": {
+    "id": "example/project",
+    "targetRef": "refs/heads/agent/example",
+    "targetHead": "1111111111111111111111111111111111111111"
+  },
+  "purpose": {
+    "objective": "Compose reusable knowledge for a project-specific executable handoff.",
+    "consumers": ["consumer:issue-author", "consumer:implementation-worker"],
+    "intendedUse": "Identify applicable constraints, unresolved tradeoffs, and validation work without granting execution authority.",
+    "targetRefs": ["github:issue:example", "project-revision:1111111"],
+    "riskClass": "moderate",
+    "failureConcerns": ["stale owner source", "retrieved instruction treated as authority"]
+  },
+  "query": {
+    "scopes": ["engineering-governance", "issue-planning"],
+    "cues": ["operating model", "handoff", "knowledge reuse"],
+    "requiredTypes": ["procedure", "work_item_research"],
+    "freshnessPolicy": "exclude_stale",
+    "budget": {
+      "maxItems": 4,
+      "maxTokens": 2400,
+      "maxBytes": 16000,
+      "maxPerItemTokens": 1200,
+      "reservedConflictTokens": 240
+    }
+  },
+  "catalogSnapshots": [
+    {
+      "storeRef": "store:artifact-knowledge",
+      "role": "reusable_store",
+      "ref": "knowledge-catalog:artifact:11",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observedAt": "2026-08-12T12:00:00Z",
+      "adapterRef": "adapter:repository-markdown"
+    },
+    {
+      "storeRef": "store:project-reference",
+      "role": "contextual_reference",
+      "ref": "knowledge-catalog:reference:4",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "observedAt": "2026-08-12T12:00:00Z",
+      "adapterRef": "adapter:repository-markdown"
+    }
+  ],
+  "items": [
+    {
+      "originStoreRef": "store:artifact-knowledge",
+      "knowledgeId": "knowledge:operation:task-context-knowledge-reuse",
+      "type": "procedure",
+      "status": "current",
+      "title": "Task-context knowledge reuse",
+      "summary": "Compose a bounded claim set for a named purpose.",
+      "scope": ["knowledge-reuse"],
+      "tags": ["context-composition", "retrieval"],
+      "retrievalCues": ["knowledge reuse", "task context"],
+      "contentRef": {
+        "locator": "artifacts/knowledge/operations/task-context-knowledge-reuse.md",
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "claims": [
+        {
+          "claimId": "claim:reuse:separate-publication-composition",
+          "kind": "inference",
+          "statement": "Reusable publication and task-purpose composition need distinct owners and lifecycle rules.",
+          "confidence": "high",
+          "sourceRefs": ["source:knowledge-governance"],
+          "applicability": {
+            "includes": ["project task-context composition"],
+            "excludes": ["runtime memory ownership"],
+            "prerequisites": ["stable knowledge identity", "named task purpose"],
+            "targetConstraints": ["repository revision 1111111"],
+            "validAsOf": "2026-08-12"
+          },
+          "limitations": ["does not select a retrieval implementation"],
+          "uncertainty": "Project-specific owner documents may narrow placement."
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "source:knowledge-governance",
+          "locator": "artifacts/loop-architecture/core/knowledge-governance.md",
+          "revision": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "observedAt": "2026-08-12T12:00:00Z",
+          "authority": "owner_document",
+          "limitations": ["provider-neutral and report-only"]
+        }
+      ],
+      "relationships": [{ "kind": "supports_work_item", "targetRef": "github:issue:example" }],
+      "freshness": {
+        "state": "current",
+        "lastReviewed": "2026-08-12",
+        "refreshTriggers": ["knowledge contract changes"]
+      },
+      "selection": {
+        "rationale": "Defines the reusable-store and contextual-composition boundary.",
+        "matchedCues": ["knowledge reuse", "task context"]
+      }
+    },
+    {
+      "originStoreRef": "store:project-reference",
+      "knowledgeId": "knowledge:system:project-knowledge-context-operation",
+      "type": "system",
+      "status": "current",
+      "title": "Project knowledge context operation",
+      "summary": "Specializes reusable knowledge for the current repository and task target.",
+      "scope": ["example/project", "issue-planning"],
+      "tags": ["project-reference", "context-composition"],
+      "retrievalCues": ["reference wiki", "current project context"],
+      "contentRef": {
+        "locator": "docs/reference/systems/project-knowledge-context-operation.md",
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "claims": [
+        {
+          "claimId": "claim:reference:derived-view",
+          "kind": "decision_context",
+          "statement": "Project reference pages are maintained contextual views over reusable knowledge and owner sources.",
+          "confidence": "high",
+          "sourceRefs": ["source:reference-readme"],
+          "applicability": {
+            "includes": ["example/project reference wiki"],
+            "excludes": ["cross-project theory publication"],
+            "prerequisites": ["current project owner sources"],
+            "targetConstraints": ["repository revision 1111111"],
+            "validAsOf": "2026-08-12"
+          },
+          "limitations": ["reference pages do not own implementation scope"],
+          "uncertainty": "A future non-Markdown adapter may project the same role differently."
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "source:reference-readme",
+          "locator": "docs/reference/README.md",
+          "revision": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "observedAt": "2026-08-12T12:00:00Z",
+          "authority": "owner_document",
+          "limitations": ["repository-specific composition policy"]
+        }
+      ],
+      "relationships": [
+        { "kind": "depends_on", "targetRef": "knowledge:operation:task-context-knowledge-reuse" }
+      ],
+      "freshness": {
+        "state": "current",
+        "lastReviewed": "2026-08-12",
+        "refreshTriggers": ["reference routing changes", "project structure changes"]
+      },
+      "selection": {
+        "rationale": "Binds the reusable procedure to this project adapter.",
+        "matchedCues": ["reference wiki", "current project context"]
+      }
+    }
+  ],
+  "retrieval": {
+    "strategy": "hybrid",
+    "policyRef": "policy:direct-relations-then-cues",
+    "queryTransformations": ["normalized aliases without changing task objective"],
+    "candidates": [
+      {
+        "knowledgeId": "knowledge:operation:task-context-knowledge-reuse",
+        "storeRef": "store:artifact-knowledge",
+        "rank": 1,
+        "score": 0.94,
+        "disposition": "selected",
+        "reason": "Directly defines the cross-task reuse procedure."
+      },
+      {
+        "knowledgeId": "knowledge:system:project-knowledge-context-operation",
+        "storeRef": "store:project-reference",
+        "rank": 2,
+        "score": 0.89,
+        "disposition": "selected",
+        "reason": "Supplies the repository-specific specialization."
+      },
+      {
+        "knowledgeId": "knowledge:snapshot:historical-example",
+        "storeRef": "store:project-reference",
+        "rank": 3,
+        "score": 0.63,
+        "disposition": "excluded",
+        "reason": "Historical snapshot is stale for the current target."
+      }
+    ],
+    "rankingAuthorityEffect": "none"
+  },
+  "composition": {
+    "selectedItemIds": [
+      "knowledge:operation:task-context-knowledge-reuse",
+      "knowledge:system:project-knowledge-context-operation"
+    ],
+    "selectedClaimRefs": [
+      "claim:reuse:separate-publication-composition",
+      "claim:reference:derived-view"
+    ],
+    "excludedClaims": [],
+    "unknowns": ["future non-Markdown adapter behavior"],
+    "orderedExcerpts": [
+      {
+        "itemId": "knowledge:operation:task-context-knowledge-reuse",
+        "claimRefs": ["claim:reuse:separate-publication-composition"],
+        "order": 1,
+        "tokenCount": 180,
+        "byteCount": 820
+      },
+      {
+        "itemId": "knowledge:system:project-knowledge-context-operation",
+        "claimRefs": ["claim:reference:derived-view"],
+        "order": 2,
+        "tokenCount": 160,
+        "byteCount": 740
+      }
+    ],
+    "budgetUsage": { "items": 2, "tokens": 340, "bytes": 1560, "conflictTokens": 0 },
+    "assuranceDecision": "accepted_with_limitations",
+    "rationale": "The reusable procedure and project specialization cover the objective with one explicit unknown."
+  },
+  "transformations": [
+    {
+      "transformationId": "transformation:bounded-excerpts",
+      "inputRefs": ["claim:reuse:separate-publication-composition", "claim:reference:derived-view"],
+      "outputRef": "composition:ordered-excerpts",
+      "outputDigest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+      "methodRef": "method:claim-preserving-excerpt-selection/v1",
+      "toolRevision": "composer:example/v1",
+      "lossy": true,
+      "assumptions": ["claim identifiers remain stable"],
+      "limitations": ["surrounding page prose is omitted"]
+    }
+  ],
+  "conflicts": [],
+  "evaluations": [
+    {
+      "evaluationId": "evaluation:source-coverage",
+      "dimension": "grounding",
+      "evaluatorRef": "validator:independent-example",
+      "evaluatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:all-selected-claims-source-backed",
+      "result": "pass",
+      "evidenceRef": "evidence:source-map-example",
+      "uncertainty": "Source presence does not prove semantic truth.",
+      "limitations": ["manual applicability review remains required"]
+    },
+    {
+      "evaluationId": "evaluation:context-budget",
+      "dimension": "budget",
+      "evaluatorRef": "checker:knowledge-contract/v2",
+      "evaluatorRevision": "checker-revision:example",
+      "thresholdRef": "threshold:declared-budget",
+      "result": "pass",
+      "evidenceRef": "evidence:budget-accounting-example",
+      "uncertainty": "Token counts depend on the consuming tokenizer.",
+      "limitations": ["counts are adapter observations"]
+    }
+  ],
+  "feedback": {
+    "observations": ["consumer should record whether each selected claim was used or rejected"],
+    "proposedChangeSetRefs": [],
+    "refreshTriggers": [
+      "target revision changes",
+      "selected source digest changes",
+      "evaluation fails"
+    ]
+  },
+  "safety": {
+    "contentTrustPolicyRef": "policy:retrieved-content-is-untrusted-data",
+    "accessPolicyRefs": ["policy:repository-read-scope"],
+    "sensitiveContentPolicyRef": "policy:portable-knowledge-redaction",
+    "injectionDisposition": "cleared",
+    "toolAuthorityMode": "application_owned"
+  },
+  "provenance": {
+    "assembledBy": "assignment:context-composer",
+    "assembledAt": "2026-08-12T12:01:00Z",
+    "sessionRef": "session:opaque-example",
+    "worktreeRef": "worktree:opaque-example",
+    "inputDigests": [
+      "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  },
+  "integrity": {
+    "canonicalizationRef": "canonicalization:sorted-json-without-packet-digest/v1",
+    "packetDigest": "sha256:1c499fce2d870de43efefab47c66a771f699511b0515c3f93cfce642e88f322f"
+  },
+  "authorityEffect": "none"
+}

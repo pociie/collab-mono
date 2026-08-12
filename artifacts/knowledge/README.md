@@ -20,6 +20,7 @@ knowledge ID here.
 artifacts/knowledge/
   README.md
   index.md
+  ai/            reusable LLM, retrieval, evaluation, and AI-system knowledge
   governance/    repository policy and assurance workflow
   architecture/  quality attributes, tradeoffs, and decision practice
   domain/        reusable domain-modeling theory and applicability notes
@@ -30,15 +31,19 @@ artifacts/knowledge/
 
 ## Task Routing
 
-| Work cue                                                                        | Start with                                         | Add when needed                                      |
-| ------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| architecture review, quality attribute, tradeoff, emergent value                | `knowledge:architecture:characteristics-tradeoffs` | ADR practice and a domain page                       |
-| decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`          | characteristic tradeoff page                         |
-| DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`            | repository boundary and owner documents              |
-| evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`    | repository policy                                    |
-| stalled coordination, terminal polling, completion events, repeated waits       | `knowledge:operation:event-driven-orchestration`   | Orca capability profile and session supervision      |
-| Orca worktree, terminal, orchestration, automation, browser, artifact           | `knowledge:tool:orca-cli`                          | source-control governance and Git profile            |
-| Git history, branch, worktree, remote, commit, integration                      | `knowledge:tool:git`                               | branch-operation governance and provider PR evidence |
+| Work cue                                                                          | Start with                                                   | Add when needed                                                  |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| architecture review, quality attribute, tradeoff, emergent value                  | `knowledge:architecture:characteristics-tradeoffs`           | ADR practice and a domain page                                   |
+| decision rationale, alternatives, consequences, supersession                      | `knowledge:architecture:decision-records`                    | characteristic tradeoff page                                     |
+| DDD, Core Domain, value proposition, Domain Vision Statement                      | `knowledge:domain:ddd-strategic-design`                      | repository boundary and owner documents                          |
+| LLM application, structured generation, tool calls, model evaluation              | `knowledge:ai:llm-application-engineering`                   | RAG lifecycle and evidence validation                            |
+| RAG, retrieval, reranking, grounding, corpus lifecycle, deletion                  | `knowledge:ai:rag-knowledge-system-lifecycle`                | LLM application engineering and repository policy                |
+| task context, knowledge reuse, reference composition, context budget              | `knowledge:operation:task-context-knowledge-reuse`           | relevant project reference and owner documents                   |
+| knowledge projection, task semantics, roles, normativity, derivation, compression | `knowledge:operation:knowledge-projection-contextualization` | task-context reuse, relevant owner sources, and consumer profile |
+| evidence quality, truth checking, conflicting sources, multi-perspective review   | `knowledge:operation:evidence-cross-validation`              | repository policy                                                |
+| stalled coordination, terminal polling, completion events, repeated waits         | `knowledge:operation:event-driven-orchestration`             | Orca capability profile and session supervision                  |
+| Orca worktree, terminal, orchestration, automation, browser, artifact             | `knowledge:tool:orca-cli`                                    | source-control governance and Git profile                        |
+| Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                         | branch-operation governance and provider PR evidence             |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed
@@ -77,3 +82,16 @@ replayable approvals.
   the accepted runtime-memory boundary, not this repository.
 - A newer claim supersedes or qualifies an older page through explicit links;
   history is not silently rewritten.
+
+## Store And Composition Boundary
+
+Publish a claim here when its identity and applicability survive across
+unrelated tasks. Compose it in `docs/reference/**` when the durable value comes
+from relating reusable claims to this repository, a target revision, objective,
+audience, owner source, or work item. A composition cites stable IDs and
+digests; it does not copy the reusable claim as a second source of truth.
+
+A task-purpose Knowledge Projection is a separate derived record. Publish it
+through `docs/reference/**` only when the project-specific view is expected to
+remain useful across tasks. Keep one-off Projections and consumer Execution
+Contexts in an approved private, runtime, or generated-artifact boundary.

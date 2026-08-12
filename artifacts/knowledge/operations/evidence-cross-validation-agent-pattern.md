@@ -58,6 +58,7 @@ legal, financial, safety, or product-value authority is involved.
 ```text
 objective + risk class
   -> evidence scouts by source family
+  -> independence/correlation register + sealed first-pass findings
   -> source/revision verifier
   -> domain and applicability reviewer
   -> contradiction/counterexample reviewer
@@ -69,6 +70,7 @@ objective + risk class
 | Role                          | Distinct output                                                                | Must not do                                                               |
 | ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | curator/coordinator           | objective, scope, risk class, source-family assignments, final evidence packet | pre-decide the conclusion or count repeated agents as independent sources |
+| independence registrar        | source/model/prompt/retrieval correlation matrix and effective evidence count  | convert worker count into corroboration or discard dissent                |
 | evidence scout                | source records and bounded claims from one declared source family              | publish or silently reconcile conflicts                                   |
 | source/revision verifier      | identity, authority, version, date, digest, and locator check                  | decide domain applicability alone                                         |
 | domain/applicability reviewer | meaning, scope, local owner alignment, and misuse risks                        | replace product/domain decision authority                                 |
@@ -79,6 +81,17 @@ objective + risk class
 One person or agent may perform several low-risk passes, but the receipt must
 say so and lower confidence for correlated review. High-impact publication uses
 distinct assignments and a qualified human owner where required.
+
+Researchers produce sealed first-pass findings before seeing the curator's
+synthesis when anchoring risk is material. Preserve an immutable dissent and
+contradiction register. A later summary may classify or resolve a disagreement,
+but it cannot make the original evidence disappear.
+
+Before treating a Dispatch as executed, verify the agent executable and
+credentials, wait for the TUI or API surface to be ready, prove task input was
+received after readiness, observe active completion capability, and settle the
+terminal. A startup `input_accepted` receipt alone is not task execution
+evidence.
 
 ## Category-Aware Cross-Validation
 

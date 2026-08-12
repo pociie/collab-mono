@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution-context.schema.json",
+  "title": "Consumer-specific execution context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "contextId",
+    "repository",
+    "projection",
+    "consumer",
+    "delivery",
+    "selectedClaimRefs",
+    "orderedExcerpts",
+    "omissions",
+    "conflictTreatments",
+    "unknownTreatments",
+    "compressionTransformations",
+    "budget",
+    "safety",
+    "validations",
+    "provenance",
+    "integrity",
+    "assuranceDecision",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "execution-context/v1" },
+    "contextId": { "$ref": "#/$defs/ref" },
+    "repository": { "$ref": "#/$defs/repository" },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectionId",
+        "projectionRevisionRef",
+        "projectionDigest",
+        "availableClaimRefs",
+        "availableConflictRefs",
+        "availableUnknownRefs",
+        "assuranceDecision",
+        "riskClass"
+      ],
+      "properties": {
+        "projectionId": { "$ref": "#/$defs/ref" },
+        "projectionRevisionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" },
+        "availableClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "availableConflictRefs": { "$ref": "#/$defs/refs" },
+        "availableUnknownRefs": { "$ref": "#/$defs/refs" },
+        "assuranceDecision": { "$ref": "#/$defs/assurance" },
+        "riskClass": { "enum": ["low", "moderate", "high", "critical"] }
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consumerRef", "capabilityProfileRef", "intendedUse", "outputChannelRef"],
+      "properties": {
+        "consumerRef": { "$ref": "#/$defs/ref" },
+        "capabilityProfileRef": { "$ref": "#/$defs/ref" },
+        "intendedUse": { "$ref": "#/$defs/text" },
+        "outputChannelRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "orderingPolicyRef", "retentionPolicyRef", "limitations"],
+      "properties": {
+        "format": { "enum": ["structured_json", "markdown", "tool_payload", "other"] },
+        "orderingPolicyRef": { "$ref": "#/$defs/ref" },
+        "retentionPolicyRef": { "$ref": "#/$defs/ref" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "selectedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "orderedExcerpts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["excerptId", "claimRefs", "order", "contentDigest", "tokenCount", "byteCount"],
+        "properties": {
+          "excerptId": { "$ref": "#/$defs/ref" },
+          "claimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "order": { "type": "integer", "minimum": 1 },
+          "contentDigest": { "$ref": "#/$defs/digest" },
+          "tokenCount": { "type": "integer", "minimum": 0 },
+          "byteCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "omissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claimRef", "reason", "material"],
+        "properties": {
+          "claimRef": { "$ref": "#/$defs/ref" },
+          "reason": {
+            "enum": [
+              "consumer_irrelevant",
+              "redundant",
+              "budget",
+              "unsafe",
+              "unsupported_capability",
+              "delivery_policy"
+            ]
+          },
+          "material": { "type": "boolean" }
+        }
+      }
+    },
+    "conflictTreatments": { "type": "array", "items": { "$ref": "#/$defs/treatment" } },
+    "unknownTreatments": { "type": "array", "items": { "$ref": "#/$defs/treatment" } },
+    "compressionTransformations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "transformationId",
+          "inputClaimRefs",
+          "outputExcerptRef",
+          "methodRef",
+          "toolRevision",
+          "lossy",
+          "assumptions",
+          "limitations",
+          "reviewState"
+        ],
+        "properties": {
+          "transformationId": { "$ref": "#/$defs/ref" },
+          "inputClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "outputExcerptRef": { "$ref": "#/$defs/ref" },
+          "methodRef": { "$ref": "#/$defs/ref" },
+          "toolRevision": { "$ref": "#/$defs/ref" },
+          "lossy": { "type": "boolean" },
+          "assumptions": { "$ref": "#/$defs/refs" },
+          "limitations": { "$ref": "#/$defs/refs" },
+          "reviewState": { "enum": ["pending", "reviewed", "accepted", "rejected"] }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxClaims",
+        "maxExcerpts",
+        "maxTokens",
+        "maxBytes",
+        "usedClaims",
+        "usedExcerpts",
+        "usedTokens",
+        "usedBytes",
+        "tokenizerRef"
+      ],
+      "properties": {
+        "maxClaims": { "type": "integer", "minimum": 1 },
+        "maxExcerpts": { "type": "integer", "minimum": 1 },
+        "maxTokens": { "type": "integer", "minimum": 1 },
+        "maxBytes": { "type": "integer", "minimum": 1 },
+        "usedClaims": { "type": "integer", "minimum": 0 },
+        "usedExcerpts": { "type": "integer", "minimum": 0 },
+        "usedTokens": { "type": "integer", "minimum": 0 },
+        "usedBytes": { "type": "integer", "minimum": 0 },
+        "tokenizerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contentTrustPolicyRef",
+        "sensitiveContentPolicyRef",
+        "injectionDisposition",
+        "toolAuthorityMode"
+      ],
+      "properties": {
+        "contentTrustPolicyRef": { "$ref": "#/$defs/ref" },
+        "sensitiveContentPolicyRef": { "$ref": "#/$defs/ref" },
+        "injectionDisposition": { "enum": ["cleared", "limited", "quarantined", "not_applicable"] },
+        "toolAuthorityMode": { "const": "application_owned" }
+      }
+    },
+    "validations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "validationId",
+          "dimension",
+          "validatorRef",
+          "validatorRevision",
+          "thresholdRef",
+          "result",
+          "evidenceRef",
+          "uncertainty",
+          "limitations"
+        ],
+        "properties": {
+          "validationId": { "$ref": "#/$defs/ref" },
+          "dimension": {
+            "enum": [
+              "projection_binding",
+              "consumer_fitness",
+              "ordering",
+              "budget",
+              "omission_risk",
+              "safety",
+              "privacy"
+            ]
+          },
+          "validatorRef": { "$ref": "#/$defs/ref" },
+          "validatorRevision": { "$ref": "#/$defs/ref" },
+          "thresholdRef": { "$ref": "#/$defs/ref" },
+          "result": { "enum": ["pass", "fail", "limited"] },
+          "evidenceRef": { "$ref": "#/$defs/ref" },
+          "uncertainty": { "$ref": "#/$defs/text" },
+          "limitations": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assembledBy", "assembledAt", "inputDigests"],
+      "properties": {
+        "assembledBy": { "$ref": "#/$defs/ref" },
+        "assembledAt": { "type": "string", "format": "date-time" },
+        "inputDigests": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalizationRef", "contextDigest"],
+      "properties": {
+        "canonicalizationRef": {
+          "const": "canonicalization:sorted-json-without-context-digest/v1"
+        },
+        "contextDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "assuranceDecision": { "$ref": "#/$defs/assurance" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "fullSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "assurance": { "enum": ["accepted", "accepted_with_limitations", "quarantine"] },
+    "treatment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "disposition", "reason"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["retained", "summarized", "omitted"] },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "targetRef", "targetHead"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "targetHead": { "$ref": "#/$defs/fullSha" }
+      }
+    }
+  }
+}

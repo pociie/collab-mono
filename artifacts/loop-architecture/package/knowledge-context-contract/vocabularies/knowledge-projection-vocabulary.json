@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "knowledge-projection-vocabulary/v1",
+  "recordKinds": ["knowledge-projection/v1", "execution-context/v1"],
+  "workKinds": [
+    "research",
+    "planning",
+    "design",
+    "implementation",
+    "debugging",
+    "review",
+    "testing",
+    "migration",
+    "operation",
+    "documentation",
+    "decision_support"
+  ],
+  "phases": ["planning", "execution", "validation"],
+  "epistemicKinds": ["fact", "inference", "decision_context", "procedure", "observation"],
+  "knowledgeRoles": [
+    "constraint",
+    "rule",
+    "decision",
+    "rationale",
+    "procedure",
+    "example",
+    "evidence",
+    "interface",
+    "risk",
+    "exception",
+    "assumption"
+  ],
+  "sourceAuthorityClasses": [
+    "owner_document",
+    "primary_external",
+    "work_item",
+    "runtime_observation",
+    "secondary"
+  ],
+  "derivedSourceAuthorityDispositions": ["not_applicable_derived"],
+  "normativityClasses": ["normative", "advisory", "informative"],
+  "overrideabilityClasses": ["prohibited", "owner_only", "allowed"],
+  "origins": ["source", "derived"],
+  "transformationKinds": [
+    "selection",
+    "filtering",
+    "reordering",
+    "grouping",
+    "deduplication",
+    "normalization",
+    "summarization",
+    "contextualization",
+    "derivation",
+    "generalization",
+    "compression"
+  ],
+  "semanticEffects": ["preserving", "refining", "deriving"],
+  "assuranceDecisions": ["accepted", "accepted_with_limitations", "quarantine"],
+  "authorityEffects": ["none"]
+}

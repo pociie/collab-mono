@@ -1,0 +1,238 @@
+{
+  "kind": "knowledge-projection/v1",
+  "projectionId": "knowledge-projection:example:reference-operation",
+  "projectionRevisionRef": "projection-revision:example:reference-operation:1",
+  "repository": {
+    "id": "example/project",
+    "targetRef": "refs/heads/agent/example",
+    "targetHead": "1111111111111111111111111111111111111111"
+  },
+  "task": {
+    "objective": "Prepare a durable project-purpose view for knowledge-context operation.",
+    "workKind": "documentation",
+    "phase": "planning",
+    "targetRefs": ["docs/reference/systems/project-knowledge-context-operation.md"],
+    "consumers": ["consumer:reference-author", "consumer:plan-reviewer"],
+    "intendedUse": "Reuse portable knowledge while preserving project authority and derivation boundaries.",
+    "requiredCapabilities": ["capability:source-review", "capability:conflict-review"],
+    "expectedOutput": "A validated planning view with source and derived claims kept distinct.",
+    "scopeRefs": ["scope:collab-mono-knowledge-operation"],
+    "excludedScopeRefs": ["scope:production-retriever-selection"],
+    "riskClass": "moderate",
+    "failureConcerns": ["derived inference promoted to fact", "task text overrides owner policy"],
+    "freshnessPolicyRef": "policy:exclude-stale-material-claims"
+  },
+  "sourceSnapshots": [
+    {
+      "storeRef": "store:artifact-knowledge",
+      "role": "reusable_store",
+      "revisionRef": "knowledge-catalog:artifact:12",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "observedAt": "2026-08-12T12:00:00Z",
+      "adapterRef": "adapter:repository-markdown"
+    },
+    {
+      "storeRef": "store:owner-documents",
+      "role": "owner_source",
+      "revisionRef": "project-revision:1111111",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "observedAt": "2026-08-12T12:00:00Z",
+      "adapterRef": "adapter:repository-markdown"
+    }
+  ],
+  "authorityPolicy": {
+    "policyRef": "policy:knowledge-contextualization/v1",
+    "governingScopeRefs": ["scope:collab-mono-knowledge-operation"],
+    "decisionOwnerRefs": ["owner:knowledge-architecture"],
+    "nonOverridableClaimRefs": ["claim:projection:authority-none"],
+    "limitations": ["does not decide application truth or publication"]
+  },
+  "sourceClaims": [
+    {
+      "claimId": "claim:projection:authority-none",
+      "origin": "source",
+      "knowledgeId": "knowledge:operation:knowledge-projection-contextualization",
+      "originStoreRef": "store:artifact-knowledge",
+      "sourceClaimRef": "claim:projection:score-not-gate",
+      "epistemicKind": "inference",
+      "knowledgeRoles": ["constraint", "risk"],
+      "statement": "Ranking and task text do not create authority or weaken non-overridable owner constraints.",
+      "confidence": "high",
+      "sourceRefs": ["source:local:knowledge-governance"],
+      "applicability": {
+        "includes": ["scope:collab-mono-knowledge-operation"],
+        "excludes": ["scope:external-legal-interpretation"],
+        "prerequisites": ["policy:knowledge-contextualization/v1"],
+        "targetConstraints": ["project-revision:1111111"],
+        "validAsOf": "2026-08-12",
+        "limitations": ["application owner still resolves scoped conflicts"]
+      },
+      "sourceAuthorityClass": "owner_document",
+      "normativity": "normative",
+      "lifecycleStatus": "current",
+      "freshnessState": "current",
+      "overrideability": "prohibited",
+      "authorityPolicyRef": "policy:knowledge-contextualization/v1",
+      "uncertainty": "A different governing scope may select a different owner policy."
+    },
+    {
+      "claimId": "claim:projection:durable-view",
+      "origin": "source",
+      "knowledgeId": "knowledge:operation:knowledge-projection-contextualization",
+      "originStoreRef": "store:artifact-knowledge",
+      "sourceClaimRef": "claim:projection:durable-reference",
+      "epistemicKind": "inference",
+      "knowledgeRoles": ["rule", "procedure"],
+      "statement": "Publish a project-purpose Projection in docs/reference only when it remains useful across tasks.",
+      "confidence": "high",
+      "sourceRefs": ["source:local:reference-wiki"],
+      "applicability": {
+        "includes": ["scope:collab-mono-reference-wiki"],
+        "excludes": ["scope:ephemeral-agent-context"],
+        "prerequisites": ["stable reusable claim identity"],
+        "targetConstraints": ["docs/reference/systems/project-knowledge-context-operation.md"],
+        "validAsOf": "2026-08-12",
+        "limitations": ["mutable execution state stays outside the reference wiki"]
+      },
+      "sourceAuthorityClass": "owner_document",
+      "normativity": "advisory",
+      "lifecycleStatus": "current",
+      "freshnessState": "current",
+      "overrideability": "owner_only",
+      "authorityPolicyRef": "policy:knowledge-contextualization/v1",
+      "uncertainty": "Reuse frequency is estimated until consumer feedback exists."
+    }
+  ],
+  "derivedClaims": [
+    {
+      "claimId": "claim:projection:reference-profile-needed",
+      "origin": "derived",
+      "epistemicKind": "inference",
+      "knowledgeRoles": ["rationale", "procedure"],
+      "statement": "The project reference operating page should bind the reusable Projection and authority boundaries as a durable profile.",
+      "confidence": "high",
+      "derivedFromClaimRefs": ["claim:projection:authority-none", "claim:projection:durable-view"],
+      "derivationRuleRef": "rule:durable-project-view-requires-authority-bound-profile",
+      "methodRef": "method:explicit-rule-application/v1",
+      "assumptions": ["the operating page is expected to serve more than one task"],
+      "limitations": ["does not prove runtime retrieval quality"],
+      "applicability": {
+        "includes": ["docs/reference/systems/project-knowledge-context-operation.md"],
+        "excludes": ["scope:ephemeral-agent-context"],
+        "prerequisites": ["accepted source claims"],
+        "targetConstraints": ["project-revision:1111111"],
+        "validAsOf": "2026-08-12",
+        "limitations": ["requires refresh when source claims change"]
+      },
+      "sourceAuthorityClass": "not_applicable_derived",
+      "normativity": "informative",
+      "lifecycleStatus": "current",
+      "freshnessState": "current",
+      "overrideability": "allowed",
+      "verificationState": "accepted",
+      "reviewerRef": "validator:independent-projection-example",
+      "uncertainty": "The final page structure remains a project publication choice."
+    }
+  ],
+  "normalizations": [
+    {
+      "normalizationId": "normalization:projection-term",
+      "conceptRef": "concept:task-purpose-knowledge-view",
+      "sourceTerms": ["task knowledge view", "task-specific knowledge view"],
+      "canonicalTerm": "Knowledge Projection",
+      "vocabularyRef": "knowledge-projection-vocabulary/v1",
+      "limitations": ["does not equate Projection with consumer delivery context"]
+    }
+  ],
+  "transformations": [
+    {
+      "transformationId": "transformation:derive-reference-profile",
+      "kind": "derivation",
+      "semanticEffect": "deriving",
+      "inputRefs": ["claim:projection:authority-none", "claim:projection:durable-view"],
+      "outputRef": "claim:projection:reference-profile-needed",
+      "outputDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "methodRef": "method:explicit-rule-application/v1",
+      "toolRevision": "composer:example/v1",
+      "lossy": false,
+      "assumptions": ["the page is durable across tasks"],
+      "limitations": ["project publication still requires owner review"],
+      "policyRef": "policy:knowledge-contextualization/v1",
+      "reviewState": "accepted"
+    }
+  ],
+  "conflicts": [],
+  "view": {
+    "phase": "planning",
+    "orderedClaimRefs": [
+      "claim:projection:authority-none",
+      "claim:projection:durable-view",
+      "claim:projection:reference-profile-needed"
+    ],
+    "facts": [],
+    "constraints": ["claim:projection:authority-none"],
+    "decisions": [],
+    "procedures": ["claim:projection:durable-view", "claim:projection:reference-profile-needed"],
+    "interfaces": [],
+    "risks": ["claim:projection:authority-none"],
+    "exceptions": [],
+    "assumptions": []
+  },
+  "exclusions": [
+    {
+      "candidateRef": "knowledge:snapshot:historical-retriever-comparison",
+      "reason": "wrong_scope",
+      "material": false
+    }
+  ],
+  "unknowns": ["production retriever and tokenizer remain unselected"],
+  "evaluations": [
+    {
+      "evaluationId": "evaluation:projection-applicability",
+      "dimension": "applicability",
+      "evaluatorRef": "validator:independent-projection-example",
+      "evaluatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:all-view-claims-have-includes",
+      "result": "pass",
+      "evidenceRef": "evidence:projection-applicability-example",
+      "uncertainty": "Future tasks may narrow applicability.",
+      "limitations": ["manual semantic review"]
+    },
+    {
+      "evaluationId": "evaluation:projection-source-coverage",
+      "dimension": "source_coverage",
+      "evaluatorRef": "validator:independent-projection-example",
+      "evaluatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:all-source-claims-bound",
+      "result": "pass",
+      "evidenceRef": "evidence:projection-source-map-example",
+      "uncertainty": "Presence does not prove source truth.",
+      "limitations": ["report-only validation"]
+    },
+    {
+      "evaluationId": "evaluation:projection-derivation",
+      "dimension": "derivation_validity",
+      "evaluatorRef": "validator:independent-projection-example",
+      "evaluatorRevision": "validator-policy/v1",
+      "thresholdRef": "threshold:all-derived-inputs-resolve",
+      "result": "pass",
+      "evidenceRef": "evidence:projection-derivation-example",
+      "uncertainty": "The rule is locally reviewed rather than universally true.",
+      "limitations": ["declared scope only"]
+    }
+  ],
+  "provenance": {
+    "composedBy": "composer:knowledge-projection-example",
+    "composedAt": "2026-08-12T12:10:00Z",
+    "inputDigests": [
+      "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  },
+  "integrity": {
+    "canonicalizationRef": "canonicalization:sorted-json-without-projection-digest/v1",
+    "projectionDigest": "sha256:762923e29c058848201e73f9dcca79498907f2a60b87cc1f8e7ace581eb7b225"
+  },
+  "assuranceDecision": "accepted_with_limitations",
+  "authorityEffect": "none"
+}

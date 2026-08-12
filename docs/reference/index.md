@@ -9,7 +9,9 @@ No project-wide concept pages have been published yet.
 
 ## Systems
 
-No cross-component system pages have been published yet.
+| Knowledge ID                                           | Type     | Status  | Tags                                                                                 | Page                                                                                  |
+| ------------------------------------------------------ | -------- | ------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `knowledge:system:project-knowledge-context-operation` | `system` | current | knowledge-reuse, reference-wiki, knowledge-projection, execution-context, agent-loop | [Project knowledge context operation](systems/project-knowledge-context-operation.md) |
 
 ## Decisions
 
@@ -41,3 +43,10 @@ No standalone source-analysis pages have been published yet.
   relying on a material claim.
 - Record missing coverage as an unknown or knowledge change request; do not
   fabricate a page from conversational memory.
+- Begin with the consumer, intended use, target revision, and failure concerns;
+  relevance without purpose and applicability is insufficient.
+- Treat `artifacts/knowledge/**` as the reusable store and these pages as
+  project-purpose compositions. Link selected claim IDs and revisions rather
+  than copying general theory.
+- Preserve candidate exclusions, transformations, measured budget, conflicts,
+  evaluation, and feedback so another task can reconstruct or reject the view.

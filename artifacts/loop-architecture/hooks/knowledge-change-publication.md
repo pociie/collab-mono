@@ -13,13 +13,17 @@ publishing a change drafted in another session, branch, or worktree.
 2. Capture the catalog base and expected target digests. Name new/changed
    claims, sources, relationships, refresh rules, exact target locator, and
    semantic conflict domains.
+   Classify placement before drafting: reusable cross-task knowledge belongs in
+   the store; project-purpose selection and owner-source binding belongs in the
+   reference adapter. Do not publish copied theory into both.
 3. Inventory related drafts, commits, and change sets across relevant
    worktrees, including peers outside the selected Orca lineage.
 4. Keep the draft private and construct `knowledge-change-set/v1`. Transfer it
    across sessions only through a digest-bound handoff.
 5. Obtain independent validation for traceability, applicability, freshness,
    contradiction handling, replacement direction, sensitive content, and
-   non-authority.
+   non-authority. Where agents contributed, record correlation, sealed dissent,
+   and observed input/capability/delivery readiness rather than agent count.
 6. Run worktree settlement and shared-document publication governance. One
    publication owner acquires the exact target claim and reconciles any drift.
 7. Publish through the store adapter, re-read the result, refresh indexes and

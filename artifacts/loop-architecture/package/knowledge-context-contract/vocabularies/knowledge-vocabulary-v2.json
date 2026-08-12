@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "knowledge-vocabulary/v2",
+  "contextKinds": ["knowledge-context/v1", "knowledge-context/v2"],
+  "changeSetKinds": ["knowledge-change-set/v1"],
+  "knowledgeTypes": [
+    "concept",
+    "system",
+    "decision_context",
+    "procedure",
+    "source_analysis",
+    "work_item_research",
+    "snapshot"
+  ],
+  "lifecycleStatuses": ["draft", "current", "superseded", "archived"],
+  "claimKinds": ["fact", "inference", "decision_context", "procedure", "observation"],
+  "confidenceClasses": ["high", "medium", "low", "unknown"],
+  "relationshipKinds": [
+    "parent",
+    "child",
+    "related",
+    "depends_on",
+    "supersedes",
+    "superseded_by",
+    "supports_work_item",
+    "owned_by_document"
+  ],
+  "freshnessStates": ["current", "stale", "unknown"],
+  "freshnessPolicies": ["exclude_stale", "include_marked_stale", "historical_only"],
+  "storeRoles": ["reusable_store", "contextual_reference", "owner_source"],
+  "riskClasses": ["low", "moderate", "high", "critical"],
+  "retrievalStrategies": ["manual", "lexical", "sparse", "dense", "hybrid", "graph", "other"],
+  "candidateDispositions": ["selected", "excluded"],
+  "assuranceDecisions": ["accepted", "accepted_with_limitations", "quarantine"],
+  "conflictKinds": [
+    "source_identity",
+    "version",
+    "meaning",
+    "applicability",
+    "measurement",
+    "value_authority"
+  ],
+  "conflictStatuses": ["unresolved", "resolved", "deferred"],
+  "evaluationDimensions": [
+    "retrieval",
+    "grounding",
+    "answer_quality",
+    "safety",
+    "privacy",
+    "freshness",
+    "budget"
+  ],
+  "evaluationResults": ["pass", "fail", "limited"],
+  "injectionDispositions": ["cleared", "limited", "quarantined", "not_applicable"],
+  "toolAuthorityModes": ["application_owned"],
+  "changeActions": ["add", "update", "supersede", "archive"],
+  "publicationStates": ["draft", "validated", "claimed", "published", "rejected"],
+  "authorityEffects": ["none"]
+}
