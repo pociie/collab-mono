@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { basename, dirname, relative, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
-import { realpathSync } from 'node:fs';
+import { lstatSync, realpathSync } from 'node:fs';
 import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
 import type {
   AppendExternalChangeRecoveryGraphCommand,
@@ -205,19 +205,43 @@ function isWithin(parent: string, candidate: string): boolean {
   return path === '' || (!path.startsWith(`..${sep}`) && path !== '..');
 }
 
-function fixtureGuardReason(
+type FixtureGuardResult =
+  | { readonly kind: 'admitted'; readonly fixtureRoot: string; readonly databasePath: string }
+  | { readonly kind: 'rejected'; readonly reason: string };
+
+function resolveFixtureGuard(
   input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
-): string | undefined {
+): FixtureGuardResult {
   try {
     const fixtureRoot = realpathSync(input.fixtureRoot);
     const temporaryRoot = realpathSync(tmpdir());
+    if (!isWithin(temporaryRoot, fixtureRoot)) {
+      return { kind: 'rejected', reason: 'fixture_root_is_not_temporary' };
+    }
+
+    let databaseEntry: ReturnType<typeof lstatSync> | undefined;
+    try {
+      databaseEntry = lstatSync(input.dbPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    if (databaseEntry?.isSymbolicLink()) {
+      return { kind: 'rejected', reason: 'database_path_is_symbolic_link' };
+    }
+
     const databaseParent = realpathSync(dirname(input.dbPath));
-    const databasePath = resolve(databaseParent, basename(input.dbPath));
-    if (!isWithin(temporaryRoot, fixtureRoot)) return 'fixture_root_is_not_temporary';
-    if (!isWithin(fixtureRoot, databasePath)) return 'database_is_outside_fixture_root';
-    return undefined;
+    const unresolvedDatabasePath = resolve(databaseParent, basename(input.dbPath));
+    if (!isWithin(fixtureRoot, unresolvedDatabasePath)) {
+      return { kind: 'rejected', reason: 'database_is_outside_fixture_root' };
+    }
+
+    const databasePath = databaseEntry ? realpathSync(input.dbPath) : unresolvedDatabasePath;
+    if (!isWithin(fixtureRoot, databasePath)) {
+      return { kind: 'rejected', reason: 'database_is_outside_fixture_root' };
+    }
+    return { kind: 'admitted', fixtureRoot, databasePath };
   } catch {
-    return 'fixture_path_cannot_be_resolved';
+    return { kind: 'rejected', reason: 'fixture_path_cannot_be_resolved' };
   }
 }
 
@@ -312,9 +336,11 @@ function inspectSchema5Connection(
 export function inspectRuntimeLedgerSchemaV5Fixture(
   input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
 ): RuntimeLedgerSchemaV5FixtureInspection {
-  const guard = fixtureGuardReason(input);
-  if (guard) return { kind: 'unsupported_fixture_source', reason: guard };
-  const production = inspectRuntimeLedgerSchema({ dbPath: input.dbPath });
+  const guard = resolveFixtureGuard(input);
+  if (guard.kind === 'rejected') {
+    return { kind: 'unsupported_fixture_source', reason: guard.reason };
+  }
+  const production = inspectRuntimeLedgerSchema({ dbPath: guard.databasePath });
   if (production.kind === 'supported_schema_4') {
     return { kind: 'supported_schema_4_fixture_source' };
   }
@@ -329,7 +355,7 @@ export function inspectRuntimeLedgerSchemaV5Fixture(
   }
   let db: DatabaseSyncInstance | undefined;
   try {
-    db = new (loadSqlite().DatabaseSync)(input.dbPath, { readOnly: true });
+    db = new (loadSqlite().DatabaseSync)(guard.databasePath, { readOnly: true });
     db.exec('PRAGMA query_only = ON;');
     return inspectSchema5Connection(db);
   } catch (error) {
@@ -343,11 +369,25 @@ export function inspectRuntimeLedgerSchemaV5Fixture(
 }
 
 export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeRecoveryGraphPort {
-  constructor(private readonly input: CreateSqliteExternalChangeRecoveryGraphFixtureInput) {}
+  private readonly input: CreateSqliteExternalChangeRecoveryGraphFixtureInput;
+
+  constructor(input: CreateSqliteExternalChangeRecoveryGraphFixtureInput) {
+    const guard = resolveFixtureGuard(input);
+    this.input =
+      guard.kind === 'admitted'
+        ? { ...input, fixtureRoot: guard.fixtureRoot, dbPath: guard.databasePath }
+        : input;
+  }
 
   async initialize(): Promise<RuntimeLedgerSchemaV5FixtureInitializationResult> {
-    const guard = fixtureGuardReason(this.input);
-    if (guard) return { status: 'fixture_guard_rejected', fixtureOnly: true, reason: guard };
+    const guard = resolveFixtureGuard(this.input);
+    if (guard.kind === 'rejected') {
+      return {
+        status: 'fixture_guard_rejected',
+        fixtureOnly: true,
+        reason: guard.reason,
+      };
+    }
     const inspection = inspectRuntimeLedgerSchemaV5Fixture(this.input);
     if (inspection.kind === 'supported_schema_5_fixture') {
       return { status: 'ready', schemaVersion: 5, fixtureOnly: true };

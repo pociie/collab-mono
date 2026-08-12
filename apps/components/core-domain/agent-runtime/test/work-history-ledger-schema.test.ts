@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inspectRuntimeLedgerSchema } from '../adapters/outbound/work-history-ledger/sqlite-runtime-ledger-inspector.js';
 import {
@@ -177,6 +178,62 @@ describe('work history ledger schema inspection and migration', () => {
       fixtureOnly: true,
       reason: 'fixture_root_is_not_temporary',
     });
+  });
+
+  it('rejects database-file and not-yet-created parent symlink escapes before schema inspection or DDL', async () => {
+    const outside = temporaryLedgerPath('collab-ledger-v5-external-target-');
+    const fileEscape = temporaryLedgerPath('collab-ledger-v5-file-symlink-');
+    const parentEscape = temporaryLedgerPath('collab-ledger-v5-parent-symlink-');
+    roots.push(outside.root, fileEscape.root, parentEscape.root);
+
+    const outsideLedger = createSqliteWorkHistoryLedger({ dbPath: outside.dbPath });
+    expect(await outsideLedger.initialize()).toMatchObject({ schemaVersion: 4 });
+    outsideLedger.close();
+    const outsideBytes = readFileSync(outside.dbPath);
+    const outsideState = inspectRuntimeLedgerSchema({ dbPath: outside.dbPath });
+    expect(outsideState).toEqual({ kind: 'supported_schema_4' });
+
+    mkdirSync(fileEscape.memoryRoot, { recursive: true });
+    symlinkSync(outside.dbPath, fileEscape.dbPath, 'file');
+    const fileEscapeInput = {
+      dbPath: fileEscape.dbPath,
+      fixtureRoot: fileEscape.root,
+    };
+    expect(inspectRuntimeLedgerSchemaV5Fixture(fileEscapeInput)).toEqual({
+      kind: 'unsupported_fixture_source',
+      reason: 'database_path_is_symbolic_link',
+    });
+    expect(
+      await createSqliteExternalChangeRecoveryGraphFixture(fileEscapeInput).initialize(),
+    ).toEqual({
+      status: 'fixture_guard_rejected',
+      fixtureOnly: true,
+      reason: 'database_path_is_symbolic_link',
+    });
+
+    const escapedParent = join(parentEscape.root, 'escaped-parent');
+    symlinkSync(outside.memoryRoot, escapedParent, 'dir');
+    const notYetCreatedExternalPath = join(outside.memoryRoot, 'not-yet-created.db');
+    const parentEscapeInput = {
+      dbPath: join(escapedParent, 'not-yet-created.db'),
+      fixtureRoot: parentEscape.root,
+    };
+    expect(existsSync(notYetCreatedExternalPath)).toBe(false);
+    expect(inspectRuntimeLedgerSchemaV5Fixture(parentEscapeInput)).toEqual({
+      kind: 'unsupported_fixture_source',
+      reason: 'database_is_outside_fixture_root',
+    });
+    expect(
+      await createSqliteExternalChangeRecoveryGraphFixture(parentEscapeInput).initialize(),
+    ).toEqual({
+      status: 'fixture_guard_rejected',
+      fixtureOnly: true,
+      reason: 'database_is_outside_fixture_root',
+    });
+
+    expect(existsSync(notYetCreatedExternalPath)).toBe(false);
+    expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
+    expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
   });
 
   it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {
