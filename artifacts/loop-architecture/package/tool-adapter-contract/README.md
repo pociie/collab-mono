@@ -20,6 +20,8 @@ not replace the adapter manifest or the runtime-only execution envelope.
 - `examples/orchestration-adapter.example.json`: report-only example;
 - `examples/external-tool-context.example.json`: Orca, Git, and GitHub
   consumer-context example;
+- `examples/external-tool-context.pilot-2026-08-13.json`: sanitized read-only
+  pilot bound to one observed Collab-mono candidate;
 - `scripts/check_tool_adapter_manifest.py`: deterministic boundary checker;
 - `scripts/check_external_tool_context.py`: semantic readiness, evidence,
   target, and privacy checker;

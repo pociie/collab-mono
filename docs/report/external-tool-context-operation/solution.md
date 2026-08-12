@@ -6,13 +6,21 @@
 - 기준 문제: [problem.md](problem.md)
 - 선택 계획:
   [External Tool Context Operation Roadmap](../../plan/agent-operation/external-tool-context-operation/00-roadmap.md)
-- 구현 상태: `candidate-committed-and-validated; integration-settlement-pending`
+- 구현 상태: `all-selected-phases-implemented-and-verified; ready-for-independent-review`
 - 소비자 준비도: `ready_with_limitations`
 - 제품 구현 트랙: `inactive; not selected`
 - 작업 기준 branch: `judangs/runtime-context-admission-phase31`
 - 원본 기준 commit: `b7fe8c15aca1ebba58beede03af9fdfa1084f421`
-- 구현 candidate commit: `9c8520ca0833abe589a99730865a0cbc8d87b85e`
-- 최종 통합 상태: `not integrated; shared parent settlement required`
+- L1 구현 기준 commit: `9c8520ca0833abe589a99730865a0cbc8d87b85e`
+- pilot 전 settlement commit: `0445579af5a8dabe6d341a9e10bcd7cd169732c9`
+- 최종 candidate 식별: `Draft PR head commit and diff`
+- 최종 통합 상태: `isolated candidate; Draft PR independent review required`
+- Phase 3 pilot:
+  [read-only owner-axis pilot](pilot-2026-08-13.md) `ready_with_limitations`
+- Phase acceptance:
+  [Phase 1~3 execution and reviewer gate](phase-acceptance-2026-08-13.md)
+- 선택 가능한 후속 계획:
+  [future options assessment](future-options-assessment.md)
 
 ## 해결 결정
 
@@ -144,6 +152,24 @@ checker는 JSON parsing 이후 다음 의미 규칙을 평가한다.
 - 기존 phase-3-readiness report는 product-track 역사 기록으로 제목과 decision을
   정정하고 새 consumer 문서로 routing한다.
 
+### 7. 조건부 후속 채택 모델
+
+- reusable knowledge에 L0~L7 adoption level과 선택 질문을 추가했다.
+- project reference에는 O1 capability discovery부터 O7 external product
+  implementation까지의 선택 trigger, dependency, owner decision, risk와 current
+  readiness를 합성했다.
+- `docs/plan/**`에는 일곱 선택지를 각각 독립된 조건부 계획으로 작성했다. 이
+  계획들은 현재 phase의 자동 successor가 아니며 `not-selected` 상태다.
+- 별도 평가 보고서는 현재 L1 유지 권고, option별 판단 근거, 필요한 관측,
+  중지 조건과 artifact 위치를 설명한다.
+
+### 8. 보고서 운영 계약
+
+`docs/report/README.md`는 topic별 `problem.md`/`solution.md`, bounded evidence,
+stable problem ID, 사실·해석·결정, progressive disclosure, 민감정보, validation,
+independent acceptance와 lifecycle 규칙을 정의한다. 상세함을 원본 로그 복사로
+해석하지 않고 reconstructable source/revision/problem traceability로 정의한다.
+
 ## 현재 동작 방식
 
 후속 작업이 Orca, Git 또는 GitHub 기능을 필요로 할 때의 표준 흐름은 다음과 같다.
@@ -204,7 +230,7 @@ observation/change request로 만든다. runtime transcript 한 번으로 reusab
 | P-TOOL-002 | `resolved-by-owner-axis`      | Orca/Git/GitHub three-owner routing matrix와 금지 추론 추가                                  | reference source/relationship review                         | live systems의 eventual consistency는 JIT reread 필요  |
 | P-TOOL-003 | `resolved-structurally`       | four evidence classes와 freshness를 context record/checker가 요구                            | missing-class/current-freshness checker rules                | evidence 내용의 진실은 human/owner review 필요         |
 | P-TOOL-004 | `resolved`                    | GitHub provider/CLI/MCP reusable profile과 index cue 추가                                    | artifact knowledge fitness, official owner-source comparison | host toolset/permission은 runtime fact                 |
-| P-TOOL-005 | `resolved-with-policy`        | five gap classes와 seven dispositions, blocking rule 추가                                    | gap schema/checker/reference scenario                        | 외부 owner가 문서를 제공하지 않을 수 있음              |
+| P-TOOL-005 | `resolved-with-policy`        | five gap classes와 six dispositions, blocking rule 추가                                      | gap schema/checker/reference scenario                        | 외부 owner가 문서를 제공하지 않을 수 있음              |
 | P-TOOL-006 | `resolved-report-only`        | `external-tool-context/v1`, schema, example, checker 추가                                    | positive/adversarial tests                                   | production runtime 강제는 별도 promotion 필요          |
 | P-TOOL-007 | `resolved`                    | level 0~4 disclosure와 portable/runtime boundary 추가                                        | privacy checker와 reference review                           | exact runtime retention implementation은 owner별 상이  |
 | P-TOOL-008 | `partially-resolved`          | mutation exact target/provider reread/uncertain effect 정책과 checker 추가                   | mutation/reread adversarial tests                            | 외부 제품의 true atomicity/idempotency는 보장하지 않음 |
@@ -230,25 +256,30 @@ observation/change request로 만든다. runtime transcript 한 번으로 reusab
 아래 표는 최종 검증 후 결과로 갱신한다. 실패도 원인과 재현 명령을 숨기지 않고
 보존한다.
 
-| 검증                                      | 기대 결과                               | 현재 결과                                                                              |
-| ----------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------- |
-| external-tool context JSON/schema/example | parse and schema valid                  | `pass; JSON parse and Ajv 2020 validation, semantic checker 0 issues`                  |
-| checker unit/adversarial tests            | all pass                                | `pass; 9 external-tool-context cases`                                                  |
-| tool-adapter manifest regression tests    | all pass                                | `pass; 4 existing manifest cases`                                                      |
-| artifact knowledge fitness                | indexed pages valid                     | `pass; 19 indexed pages`                                                               |
-| reference knowledge fitness               | indexed pages valid                     | `pass; 9 indexed pages`                                                                |
-| documentation format checks               | no changed Markdown/JSON format errors  | `pass; all changed/untracked Markdown and JSON`                                        |
-| strict local link checks                  | no missing target                       | `pass; knowledge, contract, both plan trees, reference, and both report topics`        |
-| `git diff --check`                        | no whitespace errors                    | `pass`                                                                                 |
-| wider governance fitness                  | no regression attributable to candidate | `pass; governance/module/plugin checks; Turbo 2.9.16 reported 0 package fitness tasks` |
+| 검증                                       | 기대 결과                               | 현재 결과                                                                                |
+| ------------------------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| external-tool context JSON/schema/examples | parse and schema valid                  | `pass; canonical example and pilot Ajv 2020 validation; pilot semantic checker 0 issues` |
+| checker unit/adversarial tests             | all pass                                | `pass; 9 external-tool-context cases`                                                    |
+| tool-adapter manifest regression tests     | all pass                                | `pass; 4 existing manifest cases`                                                        |
+| artifact knowledge fitness                 | indexed pages valid                     | `pass; 20 indexed pages`                                                                 |
+| reference knowledge fitness                | indexed pages valid                     | `pass; 10 indexed pages`                                                                 |
+| documentation format checks                | no changed Markdown/JSON format errors  | `pass; 20 changed/untracked Markdown and JSON files`                                     |
+| strict local link checks                   | no missing target                       | `pass; 19 changed Markdown files`                                                        |
+| `git diff --check`                         | no whitespace errors                    | `pass`                                                                                   |
+| wider governance fitness                   | no regression attributable to candidate | `pass; governance/module/plugin checks; Turbo 2.9.16 reported 0 package fitness tasks`   |
 
 Ajv validation 환경에 `date-time` format plugin이 연결되지 않아 format annotation을
-무시한다는 경고가 있었지만 schema structure와 instance validation은 통과했다.
+무시한다는 경고가 있었지만 schema structure와 두 instance validation은 통과했다.
 semantic checker가 ISO date-time parsing과 timezone 존재를 별도로 검증하므로 해당
-환경 차이가 acceptance hole을 만들지는 않는다. 또한 isolated worktree에는 local
-Turbo가 없어 공유 환경의 Turbo 2.9.16을 사용했다. 이는 문서/contract 실패가 아니라
-검증 환경의 재현성 제한이며, integration candidate에서 repository-declared Turbo를
-사용할 때 다시 확인해야 한다.
+환경 차이가 acceptance hole을 만들지는 않는다.
+
+Isolated worktree에는 local dependencies가 없어서 첫 wider fitness는
+`ajv/dist/2020` module resolution에서 중단됐다. 동일 저장소 공유 설치의
+`node_modules`를 `NODE_PATH`와 `PATH`에 명시해 다시 실행하자 governance,
+documentation과 plugin validation이 모두 통과했다. Turbo 2.9.16은 local 설치가
+아니라는 경고와 package fitness task 0개를 보고했다. 이는 candidate 실패가 아니라
+환경 재현성 제한이며 CI/merge candidate에서 repository-declared dependency로 다시
+확인해야 한다.
 
 ## 작업 이력
 
@@ -292,15 +323,54 @@ Turbo가 없어 공유 환경의 Turbo 2.9.16을 사용했다. 이는 문서/con
 - parent integration checkout은 다른 writer의 미정산 변경이 있으므로 이 작업에서
   직접 통합하지 않고 isolated branch를 handoff한다.
 
+### 2026-08-13 — Phase 3 bounded pilot
+
+- worktree settlement checker가 exact candidate에서 `allow_current_writer`, finding
+  0을 반환했다.
+- Orca runtime/worktree, Git HEAD/tree/status, GitHub app/CLI/remote repository 상태를
+  read-only로 관찰하고 owner axis를 대조했다.
+- sanitized `external-tool-context/v1` pilot record와 별도 pilot 보고서를 작성했다.
+- connected GitHub app success receipt의 상세 payload 제한과 Orca public atomicity
+  부재를 non-blocking gap으로 유지했다.
+- pilot 수행자는 implementation owner와 같으므로 독립 acceptance는 draft PR
+  reviewer에게 남겼다.
+
+### 2026-08-13 — 조건부 후속 계획과 보고 체계 완성
+
+- L0~L7 reusable adoption model을 추가했다.
+- O1~O7 project decision reference와 각 option plan을 작성했다.
+- 후속 선택지 평가와 Phase 1~3 acceptance 상태 보고서를 추가했다.
+- `docs/report/README.md`를 추가해 향후 안건의 problem/solution/evidence 운영,
+  progressive disclosure, privacy, validation과 lifecycle 기준을 고정했다.
+- 현재 선택 계획과 조건부 선택 계획을 분리하고 후속 option을 모두
+  `not-selected`로 유지했다.
+
+### 2026-08-13 — 최종 candidate 재검증
+
+- canonical example과 read-only pilot을 Ajv 2020 schema로 검증하고 pilot semantic
+  checker issue 0을 확인했다.
+- external-tool checker 9개와 기존 manifest regression 4개가 모두 통과했다.
+- artifact knowledge 20개, reference knowledge 10개 indexed page fitness가
+  통과했다.
+- 변경 Markdown 19개의 strict local link, Markdown/JSON 20개의 Prettier check와
+  `git diff --check`가 통과했다.
+- wider fitness는 dependency 경로가 없는 첫 시도를 기록한 뒤 공유 dependency를
+  명시한 재실행에서 통과했다. Global Turbo는 package fitness task 0개 경고를
+  유지했다.
+
 ## 잔여 작업과 통합 조건
 
-1. parent integration checkout의 다른 writer와 dirty ownership이 settle된 뒤 한
-   integration owner가 candidate를 반영한다.
-2. parent에 이미 준비 중인 `docs/report/README.md`, 관련 problem/solution/roadmap과
-   이 안건의 catalog/link를 충돌 없이 합성한다.
-3. 통합 candidate에서 wider fitness를 다시 실행하고 independent review를 받는다.
-4. future material external-tool task 한 건에서 bounded pilot을 수행해
-   `external-tool-context/v1`의 use/reject/stale feedback을 확인한다.
+작성자 범위에서 남은 구현 Phase는 없다. 다음 항목은 delivery/acceptance owner가
+수행하는 외부 gate다.
+
+1. isolated branch의 final diff와 validation을 Draft PR로 게시한다.
+2. Draft PR reviewer가 bounded pilot, P-TOOL-001~010 traceability, privacy와 exact
+   candidate를 독립 검토해 `accepted` 또는 `revise`를 결정한다.
+3. Merge owner가 current `main`, required checks와 concurrent change를 다시 읽고
+   merge 여부를 결정한다.
+
+O1~O7은 잔여 phase가 아니라 별도 선택 가능한 계획이다. 실제 trigger와 owner
+decision 없이 이 candidate의 완료 조건으로 실행하지 않는다.
 
 ## 현재 제한과 rollback
 

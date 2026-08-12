@@ -16,7 +16,9 @@ No project-wide concept pages have been published yet.
 
 ## Decisions
 
-No standalone decision-context pages have been published yet.
+| Knowledge ID                                                | Type               | Status  | Tags                                                                | Page                                                                                           |
+| ----------------------------------------------------------- | ------------------ | ------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `knowledge:decision:external-tool-context-adoption-options` | `decision-context` | current | external-tool, automation, runtime, receipt, outbox, product-source | [External tool context adoption options](operations/external-tool-context-adoption-options.md) |
 
 ## Operations
 

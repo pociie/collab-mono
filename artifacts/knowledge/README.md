@@ -51,6 +51,7 @@ artifacts/knowledge/
 | Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                         | branch-operation governance and provider PR evidence                   |
 | GitHub repository, issue, PR, review, check, Actions, provider API or MCP         | `knowledge:tool:github`                                      | Git profile and GitHub issue/delivery governance                       |
 | external CLI/MCP selection, missing official docs, capability or version gap      | `knowledge:operation:external-tool-context-acquisition`      | selected tool profiles and project external-tool reference             |
+| external-tool automation level, hard gate, private envelope, receipts, atomicity  | `knowledge:operation:external-tool-consumer-adoption-levels` | acquisition procedure, tool profiles, and project adoption options     |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed
