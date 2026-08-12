@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Validate the semantic minimum for an issue execution intake record."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+DIGEST = re.compile(r"^[0-9a-f]{64}$")
+RFC3339_DATE_TIME = re.compile(
+    r"^(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})[Tt]"
+    r"(?P<hour>\d{2}):(?P<minute>\d{2}):(?P<second>\d{2})"
+    r"(?:\.\d+)?(?:(?:[Zz])|(?:[+-](?P<offset_hour>\d{2}):(?P<offset_minute>\d{2})))$"
+)
+REQUIRED_EVENTS = {"worker_done", "escalation", "question"}
+READY_DECISIONS = {"execute_now", "ready", "ready_with_warnings"}
+WRITABLE_PREFLIGHTS = {"allow_current_writer", "allow_isolated_child"}
+SCHEMA_PATH = Path(__file__).parents[1] / "schemas" / "issue-execution-intake.schema.json"
+
+
+def _schema_type_matches(value: Any, expected: str) -> bool:
+    checks = {
+        "object": lambda item: isinstance(item, dict),
+        "array": lambda item: isinstance(item, list),
+        "string": lambda item: isinstance(item, str),
+        "integer": lambda item: isinstance(item, int) and not isinstance(item, bool),
+        "boolean": lambda item: isinstance(item, bool),
+        "null": lambda item: item is None,
+    }
+    return expected in checks and checks[expected](value)
+
+
+def _resolve_ref(root_schema: dict[str, Any], ref: str) -> dict[str, Any]:
+    if not ref.startswith("#/"):
+        raise ValueError(f"unsupported schema ref: {ref}")
+    current: Any = root_schema
+    for token in ref[2:].split("/"):
+        current = current[token.replace("~1", "/").replace("~0", "~")]
+    if not isinstance(current, dict):
+        raise ValueError(f"schema ref does not resolve to an object: {ref}")
+    return current
+
+
+def _is_rfc3339_date_time(value: str) -> bool:
+    match = RFC3339_DATE_TIME.fullmatch(value)
+    if match is None:
+        return False
+    parts = {key: int(item) for key, item in match.groupdict().items() if item is not None}
+    try:
+        datetime(parts["year"], parts["month"], parts["day"])
+    except ValueError:
+        return False
+    if parts["hour"] > 23 or parts["minute"] > 59 or parts["second"] > 60:
+        return False
+    if parts.get("offset_hour", 0) > 23 or parts.get("offset_minute", 0) > 59:
+        return False
+    return True
+
+
+def _validate_schema_value(
+    value: Any,
+    schema: dict[str, Any],
+    root_schema: dict[str, Any],
+    path: str,
+) -> list[str]:
+    if "$ref" in schema:
+        return _validate_schema_value(value, _resolve_ref(root_schema, schema["$ref"]), root_schema, path)
+
+    errors: list[str] = []
+    expected_type = schema.get("type")
+    if expected_type is not None:
+        allowed = [expected_type] if isinstance(expected_type, str) else expected_type
+        if not isinstance(allowed, list) or not any(_schema_type_matches(value, item) for item in allowed):
+            return [f"{path} does not match schema type {allowed}"]
+
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path} must equal {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path} is not in the allowed enum")
+
+    if isinstance(value, dict):
+        required = schema.get("required", [])
+        for field in required:
+            if field not in value:
+                errors.append(f"{path}.{field} is required")
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            for field in value:
+                if field not in properties:
+                    errors.append(f"{path}.{field} is not allowed by the schema")
+        for field, child_schema in properties.items():
+            if field in value:
+                errors.extend(_validate_schema_value(value[field], child_schema, root_schema, f"{path}.{field}"))
+
+    if isinstance(value, list):
+        minimum_items = schema.get("minItems")
+        if isinstance(minimum_items, int) and len(value) < minimum_items:
+            errors.append(f"{path} must contain at least {minimum_items} items")
+        if schema.get("uniqueItems") is True:
+            canonical = [json.dumps(item, sort_keys=True, separators=(",", ":")) for item in value]
+            if len(canonical) != len(set(canonical)):
+                errors.append(f"{path} items must be unique")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for index, item in enumerate(value):
+                errors.extend(_validate_schema_value(item, item_schema, root_schema, f"{path}[{index}]"))
+
+    if isinstance(value, str):
+        minimum_length = schema.get("minLength")
+        if isinstance(minimum_length, int) and len(value) < minimum_length:
+            errors.append(f"{path} must contain at least {minimum_length} characters")
+        pattern = schema.get("pattern")
+        if isinstance(pattern, str) and re.search(pattern, value) is None:
+            errors.append(f"{path} does not match the schema pattern")
+        if schema.get("format") == "date-time":
+            if not _is_rfc3339_date_time(value):
+                errors.append(f"{path} must be an RFC 3339 date-time with timezone")
+
+    minimum = schema.get("minimum")
+    if isinstance(minimum, int) and isinstance(value, int) and not isinstance(value, bool) and value < minimum:
+        errors.append(f"{path} must be at least {minimum}")
+    return errors
+
+
+def validate_schema(record: Any) -> list[str]:
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return _validate_schema_value(record, schema, schema, "record")
+
+
+def _mapping(value: Any, field: str, errors: list[str]) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        errors.append(f"{field} must be an object")
+        return {}
+    return value
+
+
+def _required(mapping: dict[str, Any], fields: list[str], prefix: str, errors: list[str]) -> None:
+    for field in fields:
+        if field not in mapping:
+            errors.append(f"{prefix}.{field} is required")
+
+
+def _digest(value: Any, field: str, errors: list[str]) -> None:
+    if not isinstance(value, str) or DIGEST.fullmatch(value) is None:
+        errors.append(f"{field} must be a lowercase sha256 digest")
+
+
+def validate(record: Any) -> list[str]:
+    errors = validate_schema(record)
+    if errors:
+        return errors
+    root = _mapping(record, "record", errors)
+    _required(
+        root,
+        ["schemaVersion", "issueRef", "objective", "observedAt", "knowledge", "reuseInventory", "plan", "preflight", "execution", "decision"],
+        "record",
+        errors,
+    )
+    if root.get("schemaVersion") != "issue-execution-intake/v1":
+        errors.append("schemaVersion must be issue-execution-intake/v1")
+    if not isinstance(root.get("issueRef"), str) or not root.get("issueRef"):
+        errors.append("issueRef must be non-empty")
+    if not isinstance(root.get("objective"), str) or not root.get("objective"):
+        errors.append("objective must be non-empty")
+
+    knowledge = _mapping(root.get("knowledge"), "knowledge", errors)
+    _required(knowledge, ["catalogDigest", "packetRef", "packetDigest", "selectedIds", "excludedIds", "unknowns"], "knowledge", errors)
+    _digest(knowledge.get("catalogDigest"), "knowledge.catalogDigest", errors)
+    _digest(knowledge.get("packetDigest"), "knowledge.packetDigest", errors)
+    if not isinstance(knowledge.get("selectedIds"), list) or not knowledge.get("selectedIds"):
+        errors.append("knowledge.selectedIds must contain at least one selected knowledge id")
+
+    inventory = _mapping(root.get("reuseInventory"), "reuseInventory", errors)
+    _required(inventory, ["selectedLoopRef", "coordinatorProfileRef", "candidateLoopRefs", "candidateAgentRefs", "selectionReason"], "reuseInventory", errors)
+    if not isinstance(inventory.get("candidateLoopRefs"), list) or not inventory.get("candidateLoopRefs"):
+        errors.append("reuseInventory.candidateLoopRefs must not be empty")
+    if not isinstance(inventory.get("candidateAgentRefs"), list) or not inventory.get("candidateAgentRefs"):
+        errors.append("reuseInventory.candidateAgentRefs must not be empty")
+
+    plan = _mapping(root.get("plan"), "plan", errors)
+    _required(plan, ["phaseRef", "planDigest", "readinessRef", "readinessDecision"], "plan", errors)
+    _digest(plan.get("planDigest"), "plan.planDigest", errors)
+
+    preflight = _mapping(root.get("preflight"), "preflight", errors)
+    _required(preflight, ["worktreeSettlementRef", "sharedWorktreePreflightRef", "toolCapabilityRef", "decision"], "preflight", errors)
+
+    execution = _mapping(root.get("execution"), "execution", errors)
+    _required(execution, ["surface", "lanes", "validationLadder", "supervision"], "execution", errors)
+    ladder = execution.get("validationLadder")
+    if not isinstance(ladder, list) or len(ladder) < 2:
+        errors.append("execution.validationLadder must contain focused and integration boundaries")
+    supervision = _mapping(execution.get("supervision"), "execution.supervision", errors)
+    _required(supervision, ["completionSignal", "eventTypes", "acknowledgeDeliveries", "timeoutDisposition", "terminalStateRole", "noProgressCheckpointLimit"], "execution.supervision", errors)
+    if supervision.get("completionSignal") != "orchestration_events":
+        errors.append("completion must use orchestration_events, never terminal idle or output polling")
+    events = supervision.get("eventTypes")
+    if not isinstance(events, list) or set(events) != REQUIRED_EVENTS:
+        errors.append("eventTypes must contain worker_done, escalation, and question exactly once")
+    if supervision.get("acknowledgeDeliveries") is not True:
+        errors.append("acknowledgeDeliveries must be true")
+    if supervision.get("timeoutDisposition") != "checkpoint":
+        errors.append("timeoutDisposition must be checkpoint")
+    if supervision.get("terminalStateRole") != "liveness_only":
+        errors.append("terminalStateRole must be liveness_only")
+    limit = supervision.get("noProgressCheckpointLimit")
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 2:
+        errors.append("noProgressCheckpointLimit must be an integer of at least 2")
+
+    decision = root.get("decision")
+    if decision not in {"execute_now", "ask_human", "blocked"}:
+        errors.append("decision must be execute_now, ask_human, or blocked")
+    if decision == "execute_now":
+        if plan.get("readinessDecision") not in READY_DECISIONS:
+            errors.append("execute_now requires an accepted readiness decision")
+        if preflight.get("decision") not in WRITABLE_PREFLIGHTS:
+            errors.append("execute_now requires a writable preflight decision")
+        if root.get("hitl") not in (None, {}):
+            errors.append("execute_now must not retain an active HITL request")
+    if decision == "ask_human":
+        hitl = _mapping(root.get("hitl"), "hitl", errors)
+        _required(hitl, ["owner", "question", "resumeCondition"], "hitl", errors)
+
+    return errors
+
+
+def _render(record: dict[str, Any], errors: list[str], output_format: str) -> str:
+    result = {
+        "valid": not errors,
+        "schemaVersion": record.get("schemaVersion"),
+        "issueRef": record.get("issueRef"),
+        "decision": record.get("decision"),
+        "errors": errors,
+    }
+    if output_format == "json":
+        return json.dumps(result, ensure_ascii=False, indent=2)
+    lines = ["# Issue Execution Intake Check", "", f"- Valid: {'yes' if not errors else 'no'}", f"- Issue: {record.get('issueRef', 'unknown')}", f"- Decision: {record.get('decision', 'unknown')}"]
+    if errors:
+        lines.extend(["", "## Findings", ""] + [f"- {error}" for error in errors])
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    args = parser.parse_args()
+    try:
+        raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+        record = json.loads(raw)
+    except (OSError, json.JSONDecodeError) as error:
+        print(json.dumps({"valid": False, "errors": [str(error)]}, indent=2))
+        return 2
+    errors = validate(record)
+    print(_render(record if isinstance(record, dict) else {}, errors, args.format))
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

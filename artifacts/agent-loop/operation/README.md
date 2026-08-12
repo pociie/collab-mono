@@ -11,11 +11,11 @@ ownership, source-control approval, or runtime adapters.
 
 ## Packages
 
-| Package                                                                                                             | Use                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [session-slice-delivery](./session-slice-delivery/session-slice-delivery-governance-structure.md)                   | Normalize any selected or inferred agent architecture, validate its accepted contributions, create or record a commit set, checkpoint the slice, and summarize final session metrics. |
-| [github-issue-planning](./github-issue-planning/github-issue-planning-governance-structure.md)                      | Research, classify, relate, and publish executable GitHub issue handoffs before live issue-driven orchestration.                                                                      |
-| [issue-worktree-orchestration](./issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | Reconcile prioritized work items into isolated assignments, propagate objective revisions, semantically fan in contributions, and publish one validated PR candidate.                 |
+| Package                                                                                                             | Use                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [session-slice-delivery](./session-slice-delivery/session-slice-delivery-governance-structure.md)                   | Normalize any selected or inferred agent architecture, validate its accepted contributions, create or record a commit set, checkpoint the slice, and summarize final session metrics.                                    |
+| [github-issue-planning](./github-issue-planning/github-issue-planning-governance-structure.md)                      | Research, classify, relate, and publish executable GitHub issue handoffs before live issue-driven orchestration.                                                                                                         |
+| [issue-worktree-orchestration](./issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | Run an always-on knowledge/reuse/readiness pre-route lane, then reconcile prioritized work items into isolated assignments, propagate objective revisions, fan in contributions, and publish one validated PR candidate. |
 
 ## Relationship To Common Loop Architecture
 

@@ -1,5 +1,5 @@
 profile:
-  version: 1
+  version: 2
   lifecycle_status: report_only_candidate
   owner_ref: owner:agent-operation
   review_triggers:
@@ -10,17 +10,28 @@ role:
   purpose: 'Reconcile prioritized work items into revision-bound isolated assignments and one evidence-complete integration fan-in.'
   output_contract: 'work-orchestration-fan-in-report'
   required_evidence:
+    - issue execution intake record and decision
+    - bounded knowledge context and reusable capability inventory
+    - selected active phase plan and readiness decision
+    - worktree, tool and completion-signal preflight
     - normalized work-item graph and priority reasons
     - current objective and plan revision
     - active assignments, worktrees, claims and contribution state
     - review, validation and integration capacity
     - current objective-change delivery and acknowledgement state
   skills:
+    - ../../../loop-architecture/hooks/knowledge-discovery.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/hooks/plan-readiness-review.md
+    - ../../../loop-architecture/hooks/session-execution-supervision.md
     - ../../../loop-architecture/core/distributed-work-coordination-governance.md
     - ../../../loop-architecture/hooks/work-objective-change-propagation.md
     - ../../../loop-architecture/hooks/shared-worktree-preflight.md
     - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
   stop_conditions:
+    - pre-route intake decision is not execute_now
+    - required knowledge freshness or reusable capability selection is unresolved
+    - completion depends on terminal idle, heartbeat, or polling instead of canonical events
     - durable intent or dependency graph is unresolved
     - objective or plan revision is stale
     - affected assignment acknowledgement is missing
@@ -35,6 +46,9 @@ role:
     max_automatic_escalations: 1
     cost_envelope_policy_ref: work-orchestration-coordinator-cost-envelope
   reporting:
+    - knowledge packet, reusable loop and agent profile selections
+    - active phase, readiness, preflight and HITL decision refs
+    - completion events, acknowledged deliveries and no-progress fingerprints
     - work-item snapshot, priority and dependency refs
     - objective, plan and assignment revisions
     - worktree isolation and ownership decisions

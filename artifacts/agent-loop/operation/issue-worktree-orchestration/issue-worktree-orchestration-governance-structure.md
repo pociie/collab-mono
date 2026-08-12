@@ -8,6 +8,11 @@ also coordinates mid-flight objective revisions across affected assignments
 without making a message, worker, provider, or declarative catalog the source
 of authority.
 
+Every issue execution starts with a serial pre-route intake lane. The lane
+discovers reusable knowledge and capability packages, materializes one active
+phase plan, checks readiness and worktree/tool ownership, and freezes the
+completion-signal policy before any writer dispatch.
+
 ## Role Separation
 
 | Component                      | Responsibility                                                               |
@@ -51,27 +56,54 @@ unknown state. The report-only loop does not activate runtime mutation.
 
 ## Operating Flow
 
-1. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
+1. Run the always-on pre-route intake lane. Query `artifacts/knowledge/**` and
+   `docs/reference/**`, inventory reusable `artifacts/agent-loop/**` and
+   `artifacts/agents/**` packages, select one active phase plan, run readiness
+   and worktree/tool preflight, and validate one `issue-execution-intake/v1`
+   record. Only `execute_now` opens a writer lane; `ask_human` publishes one
+   consolidated HITL packet and `blocked` records the condition that must
+   change.
+2. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
    items and preserve why each item is ready, blocked, or deferred.
-2. Set parallelism to the smallest of safe writer lanes, available isolated
+3. Set parallelism to the smallest of safe writer lanes, available isolated
    worktrees, validator capacity, and integration/review capacity.
-3. Create exact assignments and run shared-worktree preflight. One writer owns
+4. Create exact assignments and run shared-worktree preflight. One writer owns
    one path; semantic conflict domains add coordination beyond path ownership.
-4. Dispatch through a resolved orchestration adapter. Source-writing work uses
+5. Dispatch through a resolved orchestration adapter. Source-writing work uses
    isolated child worktrees and reports immutable contribution refs.
-5. On a material goal or plan change, run impact review, publish the next
+6. On a material goal or plan change, run impact review, publish the next
    objective revision, deliver change envelopes, and hold dependent fan-in until
    all required acknowledgement and lifecycle receipts converge.
-6. Review related worktrees and commits by intent and invariants. Preserve every
+7. Review related worktrees and commits by intent and invariants. Preserve every
    source contribution with a terminal or explicitly owned non-terminal
    disposition; “skip” is never a terminal semantic explanation.
-7. Build one clean integration candidate, validate in proportion to blast
+8. Build one clean integration candidate, validate in proportion to blast
    radius, publish one branch, and update one PR against the declared target.
-8. Reconcile work-item, runtime, contribution, PR, and external-effect axes.
-9. Publish a report-only operational observation snapshot for the declared
-   population and window. Review flow with quality, coordination, recovery,
-   delivery, and data-quality guards before proposing a capacity or process
-   change.
+9. Reconcile work-item, runtime, contribution, PR, and external-effect axes.
+10. Publish a report-only operational observation snapshot for the declared
+    population and window. Review flow with quality, coordination, recovery,
+    delivery, and data-quality guards before proposing a capacity or process
+    change.
+
+## Progress And Completion Policy
+
+The coordinator consumes canonical orchestration messages. It waits for
+`worker_done`, `escalation`, or `question` with a bounded event wait, processes
+the complete delivery, and acknowledges the delivery before the next wait. A
+timeout is a supervision checkpoint, not a failure.
+
+Terminal output, TUI idle, heartbeat freshness, and workspace cards are
+liveness projections only. They never prove task completion or justify a
+redispatch. Repeated terminal reads, `sleep` plus status polling, and rerunning
+the full acceptance suite after every local correction are no-progress
+anti-patterns. The second occurrence of the same no-progress fingerprint must
+change one strategy, owner, or validation scope; the configured limit routes
+to replan or HITL instead of another equivalent Task.
+
+Validation follows a narrow-to-broad ladder. A correction reruns only the
+invalidated focused boundary. The full acceptance set runs once at the stable
+integration boundary or earlier only when the correction changes shared
+fixtures, contracts, or harness behavior.
 
 ## Declarative And Procedural Use
 
@@ -103,3 +135,12 @@ coverage, state divergence, resource release, integration conflicts, and
 unintegrated contributions. Track source and join coverage beside every trend.
 Reduce parallelism or split the objective only through an owned decision when
 review backlog grows; the metric itself cannot mutate dispatch.
+
+Validate the intake contract with:
+
+```sh
+python3 -m unittest \
+  artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_check_issue_execution_intake.py
+python3 artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py \
+  --input <issue-execution-intake.json> --format markdown
+```

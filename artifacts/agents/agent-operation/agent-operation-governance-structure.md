@@ -9,8 +9,8 @@ artifacts/agents/agent-operation/
 ```
 
 The package owns loop-aware agent roles and skills for context curation, safe
-shared-document publication, plan slicing, skill routing, and incremental
-execution across loop packages. Its
+shared-document publication, plan slicing, skill routing, issue execution
+orchestration, and incremental execution across loop packages. Its
 current rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -24,6 +24,7 @@ artifacts/agents/agent-operation/
     document-integration-owner.yaml
     plan-slicer.yaml
     skill-router.yaml
+    work-orchestration-coordinator.yaml
   skill/
     context-engineering/
     planning-and-task-breakdown/
@@ -93,6 +94,10 @@ When this package is used:
 7. Bind `document-integration-owner` only after a draft handoff is accepted and
    the loop can enforce the exact target claim, expected base digest,
    no-content-edit boundary, validation, and commit policy.
+8. Bind `work-orchestration-coordinator` for issue execution only through an
+   always-on pre-route intake that resolves knowledge, reusable capabilities,
+   one active phase, readiness, worktree/tool preflight, and event-driven
+   supervision before writer dispatch.
 
 ## Guardrails
 

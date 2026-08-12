@@ -83,6 +83,16 @@ A label or issue checkbox is durable triage context only. Before source work,
 refresh the immutable base and run worktree settlement. Multi-phase roadmap
 issues select and link a phase contract; they do not become writer assignments.
 
+Before any ready issue opens a writer lane, run the always-on pre-route intake
+from
+[`issue-worktree-orchestration`](../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md).
+It must bind a bounded knowledge packet, reusable loop/agent inventory, one
+active phase plan and readiness decision, worktree/tool preflight, validation
+ladder, and event-driven supervision policy into a valid
+`issue-execution-intake/v1` record. Only `execute_now` permits dispatch;
+`ask_human` publishes one consolidated HITL request and `blocked` records the
+resume condition.
+
 Use a written plan before:
 
 - moving package paths;

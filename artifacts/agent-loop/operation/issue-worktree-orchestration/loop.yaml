@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: issue-worktree-orchestration
-version: 1
+version: 2
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -18,6 +18,12 @@ entrypoint:
 
 governance:
   workItemContract: artifacts/loop-architecture/package/github-work-item-contract/README.md
+  knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
+  knowledgeDiscoveryHook: artifacts/loop-architecture/hooks/knowledge-discovery.md
+  preRouteWorkflowRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  planReadinessHook: artifacts/loop-architecture/hooks/plan-readiness-review.md
+  executionSupervisionHook: artifacts/loop-architecture/hooks/session-execution-supervision.md
+  worktreePreflightHook: artifacts/loop-architecture/hooks/shared-worktree-preflight.md
   objectiveChangeContract: artifacts/loop-architecture/package/work-objective-change-contract/README.md
   toolAdapterContract: artifacts/loop-architecture/package/tool-adapter-contract/README.md
   semanticReconciliationContract: artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md
@@ -44,6 +50,9 @@ agentComposition:
       outputContract: work-orchestration-fan-in-report
       decisionScopes:
         [
+          pre_route_intake,
+          knowledge_context_selection,
+          reusable_capability_resolution,
           priority_snapshot,
           plan_slicing,
           dispatch_coordination,
@@ -54,7 +63,14 @@ agentComposition:
       delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 3, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers:
-        [stale_revision, missing_acknowledgement, ownership_conflict, review_capacity_exceeded]
+        [
+          stale_revision,
+          missing_acknowledgement,
+          ownership_conflict,
+          review_capacity_exceeded,
+          unresolved_user_intent,
+          repeated_no_progress_fingerprint,
+        ]
     - agentId: semantic-integration-reviewer
       responsibilityClass: validator
       sourceLayer: project_profile
@@ -99,7 +115,34 @@ agentComposition:
       escalationTriggers: [unaccepted_contribution, target_drift, provider_delivery_block]
   humanGates: [product_direction, public_contract_break, production_release]
 
+preRouteLane:
+  mode: always
+  owner: work-orchestration-coordinator
+  outputContract: issue-execution-intake/v1
+  schemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/issue-execution-intake.schema.json
+  checkerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py
+  orderedChecks:
+    - knowledge-discovery
+    - reusable-loop-and-agent-inventory
+    - active-phase-plan-materialization
+    - plan-readiness-review
+    - worktree-and-tool-preflight
+    - execution-and-supervision-policy
+  conditionalProfiles: [context-curator, skill-router, plan-slicer]
+  activationDecision: [execute_now, ask_human, blocked]
+  writerFence: execute_now_only
+  completionPolicy:
+    signal: orchestration_events
+    eventTypes: [worker_done, escalation, question]
+    acknowledgeDeliveries: true
+    timeoutDisposition: checkpoint
+    terminalStateRole: liveness_only
+    prohibitSleepPolling: true
+
 phases:
+  - id: pre-route-intake
+    parallelism: serial_single_owner
+    outputs: [issue-execution-intake-record]
   - id: snapshot-and-prioritize
     parallelism: serial
     outputs: [normalized-work-item-graph, priority-reasons, concurrency-budget]
@@ -117,7 +160,8 @@ phases:
     outputs: [validation-receipts, branch-and-pr-evidence, work-item-reconciliation]
 
 toolBindings:
-  requiredCapabilities: [work_item_read, orchestration_read, source_read, validation_execute]
+  requiredCapabilities:
+    [work_item_read, orchestration_read, source_read, knowledge_read, validation_execute]
   conditionalCapabilities:
     [work_item_write, message_deliver, message_acknowledge, source_write, source_publish]
   resolution: composition_adapter_manifest

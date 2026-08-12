@@ -36,6 +36,7 @@ artifacts/knowledge/
 | decision rationale, alternatives, consequences, supersession                    | `knowledge:architecture:decision-records`          | characteristic tradeoff page                         |
 | DDD, Core Domain, value proposition, Domain Vision Statement                    | `knowledge:domain:ddd-strategic-design`            | repository boundary and owner documents              |
 | evidence quality, truth checking, conflicting sources, multi-perspective review | `knowledge:operation:evidence-cross-validation`    | repository policy                                    |
+| stalled coordination, terminal polling, completion events, repeated waits       | `knowledge:operation:event-driven-orchestration`   | Orca capability profile and session supervision      |
 | Orca worktree, terminal, orchestration, automation, browser, artifact           | `knowledge:tool:orca-cli`                          | source-control governance and Git profile            |
 | Git history, branch, worktree, remote, commit, integration                      | `knowledge:tool:git`                               | branch-operation governance and provider PR evidence |
 
