@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-tool-context.schema.json",
+  "title": "External tool context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "contextId",
+    "revision",
+    "objectiveRef",
+    "targetRevisionRef",
+    "riskClass",
+    "observedAt",
+    "authorityEffect",
+    "tools",
+    "targetBindings",
+    "gaps",
+    "unknowns",
+    "decision",
+    "privacy",
+    "validation"
+  ],
+  "properties": {
+    "kind": { "const": "external-tool-context/v1" },
+    "contextId": { "$ref": "#/$defs/ref" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "objectiveRef": { "$ref": "#/$defs/ref" },
+    "targetRevisionRef": { "$ref": "#/$defs/ref" },
+    "riskClass": { "enum": ["low", "medium", "high", "critical"] },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "authorityEffect": { "const": "none" },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tool" }
+    },
+    "targetBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/targetBinding" }
+    },
+    "gaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/gap" }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unknown" }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "reason", "invalidatedBy"],
+      "properties": {
+        "outcome": { "enum": ["ready", "ready_with_limitations", "ask_human", "blocked"] },
+        "reason": { "$ref": "#/$defs/ref" },
+        "invalidatedBy": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portable",
+        "containsCredentials",
+        "containsMutableHandles",
+        "containsAbsoluteLocalPaths",
+        "rawOutputRefs"
+      ],
+      "properties": {
+        "portable": { "const": true },
+        "containsCredentials": { "const": false },
+        "containsMutableHandles": { "const": false },
+        "containsAbsoluteLocalPaths": { "const": false },
+        "rawOutputRefs": { "type": "array", "maxItems": 0 }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractRef", "checkerRef"],
+      "properties": {
+        "contractRef": { "const": "schema:external-tool-context/v1" },
+        "checkerRef": { "const": "check_external_tool_context.py/v1" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ref" },
+      "uniqueItems": true
+    },
+    "evidenceSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "ref"],
+      "properties": {
+        "class": {
+          "enum": [
+            "reusable_knowledge",
+            "official_owner",
+            "version_matched_owner",
+            "installed_observation",
+            "project_owner"
+          ]
+        },
+        "ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolId",
+        "selectedSurface",
+        "selectedKnowledgeId",
+        "knowledgeRevision",
+        "requiredCapabilities",
+        "observedCapabilities",
+        "missingCapabilities",
+        "evidenceSources",
+        "freshness",
+        "operationPolicy",
+        "limitations"
+      ],
+      "properties": {
+        "toolId": { "enum": ["orca", "git", "github"] },
+        "selectedSurface": {
+          "enum": ["cli", "mcp", "connected_app", "provider_api", "local_binary"]
+        },
+        "selectedKnowledgeId": { "$ref": "#/$defs/ref" },
+        "knowledgeRevision": { "$ref": "#/$defs/ref" },
+        "requiredCapabilities": { "$ref": "#/$defs/refs" },
+        "observedCapabilities": { "$ref": "#/$defs/refs" },
+        "missingCapabilities": { "$ref": "#/$defs/refs" },
+        "evidenceSources": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/evidenceSource" }
+        },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "observedAt", "refreshTriggers"],
+          "properties": {
+            "status": { "enum": ["current", "stale", "unknown"] },
+            "observedAt": { "type": "string", "format": "date-time" },
+            "refreshTriggers": { "$ref": "#/$defs/refs" }
+          }
+        },
+        "operationPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["effectIntent", "exactTargetRequired", "providerRereadRequired", "fallback"],
+          "properties": {
+            "effectIntent": { "enum": ["read_only", "local_mutation", "external_mutation"] },
+            "exactTargetRequired": { "type": "boolean" },
+            "providerRereadRequired": { "type": "boolean" },
+            "fallback": { "enum": ["report_only", "alternate_surface", "ask_human", "fail_closed"] }
+          }
+        },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "targetBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toolId", "kind", "ref", "portable"],
+      "properties": {
+        "toolId": { "enum": ["orca", "git", "github"] },
+        "kind": { "$ref": "#/$defs/ref" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "portable": { "const": true }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapId",
+        "toolId",
+        "topic",
+        "classification",
+        "searchedEvidenceRefs",
+        "blocking",
+        "disposition",
+        "ownerRef",
+        "refreshTrigger"
+      ],
+      "properties": {
+        "gapId": { "$ref": "#/$defs/ref" },
+        "toolId": { "enum": ["orca", "git", "github"] },
+        "topic": { "$ref": "#/$defs/ref" },
+        "classification": {
+          "enum": [
+            "official_missing",
+            "version_unverified",
+            "surface_undocumented",
+            "capability_unavailable",
+            "project_policy_missing"
+          ]
+        },
+        "searchedEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "blocking": { "type": "boolean" },
+        "disposition": {
+          "enum": [
+            "bounded_probe",
+            "project_compatibility_note",
+            "knowledge_change_request",
+            "external_owner_request",
+            "ask_human",
+            "block"
+          ]
+        },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "refreshTrigger": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unknownId", "toolId", "reason", "blocking", "ownerRef", "resumeCondition"],
+      "properties": {
+        "unknownId": { "$ref": "#/$defs/ref" },
+        "toolId": { "enum": ["orca", "git", "github"] },
+        "reason": { "$ref": "#/$defs/ref" },
+        "blocking": { "type": "boolean" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "resumeCondition": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

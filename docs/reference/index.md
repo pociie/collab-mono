@@ -26,6 +26,7 @@ No standalone decision-context pages have been published yet.
 | `knowledge:operation:bounded-parallel-lane-planning`         | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in         | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                 |
 | `knowledge:operation:event-driven-orchestration-runtime`     | `procedure` | current | orca, event-wait, inspector, checkpoint, hitl                | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md) |
 | `knowledge:operation:post-completion-reconciliation-runtime` | `procedure` | current | completion, pr-review, post-merge, knowledge, settlement     | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                 |
+| `knowledge:operation:external-tool-context-runtime`          | `procedure` | current | orca, git, github, CLI, MCP, capability, context-gap         | [External tool context operation](operations/external-tool-context-operation.md)               |
 
 ## Sources
 

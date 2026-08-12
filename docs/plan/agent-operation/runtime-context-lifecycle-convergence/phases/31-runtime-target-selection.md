@@ -1,5 +1,11 @@
 # Phase 3.1: Runtime Target Selection And Adoption Readiness
 
+> Status: historical product-implementation track. The 2026-08-13 consumer
+> scope clarification supersedes this phase with
+> [External Tool Context Operation](../../external-tool-context-operation/00-roadmap.md).
+> Select this contract again only when the objective explicitly changes to
+> modifying, building, or deploying the Orca product.
+
 ## Outcome
 
 Select the exact Orca product repository, runtime adapter boundary, provider

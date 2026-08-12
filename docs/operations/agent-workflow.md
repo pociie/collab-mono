@@ -24,18 +24,19 @@ or an active index selects a specific plan.
 
 ## Task Types
 
-| Task                                      | Read First                                                                                                                | Validate                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                              |
-| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                        |
-| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed                 |
-| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                          |
-| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                   |
-| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                              |
-| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                            |
-| Knowledge discovery or publication        | knowledge governance/contract/hooks, the selected store index, owner sources                                              | contract checker, source/freshness review, target digest and publication receipt |
-| GitHub issue planning                     | `github-issue-operations.md`, issue-planning loop, relevant knowledge context                                             | handoff completeness, provider re-read, relationship reconciliation              |
-| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status    |
+| Task                                      | Read First                                                                                                                | Validate                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Documentation only                        | `AGENTS.md`, target doc directory README if present                                                                       | format or link check when available                                                   |
+| Project structure                         | `project-structure.md`, `module-boundary-map.mjs`, selected `docs/plan/project-structure/*`                               | `npm run fitness`, targeted config checks                                             |
+| Domain/application code                   | `module-operating-model.md`, owning package README or tests                                                               | package `typecheck`, package `test`, then wider checks if needed                      |
+| Adapter or runtime code                   | owning module docs, relevant adapter tests, env/run scripts                                                               | package `build` or `test`, runtime smoke when available                               |
+| Web UI                                    | app README/config, local app scripts, design docs when relevant                                                           | package `typecheck`, `lint`, visual/smoke checks when relevant                        |
+| E2E                                       | `e2e/AGENTS.md`                                                                                                           | `npm --prefix e2e run test:<scope>`                                                   |
+| Governance                                | target governance script and current failing evidence                                                                     | target script, then `npm run fitness`                                                 |
+| Knowledge discovery or publication        | knowledge governance/contract/hooks, the selected store index, owner sources                                              | contract checker, source/freshness review, target digest and publication receipt      |
+| External CLI, MCP, API, or runtime tool   | selected tool profiles, external-tool context reference, tool integration and effect owner                                | external-tool-context checker, live capability/target/auth reread, normalized receipt |
+| GitHub issue planning                     | `github-issue-operations.md`, issue-planning loop, relevant knowledge context                                             | handoff completeness, provider re-read, relationship reconciliation                   |
+| Cross-worktree integration or external PR | worktree lifecycle, source-control, branch-operation governance, accepted contribution evidence, delivery-target contract | settlement, Git delivery check, integration validation, provider PR/CI status         |
 
 ## Command Selection
 
@@ -57,6 +58,24 @@ npx turbo run build --filter=@collab/app-chat-gateway...
 ```
 
 ## Planning Gate
+
+### External tool context
+
+Before a material Orca, Git, GitHub, CLI, MCP, API, or runtime effect, use
+[External tool context operation](../reference/operations/external-tool-context-operation.md)
+to select only the required capability knowledge. Produce a valid
+`external-tool-context/v1` using the
+[Tool Adapter Contract](../../artifacts/loop-architecture/package/tool-adapter-contract/README.md),
+then add exact mutable locators and current provider/auth observations only in
+the local execution envelope immediately before the effect.
+
+If owner documentation does not cover a required feature, record a classified
+gap and choose a bounded probe, dated compatibility note, knowledge change
+request, external-owner request, human decision, or block. Do not infer product
+guarantees from command presence or require product source when the selected
+outcome is ordinary public-surface consumption. Conversely, do not describe a
+verify-act-reread CLI sequence as atomic or durably acknowledged without owner
+or project-owned implementation evidence.
 
 ### GitHub issue planning and handoff
 

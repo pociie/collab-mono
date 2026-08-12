@@ -1,5 +1,9 @@
 # Phase 3.2: Runtime Context Composition And Persistence
 
+> Status: inactive product-implementation track. For external-tool consumer
+> operation, use the
+> [External Tool Context Operation roadmap](../../external-tool-context-operation/00-roadmap.md).
+
 ## Outcome
 
 Implement the selected Orca runtime adapter that composes and durably persists

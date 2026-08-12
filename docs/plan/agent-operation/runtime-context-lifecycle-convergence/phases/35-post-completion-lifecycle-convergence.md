@@ -1,5 +1,9 @@
 # Phase 3.5: Post-Completion Lifecycle Convergence
 
+> Status: inactive product-implementation track. Consumer operation continues
+> to reconcile owner systems separately without claiming a new canonical Orca
+> lifecycle store.
+
 ## Outcome
 
 Run post-completion reconciliation after completion or delivery events, retain

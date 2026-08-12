@@ -30,13 +30,14 @@ governance take precedence over generic command availability.
 
 ## Knowledge Claims
 
-| Claim ID                    | Kind             | Statement                                                                                                                                                           | Confidence | Source refs                                                     |
-| --------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------- |
-| `claim:git:model`           | fact             | Git stores blobs, trees, and commits; a commit references a tree and parent commits, forming project history.                                                       | high       | `source:git:reference`                                          |
-| `claim:git:index`           | fact             | The index is the explicit staging boundary between working-tree content and the next commit.                                                                        | high       | `source:git:user-manual`, `source:git:local-help`               |
-| `claim:git:worktree`        | fact             | One repository can have a main worktree and linked worktrees that share repository data while keeping per-worktree HEAD and index state.                            | high       | `source:git:worktree-doc`                                       |
-| `claim:git:branch-guard`    | fact             | Git normally refuses to add an existing branch to another worktree when that branch is already checked out.                                                         | high       | `source:git:worktree-doc`                                       |
-| `claim:git:authority-limit` | decision-context | Local project governance requires exact base/push/PR target evidence and does not accept a remote name, branch, clean merge, or Orca lineage as delivery authority. | high       | `source:local:source-control`, `source:local:branch-governance` |
+| Claim ID                    | Kind             | Statement                                                                                                                                                             | Confidence | Source refs                                                                    |
+| --------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `claim:git:model`           | fact             | Git stores blobs, trees, and commits; a commit references a tree and parent commits, forming project history.                                                         | high       | `source:git:reference`                                                         |
+| `claim:git:index`           | fact             | The index is the explicit staging boundary between working-tree content and the next commit.                                                                          | high       | `source:git:user-manual`, `source:git:local-help`                              |
+| `claim:git:worktree`        | fact             | One repository can have a main worktree and linked worktrees that share repository data while keeping per-worktree HEAD and index state.                              | high       | `source:git:worktree-doc`                                                      |
+| `claim:git:branch-guard`    | fact             | Git normally refuses to add an existing branch to another worktree when that branch is already checked out.                                                           | high       | `source:git:worktree-doc`                                                      |
+| `claim:git:authority-limit` | decision-context | Local project governance requires exact base/push/PR target evidence and does not accept a remote name, branch, clean merge, or Orca lineage as delivery authority.   | high       | `source:local:source-control`, `source:local:branch-governance`                |
+| `claim:git:machine-state`   | fact             | `git status --porcelain` and `git worktree list --porcelain` provide documented stable machine-readable forms; exact revisions still require explicit ref resolution. | high       | `source:git:status-doc`, `source:git:worktree-doc`, `source:git:rev-parse-doc` |
 
 ## Sources And Provenance
 
@@ -45,6 +46,8 @@ governance take precedence over generic command availability.
 | `source:git:reference`           | primary-external    | [Git reference](https://git-scm.com/docs/git)                                              | official online docs observed 2026-08-12        | `claim:git:model`                              | Online documentation can be newer than the installed binary. |
 | `source:git:user-manual`         | primary-external    | [Git User Manual](https://git-scm.com/docs/user-manual)                                    | official online docs observed 2026-08-12        | `claim:git:index`                              | Broad tutorial, not project policy.                          |
 | `source:git:worktree-doc`        | primary-external    | [`git-worktree` documentation](https://git-scm.com/docs/git-worktree)                      | official online docs observed 2026-08-12        | `claim:git:worktree`, `claim:git:branch-guard` | Check local help for version-specific flags.                 |
+| `source:git:status-doc`          | primary-external    | [`git-status` documentation](https://git-scm.com/docs/git-status)                          | official online docs observed 2026-08-12        | `claim:git:machine-state`                      | Status is filesystem/index state, not ownership or validity. |
+| `source:git:rev-parse-doc`       | primary-external    | [`git-rev-parse` documentation](https://git-scm.com/docs/git-rev-parse)                    | official online docs observed 2026-08-12        | `claim:git:machine-state`                      | A resolved object ID does not select a delivery target.      |
 | `source:git:local-help`          | runtime-observation | `git --version`, `git help -a`, and `git help <command>`                                   | Git 2.39.3 (Apple Git-146), observed 2026-08-12 | `claim:git:index`                              | Machine-specific and subject to upgrade.                     |
 | `source:local:source-control`    | owner-document      | [Source Control Governance](../../loop-architecture/core/source-control-governance.md)     | current branch revision                         | `claim:git:authority-limit`                    | Project-specific workflow.                                   |
 | `source:local:branch-governance` | owner-document      | [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md) | current branch revision                         | `claim:git:authority-limit`                    | Provider delivery evidence is separate from Git.             |
@@ -108,6 +111,8 @@ command documents them.
 ## Relationships
 
 - `knowledge:tool:orca-cli`
+- `knowledge:tool:github`
+- `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:architecture:characteristics-tradeoffs`
 - [Worktree Lifecycle Governance](../../loop-architecture/core/worktree-lifecycle-governance.md)
 - [Semantic Contribution Integration Governance](../../loop-architecture/core/semantic-contribution-integration-governance.md)
@@ -140,3 +145,5 @@ merge.
 
 - 2026-08-12: Captured Git concepts, capability/effect boundaries, local
   version limits, and project delivery use.
+- 2026-08-12: Added stable machine-state discovery sources and relationships
+  to the GitHub and external-tool context profiles.

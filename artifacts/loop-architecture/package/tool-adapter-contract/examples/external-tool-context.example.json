@@ -1,0 +1,158 @@
+{
+  "kind": "external-tool-context/v1",
+  "contextId": "tool-context:example:consumer-readiness",
+  "revision": 1,
+  "objectiveRef": "objective:compose-external-tool-context",
+  "targetRevisionRef": "git-object:example-reviewed-head",
+  "riskClass": "medium",
+  "observedAt": "2026-08-12T00:00:00Z",
+  "authorityEffect": "none",
+  "tools": [
+    {
+      "toolId": "orca",
+      "selectedSurface": "cli",
+      "selectedKnowledgeId": "knowledge:tool:orca-cli",
+      "knowledgeRevision": "observed:orca:1.4.180:2026-08-12",
+      "requiredCapabilities": ["runtime_observe", "worktree_observe"],
+      "observedCapabilities": ["runtime_observe", "worktree_observe"],
+      "missingCapabilities": [],
+      "evidenceSources": [
+        { "class": "reusable_knowledge", "ref": "knowledge:tool:orca-cli" },
+        { "class": "version_matched_owner", "ref": "owner-guide:orca-cli:installed" },
+        { "class": "installed_observation", "ref": "observation:orca-status:2026-08-12" },
+        { "class": "project_owner", "ref": "governance:tool-integration" }
+      ],
+      "freshness": {
+        "status": "current",
+        "observedAt": "2026-08-12T00:00:00Z",
+        "refreshTriggers": ["orca-update", "runtime-switch", "capability-drift"]
+      },
+      "operationPolicy": {
+        "effectIntent": "read_only",
+        "exactTargetRequired": true,
+        "providerRereadRequired": false,
+        "fallback": "report_only"
+      },
+      "limitations": ["compare-and-start-atomicity-unproven", "durable-completion-ack-unproven"]
+    },
+    {
+      "toolId": "git",
+      "selectedSurface": "local_binary",
+      "selectedKnowledgeId": "knowledge:tool:git",
+      "knowledgeRevision": "observed:git:2.39.3:2026-08-12",
+      "requiredCapabilities": ["repository_observe", "worktree_observe", "revision_resolve"],
+      "observedCapabilities": ["repository_observe", "worktree_observe", "revision_resolve"],
+      "missingCapabilities": [],
+      "evidenceSources": [
+        { "class": "reusable_knowledge", "ref": "knowledge:tool:git" },
+        { "class": "official_owner", "ref": "official:git-worktree" },
+        { "class": "installed_observation", "ref": "observation:git-version:2026-08-12" },
+        { "class": "project_owner", "ref": "governance:source-control" }
+      ],
+      "freshness": {
+        "status": "current",
+        "observedAt": "2026-08-12T00:00:00Z",
+        "refreshTriggers": ["git-upgrade", "repository-change", "target-ref-change"]
+      },
+      "operationPolicy": {
+        "effectIntent": "read_only",
+        "exactTargetRequired": true,
+        "providerRereadRequired": false,
+        "fallback": "fail_closed"
+      },
+      "limitations": ["provider-pr-state-outside-git"]
+    },
+    {
+      "toolId": "github",
+      "selectedSurface": "connected_app",
+      "selectedKnowledgeId": "knowledge:tool:github",
+      "knowledgeRevision": "observed:github-cli:2.96.0:2026-08-12",
+      "requiredCapabilities": ["repository_observe", "pull_request_observe"],
+      "observedCapabilities": ["repository_observe", "pull_request_observe"],
+      "missingCapabilities": [],
+      "evidenceSources": [
+        { "class": "reusable_knowledge", "ref": "knowledge:tool:github" },
+        { "class": "official_owner", "ref": "official:github-rest-and-mcp" },
+        {
+          "class": "installed_observation",
+          "ref": "observation:github-authenticated-host:2026-08-12"
+        },
+        { "class": "project_owner", "ref": "governance:branch-operation" }
+      ],
+      "freshness": {
+        "status": "current",
+        "observedAt": "2026-08-12T00:00:00Z",
+        "refreshTriggers": [
+          "host-switch",
+          "auth-change",
+          "provider-target-change",
+          "toolset-change"
+        ]
+      },
+      "operationPolicy": {
+        "effectIntent": "read_only",
+        "exactTargetRequired": true,
+        "providerRereadRequired": true,
+        "fallback": "alternate_surface"
+      },
+      "limitations": [
+        "repository-specific-permission-requires-jit-observation",
+        "mcp-toolset-varies-by-host"
+      ]
+    }
+  ],
+  "targetBindings": [
+    { "toolId": "orca", "kind": "worktree", "ref": "worktree:opaque-selected", "portable": true },
+    {
+      "toolId": "git",
+      "kind": "repository-and-head",
+      "ref": "git-target:opaque-reviewed",
+      "portable": true
+    },
+    {
+      "toolId": "github",
+      "kind": "repository",
+      "ref": "github-repository:opaque-selected",
+      "portable": true
+    }
+  ],
+  "gaps": [
+    {
+      "gapId": "gap:orca:compare-and-start",
+      "toolId": "orca",
+      "topic": "public-consumer-compare-and-start-transaction",
+      "classification": "surface_undocumented",
+      "searchedEvidenceRefs": [
+        "knowledge:tool:orca-cli",
+        "owner-guide:orca-cli:installed",
+        "observation:orca-status:2026-08-12"
+      ],
+      "blocking": false,
+      "disposition": "project_compatibility_note",
+      "ownerRef": "owner:tool-integration",
+      "refreshTrigger": "orca-guide-or-capability-change"
+    }
+  ],
+  "unknowns": [],
+  "decision": {
+    "outcome": "ready_with_limitations",
+    "reason": "read-only-consumer-context-is-supported; product-level-atomicity-is-out-of-scope",
+    "invalidatedBy": [
+      "objective-change",
+      "target-revision-change",
+      "tool-version-change",
+      "capability-or-auth-change"
+    ]
+  },
+  "privacy": {
+    "portable": true,
+    "containsCredentials": false,
+    "containsMutableHandles": false,
+    "containsAbsoluteLocalPaths": false,
+    "rawOutputRefs": []
+  },
+  "validation": {
+    "contractRef": "schema:external-tool-context/v1",
+    "checkerRef": "check_external_tool_context.py/v1"
+  }
+}

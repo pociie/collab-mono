@@ -1,5 +1,9 @@
 # Phase 3.4: Durable Completion Outbox
 
+> Status: inactive product-implementation track. This remains a valid future
+> contract only when a product or project-owned durable delivery adapter is
+> explicitly selected.
+
 ## Outcome
 
 Persist completion intent once, deliver it at least once until acknowledged,

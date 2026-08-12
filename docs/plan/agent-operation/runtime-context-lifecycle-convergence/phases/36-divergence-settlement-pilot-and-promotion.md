@@ -1,5 +1,8 @@
 # Phase 3.6: Divergence Settlement, Pilot And Promotion
 
+> Status: inactive product-implementation track. No runtime enforcement or
+> product promotion is authorized by the external-tool consumer plan.
+
 ## Outcome
 
 Re-read and classify existing divergent workspaces without broad cleanup, run

@@ -1,5 +1,9 @@
 # Phase 3.3: Atomic Placement, Instruction Binding And Dispatch
 
+> Status: inactive product-implementation track. Consumer CLI/MCP operation
+> must not claim this atomicity; use the external-tool context gap and
+> verify-act-reread policy instead.
+
 ## Outcome
 
 Make material agent start conditional on one revision-bound transaction or

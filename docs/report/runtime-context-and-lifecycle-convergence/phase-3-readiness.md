@@ -1,20 +1,41 @@
-# Phase 3 런타임 채택 준비도 및 문서 완전성 보고서
+# Phase 3 런타임 채택 준비도 및 문서 완전성 보고서 (제품 구현 트랙 역사 기록)
 
 ## 문서 상태
 
-- 상태: `read-only-audit-complete; product-target-selection-blocked`
+- 상태: `historical-product-track; superseded-for-external-tool-consumer-scope`
 - 관측 기준: `2026-08-12`
 - 관측 대상: 설치된 Orca runtime, Orca repository catalog,
   `collab-mono` agent-runtime/operation 계약, 현재 Phase 3 계획 문서
 - 조사 권한: read-only 상태·소스·문서 확인
 - 비권한: Orca 제품 source 선택, runtime activation, terminal/worktree 정리,
   provider mutation, PR delivery
-- 현재 결정: Phase 3 source mutation을 시작하지 않고 target selection을 먼저 수행
+- 현재 결정: 제품 내부 구현을 선택하는 경우에만 target selection을 먼저 수행;
+  외부 도구 소비자 작업은 새 external-tool-context 계획으로 진행
 
 이 보고서는 Phase 3의 가변 실행 상태를 대신하지 않는다. 실제 phase 전이는
 선택된 run의 `.collab/memory/**`에 digest-bound record로 남겨야 한다. 이 문서는
 원본 대화 없이도 다음 작업자가 왜 product target을 먼저 선택해야 하는지와 어떤
 증거가 있어야 구현을 시작할 수 있는지를 설명하는 정제된 준비도 보고서다.
+
+## 2026-08-13 범위 정정
+
+사용자는 Orca 제품을 수정·빌드·배포하려는 제품 개발자가 아니라 Orca, Git,
+GitHub의 CLI/MCP/API를 이용해 이 프로젝트의 작업을 운영하는 소비자임을
+명확히 했다. 따라서 이 보고서의 product repository, exact product commit,
+내부 receipt API, outbox store, UI owner 요구는 **제품 내부 구현 트랙을 실제로
+선택할 때만** 유효하다. 일반적인 외부 도구 소비의 entry gate가 아니다.
+
+소비자 트랙은 다음 문서로 대체된다.
+
+- [외부 도구 컨텍스트 운영 참조](../../reference/operations/external-tool-context-operation.md)
+- [외부 도구 컨텍스트 계획](../../plan/agent-operation/external-tool-context-operation/00-roadmap.md)
+- [문제 보고서](../external-tool-context-operation/problem.md)
+- [해결 및 작업 이력](../external-tool-context-operation/solution.md)
+
+소비자 트랙의 현재 판정은 `ready_with_limitations`다. 설치/공식 자료로 확인된
+public surface를 사용할 수 있고, 확인되지 않은 product-level atomicity나 durable
+acknowledgement는 제한사항과 gap으로 보존한다. 해당 보장이 필수인 작업만
+`ask_human`/`blocked` 또는 외부 제품 owner 요청으로 전환한다.
 
 ## 결론
 
@@ -183,7 +204,7 @@ workspace close를 수행하는 product adapter가 아니다.
 | activation and rollback owner                 | 미선택                                         | `blocked`     | feature boundary, disable/settle/quarantine procedure   |
 | integration/delivery target frozen            | 미선택                                         | `blocked`     | base/push/PR target and required checks                 |
 
-현재 종합 decision은 `blocked`다. 이는 구현 난이도 때문이 아니라, source와 권한을
+제품 내부 구현 트랙의 종합 decision은 `blocked`다. 이는 구현 난이도 때문이 아니라, source와 권한을
 추정할 경우 다른 제품이나 report-only package를 잘못 수정할 수 있는 material
 target ambiguity 때문이다.
 
@@ -235,7 +256,7 @@ package-scoped validation을 사용해야 한다.
 새 install을 실행하거나 generated output을 만들지 않고, parent와 동일한 dependency
 tree를 읽기 전용으로 사용해 최종 fitness를 검증했다.
 
-## 다음 작업자가 즉시 수행할 순서
+## 제품 내부 구현 트랙을 다시 명시적으로 선택한 경우의 순서
 
 1. parent Phase 1·2 후보를 독립 검증하고 exact commit/tree로 정산한다.
 2. Orca product source repository를 등록/선택하고 canonical remote/commit을
@@ -247,7 +268,7 @@ tree를 읽기 전용으로 사용해 최종 fitness를 검증했다.
    통과한다.
 7. 이후 각 phase는 predecessor receipt가 accepted/settled된 뒤 하나씩 실행한다.
 
-product source가 제공되지 않는다면 다음 작업은 source 구현이 아니라 하나의
+제품 내부 구현 트랙에서 product source가 제공되지 않는다면 다음 작업은 source 구현이 아니라 하나의
 consolidated HITL 요청이어야 한다. 질문은 “어느 repository/commit과 adapter가
 Orca 1.4.180의 worktree, instruction, completion, lifecycle source인가”와 그
 integration/owner 정보다.
@@ -267,9 +288,10 @@ integration/owner 정보다.
 
 이 갱신은 parent checkout의 다른 writer가 settle된 이후에만 수행한다.
 
-## 재개 조건
+## 제품 내부 구현 트랙의 재개 조건
 
-다음 항목이 모두 제공되면 source 작업을 재개할 수 있다.
+다음 항목이 모두 제공되면 Orca 제품 source 작업을 재개할 수 있다. 외부 도구
+소비자 작업에는 이 목록을 적용하지 않는다.
 
 - Orca product repository canonical ref와 selected full commit;
 - exact runtime adapter/source module;
