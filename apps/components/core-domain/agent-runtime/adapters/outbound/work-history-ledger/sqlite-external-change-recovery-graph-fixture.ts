@@ -1,8 +1,22 @@
 import { createHash } from 'node:crypto';
-import { basename, dirname, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
-import { lstatSync, realpathSync } from 'node:fs';
+import {
+  closeSync,
+  constants as fsConstants,
+  fstatSync,
+  fsyncSync,
+  lstatSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  type BigIntStats,
+} from 'node:fs';
 import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
 import type {
   AppendExternalChangeRecoveryGraphCommand,
@@ -50,6 +64,8 @@ interface SqliteModule {
 
 export type RuntimeLedgerSchemaV5FixtureFailpoint =
   | 'fixture_v5:before_recheck'
+  | 'fixture_v5:before_writable_bind'
+  | 'fixture_v5:before_publish'
   | 'fixture_v5:after_lease'
   | 'fixture_v5:after_recheck'
   | 'fixture_v5:before_schema'
@@ -66,7 +82,9 @@ export type RuntimeLedgerSchemaV5FixtureFailpoint =
   | 'recovery_graph:after_session_revision'
   | 'recovery_graph:after_operation_receipt'
   | 'recovery_graph:before_commit'
-  | 'recovery_graph:after_commit';
+  | 'recovery_graph:after_commit'
+  | 'recovery_graph:before_writable_bind'
+  | 'recovery_graph:before_publish';
 
 export interface CreateSqliteExternalChangeRecoveryGraphFixtureInput {
   readonly dbPath: string;
@@ -206,8 +224,118 @@ function isWithin(parent: string, candidate: string): boolean {
 }
 
 type FixtureGuardResult =
-  | { readonly kind: 'admitted'; readonly fixtureRoot: string; readonly databasePath: string }
+  | {
+      readonly kind: 'admitted';
+      readonly fixtureRoot: string;
+      readonly databasePath: string;
+      readonly databaseIdentity?: FixtureFileIdentity;
+      readonly fixtureRootIdentity: FixtureFileIdentity;
+      readonly databaseParentIdentity: FixtureFileIdentity;
+    }
   | { readonly kind: 'rejected'; readonly reason: string };
+
+interface FixtureFileIdentity {
+  readonly device: bigint;
+  readonly inode: bigint;
+}
+
+interface DescriptorBoundDatabase {
+  readonly db: DatabaseSyncInstance;
+  close(): void;
+}
+
+interface StagedWritableDatabase {
+  readonly db: DatabaseSyncInstance;
+  closeSqlite(): void;
+  readonly directoryPath: string;
+  readonly databasePath: string;
+  readonly databaseIdentity: FixtureFileIdentity;
+  sqliteClosed: boolean;
+}
+
+function fileIdentity(stat: BigIntStats): FixtureFileIdentity {
+  return { device: stat.dev, inode: stat.ino };
+}
+
+function sameFileIdentity(
+  left: FixtureFileIdentity | undefined,
+  right: FixtureFileIdentity | undefined,
+): boolean {
+  return (
+    left !== undefined &&
+    right !== undefined &&
+    left.device === right.device &&
+    left.inode === right.inode
+  );
+}
+
+function descriptorPath(fd: number): string {
+  if (typeof fsConstants.O_NOFOLLOW !== 'number') {
+    throw new FixtureRejectedError('fixture_descriptor_binding_unsupported');
+  }
+  if (process.platform === 'darwin') return `/dev/fd/${fd}`;
+  if (process.platform === 'linux') return `/proc/self/fd/${fd}`;
+  throw new FixtureRejectedError('fixture_descriptor_binding_unsupported');
+}
+
+function openDescriptorBoundDatabase(input: {
+  readonly databasePath: string;
+  readonly expectedIdentity: FixtureFileIdentity | undefined;
+  readonly readOnly: boolean;
+  readonly beforeSqliteBind?: () => void;
+}): DescriptorBoundDatabase {
+  if (!input.expectedIdentity || typeof fsConstants.O_NOFOLLOW !== 'number') {
+    throw new FixtureRejectedError('fixture_database_identity_unavailable');
+  }
+  const flags =
+    (input.readOnly ? fsConstants.O_RDONLY : fsConstants.O_RDWR) | fsConstants.O_NOFOLLOW;
+  let fd: number | undefined;
+  let db: DatabaseSyncInstance | undefined;
+  try {
+    fd = openSync(input.databasePath, flags);
+    const opened = fstatSync(fd, { bigint: true });
+    if (opened.nlink !== 1n) {
+      throw new FixtureRejectedError('fixture_database_inode_has_multiple_links');
+    }
+    if (!opened.isFile() || !sameFileIdentity(input.expectedIdentity, fileIdentity(opened))) {
+      throw new FixtureRejectedError('fixture_database_identity_mismatch');
+    }
+
+    const boundPath = descriptorPath(fd);
+    input.beforeSqliteBind?.();
+    const sqliteOpenPath = input.readOnly ? `file:${boundPath}?mode=ro&immutable=1` : boundPath;
+    db = new (loadSqlite().DatabaseSync)(sqliteOpenPath, { readOnly: input.readOnly });
+    if (db.location() !== boundPath) {
+      throw new FixtureRejectedError('fixture_sqlite_descriptor_binding_mismatch');
+    }
+    const rebound = fstatSync(fd, { bigint: true });
+    if (rebound.nlink !== 1n) {
+      throw new FixtureRejectedError('fixture_database_inode_has_multiple_links');
+    }
+    if (!sameFileIdentity(input.expectedIdentity, fileIdentity(rebound))) {
+      throw new FixtureRejectedError('fixture_database_identity_mismatch');
+    }
+    const database = db;
+    const descriptor = fd;
+    return {
+      db: database,
+      close(): void {
+        try {
+          database.close();
+        } finally {
+          closeSync(descriptor);
+        }
+      },
+    };
+  } catch (error) {
+    try {
+      db?.close();
+    } finally {
+      if (fd !== undefined) closeSync(fd);
+    }
+    throw error;
+  }
+}
 
 function resolveFixtureGuard(
   input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
@@ -219,14 +347,17 @@ function resolveFixtureGuard(
       return { kind: 'rejected', reason: 'fixture_root_is_not_temporary' };
     }
 
-    let databaseEntry: ReturnType<typeof lstatSync> | undefined;
+    let databaseEntry: BigIntStats | undefined;
     try {
-      databaseEntry = lstatSync(input.dbPath);
+      databaseEntry = lstatSync(input.dbPath, { bigint: true });
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
     if (databaseEntry?.isSymbolicLink()) {
       return { kind: 'rejected', reason: 'database_path_is_symbolic_link' };
+    }
+    if (databaseEntry && !databaseEntry.isFile()) {
+      return { kind: 'rejected', reason: 'database_path_is_not_regular_file' };
     }
 
     const databaseParent = realpathSync(dirname(input.dbPath));
@@ -239,7 +370,21 @@ function resolveFixtureGuard(
     if (!isWithin(fixtureRoot, databasePath)) {
       return { kind: 'rejected', reason: 'database_is_outside_fixture_root' };
     }
-    return { kind: 'admitted', fixtureRoot, databasePath };
+    const canonicalEntry = databaseEntry ? lstatSync(databasePath, { bigint: true }) : undefined;
+    if (canonicalEntry && !canonicalEntry.isFile()) {
+      return { kind: 'rejected', reason: 'database_path_is_not_regular_file' };
+    }
+    if (canonicalEntry && canonicalEntry.nlink !== 1n) {
+      return { kind: 'rejected', reason: 'database_inode_has_multiple_links' };
+    }
+    return {
+      kind: 'admitted',
+      fixtureRoot,
+      databasePath,
+      databaseIdentity: canonicalEntry ? fileIdentity(canonicalEntry) : undefined,
+      fixtureRootIdentity: fileIdentity(lstatSync(fixtureRoot, { bigint: true })),
+      databaseParentIdentity: fileIdentity(lstatSync(databaseParent, { bigint: true })),
+    };
   } catch {
     return { kind: 'rejected', reason: 'fixture_path_cannot_be_resolved' };
   }
@@ -353,34 +498,47 @@ export function inspectRuntimeLedgerSchemaV5Fixture(
           : `production_inspection_${production.kind}`,
     };
   }
-  let db: DatabaseSyncInstance | undefined;
+  let binding: DescriptorBoundDatabase | undefined;
   try {
-    db = new (loadSqlite().DatabaseSync)(guard.databasePath, { readOnly: true });
-    db.exec('PRAGMA query_only = ON;');
-    return inspectSchema5Connection(db);
+    binding = openDescriptorBoundDatabase({
+      databasePath: guard.databasePath,
+      expectedIdentity: guard.databaseIdentity,
+      readOnly: true,
+    });
+    binding.db.exec('PRAGMA query_only = ON;');
+    return inspectSchema5Connection(binding.db);
   } catch (error) {
     return {
       kind: 'inspection_failed',
       reason: error instanceof Error ? error.message : 'schema_5_fixture_inspection_failed',
     };
   } finally {
-    db?.close();
+    binding?.close();
   }
 }
 
 export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeRecoveryGraphPort {
   private readonly input: CreateSqliteExternalChangeRecoveryGraphFixtureInput;
+  private admittedIdentity?: FixtureFileIdentity;
+  private readonly admittedFixtureRootIdentity?: FixtureFileIdentity;
+  private readonly admittedDatabaseParentIdentity?: FixtureFileIdentity;
+  private readonly admissionRejection?: string;
 
   constructor(input: CreateSqliteExternalChangeRecoveryGraphFixtureInput) {
     const guard = resolveFixtureGuard(input);
-    this.input =
-      guard.kind === 'admitted'
-        ? { ...input, fixtureRoot: guard.fixtureRoot, dbPath: guard.databasePath }
-        : input;
+    if (guard.kind === 'admitted') {
+      this.input = { ...input, fixtureRoot: guard.fixtureRoot, dbPath: guard.databasePath };
+      this.admittedIdentity = guard.databaseIdentity;
+      this.admittedFixtureRootIdentity = guard.fixtureRootIdentity;
+      this.admittedDatabaseParentIdentity = guard.databaseParentIdentity;
+    } else {
+      this.input = input;
+      this.admissionRejection = guard.reason;
+    }
   }
 
   async initialize(): Promise<RuntimeLedgerSchemaV5FixtureInitializationResult> {
-    const guard = resolveFixtureGuard(this.input);
+    const guard = this.resolveAdmittedGuard();
     if (guard.kind === 'rejected') {
       return {
         status: 'fixture_guard_rejected',
@@ -409,6 +567,15 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       operationId: command.operationId,
       requestDigest: command.requestDigest,
     };
+    const admitted = this.resolveAdmittedGuard();
+    if (admitted.kind === 'rejected') {
+      return {
+        ...base,
+        outcome: 'failed',
+        durable: false,
+        failureCode: admitted.reason,
+      };
+    }
     if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
       return {
         ...base,
@@ -417,7 +584,8 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         failureCode: 'schema_5_fixture_not_ready',
       };
     }
-    const replayDb = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    const replayBinding = this.openReadDatabase();
+    const replayDb = replayBinding.db;
     try {
       replayDb.exec('PRAGMA query_only = ON;');
       const priorReceipt = replayDb
@@ -442,7 +610,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         };
       }
     } finally {
-      replayDb.close();
+      replayBinding.close();
     }
     try {
       validateExternalChangeRecoveryGraph(command.graph);
@@ -465,9 +633,11 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       };
     }
 
-    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath);
+    let stage: StagedWritableDatabase | undefined;
     let committed = false;
     try {
+      stage = this.createWritableStage('recovery_graph:before_writable_bind');
+      const db = stage.db;
       this.configure(db);
       db.exec('BEGIN IMMEDIATE;');
       const priorReceipt = db
@@ -548,6 +718,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       this.input.failpoint?.('recovery_graph:after_operation_receipt');
       this.input.failpoint?.('recovery_graph:before_commit');
       db.exec('COMMIT;');
+      this.publishWritableStage(stage, 'recovery_graph:before_publish');
       committed = true;
       this.input.failpoint?.('recovery_graph:after_commit');
       return {
@@ -560,7 +731,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     } catch (error) {
       if (!committed) {
         try {
-          db.exec('ROLLBACK;');
+          if (stage && !stage.sqliteClosed) stage.db.exec('ROLLBACK;');
         } catch {
           // The transaction may have failed before BEGIN or already rolled back.
         }
@@ -576,16 +747,21 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         failureCode: error instanceof Error ? error.message : 'recovery_graph_write_failed',
       };
     } finally {
-      db.close();
+      this.discardWritableStage(stage);
     }
   }
 
   async readRecoveryGraph(graphId: string): Promise<ExternalChangeRecoveryGraphReadResult> {
     if (!graphId.trim()) return { status: 'corrupt', failureCode: 'graph_id_missing' };
+    const admitted = this.resolveAdmittedGuard();
+    if (admitted.kind === 'rejected') {
+      return { status: 'corrupt', failureCode: admitted.reason };
+    }
     if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
       return { status: 'corrupt', failureCode: 'schema_5_fixture_not_ready' };
     }
-    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    const binding = this.openReadDatabase();
+    const db = binding.db;
     try {
       db.exec('PRAGMA query_only = ON; PRAGMA foreign_keys = ON;');
       const row = db
@@ -604,17 +780,19 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         failureCode: error instanceof Error ? error.message : 'recovery_graph_read_failed',
       };
     } finally {
-      db.close();
+      binding.close();
     }
   }
 
   async readSchema4CompatibilityProjection(
     sessionId: string,
   ): Promise<RuntimeLedgerProjectionSnapshot | null> {
+    if (this.resolveAdmittedGuard().kind === 'rejected') return null;
     if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
       return null;
     }
-    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    const binding = this.openReadDatabase();
+    const db = binding.db;
     try {
       db.exec('PRAGMA query_only = ON; PRAGMA foreign_keys = ON;');
       const session = db
@@ -703,7 +881,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         }),
       };
     } finally {
-      db.close();
+      binding.close();
     }
   }
 
@@ -723,9 +901,11 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
   }
 
   private migrateSchema4Fixture(): RuntimeLedgerSchemaV5FixtureInitializationResult {
-    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath);
+    let stage: StagedWritableDatabase | undefined;
     let committed = false;
     try {
+      stage = this.createWritableStage('fixture_v5:before_writable_bind');
+      const db = stage.db;
       this.configure(db);
       this.input.failpoint?.('fixture_v5:before_recheck');
       db.exec('BEGIN EXCLUSIVE;');
@@ -767,13 +947,14 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       }
       this.input.failpoint?.('fixture_v5:before_commit');
       db.exec('COMMIT;');
+      this.publishWritableStage(stage, 'fixture_v5:before_publish');
       committed = true;
       this.input.failpoint?.('fixture_v5:after_commit');
       return { status: 'ready', schemaVersion: 5, migratedFrom: 4, fixtureOnly: true };
     } catch (error) {
       if (!committed) {
         try {
-          db.exec('ROLLBACK;');
+          if (stage && !stage.sqliteClosed) stage.db.exec('ROLLBACK;');
         } catch {
           // BEGIN may not have completed.
         }
@@ -784,7 +965,246 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         reason: error instanceof Error ? error.message : 'fixture_v5_migration_failed',
       };
     } finally {
-      db.close();
+      this.discardWritableStage(stage);
+    }
+  }
+
+  private resolveAdmittedGuard(): FixtureGuardResult {
+    if (this.admissionRejection) {
+      return { kind: 'rejected', reason: this.admissionRejection };
+    }
+    const current = resolveFixtureGuard(this.input);
+    if (current.kind === 'rejected') return current;
+    if (
+      !sameFileIdentity(this.admittedIdentity, current.databaseIdentity) ||
+      !sameFileIdentity(this.admittedFixtureRootIdentity, current.fixtureRootIdentity) ||
+      !sameFileIdentity(this.admittedDatabaseParentIdentity, current.databaseParentIdentity)
+    ) {
+      return { kind: 'rejected', reason: 'fixture_database_identity_mismatch' };
+    }
+    return current;
+  }
+
+  private openReadDatabase(): DescriptorBoundDatabase {
+    return openDescriptorBoundDatabase({
+      databasePath: this.input.dbPath,
+      expectedIdentity: this.admittedIdentity,
+      readOnly: true,
+    });
+  }
+
+  private createWritableStage(
+    failpoint: 'fixture_v5:before_writable_bind' | 'recovery_graph:before_writable_bind',
+  ): StagedWritableDatabase {
+    const admitted = this.resolveAdmittedGuard();
+    if (admitted.kind === 'rejected' || !admitted.databaseIdentity) {
+      throw new FixtureRejectedError(
+        admitted.kind === 'rejected' ? admitted.reason : 'fixture_database_identity_unavailable',
+      );
+    }
+    this.assertQuiescentSourceSidecars();
+
+    let sourceFd: number | undefined;
+    let stageFd: number | undefined;
+    let directoryPath: string | undefined;
+    let binding: DescriptorBoundDatabase | undefined;
+    try {
+      sourceFd = openSync(this.input.dbPath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+      const source = fstatSync(sourceFd, { bigint: true });
+      if (
+        source.nlink !== 1n ||
+        !source.isFile() ||
+        !sameFileIdentity(this.admittedIdentity, fileIdentity(source))
+      ) {
+        throw new FixtureRejectedError('fixture_database_identity_mismatch');
+      }
+
+      directoryPath = mkdtempSync(
+        join(dirname(this.input.dbPath), `.${basename(this.input.dbPath)}.fixture-stage-`),
+      );
+      const databasePath = join(directoryPath, basename(this.input.dbPath));
+      stageFd = openSync(
+        databasePath,
+        fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_RDWR | fsConstants.O_NOFOLLOW,
+        0o600,
+      );
+      const stageBytes = Buffer.from(readFileSync(sourceFd));
+      if (
+        stageBytes.length < 20 ||
+        stageBytes.subarray(0, 16).toString('utf8') !== 'SQLite format 3\u0000' ||
+        ![1, 2].includes(stageBytes[18] ?? 0) ||
+        ![1, 2].includes(stageBytes[19] ?? 0)
+      ) {
+        throw new FixtureRejectedError('fixture_database_header_invalid');
+      }
+      // A closed WAL database has already checkpointed its durable pages. The private copy
+      // uses rollback-format header bytes so its descriptor-bound SQLite handle can switch
+      // to an in-memory journal without attempting sidecars beside /dev/fd or /proc/self/fd.
+      stageBytes[18] = 1;
+      stageBytes[19] = 1;
+      writeFileSync(stageFd, stageBytes);
+      fsyncSync(stageFd);
+      closeSync(stageFd);
+      stageFd = undefined;
+      closeSync(sourceFd);
+      sourceFd = undefined;
+
+      const staged = lstatSync(databasePath, { bigint: true });
+      if (!staged.isFile() || staged.nlink !== 1n) {
+        throw new FixtureRejectedError('fixture_stage_identity_invalid');
+      }
+      const databaseIdentity = fileIdentity(staged);
+      binding = openDescriptorBoundDatabase({
+        databasePath,
+        expectedIdentity: databaseIdentity,
+        readOnly: false,
+        beforeSqliteBind: () => this.input.failpoint?.(failpoint),
+      });
+      const journalMode = binding.db.prepare('PRAGMA journal_mode = MEMORY').get() as
+        | { journal_mode?: string }
+        | undefined;
+      if (journalMode?.journal_mode !== 'memory') {
+        throw new FixtureRejectedError('fixture_stage_journal_binding_failed');
+      }
+      const openedBinding = binding;
+      return {
+        db: openedBinding.db,
+        closeSqlite: () => openedBinding.close(),
+        directoryPath,
+        databasePath,
+        databaseIdentity,
+        sqliteClosed: false,
+      };
+    } catch (error) {
+      binding?.close();
+      if (stageFd !== undefined) closeSync(stageFd);
+      if (sourceFd !== undefined) closeSync(sourceFd);
+      if (directoryPath) this.removeStageDirectoryIfSafe(directoryPath);
+      throw error;
+    }
+  }
+
+  private publishWritableStage(
+    stage: StagedWritableDatabase,
+    failpoint: 'fixture_v5:before_publish' | 'recovery_graph:before_publish',
+  ): void {
+    stage.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get();
+    const journalMode = stage.db.prepare('PRAGMA journal_mode = DELETE').get() as
+      | { journal_mode?: string }
+      | undefined;
+    if (journalMode?.journal_mode !== 'delete') {
+      throw new FixtureRejectedError('fixture_stage_checkpoint_failed');
+    }
+    stage.closeSqlite();
+    stage.sqliteClosed = true;
+
+    const stageFd = openSync(stage.databasePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+    let parentFd: number | undefined;
+    try {
+      const staged = fstatSync(stageFd, { bigint: true });
+      if (staged.nlink !== 1n || !sameFileIdentity(stage.databaseIdentity, fileIdentity(staged))) {
+        throw new FixtureRejectedError('fixture_stage_identity_invalid');
+      }
+      fsyncSync(stageFd);
+      this.input.failpoint?.(failpoint);
+      const admitted = this.resolveAdmittedGuard();
+      if (admitted.kind === 'rejected') {
+        throw new FixtureRejectedError(admitted.reason);
+      }
+      this.assertQuiescentSourceSidecars();
+      if (
+        typeof fsConstants.O_DIRECTORY !== 'number' ||
+        typeof fsConstants.O_NOFOLLOW !== 'number'
+      ) {
+        throw new FixtureRejectedError('fixture_directory_durability_unsupported');
+      }
+      parentFd = openSync(
+        dirname(this.input.dbPath),
+        fsConstants.O_RDONLY | fsConstants.O_DIRECTORY | fsConstants.O_NOFOLLOW,
+      );
+      const openedParent = fstatSync(parentFd, { bigint: true });
+      if (
+        !openedParent.isDirectory() ||
+        !sameFileIdentity(this.admittedDatabaseParentIdentity, fileIdentity(openedParent))
+      ) {
+        throw new FixtureRejectedError('fixture_database_parent_identity_mismatch');
+      }
+
+      renameSync(stage.databasePath, this.input.dbPath);
+      const renamedStage = fstatSync(stageFd, { bigint: true });
+      if (!sameFileIdentity(stage.databaseIdentity, fileIdentity(renamedStage))) {
+        throw new FixtureRejectedError('fixture_published_identity_mismatch');
+      }
+      const durableParent = fstatSync(parentFd, { bigint: true });
+      if (!sameFileIdentity(this.admittedDatabaseParentIdentity, fileIdentity(durableParent))) {
+        throw new FixtureRejectedError('fixture_database_parent_identity_mismatch');
+      }
+      fsyncSync(parentFd);
+
+      const published = resolveFixtureGuard(this.input);
+      if (
+        published.kind === 'rejected' ||
+        !sameFileIdentity(stage.databaseIdentity, published.databaseIdentity) ||
+        !sameFileIdentity(this.admittedDatabaseParentIdentity, published.databaseParentIdentity) ||
+        !sameFileIdentity(this.admittedFixtureRootIdentity, published.fixtureRootIdentity)
+      ) {
+        throw new FixtureRejectedError('fixture_published_identity_mismatch');
+      }
+      this.admittedIdentity = published.databaseIdentity;
+    } finally {
+      if (parentFd !== undefined) closeSync(parentFd);
+      closeSync(stageFd);
+    }
+    this.removeStageDirectoryIfSafe(stage.directoryPath);
+  }
+
+  private discardWritableStage(stage: StagedWritableDatabase | undefined): void {
+    if (!stage) return;
+    if (!stage.sqliteClosed) {
+      try {
+        stage.closeSqlite();
+      } catch {
+        // The staged SQLite handle may already be closed after a failed finalization.
+      }
+      stage.sqliteClosed = true;
+    }
+    this.removeStageDirectoryIfSafe(stage.directoryPath);
+  }
+
+  private assertQuiescentSourceSidecars(): void {
+    const sidecars = [
+      { path: `${this.input.dbPath}-wal`, mustBeEmpty: true },
+      { path: `${this.input.dbPath}-shm`, mustBeEmpty: false },
+    ] as const;
+    for (const sidecar of sidecars) {
+      let entry: BigIntStats;
+      try {
+        entry = lstatSync(sidecar.path, { bigint: true });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+        throw error;
+      }
+      if (
+        !entry.isFile() ||
+        entry.isSymbolicLink() ||
+        entry.nlink !== 1n ||
+        (sidecar.mustBeEmpty && entry.size !== 0n)
+      ) {
+        throw new FixtureRejectedError('fixture_database_has_live_sidecars');
+      }
+    }
+  }
+
+  private removeStageDirectoryIfSafe(directoryPath: string): void {
+    try {
+      const parent = realpathSync(dirname(directoryPath));
+      const parentStat = lstatSync(parent, { bigint: true });
+      if (!sameFileIdentity(this.admittedDatabaseParentIdentity, fileIdentity(parentStat))) {
+        return;
+      }
+      rmSync(directoryPath, { recursive: true, force: true });
+    } catch {
+      // Parent identity drift is intentionally fail-closed; retain the private stage for cleanup.
     }
   }
 
