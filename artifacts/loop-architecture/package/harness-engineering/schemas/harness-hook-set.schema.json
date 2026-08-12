@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/harness-hook-set.schema.json",
+  "title": "Harness Hook Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "hookSetId",
+    "owner",
+    "projectRef",
+    "contractRef",
+    "status",
+    "defaultFailurePolicy",
+    "bindings"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "harness-hook-set/v1" },
+    "hookSetId": { "type": "string", "minLength": 1 },
+    "owner": { "type": "string", "minLength": 1 },
+    "projectRef": { "type": "string", "minLength": 1 },
+    "contractRef": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["report_only", "enforced"] },
+    "defaultFailurePolicy": {
+      "enum": ["continue_with_warning", "hold", "stop"]
+    },
+    "promotionDecisionRef": { "type": "string", "minLength": 1 },
+    "authorityRef": { "type": "string", "minLength": 1 },
+    "rollbackRef": { "type": "string", "minLength": 1 },
+    "bindings": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/binding" }
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "timing",
+        "boundary",
+        "trigger",
+        "hookRef",
+        "owner",
+        "authorityMode",
+        "executionMode",
+        "order",
+        "inputContractRefs",
+        "outputContract",
+        "allowedOutcomes",
+        "failurePolicy",
+        "timeoutSeconds",
+        "sideEffectPolicy",
+        "idempotencyKeyFields",
+        "receiptType"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "timing": { "enum": ["pre", "post"] },
+        "boundary": {
+          "enum": [
+            "context_composition",
+            "provider_mutation",
+            "execution_activation",
+            "tool_invocation",
+            "validation",
+            "integration",
+            "phase_transition",
+            "session_close"
+          ]
+        },
+        "trigger": { "type": "string", "minLength": 1 },
+        "hookRef": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "authorityMode": { "enum": ["report_only", "advisory", "enforced"] },
+        "executionMode": { "enum": ["synchronous", "asynchronous"] },
+        "order": { "type": "integer", "minimum": 0 },
+        "inputContractRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "outputContract": { "type": "string", "minLength": 1 },
+        "allowedOutcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["continue", "hold", "stop", "request_hitl", "record_only"]
+          },
+          "uniqueItems": true
+        },
+        "failurePolicy": {
+          "enum": ["continue_with_warning", "hold", "stop"]
+        },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "sideEffectPolicy": { "enum": ["none", "bounded_declared"] },
+        "idempotencyKeyFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "receiptType": { "type": "string", "minLength": 1 },
+        "pairRef": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

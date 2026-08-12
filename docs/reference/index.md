@@ -27,6 +27,7 @@ No standalone decision-context pages have been published yet.
 | `knowledge:operation:event-driven-orchestration-runtime`     | `procedure` | current | orca, event-wait, inspector, checkpoint, hitl                  | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md) |
 | `knowledge:operation:post-completion-reconciliation-runtime` | `procedure` | current | completion, pr-review, post-merge, knowledge, settlement       | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                 |
 | `knowledge:operation:github-work-item-standardization`       | `procedure` | current | github, issue-type, label, project-field, orca, reconciliation | [GitHub work-item standardization](operations/github-work-item-standardization.md)             |
+| `knowledge:operation:harness-pre-post-hook-management`       | `procedure` | current | harness, prehook, posthook, lifecycle, receipt, github         | [Harness PreHook/PostHook management](operations/harness-pre-post-hook-management.md)          |
 
 ## Sources
 

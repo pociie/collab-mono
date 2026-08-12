@@ -1,5 +1,14 @@
 # Issue Planning Protocol
 
+## Resolve Lifecycle Hooks
+
+Load the report-only GitHub work-item hook set and bind each invocation to the
+exact manifest revision. Run a matching `PreHook` before its declared boundary
+and a matching `PostHook` only after the attempted effect it observes. Preserve
+explicit ordering, failure policy, timeout, idempotency keys, authority, and a
+`harness-hook-receipt/v1`. Missing required evidence holds the boundary; it is
+not implicit success.
+
 ## Capture
 
 Capture one time-bounded provider snapshot with repository, observed time, open
@@ -23,7 +32,8 @@ Prefer updating, linking, splitting, or superseding over creating a duplicate.
 
 ## Discover And Curate Knowledge
 
-Apply the Knowledge Discovery Hook with the issue outcome as the query. Capture
+Resolve `pre-context-discovery`, then apply the Knowledge Discovery Hook with
+the issue outcome as the query. Capture
 the catalog digest, select the smallest source-backed current items, record
 exclusions and unknowns, and compose `knowledge-context/v1`.
 
@@ -31,7 +41,8 @@ Create or update a knowledge page only when the content is reusable beyond the
 issue body: concepts, systems, decision context, procedures, source maps,
 inventories, standards comparisons, research conclusions, or dated snapshots.
 Use `knowledge-change-set/v1`, independent validation, target ownership, and the
-Knowledge Change Publication Hook. In this project, `docs/reference/**` is the
+Knowledge Change Publication Hook and record `post-knowledge-publication`
+after the accepted publication result. In this project, `docs/reference/**` is the
 wiki store adapter. Link the smallest item set and exact revisions from the
 issue.
 
@@ -65,7 +76,10 @@ when applicable. Labels must not encode these structured axes.
 Use `<!-- collab-handoff:start -->` and `<!-- collab-handoff:end -->` so the
 block can be replaced without erasing user discussion. Apply provider fields,
 re-read the issue, verify labels/Type/body/relationships, and record any API or
-permission limitation. Provider mutation never starts an Orca Task.
+permission limitation. Resolve `pre-provider-reconciliation` before the
+separately authorized write and `post-provider-reconciliation` after a fresh
+read-back. Provider mutation never starts an Orca Task. Neither hook performs
+the write or grants its authority.
 
 ## Route
 

@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: github-issue-planning
-version: 3
+version: 4
 status: report_only
 
 planMatching:
@@ -24,6 +24,10 @@ governance:
   knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
   issueOperations: docs/operations/github-issue-operations.md
   referenceBoundary: docs/reference/README.md
+  harnessHookContract: artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md
+  hookSet: artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json
+  hookAuthority: report_only
+  providerHookAdapter: not_selected
   controlStrength: report_only
 
 agentComposition:
@@ -159,3 +163,6 @@ guardrails:
   - duplicate_outcomes_are_reconciled_before_creation
   - blocked_dependencies_do_not_become_ready
   - roadmap_phases_require_separate_execution_contracts
+  - pre_hooks_do_not_grant_effect_authority
+  - post_hooks_do_not_claim_rollback_or_prevention
+  - runtime_hook_activation_requires_separate_adapter_promotion

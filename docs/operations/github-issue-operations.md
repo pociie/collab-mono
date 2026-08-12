@@ -118,6 +118,31 @@ handoff to a later session.
 8. Reconcile the issue graph with Orca, Git, PR, and external-effect evidence
    before dispatch or closure.
 
+## Harness Hook Binding
+
+The planning loop applies its existing report-only protocols through the
+[GitHub work-item hook set](../../artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json).
+Before context composition, provider mutation, execution activation, and
+integration, run the matching `PreHook` contract. After durable knowledge
+publication, provider mutation, integration, and phase validation, run the
+matching `PostHook` contract. Preserve explicit order and pair identity rather
+than inferring provider-specific middleware order.
+
+Every invocation records `harness-hook-receipt/v1`: hook-set and binding
+revision, boundary, timing, trigger input digest, outcome, evidence refs,
+elapsed/timeout status, side effects, limitations, and observed time. A
+report-only binding has `sideEffectPolicy: none`; it can hold or recommend but
+cannot perform the provider write, dispatch, integration, merge, or promotion.
+A post hook can reconcile a write or fence the next transition, but it cannot
+retroactively prevent or rewrite the completed effect.
+
+The project has not selected a runtime adapter. Do not create or enable Codex,
+Claude, GitHub Actions, or local command-hook configuration from this manifest
+without an independently reviewed adapter mapping, trust decision, bounded
+capabilities, failure tests, rollback, and explicit promotion authority. See
+[Harness PreHook/PostHook management](../reference/operations/harness-pre-post-hook-management.md)
+for the source-backed project composition.
+
 ## Execution Environment Selection
 
 | Situation                                     | Environment                                                                |
@@ -162,6 +187,9 @@ node governance/documentation/reference-knowledge-fitness.mjs
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py \
   docs/plan/github-work-item-standardization
 python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py
+python3 artifacts/loop-architecture/package/harness-engineering/scripts/test_check_harness_hook_set.py
+python3 artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_hook_set.py \
+  artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json --strict
 python3 artifacts/loop-architecture/scripts/loop_fitness.py \
   artifacts/agent-loop/operation/github-issue-planning
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \

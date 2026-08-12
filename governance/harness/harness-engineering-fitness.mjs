@@ -11,6 +11,8 @@ const failures = [];
 const harnessEngineeringPackage = 'artifacts/loop-architecture/package/harness-engineering';
 const harnessPhaseContractPackage = 'artifacts/loop-architecture/package/harness-phase-contract';
 const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
+const githubHookSet =
+  'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json';
 const phaseContractScriptDir = `${harnessPhaseContractPackage}/scripts`;
 const phaseVocabularyDir = `${harnessPhaseContractPackage}/vocabularies`;
 const selectedPhasePlan = 'docs/plan/harness/phase-transition-stabilization';
@@ -32,9 +34,11 @@ function main() {
   assertNoModuleLocalFitness();
   assertHarnessScriptsUseCurrentPaths();
   assertHarnessVocabulariesExist();
+  assertHookContractSurfacesExist();
   assertPythonCompiles();
   assertHarnessPlanPacketsPass();
   assertPhaseContractChecksPass();
+  assertHookContractChecksPass();
   assertRegistryIncludesHarnessPackages();
 
   if (failures.length > 0) {
@@ -130,6 +134,20 @@ function assertPhaseContractSurfacesExist() {
   }
 }
 
+function assertHookContractSurfacesExist() {
+  for (const path of [
+    `${harnessEngineeringPackage}/references/harness-pre-post-hook-contract.md`,
+    `${harnessEngineeringPackage}/schemas/harness-hook-set.schema.json`,
+    `${harnessScriptDir}/check_harness_hook_set.py`,
+    `${harnessScriptDir}/test_check_harness_hook_set.py`,
+    'artifacts/loop-architecture/hooks/harness-pre-hook.md',
+    'artifacts/loop-architecture/hooks/harness-post-hook.md',
+    githubHookSet,
+  ]) {
+    assertExists(path);
+  }
+}
+
 function assertPythonCompiles() {
   const files = [
     ...sourceFiles(resolve(projectRoot, harnessScriptDir), file => file.endsWith('.py')),
@@ -192,6 +210,27 @@ function assertPhaseContractChecksPass() {
     if (result.status !== 0) {
       failures.push(
         `phase contract check failed (${command} ${args.join(' ')}):\n${
+          result.stdout || result.stderr
+        }`,
+      );
+    }
+  }
+}
+
+function assertHookContractChecksPass() {
+  const commands = [
+    ['python3', [`${harnessScriptDir}/test_check_harness_hook_set.py`]],
+    ['python3', [`${harnessScriptDir}/check_harness_hook_set.py`, githubHookSet, '--strict']],
+  ];
+
+  for (const [command, args] of commands) {
+    const result = spawnSync(command, args, {
+      cwd: projectRoot,
+      encoding: 'utf8',
+    });
+    if (result.status !== 0) {
+      failures.push(
+        `hook contract check failed (${command} ${args.join(' ')}):\n${
           result.stdout || result.stderr
         }`,
       );

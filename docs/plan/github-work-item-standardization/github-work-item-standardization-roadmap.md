@@ -30,6 +30,9 @@
   plan binding, reconciliation time, and terminal disposition use typed Fields.
 - Native parent/sub-issue and dependency relationships remain graph authority.
 - Bodies remain durable execution contracts; comments remain changing evidence.
+- Repeatable lifecycle checks are bound as provider-neutral `PreHook` and
+  `PostHook` contracts with explicit timing, order, failure, authority, and
+  reconstructable receipts.
 - GitHub intent, Orca execution, Git contribution, and runtime effects are
   reconciled without collapsing their independent truth axes.
 
@@ -41,10 +44,12 @@
    completed; provider identities, Fields, workflows, and read-back receipts
    are available.
 3. [Repository enforcement and migration](phases/30-repository-enforcement-and-migration.md) —
-   selected; provider item migration is settled and the repository contract is
+   selected; provider item migration is settled and the repository contract,
+   source-backed report-only hook model, and GitHub planning bindings are
    awaiting review and integration in PR #75.
 4. [Shadow pilot and promotion](phases/40-shadow-pilot-and-promotion.md) — one
-   bounded issue-to-effect pilot followed by an explicit adoption decision;
+   bounded issue-to-effect pilot including lifecycle-hook receipts, followed by
+   an explicit adoption decision;
    issue #77 is a pre-entry report-only trace, not phase completion.
 
 Each executable phase owns an individual digest-bound plan. A selected phase
@@ -64,6 +69,8 @@ worktrees, contributions, integration, and effects settle independently.
 - writing in the dirty integration checkout or inferring Git base, push remote,
   or PR target from Orca lineage;
 - redispatching an unchanged failed phase fingerprint.
+- loading the project hook manifest into a provider runtime without a separate
+  adapter, trust review, failure test, rollback, and promotion decision.
 
 ## Validation Ladder
 
@@ -77,7 +84,8 @@ diffs, idempotency, and independently reviewed receipts.
 Completion requires a four-category provider vocabulary, readable typed
 Fields, repository templates and checks aligned to the same model, reconciled
 dispositions for all 21 baseline issues and all 53 baseline pull requests, one
-representative shadow pilot, no unresolved worker/worktree/provider resources,
+representative shadow pilot with reconstructable pre/post lifecycle receipts,
+no unresolved worker/worktree/provider resources,
 and an explicit promotion or rejection decision. Activity counts alone are not
 acceptance.
 

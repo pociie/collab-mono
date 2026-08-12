@@ -11,6 +11,7 @@ const required = {
     '## Classification Axes',
     '## Required Handoff Block',
     '## Planning And Reclassification Loop',
+    '## Harness Hook Binding',
     '## Execution Environment Selection',
     '## Standardization Transition',
     '| `Feature`',
@@ -20,6 +21,8 @@ const required = {
     '### Fields',
     '`Contribution State`',
     '`Promotion Boundary`',
+    'github-work-item-hook-set.json',
+    'harness-hook-receipt/v1',
   ],
   'docs/reference/README.md': [
     '# Project Reference Wiki',
@@ -30,6 +33,7 @@ const required = {
     '# Project Knowledge Index',
     '## Retrieval Rules',
     'knowledge:operation:github-work-item-standardization',
+    'knowledge:operation:harness-pre-post-hook-management',
   ],
   'docs/reference/operations/github-work-item-standardization.md': [
     '# GitHub Work-Item Standardization',
@@ -40,6 +44,22 @@ const required = {
     '## Non-Authority Boundary',
     'Project #1',
     'shadow pilot #77',
+    'harness-pre-post-hook-management.md',
+  ],
+  'docs/reference/operations/harness-pre-post-hook-management.md': [
+    '# Harness PreHook/PostHook Management',
+    'knowledge:operation:harness-pre-post-hook-management',
+    '## Projection Binding',
+    '## Execution-context Boundary',
+    'provider runtime adapter',
+    'harness-hook-receipt/v1',
+  ],
+  'docs/report/github-work-item-standardization-harness-hooks.md': [
+    '# GitHub Work-Item Standardization Harness-Hook Report',
+    '## Source Research',
+    '## Architecture Decision',
+    '## GitHub Planning Binding Set',
+    '## Risks And Remaining Work',
   ],
   'docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md': [
     '# GitHub Work-Item Standardization Roadmap',
@@ -140,7 +160,7 @@ const required = {
   ],
   'artifacts/agent-loop/operation/github-issue-planning/loop.yaml': [
     'id: github-issue-planning',
-    'version: 3',
+    'version: 4',
     'status: report_only',
     'skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
     'id: snapshot-and-reconcile',
@@ -149,12 +169,15 @@ const required = {
     'category-type-and-field-projection',
     'labels_express_exactly_one_work_category',
     'structured_planning_axes_use_typed_fields',
+    'harnessHookContract:',
+    'providerHookAdapter: not_selected',
   ],
   'artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md':
     [
       '# GitHub Issue Planning Governance Structure',
       '## Knowledge And Issue Boundary',
       '## Reclassification Rules',
+      '## PreHook And PostHook Operation',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
     [
@@ -162,6 +185,7 @@ const required = {
       'category label, Type, Project Field',
       '## Procedure',
       '## Guardrails',
+      'github-work-item-hook-set.json',
     ],
   'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md':
     [
@@ -169,6 +193,21 @@ const required = {
       '## Compose The Handoff',
       'Apply exactly one category label',
       '## Publish And Verify',
+      '## Resolve Lifecycle Hooks',
+    ],
+  'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json': [
+    '"schemaVersion": "harness-hook-set/v1"',
+    '"status": "report_only"',
+    '"id": "pre-provider-reconciliation"',
+    '"id": "post-provider-reconciliation"',
+    '"receiptType": "harness-hook-receipt/v1"',
+  ],
+  'artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md':
+    [
+      '# Harness PreHook And PostHook Contract',
+      '## Ubiquitous Language',
+      '## Decision And Failure Semantics',
+      '## Authority And Promotion',
     ],
   'artifacts/loop-architecture/package/github-work-item-contract/templates/bounded-work-item.md': [
     '<!-- collab-handoff:start -->',
@@ -181,6 +220,8 @@ const required = {
   'docs/operations/agent-workflow.md': [
     'github-issue-planning/github-issue-planning-governance-structure.md',
     'knowledge-context-contract/README.md',
+    '## Lifecycle Hook Gate',
+    'github-work-item-hook-set.json',
   ],
   'artifacts/loop-architecture/core/knowledge-governance.md': [
     '# Knowledge Governance',

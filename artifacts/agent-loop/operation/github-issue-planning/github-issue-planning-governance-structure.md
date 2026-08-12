@@ -13,6 +13,8 @@ understand and safely evaluate. It owns the planning boundary before
 artifacts/agent-loop/operation/github-issue-planning/
   loop.yaml
   github-issue-planning-governance-structure.md
+  hooks/
+    github-work-item-hook-set.json
   skill/github-issue-planning-loop-operation/
     SKILL.md
     agents/openai.yaml
@@ -28,6 +30,9 @@ artifacts/agent-loop/operation/github-issue-planning/
 - [Bounded Work Item Template](../../../loop-architecture/package/github-work-item-contract/templates/bounded-work-item.md)
 - [GitHub Issue Planning And Handoff](../../../../docs/operations/github-issue-operations.md)
 - [Reference Material Boundary](../../../../docs/reference/README.md)
+- [Harness PreHook/PostHook Contract](../../../loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md)
+- [GitHub Work-Item Hook Set](hooks/github-work-item-hook-set.json)
+- [Harness PreHook/PostHook Management](../../../../docs/reference/operations/harness-pre-post-hook-management.md)
 - [Issue Worktree Orchestration](../issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Issue Planning Protocol](skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md)
 
@@ -47,7 +52,8 @@ artifacts/agent-loop/operation/github-issue-planning/
    dependency text, related PRs, commits, and unavailable fields.
 2. Reconcile duplicates, superseded work, merged predecessors, accepted but
    unintegrated contributions, and stale blockers.
-3. Apply Knowledge Discovery and curate the smallest current source set. Put
+3. Run the `pre-context-discovery` binding, apply Knowledge Discovery, and
+   curate the smallest current source set. Put
    reusable project prose in the `docs/reference/**` wiki through a validated
    change set; leave live or sensitive values in their owning stores.
 4. Select one category label and matching GitHub Type, populate typed Project
@@ -60,10 +66,12 @@ artifacts/agent-loop/operation/github-issue-planning/
 6. Validate the handoff block independently. A roadmap cannot masquerade as a
    current assignment, a blocker cannot be dropped, and a reference cannot
    become acceptance authority.
-7. Create or update the issue through the provider adapter. Use the managed
+7. Resolve `pre-provider-reconciliation` before the separately authorized
+   provider mutation. Create or update the issue through the provider adapter. Use the managed
    handoff markers for idempotent reclassification and preserve unrelated
    discussion.
-8. Reconcile the published issue graph. Only a separate runtime decision may
+8. Run `post-provider-reconciliation` against a fresh read-back and reconcile
+   the published issue graph. Only a separate runtime decision may
    route an item whose `Status` Field is `Ready` into
    `issue-worktree-orchestration`.
 
@@ -76,6 +84,20 @@ provider-neutral contract. The issue explains work: outcome, relationships,
 classification, next action, scope, environment, entry/stop gates, validation,
 completion, and promotion boundary. Changing observations belong in comments.
 Mutable execution belongs in Orca.
+
+## PreHook And PostHook Operation
+
+The hook set binds timing roles to existing operational protocols. `PreHook`
+bindings collect readiness evidence before a named boundary; `PostHook`
+bindings validate or reconcile after an attempted effect and may fence a
+successor. Both remain report-only and side-effect-free. The manifest declares
+the exact trigger, ordering, input/output contract, timeout, failure policy,
+idempotency key, pair, owner, and receipt type.
+
+Do not infer runtime installation from the manifest. A provider adapter must be
+selected, reviewed, failure-tested, and explicitly promoted before any binding
+is mapped into a command hook, middleware callback, CI action, or service
+event. Acceptance and external-effect authority remain outside the hook.
 
 ## Reclassification Rules
 
@@ -100,7 +122,8 @@ sanitized project context, not a transcript.
 
 ## Reporting Expectations
 
-Report observed provider scope, unavailable Fields, created/updated issue ids,
+Report observed provider scope, unavailable Fields, invoked hook binding and
+receipt refs, created/updated issue ids,
 Type, category label, and Field changes, dependency/relationship changes, reference paths,
 duplicate/supersession decisions, validation, next ready item, and remaining
 blocked or HITL work.
@@ -113,5 +136,7 @@ python3 artifacts/loop-architecture/scripts/loop_fitness.py \
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \
   artifacts/agent-loop/operation/github-issue-planning
 node governance/documentation/github-issue-operations-fitness.mjs
+python3 artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_hook_set.py \
+  artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json --strict
 git diff --check
 ```

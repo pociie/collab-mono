@@ -162,6 +162,37 @@ revision, and fingerprint. A retained row blocks settlement only when the
 current phase owns it and terminal/release evidence proves that it is still
 releasable, pending, or unknown.
 
+## Lifecycle Hook Gate
+
+Use the provider-neutral
+[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md)
+when a repeatable check belongs immediately before or after a named lifecycle
+boundary. A `PreHook` evaluates readiness before an effect and may recommend
+continue, hold, stop, or HITL within its declared authority. A `PostHook`
+observes an attempted or completed effect and may validate, reconcile, contain,
+or fence a successor; it cannot claim that it prevented, rewrote, or rolled
+back an effect that already occurred.
+
+Before relying on a hook result:
+
+- resolve the exact hook-set revision, boundary, matcher/trigger, handler ref,
+  ordering, input/output contracts, timeout, failure policy, side-effect policy,
+  and authority mode;
+- keep report-only hooks side-effect-free and emit a
+  `harness-hook-receipt/v1` with digests and limitations;
+- treat a missing, timed-out, malformed, or stale required receipt according to
+  the declared failure policy, never as an implicit success;
+- retain acceptance, merge, deployment, provider mutation, and protected-effect
+  authority in their owning decisions;
+- require a separate reviewed provider adapter and promotion decision before
+  loading repository hook definitions into Codex, Claude, CI, or another
+  runtime.
+
+The GitHub planning loop binds its current report-only hooks in
+[`github-work-item-hook-set.json`](../../artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json).
+The manifest documents when the existing protocols apply; it does not install
+runtime command hooks.
+
 ## Implementation Gate
 
 During implementation:

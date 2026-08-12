@@ -17,6 +17,12 @@ tool mutation.
 | `knowledge:operation:knowledge-projection-contextualization` | `procedure` | current | projection, contextualization, roles, derivation, execution-context | [Knowledge projection and contextualization](operations/knowledge-projection-and-contextualization.md)   |
 | `knowledge:operation:agent-role-persona-dynamic-composition` | `procedure` | current | agent-role, persona, authority, knowledge-use, dynamic-agent        | [Agent role, persona, and dynamic composition](operations/agent-role-persona-and-dynamic-composition.md) |
 
+## Source Analysis
+
+| Knowledge ID                                     | Type              | Status  | Tags                                                           | Page                                                                      |
+| ------------------------------------------------ | ----------------- | ------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `knowledge:source:harness-lifecycle-hook-models` | `source-analysis` | current | harness, hook, prehook, posthook, lifecycle, middleware, agent | [Harness lifecycle hook models](sources/harness-lifecycle-hook-models.md) |
+
 ## AI Systems
 
 | Knowledge ID                                  | Type     | Status  | Tags                                              | Page                                                                   |
@@ -54,3 +60,6 @@ tool mutation.
   unknown or knowledge change request rather than filling it from memory.
 - Treat retrieval scores and model judgments as selection/evaluation evidence,
   not truth, applicability, or authority.
+- For lifecycle-hook work, compose the portable source analysis with current
+  project owner documents; never treat similar provider event names as wire or
+  authority compatibility.
