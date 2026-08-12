@@ -1,0 +1,1143 @@
+import { createHash } from 'node:crypto';
+import { basename, dirname, relative, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
+import { realpathSync } from 'node:fs';
+import type { DatabaseSync as DatabaseSyncInstance } from 'node:sqlite';
+import type {
+  AppendExternalChangeRecoveryGraphCommand,
+  ExternalChangeRecoveryGraphPort,
+  ExternalChangeRecoveryGraphReadResult,
+  ExternalChangeRecoveryGraphWriteReceipt,
+  ExternalChangeRecoveryRollbackSelection,
+} from '../../../application/ports/outbound/external-change-recovery-graph-port.js';
+import type { RuntimeLedgerProjectionSnapshot } from '../../../application/ports/outbound/runtime-ledger-session-port.js';
+import {
+  validateExternalChangeRecoveryGraph,
+  type ExternalChangeRecoveryArtifactRef,
+  type ExternalChangeRecoveryGraphSnapshot,
+} from '../../../domain/work-history/external-change-recovery-graph.js';
+import {
+  inspectRuntimeLedgerSchema,
+  runtimeLedgerSchemaMatchesExpectedShape,
+  runtimeLedgerSchemaShapeDigest,
+} from './sqlite-runtime-ledger-inspector.js';
+import {
+  RUNTIME_LEDGER_MIGRATION_ID,
+  RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT,
+  RUNTIME_LEDGER_V4_DDL,
+  SCHEMA_3_COMPATIBILITY_DDL,
+} from './runtime-ledger-schema.js';
+import {
+  RUNTIME_LEDGER_SCHEMA_5_FIXTURE_APPLICATION_INDEXES,
+  RUNTIME_LEDGER_SCHEMA_5_FIXTURE_APPLICATION_TABLES,
+  RUNTIME_LEDGER_SCHEMA_5_FIXTURE_DIGEST_INPUT,
+  RUNTIME_LEDGER_SCHEMA_5_FIXTURE_MIGRATION_ID,
+  RUNTIME_LEDGER_V5_FIXTURE_DDL,
+  RUNTIME_LEDGER_V5_FIXTURE_STATE_DDL,
+} from './runtime-ledger-schema-v5-fixture.js';
+
+const require = createRequire(import.meta.url);
+const SHA256 = /^[a-f0-9]{64}$/;
+const MIGRATION_OPERATION_ID = 'migration:schema-4-to-5-fixture';
+
+interface SqliteModule {
+  readonly DatabaseSync: new (
+    path: string,
+    options?: { readonly readOnly?: boolean },
+  ) => DatabaseSyncInstance;
+}
+
+export type RuntimeLedgerSchemaV5FixtureFailpoint =
+  | 'fixture_v5:before_recheck'
+  | 'fixture_v5:after_lease'
+  | 'fixture_v5:after_recheck'
+  | 'fixture_v5:before_schema'
+  | 'fixture_v5:after_schema'
+  | 'fixture_v5:after_state'
+  | 'fixture_v5:before_commit'
+  | 'fixture_v5:after_commit'
+  | 'recovery_graph:after_graph'
+  | 'recovery_graph:after_checkpoints'
+  | 'recovery_graph:after_assignments'
+  | 'recovery_graph:after_receipts'
+  | 'recovery_graph:after_artifacts'
+  | 'recovery_graph:after_evidence'
+  | 'recovery_graph:after_session_revision'
+  | 'recovery_graph:after_operation_receipt'
+  | 'recovery_graph:before_commit'
+  | 'recovery_graph:after_commit';
+
+export interface CreateSqliteExternalChangeRecoveryGraphFixtureInput {
+  readonly dbPath: string;
+  readonly fixtureRoot: string;
+  readonly busyTimeoutMs?: number;
+  readonly now?: () => string;
+  readonly failpoint?: (point: RuntimeLedgerSchemaV5FixtureFailpoint) => void;
+}
+
+export type RuntimeLedgerSchemaV5FixtureInspection =
+  | { readonly kind: 'supported_schema_4_fixture_source' }
+  | { readonly kind: 'supported_schema_5_fixture' }
+  | { readonly kind: 'unsupported_fixture_source'; readonly reason: string }
+  | { readonly kind: 'contradictory_schema_5_fixture'; readonly reason: string }
+  | { readonly kind: 'inspection_failed'; readonly reason: string };
+
+export type RuntimeLedgerSchemaV5FixtureInitializationResult =
+  | {
+      readonly status: 'ready';
+      readonly schemaVersion: 5;
+      readonly migratedFrom?: 4;
+      readonly fixtureOnly: true;
+    }
+  | {
+      readonly status: 'migration_failed' | 'unsupported_source' | 'fixture_guard_rejected';
+      readonly fixtureOnly: true;
+      readonly reason: string;
+    };
+
+class FixtureRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'FixtureRejectedError';
+  }
+}
+
+function loadSqlite(): SqliteModule {
+  return require('node:sqlite') as SqliteModule;
+}
+
+function sha256(value: string | Uint8Array): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, item]) => item !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(canonicalize(value));
+}
+
+export function externalChangeRecoveryGraphDigest(
+  graph: ExternalChangeRecoveryGraphSnapshot,
+): string {
+  return sha256(
+    stableJson({
+      ...graph,
+      checkpoints: [...graph.checkpoints].sort((left, right) =>
+        left.role.localeCompare(right.role),
+      ),
+      assignments: graph.assignments
+        .map(assignment => ({
+          ...assignment,
+          contributionRefs: [...assignment.contributionRefs].sort(),
+        }))
+        .sort((left, right) => left.priorAssignmentRef.localeCompare(right.priorAssignmentRef)),
+      receipts: [...graph.receipts].sort((left, right) => left.role.localeCompare(right.role)),
+      artifacts: [...graph.artifacts].sort((left, right) =>
+        left.artifactRef.localeCompare(right.artifactRef),
+      ),
+      evidenceTransitions: [...graph.evidenceTransitions].sort((left, right) =>
+        left.evidenceRef.localeCompare(right.evidenceRef),
+      ),
+    }),
+  );
+}
+
+function names(db: DatabaseSyncInstance, type: 'table' | 'index'): readonly string[] {
+  const rows = db
+    .prepare(
+      type === 'table'
+        ? `SELECT name FROM sqlite_master WHERE type IN ('table', 'view') ORDER BY name`
+        : `SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY name`,
+    )
+    .all() as Array<{ name: string }>;
+  return rows
+    .map(row => row.name)
+    .filter(name => !name.startsWith('sqlite_') && !name.startsWith('recall_fts_'));
+}
+
+function exactNames(actual: readonly string[], expected: readonly string[]): boolean {
+  const left = [...actual].sort();
+  const right = [...expected].sort();
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function baseSchemaDigest(): string {
+  return sha256(RUNTIME_LEDGER_SCHEMA_DIGEST_INPUT);
+}
+
+function fixtureSchemaDigest(): string {
+  return sha256(RUNTIME_LEDGER_SCHEMA_5_FIXTURE_DIGEST_INPUT);
+}
+
+let expectedFixtureShapeDigest: string | undefined;
+
+function fixtureShapeDigest(): string {
+  if (expectedFixtureShapeDigest) return expectedFixtureShapeDigest;
+  const db = new (loadSqlite().DatabaseSync)(':memory:');
+  try {
+    db.exec('PRAGMA foreign_keys = ON;');
+    db.exec(SCHEMA_3_COMPATIBILITY_DDL);
+    db.exec(RUNTIME_LEDGER_V4_DDL);
+    db.exec(RUNTIME_LEDGER_V5_FIXTURE_STATE_DDL);
+    db.exec(RUNTIME_LEDGER_V5_FIXTURE_DDL);
+    db.exec('DROP TABLE runtime_schema_state_v4;');
+    expectedFixtureShapeDigest = runtimeLedgerSchemaShapeDigest(db);
+    return expectedFixtureShapeDigest;
+  } finally {
+    db.close();
+  }
+}
+
+function isWithin(parent: string, candidate: string): boolean {
+  const path = relative(parent, candidate);
+  return path === '' || (!path.startsWith(`..${sep}`) && path !== '..');
+}
+
+function fixtureGuardReason(
+  input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
+): string | undefined {
+  try {
+    const fixtureRoot = realpathSync(input.fixtureRoot);
+    const temporaryRoot = realpathSync(tmpdir());
+    const databaseParent = realpathSync(dirname(input.dbPath));
+    const databasePath = resolve(databaseParent, basename(input.dbPath));
+    if (!isWithin(temporaryRoot, fixtureRoot)) return 'fixture_root_is_not_temporary';
+    if (!isWithin(fixtureRoot, databasePath)) return 'database_is_outside_fixture_root';
+    return undefined;
+  } catch {
+    return 'fixture_path_cannot_be_resolved';
+  }
+}
+
+function parseStringArray(value: unknown, field: string): readonly string[] {
+  if (typeof value !== 'string') throw new Error(`${field}_is_not_json`);
+  const parsed = JSON.parse(value) as unknown;
+  if (!Array.isArray(parsed) || !parsed.every(item => typeof item === 'string')) {
+    throw new Error(`${field}_is_not_string_array`);
+  }
+  return parsed;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return value == null ? undefined : String(value);
+}
+
+function inspectSchema5Connection(
+  db: DatabaseSyncInstance,
+): RuntimeLedgerSchemaV5FixtureInspection {
+  const userVersion = Number(
+    (db.prepare('PRAGMA user_version').get() as { user_version?: number } | undefined)
+      ?.user_version ?? 0,
+  );
+  if (userVersion !== 5) {
+    return { kind: 'contradictory_schema_5_fixture', reason: 'pragma_user_version_is_not_5' };
+  }
+  const columns = (
+    db.prepare(`PRAGMA table_info('runtime_schema_state')`).all() as Array<{ name: string }>
+  ).map(row => row.name);
+  if (
+    !exactNames(columns, [
+      'applied_at',
+      'applied_digest',
+      'base_schema_digest',
+      'base_schema_version',
+      'failure_code',
+      'migration_id',
+      'migration_status',
+      'singleton_id',
+      'version',
+    ])
+  ) {
+    return {
+      kind: 'contradictory_schema_5_fixture',
+      reason: 'schema_5_state_column_fingerprint_mismatch',
+    };
+  }
+  const rows = db.prepare('SELECT * FROM runtime_schema_state').all() as Array<
+    Record<string, unknown>
+  >;
+  const row = rows[0];
+  if (
+    rows.length !== 1 ||
+    Number(row?.['singleton_id']) !== 1 ||
+    Number(row?.['version']) !== 5 ||
+    Number(row?.['base_schema_version']) !== 4 ||
+    row?.['migration_id'] !== RUNTIME_LEDGER_SCHEMA_5_FIXTURE_MIGRATION_ID ||
+    row?.['applied_digest'] !== fixtureSchemaDigest() ||
+    row?.['base_schema_digest'] !== baseSchemaDigest() ||
+    row?.['migration_status'] !== 'accepted' ||
+    row?.['failure_code'] !== null ||
+    !Number.isFinite(Date.parse(String(row?.['applied_at'] ?? '')))
+  ) {
+    return { kind: 'contradictory_schema_5_fixture', reason: 'schema_5_state_mismatch' };
+  }
+  if (!exactNames(names(db, 'table'), RUNTIME_LEDGER_SCHEMA_5_FIXTURE_APPLICATION_TABLES)) {
+    return {
+      kind: 'contradictory_schema_5_fixture',
+      reason: 'schema_5_table_fingerprint_mismatch',
+    };
+  }
+  if (!exactNames(names(db, 'index'), RUNTIME_LEDGER_SCHEMA_5_FIXTURE_APPLICATION_INDEXES)) {
+    return {
+      kind: 'contradictory_schema_5_fixture',
+      reason: 'schema_5_index_fingerprint_mismatch',
+    };
+  }
+  if (runtimeLedgerSchemaShapeDigest(db) !== fixtureShapeDigest()) {
+    return {
+      kind: 'contradictory_schema_5_fixture',
+      reason: 'schema_5_shape_fingerprint_mismatch',
+    };
+  }
+  const foreignKeys = db.prepare('PRAGMA foreign_key_check').all();
+  const quickCheck = db.prepare('PRAGMA quick_check').get() as { quick_check?: string } | undefined;
+  if (foreignKeys.length > 0 || quickCheck?.quick_check !== 'ok') {
+    return { kind: 'contradictory_schema_5_fixture', reason: 'schema_5_integrity_check_failed' };
+  }
+  return { kind: 'supported_schema_5_fixture' };
+}
+
+export function inspectRuntimeLedgerSchemaV5Fixture(
+  input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
+): RuntimeLedgerSchemaV5FixtureInspection {
+  const guard = fixtureGuardReason(input);
+  if (guard) return { kind: 'unsupported_fixture_source', reason: guard };
+  const production = inspectRuntimeLedgerSchema({ dbPath: input.dbPath });
+  if (production.kind === 'supported_schema_4') {
+    return { kind: 'supported_schema_4_fixture_source' };
+  }
+  if (production.kind !== 'unsupported_newer' || production.version !== 5) {
+    return {
+      kind: 'unsupported_fixture_source',
+      reason:
+        production.kind === 'inspection_failed'
+          ? production.reason
+          : `production_inspection_${production.kind}`,
+    };
+  }
+  let db: DatabaseSyncInstance | undefined;
+  try {
+    db = new (loadSqlite().DatabaseSync)(input.dbPath, { readOnly: true });
+    db.exec('PRAGMA query_only = ON;');
+    return inspectSchema5Connection(db);
+  } catch (error) {
+    return {
+      kind: 'inspection_failed',
+      reason: error instanceof Error ? error.message : 'schema_5_fixture_inspection_failed',
+    };
+  } finally {
+    db?.close();
+  }
+}
+
+export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeRecoveryGraphPort {
+  constructor(private readonly input: CreateSqliteExternalChangeRecoveryGraphFixtureInput) {}
+
+  async initialize(): Promise<RuntimeLedgerSchemaV5FixtureInitializationResult> {
+    const guard = fixtureGuardReason(this.input);
+    if (guard) return { status: 'fixture_guard_rejected', fixtureOnly: true, reason: guard };
+    const inspection = inspectRuntimeLedgerSchemaV5Fixture(this.input);
+    if (inspection.kind === 'supported_schema_5_fixture') {
+      return { status: 'ready', schemaVersion: 5, fixtureOnly: true };
+    }
+    if (inspection.kind !== 'supported_schema_4_fixture_source') {
+      return {
+        status: 'unsupported_source',
+        fixtureOnly: true,
+        reason: inspection.reason,
+      };
+    }
+    return this.migrateSchema4Fixture();
+  }
+
+  async appendRecoveryGraph(
+    command: AppendExternalChangeRecoveryGraphCommand,
+  ): Promise<ExternalChangeRecoveryGraphWriteReceipt> {
+    const base = {
+      operationId: command.operationId,
+      requestDigest: command.requestDigest,
+    };
+    if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
+      return {
+        ...base,
+        outcome: 'failed',
+        durable: false,
+        failureCode: 'schema_5_fixture_not_ready',
+      };
+    }
+    const replayDb = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    try {
+      replayDb.exec('PRAGMA query_only = ON;');
+      const priorReceipt = replayDb
+        .prepare('SELECT * FROM operation_receipt WHERE operation_id = ?')
+        .get(command.operationId) as Record<string, unknown> | undefined;
+      if (priorReceipt) {
+        if (priorReceipt['request_digest'] !== command.requestDigest) {
+          return {
+            ...base,
+            outcome: 'operation_conflict',
+            durable: true,
+            failureCode: 'operation_id_reused_with_different_digest',
+          };
+        }
+        const refs = JSON.parse(String(priorReceipt['refs_json'])) as Record<string, string>;
+        return {
+          ...base,
+          outcome: 'idempotent_replay',
+          durable: true,
+          graphId: refs['graphId'],
+          sessionRevision: Number(priorReceipt['session_revision']),
+        };
+      }
+    } finally {
+      replayDb.close();
+    }
+    try {
+      validateExternalChangeRecoveryGraph(command.graph);
+      if (
+        !command.operationId.trim() ||
+        !command.principalRef.trim() ||
+        !SHA256.test(command.requestDigest) ||
+        command.requestDigest !== externalChangeRecoveryGraphDigest(command.graph) ||
+        !Number.isSafeInteger(command.expectedSessionRevision) ||
+        command.expectedSessionRevision < 0
+      ) {
+        throw new FixtureRejectedError('recovery_graph_command_invalid');
+      }
+    } catch (error) {
+      return {
+        ...base,
+        outcome: 'rejected',
+        durable: false,
+        failureCode: error instanceof Error ? error.message : 'recovery_graph_invalid',
+      };
+    }
+
+    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath);
+    let committed = false;
+    try {
+      this.configure(db);
+      db.exec('BEGIN IMMEDIATE;');
+      const priorReceipt = db
+        .prepare('SELECT * FROM operation_receipt WHERE operation_id = ?')
+        .get(command.operationId) as Record<string, unknown> | undefined;
+      if (priorReceipt) {
+        db.exec('ROLLBACK;');
+        if (priorReceipt['request_digest'] !== command.requestDigest) {
+          return {
+            ...base,
+            outcome: 'operation_conflict',
+            durable: true,
+            failureCode: 'operation_id_reused_with_different_digest',
+          };
+        }
+        const refs = JSON.parse(String(priorReceipt['refs_json'])) as Record<string, string>;
+        return {
+          ...base,
+          outcome: 'idempotent_replay',
+          durable: true,
+          graphId: refs['graphId'],
+          sessionRevision: Number(priorReceipt['session_revision']),
+        };
+      }
+
+      const graph = command.graph;
+      const session = db
+        .prepare('SELECT * FROM runtime_ledger_session WHERE session_id = ?')
+        .get(graph.sessionRef) as Record<string, unknown> | undefined;
+      if (!session || session['active_slice_ref'] !== graph.sliceRef) {
+        throw new FixtureRejectedError('recovery_graph_session_or_slice_mismatch');
+      }
+      if (Number(session['revision']) !== command.expectedSessionRevision) {
+        db.exec('ROLLBACK;');
+        return { ...base, outcome: 'revision_conflict', durable: false };
+      }
+      if (Number(session['recovery_epoch']) !== graph.lineage.oldRecoveryEpoch) {
+        throw new FixtureRejectedError('recovery_graph_old_epoch_mismatch');
+      }
+      this.verifyCheckpointBindings(db, graph);
+      this.verifyArtifactBindings(db, graph.artifacts);
+      this.insertGraph(db, command);
+      this.input.failpoint?.('recovery_graph:after_graph');
+      this.insertCheckpointBindings(db, graph);
+      this.input.failpoint?.('recovery_graph:after_checkpoints');
+      this.insertAssignmentBindings(db, graph);
+      this.input.failpoint?.('recovery_graph:after_assignments');
+      this.insertReceipts(db, graph);
+      this.input.failpoint?.('recovery_graph:after_receipts');
+      this.insertArtifacts(db, graph);
+      this.input.failpoint?.('recovery_graph:after_artifacts');
+      this.insertEvidenceTransitions(db, graph);
+      this.input.failpoint?.('recovery_graph:after_evidence');
+
+      const nextRevision = command.expectedSessionRevision + 1;
+      db.prepare(
+        `UPDATE runtime_ledger_session SET revision = ?, updated_at = ? WHERE session_id = ?`,
+      ).run(nextRevision, graph.createdAt, graph.sessionRef);
+      db.prepare(
+        `UPDATE projection_cursor
+            SET session_revision = ?, state = 'stale', updated_at = ?
+          WHERE session_id = ?`,
+      ).run(nextRevision, graph.createdAt, graph.sessionRef);
+      this.input.failpoint?.('recovery_graph:after_session_revision');
+      db.prepare(
+        `INSERT INTO operation_receipt
+           (operation_id, request_digest, operation_kind, session_id, outcome,
+            session_revision, event_offset, refs_json, failure_code, created_at)
+         VALUES (?, ?, 'append_external_change_recovery_graph_fixture', ?, 'committed', ?, NULL, ?, NULL, ?)`,
+      ).run(
+        command.operationId,
+        command.requestDigest,
+        graph.sessionRef,
+        nextRevision,
+        JSON.stringify({ graphId: graph.graphId, principalRef: command.principalRef }),
+        graph.createdAt,
+      );
+      this.input.failpoint?.('recovery_graph:after_operation_receipt');
+      this.input.failpoint?.('recovery_graph:before_commit');
+      db.exec('COMMIT;');
+      committed = true;
+      this.input.failpoint?.('recovery_graph:after_commit');
+      return {
+        ...base,
+        outcome: 'committed',
+        durable: true,
+        graphId: graph.graphId,
+        sessionRevision: nextRevision,
+      };
+    } catch (error) {
+      if (!committed) {
+        try {
+          db.exec('ROLLBACK;');
+        } catch {
+          // The transaction may have failed before BEGIN or already rolled back.
+        }
+      }
+      return {
+        ...base,
+        outcome: committed
+          ? 'outcome_unknown'
+          : error instanceof FixtureRejectedError
+            ? 'rejected'
+            : 'failed',
+        durable: false,
+        failureCode: error instanceof Error ? error.message : 'recovery_graph_write_failed',
+      };
+    } finally {
+      db.close();
+    }
+  }
+
+  async readRecoveryGraph(graphId: string): Promise<ExternalChangeRecoveryGraphReadResult> {
+    if (!graphId.trim()) return { status: 'corrupt', failureCode: 'graph_id_missing' };
+    if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
+      return { status: 'corrupt', failureCode: 'schema_5_fixture_not_ready' };
+    }
+    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    try {
+      db.exec('PRAGMA query_only = ON; PRAGMA foreign_keys = ON;');
+      const row = db
+        .prepare('SELECT * FROM external_change_recovery_graph WHERE graph_id = ?')
+        .get(graphId) as Record<string, unknown> | undefined;
+      if (!row) return { status: 'not_found' };
+      const graph = this.reconstructGraph(db, row);
+      validateExternalChangeRecoveryGraph(graph);
+      if (externalChangeRecoveryGraphDigest(graph) !== String(row['request_digest'])) {
+        throw new Error('recovery_graph_digest_mismatch');
+      }
+      return { status: 'found', graph };
+    } catch (error) {
+      return {
+        status: 'corrupt',
+        failureCode: error instanceof Error ? error.message : 'recovery_graph_read_failed',
+      };
+    } finally {
+      db.close();
+    }
+  }
+
+  async readSchema4CompatibilityProjection(
+    sessionId: string,
+  ): Promise<RuntimeLedgerProjectionSnapshot | null> {
+    if (inspectRuntimeLedgerSchemaV5Fixture(this.input).kind !== 'supported_schema_5_fixture') {
+      return null;
+    }
+    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath, { readOnly: true });
+    try {
+      db.exec('PRAGMA query_only = ON; PRAGMA foreign_keys = ON;');
+      const session = db
+        .prepare('SELECT * FROM runtime_ledger_session WHERE session_id = ?')
+        .get(sessionId) as Record<string, unknown> | undefined;
+      if (!session) return null;
+      const events = db
+        .prepare('SELECT * FROM work_history_event WHERE session_id = ? ORDER BY event_offset')
+        .all(sessionId) as Array<Record<string, unknown>>;
+      const checkpointRows = db
+        .prepare(
+          `SELECT * FROM work_checkpoint
+            WHERE session_id = ?
+            ORDER BY canonical_event_offset, created_at, checkpoint_id`,
+        )
+        .all(sessionId) as Array<Record<string, unknown>>;
+      return {
+        sessionId,
+        sessionRevision: Number(session['revision']),
+        lastEventOffset:
+          events.length === 0 ? 0 : Number(events[events.length - 1]?.['event_offset'] ?? 0),
+        events: events.map(row => ({
+          schemaVersion: 'collab-work-history-event/v1' as const,
+          eventId: String(row['event_id']),
+          eventType: String(row['event_type']),
+          sessionRef: String(row['session_id']),
+          sliceRef: optionalString(row['slice_ref']),
+          runRef: optionalString(row['run_id']),
+          assignmentRef: optionalString(row['assignment_id']),
+          sessionSequence: Number(row['session_sequence']),
+          recoveryEpoch: Number(row['recovery_epoch']),
+          correlationId: String(row['correlation_id']),
+          causationId: String(row['causation_id']),
+          actorRef: String(row['actor_ref']),
+          authorityRef: optionalString(row['authority_ref']),
+          classification: row['classification'] as 'public' | 'internal' | 'restricted',
+          occurredAt: String(row['occurred_at']),
+          evidenceRefs: parseStringArray(row['evidence_refs_json'], 'event_evidence_refs'),
+          payloadDigest: String(row['payload_digest']),
+          previousEventDigest: optionalString(row['previous_event_digest']),
+        })),
+        checkpoints: checkpointRows.map(row => {
+          const resources = db
+            .prepare(
+              `SELECT * FROM work_checkpoint_resource
+                WHERE checkpoint_id = ? ORDER BY resource_ref`,
+            )
+            .all(String(row['checkpoint_id'])) as Array<Record<string, unknown>>;
+          return {
+            checkpointId: String(row['checkpoint_id']),
+            checkpointKind: row['checkpoint_kind'] as
+              | 'activation'
+              | 'output'
+              | 'validation'
+              | 'pre_fan_in'
+              | 'post_fan_in'
+              | 'pause'
+              | 'recovery'
+              | 'delivery'
+              | 'manual'
+              | 'close',
+            sessionRef: String(row['session_id']),
+            sliceRef: String(row['slice_ref']),
+            runRef: String(row['run_id']),
+            recoveryEpoch: Number(row['recovery_epoch']),
+            canonicalEventOffset: Number(row['canonical_event_offset']),
+            sessionSequence: Number(row['session_sequence']),
+            sessionRevision: Number(row['session_revision']),
+            projectionRevision: Number(row['projection_revision']),
+            stateDigest: String(row['state_digest']),
+            sourceRevisionRef: optionalString(row['source_revision_ref']),
+            resourceSnapshots: resources.map(resource => ({
+              resourceRef: String(resource['resource_ref']),
+              ownershipClaimRef: String(resource['ownership_claim_ref']),
+              contentDigest: String(resource['content_digest']),
+              artifactRef: optionalString(resource['artifact_ref']),
+              recovery: resource['recovery'] as 'restorable' | 'reference_only',
+            })),
+            validationRefs: parseStringArray(row['validation_refs_json'], 'validation_refs'),
+            decisionRefs: parseStringArray(row['decision_refs_json'], 'decision_refs'),
+            externalEffectRefs: parseStringArray(row['external_refs_json'], 'external_refs'),
+            continuationRef: String(row['continuation_ref']),
+            createdAt: String(row['created_at']),
+            createdBy: String(row['created_by']),
+          };
+        }),
+      };
+    } finally {
+      db.close();
+    }
+  }
+
+  async readRollbackSelection(
+    graphId: string,
+  ): Promise<ExternalChangeRecoveryRollbackSelection | null> {
+    const result = await this.readRecoveryGraph(graphId);
+    if (result.status !== 'found') return null;
+    const receipt = result.graph.receipts.find(item => item.role === 'rollback_selection');
+    if (!receipt) return null;
+    return {
+      mode: 'v4_aware_activation_off',
+      writersActive: false,
+      compatibilityProjectionRef: `schema4-compat:${result.graph.sessionRef}:${graphId}`,
+      receipt,
+    };
+  }
+
+  private migrateSchema4Fixture(): RuntimeLedgerSchemaV5FixtureInitializationResult {
+    const db = new (loadSqlite().DatabaseSync)(this.input.dbPath);
+    let committed = false;
+    try {
+      this.configure(db);
+      this.input.failpoint?.('fixture_v5:before_recheck');
+      db.exec('BEGIN EXCLUSIVE;');
+      this.input.failpoint?.('fixture_v5:after_lease');
+      this.assertSchema4UnderLease(db);
+      this.input.failpoint?.('fixture_v5:after_recheck');
+      this.input.failpoint?.('fixture_v5:before_schema');
+      db.exec(RUNTIME_LEDGER_V5_FIXTURE_STATE_DDL);
+      db.exec(RUNTIME_LEDGER_V5_FIXTURE_DDL);
+      this.input.failpoint?.('fixture_v5:after_schema');
+      const now = this.now();
+      db.prepare(
+        `INSERT INTO runtime_schema_state
+           (singleton_id, version, migration_id, applied_digest, base_schema_version,
+            base_schema_digest, migration_status, failure_code, applied_at)
+         VALUES (1, 5, ?, ?, 4, ?, 'accepted', NULL, ?)`,
+      ).run(
+        RUNTIME_LEDGER_SCHEMA_5_FIXTURE_MIGRATION_ID,
+        fixtureSchemaDigest(),
+        baseSchemaDigest(),
+        now,
+      );
+      db.exec('DROP TABLE runtime_schema_state_v4;');
+      this.input.failpoint?.('fixture_v5:after_state');
+      db.prepare(
+        `INSERT INTO operation_receipt
+           (operation_id, request_digest, operation_kind, session_id, outcome,
+            session_revision, event_offset, refs_json, failure_code, created_at)
+         VALUES (?, ?, 'schema_migration_fixture', NULL, 'committed', NULL, NULL, ?, NULL, ?)`,
+      ).run(
+        MIGRATION_OPERATION_ID,
+        fixtureSchemaDigest(),
+        JSON.stringify({ baseSchemaVersion: '4', schemaVersion: '5', fixtureOnly: 'true' }),
+        now,
+      );
+      db.exec('PRAGMA user_version = 5;');
+      if (db.prepare('PRAGMA foreign_key_check').all().length > 0) {
+        throw new Error('fixture_v5_foreign_key_failure');
+      }
+      this.input.failpoint?.('fixture_v5:before_commit');
+      db.exec('COMMIT;');
+      committed = true;
+      this.input.failpoint?.('fixture_v5:after_commit');
+      return { status: 'ready', schemaVersion: 5, migratedFrom: 4, fixtureOnly: true };
+    } catch (error) {
+      if (!committed) {
+        try {
+          db.exec('ROLLBACK;');
+        } catch {
+          // BEGIN may not have completed.
+        }
+      }
+      return {
+        status: 'migration_failed',
+        fixtureOnly: true,
+        reason: error instanceof Error ? error.message : 'fixture_v5_migration_failed',
+      };
+    } finally {
+      db.close();
+    }
+  }
+
+  private assertSchema4UnderLease(db: DatabaseSyncInstance): void {
+    const userVersion = Number(
+      (db.prepare('PRAGMA user_version').get() as { user_version?: number } | undefined)
+        ?.user_version ?? 0,
+    );
+    const rows = db.prepare('SELECT * FROM runtime_schema_state').all() as Array<
+      Record<string, unknown>
+    >;
+    const state = rows[0];
+    if (
+      userVersion !== 4 ||
+      rows.length !== 1 ||
+      Number(state?.['version']) !== 4 ||
+      state?.['migration_id'] !== RUNTIME_LEDGER_MIGRATION_ID ||
+      state?.['applied_digest'] !== baseSchemaDigest() ||
+      state?.['migration_status'] !== 'accepted' ||
+      state?.['failure_code'] !== null ||
+      !runtimeLedgerSchemaMatchesExpectedShape(db, 4)
+    ) {
+      throw new Error('fixture_v5_schema_4_recheck_failed');
+    }
+  }
+
+  private configure(db: DatabaseSyncInstance): void {
+    db.exec('PRAGMA foreign_keys = ON;');
+    db.exec(`PRAGMA busy_timeout = ${Math.max(0, this.input.busyTimeoutMs ?? 250)};`);
+  }
+
+  private now(): string {
+    return this.input.now?.() ?? new Date().toISOString();
+  }
+
+  private verifyCheckpointBindings(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    for (const checkpoint of graph.checkpoints) {
+      const row = db
+        .prepare('SELECT session_id, state_digest FROM work_checkpoint WHERE checkpoint_id = ?')
+        .get(checkpoint.checkpointRef) as Record<string, unknown> | undefined;
+      if (
+        !row ||
+        row['session_id'] !== graph.sessionRef ||
+        row['state_digest'] !== checkpoint.stateDigest
+      ) {
+        throw new FixtureRejectedError('recovery_graph_checkpoint_binding_mismatch');
+      }
+    }
+  }
+
+  private verifyArtifactBindings(
+    db: DatabaseSyncInstance,
+    artifacts: readonly ExternalChangeRecoveryArtifactRef[],
+  ): void {
+    for (const artifact of artifacts) {
+      if (artifact.classification === 'restricted') continue;
+      if (artifact.contentMode === 'metadata_only') continue;
+      const digest = artifact.artifactRef.startsWith('sha256:')
+        ? artifact.artifactRef.slice('sha256:'.length)
+        : '';
+      const row = db
+        .prepare(
+          'SELECT content_digest, classification FROM immutable_artifact WHERE content_digest = ?',
+        )
+        .get(digest) as Record<string, unknown> | undefined;
+      if (
+        digest !== artifact.contentDigest ||
+        !row ||
+        row['content_digest'] !== artifact.contentDigest ||
+        row['classification'] !== artifact.classification
+      ) {
+        throw new FixtureRejectedError('recovery_graph_artifact_classification_mismatch');
+      }
+    }
+  }
+
+  private insertGraph(
+    db: DatabaseSyncInstance,
+    command: AppendExternalChangeRecoveryGraphCommand,
+  ): void {
+    const graph = command.graph;
+    db.prepare(
+      `INSERT INTO external_change_recovery_graph
+         (graph_id, graph_schema_version, operation_id, request_digest, session_id, slice_ref,
+          prior_objective_ref, prior_objective_revision, prior_plan_ref, prior_plan_revision,
+          prior_revision_digest, next_objective_ref, next_objective_revision, next_plan_ref,
+          next_plan_revision, next_revision_digest, impact_review_ref, impact_packet_digest,
+          hitl_decision_ref, hitl_decision_digest, hitl_decision, hitl_authority_ref,
+          repository_ref, commit_ref, tree_ref, worktree_ref, selected_base_ref,
+          integration_target_ref, refreshed_context_digest, recovery_plan_ref,
+          recovery_plan_digest, old_recovery_epoch, new_recovery_epoch, prior_run_ref,
+          new_run_ref, prior_task_ref, new_task_ref, prior_dispatch_ref, new_dispatch_ref,
+          prior_assignment_ref, new_assignment_ref, prior_attempt_ref, new_attempt_ref, created_at)
+       VALUES (${Array.from({ length: 44 }, () => '?').join(', ')})`,
+    ).run(
+      graph.graphId,
+      graph.schemaVersion,
+      command.operationId,
+      command.requestDigest,
+      graph.sessionRef,
+      graph.sliceRef,
+      graph.priorRevision.objectiveRef,
+      graph.priorRevision.objectiveRevision,
+      graph.priorRevision.planRef,
+      graph.priorRevision.planRevision,
+      graph.priorRevision.revisionDigest,
+      graph.nextRevision.objectiveRef,
+      graph.nextRevision.objectiveRevision,
+      graph.nextRevision.planRef,
+      graph.nextRevision.planRevision,
+      graph.nextRevision.revisionDigest,
+      graph.acceptedDecision.impactReviewRef,
+      graph.acceptedDecision.impactPacketDigest,
+      graph.acceptedDecision.decisionRef,
+      graph.acceptedDecision.decisionDigest,
+      graph.acceptedDecision.decision,
+      graph.acceptedDecision.authorityRef,
+      graph.repository.repositoryRef,
+      graph.repository.commitRef,
+      graph.repository.treeRef,
+      graph.repository.worktreeRef,
+      graph.repository.selectedBaseRef,
+      graph.repository.integrationTargetRef,
+      graph.refreshedContextDigest,
+      graph.recoveryPlanRef,
+      graph.recoveryPlanDigest,
+      graph.lineage.oldRecoveryEpoch,
+      graph.lineage.newRecoveryEpoch,
+      graph.lineage.priorRunRef,
+      graph.lineage.newRunRef,
+      graph.lineage.priorTaskRef,
+      graph.lineage.newTaskRef,
+      graph.lineage.priorDispatchRef,
+      graph.lineage.newDispatchRef,
+      graph.lineage.priorAssignmentRef,
+      graph.lineage.newAssignmentRef,
+      graph.lineage.priorAttemptRef,
+      graph.lineage.newAttemptRef,
+      graph.createdAt,
+    );
+  }
+
+  private insertCheckpointBindings(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    const insert = db.prepare(
+      `INSERT INTO external_change_recovery_checkpoint
+         (graph_id, role, checkpoint_ref, state_digest) VALUES (?, ?, ?, ?)`,
+    );
+    graph.checkpoints.forEach(item =>
+      insert.run(graph.graphId, item.role, item.checkpointRef, item.stateDigest),
+    );
+  }
+
+  private insertAssignmentBindings(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    const insert = db.prepare(
+      `INSERT INTO external_change_recovery_assignment
+         (graph_id, prior_assignment_ref, disposition, next_assignment_ref, contribution_refs_json)
+       VALUES (?, ?, ?, ?, ?)`,
+    );
+    graph.assignments.forEach(item =>
+      insert.run(
+        graph.graphId,
+        item.priorAssignmentRef,
+        item.disposition,
+        item.nextAssignmentRef ?? null,
+        JSON.stringify(item.contributionRefs),
+      ),
+    );
+  }
+
+  private insertReceipts(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    const insert = db.prepare(
+      `INSERT INTO external_change_recovery_receipt
+         (graph_id, role, receipt_ref, receipt_digest, outcome, occurred_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    );
+    graph.receipts.forEach(item =>
+      insert.run(
+        graph.graphId,
+        item.role,
+        item.receiptRef,
+        item.receiptDigest,
+        item.outcome,
+        item.occurredAt,
+      ),
+    );
+  }
+
+  private insertArtifacts(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    const insert = db.prepare(
+      `INSERT INTO external_change_recovery_artifact
+         (graph_id, artifact_ref, content_digest, classification, content_mode, source_ref,
+          retention_policy_ref, lifecycle_state, expires_at, expiry_receipt_ref,
+          legal_hold_ref, superseded_by_ref)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    graph.artifacts.forEach(item =>
+      insert.run(
+        graph.graphId,
+        item.artifactRef,
+        item.contentDigest,
+        item.classification,
+        item.contentMode,
+        item.sourceRef ?? null,
+        item.retentionPolicyRef,
+        item.lifecycleState,
+        item.expiresAt ?? null,
+        item.expiryReceiptRef ?? null,
+        item.legalHoldRef ?? null,
+        item.supersededByRef ?? null,
+      ),
+    );
+  }
+
+  private insertEvidenceTransitions(
+    db: DatabaseSyncInstance,
+    graph: ExternalChangeRecoveryGraphSnapshot,
+  ): void {
+    const insert = db.prepare(
+      `INSERT INTO external_change_recovery_evidence_transition
+         (graph_id, evidence_ref, transition, decision_ref, replacement_ref)
+       VALUES (?, ?, ?, ?, ?)`,
+    );
+    graph.evidenceTransitions.forEach(item =>
+      insert.run(
+        graph.graphId,
+        item.evidenceRef,
+        item.transition,
+        item.decisionRef,
+        item.replacementRef ?? null,
+      ),
+    );
+  }
+
+  private reconstructGraph(
+    db: DatabaseSyncInstance,
+    row: Record<string, unknown>,
+  ): ExternalChangeRecoveryGraphSnapshot {
+    const graphId = String(row['graph_id']);
+    const checkpoints = db
+      .prepare(
+        `SELECT * FROM external_change_recovery_checkpoint
+          WHERE graph_id = ? ORDER BY role`,
+      )
+      .all(graphId) as Array<Record<string, unknown>>;
+    const assignments = db
+      .prepare(
+        `SELECT * FROM external_change_recovery_assignment
+          WHERE graph_id = ? ORDER BY prior_assignment_ref`,
+      )
+      .all(graphId) as Array<Record<string, unknown>>;
+    const receipts = db
+      .prepare(`SELECT * FROM external_change_recovery_receipt WHERE graph_id = ? ORDER BY role`)
+      .all(graphId) as Array<Record<string, unknown>>;
+    const artifacts = db
+      .prepare(
+        `SELECT * FROM external_change_recovery_artifact
+          WHERE graph_id = ? ORDER BY artifact_ref`,
+      )
+      .all(graphId) as Array<Record<string, unknown>>;
+    const evidence = db
+      .prepare(
+        `SELECT * FROM external_change_recovery_evidence_transition
+          WHERE graph_id = ? ORDER BY evidence_ref`,
+      )
+      .all(graphId) as Array<Record<string, unknown>>;
+    return {
+      schemaVersion: 'collab-external-change-recovery-graph/v1',
+      graphId,
+      sessionRef: String(row['session_id']),
+      sliceRef: String(row['slice_ref']),
+      priorRevision: {
+        objectiveRef: String(row['prior_objective_ref']),
+        objectiveRevision: Number(row['prior_objective_revision']),
+        planRef: String(row['prior_plan_ref']),
+        planRevision: Number(row['prior_plan_revision']),
+        revisionDigest: String(row['prior_revision_digest']),
+      },
+      nextRevision: {
+        objectiveRef: String(row['next_objective_ref']),
+        objectiveRevision: Number(row['next_objective_revision']),
+        planRef: String(row['next_plan_ref']),
+        planRevision: Number(row['next_plan_revision']),
+        revisionDigest: String(row['next_revision_digest']),
+      },
+      acceptedDecision: {
+        impactReviewRef: String(row['impact_review_ref']),
+        impactPacketDigest: String(row['impact_packet_digest']),
+        decisionRef: String(row['hitl_decision_ref']),
+        decisionDigest: String(row['hitl_decision_digest']),
+        decision: row['hitl_decision'] as 'approve_pause_and_replan' | 'approve_owner_transfer',
+        authorityRef: String(row['hitl_authority_ref']),
+      },
+      checkpoints: checkpoints.map(item => ({
+        role: item['role'] as 'pre_change' | 'pre_recovery' | 'accepted_target',
+        checkpointRef: String(item['checkpoint_ref']),
+        stateDigest: String(item['state_digest']),
+      })),
+      repository: {
+        repositoryRef: String(row['repository_ref']),
+        commitRef: String(row['commit_ref']),
+        treeRef: String(row['tree_ref']),
+        worktreeRef: String(row['worktree_ref']),
+        selectedBaseRef: String(row['selected_base_ref']),
+        integrationTargetRef: String(row['integration_target_ref']),
+      },
+      assignments: assignments.map(item => ({
+        disposition: item['disposition'] as 'affected' | 'preserved',
+        priorAssignmentRef: String(item['prior_assignment_ref']),
+        nextAssignmentRef: optionalString(item['next_assignment_ref']),
+        contributionRefs: parseStringArray(
+          item['contribution_refs_json'],
+          'assignment_contribution_refs',
+        ),
+      })),
+      refreshedContextDigest: String(row['refreshed_context_digest']),
+      recoveryPlanRef: String(row['recovery_plan_ref']),
+      recoveryPlanDigest: String(row['recovery_plan_digest']),
+      lineage: {
+        oldRecoveryEpoch: Number(row['old_recovery_epoch']),
+        newRecoveryEpoch: Number(row['new_recovery_epoch']),
+        priorRunRef: String(row['prior_run_ref']),
+        newRunRef: String(row['new_run_ref']),
+        priorTaskRef: String(row['prior_task_ref']),
+        newTaskRef: String(row['new_task_ref']),
+        priorDispatchRef: String(row['prior_dispatch_ref']),
+        newDispatchRef: String(row['new_dispatch_ref']),
+        priorAssignmentRef: String(row['prior_assignment_ref']),
+        newAssignmentRef: String(row['new_assignment_ref']),
+        priorAttemptRef: String(row['prior_attempt_ref']),
+        newAttemptRef: String(row['new_attempt_ref']),
+      },
+      receipts: receipts.map(item => ({
+        role: item['role'] as
+          | 'operation'
+          | 'final_validation'
+          | 'settlement'
+          | 'generation_gc'
+          | 'rollback_selection',
+        receiptRef: String(item['receipt_ref']),
+        receiptDigest: String(item['receipt_digest']),
+        outcome: item['outcome'] as
+          | 'committed'
+          | 'passed'
+          | 'settled'
+          | 'eligible'
+          | 'activation_off_selected',
+        occurredAt: String(item['occurred_at']),
+      })),
+      artifacts: artifacts.map(item => ({
+        artifactRef: String(item['artifact_ref']),
+        contentDigest: String(item['content_digest']),
+        classification: item['classification'] as 'public' | 'internal' | 'restricted',
+        contentMode: item['content_mode'] as 'source_ref' | 'metadata_only',
+        sourceRef: optionalString(item['source_ref']),
+        retentionPolicyRef: String(item['retention_policy_ref']),
+        lifecycleState: item['lifecycle_state'] as
+          | 'active'
+          | 'expired'
+          | 'legal_hold'
+          | 'superseded',
+        expiresAt: optionalString(item['expires_at']),
+        expiryReceiptRef: optionalString(item['expiry_receipt_ref']),
+        legalHoldRef: optionalString(item['legal_hold_ref']),
+        supersededByRef: optionalString(item['superseded_by_ref']),
+      })),
+      evidenceTransitions: evidence.map(item => ({
+        evidenceRef: String(item['evidence_ref']),
+        transition: item['transition'] as 'invalidated' | 'superseded',
+        decisionRef: String(item['decision_ref']),
+        replacementRef: optionalString(item['replacement_ref']),
+      })),
+      createdAt: String(row['created_at']),
+    };
+  }
+}
+
+export function createSqliteExternalChangeRecoveryGraphFixture(
+  input: CreateSqliteExternalChangeRecoveryGraphFixtureInput,
+): SqliteExternalChangeRecoveryGraphFixture {
+  return new SqliteExternalChangeRecoveryGraphFixture(input);
+}

@@ -9,11 +9,17 @@ import {
   reconciledWorkCheckpointStateDigest,
 } from '../adapters/outbound/work-history-ledger/sqlite-work-history-ledger.js';
 import {
+  createSqliteExternalChangeRecoveryGraphFixture,
+  externalChangeRecoveryGraphDigest,
+  type RuntimeLedgerSchemaV5FixtureFailpoint,
+} from '../adapters/outbound/work-history-ledger/sqlite-external-change-recovery-graph-fixture.js';
+import {
   validateRuntimeLedgerRecoveryFinalizationCommand,
   type FinalizeRuntimeLedgerRecoveryCommand,
   type RuntimeLedgerMutationIdentity,
 } from '../application/ports/outbound/runtime-ledger-session-port.js';
 import type { WorkHistoryEventSnapshot } from '../domain/work-history/index.js';
+import type { ExternalChangeRecoveryGraphSnapshot } from '../domain/work-history/external-change-recovery-graph.js';
 import {
   openDatabase,
   sha256,
@@ -73,6 +79,251 @@ function event(
     evidenceRefs: [`evidence:${sessionSequence}`],
     payloadDigest: sha256(`payload:${sessionSequence}`),
     previousEventDigest,
+  };
+}
+
+interface RecoveryGraphFixture {
+  readonly root: string;
+  readonly dbPath: string;
+  readonly fixtureRoot: string;
+  readonly expectedSessionRevision: number;
+  readonly graph: ExternalChangeRecoveryGraphSnapshot;
+}
+
+async function prepareRecoveryGraphFixture(
+  prefix = 'collab-recovery-graph-',
+): Promise<RecoveryGraphFixture> {
+  const fixture = temporaryLedgerPath(prefix);
+  roots.push(fixture.root);
+  const ledger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath, now: () => occurredAt });
+  await ledger.initialize();
+  await ledger.createOrResumeSession({
+    ...identity('operation:recovery-graph:create', 0),
+    activeSliceRef: 'slice:1',
+    occurredAt,
+  });
+  await ledger.appendEvent({
+    ...identity('operation:recovery-graph:event', 1),
+    event: event('event:recovery-graph:1', 1),
+  });
+  ledger.close();
+
+  const checkpointRows = [
+    ['checkpoint:accepted-target', 'recovery', sha256('checkpoint:accepted-target')],
+    ['checkpoint:pre-change', 'pause', sha256('checkpoint:pre-change')],
+    ['checkpoint:pre-recovery', 'recovery', sha256('checkpoint:pre-recovery')],
+  ] as const;
+  const internalDigest = sha256('internal artifact');
+  const publicDigest = sha256('public artifact');
+  const db = openDatabase(fixture.dbPath);
+  db.exec('PRAGMA foreign_keys = ON; BEGIN IMMEDIATE;');
+  const checkpointInsert = db.prepare(
+    `INSERT INTO work_checkpoint
+       (checkpoint_id, checkpoint_kind, session_id, slice_ref, run_id, recovery_epoch,
+        canonical_event_offset, session_sequence, session_revision, projection_revision,
+        state_digest, source_revision_ref, validation_refs_json, decision_refs_json,
+        external_refs_json, continuation_ref, created_at, created_by)
+     VALUES (?, ?, 'session-1', 'slice:1', 'run:prior', 0, 1, 1, 2, 2, ?, ?, '[]', '[]',
+             '[]', 'continuation:fixture', ?, 'fixture:builder')`,
+  );
+  for (const [checkpointRef, kind, stateDigest] of checkpointRows) {
+    checkpointInsert.run(checkpointRef, kind, stateDigest, 'a'.repeat(40), occurredAt);
+  }
+  db.prepare(
+    `INSERT INTO immutable_artifact
+       (content_digest, relative_path, byte_length, media_type, classification, created_at)
+     VALUES (?, ?, 17, 'application/json', 'internal', ?),
+            (?, ?, 15, 'application/json', 'public', ?)`,
+  ).run(
+    internalDigest,
+    `objects/sha256/${internalDigest}`,
+    occurredAt,
+    publicDigest,
+    `objects/sha256/${publicDigest}`,
+    occurredAt,
+  );
+  db.exec('COMMIT;');
+  db.close();
+
+  const graph: ExternalChangeRecoveryGraphSnapshot = {
+    schemaVersion: 'collab-external-change-recovery-graph/v1',
+    graphId: 'recovery-graph:external-change:1',
+    sessionRef: 'session-1',
+    sliceRef: 'slice:1',
+    priorRevision: {
+      objectiveRef: 'objective:issue-52',
+      objectiveRevision: 1,
+      planRef: 'plan:issue-52:1',
+      planRevision: 1,
+      revisionDigest: sha256('objective-plan:1'),
+    },
+    nextRevision: {
+      objectiveRef: 'objective:issue-52',
+      objectiveRevision: 2,
+      planRef: 'plan:issue-52:2',
+      planRevision: 2,
+      revisionDigest: sha256('objective-plan:2'),
+    },
+    acceptedDecision: {
+      impactReviewRef: 'impact-review:issue-52:2',
+      impactPacketDigest: sha256('impact-packet'),
+      decisionRef: 'hitl:issue-52:approve-replan',
+      decisionDigest: sha256('hitl-decision'),
+      decision: 'approve_pause_and_replan',
+      authorityRef: 'authority:judang',
+    },
+    checkpoints: [
+      {
+        role: 'accepted_target',
+        checkpointRef: checkpointRows[0][0],
+        stateDigest: checkpointRows[0][2],
+      },
+      {
+        role: 'pre_change',
+        checkpointRef: checkpointRows[1][0],
+        stateDigest: checkpointRows[1][2],
+      },
+      {
+        role: 'pre_recovery',
+        checkpointRef: checkpointRows[2][0],
+        stateDigest: checkpointRows[2][2],
+      },
+    ],
+    repository: {
+      repositoryRef: 'github:pociie/collab-mono',
+      commitRef: 'a'.repeat(40),
+      treeRef: 'b'.repeat(40),
+      worktreeRef: 'worktree:fixture-child',
+      selectedBaseRef: 'refs/heads/main@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      integrationTargetRef: 'refs/heads/main',
+    },
+    assignments: [
+      {
+        disposition: 'affected',
+        priorAssignmentRef: 'assignment:affected',
+        nextAssignmentRef: 'assignment:affected:2',
+        contributionRefs: ['contribution:affected:checkpoint'],
+      },
+      {
+        disposition: 'preserved',
+        priorAssignmentRef: 'assignment:preserved',
+        contributionRefs: ['contribution:preserved:commit'],
+      },
+    ],
+    refreshedContextDigest: sha256('refreshed-context'),
+    recoveryPlanRef: 'recovery-plan:issue-52:1',
+    recoveryPlanDigest: sha256('recovery-plan'),
+    lineage: {
+      oldRecoveryEpoch: 0,
+      newRecoveryEpoch: 1,
+      priorRunRef: 'run:prior',
+      newRunRef: 'run:recovery',
+      priorTaskRef: 'task:prior',
+      newTaskRef: 'task:recovery',
+      priorDispatchRef: 'dispatch:prior',
+      newDispatchRef: 'dispatch:recovery',
+      priorAssignmentRef: 'assignment:affected',
+      newAssignmentRef: 'assignment:affected:2',
+      priorAttemptRef: 'attempt:prior',
+      newAttemptRef: 'attempt:recovery',
+    },
+    receipts: [
+      {
+        role: 'final_validation',
+        receiptRef: 'receipt:validation',
+        receiptDigest: sha256('receipt:validation'),
+        outcome: 'passed',
+        occurredAt,
+      },
+      {
+        role: 'generation_gc',
+        receiptRef: 'receipt:generation-gc',
+        receiptDigest: sha256('receipt:generation-gc'),
+        outcome: 'eligible',
+        occurredAt,
+      },
+      {
+        role: 'operation',
+        receiptRef: 'receipt:operation',
+        receiptDigest: sha256('receipt:operation'),
+        outcome: 'committed',
+        occurredAt,
+      },
+      {
+        role: 'rollback_selection',
+        receiptRef: 'receipt:rollback-selection',
+        receiptDigest: sha256('receipt:rollback-selection'),
+        outcome: 'activation_off_selected',
+        occurredAt,
+      },
+      {
+        role: 'settlement',
+        receiptRef: 'receipt:settlement',
+        receiptDigest: sha256('receipt:settlement'),
+        outcome: 'settled',
+        occurredAt,
+      },
+    ],
+    artifacts: [
+      {
+        artifactRef: 'evidence:restricted:metadata',
+        contentDigest: sha256('restricted metadata'),
+        classification: 'restricted',
+        contentMode: 'metadata_only',
+        retentionPolicyRef: 'policy:restricted:30d',
+        lifecycleState: 'legal_hold',
+        legalHoldRef: 'legal-hold:issue-52',
+      },
+      ...[
+        {
+          artifactRef: `sha256:${internalDigest}`,
+          contentDigest: internalDigest,
+          classification: 'internal' as const,
+          contentMode: 'source_ref' as const,
+          sourceRef: 'artifact-store:internal',
+          retentionPolicyRef: 'policy:internal:project',
+          lifecycleState: 'active' as const,
+        },
+        {
+          artifactRef: `sha256:${publicDigest}`,
+          contentDigest: publicDigest,
+          classification: 'public' as const,
+          contentMode: 'source_ref' as const,
+          sourceRef: 'artifact-store:public',
+          retentionPolicyRef: 'policy:public:project',
+          lifecycleState: 'expired' as const,
+          expiresAt: '2026-09-11T01:00:00.000Z',
+          expiryReceiptRef: 'receipt:expiry:public',
+        },
+      ].sort((left, right) => left.artifactRef.localeCompare(right.artifactRef)),
+    ],
+    evidenceTransitions: [
+      {
+        evidenceRef: 'evidence:prior-plan',
+        transition: 'superseded',
+        decisionRef: 'hitl:issue-52:approve-replan',
+        replacementRef: 'evidence:plan:2',
+      },
+      {
+        evidenceRef: 'evidence:prior-validation',
+        transition: 'invalidated',
+        decisionRef: 'hitl:issue-52:approve-replan',
+      },
+    ],
+    createdAt: occurredAt,
+  };
+  const fixtureLedger = createSqliteExternalChangeRecoveryGraphFixture({
+    dbPath: fixture.dbPath,
+    fixtureRoot: fixture.root,
+    now: () => occurredAt,
+  });
+  expect(await fixtureLedger.initialize()).toMatchObject({ status: 'ready', schemaVersion: 5 });
+  return {
+    root: fixture.root,
+    dbPath: fixture.dbPath,
+    fixtureRoot: fixture.root,
+    expectedSessionRevision: 2,
+    graph,
   };
 }
 
@@ -1447,6 +1698,233 @@ describe('work history ledger writes', () => {
     ).toEqual({
       valid: false,
       failureCode: 'recovery_finalization_freshness_or_authority_invalid',
+    });
+  });
+
+  it('atomically persists and reconstructs the typed external-change recovery graph with faithful classification', async () => {
+    const fixture = await prepareRecoveryGraphFixture();
+    const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: fixture.dbPath,
+      fixtureRoot: fixture.fixtureRoot,
+    });
+    const requestDigest = externalChangeRecoveryGraphDigest(fixture.graph);
+    const command = {
+      operationId: 'operation:external-change-recovery-graph:1',
+      requestDigest,
+      expectedSessionRevision: fixture.expectedSessionRevision,
+      principalRef: 'principal:fixture-writer',
+      graph: fixture.graph,
+    };
+
+    expect(await ledger.appendRecoveryGraph(command)).toEqual({
+      outcome: 'committed',
+      durable: true,
+      operationId: command.operationId,
+      requestDigest,
+      graphId: fixture.graph.graphId,
+      sessionRevision: 3,
+    });
+    expect(await ledger.appendRecoveryGraph(command)).toEqual({
+      outcome: 'idempotent_replay',
+      durable: true,
+      operationId: command.operationId,
+      requestDigest,
+      graphId: fixture.graph.graphId,
+      sessionRevision: 3,
+    });
+    expect(
+      await ledger.appendRecoveryGraph({
+        ...command,
+        requestDigest: sha256('different-request'),
+      }),
+    ).toMatchObject({
+      outcome: 'operation_conflict',
+      durable: true,
+      failureCode: 'operation_id_reused_with_different_digest',
+    });
+
+    expect(await ledger.readRecoveryGraph(fixture.graph.graphId)).toEqual({
+      status: 'found',
+      graph: fixture.graph,
+    });
+    const compatibility = await ledger.readSchema4CompatibilityProjection('session-1');
+    expect(compatibility).toMatchObject({
+      sessionId: 'session-1',
+      sessionRevision: 3,
+      lastEventOffset: 1,
+    });
+    expect(compatibility?.events).toHaveLength(1);
+    expect(compatibility?.checkpoints.map(checkpoint => checkpoint.checkpointId)).toEqual([
+      'checkpoint:accepted-target',
+      'checkpoint:pre-change',
+      'checkpoint:pre-recovery',
+    ]);
+    expect(await ledger.readRollbackSelection(fixture.graph.graphId)).toEqual({
+      mode: 'v4_aware_activation_off',
+      writersActive: false,
+      compatibilityProjectionRef: `schema4-compat:session-1:${fixture.graph.graphId}`,
+      receipt: fixture.graph.receipts.find(receipt => receipt.role === 'rollback_selection'),
+    });
+
+    const db = openDatabase(fixture.dbPath);
+    expect(
+      db
+        .prepare(
+          `SELECT classification, content_mode, lifecycle_state
+             FROM external_change_recovery_artifact
+            WHERE graph_id = ? ORDER BY artifact_ref`,
+        )
+        .all(fixture.graph.graphId),
+    ).toEqual(
+      fixture.graph.artifacts.map(artifact => ({
+        classification: artifact.classification,
+        content_mode: artifact.contentMode,
+        lifecycle_state: artifact.lifecycleState,
+      })),
+    );
+    expect(
+      db
+        .prepare(
+          `SELECT outcome FROM external_change_recovery_receipt
+            WHERE graph_id = ? AND role = 'generation_gc'`,
+        )
+        .get(fixture.graph.graphId),
+    ).toEqual({ outcome: 'eligible' });
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    db.close();
+  });
+
+  it('rolls recovery-graph failpoints back atomically and converges after an unknown committed outcome', async () => {
+    const rollbackPoints: readonly RuntimeLedgerSchemaV5FixtureFailpoint[] = [
+      'recovery_graph:after_graph',
+      'recovery_graph:after_checkpoints',
+      'recovery_graph:after_assignments',
+      'recovery_graph:after_receipts',
+      'recovery_graph:after_artifacts',
+      'recovery_graph:after_evidence',
+      'recovery_graph:after_session_revision',
+      'recovery_graph:after_operation_receipt',
+      'recovery_graph:before_commit',
+    ];
+    for (const failAt of rollbackPoints) {
+      const fixture = await prepareRecoveryGraphFixture(
+        `collab-recovery-graph-${failAt.replaceAll(':', '-')}-`,
+      );
+      const requestDigest = externalChangeRecoveryGraphDigest(fixture.graph);
+      const operationId = `operation:${failAt}`;
+      const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.fixtureRoot,
+        failpoint: point => {
+          if (point === failAt) throw new Error(`injected:${point}`);
+        },
+      });
+      expect(
+        await ledger.appendRecoveryGraph({
+          operationId,
+          requestDigest,
+          expectedSessionRevision: fixture.expectedSessionRevision,
+          principalRef: 'principal:fixture-writer',
+          graph: fixture.graph,
+        }),
+      ).toMatchObject({ outcome: 'failed', durable: false, failureCode: `injected:${failAt}` });
+      const db = openDatabase(fixture.dbPath);
+      expect(
+        db.prepare(`SELECT COUNT(*) AS count FROM external_change_recovery_graph`).get(),
+      ).toEqual({ count: 0 });
+      expect(
+        db
+          .prepare('SELECT revision FROM runtime_ledger_session WHERE session_id = ?')
+          .get('session-1'),
+      ).toEqual({ revision: fixture.expectedSessionRevision });
+      expect(
+        db
+          .prepare('SELECT COUNT(*) AS count FROM operation_receipt WHERE operation_id = ?')
+          .get(operationId),
+      ).toEqual({ count: 0 });
+      db.close();
+    }
+
+    const committed = await prepareRecoveryGraphFixture('collab-recovery-graph-after-commit-');
+    const requestDigest = externalChangeRecoveryGraphDigest(committed.graph);
+    const operationId = 'operation:recovery-graph:after-commit';
+    const interrupted = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: committed.dbPath,
+      fixtureRoot: committed.fixtureRoot,
+      failpoint: point => {
+        if (point === 'recovery_graph:after_commit') throw new Error('injected:after-commit');
+      },
+    });
+    const command = {
+      operationId,
+      requestDigest,
+      expectedSessionRevision: committed.expectedSessionRevision,
+      principalRef: 'principal:fixture-writer',
+      graph: committed.graph,
+    };
+    expect(await interrupted.appendRecoveryGraph(command)).toMatchObject({
+      outcome: 'outcome_unknown',
+      durable: false,
+    });
+    const reopened = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: committed.dbPath,
+      fixtureRoot: committed.fixtureRoot,
+    });
+    expect(await reopened.appendRecoveryGraph(command)).toMatchObject({
+      outcome: 'idempotent_replay',
+      durable: true,
+      graphId: committed.graph.graphId,
+    });
+  });
+
+  it('rejects mismatched artifact classification and fails read-back closed on stored graph drift', async () => {
+    const mismatch = await prepareRecoveryGraphFixture('collab-recovery-graph-mismatch-');
+    const internalIndex = mismatch.graph.artifacts.findIndex(
+      artifact => artifact.classification === 'internal',
+    );
+    const changedArtifacts = mismatch.graph.artifacts.map((artifact, index) =>
+      index === internalIndex ? { ...artifact, classification: 'public' as const } : artifact,
+    );
+    const changedGraph = { ...mismatch.graph, artifacts: changedArtifacts };
+    const mismatchLedger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: mismatch.dbPath,
+      fixtureRoot: mismatch.fixtureRoot,
+    });
+    expect(
+      await mismatchLedger.appendRecoveryGraph({
+        operationId: 'operation:classification-mismatch',
+        requestDigest: externalChangeRecoveryGraphDigest(changedGraph),
+        expectedSessionRevision: mismatch.expectedSessionRevision,
+        principalRef: 'principal:fixture-writer',
+        graph: changedGraph,
+      }),
+    ).toMatchObject({
+      outcome: 'rejected',
+      failureCode: 'recovery_graph_artifact_classification_mismatch',
+    });
+
+    const corrupt = await prepareRecoveryGraphFixture('collab-recovery-graph-corrupt-');
+    const corruptLedger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: corrupt.dbPath,
+      fixtureRoot: corrupt.fixtureRoot,
+    });
+    await corruptLedger.appendRecoveryGraph({
+      operationId: 'operation:corrupt-read',
+      requestDigest: externalChangeRecoveryGraphDigest(corrupt.graph),
+      expectedSessionRevision: corrupt.expectedSessionRevision,
+      principalRef: 'principal:fixture-writer',
+      graph: corrupt.graph,
+    });
+    const db = openDatabase(corrupt.dbPath);
+    db.prepare(
+      `UPDATE external_change_recovery_artifact
+          SET classification = 'internal'
+        WHERE graph_id = ? AND classification = 'restricted'`,
+    ).run(corrupt.graph.graphId);
+    db.close();
+    expect(await corruptLedger.readRecoveryGraph(corrupt.graph.graphId)).toEqual({
+      status: 'corrupt',
+      failureCode: 'recovery_graph_digest_mismatch',
     });
   });
 });

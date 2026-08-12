@@ -2,6 +2,11 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inspectRuntimeLedgerSchema } from '../adapters/outbound/work-history-ledger/sqlite-runtime-ledger-inspector.js';
 import {
+  createSqliteExternalChangeRecoveryGraphFixture,
+  inspectRuntimeLedgerSchemaV5Fixture,
+  type RuntimeLedgerSchemaV5FixtureFailpoint,
+} from '../adapters/outbound/work-history-ledger/sqlite-external-change-recovery-graph-fixture.js';
+import {
   PHASE_0R_MANAGED_DOCUMENT_IDENTITIES,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_INDEXES,
   RUNTIME_LEDGER_SCHEMA_4_APPLICATION_TABLES,
@@ -21,6 +26,159 @@ afterEach(() => {
 });
 
 describe('work history ledger schema inspection and migration', () => {
+  it('keeps schema 4 production-authoritative while migrating only an explicit temporary fixture to schema 5', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-v5-fixture-');
+    roots.push(fixture.root);
+    const productionLedger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+    expect(await productionLedger.initialize()).toMatchObject({ schemaVersion: 4 });
+    productionLedger.close();
+
+    const fixtureLedger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: fixture.dbPath,
+      fixtureRoot: fixture.root,
+      now: () => '2026-08-12T00:00:00.000Z',
+    });
+    expect(
+      inspectRuntimeLedgerSchemaV5Fixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+      }),
+    ).toEqual({ kind: 'supported_schema_4_fixture_source' });
+    expect(await fixtureLedger.initialize()).toEqual({
+      status: 'ready',
+      schemaVersion: 5,
+      migratedFrom: 4,
+      fixtureOnly: true,
+    });
+    expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual({
+      kind: 'unsupported_newer',
+      version: 5,
+    });
+    expect(
+      inspectRuntimeLedgerSchemaV5Fixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+      }),
+    ).toEqual({ kind: 'supported_schema_5_fixture' });
+
+    const db = openDatabase(fixture.dbPath);
+    expect(
+      db
+        .prepare(
+          `SELECT version, base_schema_version, migration_status
+             FROM runtime_schema_state`,
+        )
+        .get(),
+    ).toEqual({ version: 5, base_schema_version: 4, migration_status: 'accepted' });
+    expect(() =>
+      db.prepare(`SELECT COUNT(*) AS count FROM runtime_schema_state_v4`).get(),
+    ).toThrow();
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    db.close();
+  });
+
+  it('rolls every schema-5 fixture migration stage back and converges after an after-commit interruption', async () => {
+    const rollbackPoints: readonly RuntimeLedgerSchemaV5FixtureFailpoint[] = [
+      'fixture_v5:before_recheck',
+      'fixture_v5:after_lease',
+      'fixture_v5:after_recheck',
+      'fixture_v5:before_schema',
+      'fixture_v5:after_schema',
+      'fixture_v5:after_state',
+      'fixture_v5:before_commit',
+    ];
+    for (const failAt of rollbackPoints) {
+      const fixture = temporaryLedgerPath(`collab-ledger-v5-${failAt.replaceAll(':', '-')}-`);
+      roots.push(fixture.root);
+      const productionLedger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+      await productionLedger.initialize();
+      productionLedger.close();
+      const failed = createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+        failpoint: point => {
+          if (point === failAt) throw new Error(`injected:${point}`);
+        },
+      });
+      expect(await failed.initialize()).toMatchObject({
+        status: 'migration_failed',
+        reason: `injected:${failAt}`,
+      });
+      expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual({
+        kind: 'supported_schema_4',
+      });
+      const retry = createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+      });
+      expect(await retry.initialize()).toMatchObject({ status: 'ready', schemaVersion: 5 });
+    }
+
+    const committed = temporaryLedgerPath('collab-ledger-v5-after-commit-');
+    roots.push(committed.root);
+    const productionLedger = createSqliteWorkHistoryLedger({ dbPath: committed.dbPath });
+    await productionLedger.initialize();
+    productionLedger.close();
+    const interrupted = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: committed.dbPath,
+      fixtureRoot: committed.root,
+      failpoint: point => {
+        if (point === 'fixture_v5:after_commit') throw new Error('injected:after_commit');
+      },
+    });
+    expect(await interrupted.initialize()).toMatchObject({
+      status: 'migration_failed',
+      reason: 'injected:after_commit',
+    });
+    expect(
+      inspectRuntimeLedgerSchemaV5Fixture({
+        dbPath: committed.dbPath,
+        fixtureRoot: committed.root,
+      }),
+    ).toEqual({ kind: 'supported_schema_5_fixture' });
+    expect(
+      await createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: committed.dbPath,
+        fixtureRoot: committed.root,
+      }).initialize(),
+    ).toEqual({ status: 'ready', schemaVersion: 5, fixtureOnly: true });
+  });
+
+  it('fails schema-5 fixture inspection closed on shape drift and rejects non-temporary paths', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-v5-drift-');
+    roots.push(fixture.root);
+    const productionLedger = createSqliteWorkHistoryLedger({ dbPath: fixture.dbPath });
+    await productionLedger.initialize();
+    productionLedger.close();
+    const fixtureLedger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: fixture.dbPath,
+      fixtureRoot: fixture.root,
+    });
+    await fixtureLedger.initialize();
+    const db = openDatabase(fixture.dbPath);
+    db.exec(`ALTER TABLE external_change_recovery_graph ADD COLUMN injected_drift TEXT`);
+    db.close();
+    expect(
+      inspectRuntimeLedgerSchemaV5Fixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+      }),
+    ).toEqual({
+      kind: 'contradictory_schema_5_fixture',
+      reason: 'schema_5_shape_fingerprint_mismatch',
+    });
+
+    const forbidden = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: `${process.cwd()}/forbidden-fixture.db`,
+      fixtureRoot: process.cwd(),
+    });
+    expect(await forbidden.initialize()).toEqual({
+      status: 'fixture_guard_rejected',
+      fixtureOnly: true,
+      reason: 'fixture_root_is_not_temporary',
+    });
+  });
+
   it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {
     expect(PHASE_0R_MANAGED_DOCUMENT_IDENTITIES).toEqual([
       {
