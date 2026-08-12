@@ -10,15 +10,15 @@
 - Tags: `github-issue, pre-route, knowledge, agent-loop, readiness, hitl, orchestration`
 - Last reviewed: `2026-08-12`
 - Review cadence: `90 days or on issue-worktree loop contract change`
-- Content revision: `issue-execution-intake/v1`
+- Content revision: `issue-execution-intake/v1 with bounded-lane-plan/v1`
 
 ## Summary
 
 Every issue execution begins with one serial, coordinator-owned pre-route lane.
 The lane discovers reusable knowledge, loops, agents, and skills; materializes
 one active phase plan; checks readiness, worktree ownership, tools, validation,
-and supervision policy; then returns exactly `execute_now`, `ask_human`, or
-`blocked`.
+supervision policy, and the always-on post-completion policy; then returns
+exactly `execute_now`, `ask_human`, or `blocked`.
 
 ## Scope And Applicability
 
@@ -30,26 +30,30 @@ map and decision procedure.
 
 ## Knowledge Claims
 
-| Claim ID                         | Kind      | Statement                                                                                                                                | Confidence | Source refs                                      |
-| -------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------ |
-| `claim:intake:always-first`      | procedure | The pre-route lane is the first phase of `issue-worktree-orchestration` and fences writer dispatch until `execute_now`.                  | high       | `source:loop:issue-worktree`                     |
-| `claim:intake:knowledge-first`   | procedure | Query artifact knowledge and project references before plan synthesis or source mutation, with selected/excluded IDs and digests.        | high       | `source:hook:knowledge`, `source:issue:planning` |
-| `claim:intake:reuse-before-add`  | procedure | Inventory existing loop packages and project profiles; add a role only when a distinct output contract remains unmet.                    | high       | `source:agents:profiles`, `source:loop:packages` |
-| `claim:intake:single-phase-plan` | procedure | Select one executable phase plan and readiness decision; keep mutable Run, Task, Dispatch, claim, and message state outside `docs/plan`. | high       | `source:hook:readiness`, `source:workflow`       |
-| `claim:intake:event-completion`  | procedure | Freeze structured completion events and delivery acknowledgement before dispatch; terminal state remains liveness-only.                  | high       | `source:knowledge:event-supervision`             |
+| Claim ID                         | Kind      | Statement                                                                                                                                | Confidence | Source refs                                                    |
+| -------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| `claim:intake:always-first`      | procedure | The pre-route lane is the first phase of `issue-worktree-orchestration` and fences writer dispatch until `execute_now`.                  | high       | `source:loop:issue-worktree`                                   |
+| `claim:intake:knowledge-first`   | procedure | Query artifact knowledge and project references before plan synthesis or source mutation, with selected/excluded IDs and digests.        | high       | `source:hook:knowledge`, `source:issue:planning`               |
+| `claim:intake:reuse-before-add`  | procedure | Inventory existing loop packages and project profiles; add a role only when a distinct output contract remains unmet.                    | high       | `source:agents:profiles`, `source:loop:packages`               |
+| `claim:intake:single-phase-plan` | procedure | Select one executable phase plan and readiness decision; keep mutable Run, Task, Dispatch, claim, and message state outside `docs/plan`. | high       | `source:hook:readiness`, `source:workflow`                     |
+| `claim:intake:bounded-lane-plan` | procedure | Inventory components and validate capacity, conflicts, dependencies, worktree placement and completion capability before Task creation.  | high       | `source:loop:issue-worktree`, `source:knowledge:bounded-lanes` |
+| `claim:intake:event-completion`  | procedure | Freeze structured completion events and delivery acknowledgement before dispatch; terminal state remains liveness-only.                  | high       | `source:knowledge:event-supervision`                           |
+| `claim:intake:post-completion`   | procedure | Freeze all eight completion axes and the bounded follow-up lane/fan-in policy before dispatch so PR merge cannot imply session close.    | high       | `source:knowledge:post-completion`                             |
 
 ## Sources And Provenance
 
-| Source ID                            | Authority      | Locator                                                                                                                                                                   | Revision or observation      | Supports                                       | Limitations                                        |
-| ------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------- | -------------------------------------------------- |
-| `source:loop:issue-worktree`         | owner-document | [Issue worktree orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)                 | loop v2, observed 2026-08-12 | first phase, decision fence, execution routing | Report-only until separately promoted.             |
-| `source:hook:knowledge`              | owner-document | [Knowledge Discovery Hook](../../../artifacts/loop-architecture/hooks/knowledge-discovery.md)                                                                             | current baseline             | knowledge selection and digest binding         | Knowledge never grants authority.                  |
-| `source:issue:planning`              | owner-document | [Issue Planning Protocol](../../../artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md) | current baseline             | issue handoff boundary                         | Provider mutation does not start a Task.           |
-| `source:agents:profiles`             | owner-document | [Project Agent Profiles](../../../artifacts/agents/README.md)                                                                                                             | current baseline             | reusable profile boundary                      | Profiles are not live workers.                     |
-| `source:loop:packages`               | owner-document | [Agent Loop Packages](../../../artifacts/agent-loop/README.md)                                                                                                            | current baseline             | loop composition and runtime-memory boundary   | Loop declarations do not prove execution.          |
-| `source:hook:readiness`              | owner-document | [Plan Readiness Review Hook](../../../artifacts/loop-architecture/hooks/plan-readiness-review.md)                                                                         | current baseline             | phase entry and HITL routing                   | Coordinator or human owns the decision.            |
-| `source:workflow`                    | owner-document | [Agent Workflow](../../operations/agent-workflow.md)                                                                                                                      | current baseline             | repository execution and plan placement        | Repository-specific.                               |
-| `source:knowledge:event-supervision` | curated-source | [Event-driven orchestration supervision](../../../artifacts/knowledge/operations/event-driven-orchestration-supervision.md)                                               | 2026-08-12                   | completion and no-progress policy              | Adapter behavior must be observed before mutation. |
+| Source ID                            | Authority      | Locator                                                                                                                                                                   | Revision or observation      | Supports                                                      | Limitations                                        |
+| ------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------- |
+| `source:loop:issue-worktree`         | owner-document | [Issue worktree orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)                 | loop v3, observed 2026-08-12 | first phase, lane planning, decision fence, execution routing | Report-only until separately promoted.             |
+| `source:hook:knowledge`              | owner-document | [Knowledge Discovery Hook](../../../artifacts/loop-architecture/hooks/knowledge-discovery.md)                                                                             | current baseline             | knowledge selection and digest binding                        | Knowledge never grants authority.                  |
+| `source:issue:planning`              | owner-document | [Issue Planning Protocol](../../../artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md) | current baseline             | issue handoff boundary                                        | Provider mutation does not start a Task.           |
+| `source:agents:profiles`             | owner-document | [Project Agent Profiles](../../../artifacts/agents/README.md)                                                                                                             | current baseline             | reusable profile boundary                                     | Profiles are not live workers.                     |
+| `source:loop:packages`               | owner-document | [Agent Loop Packages](../../../artifacts/agent-loop/README.md)                                                                                                            | current baseline             | loop composition and runtime-memory boundary                  | Loop declarations do not prove execution.          |
+| `source:hook:readiness`              | owner-document | [Plan Readiness Review Hook](../../../artifacts/loop-architecture/hooks/plan-readiness-review.md)                                                                         | current baseline             | phase entry and HITL routing                                  | Coordinator or human owns the decision.            |
+| `source:workflow`                    | owner-document | [Agent Workflow](../../operations/agent-workflow.md)                                                                                                                      | current baseline             | repository execution and plan placement                       | Repository-specific.                               |
+| `source:knowledge:event-supervision` | curated-source | [Event-driven orchestration supervision](../../../artifacts/knowledge/operations/event-driven-orchestration-supervision.md)                                               | 2026-08-12                   | completion and no-progress policy                             | Adapter behavior must be observed before mutation. |
+| `source:knowledge:post-completion`   | curated-source | [Post-completion reconciliation](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                                               | 2026-08-12                   | follow-up lanes and close convergence                         | Report-only routing performs no effects.           |
+| `source:knowledge:bounded-lanes`     | curated-source | [Bounded parallel lane planning](../../../artifacts/knowledge/operations/bounded-parallel-lane-planning.md)                                                               | 2026-08-12                   | component coverage, capacity, placement and fan-in            | Runtime adapters own Tasks and worktrees.          |
 
 ## Verification Record
 
@@ -61,6 +65,9 @@ map and decision procedure.
 ## Relationships
 
 - [Implementation plan](../../plan/agent-operation/issue-execution-pre-route-lane-plan.md)
+- [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)
+- [Post-completion reconciliation](post-completion-reconciliation.md)
+- [Bounded parallel lane planning](bounded-parallel-lane-planning.md)
 - [GitHub issue planning](../../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
 - [Execution supervision](../../../artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md)
 - [Shared-worktree coordination](../../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md)
@@ -82,7 +89,8 @@ select `local_coordinator_only`; it does not bypass the intake decision.
 
 Refresh when the issue handoff, knowledge contract, agent composition,
 readiness, worktree, execution-supervision, or orchestration completion policy
-changes. Re-run the intake checker and project knowledge fitness after edits.
+changes, including post-completion axes or follow-up lane composition. Re-run
+the intake checker and project knowledge fitness after edits.
 
 ## Non-Authority Boundary
 

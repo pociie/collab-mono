@@ -10,7 +10,7 @@
 - Tags: `orchestration, supervision, event-wait, no-progress, token-cost, terminal, checkpoint`
 - Last reviewed: `2026-08-12`
 - Review cadence: `180 days or on orchestration completion-contract change`
-- Content revision: `issue execution pre-route lane v1`
+- Content revision: `event checkpoint and inspector policy v1`
 
 ## Summary
 
@@ -28,21 +28,26 @@ command whose process exit is itself the declared completion contract.
 
 ## Knowledge Claims
 
-| Claim ID                                     | Kind      | Statement                                                                                                                                   | Confidence | Source refs                                                   |
-| -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------- |
-| `claim:orchestration:canonical-completion`   | procedure | Wait for canonical `worker_done`, `escalation`, and `question` events; process and acknowledge each complete delivery before waiting again. | high       | `source:local:session-supervision`, `source:local:orca-skill` |
-| `claim:orchestration:liveness-only-terminal` | fact      | Terminal output, TUI idle, heartbeat freshness, and workspace cards are liveness projections and do not prove task completion.              | high       | `source:local:session-supervision`                            |
-| `claim:orchestration:timeout-checkpoint`     | procedure | Treat a bounded event-wait timeout as a supervision checkpoint and preserve the declared wait when its dependency remains valid.            | high       | `source:local:session-supervision`, `source:local:orca-skill` |
-| `claim:orchestration:no-progress-circuit`    | procedure | Repeated unchanged fingerprints require a strategy, owner, or validation-scope change rather than more polling or equivalent Tasks.         | high       | `source:local:session-supervision`, `source:local:efficiency` |
-| `claim:orchestration:validation-locality`    | procedure | After a correction, rerun the smallest invalidated validation scope and reserve the full suite for a stable integration boundary.           | high       | `source:local:efficiency`                                     |
+| Claim ID                                     | Kind      | Statement                                                                                                                                    | Confidence | Source refs                                                          |
+| -------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
+| `claim:orchestration:canonical-completion`   | procedure | Wait for canonical `worker_done`, `escalation`, and `question` events; process and acknowledge each complete delivery before waiting again.  | high       | `source:local:session-supervision`, `source:local:orca-skill`        |
+| `claim:orchestration:liveness-only-terminal` | fact      | Terminal output, TUI idle, heartbeat freshness, and workspace cards are liveness projections and do not prove task completion.               | high       | `source:local:session-supervision`                                   |
+| `claim:orchestration:timeout-checkpoint`     | procedure | Treat a bounded event-wait timeout as a supervision checkpoint and preserve the declared wait when its dependency remains valid.             | high       | `source:local:session-supervision`, `source:local:orca-skill`        |
+| `claim:orchestration:no-progress-circuit`    | procedure | Repeated unchanged fingerprints require a strategy, owner, or validation-scope change rather than more polling or equivalent Tasks.          | high       | `source:local:session-supervision`, `source:local:efficiency`        |
+| `claim:orchestration:validation-locality`    | procedure | After a correction, rerun the smallest invalidated validation scope and reserve the full suite for a stable integration boundary.            | high       | `source:local:efficiency`                                            |
+| `claim:orchestration:conditional-inspector`  | procedure | A stable repeated fingerprint may activate one read-only inspector per Run; timeout alone, liveness output and active declared waits cannot. | high       | `source:local:checkpoint-router`, `source:local:session-supervision` |
+| `claim:orchestration:revision-receipts`      | procedure | Material instruction changes target the exact Dispatch and keep delivery, acknowledgement and plan acceptance as separate receipts.          | high       | `source:local:issue-orchestration`, `source:local:objective-change`  |
 
 ## Sources And Provenance
 
-| Source ID                          | Authority           | Locator                                                                                                      | Revision or observation           | Supports                                                                         | Limitations                                                          |
-| ---------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `source:local:session-supervision` | owner-document      | [Session Execution Supervision Hook](../../loop-architecture/hooks/session-execution-supervision.md)         | repository baseline 2026-08-12    | canonical completion, liveness boundary, timeout checkpoint, no-progress circuit | Provider-neutral; adapters supply concrete commands.                 |
-| `source:local:efficiency`          | owner-document      | [Plan Execution Efficiency Governance](../../loop-architecture/core/plan-execution-efficiency-governance.md) | repository baseline 2026-08-12    | no-progress circuit and validation locality                                      | Does not authorize skipping required acceptance.                     |
-| `source:local:orca-skill`          | runtime-observation | `orca skills get orchestration` and `orca status --json`                                                     | Orca 1.4.179, observed 2026-08-12 | structured blocking wait, delivery acknowledgement, runtime capability           | Must be re-observed after CLI or runtime completion-contract change. |
+| Source ID                          | Authority           | Locator                                                                                                                                      | Revision or observation           | Supports                                                                         | Limitations                                                          |
+| ---------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `source:local:session-supervision` | owner-document      | [Session Execution Supervision Hook](../../loop-architecture/hooks/session-execution-supervision.md)                                         | repository baseline 2026-08-12    | canonical completion, liveness boundary, timeout checkpoint, no-progress circuit | Provider-neutral; adapters supply concrete commands.                 |
+| `source:local:efficiency`          | owner-document      | [Plan Execution Efficiency Governance](../../loop-architecture/core/plan-execution-efficiency-governance.md)                                 | repository baseline 2026-08-12    | no-progress circuit and validation locality                                      | Does not authorize skipping required acceptance.                     |
+| `source:local:orca-skill`          | runtime-observation | `orca skills get orchestration` and `orca status --json`                                                                                     | Orca 1.4.179, observed 2026-08-12 | structured blocking wait, delivery acknowledgement, runtime capability           | Must be re-observed after CLI or runtime completion-contract change. |
+| `source:local:checkpoint-router`   | owner-document      | [Supervision checkpoint router](../../agent-loop/operation/execution-supervision/scripts/supervision_checkpoint.py)                          | schema v1, report-only            | single-inspector activation, suppression and replan routing                      | Consumes normalized facts; performs no Orca or Git effects.          |
+| `source:local:issue-orchestration` | owner-document      | [Issue worktree orchestration](../../agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | loop v3                           | coordinator routing, bounded lanes and dependent fan-in hold                     | Runtime adapter owns actual delivery.                                |
+| `source:local:objective-change`    | owner-document      | [Work objective change contract](../../loop-architecture/package/work-objective-change-contract/README.md)                                   | current baseline                  | revision envelope and receipt separation                                         | Does not grant Task or source authority.                             |
 
 ## Verification Record
 
@@ -69,7 +74,8 @@ command whose process exit is itself the declared completion contract.
 A worker can be alive while its command is unproductive. Event-driven waiting
 removes status polling but does not replace bounded progress checkpoints or
 output validation. A completion event supports settlement; it is not acceptance
-authority.
+authority. The report-only router does not discover Orca facts or perform an
+intervention; composition must preserve those separate capabilities.
 
 ## Invalidation And Refresh
 
@@ -87,3 +93,5 @@ interruption, acceptance, integration, GitHub updates, or human decisions.
 
 - 2026-08-12: Extracted the event-driven supervision and no-progress circuit
   into reusable knowledge for issue execution loops.
+- 2026-08-12: Added conditional single-inspector activation, exact-Dispatch
+  revision receipts, and the startup/MCP-initialization stall regression.

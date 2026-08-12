@@ -1,0 +1,43 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    [output_contract_change, authority_change, activation_false_positive, recurring_startup_stall]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: execution-bottleneck-inspector
+  purpose: 'Classify one repeated no-progress or lifecycle-divergence fingerprint from a digest-bound supervision snapshot and recommend one bounded recovery route.'
+  output_contract: 'execution-bottleneck-inspection-report'
+  output_schema_ref: '../../../agent-loop/operation/execution-supervision/schemas/bottleneck-inspection-report.schema.json'
+  required_evidence:
+    - immutable supervision snapshot ref and digest
+    - run, assignment, task and dispatch refs
+    - progress fingerprint and consecutive checkpoint count
+    - last meaningful progress and liveness observations
+    - bounded activity or declared wait evidence
+    - worker identity, lifecycle, gate and settlement refs
+    - current objective and plan revision
+  skills:
+    - ../../../agent-loop/operation/execution-supervision/skill/execution-supervision-loop-operation/SKILL.md
+    - ../../../loop-architecture/hooks/session-execution-supervision.md
+    - ../../../loop-architecture/hooks/checkpoint-recovery.md
+  stop_conditions:
+    - snapshot or governing revision changed
+    - inspector would need source, Git, terminal, task or gate mutation
+    - raw prompt, reasoning, transcript, credential or provider payload is required
+    - another inspector already owns the same Run and fingerprint
+    - decision requires human, product, security or capability-owner authority
+  model_cost_bounds:
+    allowed_quality_classes: [balanced]
+    allowed_reasoning_efforts: [medium]
+    allowed_service_classes: [standard]
+    max_attempts: 1
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: execution-bottleneck-inspector-cost-envelope
+  reporting:
+    - snapshot, assignment, task, dispatch and fingerprint refs
+    - productive, declared_wait, settlement_pending, blocked, stalled or orphaned classification
+    - evidence quality and missing facts
+    - one of continue, checkpoint, narrow_scope, change_owner, replan, lifecycle_reconciliation or hitl
+    - forbidden actions and residual risk

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "orchestration-supervision-checkpoint/v1",
+  "observedAt": "2026-08-12T04:48:00Z",
+  "runRef": "run:issue-67-shadow",
+  "coordinatorRef": "coordinator:work-orchestration",
+  "snapshotRef": ".collab/memory/supervision/issue-67/checkpoint-3.json",
+  "snapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "evidenceRefs": [
+    "task:read-only-inspector",
+    "dispatch:startup-stall",
+    "observation:bounded-worker-read"
+  ],
+  "delivery": {
+    "state": "timeout",
+    "deliveryRef": null,
+    "messageTypes": [],
+    "acknowledged": false
+  },
+  "policy": {
+    "completionSignal": "orchestration_events",
+    "eventTypes": ["worker_done", "escalation", "question"],
+    "acknowledgeDeliveries": true,
+    "timeoutDisposition": "checkpoint",
+    "terminalStateRole": "liveness_only",
+    "inspectorActivationCheckpoint": 2,
+    "noProgressCheckpointLimit": 3,
+    "maxActiveInspectors": 1,
+    "timeoutAloneActivatesInspector": false
+  },
+  "assignments": [
+    {
+      "id": "assignment:read-only-inspector",
+      "taskRef": "task:read-only-inspector",
+      "dispatchRef": "dispatch:startup-stall",
+      "lifecycleState": "dispatched",
+      "supervisionState": "stalled",
+      "lastMeaningfulProgressAt": null,
+      "lastLivenessAt": "2026-08-12T04:47:59Z",
+      "progressFingerprint": "worker.startup.mcp_initialization_no_progress",
+      "consecutiveNoProgressCheckpoints": 3,
+      "boundedActivity": {
+        "state": "none",
+        "ref": null,
+        "expectedToProduceProgress": false
+      },
+      "declaredWait": null,
+      "workerIdentityResolved": true,
+      "lifecycleDivergence": false,
+      "inspector": {
+        "state": "failed",
+        "dispatchRef": "dispatch:startup-stall",
+        "inspectedFingerprint": "worker.startup.mcp_initialization_no_progress"
+      }
+    }
+  ]
+}

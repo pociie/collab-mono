@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: issue-worktree-orchestration
-version: 2
+version: 3
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -30,6 +30,11 @@ governance:
   observabilityContract: artifacts/loop-architecture/package/operational-observability-contract/README.md
   metricCatalog: artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json
   observabilityReviewHook: artifacts/loop-architecture/hooks/operational-observability-review.md
+  postCompletionLoopRef: artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml
+  lanePlanInputSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json
+  lanePlanDecisionSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-decision.schema.json
+  lanePlannerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py
+  laneInvariantRef: artifacts/agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md
   controlStrength: report_only
 
 agentComposition:
@@ -55,12 +60,15 @@ agentComposition:
           reusable_capability_resolution,
           priority_snapshot,
           plan_slicing,
+          component_inventory,
+          lane_conflict_mapping,
+          capacity_wave_planning,
           dispatch_coordination,
           objective_change_fan_in,
           integration_readiness,
         ]
       nonAuthority: [human_approval, peer_source_write, runtime_activation, pr_merge]
-      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 3, selfClaim: forbidden }
+      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 8, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers:
         [
@@ -85,6 +93,31 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [missing_source_ref, unknown_intent, target_drift, unresolved_invariant]
+    - agentId: execution-bottleneck-inspector
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: execution-bottleneck-classified
+      outputContract: execution-bottleneck-inspection-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [progress_fingerprint_review, lifecycle_anomaly_classification, recovery_recommendation]
+      nonAuthority:
+        [
+          source_write,
+          git_mutation,
+          worker_control,
+          task_mutation,
+          message_acknowledgement,
+          gate_resolution,
+          plan_revision,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [snapshot_drift, raw_evidence_required, duplicate_inspector, human_decision_required]
     - agentId: quality-reviewer
       responsibilityClass: validator
       sourceLayer: project_profile
@@ -127,10 +160,27 @@ preRouteLane:
     - active-phase-plan-materialization
     - plan-readiness-review
     - worktree-and-tool-preflight
+    - component-inventory-and-bounded-lane-plan
     - execution-and-supervision-policy
   conditionalProfiles: [context-curator, skill-router, plan-slicer]
   activationDecision: [execute_now, ask_human, blocked]
   writerFence: execute_now_only
+  lanePlanning:
+    mode: required_before_dispatch
+    inputSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json
+    decisionSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-decision.schema.json
+    plannerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py
+    componentSource: module_boundary_and_active_phase_inventory
+    conflictDimensions: [write_path, semantic_domain, mutable_resource]
+    capacityDimensions: [worker, writer, review, integration, child_worktree, context, total_lane]
+    completionCapabilityPreflight: required
+    completionFailureFallback: coordinator_only_or_hitl
+    worktreePlacement:
+      readOnly: task_root
+      serialWriter: task_root_after_preflight
+      concurrentWriter: isolated_child
+    fanIn: [all_component_lanes, independent_validator, single_integration_owner]
+    authorityEffect: none
   completionPolicy:
     signal: orchestration_events
     eventTypes: [worker_done, escalation, question]
@@ -138,6 +188,51 @@ preRouteLane:
     timeoutDisposition: checkpoint
     terminalStateRole: liveness_only
     prohibitSleepPolling: true
+  inspectorPolicy:
+    mode: conditional_report_only
+    profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
+    activationSignals: [repeated_no_progress_fingerprint, lifecycle_divergence]
+    timeoutAloneActivates: false
+    maxActivePerRun: 1
+    minimumRepeatedCheckpoints: 2
+    outputContract: execution-bottleneck-inspection-report
+    interventionOwner: work-orchestration-coordinator
+    prohibitDirectEffects:
+      [
+        source_write,
+        git_mutation,
+        terminal_input,
+        worker_stop,
+        task_mutation,
+        delivery_acknowledgement,
+        gate_resolution,
+      ]
+  instructionRevisionPolicy:
+    envelopeRef: artifacts/loop-architecture/package/work-objective-change-contract/README.md
+    target: exact_dispatch
+    requireDeliveryReceipt: true
+    requireAcknowledgementReceipt: true
+    holdScope: dependent_fan_in_only
+  postCompletionPolicy:
+    mode: always_after_completion_or_delivery_event
+    invariantRef: artifacts/agent-loop/operation/post-completion-reconciliation/invariants/post-completion-invariants.md
+    snapshotSchemaRef: artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-snapshot.schema.json
+    decisionSchemaRef: artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-decision.schema.json
+    routerRef: artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py
+    triggers:
+      [
+        worker_done,
+        phase_accepted,
+        pr_opened,
+        pr_updated,
+        pr_merged,
+        post_merge_observed,
+        close_requested,
+      ]
+    parallelFollowUpLanes: [knowledge_publication, work_item_reconciliation, resource_settlement]
+    finalFanIn: session_close
+    requireProviderRereadBeforeMutation: true
+    prohibitCompletionCollapse: true
 
 phases:
   - id: pre-route-intake
@@ -146,18 +241,31 @@ phases:
   - id: snapshot-and-prioritize
     parallelism: serial
     outputs: [normalized-work-item-graph, priority-reasons, concurrency-budget]
+  - id: derive-bounded-lane-plan
+    parallelism: serial_single_owner
+    outputs: [component-inventory, conflict-graph, capacity-waves, worktree-placement, hitl-needs]
   - id: slice-and-isolate
     parallelism: serial
     outputs: [revision-bound-plan, assignments, worktree-and-claim-map]
   - id: execute-and-coordinate
     parallelism: bounded_parallel
-    outputs: [contributions, objective-change-receipts, checkpoints]
+    outputs: [contributions, objective-change-receipts, checkpoints, bottleneck-inspection-reports]
   - id: semantic-fan-in
     parallelism: read_only_parallel_then_single_owner
     outputs: [semantic-reconciliation, clean-integration-candidate]
   - id: validate-and-publish
     parallelism: bounded_validation
     outputs: [validation-receipts, branch-and-pr-evidence, work-item-reconciliation]
+  - id: reconcile-and-close
+    parallelism: bounded_parallel_distinct_owners_then_serial_close
+    outputs:
+      [
+        post-merge-verification,
+        knowledge-publication,
+        work-item-reconciliation,
+        resource-settlement,
+        close-readiness,
+      ]
 
 toolBindings:
   requiredCapabilities:
@@ -174,14 +282,28 @@ metrics:
   - coordination.objective_change_convergence_seconds
   - coordination.stale_revision_attempt_count
   - coordination.ownership_conflict_count
+  - coordination.event_wait_timeout_checkpoint_count
+  - coordination.inspector_activation_count
+  - coordination.inspector_suppression_count
+  - coordination.planned_lane_count
+  - coordination.planned_wave_count
+  - coordination.component_coverage_ratio
+  - coordination.completion_capability_preflight_failure_count
+  - coordination.dispatch_placement_mismatch_count
   - quality.first_pass_validation_ratio
   - quality.acceptance_evidence_coverage_ratio
   - quality.semantic_invariant_coverage_ratio
   - quality.telemetry_join_coverage_ratio
   - recovery.task_worker_state_divergence_count
+  - recovery.no_progress_limit_count
   - recovery.resource_release_seconds
   - delivery.integration_conflict_count
   - delivery.unintegrated_contribution_count
+  - delivery.pr_review_wait_seconds
+  - delivery.merge_to_post_merge_verification_seconds
+  - coordination.follow_up_reconciliation_seconds
+  - recovery.worktree_retirement_seconds
+  - quality.post_completion_convergence_coverage_ratio
 metricGuardrails:
   - metrics_do_not_decide_completion
   - unknown_is_not_zero

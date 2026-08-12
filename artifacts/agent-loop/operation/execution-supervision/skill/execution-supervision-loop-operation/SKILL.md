@@ -17,6 +17,8 @@ validation, recovery or integration checkpoint.
 - governing-contract digest and required gates;
 - referenced HITL decision packets;
 - expected and observed toolchain.
+- canonical Delivery state, repeated progress fingerprint, checkpoint count,
+  bounded activity or declared wait, and current inspector disposition.
 
 ## Procedure
 
@@ -26,9 +28,13 @@ validation, recovery or integration checkpoint.
    payloads.
 4. Derive snapshot and assignment-set digests.
 5. Run the report-only evaluator.
-6. Preserve every reason while selecting the strongest primary decision.
-7. Route the report to the existing coordinator or capability owner.
-8. After an authorized intervention, capture a new snapshot before resume.
+6. For an orchestration timeout or Delivery, run the checkpoint router. Process
+   an unacknowledged Delivery before considering inspection.
+7. Activate no more than one inspector only when the router returns
+   `dispatch_inspector`; bind it to the exact snapshot and fingerprint.
+8. Preserve every reason while selecting the strongest primary decision.
+9. Route the report to the existing coordinator or capability owner.
+10. After an authorized intervention, capture a new snapshot before resume.
 
 ## Guardrails
 
@@ -39,6 +45,9 @@ validation, recovery or integration checkpoint.
 - Do not send terminal input, stop workers or resolve gates from a report-only
   result.
 - Do not rewrite an earlier snapshot after the workspace changes.
+- Do not activate an inspector from elapsed duration or timeout alone.
+- Do not redispatch an inspector after the same fingerprint reaches its limit
+  or the prior inspector fails without an environment change.
 
 ## Output
 

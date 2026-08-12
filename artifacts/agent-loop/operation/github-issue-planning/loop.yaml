@@ -50,11 +50,11 @@ agentComposition:
       escalationTriggers:
         [missing_owner, contradictory_source, unknown_effect, material_priority_dispute]
     - agentId: context-curator
-      responsibilityClass: investigator
+      responsibilityClass: specialist
       sourceLayer: project_profile
       profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
       activation: conditional
-      authorityMode: read_only
+      authorityMode: advisory
       outcomeContract: bounded-knowledge-context
       outputContract: knowledge-context-and-store-change-proposal
       parentAgentId: work-orchestration-coordinator
@@ -73,11 +73,11 @@ agentComposition:
       commitBoundary: none
       escalationTriggers: [source_unavailable, sensitive_content, conflicting_revision]
     - agentId: plan-slicer
-      responsibilityClass: planner
+      responsibilityClass: domain_lead
       sourceLayer: project_profile
       profileRef: artifacts/agents/agent-operation/agents/plan-slicer.yaml
       activation: conditional
-      authorityMode: recommendation_only
+      authorityMode: bounded_owner
       outcomeContract: bounded-work-item-contract
       outputContract: issue-handoff-draft
       parentAgentId: work-orchestration-coordinator
@@ -103,8 +103,22 @@ agentComposition:
       commitBoundary: none
       escalationTriggers:
         [missing_reference, circular_dependency, authority_amplification, unsafe_context]
-  humanGates:
-    [material_priority_change, external_effect, destructive_operation, production_activation]
+    - agentId: document-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/document-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-issue-handoff-document-integrated
+      outputContract: shared-document-publication-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_document_publication, target_claim, commit_set]
+      nonAuthority:
+        [issue_provider_mutation, material_priority, runtime_dispatch, external_effect_approval]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_draft, target_drift, stage_scope_conflict]
+  humanGates: [product_direction, destructive_operation, production_release]
 
 phases:
   - id: snapshot-and-reconcile

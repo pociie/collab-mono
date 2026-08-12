@@ -47,6 +47,17 @@ def valid_record():
         "execution": {
             "surface": "orca_orchestration",
             "lanes": ["writer", "independent-validator"],
+            "lanePlan": {
+                "inputRef": ".collab/memory/lane-plan/issue-52-input.json",
+                "inputDigest": digest,
+                "decisionRef": ".collab/memory/lane-plan/issue-52-decision.json",
+                "decisionDigest": digest,
+                "decision": "execute_serial",
+                "componentCount": 1,
+                "coveredComponentCount": 1,
+                "completionCapabilityRef": ".collab/memory/preflight/orca-completion-smoke.json",
+                "fallback": "coordinator_only",
+            },
             "validationLadder": ["focused tests", "integration acceptance"],
             "supervision": {
                 "completionSignal": "orchestration_events",
@@ -55,6 +66,54 @@ def valid_record():
                 "timeoutDisposition": "checkpoint",
                 "terminalStateRole": "liveness_only",
                 "noProgressCheckpointLimit": 2,
+                "inspectorPolicy": {
+                    "mode": "conditional_report_only",
+                    "profileRef": "artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml",
+                    "activationSignals": ["repeated_no_progress_fingerprint", "lifecycle_divergence"],
+                    "timeoutAloneActivates": False,
+                    "maxActivePerRun": 1,
+                    "minimumRepeatedCheckpoints": 2,
+                    "interventionOwner": "work-orchestration-coordinator",
+                },
+                "instructionRevision": {
+                    "envelopeRef": "artifacts/loop-architecture/package/work-objective-change-contract/README.md",
+                    "target": "exact_dispatch",
+                    "requireDeliveryReceipt": True,
+                    "requireAcknowledgementReceipt": True,
+                    "holdScope": "dependent_fan_in_only",
+                },
+            },
+            "postCompletion": {
+                "mode": "always_after_completion_or_delivery_event",
+                "loopRef": "artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml",
+                "snapshotSchemaRef": "artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-snapshot.schema.json",
+                "decisionSchemaRef": "artifacts/agent-loop/operation/post-completion-reconciliation/schemas/post-completion-decision.schema.json",
+                "triggers": [
+                    "worker_done",
+                    "phase_accepted",
+                    "pr_opened",
+                    "pr_updated",
+                    "pr_merged",
+                    "post_merge_observed",
+                    "close_requested",
+                ],
+                "parallelFollowUpLanes": [
+                    "knowledge_publication",
+                    "work_item_reconciliation",
+                    "resource_settlement",
+                ],
+                "finalFanIn": "session_close",
+                "requireProviderRereadBeforeMutation": True,
+                "completionAxes": [
+                    "dispatch",
+                    "candidate",
+                    "delivery",
+                    "post_merge",
+                    "knowledge",
+                    "work_item",
+                    "resources",
+                    "lifecycle",
+                ],
             },
         },
         "decision": "execute_now",
@@ -86,6 +145,52 @@ class IssueExecutionIntakeTest(unittest.TestCase):
         record["preflight"]["decision"] = "read_only"
         errors = MODULE.validate(record)
         self.assertIn("execute_now requires a writable preflight decision", errors)
+
+    def test_execute_now_requires_complete_component_coverage(self):
+        record = valid_record()
+        record["execution"]["lanePlan"]["coveredComponentCount"] = 0
+        errors = MODULE.validate(record)
+        self.assertTrue(any("cover every declared component" in error for error in errors))
+
+    def test_orchestration_rejects_coordinator_only_plan(self):
+        record = valid_record()
+        record["execution"]["lanePlan"]["decision"] = "execute_coordinator_only"
+        errors = MODULE.validate(record)
+        self.assertTrue(any("executable bounded lane plan" in error for error in errors))
+
+    def test_rejects_timeout_driven_or_duplicate_inspector_policy(self):
+        record = valid_record()
+        record["execution"]["supervision"]["inspectorPolicy"]["timeoutAloneActivates"] = True
+        record["execution"]["supervision"]["inspectorPolicy"]["maxActivePerRun"] = 2
+        errors = MODULE.validate(record)
+        self.assertTrue(any("timeoutAloneActivates" in error for error in errors))
+        self.assertTrue(any("maxActivePerRun" in error for error in errors))
+
+    def test_rejects_instruction_revision_without_ack_receipt(self):
+        record = valid_record()
+        record["execution"]["supervision"]["instructionRevision"]["requireAcknowledgementReceipt"] = False
+        errors = MODULE.validate(record)
+        self.assertTrue(any("requireAcknowledgementReceipt" in error for error in errors))
+
+    def test_rejects_completion_collapse_or_missing_follow_up_lane(self):
+        record = valid_record()
+        record["execution"]["postCompletion"]["completionAxes"].remove("work_item")
+        record["execution"]["postCompletion"]["parallelFollowUpLanes"].remove(
+            "knowledge_publication"
+        )
+        errors = MODULE.validate(record)
+        self.assertTrue(any("completionAxes" in error for error in errors))
+        self.assertTrue(any("parallelFollowUpLanes" in error for error in errors))
+
+    def test_rejects_post_completion_without_provider_reread(self):
+        record = valid_record()
+        record["execution"]["postCompletion"][
+            "requireProviderRereadBeforeMutation"
+        ] = False
+        errors = MODULE.validate(record)
+        self.assertTrue(
+            any("requireProviderRereadBeforeMutation" in error for error in errors)
+        )
 
     def test_rejects_schema_bypass_before_execute_now_semantics(self):
         record = valid_record()

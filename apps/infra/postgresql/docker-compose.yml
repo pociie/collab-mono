@@ -1,0 +1,25 @@
+services:
+  postgresql:
+    image: postgres:17.10-alpine3.23
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-collab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-collab_local}
+      POSTGRES_USER: ${POSTGRES_USER:-collab}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready --quiet --host=127.0.0.1 --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+    stop_grace_period: 10s
+
+volumes:
+  postgresql-data:
+    name: ${POSTGRES_VOLUME_NAME:-collab_postgresql_data}

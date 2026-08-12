@@ -7,6 +7,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  Optional,
   Param,
   Post,
   Req,
@@ -27,6 +28,7 @@ import {
   type ReportSecurityHttpRequest,
 } from './adapters/inbound/http/report-http-security.js';
 import { REPORT_SECURITY_OPTIONS, REPORT_SESSIONS } from './providers/report.tokens.js';
+import { ReportingPrismaClientService } from './composition/runtime/reporting-prisma-client.service.js';
 
 interface DeployMissionBody {
   reportId: string;
@@ -60,6 +62,9 @@ export class ReportHttpController {
     private readonly sessions: ReportSessionAuthorityReader,
     @Inject(REPORT_SECURITY_OPTIONS)
     private readonly security: ReportingSecurityOptions,
+    @Optional()
+    @Inject(ReportingPrismaClientService)
+    private readonly database?: ReportingPrismaClientService,
   ) {}
 
   /**
@@ -68,10 +73,7 @@ export class ReportHttpController {
    */
   @Post('deploy')
   @HttpCode(201)
-  async deployMission(
-    @Body() body: DeployMissionBody,
-    @Req() request: ReportSecurityHttpRequest,
-  ) {
+  async deployMission(@Body() body: DeployMissionBody, @Req() request: ReportSecurityHttpRequest) {
     requireExactTrustedOrigin(request, this.security.trustedOrigins);
     const subject = await this.requireSubject(request);
     if (!body?.reportId || !body?.teamId || !body?.missionId || !body?.title) {
@@ -104,15 +106,15 @@ export class ReportHttpController {
 
   @Get('health')
   @HttpCode(200)
-  health() {
+  async health() {
+    if (this.database && !(await this.database.isReady())) {
+      throw safeReportHttpException(HttpStatus.SERVICE_UNAVAILABLE, 'service.unavailable', true);
+    }
     return { ok: true };
   }
 
   @Get(':reportId')
-  async getReport(
-    @Param('reportId') reportId: string,
-    @Req() request: ReportSecurityHttpRequest,
-  ) {
+  async getReport(@Param('reportId') reportId: string, @Req() request: ReportSecurityHttpRequest) {
     const subject = await this.requireSubject(request);
     if (!reportId) {
       throw safeReportHttpException(HttpStatus.NOT_FOUND, 'resource.not-found');
@@ -143,7 +145,9 @@ export class ReportHttpController {
     return subject;
   }
 
-  private requireAccess(decision: ReturnType<typeof authorizeReportResource>): asserts decision is Extract<
+  private requireAccess(
+    decision: ReturnType<typeof authorizeReportResource>,
+  ): asserts decision is Extract<
     ReturnType<typeof authorizeReportResource>,
     { readonly allowed: true }
   > {

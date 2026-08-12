@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "orchestration-supervision-checkpoint.schema.json",
+  "title": "Orchestration Supervision Checkpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "observedAt",
+    "runRef",
+    "coordinatorRef",
+    "snapshotRef",
+    "snapshotDigest",
+    "evidenceRefs",
+    "delivery",
+    "policy",
+    "assignments"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "orchestration-supervision-checkpoint/v1" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "runRef": { "$ref": "#/$defs/ref" },
+    "coordinatorRef": { "$ref": "#/$defs/ref" },
+    "snapshotRef": { "$ref": "#/$defs/ref" },
+    "snapshotDigest": { "$ref": "#/$defs/digest" },
+    "evidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "delivery": { "$ref": "#/$defs/delivery" },
+    "policy": { "$ref": "#/$defs/policy" },
+    "assignments": { "type": "array", "items": { "$ref": "#/$defs/assignment" } }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[^\\r\\n]+$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "nullableRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+    "nullableDateTime": {
+      "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "deliveryRef", "messageTypes", "acknowledged"],
+      "properties": {
+        "state": { "enum": ["received", "timeout"] },
+        "deliveryRef": { "$ref": "#/$defs/nullableRef" },
+        "messageTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["worker_done", "escalation", "question"] }
+        },
+        "acknowledged": { "type": "boolean" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completionSignal",
+        "eventTypes",
+        "acknowledgeDeliveries",
+        "timeoutDisposition",
+        "terminalStateRole",
+        "inspectorActivationCheckpoint",
+        "noProgressCheckpointLimit",
+        "maxActiveInspectors",
+        "timeoutAloneActivatesInspector"
+      ],
+      "properties": {
+        "completionSignal": { "const": "orchestration_events" },
+        "eventTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["worker_done", "escalation", "question"] }
+        },
+        "acknowledgeDeliveries": { "const": true },
+        "timeoutDisposition": { "const": "checkpoint" },
+        "terminalStateRole": { "const": "liveness_only" },
+        "inspectorActivationCheckpoint": { "type": "integer", "minimum": 2 },
+        "noProgressCheckpointLimit": { "type": "integer", "minimum": 2 },
+        "maxActiveInspectors": { "const": 1 },
+        "timeoutAloneActivatesInspector": { "const": false }
+      }
+    },
+    "boundedActivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "ref", "expectedToProduceProgress"],
+      "properties": {
+        "state": { "enum": ["active", "none"] },
+        "ref": { "$ref": "#/$defs/nullableRef" },
+        "expectedToProduceProgress": { "type": "boolean" }
+      }
+    },
+    "declaredWait": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["ownerRef", "wakeCondition", "nextCheckRef"],
+      "properties": {
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "wakeCondition": { "$ref": "#/$defs/ref" },
+        "nextCheckRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "inspector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "dispatchRef", "inspectedFingerprint"],
+      "properties": {
+        "state": { "enum": ["none", "active", "completed", "failed"] },
+        "dispatchRef": { "$ref": "#/$defs/nullableRef" },
+        "inspectedFingerprint": { "$ref": "#/$defs/nullableRef" }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "taskRef",
+        "dispatchRef",
+        "lifecycleState",
+        "supervisionState",
+        "lastMeaningfulProgressAt",
+        "lastLivenessAt",
+        "progressFingerprint",
+        "consecutiveNoProgressCheckpoints",
+        "boundedActivity",
+        "declaredWait",
+        "workerIdentityResolved",
+        "lifecycleDivergence",
+        "inspector"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" },
+        "lifecycleState": { "enum": ["queued", "dispatched", "completed", "failed", "blocked"] },
+        "supervisionState": {
+          "enum": [
+            "productive",
+            "declared_wait",
+            "settlement_pending",
+            "blocked",
+            "stalled",
+            "orphaned"
+          ]
+        },
+        "lastMeaningfulProgressAt": { "$ref": "#/$defs/nullableDateTime" },
+        "lastLivenessAt": { "$ref": "#/$defs/nullableDateTime" },
+        "progressFingerprint": { "$ref": "#/$defs/nullableRef" },
+        "consecutiveNoProgressCheckpoints": { "type": "integer", "minimum": 0 },
+        "boundedActivity": { "$ref": "#/$defs/boundedActivity" },
+        "declaredWait": { "$ref": "#/$defs/declaredWait" },
+        "workerIdentityResolved": { "type": "boolean" },
+        "lifecycleDivergence": { "type": "boolean" },
+        "inspector": { "$ref": "#/$defs/inspector" }
+      }
+    }
+  }
+}

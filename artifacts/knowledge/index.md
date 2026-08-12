@@ -11,6 +11,8 @@ tool mutation.
 | `knowledge:governance:repository-policy`                     | `procedure` | current | provenance, confidence, retention, publication, guardrail           | [Knowledge repository policy](governance/knowledge-repository-policy.md)                               |
 | `knowledge:operation:evidence-cross-validation`              | `procedure` | current | evidence, source, agent-pattern, contradiction, assurance           | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md)       |
 | `knowledge:operation:event-driven-orchestration`             | `procedure` | current | orchestration, supervision, event-wait, no-progress, cost           | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md)         |
+| `knowledge:operation:bounded-parallel-lane-planning`         | `procedure` | current | component, parallel-lane, capacity, context, worktree               | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                         |
+| `knowledge:operation:post-completion-reconciliation`         | `procedure` | current | completion, PR, post-merge, knowledge, issue, settlement            | [Post-completion reconciliation](operations/post-completion-reconciliation.md)                         |
 | `knowledge:operation:task-context-knowledge-reuse`           | `procedure` | current | knowledge-reuse, context, applicability, budget, feedback           | [Task-context knowledge reuse](operations/task-context-knowledge-reuse.md)                             |
 | `knowledge:operation:knowledge-projection-contextualization` | `procedure` | current | projection, contextualization, roles, derivation, execution-context | [Knowledge projection and contextualization](operations/knowledge-projection-and-contextualization.md) |
 
@@ -23,11 +25,12 @@ tool mutation.
 
 ## Architecture And Domain
 
-| Knowledge ID                                       | Type               | Status  | Tags                                                       | Page                                                                                                     |
-| -------------------------------------------------- | ------------------ | ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `knowledge:architecture:characteristics-tradeoffs` | `decision-context` | current | quality-attribute, tradeoff, ATAM, emergent-value          | [Architecture characteristics and tradeoffs](architecture/architecture-characteristics-and-tradeoffs.md) |
-| `knowledge:architecture:decision-records`          | `decision-context` | current | ADR, rationale, consequence, supersession                  | [Architecture decision records](architecture/architecture-decision-records.md)                           |
-| `knowledge:domain:ddd-strategic-design`            | `concept`          | current | DDD, Core-Domain, Domain-Vision-Statement, Bounded-Context | [DDD strategic design](domain/ddd-strategic-design.md)                                                   |
+| Knowledge ID                                               | Type               | Status  | Tags                                                                  | Page                                                                                                                 |
+| ---------------------------------------------------------- | ------------------ | ------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `knowledge:architecture:characteristics-tradeoffs`         | `decision-context` | current | quality-attribute, tradeoff, ATAM, emergent-value                     | [Architecture characteristics and tradeoffs](architecture/architecture-characteristics-and-tradeoffs.md)             |
+| `knowledge:architecture:decision-records`                  | `decision-context` | current | ADR, rationale, consequence, supersession                             | [Architecture decision records](architecture/architecture-decision-records.md)                                       |
+| `knowledge:architecture:nestjs-prisma-postgresql-platform` | `system`           | current | NestJS, Prisma, PostgreSQL, configuration, migration, testing, Docker | [NestJS, Prisma, and PostgreSQL application platform](architecture/nestjs-prisma-postgresql-application-platform.md) |
+| `knowledge:domain:ddd-strategic-design`                    | `concept`          | current | DDD, Core-Domain, Domain-Vision-Statement, Bounded-Context            | [DDD strategic design](domain/ddd-strategic-design.md)                                                               |
 
 ## Tools
 
