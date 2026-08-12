@@ -83,6 +83,16 @@ A label or issue checkbox is durable triage context only. Before source work,
 refresh the immutable base and run worktree settlement. Multi-phase roadmap
 issues select and link a phase contract; they do not become writer assignments.
 
+Before any ready issue opens a writer lane, run the always-on pre-route intake
+from
+[`issue-worktree-orchestration`](../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md).
+It must bind a bounded knowledge packet, reusable loop/agent inventory, one
+active phase plan and readiness decision, worktree/tool preflight, validation
+ladder, a validated component-derived lane plan, and event-driven supervision policy into a valid
+`issue-execution-intake/v1` record. Only `execute_now` permits dispatch;
+`ask_human` publishes one consolidated HITL request and `blocked` records the
+resume condition.
+
 Use a written plan before:
 
 - moving package paths;
@@ -191,6 +201,24 @@ single-owner.
 - Do not let parallel lanes create competing plan documents.
 - If two lanes need the same file, stop and merge the work into one owner.
 
+Before naming or dispatching subagents, inventory the in-scope components from
+the module boundary map and active phase contract. A component entry names its
+owner, source paths, semantic conflict domains, mutable resources, output
+contract, validation boundary, shared-contract refs, dependencies, and bounded
+context estimate. Do not create a lane merely because a role name sounds
+specialized, and do not use the number of directories, retained workers, or
+available terminals as the component count.
+
+Run the report-only bounded lane planner in
+`artifacts/agent-loop/operation/issue-worktree-orchestration/` before creating
+Tasks. Freeze shared-contract decisions first; build writer conflict edges for
+overlapping paths, semantic domains, or mutable resources; then schedule waves
+within the smallest worker, writer, review, integration, child-worktree,
+context, and total-lane capacity. Every component must appear exactly once in
+coverage. Every Task records explicit dependencies, including an independent
+validator that depends on all component lanes and a single integration owner
+that depends on validator acceptance.
+
 Before parallel repository work, use the
 [shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
 The task root is the default execution surface: coordinator, researchers, one
@@ -230,6 +258,25 @@ The coordinator is the only run consumer. Workers publish through their
 assigned dispatch capability and must not bind or acknowledge the coordinator
 run. Continue to the next phase only after independent revalidation and scoped
 commit integration, not after worker completion alone.
+
+Supervise active Dispatches through the canonical `worker_done`, `escalation`
+and `question` Delivery stream. Use a bounded blocking event wait; treat a
+timeout as an immutable checkpoint and never replace it with `sleep` plus
+terminal or status polling. Track meaningful progress separately from
+liveness. After a stable fingerprint repeats at least twice, the report-only
+checkpoint router may request one read-only bottleneck inspector for the Run.
+Productive bounded activity, a valid declared wait, or an existing inspector
+suppresses activation. Reaching the configured limit routes to replan or HITL,
+not another equivalent Task.
+
+Before a parallel wave, smoke-test both placement and completion on one bounded
+probe: the requested exact worktree selector must match the worker-start receipt,
+the Task input must become the active agent instruction, and a completion signal
+must be accepted with the expected Dispatch capability. `input_accepted`, a
+running terminal, or an idle TUI does not prove those three facts. On a repeated
+placement, input-delivery, or `worker_done` capability fingerprint, stop the
+wave and choose the declared coordinator-only or alternate-adapter fallback;
+do not redispatch equivalent workers or poll their terminals.
 
 For cross-worktree fan-in or an external pull request, freeze one delivery
 target contract before integration. Record the integration owner, accepted
@@ -276,6 +323,40 @@ and a Git worktree is not Orca lineage. External tools bind through
 `tool-adapter-contract`; procedural extensions are allowed only for a declared
 dynamic gap and must retain deterministic, authority, sandbox, evidence, and
 fallback boundaries.
+
+## Post-Completion Reconciliation
+
+After `worker_done`, phase acceptance, PR publication/update, merge,
+post-merge observation, or a close request, run
+`artifacts/agent-loop/operation/post-completion-reconciliation/`. Do not mark
+the session or work item completed from one of those events alone.
+
+Evaluate these axes independently:
+
+1. exact Dispatch settlement and worker release, retention, or transfer;
+2. exact candidate commit/tree and independent validation;
+3. PR publication, checks, review and digest-bound merge decision;
+4. target reachability and required smoke/deploy verification;
+5. knowledge change validation/publication;
+6. GitHub work-item DoD, child and successor reconciliation;
+7. worker, claim, effect, branch and worktree settlement;
+8. canonical/projection convergence, close checkpoint and final report.
+
+After merge and target verification, the knowledge, work-item and resource
+lanes may collect and write through distinct non-overlapping owners in bounded
+parallel. Serialize their fan-in before canonical session close. A
+`not_required` lane is terminal evidence; `unknown`, `unavailable`, `blocked`,
+or divergent state is not.
+
+Use the report-only router for a closed next-action recommendation. Its result
+does not acknowledge a Delivery, accept a candidate, merge a PR, publish
+knowledge, close an issue/session, release a resource, delete a branch, or
+remove a worktree. Re-read the owning runtime or provider after each effect.
+
+PR merge, public-contract, production, destructive cleanup, legal hold, and
+canonical lifecycle recovery remain HITL or named external-authority gates.
+Issue closure, session close, and worktree retirement require separate
+receipts.
 
 ## Repeated Confusion Rule
 

@@ -19,6 +19,11 @@ worker settlement.
    [phase_operation_decision.py](./scripts/phase_operation_decision.py), and
    validate a proposed transition with
    [phase_transition_record_report.py](./scripts/phase_transition_record_report.py).
+7. Before retaining or publishing phase evidence, bind the decision-authorized,
+   exact-candidate-validated
+   [runtime evidence policy](./references/phase-runtime-evidence-policy.md) and
+   validate its packet with
+   [check_phase_runtime_evidence_policy.py](./scripts/check_phase_runtime_evidence_policy.py).
 
 New transition decisions use the
 [v2 transition schema](./schemas/phase-transition-record-v2.schema.json), which
@@ -37,6 +42,10 @@ bound to the current plan, phase revision, and snapshot evidence.
 Mutable attempts, workers, heartbeats, retry counts, fingerprints, release
 state, decisions, and HITL wait state belong under the owning Run's
 `.collab/memory` namespace. Do not copy live Run output into this package.
+SQLite retains append-only metadata and receipts, approved artifact storage
+retains classified content bytes, and tracked knowledge surfaces accept only
+sanitized summaries. The report-only policy does not perform collection,
+access, expiry, deletion, legal hold, publication, migration, or activation.
 
 ## Validation
 
@@ -47,6 +56,10 @@ python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_runtime_projection.py
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_transition_record_report.py
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_plan_documents.py
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/test_check_phase_runtime_evidence_policy.py
 node artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_schemas.cjs
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_runtime_evidence_policy.py \
+  --input artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-evidence-policy.example.json \
+  --strict
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py docs/plan/harness/phase-transition-stabilization
 ```

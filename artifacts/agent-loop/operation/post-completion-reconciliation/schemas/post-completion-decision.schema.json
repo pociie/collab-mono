@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "post-completion-decision.schema.json",
+  "title": "Post-Completion Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "snapshotRef",
+    "decision",
+    "reasonCodes",
+    "activeLanes",
+    "blockedLanes",
+    "requiredHumanGates",
+    "nextActionCode",
+    "authorityEffect",
+    "canCloseSession",
+    "terminal"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "post-completion-decision/v1" },
+    "snapshotRef": { "type": "string", "minLength": 1 },
+    "decision": {
+      "enum": [
+        "settle_execution",
+        "reconcile_lifecycle",
+        "validate_candidate",
+        "correct_candidate",
+        "route_delivery",
+        "await_review_events",
+        "reconcile_delivery_state",
+        "require_hitl",
+        "verify_post_merge",
+        "recover_post_merge",
+        "run_follow_up_lanes",
+        "close_session",
+        "completed"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+    },
+    "activeLanes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/lane" } },
+    "blockedLanes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/lane" } },
+    "requiredHumanGates": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "merge",
+          "product_direction",
+          "public_contract",
+          "production_release",
+          "destructive_cleanup",
+          "legal_hold",
+          "canonical_recovery"
+        ]
+      }
+    },
+    "nextActionCode": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "authorityEffect": { "const": "none" },
+    "canCloseSession": { "type": "boolean" },
+    "terminal": { "type": "boolean" }
+  },
+  "$defs": {
+    "lane": {
+      "enum": [
+        "completion_intake",
+        "candidate_validation",
+        "pr_delivery",
+        "pr_review",
+        "merge_decision",
+        "post_merge_verification",
+        "knowledge_publication",
+        "work_item_reconciliation",
+        "resource_settlement",
+        "lifecycle_reconciliation",
+        "session_close"
+      ]
+    }
+  }
+}

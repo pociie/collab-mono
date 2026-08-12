@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bottleneck-inspection-request.schema.json",
+  "title": "Bottleneck Inspection Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestRef",
+    "runRef",
+    "assignmentRef",
+    "taskRef",
+    "dispatchRef",
+    "snapshotRef",
+    "snapshotDigest",
+    "progressFingerprint",
+    "checkpointCount",
+    "evidenceRefs",
+    "authorityMode",
+    "allowedActions",
+    "forbiddenActions",
+    "outputContract"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "bottleneck-inspection-request/v1" },
+    "requestRef": { "$ref": "#/$defs/ref" },
+    "runRef": { "$ref": "#/$defs/ref" },
+    "assignmentRef": { "$ref": "#/$defs/ref" },
+    "taskRef": { "$ref": "#/$defs/ref" },
+    "dispatchRef": { "$ref": "#/$defs/ref" },
+    "snapshotRef": { "$ref": "#/$defs/ref" },
+    "snapshotDigest": { "$ref": "#/$defs/digest" },
+    "progressFingerprint": { "$ref": "#/$defs/ref" },
+    "checkpointCount": { "type": "integer", "minimum": 2 },
+    "evidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "authorityMode": { "const": "independent_validation" },
+    "allowedActions": {
+      "const": ["read_canonical_runtime_facts", "read_bounded_worker_output", "emit_report"]
+    },
+    "forbiddenActions": {
+      "const": [
+        "source_write",
+        "git_mutation",
+        "terminal_input",
+        "worker_stop",
+        "task_mutation",
+        "delivery_acknowledgement",
+        "gate_resolution"
+      ]
+    },
+    "outputContract": { "const": "execution-bottleneck-inspection-report" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[^\\r\\n]+$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

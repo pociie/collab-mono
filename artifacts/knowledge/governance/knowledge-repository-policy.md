@@ -7,7 +7,7 @@
 - Status: `current`
 - Scope: `artifacts/knowledge and its loop consumers`
 - Owners: `architecture governance and knowledge publication owners`
-- Tags: `knowledge, provenance, confidence, cross-validation, publication, guardrail`
+- Tags: `knowledge, provenance, confidence, cross-validation, retention, publication, guardrail`
 - Last reviewed: `2026-08-12`
 - Review cadence: `180 days or on contract/source-policy change`
 - Content revision: `initial artifact-store policy 2026-08-12`
@@ -28,21 +28,24 @@ and external effects remain outside this policy.
 
 ## Knowledge Claims
 
-| Claim ID                            | Kind      | Statement                                                                                                                                                             | Confidence | Source refs                                                            |
-| ----------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
-| `claim:policy:provenance`           | fact      | Interchangeable provenance can be modeled as entities, activities, agents, derivation, attribution, revision, and primary-source relationships.                       | high       | `source:w3c:prov-o`                                                    |
-| `claim:policy:contextual-trust`     | fact      | Reliability, transparency, privacy, safety, and other trust characteristics require contextual balancing and broad stakeholder input rather than one universal score. | high       | `source:nist:ai-rmf`                                                   |
-| `claim:policy:authority-separation` | fact      | The local knowledge contract explicitly gives a knowledge context packet no authority effect and separates read, validation, claim, and publication responsibilities. | high       | `source:local:knowledge-contract`, `source:local:knowledge-governance` |
-| `claim:policy:agent-consensus`      | inference | Repetition or agreement among agents is not independent corroboration when they share the same source, model, prompt framing, or stale catalog snapshot.              | high       | `source:nist:ai-rmf`, `source:local:knowledge-governance`              |
+| Claim ID                            | Kind      | Statement                                                                                                                                                                                                               | Confidence | Source refs                                                               |
+| ----------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `claim:policy:provenance`           | fact      | Interchangeable provenance can be modeled as entities, activities, agents, derivation, attribution, revision, and primary-source relationships.                                                                         | high       | `source:w3c:prov-o`                                                       |
+| `claim:policy:contextual-trust`     | fact      | Reliability, transparency, privacy, safety, and other trust characteristics require contextual balancing and broad stakeholder input rather than one universal score.                                                   | high       | `source:nist:ai-rmf`                                                      |
+| `claim:policy:authority-separation` | fact      | The local knowledge contract explicitly gives a knowledge context packet no authority effect and separates read, validation, claim, and publication responsibilities.                                                   | high       | `source:local:knowledge-contract`, `source:local:knowledge-governance`    |
+| `claim:policy:agent-consensus`      | inference | Repetition or agreement among agents is not independent corroboration when they share the same source, model, prompt framing, or stale catalog snapshot.                                                                | high       | `source:nist:ai-rmf`, `source:local:knowledge-governance`                 |
+| `claim:policy:storage-boundary`     | fact      | Artifact knowledge stores only sanitized cross-loop knowledge; runtime metadata, classified content bytes, rebuildable projections, project references, work-item summaries, and plan contracts retain distinct owners. | high       | `source:local:phase-evidence-policy`, `source:local:knowledge-governance` |
+| `claim:policy:tracked-erasure`      | inference | Because tracked Git history cannot guarantee erasure, raw or restricted runtime evidence must be rejected before publication rather than relying on later deletion.                                                     | high       | `source:local:phase-evidence-policy`, `source:local:knowledge-governance` |
 
 ## Sources And Provenance
 
-| Source ID                           | Authority        | Locator                                                                                            | Revision or observation                 | Supports                                                            | Limitations                                                               |
-| ----------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `source:w3c:prov-o`                 | primary-external | [W3C PROV-O Recommendation](https://www.w3.org/TR/prov-o/)                                         | W3C Recommendation, observed 2026-08-12 | `claim:policy:provenance`                                           | Supplies a provenance vocabulary, not this repository workflow.           |
-| `source:nist:ai-rmf`                | primary-external | [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)                                           | NIST AI 100-1, observed 2026-08-12      | `claim:policy:contextual-trust`, `claim:policy:agent-consensus`     | Voluntary AI risk framework; repository controls are a local application. |
-| `source:local:knowledge-contract`   | owner-document   | [Knowledge Context Contract](../../loop-architecture/package/knowledge-context-contract/README.md) | PR knowledge-context/v1 baseline        | `claim:policy:authority-separation`                                 | Report-only until a separately accepted lifecycle promotion.              |
-| `source:local:knowledge-governance` | owner-document   | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                       | current branch revision                 | `claim:policy:authority-separation`, `claim:policy:agent-consensus` | Provider-neutral; this page specializes the artifact store.               |
+| Source ID                            | Authority        | Locator                                                                                                                             | Revision or observation                 | Supports                                                            | Limitations                                                                          |
+| ------------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `source:w3c:prov-o`                  | primary-external | [W3C PROV-O Recommendation](https://www.w3.org/TR/prov-o/)                                                                          | W3C Recommendation, observed 2026-08-12 | `claim:policy:provenance`                                           | Supplies a provenance vocabulary, not this repository workflow.                      |
+| `source:nist:ai-rmf`                 | primary-external | [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)                                                                            | NIST AI 100-1, observed 2026-08-12      | `claim:policy:contextual-trust`, `claim:policy:agent-consensus`     | Voluntary AI risk framework; repository controls are a local application.            |
+| `source:local:knowledge-contract`    | owner-document   | [Knowledge Context Contract](../../loop-architecture/package/knowledge-context-contract/README.md)                                  | PR knowledge-context/v1 baseline        | `claim:policy:authority-separation`                                 | Report-only until a separately accepted lifecycle promotion.                         |
+| `source:local:knowledge-governance`  | owner-document   | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                                                        | current branch revision                 | `claim:policy:authority-separation`, `claim:policy:agent-consensus` | Provider-neutral; this page specializes the artifact store.                          |
+| `source:local:phase-evidence-policy` | owner-document   | [Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md) | Issue #49 report-only v1 baseline       | `claim:policy:storage-boundary`, `claim:policy:tracked-erasure`     | Governs runtime evidence routing; runtime migration and enforcement remain disabled. |
 
 ## Verification Record
 
@@ -71,6 +74,30 @@ Publication outcomes are `accepted`, `accepted-with-limitations`, `revise`, or
 publication owner may publish only after a distinct validation receipt, target
 claim, expected-base check, link/index validation, and sensitive-content scan.
 
+## Evidence Retention And Storage Boundary
+
+`artifacts/knowledge/**` is one sanitized publication destination, not a runtime
+artifact bucket. Apply the
+[Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md)
+before composing operational evidence into a page.
+
+| Surface                      | Knowledge-store relationship                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| `.collab/memory/session.db`  | supplies append-only metadata and opaque evidence refs; it is not copied into pages             |
+| approved artifact store      | owns approved encrypted or content-addressed bytes; pages may cite a non-replayable digest only |
+| `.collab/memory/sessions/**` | supplies private rebuildable views; a projection is never a durable knowledge source by itself  |
+| `artifacts/knowledge/**`     | owns sanitized reusable cross-loop claims, provenance, freshness, and supersession              |
+| `docs/reference/**`          | owns sanitized project- or work-item-specific knowledge linked to stable IDs here               |
+| GitHub                       | owns sanitized handoff and progress summaries, not reusable source truth                        |
+| `docs/plan/**`               | owns plan contracts and history, never mutable evidence state                                   |
+
+The store retains sanitized knowledge until superseded or archived. Restricted
+content, terminal transcripts, user/model payloads, credentials, private
+reasoning, unredacted output, and replayable authority are prohibited in
+tracked pages. If prohibited content is discovered in history, quarantine the
+page, append retraction/supersession evidence, and route any history rewrite
+through a separate security or legal decision.
+
 ## Consumer Guardrails
 
 - Retrieve by objective and scope; do not inject the whole repository by
@@ -90,12 +117,14 @@ claim, expected-base check, link/index validation, and sensitive-content scan.
 - [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)
 - [Knowledge Discovery Hook](../../loop-architecture/hooks/knowledge-discovery.md)
 - [Knowledge Change Publication Hook](../../loop-architecture/hooks/knowledge-change-publication.md)
+- [Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md)
 
 ## Retrieval Cues
 
 `knowledge policy`, `truth`, `provenance`, `source reliability`, `confidence`,
 `cross-validation`, `agent review`, `publication gate`, `stale knowledge`,
-`contradictory claims`, `sensitive content`.
+`contradictory claims`, `sensitive content`, `evidence retention`, `legal hold`,
+`backup purge`, `artifact store`, `runtime metadata`.
 
 ## Unknowns And Conflicts
 
@@ -106,7 +135,8 @@ but content acceptance remains an evidence-backed review decision.
 ## Invalidation And Refresh
 
 Refresh when the knowledge context schema, publication hooks, NIST AI RMF,
-source classification, or sensitive-content policy changes. A stale policy
+source classification, runtime evidence policy, storage adapter, retention or
+legal-hold rule, or sensitive-content policy changes. A stale policy
 holds new publication at `draft` or `quarantine` until reviewed.
 
 ## Non-Authority Boundary
@@ -119,3 +149,5 @@ effects.
 
 - 2026-08-12: Established the artifact knowledge-store assurance and
   publication policy.
+- 2026-08-12: Bound artifact knowledge to the Issue #49 runtime evidence
+  retention, deletion, legal-hold, and tracked-publication boundary.

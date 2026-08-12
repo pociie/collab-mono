@@ -1,0 +1,384 @@
+{
+  "kind": "phase-runtime-evidence-policy/v1",
+  "policyId": "policy:phase-runtime-evidence-retention/v1",
+  "decisionRef": "github:pociie/collab-mono#49:hitl-policy-decision-2026-08-12",
+  "owners": {
+    "policyOwnerRef": "github:judangs",
+    "privacySecurityOwnerRef": "github:judangs",
+    "deletionOwnerRef": "github:judangs",
+    "legalHoldOwnerRef": "github:judangs",
+    "publicationOwnerRef": "github:judangs"
+  },
+  "canonicalRuntimeRoot": ".collab/memory",
+  "compatibilitySurface": {
+    "requestedRoot": ".collab/session",
+    "mode": "disabled",
+    "canonicalOutputRoot": ".collab/memory"
+  },
+  "storageSurfaces": [
+    {
+      "id": "sqlite_metadata_ledger",
+      "locator": ".collab/memory/session.db",
+      "responsibility": "append-only runtime metadata, decisions, lineage, digests, policy state, and receipts",
+      "contentMode": "metadata_only",
+      "tracked": false,
+      "mutable": true,
+      "allowedClassifications": ["internal", "restricted"]
+    },
+    {
+      "id": "artifact_store",
+      "locator": "artifact-store:approved",
+      "responsibility": "classified content-addressed or encrypted content bytes",
+      "contentMode": "approved_content_bytes",
+      "tracked": false,
+      "mutable": true,
+      "allowedClassifications": ["internal", "restricted"]
+    },
+    {
+      "id": "session_projection",
+      "locator": ".collab/memory/sessions/<session-id>",
+      "responsibility": "private rebuildable current-state and query projection",
+      "contentMode": "rebuildable_projection",
+      "tracked": false,
+      "mutable": true,
+      "allowedClassifications": ["internal", "restricted"]
+    },
+    {
+      "id": "artifact_knowledge",
+      "locator": "artifacts/knowledge",
+      "responsibility": "sanitized source-curated knowledge reusable across unrelated loops",
+      "contentMode": "sanitized_cross_loop_knowledge",
+      "tracked": true,
+      "mutable": false,
+      "allowedClassifications": ["public", "internal"]
+    },
+    {
+      "id": "project_reference",
+      "locator": "docs/reference",
+      "responsibility": "sanitized project and work-item specific reusable knowledge",
+      "contentMode": "sanitized_project_knowledge",
+      "tracked": true,
+      "mutable": false,
+      "allowedClassifications": ["public", "internal"]
+    },
+    {
+      "id": "github_work_item",
+      "locator": "github:pociie/collab-mono",
+      "responsibility": "sanitized scope, blocker, decision, validation, and next-action summary",
+      "contentMode": "sanitized_work_item_summary",
+      "tracked": false,
+      "mutable": true,
+      "allowedClassifications": ["public", "internal"]
+    },
+    {
+      "id": "plan_contract",
+      "locator": "docs/plan",
+      "responsibility": "immutable reviewable plan contract and planning history",
+      "contentMode": "plan_contract",
+      "tracked": true,
+      "mutable": false,
+      "allowedClassifications": ["public", "internal"]
+    }
+  ],
+  "accessRoles": [
+    {
+      "id": "project_owner",
+      "defaultView": "metadata_and_digest",
+      "purposeBoundApprovalRequired": true,
+      "accessReceiptRequired": true
+    },
+    {
+      "id": "storage_operator",
+      "defaultView": "operation_only",
+      "purposeBoundApprovalRequired": true,
+      "accessReceiptRequired": true
+    },
+    {
+      "id": "independent_validator",
+      "defaultView": "sanitized_summary",
+      "purposeBoundApprovalRequired": true,
+      "accessReceiptRequired": true
+    },
+    {
+      "id": "developer",
+      "defaultView": "sanitized_summary",
+      "purposeBoundApprovalRequired": true,
+      "accessReceiptRequired": true
+    },
+    {
+      "id": "restricted_content_reviewer",
+      "defaultView": "restricted_content_when_approved",
+      "purposeBoundApprovalRequired": true,
+      "accessReceiptRequired": true
+    }
+  ],
+  "evidenceClasses": [
+    {
+      "id": "decision_checkpoint_recovery_lineage",
+      "handling": "metadata_only",
+      "classification": "internal",
+      "retentionTrigger": "project_end",
+      "retention": "project_lifetime+P1Y",
+      "primarySurfaceId": "sqlite_metadata_ledger",
+      "accessRoleRefs": ["project_owner", "independent_validator"],
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "contribution_validation_acceptance",
+      "handling": "metadata_only",
+      "classification": "internal",
+      "retentionTrigger": "project_end",
+      "retention": "project_lifetime",
+      "primarySurfaceId": "sqlite_metadata_ledger",
+      "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "task_dispatch_worker_lifecycle",
+      "handling": "metadata_only",
+      "classification": "internal",
+      "retentionTrigger": "settlement",
+      "retention": "P1Y",
+      "primarySurfaceId": "sqlite_metadata_ledger",
+      "accessRoleRefs": ["project_owner", "storage_operator"],
+      "publicationSurfaceRefs": ["github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "operational_metric_event",
+      "handling": "metadata_only",
+      "classification": "internal",
+      "retentionTrigger": "observation_window_close",
+      "retention": "P13M",
+      "primarySurfaceId": "sqlite_metadata_ledger",
+      "accessRoleRefs": ["project_owner", "developer"],
+      "publicationSurfaceRefs": ["github_work_item", "artifact_knowledge", "project_reference"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "terminal_transcript",
+      "handling": "approved_encrypted_content",
+      "classification": "restricted",
+      "retentionTrigger": "settlement",
+      "retention": "P30D",
+      "primarySurfaceId": "artifact_store",
+      "accessRoleRefs": ["project_owner", "restricted_content_reviewer"],
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "user_input_model_output",
+      "handling": "approved_encrypted_content",
+      "classification": "restricted",
+      "retentionTrigger": "settlement",
+      "retention": "P30D",
+      "primarySurfaceId": "artifact_store",
+      "accessRoleRefs": ["project_owner", "restricted_content_reviewer"],
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "session_projection_cache",
+      "handling": "rebuildable_projection",
+      "classification": "restricted",
+      "retentionTrigger": "settlement",
+      "retention": "P7D",
+      "primarySurfaceId": "session_projection",
+      "accessRoleRefs": ["storage_operator"],
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "sanitized_cross_loop_knowledge",
+      "handling": "sanitized_tracked_knowledge",
+      "classification": "internal",
+      "retentionTrigger": "supersession_or_archive",
+      "retention": "until_superseded_or_archived",
+      "primarySurfaceId": "artifact_knowledge",
+      "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
+      "publicationSurfaceRefs": ["artifact_knowledge", "github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "sanitized_project_reference",
+      "handling": "sanitized_tracked_knowledge",
+      "classification": "internal",
+      "retentionTrigger": "supersession_or_archive",
+      "retention": "until_superseded_or_archived",
+      "primarySurfaceId": "project_reference",
+      "accessRoleRefs": ["project_owner", "independent_validator", "developer"],
+      "publicationSurfaceRefs": ["project_reference", "github_work_item"],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    },
+    {
+      "id": "prohibited_sensitive_or_authority_content",
+      "handling": "prohibited",
+      "classification": "prohibited",
+      "retentionTrigger": "ingestion",
+      "retention": "P0D",
+      "primarySurfaceId": "none",
+      "accessRoleRefs": ["project_owner"],
+      "publicationSurfaceRefs": [],
+      "promotionBindingRequirements": [
+        "policyDigest",
+        "classification",
+        "accessPurpose",
+        "sourceDigest",
+        "targetDigest",
+        "governingContractDigest",
+        "legalHoldState",
+        "publicationDestination"
+      ]
+    }
+  ],
+  "deletionPolicy": {
+    "automaticExpiry": true,
+    "appendOnlyReceiptRequired": true,
+    "backupPurgeGrace": "P30D",
+    "unknownBackupOutcome": "block_completed_deletion",
+    "primaryDeletionReceiptOutcomes": ["completed", "failed", "unknown"],
+    "backupPurgeReceiptRequired": true,
+    "legalHoldPropagatesToBackups": true,
+    "legalHold": {
+      "suspendsDeletion": true,
+      "scopeRequired": true,
+      "reasonRequired": true,
+      "reviewAtRequired": true,
+      "releaseReceiptRequired": true,
+      "requiredFields": [
+        "ownerRef",
+        "scopeRefs",
+        "reason",
+        "startsAt",
+        "reviewAt",
+        "releaseReceiptRef"
+      ]
+    }
+  },
+  "publicationPolicy": {
+    "allowlistedSurfaces": ["artifact_knowledge", "project_reference", "github_work_item"],
+    "allowedContent": [
+      "sanitized_summary",
+      "digest",
+      "provenance",
+      "limitation",
+      "non_replayable_decision_ref"
+    ],
+    "trackedRawContentProhibited": true,
+    "replayableAuthorityProhibited": true
+  },
+  "invalidationTriggers": [
+    "policy_digest_changed",
+    "policy_owner_changed",
+    "classification_changed",
+    "access_purpose_changed",
+    "source_digest_changed",
+    "target_digest_changed",
+    "evidence_missing_or_expired",
+    "legal_hold_state_changed",
+    "governing_contract_changed",
+    "publication_destination_changed"
+  ],
+  "review": {
+    "cadence": "P180D",
+    "reviewBy": "2027-02-08",
+    "earlyTriggers": [
+      "law_changed",
+      "security_posture_changed",
+      "storage_adapter_changed",
+      "runtime_schema_changed",
+      "publication_boundary_changed"
+    ]
+  },
+  "prohibitedContent": [
+    "credentials",
+    "secrets",
+    "private_reasoning",
+    "unredacted_tool_output",
+    "replayable_authority"
+  ],
+  "authorityEffect": "none"
+}

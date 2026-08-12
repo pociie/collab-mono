@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "post-completion-snapshot/v1",
+  "snapshotRef": "snapshot:post-completion:worker-done-unaccepted",
+  "observedAt": "2026-08-12T00:00:00Z",
+  "objectiveRef": "objective:example:post-completion",
+  "planRevision": 1,
+  "trigger": "worker_done",
+  "axes": {
+    "dispatch": { "state": "settled", "resourceDisposition": "released" },
+    "candidate": { "state": "unmaterialized", "commitRef": null, "validationRef": null },
+    "delivery": {
+      "state": "not_started",
+      "prRef": null,
+      "checksState": "unknown",
+      "reviewState": "unknown",
+      "targetReachability": "unknown"
+    },
+    "postMerge": { "required": true, "state": "pending", "evidenceRef": null },
+    "knowledge": { "required": true, "state": "pending", "changeSetRef": null },
+    "workItem": {
+      "state": "pending",
+      "closureDisposition": "unknown",
+      "unresolvedRequiredChildren": 0
+    },
+    "resources": {
+      "state": "pending",
+      "activeWorkers": 0,
+      "unsettledClaims": 1,
+      "unsettledEffects": 0
+    },
+    "lifecycle": {
+      "canonicalState": "active",
+      "projectionState": "fresh",
+      "closeCheckpointRef": null,
+      "finalReportRef": null
+    }
+  },
+  "pendingHumanGates": []
+}

@@ -114,6 +114,38 @@ class RuntimeOperationConvergenceTest(unittest.TestCase):
         self.assertIn("task.transport_failure_misclassified", found)
         self.assertIn("task.acceptance_decision_missing", found)
 
+    def test_completed_task_with_transport_failure_prevents_convergence(self) -> None:
+        snapshot = completed_snapshot()
+        run = snapshot["run"]
+        assert isinstance(run, dict)
+        run["tasks"] = [
+            {
+                "ref": "task:completed-transport-failure",
+                "kind": "other",
+                "status": "completed",
+                "executionOutcome": "succeeded",
+                "deliveryOutcome": "transport_failed",
+            }
+        ]
+
+        self.assertIn("task.transport_failure_misclassified", codes(snapshot))
+
+    def test_completed_task_with_lifecycle_rejection_prevents_convergence(self) -> None:
+        snapshot = completed_snapshot()
+        run = snapshot["run"]
+        assert isinstance(run, dict)
+        run["tasks"] = [
+            {
+                "ref": "task:completed-lifecycle-rejection",
+                "kind": "other",
+                "status": "completed",
+                "executionOutcome": "succeeded",
+                "deliveryOutcome": "lifecycle_rejected",
+            }
+        ]
+
+        self.assertIn("task.transport_failure_misclassified", codes(snapshot))
+
     def test_requires_revision_bound_gate_evidence(self) -> None:
         snapshot = completed_snapshot()
         snapshot["gates"] = [

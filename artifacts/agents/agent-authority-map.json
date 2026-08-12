@@ -88,6 +88,13 @@
       "defaultOutputContract": "work-orchestration-fan-in-report"
     },
     {
+      "agentId": "execution-bottleneck-inspector",
+      "profileRef": "artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "execution-bottleneck-inspection-report"
+    },
+    {
       "agentId": "plan-slicer",
       "profileRef": "artifacts/agents/agent-operation/agents/plan-slicer.yaml",
       "responsibilityClass": "domain_lead",

@@ -21,6 +21,17 @@ function localRef(root, reference) {
 
 function validate(root, schema, value, location = '$') {
   if (schema.$ref) return validate(root, localRef(root, schema.$ref), value, location);
+  for (const child of schema.allOf || []) validate(root, child, value, location);
+  if (schema.oneOf) {
+    let matches = 0;
+    for (const child of schema.oneOf) {
+      try {
+        validate(root, child, value, location);
+        matches += 1;
+      } catch {}
+    }
+    assert.equal(matches, 1, `${location}: oneOf`);
+  }
   if (schema.const !== undefined) assert.deepEqual(value, schema.const, `${location}: const`);
   if (schema.enum) assert(schema.enum.includes(value), `${location}: enum`);
   if (schema.type === 'object') {
@@ -66,6 +77,7 @@ const snapshotSchema = load('phase-operation-snapshot.schema.json');
 const legacyTransitionSchema = load('phase-transition-record.schema.json');
 const transitionSchema = load('phase-transition-record-v2.schema.json');
 const observationSchema = load('phase-runtime-observation.schema.json');
+const evidencePolicySchema = load('phase-runtime-evidence-policy.schema.json');
 
 const snapshot = {
   schemaVersion: 'phase-operation-snapshot/v2',
@@ -178,6 +190,40 @@ for (const example of [
   const value = JSON.parse(fs.readFileSync(path.join(packageDir, 'examples', example), 'utf8'));
   validate(observationSchema, observationSchema, value);
 }
+const evidencePolicy = JSON.parse(
+  fs.readFileSync(
+    path.join(packageDir, 'examples', 'phase-runtime-evidence-policy.example.json'),
+    'utf8',
+  ),
+);
+validate(evidencePolicySchema, evidencePolicySchema, evidencePolicy);
+const unsafeEvidencePolicy = structuredClone(evidencePolicy);
+unsafeEvidencePolicy.publicationPolicy.allowedContent = [
+  'raw_prompt',
+  'credential',
+  'secret',
+  'replayable_authority',
+  'sanitized_summary',
+];
+assert.throws(
+  () => validate(evidencePolicySchema, evidencePolicySchema, unsafeEvidencePolicy),
+  /enum/,
+);
+const swappedKnowledgeLocators = structuredClone(evidencePolicy);
+const artifactKnowledge = swappedKnowledgeLocators.storageSurfaces.find(
+  surface => surface.id === 'artifact_knowledge',
+);
+const projectReference = swappedKnowledgeLocators.storageSurfaces.find(
+  surface => surface.id === 'project_reference',
+);
+[artifactKnowledge.locator, projectReference.locator] = [
+  projectReference.locator,
+  artifactKnowledge.locator,
+];
+assert.throws(
+  () => validate(evidencePolicySchema, evidencePolicySchema, swappedKnowledgeLocators),
+  /oneOf/,
+);
 
 assert.throws(
   () => validate(snapshotSchema, snapshotSchema, { ...snapshot, unexpected: true }),

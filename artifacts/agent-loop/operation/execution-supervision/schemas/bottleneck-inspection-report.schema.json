@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bottleneck-inspection-report.schema.json",
+  "title": "Execution Bottleneck Inspection Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestRef",
+    "inspectedAt",
+    "snapshotDigest",
+    "assignmentRef",
+    "taskRef",
+    "dispatchRef",
+    "progressFingerprint",
+    "classification",
+    "evidenceQuality",
+    "evidenceRefs",
+    "reasonCodes",
+    "missingFacts",
+    "recommendation",
+    "interventionOwnerRef",
+    "prohibitedEffectsConfirmed"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "execution-bottleneck-inspection-report/v1" },
+    "requestRef": { "$ref": "#/$defs/ref" },
+    "inspectedAt": { "type": "string", "format": "date-time" },
+    "snapshotDigest": { "$ref": "#/$defs/digest" },
+    "assignmentRef": { "$ref": "#/$defs/ref" },
+    "taskRef": { "$ref": "#/$defs/ref" },
+    "dispatchRef": { "$ref": "#/$defs/ref" },
+    "progressFingerprint": { "$ref": "#/$defs/ref" },
+    "classification": {
+      "enum": [
+        "productive",
+        "declared_wait",
+        "settlement_pending",
+        "blocked",
+        "stalled",
+        "orphaned"
+      ]
+    },
+    "evidenceQuality": { "enum": ["complete", "bounded", "degraded", "unknown"] },
+    "evidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/reason" }
+    },
+    "missingFacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "recommendation": {
+      "enum": [
+        "continue",
+        "checkpoint",
+        "narrow_scope",
+        "change_owner",
+        "replan",
+        "lifecycle_reconciliation",
+        "hitl"
+      ]
+    },
+    "interventionOwnerRef": { "$ref": "#/$defs/ref" },
+    "prohibitedEffectsConfirmed": { "const": true }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[^\\r\\n]+$" },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]+$"
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

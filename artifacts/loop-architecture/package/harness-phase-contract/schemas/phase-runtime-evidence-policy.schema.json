@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase-runtime-evidence-policy.schema.json",
+  "title": "Phase Runtime Evidence Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "policyId",
+    "decisionRef",
+    "owners",
+    "canonicalRuntimeRoot",
+    "compatibilitySurface",
+    "storageSurfaces",
+    "accessRoles",
+    "evidenceClasses",
+    "deletionPolicy",
+    "publicationPolicy",
+    "invalidationTriggers",
+    "review",
+    "prohibitedContent",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "phase-runtime-evidence-policy/v1" },
+    "policyId": { "const": "policy:phase-runtime-evidence-retention/v1" },
+    "decisionRef": { "const": "github:pociie/collab-mono#49:hitl-policy-decision-2026-08-12" },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyOwnerRef",
+        "privacySecurityOwnerRef",
+        "deletionOwnerRef",
+        "legalHoldOwnerRef",
+        "publicationOwnerRef"
+      ],
+      "properties": {
+        "policyOwnerRef": { "type": "string", "minLength": 1 },
+        "privacySecurityOwnerRef": { "type": "string", "minLength": 1 },
+        "deletionOwnerRef": { "type": "string", "minLength": 1 },
+        "legalHoldOwnerRef": { "type": "string", "minLength": 1 },
+        "publicationOwnerRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "canonicalRuntimeRoot": { "const": ".collab/memory" },
+    "compatibilitySurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedRoot", "mode", "canonicalOutputRoot"],
+      "properties": {
+        "requestedRoot": { "const": ".collab/session" },
+        "mode": { "enum": ["disabled", "read_only_projection"] },
+        "canonicalOutputRoot": { "const": ".collab/memory" }
+      }
+    },
+    "storageSurfaces": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/storageSurface" }, { "$ref": "#/$defs/storageSurfaceBinding" }]
+      }
+    },
+    "accessRoles": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/accessRole" }
+    },
+    "evidenceClasses": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceClass" }
+    },
+    "deletionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automaticExpiry",
+        "appendOnlyReceiptRequired",
+        "backupPurgeGrace",
+        "unknownBackupOutcome",
+        "primaryDeletionReceiptOutcomes",
+        "backupPurgeReceiptRequired",
+        "legalHoldPropagatesToBackups",
+        "legalHold"
+      ],
+      "properties": {
+        "automaticExpiry": { "const": true },
+        "appendOnlyReceiptRequired": { "const": true },
+        "backupPurgeGrace": { "const": "P30D" },
+        "unknownBackupOutcome": { "const": "block_completed_deletion" },
+        "primaryDeletionReceiptOutcomes": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["completed", "failed", "unknown"] }
+        },
+        "backupPurgeReceiptRequired": { "const": true },
+        "legalHoldPropagatesToBackups": { "const": true },
+        "legalHold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suspendsDeletion",
+            "scopeRequired",
+            "reasonRequired",
+            "reviewAtRequired",
+            "releaseReceiptRequired",
+            "requiredFields"
+          ],
+          "properties": {
+            "suspendsDeletion": { "const": true },
+            "scopeRequired": { "const": true },
+            "reasonRequired": { "const": true },
+            "reviewAtRequired": { "const": true },
+            "releaseReceiptRequired": { "const": true },
+            "requiredFields": {
+              "type": "array",
+              "minItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "ownerRef",
+                  "scopeRefs",
+                  "reason",
+                  "startsAt",
+                  "reviewAt",
+                  "releaseReceiptRef"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "publicationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowlistedSurfaces",
+        "allowedContent",
+        "trackedRawContentProhibited",
+        "replayableAuthorityProhibited"
+      ],
+      "properties": {
+        "allowlistedSurfaces": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allowedContent": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "sanitized_summary",
+              "digest",
+              "provenance",
+              "limitation",
+              "non_replayable_decision_ref"
+            ]
+          }
+        },
+        "trackedRawContentProhibited": { "const": true },
+        "replayableAuthorityProhibited": { "const": true }
+      }
+    },
+    "invalidationTriggers": {
+      "type": "array",
+      "minItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "policy_digest_changed",
+          "policy_owner_changed",
+          "classification_changed",
+          "access_purpose_changed",
+          "source_digest_changed",
+          "target_digest_changed",
+          "evidence_missing_or_expired",
+          "legal_hold_state_changed",
+          "governing_contract_changed",
+          "publication_destination_changed"
+        ]
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cadence", "reviewBy", "earlyTriggers"],
+      "properties": {
+        "cadence": { "const": "P180D" },
+        "reviewBy": { "const": "2027-02-08" },
+        "earlyTriggers": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "law_changed",
+              "security_posture_changed",
+              "storage_adapter_changed",
+              "runtime_schema_changed",
+              "publication_boundary_changed"
+            ]
+          }
+        }
+      }
+    },
+    "prohibitedContent": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "credentials",
+          "secrets",
+          "private_reasoning",
+          "unredacted_tool_output",
+          "replayable_authority"
+        ]
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "storageSurfaceBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "sqlite_metadata_ledger" },
+            "locator": { "const": ".collab/memory/session.db" },
+            "contentMode": { "const": "metadata_only" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "artifact_store" },
+            "locator": { "const": "artifact-store:approved" },
+            "contentMode": { "const": "approved_content_bytes" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "session_projection" },
+            "locator": { "const": ".collab/memory/sessions/<session-id>" },
+            "contentMode": { "const": "rebuildable_projection" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["internal", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "artifact_knowledge" },
+            "locator": { "const": "artifacts/knowledge" },
+            "contentMode": { "const": "sanitized_cross_loop_knowledge" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "project_reference" },
+            "locator": { "const": "docs/reference" },
+            "contentMode": { "const": "sanitized_project_knowledge" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "github_work_item" },
+            "locator": { "const": "github:pociie/collab-mono" },
+            "contentMode": { "const": "sanitized_work_item_summary" },
+            "tracked": { "const": false },
+            "mutable": { "const": true },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "const": "plan_contract" },
+            "locator": { "const": "docs/plan" },
+            "contentMode": { "const": "plan_contract" },
+            "tracked": { "const": true },
+            "mutable": { "const": false },
+            "allowedClassifications": { "const": ["public", "internal"] }
+          }
+        }
+      ]
+    },
+    "storageSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "locator",
+        "responsibility",
+        "contentMode",
+        "tracked",
+        "mutable",
+        "allowedClassifications"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "locator": {
+          "enum": [
+            ".collab/memory/session.db",
+            "artifact-store:approved",
+            ".collab/memory/sessions/<session-id>",
+            "artifacts/knowledge",
+            "docs/reference",
+            "github:pociie/collab-mono",
+            "docs/plan"
+          ]
+        },
+        "responsibility": { "type": "string", "minLength": 1 },
+        "contentMode": {
+          "enum": [
+            "metadata_only",
+            "approved_content_bytes",
+            "rebuildable_projection",
+            "sanitized_cross_loop_knowledge",
+            "sanitized_project_knowledge",
+            "sanitized_work_item_summary",
+            "plan_contract"
+          ]
+        },
+        "tracked": { "type": "boolean" },
+        "mutable": { "type": "boolean" },
+        "allowedClassifications": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["public", "internal", "restricted"] }
+        }
+      }
+    },
+    "accessRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "defaultView", "purposeBoundApprovalRequired", "accessReceiptRequired"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "defaultView": {
+          "enum": [
+            "sanitized_summary",
+            "metadata_and_digest",
+            "restricted_content_when_approved",
+            "operation_only"
+          ]
+        },
+        "purposeBoundApprovalRequired": { "const": true },
+        "accessReceiptRequired": { "const": true }
+      }
+    },
+    "evidenceClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "handling",
+        "classification",
+        "retentionTrigger",
+        "retention",
+        "primarySurfaceId",
+        "accessRoleRefs",
+        "publicationSurfaceRefs",
+        "promotionBindingRequirements"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "handling": {
+          "enum": [
+            "metadata_only",
+            "approved_encrypted_content",
+            "rebuildable_projection",
+            "sanitized_tracked_knowledge",
+            "prohibited"
+          ]
+        },
+        "classification": { "enum": ["internal", "restricted", "prohibited"] },
+        "retentionTrigger": {
+          "enum": [
+            "project_end",
+            "settlement",
+            "observation_window_close",
+            "supersession_or_archive",
+            "ingestion"
+          ]
+        },
+        "retention": {
+          "enum": [
+            "project_lifetime+P1Y",
+            "project_lifetime",
+            "P1Y",
+            "P13M",
+            "P30D",
+            "P7D",
+            "until_superseded_or_archived",
+            "P0D"
+          ]
+        },
+        "primarySurfaceId": { "type": "string", "minLength": 1 },
+        "accessRoleRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "publicationSurfaceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "promotionBindingRequirements": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "policyDigest",
+              "classification",
+              "accessPurpose",
+              "sourceDigest",
+              "targetDigest",
+              "governingContractDigest",
+              "legalHoldState",
+              "publicationDestination"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

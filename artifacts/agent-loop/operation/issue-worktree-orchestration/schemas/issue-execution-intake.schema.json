@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "issue-execution-intake.schema.json",
+  "title": "Issue Execution Intake Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "issueRef",
+    "objective",
+    "observedAt",
+    "knowledge",
+    "reuseInventory",
+    "plan",
+    "preflight",
+    "execution",
+    "decision"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "issue-execution-intake/v1" },
+    "issueRef": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogDigest",
+        "packetRef",
+        "packetDigest",
+        "selectedIds",
+        "excludedIds",
+        "unknowns"
+      ],
+      "properties": {
+        "catalogDigest": { "$ref": "#/$defs/digest" },
+        "packetRef": { "$ref": "#/$defs/repositoryPath" },
+        "packetDigest": { "$ref": "#/$defs/digest" },
+        "selectedIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "excludedIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "unknowns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "reuseInventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedLoopRef",
+        "coordinatorProfileRef",
+        "candidateLoopRefs",
+        "candidateAgentRefs",
+        "selectionReason"
+      ],
+      "properties": {
+        "selectedLoopRef": { "$ref": "#/$defs/repositoryPath" },
+        "coordinatorProfileRef": { "$ref": "#/$defs/repositoryPath" },
+        "candidateLoopRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/repositoryPath" }
+        },
+        "candidateAgentRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/repositoryPath" }
+        },
+        "selectionReason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phaseRef", "planDigest", "readinessRef", "readinessDecision"],
+      "properties": {
+        "phaseRef": { "$ref": "#/$defs/repositoryPath" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "readinessRef": { "$ref": "#/$defs/repositoryPath" },
+        "readinessDecision": {
+          "enum": ["execute_now", "ready", "ready_with_warnings", "ask_human", "blocked", "rescope"]
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worktreeSettlementRef",
+        "sharedWorktreePreflightRef",
+        "toolCapabilityRef",
+        "decision"
+      ],
+      "properties": {
+        "worktreeSettlementRef": { "$ref": "#/$defs/repositoryPath" },
+        "sharedWorktreePreflightRef": { "$ref": "#/$defs/repositoryPath" },
+        "toolCapabilityRef": { "$ref": "#/$defs/repositoryPath" },
+        "decision": {
+          "enum": ["allow_current_writer", "allow_isolated_child", "read_only", "blocked"]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "lanes",
+        "lanePlan",
+        "validationLadder",
+        "supervision",
+        "postCompletion"
+      ],
+      "properties": {
+        "surface": { "enum": ["orca_orchestration", "codex_subagent", "local_coordinator_only"] },
+        "lanes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "lanePlan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputRef",
+            "inputDigest",
+            "decisionRef",
+            "decisionDigest",
+            "decision",
+            "componentCount",
+            "coveredComponentCount",
+            "completionCapabilityRef",
+            "fallback"
+          ],
+          "properties": {
+            "inputRef": { "$ref": "#/$defs/repositoryPath" },
+            "inputDigest": { "$ref": "#/$defs/digest" },
+            "decisionRef": { "$ref": "#/$defs/repositoryPath" },
+            "decisionDigest": { "$ref": "#/$defs/digest" },
+            "decision": {
+              "enum": [
+                "execute_bounded_parallel",
+                "execute_serial",
+                "execute_coordinator_only",
+                "ask_human",
+                "blocked"
+              ]
+            },
+            "componentCount": { "type": "integer", "minimum": 1 },
+            "coveredComponentCount": { "type": "integer", "minimum": 0 },
+            "completionCapabilityRef": { "$ref": "#/$defs/repositoryPath" },
+            "fallback": { "enum": ["coordinator_only", "alternate_adapter", "stop"] }
+          }
+        },
+        "validationLadder": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "supervision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completionSignal",
+            "eventTypes",
+            "acknowledgeDeliveries",
+            "timeoutDisposition",
+            "terminalStateRole",
+            "noProgressCheckpointLimit",
+            "inspectorPolicy",
+            "instructionRevision"
+          ],
+          "properties": {
+            "completionSignal": { "const": "orchestration_events" },
+            "eventTypes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "enum": ["worker_done", "escalation", "question"] }
+            },
+            "acknowledgeDeliveries": { "const": true },
+            "timeoutDisposition": { "const": "checkpoint" },
+            "terminalStateRole": { "const": "liveness_only" },
+            "noProgressCheckpointLimit": { "type": "integer", "minimum": 2 },
+            "inspectorPolicy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "profileRef",
+                "activationSignals",
+                "timeoutAloneActivates",
+                "maxActivePerRun",
+                "minimumRepeatedCheckpoints",
+                "interventionOwner"
+              ],
+              "properties": {
+                "mode": { "const": "conditional_report_only" },
+                "profileRef": { "$ref": "#/$defs/repositoryPath" },
+                "activationSignals": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "enum": ["repeated_no_progress_fingerprint", "lifecycle_divergence"] }
+                },
+                "timeoutAloneActivates": { "const": false },
+                "maxActivePerRun": { "const": 1 },
+                "minimumRepeatedCheckpoints": { "type": "integer", "minimum": 2 },
+                "interventionOwner": { "type": "string", "minLength": 1 }
+              }
+            },
+            "instructionRevision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "envelopeRef",
+                "target",
+                "requireDeliveryReceipt",
+                "requireAcknowledgementReceipt",
+                "holdScope"
+              ],
+              "properties": {
+                "envelopeRef": { "$ref": "#/$defs/repositoryPath" },
+                "target": { "const": "exact_dispatch" },
+                "requireDeliveryReceipt": { "const": true },
+                "requireAcknowledgementReceipt": { "const": true },
+                "holdScope": { "const": "dependent_fan_in_only" }
+              }
+            }
+          }
+        },
+        "postCompletion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "loopRef",
+            "snapshotSchemaRef",
+            "decisionSchemaRef",
+            "triggers",
+            "parallelFollowUpLanes",
+            "finalFanIn",
+            "requireProviderRereadBeforeMutation",
+            "completionAxes"
+          ],
+          "properties": {
+            "mode": { "const": "always_after_completion_or_delivery_event" },
+            "loopRef": { "$ref": "#/$defs/repositoryPath" },
+            "snapshotSchemaRef": { "$ref": "#/$defs/repositoryPath" },
+            "decisionSchemaRef": { "$ref": "#/$defs/repositoryPath" },
+            "triggers": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "worker_done",
+                  "phase_accepted",
+                  "pr_opened",
+                  "pr_updated",
+                  "pr_merged",
+                  "post_merge_observed",
+                  "close_requested"
+                ]
+              }
+            },
+            "parallelFollowUpLanes": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["knowledge_publication", "work_item_reconciliation", "resource_settlement"]
+              }
+            },
+            "finalFanIn": { "const": "session_close" },
+            "requireProviderRereadBeforeMutation": { "const": true },
+            "completionAxes": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 8,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "dispatch",
+                  "candidate",
+                  "delivery",
+                  "post_merge",
+                  "knowledge",
+                  "work_item",
+                  "resources",
+                  "lifecycle"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "decision": { "enum": ["execute_now", "ask_human", "blocked"] },
+    "hitl": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["owner", "question", "resumeCondition"],
+      "properties": {
+        "owner": { "type": "string", "minLength": 1 },
+        "question": { "type": "string", "minLength": 1 },
+        "resumeCondition": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "repositoryPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    }
+  }
+}

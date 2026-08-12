@@ -15,9 +15,14 @@ artifacts/agent-loop/operation/execution-supervision/
   schemas/
     execution-supervision-snapshot.schema.json
     hitl-decision-packet.schema.json
+    orchestration-supervision-checkpoint.schema.json
+    bottleneck-inspection-request.schema.json
+    bottleneck-inspection-report.schema.json
   scripts/
     execution_supervision.py
+    supervision_checkpoint.py
     test_execution_supervision.py
+    test_supervision_checkpoint.py
     test_execution_supervision_schemas.cjs
   skill/execution-supervision-loop-operation/
     SKILL.md
@@ -43,14 +48,15 @@ hard-coded into this reusable package.
 
 ## Role Separation
 
-| Role                   | Owns                                  | Must not own                   |
-| ---------------------- | ------------------------------------- | ------------------------------ |
-| snapshot owner         | bounded fact/ref normalization        | approval, intervention         |
-| evaluator              | deterministic findings and decision   | runtime/Git mutation           |
-| validator              | schema, parity and adversarial review | source repair, gate resolution |
-| coordinator            | routing to existing capability owners | product/security self-approval |
-| human/capability owner | scoped HITL decision                  | safety-policy bypass           |
-| integration owner      | accepted-path integration             | scope widening                 |
+| Role                   | Owns                                                        | Must not own                                 |
+| ---------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| snapshot owner         | bounded fact/ref normalization                              | approval, intervention                       |
+| evaluator              | deterministic findings and decision                         | runtime/Git mutation                         |
+| validator              | schema, parity and adversarial review                       | source repair, gate resolution               |
+| coordinator            | event consumption and routing to existing capability owners | product/security self-approval               |
+| bottleneck inspector   | one read-only fingerprint classification                    | worker, task, delivery, Git or gate mutation |
+| human/capability owner | scoped HITL decision                                        | safety-policy bypass                         |
+| integration owner      | accepted-path integration                                   | scope widening                               |
 
 ## Workflow
 
@@ -69,6 +75,18 @@ checkpoint, integration hold, warning and continue.
 Publish the report to the named coordinator or capability owner. The evaluator
 does not execute the recommended action.
 
+For an Orca-backed execution checkpoint, first route an unacknowledged
+`worker_done`, `escalation`, or `question` Delivery. A timeout creates a new
+immutable checkpoint only. The checkpoint router may recommend one inspector
+after a stable repeated no-progress fingerprint, but duration alone, terminal
+output, heartbeat freshness and a single timeout never activate it.
+
+An inspector request is bound to one Run, assignment, Task, Dispatch, snapshot
+digest and progress fingerprint. At most one inspector may be active per Run.
+It may read canonical runtime facts and one bounded worker-output slice, then
+emit a report; it may not write source, mutate Git or tasks, send terminal
+input, stop workers, acknowledge coordinator Delivery, or resolve gates.
+
 ### Phase 3 — Verify
 
 After an authorized action, capture a new snapshot and compare resulting facts.
@@ -82,6 +100,9 @@ Do not change the earlier report in place.
 - Governance defines evidence shape, precedence and decision vocabulary;
   guardrails prohibit runtime, worker, Git, gate and filesystem effects.
 - Runtime discovery and intervention adapters are deferred.
+- The checkpoint router is deterministic and report-only. A composition
+  adapter separately obtains canonical Orca facts and performs an explicitly
+  authorized follow-up action.
 - Promotion requires independent acceptance, shadow trials and explicit
   governance approval.
 

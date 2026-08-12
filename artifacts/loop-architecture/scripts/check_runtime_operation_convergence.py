@@ -165,14 +165,16 @@ def check_tasks(snapshot: dict[str, Any]) -> list[Finding]:
         task = as_dict(raw)
         ref = task.get("ref", "<unknown>")
         if (
-            task.get("status") == "blocked"
-            and task.get("executionOutcome") == "succeeded"
+            task.get("executionOutcome") == "succeeded"
             and task.get("deliveryOutcome") in TRANSPORT_FAILURES
         ):
+            delivery_outcome = task.get("deliveryOutcome")
+            task_status = task.get("status", "<unknown>")
             findings.append(
                 finding(
                     "task.transport_failure_misclassified",
-                    f"{ref} is blocked even though execution succeeded and only delivery failed",
+                    f"{ref} executed successfully but delivery ended as {delivery_outcome}; "
+                    f"status {task_status} cannot make the operation converged",
                 )
             )
         if task.get("kind") == "validation" and task.get("executionOutcome") == "succeeded":

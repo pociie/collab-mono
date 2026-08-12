@@ -115,6 +115,11 @@ function assertPhaseContractSurfacesExist() {
     `${harnessPhaseContractPackage}/README.md`,
     `${harnessPhaseContractPackage}/references/phase-operation-protocol.md`,
     `${harnessPhaseContractPackage}/references/phase-runtime-projection.md`,
+    `${harnessPhaseContractPackage}/references/phase-runtime-evidence-policy.md`,
+    `${harnessPhaseContractPackage}/examples/phase-runtime-evidence-policy.example.json`,
+    `${harnessPhaseContractPackage}/schemas/phase-runtime-evidence-policy.schema.json`,
+    `${harnessPhaseContractPackage}/scripts/check_phase_runtime_evidence_policy.py`,
+    `${harnessPhaseContractPackage}/scripts/test_check_phase_runtime_evidence_policy.py`,
     `${harnessPhaseContractPackage}/schemas/phase-operation-snapshot.schema.json`,
     `${harnessPhaseContractPackage}/schemas/phase-runtime-observation.schema.json`,
     `${harnessPhaseContractPackage}/schemas/phase-transition-record.schema.json`,
@@ -165,6 +170,16 @@ function assertPhaseContractChecksPass() {
     ['python3', [`${phaseContractScriptDir}/test_phase_runtime_projection.py`]],
     ['python3', [`${phaseContractScriptDir}/test_phase_transition_record_report.py`]],
     ['python3', [`${phaseContractScriptDir}/test_phase_plan_documents.py`]],
+    ['python3', [`${phaseContractScriptDir}/test_check_phase_runtime_evidence_policy.py`]],
+    [
+      'python3',
+      [
+        `${phaseContractScriptDir}/check_phase_runtime_evidence_policy.py`,
+        '--input',
+        `${harnessPhaseContractPackage}/examples/phase-runtime-evidence-policy.example.json`,
+        '--strict',
+      ],
+    ],
     ['node', [`${phaseContractScriptDir}/test_phase_operation_schemas.cjs`]],
     ['python3', [`${phaseContractScriptDir}/check_phase_plan_documents.py`, selectedPhasePlan]],
   ];

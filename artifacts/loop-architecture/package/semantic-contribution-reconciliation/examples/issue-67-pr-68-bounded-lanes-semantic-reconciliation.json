@@ -1,0 +1,310 @@
+{
+  "kind": "semantic-contribution-reconciliation/v1",
+  "recordId": "reconciliation:issue-67:pr-68:bounded-lanes:r1",
+  "revision": 1,
+  "repository": {
+    "id": "github:pociie/collab-mono",
+    "baseCommit": "4c44c0890de7775b3122db2e2b5a2eabbcc25786",
+    "targetBranch": "main"
+  },
+  "integration": {
+    "branch": "agent/event-driven-orchestration-supervision",
+    "candidateCommit": "bd1adb00435827d421e6b21eda33c158adfc7d12",
+    "ownerRef": "github:judangs",
+    "pullRequestRef": "github:pociie/collab-mono#68"
+  },
+  "discovery": {
+    "scope": "lineage_and_related_work",
+    "worktreeRefs": ["orca:issue67-event-driven-supervision"],
+    "relatedWorktreeRefs": [
+      "orca:reporting-postgresql-phase1",
+      "orca:backend-platform-phase2",
+      "git:origin/main"
+    ],
+    "evidenceRefs": [
+      "git:range:f5140df913cb4bd7a5bbc0f19c7de85df1a0ca62..bd1adb00435827d421e6b21eda33c158adfc7d12",
+      "orca:run:run_92a7d5a17580",
+      "orca:run:run_6b83422746c8",
+      "orca:run:run_a9b310324f2d",
+      "observation:ORCA_INPUT_ACCEPTED_WITHOUT_TASK_EXECUTION",
+      "observation:ORCA_DISPATCH_CAPABILITY_INVALID_ON_WORKER_DONE"
+    ]
+  },
+  "operatingContext": {
+    "terminologyRef": "path:artifacts/loop-architecture/core/ubiquitous-language-governance.md",
+    "workItemRefs": [
+      "github:pociie/collab-mono#67",
+      "github:pociie/collab-mono#68",
+      "github:pociie/collab-mono#70"
+    ],
+    "objectiveRef": "objective:issue-67-bounded-parallel-lane-planning",
+    "objectiveRevision": 2,
+    "planRef": "path:docs/plan/agent-operation/bounded-parallel-lane-planning/00-roadmap.md",
+    "changeImpactRefs": [
+      "request:user:2026-08-12:component-derived-parallel-lanes",
+      "request:user:2026-08-12:rationale-traceability-and-pr-delivery",
+      "target-drift:main:d1cb3b16d30e303ddb55a2e1c2a1f18bcae4ad3d..4c44c0890de7775b3122db2e2b5a2eabbcc25786"
+    ],
+    "coordinationReceiptRefs": [
+      "orca:run:run_a9b310324f2d:coordinator-only-fallback",
+      "orca:run:run_92a7d5a17580:reporting-phase1-lanes",
+      "orca:run:run_6b83422746c8:reporting-phase2-lanes"
+    ],
+    "agentProfileRefs": [
+      "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml",
+      "path:artifacts/agents/engineering/agents/quality-reviewer.yaml",
+      "path:artifacts/agents/engineering/agents/bounded-integration-owner.yaml"
+    ],
+    "toolAdapterRefs": [
+      "path:artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+      "adapter:orca-orchestration:1.4.180",
+      "adapter:github-cli:2.96.0"
+    ],
+    "extensionRefs": [],
+    "sourceAttributionRefs": [
+      "path:AGENTS.md",
+      "path:docs/operations/agent-workflow.md",
+      "path:artifacts/loop-architecture/core/plan-execution-efficiency-governance.md"
+    ]
+  },
+  "contributions": [
+    {
+      "id": "contribution:issue67:bounded-component-lane-planning",
+      "problem": "Derive bounded parallel agent lanes from component evidence while preserving capacity, worktree, completion, HITL, fan-in, and rationale boundaries.",
+      "source": {
+        "worktreeRef": "orca:issue67-event-driven-supervision",
+        "workspaceParentRef": "orca:main-integration",
+        "gitBaseCommit": "f5140df913cb4bd7a5bbc0f19c7de85df1a0ca62",
+        "branch": "agent/event-driven-orchestration-supervision",
+        "commits": ["4c77c324efd1e56042304c4eec7af059fad3bb95"],
+        "retainedRef": "refs/heads/agent/event-driven-orchestration-supervision",
+        "changedPaths": [
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/examples/reporting-phase1-bounded-lanes.example.json",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-decision.schema.json",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/issue-execution-intake.schema.json",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_schemas.cjs",
+          "artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_check_issue_execution_intake.py",
+          "artifacts/agent-loop/operation/post-completion-reconciliation/invariants/post-completion-invariants.md",
+          "artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py",
+          "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+          "artifacts/agents/agent-operation/skill/planning-and-task-breakdown/SKILL.md",
+          "artifacts/knowledge/operations/bounded-parallel-lane-planning.md",
+          "docs/operations/agent-workflow.md",
+          "docs/plan/agent-operation/bounded-parallel-lane-planning/00-roadmap.md",
+          "docs/reference/operations/bounded-parallel-lane-planning.md"
+        ],
+        "semanticDomains": [
+          "orchestration.component-derived-lane-topology",
+          "orchestration.capacity-and-worktree-placement",
+          "governance.rationale-traceability"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#67",
+        "path:artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
+        "path:artifacts/loop-architecture/core/semantic-contribution-integration-governance.md"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": ["exact_commit_integrated"],
+      "invariants": [
+        {
+          "id": "INV-LANE-001",
+          "kind": "architecture",
+          "statement": "Every required component maps exactly once to a reviewable output lane before Dispatch planning.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "request:user:2026-08-12:component-derived-parallel-lanes"
+            },
+            { "class": "observed", "ref": "git:4c77c324efd1e56042304c4eec7af059fad3bb95" }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json",
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py#evaluate"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py#test_reporting_components_form_one_bounded_parallel_wave"
+          ]
+        },
+        {
+          "id": "INV-LANE-003-004",
+          "kind": "safety",
+          "statement": "Writer conflicts serialize and effective waves remain within the smallest declared ownership, review, integration, worktree, and context capacity.",
+          "evidence": [
+            { "class": "observed", "ref": "validation:bounded-lane-planner:9-passed" },
+            {
+              "class": "declared",
+              "ref": "path:artifacts/loop-architecture/core/plan-execution-efficiency-governance.md"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md",
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py#_conflict_reasons"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py#test_component_count_above_capacity_is_batched_into_waves",
+            "test:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py#test_semantic_conflict_serializes_otherwise_independent_writers"
+          ]
+        },
+        {
+          "id": "INV-LANE-007",
+          "kind": "safety",
+          "statement": "A failed placement, instruction-delivery, or completion capability changes strategy instead of opening equivalent workers.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "observation:ORCA_INPUT_ACCEPTED_WITHOUT_TASK_EXECUTION"
+            },
+            {
+              "class": "observed",
+              "ref": "observation:ORCA_DISPATCH_CAPABILITY_INVALID_ON_WORKER_DONE"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:docs/operations/agent-workflow.md#Multi-agent-Or-Parallel-Work",
+            "path:artifacts/knowledge/operations/bounded-parallel-lane-planning.md#Operating-Decision",
+            "path:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py#evaluate"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/test_bounded_lane_planner.py#test_failed_worker_done_capability_changes_to_coordinator_fallback"
+          ]
+        },
+        {
+          "id": "INV-PC-RATIONALE-001",
+          "kind": "compatibility",
+          "statement": "Non-obvious code decisions reference stable invariants while full alternatives and target mappings remain outside source comments.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "path:artifacts/loop-architecture/core/semantic-contribution-integration-governance.md"
+            },
+            { "class": "observed", "ref": "git:4c77c324efd1e56042304c4eec7af059fad3bb95" }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:artifacts/agent-loop/operation/post-completion-reconciliation/invariants/post-completion-invariants.md",
+            "path:artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py#evaluate"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/operation/post-completion-reconciliation/scripts/test_post_completion_router.py"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "4c77c324efd1e56042304c4eec7af059fad3bb95",
+        "bd1adb00435827d421e6b21eda33c158adfc7d12"
+      ],
+      "differences": [
+        "The live Orca adapter still owns and must repair worktree placement, agent input delivery, Dispatch capability, and worker release behavior; the loop fails closed and provides coordinator-only fallback."
+      ],
+      "residualRiskRefs": [
+        "risk:orca-current-selector-placement-mismatch",
+        "risk:orca-agent-input-delivery-mismatch",
+        "risk:orca-worker-done-dispatch-capability"
+      ]
+    },
+    {
+      "id": "contribution:main:reporting-phase2-target-drift",
+      "problem": "Preserve the accepted Reporting PostgreSQL development and validation loop while updating PR 68 to the current main target.",
+      "source": {
+        "worktreeRef": "git:origin/main",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "d1cb3b16d30e303ddb55a2e1c2a1f18bcae4ad3d",
+        "branch": "main",
+        "commits": [
+          "e18486cd953073742b995ba46baacb20969b9778",
+          "dfe99dbb2153b3084f3aba566b99b6239315b0b0",
+          "6ea292381536bd8a5c09abbb0a97e7e205f49519",
+          "4c44c0890de7775b3122db2e2b5a2eabbcc25786"
+        ],
+        "retainedRef": "refs/remotes/origin/main",
+        "changedPaths": [
+          "apps/components/generic-sub-domain/reporting/README.md",
+          "apps/components/generic-sub-domain/reporting/nest-cli.json",
+          "apps/components/generic-sub-domain/reporting/package.json",
+          "apps/components/generic-sub-domain/reporting/test/integration/postgresql-report-event-journal.integration.test.ts",
+          "apps/components/generic-sub-domain/reporting/test/support/postgresql-test-environment.ts",
+          "apps/infra/package.json",
+          "apps/infra/postgresql/README.md",
+          "apps/infra/postgresql/docker-compose.yml",
+          "apps/infra/postgresql/scripts/compose-utils.mjs",
+          "apps/infra/postgresql/scripts/health.mjs",
+          "apps/infra/postgresql/scripts/logs.mjs",
+          "apps/infra/postgresql/scripts/reset.mjs",
+          "apps/infra/postgresql/scripts/start.mjs",
+          "apps/infra/postgresql/scripts/stop.mjs",
+          "config/project-structure/module-boundary-map.mjs",
+          "package-lock.json"
+        ],
+        "semanticDomains": [
+          "reporting.postgresql-test-harness",
+          "infra.postgresql-compose-lifecycle"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#70",
+        "path:docs/architecture/module-operating-model.md"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": ["exact_commit_integrated"],
+      "invariants": [
+        {
+          "id": "INV-PR68-TARGET-REPORTING-001",
+          "kind": "compatibility",
+          "statement": "The current main Reporting Phase 2 source and validation loop remain unchanged while the disjoint orchestration amendment is integrated.",
+          "evidence": [
+            { "class": "observed", "ref": "git:4c44c0890de7775b3122db2e2b5a2eabbcc25786" },
+            { "class": "observed", "ref": "git:merge:bd1adb00435827d421e6b21eda33c158adfc7d12" }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/reporting/test/support/postgresql-test-environment.ts",
+            "path:apps/infra/postgresql/docker-compose.yml",
+            "path:config/project-structure/module-boundary-map.mjs"
+          ],
+          "validationRefs": [
+            "validation:npm-run-typecheck-after-target-merge",
+            "validation:npm-run-fitness-after-target-merge",
+            "validation:github-pr-70-accepted-main"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "4c44c0890de7775b3122db2e2b5a2eabbcc25786",
+        "bd1adb00435827d421e6b21eda33c158adfc7d12"
+      ],
+      "differences": [
+        "The target-drift contribution changes Reporting and infra paths only; it has no path or semantic-domain overlap with the bounded lane-planning amendment."
+      ],
+      "residualRiskRefs": []
+    }
+  ],
+  "readiness": {
+    "state": "ready",
+    "validationRefs": [
+      "validation:focused-lane-and-post-completion:46-passed",
+      "validation:bounded-lane-json-schemas:passed",
+      "validation:loop-architecture-strict:passed",
+      "validation:loop-registry-strict:passed",
+      "validation:agent-composition:passed",
+      "validation:artifact-and-reference-knowledge-fitness:passed",
+      "validation:npm-run-typecheck:passed",
+      "validation:npm-run-fitness:passed"
+    ],
+    "residualRiskRefs": [
+      "risk:orca-placement-and-input-smoke-remains-failed",
+      "risk:orca-worker-release-rejects-stopped-dispatch"
+    ]
+  }
+}

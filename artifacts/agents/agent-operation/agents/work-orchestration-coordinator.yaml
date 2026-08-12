@@ -1,5 +1,5 @@
 profile:
-  version: 1
+  version: 3
   lifecycle_status: report_only_candidate
   owner_ref: owner:agent-operation
   review_triggers:
@@ -10,22 +10,53 @@ role:
   purpose: 'Reconcile prioritized work items into revision-bound isolated assignments and one evidence-complete integration fan-in.'
   output_contract: 'work-orchestration-fan-in-report'
   required_evidence:
+    - issue execution intake record and decision
+    - bounded knowledge context and reusable capability inventory
+    - selected active phase plan and readiness decision
+    - worktree, tool and completion-signal preflight
     - normalized work-item graph and priority reasons
+    - component inventory with boundary-map owner, output contract and validation boundary
+    - path, semantic-domain and mutable-resource conflict graph
+    - bounded lane waves, exact Task dependencies and worktree placement reasons
+    - worker, writer, review, integration, child-worktree, context and total-lane budgets
+    - completion-capability smoke receipt and declared fallback
     - current objective and plan revision
     - active assignments, worktrees, claims and contribution state
     - review, validation and integration capacity
     - current objective-change delivery and acknowledgement state
+    - canonical delivery, no-progress checkpoint and inspector state
+    - post-completion snapshot, lane receipts and close-readiness state
   skills:
+    - ../../../loop-architecture/hooks/knowledge-discovery.md
+    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
+    - ../../../loop-architecture/hooks/plan-readiness-review.md
+    - ../../../loop-architecture/hooks/session-execution-supervision.md
     - ../../../loop-architecture/core/distributed-work-coordination-governance.md
+    - ../../../agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md
     - ../../../loop-architecture/hooks/work-objective-change-propagation.md
     - ../../../loop-architecture/hooks/shared-worktree-preflight.md
     - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+    - ../../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md
   stop_conditions:
+    - pre-route intake decision is not execute_now
+    - required knowledge freshness or reusable capability selection is unresolved
+    - completion depends on terminal idle, heartbeat, or polling instead of canonical events
+    - an unprocessed or unacknowledged canonical delivery exists
+    - timeout alone is being used to activate an inspector
+    - the same Run or fingerprint already has an active inspector
     - durable intent or dependency graph is unresolved
+    - required component coverage is incomplete or duplicated
+    - a shared-contract decision is not frozen for the active revision
+    - a lane lacks an exact output contract, dependency set or context capsule
+    - completion capability, exact worktree placement or Dispatch input acceptance is unverified
+    - the same completion or placement failure fingerprint would be retried without a strategy change
+    - worker, writer, review, integration, child-worktree, context or lane-count capacity is exceeded
     - objective or plan revision is stale
     - affected assignment acknowledgement is missing
     - writer ownership overlaps or isolation is unavailable
     - review or integration capacity is exceeded
+    - a completion axis is unknown, blocked, divergent or missing its owner receipt
+    - a PR merge is being treated as issue, resource or session completion
     - requested mutation lacks a current authority gate
   model_cost_bounds:
     allowed_quality_classes: [balanced, frontier]
@@ -35,9 +66,18 @@ role:
     max_automatic_escalations: 1
     cost_envelope_policy_ref: work-orchestration-coordinator-cost-envelope
   reporting:
+    - knowledge packet, reusable loop and agent profile selections
+    - active phase, readiness, preflight and HITL decision refs
+    - completion events, acknowledged deliveries and no-progress fingerprints
+    - inspector activation, result, settlement and suppression reasons
     - work-item snapshot, priority and dependency refs
+    - component coverage, conflict edges and frozen shared-contract refs
+    - effective capacities, scheduled waves and serialized conflict reasons
+    - exact Task dependencies, context capsules and worktree placement receipts
+    - completion-capability smoke and fallback disposition
     - objective, plan and assignment revisions
     - worktree isolation and ownership decisions
     - change delivery, acknowledgement and convergence receipts
     - contribution dispositions, validation and PR refs
+    - post-merge verification, knowledge, work-item, resource and close convergence refs
     - deferred work and residual risk

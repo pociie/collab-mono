@@ -81,6 +81,13 @@ acceptanceDecisionRef
 procedure whose report transport was rejected remains execution-succeeded with
 a separate delivery failure; it is not rewritten as a domain blocker.
 
+Successful execution does not make the operation globally converged while its
+delivery outcome is `transport_failed` or `lifecycle_rejected`. This remains
+true for every Task status, including `completed`. The checker emits the typed
+`task.transport_failure_misclassified` finding until delivery is reconciled;
+the finding preserves execution success as a separate axis and does not turn
+transport recovery into execution or acceptance evidence.
+
 ### Worker Startup
 
 Each worker records `state`, `startupStage`, `startupAgeSeconds`, optional
@@ -155,7 +162,9 @@ A worktree or session may claim completion only when all of these are true:
 6. canonical and projection event offsets match;
 7. a close checkpoint and final report ref exist;
 8. publication and integration work is settled or explicitly blocked with a
-   continuation owner and resume condition.
+   continuation owner and resume condition;
+9. no successfully executed Task has a `transport_failed` or
+   `lifecycle_rejected` delivery outcome, regardless of Task status.
 
 Phase acceptance may precede publication or integration. While either remains
 open, keep the session active and the worktree in an operating or review state;

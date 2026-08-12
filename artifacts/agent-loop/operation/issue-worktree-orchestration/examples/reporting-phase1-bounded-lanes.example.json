@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "bounded-lane-plan-input/v1",
+  "objectiveRef": "example:reporting-postgresql-phase1",
+  "phase": {
+    "ref": "phase:reporting-postgresql-pilot",
+    "revision": 2,
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "observedAt": "2026-08-12T06:30:00+09:00",
+  "components": [
+    {
+      "id": "reporting-contract-review",
+      "ownerRef": "agent:semantic-integration-reviewer",
+      "mode": "read_only",
+      "sourcePaths": ["apps/components/generic-sub-domain/reporting"],
+      "semanticDomains": ["reporting-contract-review"],
+      "mutableResources": [],
+      "outputContract": "reporting-contract-review-report",
+      "validationRefs": ["validation:reporting-contract-invariants"],
+      "dependsOn": [],
+      "sharedContractRefs": ["contract:report-event-journal"],
+      "estimatedContextTokens": 6000
+    },
+    {
+      "id": "reporting-persistence",
+      "ownerRef": "owner:reporting-persistence",
+      "mode": "writer",
+      "sourcePaths": [
+        "apps/components/generic-sub-domain/reporting/adapters/outbound/postgresql",
+        "apps/components/generic-sub-domain/reporting/prisma"
+      ],
+      "semanticDomains": ["reporting-postgresql-persistence"],
+      "mutableResources": ["postgresql:test-database"],
+      "outputContract": "reporting-persistence-contribution",
+      "validationRefs": ["validation:reporting-postgresql-adapter"],
+      "dependsOn": [],
+      "sharedContractRefs": ["contract:report-event-journal"],
+      "estimatedContextTokens": 8000
+    },
+    {
+      "id": "reporting-runtime",
+      "ownerRef": "owner:reporting-runtime-composition",
+      "mode": "writer",
+      "sourcePaths": ["apps/components/generic-sub-domain/reporting/composition/runtime"],
+      "semanticDomains": ["reporting-runtime-composition"],
+      "mutableResources": [],
+      "outputContract": "reporting-runtime-contribution",
+      "validationRefs": ["validation:reporting-runtime-options"],
+      "dependsOn": [],
+      "sharedContractRefs": ["contract:report-event-journal"],
+      "estimatedContextTokens": 7000
+    }
+  ],
+  "sharedContracts": [
+    {
+      "ref": "contract:report-event-journal",
+      "state": "frozen",
+      "ownerRef": "owner:reporting-domain",
+      "decisionRef": "decision:reporting-phase1-revision2"
+    }
+  ],
+  "capacity": {
+    "workerSlots": 3,
+    "writerSlots": 2,
+    "reviewSlots": 2,
+    "integrationSlots": 2,
+    "maxContextTokensPerWave": 24000,
+    "maxTotalContextTokens": 32000,
+    "maxLanes": 7,
+    "maxProduceValidateCycles": 2,
+    "maxAutomaticEscalations": 1
+  },
+  "worktreePolicy": {
+    "taskRootState": "clean",
+    "acceptedBaseRef": "git:example-reporting-base",
+    "allowCurrentWriter": true,
+    "isolatedChildSlots": 2,
+    "sourceWritersRequireIsolationWhenConcurrent": true
+  },
+  "completionCapability": {
+    "state": "verified",
+    "receiptRef": "receipt:orca-worker-done-smoke",
+    "failureFingerprint": null,
+    "repeatedFailureCount": 0,
+    "fallback": "coordinator_only"
+  },
+  "fanIn": {
+    "synthesisOwnerRef": "agent:work-orchestration-coordinator",
+    "validatorOwnerRef": "agent:quality-reviewer",
+    "validatorOutputContract": "reporting-phase1-validation-report",
+    "integrationOwnerRef": "agent:bounded-integration-owner",
+    "integrationOutputContract": "reporting-phase1-integration-report"
+  },
+  "authorityEffect": "none"
+}
