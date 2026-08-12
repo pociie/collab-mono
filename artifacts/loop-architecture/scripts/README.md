@@ -54,6 +54,19 @@ The composition checker verifies complete project profile mapping, fixed and
 loop-local profile coverage, authority modes, delegation budgets, coordinator
 mode, project sources and human gates.
 
+Check a dynamic-agent blueprint, its authority narrowing, knowledge binding,
+instruction order, independent validation, lifecycle, and canonical digest:
+
+```sh
+node artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs \
+  <dynamic-agent-blueprint.json>
+node --test \
+  artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs
+```
+
+The checker is report-only. It does not prove that a coverage gap is true,
+create or dispatch an agent, accept a Projection, or promote a profile.
+
 Check one source-managed agent capability package and ensure the legacy
 personal-agent tree stays retired:
 

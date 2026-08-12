@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: issue-worktree-orchestration
-version: 3
+version: 4
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -20,6 +20,8 @@ governance:
   workItemContract: artifacts/loop-architecture/package/github-work-item-contract/README.md
   knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
   knowledgeDiscoveryHook: artifacts/loop-architecture/hooks/knowledge-discovery.md
+  agentKnowledgeRoleGovernance: artifacts/loop-architecture/core/agent-knowledge-role-governance.md
+  dynamicAgentCompositionContract: artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md
   preRouteWorkflowRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
   planReadinessHook: artifacts/loop-architecture/hooks/plan-readiness-review.md
   executionSupervisionHook: artifacts/loop-architecture/hooks/session-execution-supervision.md
@@ -93,6 +95,98 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [missing_source_ref, unknown_intent, target_drift, unresolved_invariant]
+    - agentId: knowledge-projection-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml
+      synthesisMode: registered_profile
+      personaRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml#role.persona
+      instructionContractRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml#role.instruction_contract
+      knowledgeUseContractRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml#role.knowledge_use
+      decisionPolicyRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml#role.decision_policy
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: agent-knowledge-projection-bound
+      outputContract: knowledge-projection-binding-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [projection_phase_binding, claim_role_selection, context_budget_recommendation]
+      nonAuthority: [projection_acceptance, source_write, runtime_dispatch, authority_grant]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          projection_digest_missing,
+          protected_claim_omission,
+          material_conflict,
+          authority_policy_missing,
+        ]
+    - agentId: dynamic-agent-composition-designer
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml
+      synthesisMode: registered_profile
+      personaRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml#role.persona
+      instructionContractRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml#role.instruction_contract
+      knowledgeUseContractRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml#role.knowledge_use
+      decisionPolicyRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml#role.decision_policy
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: uncovered-agent-responsibility-blueprinted
+      outputContract: dynamic-agent-blueprint/v1
+      parentAgentId: work-orchestration-coordinator
+      validatorAgentId: knowledge-role-validator
+      decisionScopes: [registered_profile_coverage_analysis, blueprint_recommendation]
+      nonAuthority:
+        [
+          runtime_dispatch,
+          source_write,
+          authority_mode_creation,
+          blueprint_acceptance,
+          profile_promotion,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          covered_profile_found,
+          authority_ceiling_unknown,
+          projection_binding_missing,
+          validator_unavailable,
+        ]
+    - agentId: knowledge-role-validator
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml
+      synthesisMode: registered_profile
+      personaRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml#role.persona
+      instructionContractRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml#role.instruction_contract
+      knowledgeUseContractRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml#role.knowledge_use
+      decisionPolicyRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml#role.decision_policy
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: dynamic-agent-blueprint-independently-validated
+      outputContract: dynamic-agent-blueprint-validation-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes:
+        [
+          coverage_gap_validation,
+          authority_narrowing_validation,
+          knowledge_role_validation,
+          lifecycle_validation,
+        ]
+      nonAuthority:
+        [candidate_edit, runtime_dispatch, blueprint_acceptance, profile_promotion, source_write]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          candidate_drift,
+          self_validation,
+          authority_expansion,
+          projection_digest_mismatch,
+          automatic_promotion,
+        ]
     - agentId: execution-bottleneck-inspector
       responsibilityClass: validator
       sourceLayer: project_profile
@@ -156,15 +250,56 @@ preRouteLane:
   checkerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py
   orderedChecks:
     - knowledge-discovery
+    - knowledge-role-and-registered-profile-coverage
     - reusable-loop-and-agent-inventory
     - active-phase-plan-materialization
     - plan-readiness-review
     - worktree-and-tool-preflight
     - component-inventory-and-bounded-lane-plan
     - execution-and-supervision-policy
-  conditionalProfiles: [context-curator, skill-router, plan-slicer]
+  conditionalProfiles:
+    [
+      context-curator,
+      knowledge-projection-curator,
+      dynamic-agent-composition-designer,
+      knowledge-role-validator,
+      skill-router,
+      plan-slicer,
+    ]
   activationDecision: [execute_now, ask_human, blocked]
   writerFence: execute_now_only
+  knowledgeRolePolicy:
+    mode: conditional_before_material_agent_dispatch
+    governanceRef: artifacts/loop-architecture/core/agent-knowledge-role-governance.md
+    reusableKnowledgeRef: knowledge:operation:agent-role-persona-dynamic-composition
+    projectionBinding:
+      profileRef: artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml
+      outputContract: knowledge-projection-binding-report
+      requiredBefore: instruction_assembly
+      protectedOmission: forbidden
+      authorityEffect: none
+    dynamicSynthesis:
+      trigger: registered_profile_coverage_gap_only
+      coverageGapTypes:
+        [outcome_contract, evidence_domain, capability_isolation, independence, validation_contract]
+      contractRef: artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md
+      schemaRef: artifacts/loop-architecture/package/dynamic-agent-composition-contract/schemas/dynamic-agent-blueprint.schema.json
+      checkerRef: artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs
+      designerProfileRef: artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml
+      validatorProfileRef: artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml
+      assignmentBoundary: .collab/memory
+      lifecycleMode: ephemeral
+      authorityRule: inherit_then_narrow_only
+      promotionRule: report_only_candidate_after_repeated_distinct_evidence
+      prohibit:
+        [
+          ad_hoc_prompt_only,
+          new_authority_mode,
+          self_validation,
+          automatic_promotion,
+          whole_store_loading,
+        ]
+      authorityEffect: none
   lanePlanning:
     mode: required_before_dispatch
     inputSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json

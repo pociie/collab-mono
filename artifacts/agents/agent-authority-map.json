@@ -74,6 +74,27 @@
       "defaultOutputContract": "context-selection-report"
     },
     {
+      "agentId": "knowledge-projection-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "knowledge-projection-binding-report"
+    },
+    {
+      "agentId": "dynamic-agent-composition-designer",
+      "profileRef": "artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "dynamic-agent-blueprint/v1"
+    },
+    {
+      "agentId": "knowledge-role-validator",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "dynamic-agent-blueprint-validation-report"
+    },
+    {
       "agentId": "document-integration-owner",
       "profileRef": "artifacts/agents/agent-operation/agents/document-integration-owner.yaml",
       "responsibilityClass": "integration_owner",

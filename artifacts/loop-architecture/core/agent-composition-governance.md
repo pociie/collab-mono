@@ -18,6 +18,10 @@ the result with the
 A selected profile does not itself grant decision, write, validation, commit or
 integration authority.
 
+When a role consumes a Knowledge Projection, receives a persona or dynamic
+instructions, or is synthesized for an uncovered task, also apply
+[Agent Knowledge-role Governance](agent-knowledge-role-governance.md).
+
 ## Composition Boundary
 
 Use this document when a loop package needs to explain:
@@ -89,6 +93,8 @@ Before adding or using a role profile:
 4. Select the smallest set of roles that preserves those contracts.
 5. Keep role binding report-only until the role repeatedly proves useful and has
    a rollback path.
+6. Before inventing a task-specific role, record which registered profiles were
+   considered and the precise output, evidence, capability, or independence gap.
 
 When a fan-out/fan-in workflow is selected, also name the shared evidence packet,
 the required finding packets, and the fan-in report before implementation
@@ -128,6 +134,10 @@ Promote guidance into a reusable agent role only when the role has:
 
 If a proposed role only renames a generic worker, keep the guidance inside a
 skill or reference document instead.
+
+A task-specific dynamic agent remains ephemeral and inherits one reusable
+responsibility archetype. Its persona does not create a distinct responsibility,
+and its task prompt does not create authority.
 
 ## Common Role Profile Fields
 

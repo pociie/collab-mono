@@ -22,6 +22,11 @@ specialization, concrete provider selection, or live assignment state.
 Use [Agent Configuration Governance](../loop-architecture/core/agent-configuration-governance.md)
 and [Agent Composition Binding Contract](../loop-architecture/package/agent-composition-binding-contract.md)
 before binding a profile into a loop.
+When a profile consumes a Knowledge Projection or a task needs dynamic
+composition, also use
+[Agent Knowledge-role Governance](../loop-architecture/core/agent-knowledge-role-governance.md)
+and the
+[Dynamic Agent Composition Contract](../loop-architecture/package/dynamic-agent-composition-contract/README.md).
 
 ## Project Packages
 
@@ -82,3 +87,8 @@ regenerate them into `.collab.artifact/agents`.
   configuration in this directory.
 - Do not infer write authority from `builder`, `lead` or `coordinator` labels.
 - Do not merge profiles from unrelated packages into one runtime assignment.
+- Do not treat persona, instructions, retrieved knowledge, model class, or tool
+  availability as authority.
+- Do not create a dynamic agent from an ad hoc prompt; record a coverage gap,
+  inherited archetype, narrowed authority, Projection binding, independent
+  validator, and expiry in a versioned blueprint.

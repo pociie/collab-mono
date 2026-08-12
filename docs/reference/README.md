@@ -1,11 +1,13 @@
 # Project Reference Wiki
 
-`docs/reference/**` is the source-controlled project-reference adapter for
-humans and LLM-backed workers. It preserves project- and work-item-specific
-research, source maps, and dated snapshots across issues, sessions, branches,
-and worktrees. It is not limited to GitHub issue research, but reusable
-cross-loop architecture, DDD, knowledge-validation, Orca, and Git knowledge
-belongs in the
+`docs/reference/**` is the source-controlled publication surface for maintained
+project-purpose Knowledge Projections used by humans and LLM-backed workers. It
+turns reusable knowledge into a durable, project- and purpose-bound view by
+relating claims to current owner documents,
+target revisions, consumers, constraints, risks, unresolved questions, and
+validation work. It preserves that view across issues, sessions, branches, and
+worktrees. It is not limited to GitHub issue research, but reusable cross-loop
+architecture, DDD, knowledge-validation, Orca, and Git knowledge belongs in the
 [Artifact Knowledge Repository](../../artifacts/knowledge/README.md).
 
 Use the [knowledge index](index.md) to discover pages and the
@@ -30,6 +32,13 @@ Prefer an `artifacts/knowledge/**` stable ID when the same theory, procedure, or
 tool capability should be reused across unrelated project contexts. Prefer a
 page here when the content is specific to this repository, module, issue, PR,
 or observed project state. Link the two rather than copying shared claims.
+
+A reference page is a maintained Projection publication, not a transient RAG
+response or consumer Execution Context.
+It must state its composition purpose, reusable inputs and revisions, selection
+and transformation choices, applicability boundaries, unresolved conflicts,
+evaluation, refresh triggers, and owner sources. If those bindings disappear,
+the page belongs in `artifacts/knowledge/**` or an owner document instead.
 
 Repository architecture, module, operation, and plan documents remain
 authoritative for the responsibilities they own. A reference page connects and
@@ -70,10 +79,71 @@ records:
 - retrieval cues a fresh worker can search without knowing the original chat;
 - unknowns, contradictions, invalidation conditions, and refresh ownership;
 - a non-authority boundary and append-only change summary.
+- a Projection identity/revision profile and an explicit Execution Context
+  boundary when the page is a maintained task-purpose composition.
+
+System, decision-context, source-analysis, and work-item pages additionally
+record their composition purpose, intended consumers/use, target revisions,
+artifact-knowledge inputs, excluded candidates or claims, lossy
+transformations, context budget, risk class, evaluation, and feedback route.
+Older pages may add these fields when next materially updated; the operating
+guide is the canonical project example.
+
+## Store And Composition Boundary
+
+| Surface                | Publishes                                                                 | Must not become                                                       |
+| ---------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `artifacts/knowledge`  | portable theory, patterns, procedures, source analysis, and stable claims | project status, task scope, or copied local compositions              |
+| `docs/reference`       | project-purpose selections, relationships, source maps, and dated views   | a second general knowledge store or executable authority              |
+| owner documents        | current architecture, module, operation, and acceptance rules             | hidden evidence embedded only in a reference page                     |
+| loop context packet    | bounded machine-readable selection and evaluation evidence                | durable prose ownership or a grant of work/tool/publication authority |
+| runtime/work item/plan | mutable execution state, objective, assignment, and accepted transitions  | reusable knowledge publication without the knowledge publication flow |
+
+The normal flow is `discover stores -> bind purpose -> verify applicability ->
+compose claims -> evaluate -> use -> observe -> propose refresh`. Context never
+flows backward into the reusable store without a reviewed knowledge change set.
 
 “Detailed” means reconstructable and source-traceable, as in the issue #63
 reference page. It does not mean copying a full transcript, terminal dump, or
 every source into one document.
+
+## Projection And Execution-context Operation
+
+```text
+owner sources + reusable knowledge snapshots
+                    │
+                    ▼
+        knowledge-projection/v1
+ task semantics · roles · authority · derivation · phase view
+                    │
+          ┌─────────┴─────────┐
+          ▼                   ▼
+ maintained docs/reference   execution-context/v1
+ publication when reusable   consumer/order/budget/compression
+          │                   │
+          └─────────┬─────────┘
+                    ▼
+             use evidence / feedback
+```
+
+Create a `knowledge-projection/v1` when role assignment, scoped authority,
+normalization, derivation, phase-specific meaning, conflict preservation, or
+reuse across consumers matters. Publish its maintained human view here only
+when the same project-purpose composition is expected to survive more than one
+task/session or is an owned operating profile. The page records the Projection
+profile and source revisions; each machine Projection record still carries its
+own exact revision and digest.
+
+Create `execution-context/v1` only for a named consumer and immutable Projection
+record. It selects and orders claims, declares measured budgets, records
+compression, and treats every omitted claim, conflict, and unknown. It remains
+private/runtime or generated evidence unless a separate owner explicitly
+selects a durable publication. A reference page MUST NOT embed raw excerpts,
+prompts, tool payloads, or mutable runtime identifiers merely to preserve that
+delivery.
+
+`knowledge-context/v1` and `knowledge-context/v2` remain supported combined
+packets. Do not infer the sibling Projection/delivery guarantees from them.
 
 ## Claim And Source Discipline
 
@@ -97,9 +167,12 @@ The tracked page is the durable shared projection. Sessions and worktrees do
 not edit it merely because they discovered information.
 
 1. Discover the index and retrieve only the pages relevant to the task.
-2. Bind the selected page revisions or digests into a bounded context packet.
-3. Keep mutable observations, drafts, claims, and handoffs in the accepted
-   session/private-work boundary until publication.
+2. Bind the selected page revisions or digests into a
+   `knowledge-projection/v1`, or use a legacy combined packet explicitly.
+3. Derive a consumer `execution-context/v1` when delivery order, compression,
+   omission, or budget differs. Keep it and other mutable observations, drafts,
+   claims, and handoffs in the accepted session/private-work boundary until an
+   owner selects publication.
 4. Propose an `add`, `update`, `supersede`, or `archive` knowledge change set
    against an expected base digest.
 5. Reconcile overlapping page paths and semantic domains across all relevant
@@ -108,6 +181,13 @@ not edit it merely because they discovered information.
    replacement relationships before atomic publication and commit.
 7. Refresh the index and notify affected work items or assignments with
    revision-bound references. A page update does not mutate their scope.
+
+For material or adversarial contexts, use read-only evidence scouts for source,
+domain/applicability, and contradiction perspectives; then fan in through one
+curator, one independent validator, and one publication owner. Record reviewer
+correlation and sealed dissent. Agent or model count by itself does not make
+evidence independent, and runtime/tool readiness must be observed before a
+dispatch is credited.
 
 Peer worktree output remains read-only evidence until its handoff, ownership,
 and shared-document publication are accepted. Use opaque session/worktree refs

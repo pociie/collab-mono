@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This provider-neutral package represents the knowledge a loop discovered and
-selected for one task, plus proposed changes to a knowledge store. It supports
-search, bounded context composition, cross-session/worktree handoff, and safe
+This provider-neutral package represents discovered task context, reusable
+task-purpose Knowledge Projections, consumer-specific Execution Contexts, and
+proposed changes to a knowledge store. It supports search, durable or ephemeral
+Projection, bounded delivery, cross-session/worktree handoff, and safe
 add/update/supersede/archive workflows without binding common architecture to
 `docs/reference/**`, GitHub, Orca, a vector database, or an LLM provider.
 
@@ -18,6 +19,7 @@ reserve a worktree, mutate an issue, or authorize an external effect.
 - [Knowledge Change Publication Hook](../../hooks/knowledge-change-publication.md)
 - [Shared Document Publication Governance](../../core/shared-document-publication-governance.md)
 - [Knowledge Vocabulary](vocabularies/knowledge-vocabulary.json)
+- [Knowledge Projection Vocabulary](vocabularies/knowledge-projection-vocabulary.json)
 
 Project pages, store indexes, issues, plans, runtime observations, and provider
 search results are discovered evidence. They are never guaranteed by this
@@ -27,8 +29,24 @@ package.
 
 - `knowledge-context/v1`: one query, catalog snapshot, selected item metadata,
   source-backed claims, composition rationale, exclusions, and unknowns.
+- `knowledge-context/v2`: a purpose- and risk-bound composition across one or
+  more stores, with claim applicability, retrieval candidates,
+  transformations, multidimensional budget use, conflicts, evaluations,
+  feedback, safety disposition, and packet integrity evidence.
+- `knowledge-projection/v1`: a task-semantic view over immutable source
+  snapshots, with claim roles, scoped authority application, normalization,
+  derivation, transformations, conflicts, exclusions, phase view, evaluation,
+  provenance, and integrity.
+- `execution-context/v1`: a consumer-specific selection, order, compression,
+  omission map, budget, safety disposition, and validation bound to one
+  immutable Projection digest.
 - `knowledge-change-set/v1`: optimistic knowledge operations, exact targets,
   source refs, conflict domains, and publication/validation state.
+
+V1 remains unchanged and valid. `knowledge-context/v2` also remains unchanged
+and valid. The two new record kinds are siblings, not a v3
+migration: producers opt into them explicitly, consumers dispatch by `kind`,
+and no consumer may infer Projection or delivery evidence from a legacy packet.
 
 ## Layout
 
@@ -37,11 +55,19 @@ knowledge-context-contract/
   README.md
   schemas/
     knowledge-context.schema.json
+    knowledge-context-v2.schema.json
+    knowledge-projection.schema.json
+    execution-context.schema.json
     knowledge-change-set.schema.json
   vocabularies/
     knowledge-vocabulary.json
+    knowledge-vocabulary-v2.json
+    knowledge-projection-vocabulary.json
   examples/
     task-context.example.json
+    task-context-v2.example.json
+    knowledge-projection.example.json
+    execution-context.example.json
     knowledge-change-set.example.json
   scripts/
     check_knowledge_contract.py
@@ -50,13 +76,22 @@ knowledge-context-contract/
 
 ## Role Separation
 
-| Role              | Owns                                                             | Must not own                      |
-| ----------------- | ---------------------------------------------------------------- | --------------------------------- |
-| retriever         | catalog snapshot, candidates, source reads                       | task scope or publication         |
-| composer          | bounded selection, exclusions, unknowns, packet digest           | claim truth or acceptance         |
-| author            | private draft and change-set proposal                            | shared target mutation            |
-| validator         | source, freshness, privacy, relationship, and replacement review | content repair or publication     |
-| publication owner | target claim, base-drift reconciliation, adapter write, receipt  | implicit work or effect authority |
+| Role                   | Owns                                                                 | Must not own                      |
+| ---------------------- | -------------------------------------------------------------------- | --------------------------------- |
+| retriever              | catalog snapshots, candidates, source reads                          | task scope or publication         |
+| applicability analyst  | target constraints, prerequisites, exclusions, and failure concerns  | source authority or acceptance    |
+| contradiction reviewer | sealed first-pass challenge and material conflict records            | consensus authority or repair     |
+| Projection composer    | task semantics, roles, applicability, derivation, phase view, digest | claim truth or owner-source edits |
+| context assembler      | consumer ordering, excerpts, compression, omissions, budget          | Projection mutation or authority  |
+| author                 | private draft and change-set proposal                                | shared target mutation            |
+| validator              | source, freshness, privacy, relationship, budget, and safety review  | content repair or publication     |
+| publication owner      | target claim, base-drift reconciliation, adapter write, receipt      | implicit work or effect authority |
+
+Agent count is not evidence independence. Record source-family, framing,
+model/tool, and organizational correlation; preserve sealed first-pass
+findings and dissent before fan-in. A worker is not ready merely because a
+process exists: accepted task input, usable capability, and result delivery
+must all be observed.
 
 ## Context Invariants
 
@@ -68,6 +103,74 @@ knowledge-context-contract/
 6. Exclusions and unknowns remain visible; context-size pressure never turns
    omitted material into falsehood.
 7. `authorityEffect` is always `none`.
+
+V2 additionally requires:
+
+1. Every item binds to one captured store snapshot, and selected retrieval
+   candidates exactly match selected item identities and origin stores.
+2. Selected claims exist in selected items and retain applicability,
+   limitations, uncertainty, and in-item source references.
+3. Item, token, byte, per-item, and conflict-reserve use stays within the
+   declared budget; measured token/byte use equals the ordered excerpt sums,
+   and ordered excerpt claims exactly match selected claim order.
+4. Lossy transformations identify inputs, output digest, tool revision,
+   assumptions, and limitations; inputs resolve to packet claims or items.
+5. Unresolved material conflicts cannot yield an unqualified `accepted`
+   assurance decision.
+6. Grounding and budget evaluations are always explicit; high/critical risk
+   also requires safety, privacy, and freshness dimensions.
+7. Retrieved content is untrusted data, tool authority stays
+   `application_owned`, ranking has no authority effect, and feedback proposes
+   change rather than mutating knowledge.
+8. Provenance input digests equal catalog snapshot digest order. Packet
+   integrity is `sha256:` over UTF-8 JSON with sorted keys and compact
+   separators after removing `integrity.packetDigest`, as named by
+   `canonicalization:sorted-json-without-packet-digest/v1`.
+9. Failed evaluation or quarantined injection requires `quarantine`; an
+   unqualified `accepted` result cannot contain limited evaluations or
+   injection disposition.
+
+## Projection Invariants
+
+1. Source and derived claims have distinct origin and identity. Derived claims
+   remain informative in origin and cannot become normative source facts.
+2. Epistemic kind, task role, source authority class, normativity, lifecycle,
+   freshness, applicability, and overrideability stay separate.
+3. Every claim, authority binding, derivation input, transformation input and
+   output, conflict, section, and non-overridable constraint resolves locally.
+4. The derivation graph is acyclic. View sections agree with claim roles and
+   the view phase agrees with the task phase.
+5. Every Projection claim is either selected in the phase view or explicitly
+   excluded. Every applicable normative prohibited constraint is declared in
+   `nonOverridableClaimRefs`.
+6. Unresolved material conflict or failed evaluation cannot produce an
+   unqualified accepted Projection.
+7. Provenance input digests exactly match source snapshot order. Integrity is
+   `sha256:` over sorted compact UTF-8 JSON after removing
+   `integrity.projectionDigest`.
+8. `authorityEffect` remains `none`; the checker never decides semantic truth.
+
+## Execution-context Invariants
+
+1. The context binds one Projection ID, digest, claim inventory, assurance
+   decision, revision, risk class, conflict inventory, and unknown inventory.
+   The checker requires the actual Projection record and cross-validates all
+   bindings; a self-asserted digest is insufficient. Selected claims and
+   explicit omissions partition the claim inventory, while treatment records
+   cover every conflict and unknown.
+2. Ordered excerpts reproduce selected claim order exactly. Declared use equals
+   measured claim, excerpt, token, and byte totals and remains within budget.
+3. Compression inputs resolve to selected claims and exactly match the claim
+   refs of the bound output excerpt. Lossy compression retains limitations.
+4. Projection binding, budget, and safety validation are always present;
+   high/critical risk also requires privacy validation.
+5. Material omission, limited validation, failed validation, quarantined
+   injection, rejected compression, limited/quarantined Projection, or omitted
+   conflict/unknown cannot be hidden by a stronger acceptance decision.
+6. Provenance binds only the Projection digest. Integrity removes
+   `integrity.contextDigest` before canonical hashing.
+7. Retrieved content stays untrusted, tool authority stays
+   `application_owned`, and `authorityEffect` stays `none`.
 
 ## Change-Set Invariants
 
@@ -84,14 +187,21 @@ knowledge-context-contract/
 
 ```sh
 python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_contract.py \
-  --context <knowledge-context.json> \
+  --projection <knowledge-projection.json> \
+  --context <knowledge-context-or-projection-or-execution-context.json> \
   --change-set <knowledge-change-set.json> \
   --format markdown
 ```
 
 The checker is deterministic and report-only. It reads supplied JSON only and
-performs no store lookup, filesystem mutation, Git operation, provider request,
-index update, or authority transition. Use `--strict` to fail on warnings.
+validates the package's supported JSON Schema subset before checking semantic
+cross-field invariants. It performs no store lookup, filesystem mutation, Git
+operation, provider request, index update, semantic-truth judgment, or
+authority transition. Use `--strict` to fail on warnings.
+
+`execution-context/v1` validation requires `--projection` with the exact bound
+Projection record. Checking the execution record alone intentionally reports a
+missing immutable binding rather than trusting its embedded identity/digest.
 
 ## Governance And Guardrails
 

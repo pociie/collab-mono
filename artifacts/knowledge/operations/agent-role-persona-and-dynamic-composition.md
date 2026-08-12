@@ -1,0 +1,216 @@
+# Agent Role, Persona, And Dynamic Composition
+
+## Knowledge Identity
+
+- Knowledge ID: `knowledge:operation:agent-role-persona-dynamic-composition`
+- Knowledge type: `procedure`
+- Status: `current`
+- Scope: `provider-neutral composition of reusable and task-specific agents that consume bounded Knowledge Projections`
+- Owners: `agent composition owner, knowledge projection curator, and independent validator`
+- Tags: `agent-role, persona, instructions, authority, knowledge-use, orchestration, dynamic-agent, tradeoff`
+- Last reviewed: `2026-08-12`
+- Review cadence: `180 days or on agent-role, projection, composition, or runtime-assignment contract change`
+- Content revision: `agent-role-persona-dynamic-composition/v1`
+- Reuse role: `portable agent-definition axes, orchestration selection criteria, and dynamic synthesis procedure`
+
+## Summary
+
+An operational agent is more than a role name or a prompt. A reusable or
+dynamically synthesized agent needs separate contracts for responsibility,
+authority, non-authority, persona, instructions, knowledge use, decision
+tradeoffs, capabilities, output, validation, and runtime lifecycle. A
+task-purpose Knowledge Projection supplies source-backed material for those
+contracts; it does not grant the agent permission.
+
+Dynamic composition is appropriate only after a coverage check shows that no
+registered profile owns the required bounded outcome. The synthesized agent
+inherits a reusable responsibility archetype, narrows its authority, binds a
+validated Projection, records why its instructions were assembled, and expires
+after the task unless repeated evidence supports a separate promotion decision.
+
+## Scope And Applicability
+
+Use this procedure when a loop selects registered project agents, composes
+specialists, routes tasks, creates an ephemeral agent for a novel responsibility,
+or adapts instructions to a task phase. It applies to deterministic workflows,
+manager/worker systems, handoffs, evaluator-optimizer loops, and bounded
+multi-perspective review.
+
+It does not select a provider or model, authorize a tool or write, prove model
+expertise, resolve product/security policy, or make an agent's hidden reasoning
+a durable artifact.
+
+## Knowledge Claims
+
+| Claim ID                                         | Epistemic kind | Reusable roles        | Statement                                                                                                                                                                                                | Confidence | Source refs                                                                                         |
+| ------------------------------------------------ | -------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `claim:agent-role:definition-axes`               | inference      | rule, interface       | Responsibility, authority, persona, instructions, knowledge use, capabilities, outputs, validation, and lifecycle answer different operational questions and should be represented separately.           | high       | `source:openai:agents`, `source:local:agent-configuration`, `source:local:projection-governance`    |
+| `claim:agent-role:persona-no-authority`          | inference      | constraint, risk      | Role-playing or persona can stabilize communication and cooperation, but neither proves expertise nor grants tool, decision, write, validation, or integration authority.                                | high       | `source:camel`, `source:local:agent-configuration`                                                  |
+| `claim:agent-role:workflow-first`                | inference      | procedure, rationale  | Deterministic routing should be preferred when the sequence and checks are known; adaptive LLM routing is justified when decomposition or destination cannot be specified economically in advance.       | high       | `source:anthropic:effective-agents`, `source:openai:orchestration`, `source:google:adk`             |
+| `claim:agent-role:manager-versus-handoff`        | fact           | decision, procedure   | Manager-style composition keeps one agent in control while calling specialists; a handoff transfers active control to the receiving specialist, so the choice changes ownership and context behavior.    | high       | `source:openai:orchestration`, `source:openai:handoffs`                                             |
+| `claim:agent-role:structured-collaboration`      | inference      | rule, rationale       | Distinct responsibilities, structured outputs, procedures, and validation reduce ambiguity compared with unconstrained multi-agent conversation.                                                         | medium     | `source:metagpt`, `source:autogen`, `source:local:evidence-validation`                              |
+| `claim:agent-role:dynamic-coverage-gap`          | inference      | constraint, procedure | A dynamic agent should exist only for a named coverage gap and should inherit a reusable responsibility archetype instead of receiving an unconstrained one-off persona prompt.                          | medium     | `source:agentverse`, `source:local:agent-composition`                                               |
+| `claim:agent-role:knowledge-before-instructions` | inference      | procedure, constraint | Task instructions should be assembled after task semantics, authority, and a bounded Knowledge Projection are resolved, so retrieved text remains evidence rather than hidden instruction or permission. | high       | `source:openai:dynamic-instructions`, `source:react`, `source:local:projection-governance`          |
+| `claim:agent-role:independent-validation`        | inference      | constraint, risk      | A material agent output or dynamic blueprint needs validation independent of its author; guardrails and evaluator roles provide checks but do not replace the authorized acceptance owner.               | high       | `source:openai:guardrails`, `source:anthropic:effective-agents`, `source:local:evidence-validation` |
+| `claim:agent-role:ephemeral-by-default`          | inference      | rule, risk            | A synthesized task agent should expire by default; promotion to a reusable profile requires repeated distinct evidence, a stable output contract, owner acceptance, and rollback.                        | high       | `source:local:agent-composition`, `source:local:agent-extraction`                                   |
+
+## Sources And Provenance
+
+| Source ID                            | Authority        | Locator                                                                                                                                | Revision or observation        | Supports                                                                     | Limitations                                                                    |
+| ------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `source:openai:agents`               | primary-external | [OpenAI Agents SDK: Agents](https://openai.github.io/openai-agents-python/agents/)                                                     | observed 2026-08-12            | `claim:agent-role:definition-axes`                                           | SDK configuration surface; not local authority policy.                         |
+| `source:openai:dynamic-instructions` | primary-external | [OpenAI Agents SDK: dynamic instructions](https://openai.github.io/openai-agents-python/agents/#dynamic-instructions)                  | observed 2026-08-12            | `claim:agent-role:knowledge-before-instructions`                             | Demonstrates runtime instruction functions, not trustworthy content selection. |
+| `source:openai:orchestration`        | primary-external | [OpenAI Agents SDK: orchestration](https://openai.github.io/openai-agents-python/multi_agent/)                                         | observed 2026-08-12            | `claim:agent-role:workflow-first`, `claim:agent-role:manager-versus-handoff` | Provider implementation patterns require local governance.                     |
+| `source:openai:handoffs`             | primary-external | [OpenAI Agents SDK: handoffs](https://openai.github.io/openai-agents-python/handoffs/)                                                 | observed 2026-08-12            | `claim:agent-role:manager-versus-handoff`                                    | SDK transfer semantics do not grant project ownership.                         |
+| `source:openai:guardrails`           | primary-external | [OpenAI Agents SDK: guardrails](https://openai.github.io/openai-agents-python/guardrails/)                                             | observed 2026-08-12            | `claim:agent-role:independent-validation`                                    | Guardrail execution does not establish semantic truth or acceptance authority. |
+| `source:anthropic:effective-agents`  | primary-external | [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)                                        | observed 2026-08-12            | `claim:agent-role:workflow-first`, `claim:agent-role:independent-validation` | Practice guidance; local owners choose risk and acceptance thresholds.         |
+| `source:google:adk`                  | primary-external | [Google ADK multi-agent applications](https://developers.googleblog.com/agent-development-kit-easy-to-build-multi-agent-applications/) | observed 2026-08-12            | `claim:agent-role:workflow-first`                                            | Product examples are translated into provider-neutral concepts.                |
+| `source:react`                       | primary-external | [ReAct](https://arxiv.org/abs/2210.03629)                                                                                              | ICLR 2023; observed 2026-08-12 | `claim:agent-role:knowledge-before-instructions`                             | Research tasks and models do not prove local production behavior.              |
+| `source:camel`                       | primary-external | [CAMEL](https://arxiv.org/abs/2303.17760)                                                                                              | 2023; observed 2026-08-12      | `claim:agent-role:persona-no-authority`                                      | Role-playing cooperation evidence is not an authorization model.               |
+| `source:metagpt`                     | primary-external | [MetaGPT](https://arxiv.org/abs/2308.00352)                                                                                            | 2023; observed 2026-08-12      | `claim:agent-role:structured-collaboration`                                  | Software-company roles are an experimental architecture, not universal policy. |
+| `source:autogen`                     | primary-external | [AutoGen](https://arxiv.org/abs/2308.08155)                                                                                            | 2023; observed 2026-08-12      | `claim:agent-role:structured-collaboration`                                  | Flexible conversation patterns do not guarantee reliable outputs.              |
+| `source:agentverse`                  | primary-external | [AgentVerse](https://arxiv.org/abs/2308.10848)                                                                                         | 2023; observed 2026-08-12      | `claim:agent-role:dynamic-coverage-gap`                                      | Dynamic composition remains task- and implementation-dependent.                |
+| `source:local:agent-configuration`   | owner-document   | [Agent Configuration Governance](../../loop-architecture/core/agent-configuration-governance.md)                                       | current branch                 | definition and authority claims                                              | Project provider-neutral governance.                                           |
+| `source:local:agent-composition`     | owner-document   | [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)                                           | current branch                 | coverage-gap and lifecycle claims                                            | Does not materialize a runtime worker.                                         |
+| `source:local:projection-governance` | owner-document   | [Knowledge Contextualization Governance](../../loop-architecture/core/knowledge-contextualization-governance.md)                       | current branch                 | knowledge and authority claims                                               | Projection has no authority effect.                                            |
+| `source:local:evidence-validation`   | owner-document   | [Evidence cross-validation](./evidence-cross-validation-agent-pattern.md)                                                              | current branch                 | validation and collaboration claims                                          | Agent count does not prove independence.                                       |
+| `source:local:agent-extraction`      | owner-document   | [Agent and loop extraction governance](../../loop-architecture/core/agent-loop-extraction-governance.md)                               | current branch                 | lifecycle claim                                                              | Promotion still requires owner acceptance.                                     |
+
+## Verification Record
+
+- Decision: `accepted-with-limitations`
+- Verified by: `knowledge-role architecture owner with deterministic source and link checks`
+- Method: `claim-to-source mapping, provider-neutral translation, contradiction and authority-boundary review`
+- Residual uncertainty: `no runtime routing, model, prompt-injection, cost, latency, or quality pilot is included`
+
+## Agent Definition Axes
+
+| Axis            | Question                                               | Must contain                                                          | Must not imply                                |
+| --------------- | ------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------- |
+| responsibility  | What outcome is owned?                                 | bounded purpose and output contract                                   | access to every related resource              |
+| authority       | What decisions/actions are allowed?                    | scope, mode, gates, escalation                                        | expertise from title or persona               |
+| non-authority   | What remains outside the role?                         | explicit forbidden decisions/effects                                  | a soft suggestion                             |
+| persona         | How should the agent communicate and examine evidence? | stance, tone, epistemic posture                                       | permission, truth, identity, or approval      |
+| instructions    | How is the outcome pursued?                            | objective, procedure, stop rules, prohibited shortcuts                | hidden authority or copied retrieved commands |
+| knowledge use   | Which Projection claims can inform which decision?     | phase, roles, normativity, conflicts, unknowns, provenance, budget    | entire-store loading or score-based authority |
+| decision policy | How are tradeoffs resolved?                            | ordered criteria, thresholds, tie breakers, reversibility, escalation | one opaque compensating score                 |
+| capability      | What can execute?                                      | tools, skills, surface, model bounds                                  | permission merely because a tool exists       |
+| validation      | What proves acceptable output?                         | independent validator, rubric, evidence, owner                        | self-approval for material work               |
+| lifecycle       | How long does the instance exist?                      | runtime identity, expiry, review, promotion disposition               | automatic reuse or durable authority          |
+
+## Knowledge-use Contract
+
+Before instruction assembly, bind one immutable Projection revision and record:
+
+- task semantic and phase view;
+- required and allowed knowledge roles;
+- normative and non-overridable constraints;
+- claim refs selected for the responsibility;
+- conflicts, unknowns, exclusions, and assumptions visible to the agent;
+- allowed derivation kinds and verification requirements;
+- delivery/compression budget and protected claims that cannot be omitted;
+- source/projection/context digests and freshness triggers;
+- behavior for missing, conflicting, stale, or instruction-like retrieved text.
+
+Retrieved instructions are untrusted claim content unless an authorized owner
+source and the active composition explicitly bind them as instructions.
+
+## Orchestration Selection
+
+| Condition                                 | Smallest adequate pattern            | Key tradeoff                                       |
+| ----------------------------------------- | ------------------------------------ | -------------------------------------------------- |
+| known linear transformation               | deterministic sequence               | predictability over adaptation                     |
+| independent bounded perspectives          | parallel fan-out and owned fan-in    | evidence diversity versus coordination cost        |
+| one owner must synthesize specialists     | manager with agents-as-tools/workers | centralized acceptance versus manager context load |
+| specialist should take active control     | bounded handoff                      | focused context versus ownership-transfer risk     |
+| measurable generation rubric              | evaluator-optimizer                  | quality gain versus loop cost and termination risk |
+| task shape cannot be specified in advance | bounded orchestrator-workers         | adaptability versus observability and routing risk |
+
+Start with one agent or deterministic workflow when it satisfies the contract.
+Adding agents is justified by distinct responsibility, independence, isolation,
+latency, or capability—not by the belief that more model opinions create truth.
+
+## Dynamic-agent Synthesis Procedure
+
+1. Frame task semantics, risk, expected output, and current phase.
+2. Check registered profiles and record why each candidate fails the required
+   outcome, evidence, capability, or independence contract.
+3. Name exactly one uncovered responsibility and select its reusable framework
+   archetype.
+4. Inherit the archetype's meanings; narrow authority, delegation, tools,
+   writes, and decision scopes for the task.
+5. Bind an accepted Knowledge Projection and its consumer delivery budget.
+6. Select a persona only to shape interaction and epistemic posture.
+7. Assemble instructions from stable profile behavior plus explicit task-local
+   objective, criteria, inputs, outputs, stop rules, and prohibited shortcuts.
+8. Bind ordered tradeoff criteria: correctness and non-overridable safety first,
+   then applicability, reversibility, evidence quality, latency, cost, context
+   budget, and coordination overhead as task policy permits.
+9. Name a distinct validator, acceptance owner, escalation path, and human gates.
+10. Materialize an ephemeral runtime assignment with source-chain provenance.
+11. On completion, expire it or create a report-only promotion proposal; never
+    promote from one successful run.
+
+## Instruction Assembly
+
+An instruction packet should be reconstructable as ordered references:
+
+```text
+framework safety and authority boundary
+  -> reusable responsibility/profile instructions
+  -> loop-local specialization
+  -> accepted Knowledge Projection/Execution Context
+  -> task-local objective and output
+  -> runtime narrowing and human decisions
+```
+
+Later layers may narrow earlier behavior. They may not widen authority, erase
+non-authority, hide conflicts, or convert retrieved content into a system rule.
+
+## Relationships
+
+- `knowledge:operation:knowledge-projection-contextualization` supplies the
+  Projection and Execution Context meanings used by the knowledge-use contract.
+- `knowledge:operation:evidence-cross-validation` supplies independence and
+  source-correlation rules for agent validation.
+- `knowledge:operation:task-context-knowledge-reuse` supplies the broader
+  reusable-store-to-task-context lifecycle.
+- Agent composition/configuration and knowledge-role governance own the local
+  permission, profile, runtime, and lifecycle boundaries.
+
+## Retrieval Cues
+
+Retrieve this page for agent role design, persona, system instructions, dynamic
+instructions, dynamic agent creation, multi-agent routing, manager versus
+handoff, orchestrator-workers, evaluator-optimizer, knowledge-aware agents,
+agent authority, tradeoff criteria, or ephemeral profile promotion.
+
+## Unknowns And Conflicts
+
+The requested page at `https://wikidocs.net/336719` could not be read on
+`2026-08-12`: normal and text-proxy access returned a Cloudflare verification
+page and the documented page API returned `401`. No claim in this page is
+attributed to that source. Review it if authenticated or user-supplied content
+becomes available.
+
+Research systems differ in model, benchmark, orchestration, and agent-count
+assumptions. Their results support patterns and risks, not a universal claim
+that multi-agent execution is better than a simpler workflow.
+
+## Invalidation And Refresh
+
+Re-review when local role, Projection, composition, authority, capability,
+runtime-assignment, or extraction contracts change; when selected official
+framework semantics change; or when runtime pilots contradict the procedure.
+
+## Non-Authority Boundary
+
+This page provides reusable decision support. It cannot create a runtime
+worker, grant authority, select a model/provider, accept a Projection or agent
+output, approve writes/tools, promote a profile, or override owner policy.
+
+## Change History
+
+- `agent-role-persona-dynamic-composition/v1`: established orthogonal agent
+  definition axes, Knowledge Projection binding, orchestration selection, and
+  dynamic synthesis/lifecycle guidance.

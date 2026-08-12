@@ -70,14 +70,39 @@ const requiredRouting = {
     '## Cross-Session And Cross-Worktree Operation',
     'knowledge-context-contract',
     'not limited to GitHub issue research',
+    '## Projection And Execution-context Operation',
+    'knowledge-projection/v1',
+    'execution-context/v1',
   ],
   'docs/reference/index.md': ['# Project Knowledge Index', '## Retrieval Rules'],
-  'docs/reference/templates/knowledge-page.md': requiredHeadings,
+  'docs/reference/templates/knowledge-page.md': [
+    ...requiredHeadings,
+    '## Projection Binding',
+    '## Execution-context Boundary',
+  ],
 };
 for (const [rel, snippets] of Object.entries(requiredRouting)) {
   const content = readFileSync(resolve(projectRoot, rel), 'utf8');
   for (const snippet of snippets) {
     if (!content.includes(snippet)) failures.push(`${rel}: missing ${snippet}`);
+  }
+}
+
+const operatingProfile = readFileSync(
+  resolve(projectRoot, 'docs/reference/systems/project-knowledge-context-operation.md'),
+  'utf8',
+);
+for (const snippet of [
+  'Projection profile ref:',
+  '## Projection Binding',
+  'knowledge-projection/v1',
+  '## Execution-context Boundary',
+  'execution-context/v1',
+]) {
+  if (!operatingProfile.includes(snippet)) {
+    failures.push(
+      `docs/reference/systems/project-knowledge-context-operation.md: missing ${snippet}`,
+    );
   }
 }
 

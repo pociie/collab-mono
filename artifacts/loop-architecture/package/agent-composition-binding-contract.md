@@ -28,6 +28,12 @@ interface LoopAgentBinding {
     | 'specialist';
   readonly sourceLayer: AgentSourceLayer;
   readonly profileRef?: string;
+  readonly synthesisMode?: 'registered_profile' | 'dynamic_blueprint_required';
+  readonly personaRef?: string;
+  readonly instructionContractRef?: string;
+  readonly knowledgeUseContractRef?: string;
+  readonly decisionPolicyRef?: string;
+  readonly dynamicBlueprintPolicyRef?: string;
   readonly activation: AgentActivation;
   readonly authorityMode: string;
   readonly outcomeContract: string;
@@ -82,6 +88,15 @@ interface LoopAgentComposition {
   separate decision scopes. A binding that owns one does not inherit another.
 - Reusable bindings contain policy refs, not run ids, event ids, live digests,
   lease state, or other runtime event values.
+- Persona, instructions, knowledge use, and decision policy are independent
+  bindings and never widen authority, decision scopes, claims, tools, writes,
+  delegation, commit, or integration boundaries.
+- `activation` controls when a binding is selected; it does not mean the profile
+  was synthesized. A binding not resolved from a registered profile uses
+  `synthesisMode: dynamic_blueprint_required`, a dynamic-blueprint policy ref,
+  and a recorded registered-profile coverage check before assignment.
+- A dynamic blueprint inherits one responsibility class and the resolved
+  authority intersection. Task-local fields may narrow that intersection only.
 
 ## Profile Formats
 
@@ -108,6 +123,10 @@ The resolved assignment records:
 - claims, published output, decision, validation, handoff acceptance,
   ownership transfer and commit refs;
 - unresolved or escalated authority fields.
+- resolved persona, instruction, knowledge-use, and decision-policy refs and
+  revisions;
+- for dynamic synthesis, the exact blueprint ref/digest, coverage-gap
+  evidence, expiry, validator, and promotion disposition.
 
 Runtime identity proves who executed the assignment. The composition proves
 what that assignment was allowed and required to own.
