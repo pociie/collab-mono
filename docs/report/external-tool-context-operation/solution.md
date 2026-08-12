@@ -6,11 +6,12 @@
 - 기준 문제: [problem.md](problem.md)
 - 선택 계획:
   [External Tool Context Operation Roadmap](../../plan/agent-operation/external-tool-context-operation/00-roadmap.md)
-- 구현 상태: `candidate-implemented-and-validated; integration-settlement-pending`
+- 구현 상태: `candidate-committed-and-validated; integration-settlement-pending`
 - 소비자 준비도: `ready_with_limitations`
 - 제품 구현 트랙: `inactive; not selected`
 - 작업 기준 branch: `judangs/runtime-context-admission-phase31`
 - 원본 기준 commit: `b7fe8c15aca1ebba58beede03af9fdfa1084f421`
+- 구현 candidate commit: `9c8520ca0833abe589a99730865a0cbc8d87b85e`
 - 최종 통합 상태: `not integrated; shared parent settlement required`
 
 ## 해결 결정
@@ -283,17 +284,22 @@ Turbo가 없어 공유 환경의 Turbo 2.9.16을 사용했다. 이는 문서/con
 - wider fitness에서 local Turbo 부재/0 package task 경고를 확인해 위 제한으로
   기록했다.
 
+### 2026-08-13 — candidate 정산
+
+- credential/local runtime ID/private path의 의도하지 않은 보존 여부를 재검색했다.
+- 29개 파일, 2,387 insertions와 54 deletions의 구현 candidate를 commit
+  `9c8520ca0833abe589a99730865a0cbc8d87b85e`로 고정했다.
+- parent integration checkout은 다른 writer의 미정산 변경이 있으므로 이 작업에서
+  직접 통합하지 않고 isolated branch를 handoff한다.
+
 ## 잔여 작업과 통합 조건
 
-1. diff를 재검토하여 reusable knowledge/reference에 local path, handle, token, raw
-   output가 없는지 확인한다.
-2. isolated branch를 commit하고 exact candidate commit/tree를 기록한다.
-3. parent integration checkout의 다른 writer와 dirty ownership이 settle된 뒤 한
+1. parent integration checkout의 다른 writer와 dirty ownership이 settle된 뒤 한
    integration owner가 candidate를 반영한다.
-4. parent에 이미 준비 중인 `docs/report/README.md`, 관련 problem/solution/roadmap과
+2. parent에 이미 준비 중인 `docs/report/README.md`, 관련 problem/solution/roadmap과
    이 안건의 catalog/link를 충돌 없이 합성한다.
-5. 통합 candidate에서 wider fitness를 다시 실행하고 independent review를 받는다.
-6. future material external-tool task 한 건에서 bounded pilot을 수행해
+3. 통합 candidate에서 wider fitness를 다시 실행하고 independent review를 받는다.
+4. future material external-tool task 한 건에서 bounded pilot을 수행해
    `external-tool-context/v1`의 use/reject/stale feedback을 확인한다.
 
 ## 현재 제한과 rollback
