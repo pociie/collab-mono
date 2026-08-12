@@ -1,9 +1,9 @@
 # Phase 1: Reporting PostgreSQL Pilot
 
 - Phase ID: `phase-1-reporting-postgresql-pilot`
-- Plan status: `planned`
+- Plan status: `selected`
 - Plan ref: `docs/plan/backend-platform/nestjs-prisma-postgresql-adoption-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `service-reporting-persistence-owner`
 - Predecessor phase: `phase-0-data-authority-and-platform-decision`
 - Successor phase: `phase-2-database-test-and-local-infrastructure`
@@ -50,12 +50,18 @@ test baseline.
 - Unit and focused adapter tests that do not require the Phase 2 shared test
   harness.
 - Root lockfile changes caused by the explicitly selected dependencies.
+- The Reporting entry in the central module boundary map, limited to the
+  service-owned Prisma config, schema, migration, and private generated paths.
+- Root Node runtime declarations limited to `.nvmrc` and the root
+  `package.json` engine field, enforcing `>=22.22 <23` without changing
+  workspaces, scripts, or TypeScript references.
 
 ## Non-Scope
 
 - Team, Workspace, Admin, Agent Runtime, Conversation, or provider adapter
   migration.
-- Root workspace membership or unrelated TypeScript reference changes.
+- Root workspace membership, root script, unrelated boundary-map entries, or
+  unrelated TypeScript reference changes.
 - Global generated-model package or public Prisma exports.
 - Docker Compose, shared Testcontainers utilities, production Docker, CI
   migration delivery, data backfill, or live deployment.
@@ -71,8 +77,9 @@ Prisma command and exact owned output path.
 ## Execution Contract
 
 1. Add validated service configuration through `@nestjs/config` and Zod in
-   composition. Existing environment behavior remains compatible or is changed
-   only as accepted in Phase 0.
+   composition. Apply the exact keys, fail-closed selection, and local/test
+   pool boundary accepted in the
+   [Phase 0 decision summary](../phase-0-decision-summary.md).
 2. Place the Prisma schema and migration history under Reporting ownership.
    Use PostgreSQL as the provider and generate the client to a private,
    deterministic path.
@@ -87,6 +94,8 @@ Prisma command and exact owned output path.
    ephemeral use. A production profile that requires PostgreSQL fails closed.
 7. Add focused tests for mapping, transactions, duplicate/conflict handling,
    lifecycle, invalid configuration, and adapter selection.
+8. Narrow the root Node declaration to the accepted `>=22.22 <23` line and
+   exact local pin without changing root workspace or command surfaces.
 
 ## Observation
 

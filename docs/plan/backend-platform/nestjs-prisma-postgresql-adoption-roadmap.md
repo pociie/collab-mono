@@ -1,7 +1,7 @@
 # NestJS, Prisma, And PostgreSQL Adoption Roadmap
 
 - Plan ID: `nestjs-prisma-postgresql-adoption`
-- Plan status: `draft_pending_readiness`
+- Plan status: `active`
 - Document role: `roadmap`
 - Owner: `backend-platform-integration-owner`
 - Candidate pilot: `service-reporting`
@@ -98,9 +98,11 @@ reuse. It must not export generated clients or combine unrelated bounded-context
 models. Public feature/service roots continue to expose domain and application
 language only.
 
-The initial candidate is Reporting because its Nest runtime already binds
+The accepted initial pilot is Reporting because its Nest runtime already binds
 explicit repository/event-journal ports to an in-memory composition. Phase 0
-must accept or reject this candidate; the roadmap does not self-authorize it.
+accepted PostgreSQL as its production-like canonical store. The decision and
+compatibility boundary are recorded in the
+[Phase 0 decision summary](phase-0-decision-summary.md).
 
 ## Work Classification
 
@@ -120,17 +122,17 @@ must accept or reject this candidate; the roadmap does not self-authorize it.
 
 | Order | Phase                                             | Contract                                                                                                                | Draft status | Outcome                                                              |
 | ----- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------- |
-| 0     | data authority and platform decision              | [phase-0-data-authority-and-platform-decision.md](phases/phase-0-data-authority-and-platform-decision.md)               | planned      | accepted ADRs, pilot, ownership, compatibility matrix                |
-| 1     | Reporting PostgreSQL pilot                        | [phase-1-reporting-postgresql-pilot.md](phases/phase-1-reporting-postgresql-pilot.md)                                   | planned      | one production-capable Prisma repository/event-journal adapter       |
+| 0     | data authority and platform decision              | [phase-0-data-authority-and-platform-decision.md](phases/phase-0-data-authority-and-platform-decision.md)               | completed    | accepted ADRs, pilot, ownership, compatibility matrix                |
+| 1     | Reporting PostgreSQL pilot                        | [phase-1-reporting-postgresql-pilot.md](phases/phase-1-reporting-postgresql-pilot.md)                                   | selected     | one production-capable Prisma repository/event-journal adapter       |
 | 2     | database test and local infrastructure            | [phase-2-database-test-and-local-infrastructure.md](phases/phase-2-database-test-and-local-infrastructure.md)           | planned      | Testcontainers parity gate and health-checked Compose stack          |
 | 3     | production container and migration delivery       | [phase-3-production-container-and-migration-delivery.md](phases/phase-3-production-container-and-migration-delivery.md) | planned      | immutable image, migration job, readiness, operational rollback      |
 | 4     | existing-store coexistence and adoption decisions | [phase-4-existing-store-coexistence-and-adoption.md](phases/phase-4-existing-store-coexistence-and-adoption.md)         | planned      | explicit per-store disposition and separately scoped follow-up plans |
 
 ## Phase Activation Rules
 
-- This draft has no selected phase and creates no implementation assignment.
-- Readiness review must bind the current roadmap and phase document digests,
-  resolve warnings, and explicitly select Phase 0 before execution.
+- Phase 0 is complete and Phase 1 revision 2 is the single selected phase.
+- The accepted [readiness review](nestjs-prisma-postgresql-adoption-readiness.md)
+  binds the decision packet and explicit stacked delivery order.
 - Only one phase may be selected. Its runtime snapshot and transition records
   belong under `.collab/memory/backend-platform-adoption/`, not this file.
 - A successor activates only from a digest-bound transition record after exact
@@ -264,17 +266,17 @@ define its own checkpoint and reversal semantics before activation.
 
 ## Plan Generation And Execution Readiness
 
-- Plan status: `draft_pending_readiness`
+- Plan status: `active`
 - Document role: `roadmap`
 - Generation evidence refs: `knowledge:system:backend-persistence-baseline`, `knowledge:architecture:nestjs-prisma-postgresql-platform`
 - Document-validation refs: `artifact-knowledge-fitness`, `reference-knowledge-fitness`, repository format check
-- Readiness analyzer ref: `pending after materialization`
+- Readiness analyzer ref: `artifacts/loop-architecture/scripts/review_plan_readiness.py`
 - Review path: `full`
 - Revision cycle: `1`
 - Prior readiness review ref: `none`
-- Latest readiness review ref: `pending`
-- Accepted active slice: `none`
-- Warning owners and containment: `backend-platform owner must resolve pilot, schema topology, version compatibility, and delivery ownership before Phase 0 selection`
+- Latest readiness review ref: `docs/plan/backend-platform/nestjs-prisma-postgresql-adoption-readiness.md`
+- Accepted active slice: `phase-1-reporting-postgresql-pilot`, revision `2`
+- Warning owners and containment: `production topology, connection budget, migration identity, backup/restore, secrets, registry, and deployment access are owned Phase 3 entry blockers and do not alter Phase 1 design`
 - Blocker or re-review trigger: `roadmap/source digest change, dependency-major change, storage composition change, or architecture owner decision`
 
 ## Branch Operation Contract
