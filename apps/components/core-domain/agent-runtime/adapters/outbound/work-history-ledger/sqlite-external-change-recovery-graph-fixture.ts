@@ -93,6 +93,7 @@ export interface CreateSqliteExternalChangeRecoveryGraphFixtureInput {
   readonly now?: () => string;
   readonly failpoint?: (point: RuntimeLedgerSchemaV5FixtureFailpoint) => void;
   readonly isPosixDirFdHelperAvailable?: () => boolean;
+  readonly publicationTestSiblingSwapName?: string;
 }
 
 export type RuntimeLedgerSchemaV5FixtureInspection =
@@ -255,9 +256,12 @@ interface StagedWritableDatabase {
   readonly databaseName: string;
   readonly stageIdentity: FixtureFileIdentity;
   readonly databaseIdentity: FixtureFileIdentity;
+  readonly destinationIdentity: FixtureFileIdentity;
   sqliteClosed: boolean;
   parentClosed: boolean;
   publicationStarted: boolean;
+  cleanupSafe: boolean;
+  cleanupDatabaseIdentity: FixtureFileIdentity;
 }
 
 interface PosixEntryReceipt {
@@ -810,6 +814,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       }
       const guard = this.resolveAdmittedGuard();
       const guardReason = guard.kind === 'rejected' ? guard.reason : undefined;
+      const publicationFailure = this.publicationFailureReason(error);
       return {
         ...base,
         outcome:
@@ -820,7 +825,9 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
               : 'failed',
         durable: false,
         failureCode:
-          guardReason ?? (error instanceof Error ? error.message : 'recovery_graph_write_failed'),
+          publicationFailure ??
+          guardReason ??
+          (error instanceof Error ? error.message : 'recovery_graph_write_failed'),
       };
     } finally {
       this.discardWritableStage(stage);
@@ -1062,9 +1069,21 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
   }
 
   private fixtureFailureReason(error: unknown, fallback: string): string {
+    const publicationFailure = this.publicationFailureReason(error);
+    if (publicationFailure) return publicationFailure;
     const current = this.resolveAdmittedGuard();
     if (current.kind === 'rejected') return current.reason;
     return error instanceof Error ? error.message : fallback;
+  }
+
+  private publicationFailureReason(error: unknown): string | undefined {
+    if (!(error instanceof FixtureRejectedError)) return undefined;
+    return [
+      'fixture_destination_identity_mismatch_restored',
+      'fixture_destination_exchange_uncertain',
+    ].includes(error.message)
+      ? error.message
+      : undefined;
   }
 
   private openReadDatabase(): DescriptorBoundDatabase {
@@ -1093,6 +1112,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     let stageFd: number | undefined;
     let stageName: string | undefined;
     let stageIdentity: FixtureFileIdentity | undefined;
+    let stageDatabaseIdentity: FixtureFileIdentity | undefined;
     let binding: DescriptorBoundDatabase | undefined;
     try {
       parentFd = this.openHeldParentDirectory();
@@ -1131,6 +1151,7 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       }
       stageIdentity = receiptIdentity(created.stage);
       const databaseIdentity = receiptIdentity(created.database);
+      stageDatabaseIdentity = databaseIdentity;
       const directoryPath = join(dirname(this.input.dbPath), stageName);
       const databasePath = join(directoryPath, databaseName);
       stageFd = openSync(databasePath, fsConstants.O_RDWR | fsConstants.O_NOFOLLOW);
@@ -1186,9 +1207,12 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         databaseName,
         stageIdentity,
         databaseIdentity,
+        destinationIdentity: admitted.databaseIdentity,
         sqliteClosed: false,
         parentClosed: false,
         publicationStarted: false,
+        cleanupSafe: true,
+        cleanupDatabaseIdentity: databaseIdentity,
       };
     } catch (error) {
       try {
@@ -1199,8 +1223,14 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       if (stageFd !== undefined) closeSync(stageFd);
       if (sourceFd !== undefined) closeSync(sourceFd);
       try {
-        if (parentFd !== undefined && stageName && stageIdentity) {
-          this.removeHeldStage(parentFd, stageName, stageIdentity);
+        if (parentFd !== undefined && stageName && stageIdentity && stageDatabaseIdentity) {
+          this.removeHeldStage(
+            parentFd,
+            stageName,
+            databaseName,
+            stageIdentity,
+            stageDatabaseIdentity,
+          );
         }
       } finally {
         if (parentFd !== undefined) closeSync(parentFd);
@@ -1238,32 +1268,77 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
         throw new FixtureRejectedError(admitted.reason);
       }
       this.assertHeldSourceState(stage.parentFd);
+      if (
+        this.input.publicationTestSiblingSwapName !== undefined &&
+        !validRelativeName(this.input.publicationTestSiblingSwapName)
+      ) {
+        throw new FixtureRejectedError('fixture_publication_test_swap_name_invalid');
+      }
       stage.publicationStarted = true;
-      const published = runPosixDirFdHelper<{
-        readonly published: true;
-        readonly parent: PosixEntryReceipt;
-        readonly database: PosixEntryReceipt;
-      }>({
-        parentFd: stage.parentFd,
-        available: this.input.isPosixDirFdHelperAvailable,
-        request: {
-          action: 'publish',
-          stageName: stage.stageName,
-          databaseName: stage.databaseName,
-          stageIdentity: identityRequest(stage.stageIdentity),
-          databaseIdentity: identityRequest(stage.databaseIdentity),
-        },
-      });
+      stage.cleanupSafe = false;
+      let published:
+        | {
+            readonly published: true;
+            readonly parent: PosixEntryReceipt;
+            readonly database: PosixEntryReceipt;
+            readonly displaced: PosixEntryReceipt;
+          }
+        | {
+            readonly published: false;
+            readonly restored: boolean;
+            readonly uncertain?: boolean;
+            readonly parent?: PosixEntryReceipt;
+            readonly stageDatabase?: PosixEntryReceipt;
+            readonly destination?: PosixEntryReceipt;
+          };
+      try {
+        published = runPosixDirFdHelper<typeof published>({
+          parentFd: stage.parentFd,
+          available: this.input.isPosixDirFdHelperAvailable,
+          request: {
+            action: 'publish',
+            stageName: stage.stageName,
+            databaseName: stage.databaseName,
+            stageIdentity: identityRequest(stage.stageIdentity),
+            databaseIdentity: identityRequest(stage.databaseIdentity),
+            destinationIdentity: identityRequest(stage.destinationIdentity),
+            testSwapName: this.input.publicationTestSiblingSwapName,
+          },
+        });
+      } catch (error) {
+        stage.cleanupSafe = false;
+        throw error;
+      }
+      if (!published.published) {
+        if (
+          !published.restored ||
+          !published.parent ||
+          !published.stageDatabase ||
+          !published.destination ||
+          published.destination.kind !== 'file' ||
+          BigInt(published.destination.links) !== 1n ||
+          !sameFileIdentity(stage.databaseIdentity, receiptIdentity(published.stageDatabase)) ||
+          !sameFileIdentity(this.admittedDatabaseParentIdentity, receiptIdentity(published.parent))
+        ) {
+          stage.cleanupSafe = false;
+          throw new FixtureRejectedError('fixture_destination_exchange_uncertain');
+        }
+        stage.cleanupSafe = true;
+        throw new FixtureRejectedError('fixture_destination_identity_mismatch_restored');
+      }
       const renamedStage = fstatSync(stageFd, { bigint: true });
       if (
         published.database.kind !== 'file' ||
         BigInt(published.database.links) !== 1n ||
         !sameFileIdentity(stage.databaseIdentity, receiptIdentity(published.database)) ||
+        !sameFileIdentity(stage.destinationIdentity, receiptIdentity(published.displaced)) ||
         !sameFileIdentity(stage.databaseIdentity, fileIdentity(renamedStage)) ||
         !sameFileIdentity(this.admittedDatabaseParentIdentity, receiptIdentity(published.parent))
       ) {
         throw new FixtureRejectedError('fixture_published_identity_mismatch');
       }
+      stage.cleanupDatabaseIdentity = receiptIdentity(published.displaced);
+      stage.cleanupSafe = true;
       const durableParent = fstatSync(stage.parentFd, { bigint: true });
       if (!sameFileIdentity(this.admittedDatabaseParentIdentity, fileIdentity(durableParent))) {
         throw new FixtureRejectedError('fixture_database_parent_identity_mismatch');
@@ -1272,7 +1347,13 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
     } finally {
       closeSync(stageFd);
     }
-    this.removeHeldStage(stage.parentFd, stage.stageName, stage.stageIdentity);
+    this.removeHeldStage(
+      stage.parentFd,
+      stage.stageName,
+      stage.databaseName,
+      stage.stageIdentity,
+      stage.cleanupDatabaseIdentity,
+    );
   }
 
   private discardWritableStage(stage: StagedWritableDatabase | undefined): void {
@@ -1286,7 +1367,15 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
       stage.sqliteClosed = true;
     }
     try {
-      this.removeHeldStage(stage.parentFd, stage.stageName, stage.stageIdentity);
+      if (stage.cleanupSafe) {
+        this.removeHeldStage(
+          stage.parentFd,
+          stage.stageName,
+          stage.databaseName,
+          stage.stageIdentity,
+          stage.cleanupDatabaseIdentity,
+        );
+      }
     } finally {
       if (!stage.parentClosed) {
         closeSync(stage.parentFd);
@@ -1361,12 +1450,20 @@ export class SqliteExternalChangeRecoveryGraphFixture implements ExternalChangeR
   private removeHeldStage(
     parentFd: number,
     stageName: string,
+    databaseName: string,
     stageIdentity: FixtureFileIdentity,
+    databaseIdentity: FixtureFileIdentity,
   ): void {
     runPosixDirFdHelper<{ readonly removed: boolean }>({
       parentFd,
       available: this.input.isPosixDirFdHelperAvailable,
-      request: { action: 'cleanup', stageName, stageIdentity: identityRequest(stageIdentity) },
+      request: {
+        action: 'cleanup',
+        stageName,
+        databaseName,
+        stageIdentity: identityRequest(stageIdentity),
+        databaseIdentity: identityRequest(databaseIdentity),
+      },
     });
   }
 

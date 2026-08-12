@@ -1,7 +1,9 @@
 /** Fixed fixture-only Python contract for POSIX operations Node cannot express with dir_fd. */
 export const FIXTURE_POSIX_DIR_FD_HELPER_SOURCE = String.raw`
 import json
+import ctypes
 import os
+import platform
 import secrets
 import stat
 import sys
@@ -21,6 +23,36 @@ def require_identity(request, key, entry):
         raise ValueError(f"invalid_{key}")
     if str(entry.st_dev) != expected.get("device") or str(entry.st_ino) != expected.get("inode"):
         raise ValueError(f"mismatched_{key}")
+
+def matches_identity(expected, entry):
+    return isinstance(expected, dict) and str(entry.st_dev) == expected.get("device") and str(entry.st_ino) == expected.get("inode")
+
+def atomic_exchange(left_fd, left_name, right_fd, right_name):
+    libc = ctypes.CDLL(None, use_errno=True)
+    left = os.fsencode(left_name)
+    right = os.fsencode(right_name)
+    if sys.platform == "darwin":
+        operation = getattr(libc, "renameatx_np", None)
+        if operation is None:
+            raise OSError("atomic_exchange_unsupported")
+        operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        result = operation(left_fd, left, right_fd, right, 0x00000002)
+    elif sys.platform.startswith("linux"):
+        operation = getattr(libc, "renameat2", None)
+        if operation is not None:
+            operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+            result = operation(left_fd, left, right_fd, right, 0x00000002)
+        else:
+            numbers = {"x86_64": 316, "aarch64": 276}
+            number = numbers.get(platform.machine().lower())
+            if number is None:
+                raise OSError("atomic_exchange_unsupported")
+            result = libc.syscall(number, left_fd, left, right_fd, right, 0x00000002)
+    else:
+        raise OSError("atomic_exchange_unsupported")
+    if result != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
 
 def remove_tree(parent_fd, name):
     child_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
@@ -90,22 +122,52 @@ def handle(request):
         stage_name = require_name(request, "stageName")
         database_name = require_name(request, "databaseName")
         stage_fd = os.open(stage_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        displaced_receipt = None
         try:
             require_identity(request, "stageIdentity", os.fstat(stage_fd))
             database_entry = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
             require_identity(request, "databaseIdentity", database_entry)
             if not stat.S_ISREG(database_entry.st_mode) or database_entry.st_nlink != 1:
                 raise ValueError("invalid_database_identity")
-            os.rename(database_name, database_name, src_dir_fd=stage_fd, dst_dir_fd=parent_fd)
+            test_swap_name = request.get("testSwapName")
+            if test_swap_name is not None:
+                if not valid_name(test_swap_name):
+                    raise ValueError("invalid_test_swap_name")
+                atomic_exchange(parent_fd, test_swap_name, parent_fd, database_name)
+            atomic_exchange(stage_fd, database_name, parent_fd, database_name)
+            displaced = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
+            target = os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False)
+            if not matches_identity(request.get("destinationIdentity"), displaced) or not matches_identity(request.get("databaseIdentity"), target):
+                try:
+                    atomic_exchange(stage_fd, database_name, parent_fd, database_name)
+                    restored_stage = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
+                    restored_target = os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False)
+                    restored = matches_identity(identity(target), restored_stage) and matches_identity(identity(displaced), restored_target)
+                except BaseException:
+                    restored = False
+                if restored:
+                    os.fsync(parent_fd)
+                    return {"published": False, "restored": True, "parent": identity(os.fstat(parent_fd)), "stageDatabase": identity(restored_stage), "destination": identity(restored_target)}
+                return {"published": False, "restored": False, "uncertain": True}
+            displaced_receipt = identity(displaced)
         finally:
             os.close(stage_fd)
         os.fsync(parent_fd)
-        return {"published": True, "parent": identity(os.fstat(parent_fd)), "database": identity(os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False))}
+        return {"published": True, "parent": identity(os.fstat(parent_fd)), "database": identity(os.stat(database_name, dir_fd=parent_fd, follow_symlinks=False)), "displaced": displaced_receipt}
     if action == "cleanup":
         stage_name = require_name(request, "stageName")
         try:
             stage_entry = os.stat(stage_name, dir_fd=parent_fd, follow_symlinks=False)
             require_identity(request, "stageIdentity", stage_entry)
+            stage_fd = os.open(stage_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+            try:
+                database_name = require_name(request, "databaseName")
+                database_entry = os.stat(database_name, dir_fd=stage_fd, follow_symlinks=False)
+                require_identity(request, "databaseIdentity", database_entry)
+                if not stat.S_ISREG(database_entry.st_mode) or database_entry.st_nlink != 1:
+                    raise ValueError("invalid_cleanup_database")
+            finally:
+                os.close(stage_fd)
             remove_tree(parent_fd, stage_name)
             removed = True
         except FileNotFoundError:

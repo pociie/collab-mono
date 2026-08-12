@@ -7,6 +7,7 @@ import {
   renameSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -386,6 +387,46 @@ describe('work history ledger schema inspection and migration', () => {
     ).toEqual([]);
     expect(readFileSync(fixture.dbPath)).toEqual(beforeBytes);
     expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual(beforeState);
+  });
+
+  it('atomically restores a helper-window destination mismatch without overwriting either inode', async () => {
+    const fixture = temporaryLedgerPath('collab-ledger-v5-destination-cas-');
+    const replacement = temporaryLedgerPath('collab-ledger-v5-destination-replacement-');
+    roots.push(fixture.root, replacement.root);
+    for (const target of [fixture, replacement]) {
+      const ledger = createSqliteWorkHistoryLedger({ dbPath: target.dbPath });
+      await ledger.initialize();
+      ledger.close();
+    }
+    const admittedBytes = readFileSync(fixture.dbPath);
+    const replacementBytes = readFileSync(replacement.dbPath);
+    const siblingName = 'committed-helper-window-swap.db';
+    const siblingPath = join(fixture.memoryRoot, siblingName);
+    writeFileSync(siblingPath, replacementBytes, { mode: 0o600 });
+
+    expect(
+      await createSqliteExternalChangeRecoveryGraphFixture({
+        dbPath: fixture.dbPath,
+        fixtureRoot: fixture.root,
+        publicationTestSiblingSwapName: siblingName,
+      }).initialize(),
+    ).toEqual({
+      status: 'migration_failed',
+      fixtureOnly: true,
+      reason: 'fixture_destination_identity_mismatch_restored',
+    });
+    expect(readFileSync(fixture.dbPath)).toEqual(replacementBytes);
+    expect(readFileSync(siblingPath)).toEqual(admittedBytes);
+    expect(readFileSync(replacement.dbPath)).toEqual(replacementBytes);
+    expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual({
+      kind: 'supported_schema_4',
+    });
+    expect(inspectRuntimeLedgerSchema({ dbPath: siblingPath })).toEqual({
+      kind: 'supported_schema_4',
+    });
+    expect(
+      readdirSync(fixture.memoryRoot).filter(name => name.includes('.fixture-stage-')),
+    ).toEqual([]);
   });
 
   it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {

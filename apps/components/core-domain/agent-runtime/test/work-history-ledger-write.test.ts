@@ -1971,6 +1971,59 @@ describe('work history ledger writes', () => {
     10_000,
   );
 
+  it('restores an atomic helper-window destination mismatch after staged commit without a durable receipt', async () => {
+    const fixture = await prepareRecoveryGraphFixture('collab-recovery-destination-cas-');
+    const replacement = temporaryLedgerPath('collab-recovery-destination-replacement-');
+    roots.push(replacement.root);
+    const replacementLedger = createSqliteWorkHistoryLedger({ dbPath: replacement.dbPath });
+    await replacementLedger.initialize();
+    replacementLedger.close();
+    const admittedBytes = readFileSync(fixture.dbPath);
+    const replacementBytes = readFileSync(replacement.dbPath);
+    const siblingName = 'committed-helper-window-swap.db';
+    const siblingPath = join(fixture.root, '.collab', 'memory', siblingName);
+    writeFileSync(siblingPath, replacementBytes, { mode: 0o600 });
+    const ledger = createSqliteExternalChangeRecoveryGraphFixture({
+      dbPath: fixture.dbPath,
+      fixtureRoot: fixture.fixtureRoot,
+      publicationTestSiblingSwapName: siblingName,
+    });
+    const command = {
+      operationId: 'operation:recovery-graph:destination-cas',
+      requestDigest: externalChangeRecoveryGraphDigest(fixture.graph),
+      expectedSessionRevision: fixture.expectedSessionRevision,
+      principalRef: 'principal:fixture-writer',
+      graph: fixture.graph,
+    };
+
+    expect(await ledger.appendRecoveryGraph(command)).toMatchObject({
+      outcome: 'outcome_unknown',
+      durable: false,
+      failureCode: 'fixture_destination_identity_mismatch_restored',
+    });
+    expect(readFileSync(fixture.dbPath)).toEqual(replacementBytes);
+    expect(readFileSync(siblingPath)).toEqual(admittedBytes);
+    expect(readFileSync(replacement.dbPath)).toEqual(replacementBytes);
+    expect(inspectRuntimeLedgerSchema({ dbPath: fixture.dbPath })).toEqual({
+      kind: 'supported_schema_4',
+    });
+    const admitted = openDatabase(siblingPath);
+    expect(
+      admitted.prepare('SELECT COUNT(*) AS count FROM external_change_recovery_graph').get(),
+    ).toEqual({ count: 0 });
+    expect(
+      admitted
+        .prepare('SELECT COUNT(*) AS count FROM operation_receipt WHERE operation_id = ?')
+        .get(command.operationId),
+    ).toEqual({ count: 0 });
+    admitted.close();
+    expect(
+      readdirSync(join(fixture.root, '.collab', 'memory')).filter(name =>
+        name.includes('.fixture-stage-'),
+      ),
+    ).toEqual([]);
+  });
+
   it('rejects mismatched artifact classification and fails read-back closed on stored graph drift', async () => {
     const mismatch = await prepareRecoveryGraphFixture('collab-recovery-graph-mismatch-');
     const internalIndex = mismatch.graph.artifacts.findIndex(
