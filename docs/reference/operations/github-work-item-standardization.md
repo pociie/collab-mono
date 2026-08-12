@@ -10,11 +10,12 @@
 - Owners: GitHub work-item planning owner and project integration owner
 - Tags: `github`, `issue-type`, `label`, `project-field`, `issue`, `pull-request`,
   `orca`, `worktree`, `reconciliation`
-- Last reviewed: `2026-08-12`
+- Last reviewed: `2026-08-13`
 - Review cadence: on work-item contract, GitHub metadata, Project field, or Orca
   lifecycle change
-- Content revision: repository `main@b7fe8c15aca1ebba58beede03af9fdfa1084f421`;
-  provider snapshot observed 2026-08-12
+- Content revision: repository candidate in PR #75 based on
+  `main@b7fe8c15aca1ebba58beede03af9fdfa1084f421`; provider snapshot observed
+  2026-08-13
 - Projection profile ref: `project-github-work-item-operation/v1`
 
 ## Summary
@@ -26,9 +27,10 @@ worker, contribution, integration, or runtime-effect truth.
 
 The target category vocabulary is exactly `Feature`, `Task`, `Docs`, and `Bug`.
 Each issue and pull request has one category label. Issues also use the matching
-native Issue Type after the organization adds `Docs`. Priority, readiness,
-graph role, lane, contribution state, authority state, promotion boundary, and
-reconciliation time move out of labels and into Fields.
+native Issue Type, including the provisioned organization `Docs` Type.
+Priority, readiness, graph role, lane, contribution state, authority state,
+promotion boundary, and reconciliation time move out of labels and into
+Fields.
 
 ## Scope And Applicability
 
@@ -67,7 +69,7 @@ deployment, schema mutation, or destructive resource cleanup.
 - Authority policy and governing scope: GitHub metadata is durable intent and
   planning projection only; Orca, Git, validation, and effect ledgers retain
   their existing authorities.
-- Source snapshots: provider facts observed 2026-08-12 and repository base
+- Source snapshots: provider facts observed 2026-08-13 and repository base
   `b7fe8c15aca1ebba58beede03af9fdfa1084f421`.
 - Phase view: baseline contract, provider foundation, repository/backlog
   migration, then shadow pilot and promotion.
@@ -160,18 +162,30 @@ labels. Existing default labels were normalized without losing attachments:
 
 All 21 baseline issues now have exactly one category label: 11 `Feature`, 8
 `Task`, 1 `Docs`, and 1 `Bug`. Missing native Types on #42 and #67 were updated
-to `Feature`. The only category/Type exception is #63: category `Docs`, native
-Type `Task`, because creating the organization `Docs` Type requires an
-unavailable `admin:org` or `user` token scope.
+to `Feature`; the organization `Docs` Type was provisioned and #63 was changed
+from native `Task` to native `Docs`. Category and native Type now agree on all
+baseline issues.
 
 All 53 baseline pull requests now have exactly one category label: 24
-`Feature`, 14 `Task`, 11 `Bug`, and 4 `Docs`. This is an explicit historical
-backfill decision from the project owner request, not an inference from merge
-state.
+`Feature`, 14 `Task`, 11 `Bug`, and 4 `Docs`. Current PR #75 is `Task` and PR
+#76 is `Feature`. This is an explicit historical backfill decision from the
+project owner request, not an inference from merge state.
 
-Project and Field reads still fail with missing `read:project`. Consequently,
-no legacy planning label has been removed and no Field or workflow value has
-been claimed as migrated. The repository contract candidate uses four
+On 2026-08-13 the organization Project
+[collab-mono Engineering Work](https://github.com/orgs/pociie/projects/1)
+(Project #1) was created and linked to the repository. Read-back found 22
+Fields including the nine custom contract Fields and six enabled built-in
+workflows. The 21 baseline issues, 53 baseline pull requests, and current PRs
+#75/#76 were added and reconciled item by item. After the mapped Field values
+were read back, all 27 non-category labels were removed; only `Feature`,
+`Task`, `Docs`, and `Bug` remain.
+
+The report-only shadow pilot #77 was then created with category/native Type
+`Task`, added as the seventy-seventh Project item, populated with all applicable
+typed Fields, bound to the isolated Orca worktree, and linked by PR #75 through
+`Closes #77`. Its Project status is `In progress`, contribution is `Working`,
+authority and promotion remain `Report only`, and PR review/merge remains an
+explicit HITL boundary. The repository contract candidate uses four
 category-specific issue forms and a PR template that separates category,
 relationship, Git/contribution, effect, and settlement evidence.
 
@@ -251,13 +265,13 @@ feature branch cannot rely on a closing keyword for final completion.
 
 ## Knowledge Claims
 
-| Claim ID                           | Origin                | Epistemic kind   | Project roles                      | Source authority                      | Normativity      | Lifecycle/freshness                 | Overrideability                 | Statement                                                                                           | Confidence | Source/input refs                                 |
-| ---------------------------------- | --------------------- | ---------------- | ---------------------------------- | ------------------------------------- | ---------------- | ----------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
-| `github.category.only`             | project decision      | decision-context | planning owner, maintainer         | user requirement plus owner documents | normative target | current as of 2026-08-12            | owner-only                      | labels express only one of four work categories                                                     | high       | user requirement, GitHub Work Item Governance     |
-| `github.fields.structured`         | derived               | procedure        | triage, coordinator                | GitHub Fields and project governance  | normative target | current; provider inventory pending | owner-only                      | structured planning axes belong in Fields, not labels or duplicated body prose                      | high       | GitHub Fields documentation, provider snapshot    |
-| `github.axes.independent`          | owner document        | procedure        | coordinator, validator, integrator | Loop Architecture                     | normative        | current                             | prohibited                      | GitHub intent, Orca execution, Git contribution, and runtime effects cannot manufacture one another | high       | GitHub Work Item Governance                       |
-| `github.provider.projects.unknown` | provider observation  | observation      | planning owner                     | GitHub API response                   | informative      | observed 2026-08-12                 | allowed after fresh observation | Project values are unavailable without `read:project` and must not be inferred                      | high       | provider capability error                         |
-| `github.worktree.isolation`        | execution observation | observation      | worktree owner                     | Git and Orca snapshot                 | informative      | observed 2026-08-12                 | allowed after settlement        | a changing dirty main requires a governed isolated child for this writer                            | high       | settlement and shared-worktree preflight receipts |
+| Claim ID                             | Origin                | Epistemic kind   | Project roles                      | Source authority                      | Normativity      | Lifecycle/freshness           | Overrideability                 | Statement                                                                                           | Confidence | Source/input refs                                 |
+| ------------------------------------ | --------------------- | ---------------- | ---------------------------------- | ------------------------------------- | ---------------- | ----------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
+| `github.category.only`               | project decision      | decision-context | planning owner, maintainer         | user requirement plus owner documents | normative target | current as of 2026-08-13      | owner-only                      | labels express only one of four work categories                                                     | high       | user requirement, GitHub Work Item Governance     |
+| `github.fields.structured`           | derived               | procedure        | triage, coordinator                | GitHub Fields and project governance  | normative target | current; read back 2026-08-13 | owner-only                      | structured planning axes belong in Fields, not labels or duplicated body prose                      | high       | GitHub Fields documentation, Project #1 snapshot  |
+| `github.axes.independent`            | owner document        | procedure        | coordinator, validator, integrator | Loop Architecture                     | normative        | current                       | prohibited                      | GitHub intent, Orca execution, Git contribution, and runtime effects cannot manufacture one another | high       | GitHub Work Item Governance                       |
+| `github.provider.project.foundation` | provider observation  | observation      | planning owner                     | GitHub API read-back                  | informative      | observed 2026-08-13           | allowed after fresh observation | Project #1 exposes the accepted Fields, workflows, repository link, and migrated item values        | high       | provider object and item read-back receipts       |
+| `github.worktree.isolation`          | execution observation | observation      | worktree owner                     | Git and Orca snapshot                 | informative      | observed 2026-08-12           | allowed after settlement        | a changing dirty main requires a governed isolated child for this writer                            | high       | settlement and shared-worktree preflight receipts |
 
 ## Sources And Provenance
 
@@ -272,9 +286,10 @@ feature branch cannot rely on a closing keyword for final completion.
 - [GitHub Issue Dependencies](https://docs.github.com/en/enterprise-cloud@latest/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies), observed 2026-08-12.
 - [GitHub PR-Issue Linking](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue), observed 2026-08-12.
 
-Provider counts and item classifications were read from the authorized GitHub
-repository and organization APIs. Orca and Git observations were read-only.
-Project values remain an explicit unknown.
+Provider counts, item classifications, Project #1 schema, workflows, item
+membership, and mapped values were read from the authorized GitHub repository
+and organization APIs. Orca and Git observations were read from the isolated
+worktree; provider writes were verified by fresh read-back.
 
 ## Reusable Knowledge Inputs
 
@@ -297,12 +312,13 @@ target vocabulary and state-axis separation are durable decisions.
 ## Verification Record
 
 - Decision: `accepted-with-limitations`
-- Verified by: GitHub work-item planning owner; independent source validation
-  remains required before provider mutation.
-- Method: provider/API inventory, repository owner-document review, Git/Orca
-  read-only comparison, and target contract review.
-- Residual uncertainty: Projects, current Project Fields, workflows, item
-  membership, and field values are unavailable without `read:project`.
+- Verified by: GitHub work-item planning owner through provider/API read-back;
+  independent PR review remains required before repository integration.
+- Method: provider/API before-and-after inventory, item-level Field comparison,
+  repository owner-document review, Git/Orca comparison, and target contract
+  validation.
+- Residual uncertainty: PR #75 is still a draft candidate, so mainline form
+  behavior and the final Phase 40 promotion decision remain unproven.
 
 ## Evaluation And Feedback
 
@@ -311,6 +327,13 @@ dependency reconstruction, wrong-base prevention, duplicate-dispatch
 suppression, completion convergence, and resource settlement. Promotion needs
 representative shadow evidence and an explicit owner decision; activity counts
 or one successful pilot are insufficient.
+
+The current promotion decision is `narrowed`: the provider vocabulary, Project
+projection, migrated backlog, and #77 report-only trace are accepted for use;
+hard repository enforcement and terminal Phase 40 adoption remain deferred
+until PR #75 is independently reviewed, merged, and validated on the default
+branch. This decision authorizes no automatic merge, dispatch, or runtime
+effect.
 
 ## Execution-context Boundary
 
@@ -334,15 +357,12 @@ worktree`, `dirty main`, `post-completion reconciliation`, `read:project`.
 
 ## Unknowns And Conflicts
 
-- Current Projects, Project custom Fields, workflows, membership, and values
-  are unavailable because the token lacks `read:project` and `project`.
-- Creating the `Docs` Issue Type is blocked because the token lacks
-  `admin:org` or `user`; repository category labels do not satisfy that native
-  Type requirement.
-- Whether all 53 historical pull requests should receive category labels is a
-  project-owner decision; the migration must not silently rewrite history.
-- Body-versus-provider conflicts on #48, #53, #54, #55, and #60 require a
-  current owner disposition rather than automatic last-write-wins behavior.
+- PR #75 review, merge, and post-merge form behavior remain outside this
+  report-only migration receipt and require the repository integration owner.
+- Body-versus-provider conflicts on #48, #53, #54, #55, and #60 remain
+  preserved in historical prose. Current Fields retain the provider mapping;
+  #48 is explicitly `Needs reconciliation` rather than silently selecting one
+  body snapshot.
 - Existing dirty main work belongs to another active assignment and is outside
   this plan's write scope.
 
@@ -350,8 +370,9 @@ worktree`, `dirty main`, `post-completion reconciliation`, `read:project`.
 
 Refresh after any Issue Type, label, Project/Field, issue/PR relationship,
 template, work-item contract, Orca lifecycle, or branch-operation change.
-Before Phase 20, obtain `read:project` and publish a new provider inventory
-digest. Before Phase 30, re-read every affected issue and pull request.
+Before any further provider migration, re-read Project #1, Issue Types, labels,
+workflows, and every affected item. Before Phase 40 promotion, validate the
+exact integrated PR tree and post-merge intake behavior.
 
 ## Non-Authority Boundary
 
@@ -368,3 +389,7 @@ merge a branch, activate runtime behavior, or authorize an external effect.
   baseline issues and 53 baseline pull requests, repaired #42/#67 native Types,
   and retained explicit Project/Docs-Type blockers without deleting legacy
   metadata.
+- 2026-08-13: provisioned the native `Docs` Type, changed #63 to `Docs`, created
+  and linked Project #1 with 22 Fields and six workflows, migrated and read back
+  76 issue/PR items, removed all 27 non-category labels, and created report-only
+  shadow pilot #77 as the seventy-seventh Project item linked to PR #75.

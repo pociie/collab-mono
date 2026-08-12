@@ -1,13 +1,14 @@
 name: Docs
 description: Propose documentation, knowledge, plan, or reference work.
 title: '[Docs]: '
+type: Docs
 labels: ['Docs']
 body:
   - type: markdown
     attributes:
       value: |
         <!-- collab-handoff:start -->
-        This issue records a documentation outcome. Project Fields hold mutable planning metadata. The native Docs Issue Type is applied after the organization provider foundation is available.
+        This issue records a documentation outcome. Project Fields hold mutable planning metadata; the matching native Issue Type and category label identify the work category.
   - type: textarea
     id: outcome
     attributes:

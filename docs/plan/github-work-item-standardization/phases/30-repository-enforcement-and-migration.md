@@ -1,7 +1,7 @@
 # Phase 30: Repository Enforcement And Migration
 
 - Phase ID: `github-standardization-repository-migration`
-- Plan status: `planned`
+- Plan status: `selected`
 - Plan ref: `docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md`
 - Phase revision: `1`
 - Owner: `owner:github-work-item-migration`

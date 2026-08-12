@@ -38,13 +38,14 @@
 1. [Baseline and contract](phases/10-baseline-and-contract.md) — accepted
    reference, inventory, target model, and phased adoption contract.
 2. [Provider metadata foundation](phases/20-provider-metadata-foundation.md) —
-   selected; blocked at its entry gate until Project visibility and provider
-   authorization are proven.
+   completed; provider identities, Fields, workflows, and read-back receipts
+   are available.
 3. [Repository enforcement and migration](phases/30-repository-enforcement-and-migration.md) —
-   forms, templates, checks, issue migration, and PR disposition after the
-   provider foundation settles.
+   selected; provider item migration is settled and the repository contract is
+   awaiting review and integration in PR #75.
 4. [Shadow pilot and promotion](phases/40-shadow-pilot-and-promotion.md) — one
-   bounded issue-to-effect pilot followed by an explicit adoption decision.
+   bounded issue-to-effect pilot followed by an explicit adoption decision;
+   issue #77 is a pre-entry report-only trace, not phase completion.
 
 Each executable phase owns an individual digest-bound plan. A selected phase
 does not imply its entry gate has passed. A successor starts only from an

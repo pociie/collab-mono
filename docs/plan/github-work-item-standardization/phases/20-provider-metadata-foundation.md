@@ -1,7 +1,7 @@
 # Phase 20: Provider Metadata Foundation
 
 - Phase ID: `github-standardization-provider-foundation`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md`
 - Phase revision: `1`
 - Owner: `owner:github-provider-metadata`
@@ -94,9 +94,10 @@ Two identical failures or one incompatible populated object returns to replan.
 
 ## Blocked External Policy
 
-The current missing `read:project` state is owned by the credential/Project
-owner. Keep this phase selected but zero-write; resume only with changed scope
-and a new inventory digest.
+If future credentials lose Project visibility or mutation authority, retain the
+last accepted provider digest as historical evidence and stop successor writes
+until a fresh read-back proves the changed capability. Do not infer provider
+absence from an under-scoped token.
 
 ## Transition And Successor
 

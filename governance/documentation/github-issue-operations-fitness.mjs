@@ -38,6 +38,8 @@ const required = {
     '## Observed Cross-System Drift And Failure Patterns',
     '## Execution And Reconciliation Flow',
     '## Non-Authority Boundary',
+    'Project #1',
+    'shadow pilot #77',
   ],
   'docs/plan/github-work-item-standardization/github-work-item-standardization-roadmap.md': [
     '# GitHub Work-Item Standardization Roadmap',
@@ -50,12 +52,12 @@ const required = {
   ],
   'docs/plan/github-work-item-standardization/phases/20-provider-metadata-foundation.md': [
     'Phase ID: `github-standardization-provider-foundation`',
-    'Plan status: `selected`',
+    'Plan status: `completed`',
     '`read:project`',
   ],
   'docs/plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md': [
     'Phase ID: `github-standardization-repository-migration`',
-    'Plan status: `planned`',
+    'Plan status: `selected`',
   ],
   'docs/plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md': [
     'Phase ID: `github-standardization-shadow-pilot`',
@@ -105,6 +107,7 @@ const required = {
     'id: completion',
   ],
   '.github/ISSUE_TEMPLATE/docs.yml': [
+    'type: Docs',
     "labels: ['Docs']",
     '<!-- collab-handoff:start -->',
     '<!-- collab-handoff:end -->',
@@ -245,10 +248,8 @@ for (const [category, filename] of categoryForms) {
 }
 
 const docsForm = readFileSync(resolve(projectRoot, '.github/ISSUE_TEMPLATE/docs.yml'), 'utf8');
-if (/^type:/m.test(docsForm)) {
-  failures.push(
-    'docs.yml: must not reference the native Docs Issue Type before provider provisioning',
-  );
+if (!/^type:\s*Docs$/m.test(docsForm)) {
+  failures.push('docs.yml: must declare the provisioned native Docs Issue Type');
 }
 
 if (failures.length > 0) {

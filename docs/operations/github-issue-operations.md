@@ -38,9 +38,9 @@ belongs in the label namespace.
 | `Docs`    | documentation, knowledge, plan, or reference work                       |
 | `Bug`     | observed behavior contradicting an accepted contract                    |
 
-Issues also use the matching native Issue Type. Until the organization-level
-`Docs` Type is provisioned, the Docs form applies only its category label and
-triage records the native Type as an explicit provider blocker.
+Issues also use the matching native Issue Type. The organization-level `Docs`
+Type is provisioned, so all four category forms declare both the category label
+and the matching native Issue Type.
 
 ### Fields
 
@@ -147,10 +147,10 @@ and execution is ordered by its
 [phase roadmap](../plan/github-work-item-standardization/github-work-item-standardization-roadmap.md).
 The target makes labels category-only (`Feature`, `Task`, `Docs`, or `Bug`) and
 moves every other classification axis into typed Fields. New intake uses four
-category-specific forms. Legacy labels remain read-only compatibility data
-until Project visibility proves that every value has a mapped Field receipt.
-Do not apply a new legacy label, reference an unprovisioned Issue Type, delete a
-legacy label, or bulk rewrite an issue or pull request ahead of that receipt.
+category-specific forms. The provider migration read back every mapped value
+before retiring the legacy label vocabulary; the repository now exposes only
+the four category labels. Do not recreate a legacy planning label or bulk
+rewrite an issue or pull request without a fresh item-level migration receipt.
 
 ## Validation
 
