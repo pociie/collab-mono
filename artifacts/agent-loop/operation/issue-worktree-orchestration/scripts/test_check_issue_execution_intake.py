@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import unittest
 from pathlib import Path
@@ -121,9 +122,176 @@ def valid_record():
     }
 
 
+def valid_v2_record():
+    record = copy.deepcopy(valid_record())
+    digest = "a" * 64
+    projection_digest = f"sha256:{'b' * 64}"
+    record["schemaVersion"] = "issue-execution-intake/v2"
+    record["contextAdmission"] = {
+        "knowledgeProjection": {
+            "ref": ".collab/memory/context/knowledge-projection.json",
+            "digest": projection_digest,
+            "revision": 1,
+            "riskClass": "high",
+            "assuranceDecision": "accepted_with_limitations",
+            "authorityEffect": "none",
+        },
+        "executionContext": {
+            "ref": ".collab/memory/context/execution-context.json",
+            "digest": f"sha256:{'c' * 64}",
+            "projectionDigest": projection_digest,
+            "assuranceDecision": "accepted_with_limitations",
+            "sufficiencyDecision": "sufficient",
+            "selectedClaimCount": 8,
+            "omittedClaimCount": 2,
+            "conflictCount": 0,
+            "unknownCount": 0,
+            "tokenBudget": 12000,
+            "usedTokens": 6400,
+            "byteBudget": 64000,
+            "usedBytes": 31000,
+            "rawTranscriptRefs": [],
+            "authorityEffect": "none",
+        },
+        "localExecutionEnvelope": {
+            "ref": ".collab/memory/context/local-execution-envelope.json",
+            "digest": digest,
+            "portable": False,
+            "containsRuntimeLocators": True,
+            "authorityEffect": "none",
+        },
+        "disclosure": {
+            "rounds": 2,
+            "levels": ["safety_header", "descriptor", "body", "just_in_time_gate"],
+            "tokenBudget": 14000,
+            "usedTokens": 7200,
+            "byteBudget": 72000,
+            "usedBytes": 36000,
+            "conflictReserveTokens": 2000,
+            "usedConflictReserveTokens": 400,
+            "sufficiencyDecision": "sufficient",
+            "rawTranscriptRefs": [],
+        },
+        "conflictResolution": {
+            "decision": "admit",
+            "conflicts": [],
+            "unknowns": [],
+        },
+        "placement": {
+            "state": "verified",
+            "worktreeMode": "dedicated_task_root",
+            "requestedWorktreeRef": "worktree:v1:collab:11111111111111111111111111111111",
+            "observedWorktreeRef": "worktree:v1:collab:11111111111111111111111111111111",
+            "expectedHead": "1" * 40,
+            "actualHead": "1" * 40,
+            "instructionBinding": "verified",
+            "baseVerifiedBeforeAgentStart": True,
+            "receiptRef": ".collab/memory/preflight/placement-receipt.json",
+            "receiptDigest": digest,
+        },
+        "completionDelivery": {
+            "state": "verified",
+            "capabilityReceiptRef": record["execution"]["lanePlan"][
+                "completionCapabilityRef"
+            ],
+            "capabilityReceiptDigest": digest,
+            "failureFingerprint": None,
+            "repeatedFailureCount": 0,
+            "fallback": "coordinator_only",
+            "intentProduction": "once",
+            "deliverySemantics": "at_least_once_until_acknowledged",
+            "applicationSemantics": "exactly_once_idempotent",
+            "idempotencyKeyRef": "completion-intent:v1:task:22222222222222222222222222222222",
+            "acknowledgementRequired": True,
+            "authorityEffect": "none",
+        },
+    }
+    return record
+
+
 class IssueExecutionIntakeTest(unittest.TestCase):
     def test_accepts_event_driven_execute_now_record(self):
         self.assertEqual(MODULE.validate(valid_record()), [])
+
+    def test_accepts_v2_progressive_context_and_lifecycle_admission(self):
+        self.assertEqual(MODULE.validate(valid_v2_record()), [])
+
+    def test_v2_requires_context_admission(self):
+        record = valid_v2_record()
+        del record["contextAdmission"]
+        errors = MODULE.validate(record)
+        self.assertTrue(any("contextAdmission" in error for error in errors))
+
+    def test_v2_rejects_raw_transcript_delivery(self):
+        record = valid_v2_record()
+        record["contextAdmission"]["executionContext"]["rawTranscriptRefs"] = [
+            ".codex/sessions/raw.jsonl"
+        ]
+        record["contextAdmission"]["disclosure"]["rawTranscriptRefs"] = [
+            ".codex/sessions/raw.jsonl"
+        ]
+        errors = MODULE.validate(record)
+        self.assertTrue(any("rawTranscriptRefs" in error for error in errors))
+
+    def test_v2_rejects_projection_and_budget_drift(self):
+        record = valid_v2_record()
+        context = record["contextAdmission"]["executionContext"]
+        context["projectionDigest"] = f"sha256:{'d' * 64}"
+        context["usedTokens"] = context["tokenBudget"] + 1
+        errors = MODULE.validate(record)
+        self.assertTrue(any("Projection digest" in error for error in errors))
+        self.assertTrue(any("usedTokens" in error for error in errors))
+
+    def test_v2_rejects_late_or_mismatched_placement(self):
+        record = valid_v2_record()
+        placement = record["contextAdmission"]["placement"]
+        placement["observedWorktreeRef"] = (
+            "worktree:v1:collab:33333333333333333333333333333333"
+        )
+        placement["actualHead"] = "2" * 40
+        placement["instructionBinding"] = "unverified"
+        placement["baseVerifiedBeforeAgentStart"] = False
+        errors = MODULE.validate(record)
+        self.assertTrue(any("worktree refs" in error for error in errors))
+        self.assertTrue(any("worktree HEAD" in error for error in errors))
+        self.assertTrue(any("instruction binding" in error for error in errors))
+        self.assertTrue(any("before the agent starts" in error for error in errors))
+
+    def test_v2_rejects_unusable_completion_delivery(self):
+        record = valid_v2_record()
+        completion = record["contextAdmission"]["completionDelivery"]
+        completion["state"] = "failed"
+        completion["failureFingerprint"] = "dispatch_capability_invalid"
+        completion["repeatedFailureCount"] = 1
+        errors = MODULE.validate(record)
+        self.assertTrue(any("completion capability" in error for error in errors))
+        self.assertTrue(any("failure fingerprint" in error for error in errors))
+        self.assertTrue(any("repeated completion" in error for error in errors))
+
+        invalid_delivery = valid_v2_record()
+        invalid_delivery["contextAdmission"]["completionDelivery"][
+            "deliverySemantics"
+        ] = "exactly_once_attempt"
+        errors = MODULE.validate(invalid_delivery)
+        self.assertTrue(any("deliverySemantics" in error for error in errors))
+
+    def test_v2_rejects_unresolved_material_conflict(self):
+        record = valid_v2_record()
+        record["contextAdmission"]["executionContext"]["conflictCount"] = 1
+        record["contextAdmission"]["conflictResolution"]["decision"] = "recompose"
+        record["contextAdmission"]["conflictResolution"]["conflicts"] = [
+            {
+                "id": "conflict:task-root-topology",
+                "kind": "normative_conflict",
+                "material": True,
+                "disposition": "recompose",
+                "ownerRef": "owner:worktree-governance",
+                "evidenceRefs": ["evidence:task-root-policy-drift"],
+            }
+        ]
+        errors = MODULE.validate(record)
+        self.assertTrue(any("decision=admit" in error for error in errors))
+        self.assertTrue(any("unresolved material conflict" in error for error in errors))
 
     def test_rejects_terminal_idle_as_completion(self):
         record = valid_record()

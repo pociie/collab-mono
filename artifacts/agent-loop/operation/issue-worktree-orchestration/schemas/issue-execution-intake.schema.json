@@ -4,6 +4,17 @@
   "title": "Issue Execution Intake Record",
   "type": "object",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": ["schemaVersion"],
+        "properties": {
+          "schemaVersion": { "const": "issue-execution-intake/v2" }
+        }
+      },
+      "then": { "required": ["contextAdmission"] }
+    }
+  ],
   "required": [
     "schemaVersion",
     "issueRef",
@@ -17,7 +28,9 @@
     "decision"
   ],
   "properties": {
-    "schemaVersion": { "const": "issue-execution-intake/v1" },
+    "schemaVersion": {
+      "enum": ["issue-execution-intake/v1", "issue-execution-intake/v2"]
+    },
     "issueRef": { "type": "string", "minLength": 1 },
     "objective": { "type": "string", "minLength": 1 },
     "observedAt": { "type": "string", "format": "date-time" },
@@ -310,6 +323,287 @@
         }
       }
     },
+    "contextAdmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeProjection",
+        "executionContext",
+        "localExecutionEnvelope",
+        "disclosure",
+        "conflictResolution",
+        "placement",
+        "completionDelivery"
+      ],
+      "properties": {
+        "knowledgeProjection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "digest",
+            "revision",
+            "riskClass",
+            "assuranceDecision",
+            "authorityEffect"
+          ],
+          "properties": {
+            "ref": { "$ref": "#/$defs/repositoryPath" },
+            "digest": { "$ref": "#/$defs/portableDigest" },
+            "revision": { "type": "integer", "minimum": 1 },
+            "riskClass": { "enum": ["low", "moderate", "high", "critical"] },
+            "assuranceDecision": {
+              "enum": ["accepted", "accepted_with_limitations", "limited", "quarantined"]
+            },
+            "authorityEffect": { "const": "none" }
+          }
+        },
+        "executionContext": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "digest",
+            "projectionDigest",
+            "assuranceDecision",
+            "sufficiencyDecision",
+            "selectedClaimCount",
+            "omittedClaimCount",
+            "conflictCount",
+            "unknownCount",
+            "tokenBudget",
+            "usedTokens",
+            "byteBudget",
+            "usedBytes",
+            "rawTranscriptRefs",
+            "authorityEffect"
+          ],
+          "properties": {
+            "ref": { "$ref": "#/$defs/repositoryPath" },
+            "digest": { "$ref": "#/$defs/portableDigest" },
+            "projectionDigest": { "$ref": "#/$defs/portableDigest" },
+            "assuranceDecision": {
+              "enum": ["accepted", "accepted_with_limitations", "limited", "quarantined"]
+            },
+            "sufficiencyDecision": {
+              "enum": ["sufficient", "retryable_insufficient", "exhausted", "stale", "blocked"]
+            },
+            "selectedClaimCount": { "type": "integer", "minimum": 1 },
+            "omittedClaimCount": { "type": "integer", "minimum": 0 },
+            "conflictCount": { "type": "integer", "minimum": 0 },
+            "unknownCount": { "type": "integer", "minimum": 0 },
+            "tokenBudget": { "type": "integer", "minimum": 1 },
+            "usedTokens": { "type": "integer", "minimum": 0 },
+            "byteBudget": { "type": "integer", "minimum": 1 },
+            "usedBytes": { "type": "integer", "minimum": 0 },
+            "rawTranscriptRefs": {
+              "type": "array",
+              "maxItems": 0,
+              "items": { "type": "string" }
+            },
+            "authorityEffect": { "const": "none" }
+          }
+        },
+        "localExecutionEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "portable", "containsRuntimeLocators", "authorityEffect"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/repositoryPath" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "portable": { "const": false },
+            "containsRuntimeLocators": { "const": true },
+            "authorityEffect": { "const": "none" }
+          }
+        },
+        "disclosure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rounds",
+            "levels",
+            "tokenBudget",
+            "usedTokens",
+            "byteBudget",
+            "usedBytes",
+            "conflictReserveTokens",
+            "usedConflictReserveTokens",
+            "sufficiencyDecision",
+            "rawTranscriptRefs"
+          ],
+          "properties": {
+            "rounds": { "type": "integer", "minimum": 1 },
+            "levels": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "safety_header",
+                  "inventory",
+                  "descriptor",
+                  "body",
+                  "just_in_time_gate",
+                  "completion_capsule"
+                ]
+              }
+            },
+            "tokenBudget": { "type": "integer", "minimum": 1 },
+            "usedTokens": { "type": "integer", "minimum": 0 },
+            "byteBudget": { "type": "integer", "minimum": 1 },
+            "usedBytes": { "type": "integer", "minimum": 0 },
+            "conflictReserveTokens": { "type": "integer", "minimum": 0 },
+            "usedConflictReserveTokens": { "type": "integer", "minimum": 0 },
+            "sufficiencyDecision": {
+              "enum": ["sufficient", "retryable_insufficient", "exhausted", "stale", "blocked"]
+            },
+            "rawTranscriptRefs": {
+              "type": "array",
+              "maxItems": 0,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "conflictResolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["decision", "conflicts", "unknowns"],
+          "properties": {
+            "decision": { "enum": ["admit", "recompose", "block", "read_only", "ask_human"] },
+            "conflicts": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "kind", "material", "disposition", "ownerRef", "evidenceRefs"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "kind": {
+                    "enum": [
+                      "normative_conflict",
+                      "state_divergence",
+                      "identity_conflict",
+                      "capability_conflict",
+                      "scope_conflict",
+                      "freshness_conflict",
+                      "budget_conflict"
+                    ]
+                  },
+                  "material": { "type": "boolean" },
+                  "disposition": {
+                    "enum": [
+                      "resolved",
+                      "scope_narrowed",
+                      "recompose",
+                      "blocked",
+                      "hitl",
+                      "read_only"
+                    ]
+                  },
+                  "ownerRef": { "type": "string", "minLength": 1 },
+                  "evidenceRefs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            },
+            "unknowns": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "disposition", "ownerRef", "evidenceRefs"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "disposition": {
+                    "enum": ["resolved", "retained_nonblocking", "blocked", "hitl", "read_only"]
+                  },
+                  "ownerRef": { "type": "string", "minLength": 1 },
+                  "evidenceRefs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "worktreeMode",
+            "requestedWorktreeRef",
+            "observedWorktreeRef",
+            "expectedHead",
+            "actualHead",
+            "instructionBinding",
+            "baseVerifiedBeforeAgentStart",
+            "receiptRef",
+            "receiptDigest"
+          ],
+          "properties": {
+            "state": { "enum": ["verified", "mismatch", "unknown"] },
+            "worktreeMode": {
+              "enum": [
+                "dedicated_task_root",
+                "task_root_single_writer",
+                "delegated_child",
+                "shared_read_only"
+              ]
+            },
+            "requestedWorktreeRef": { "type": "string", "minLength": 1 },
+            "observedWorktreeRef": { "type": "string", "minLength": 1 },
+            "expectedHead": { "$ref": "#/$defs/gitObjectId" },
+            "actualHead": { "$ref": "#/$defs/gitObjectId" },
+            "instructionBinding": { "enum": ["verified", "unverified", "not_started"] },
+            "baseVerifiedBeforeAgentStart": { "type": "boolean" },
+            "receiptRef": { "$ref": "#/$defs/repositoryPath" },
+            "receiptDigest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "completionDelivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "capabilityReceiptRef",
+            "capabilityReceiptDigest",
+            "failureFingerprint",
+            "repeatedFailureCount",
+            "fallback",
+            "intentProduction",
+            "deliverySemantics",
+            "applicationSemantics",
+            "idempotencyKeyRef",
+            "acknowledgementRequired",
+            "authorityEffect"
+          ],
+          "properties": {
+            "state": { "enum": ["verified", "failed", "unknown", "not_required"] },
+            "capabilityReceiptRef": { "$ref": "#/$defs/repositoryPath" },
+            "capabilityReceiptDigest": { "$ref": "#/$defs/digest" },
+            "failureFingerprint": { "type": ["string", "null"] },
+            "repeatedFailureCount": { "type": "integer", "minimum": 0 },
+            "fallback": { "enum": ["coordinator_only", "alternate_adapter", "stop", "ask_human"] },
+            "intentProduction": { "const": "once" },
+            "deliverySemantics": { "const": "at_least_once_until_acknowledged" },
+            "applicationSemantics": { "const": "exactly_once_idempotent" },
+            "idempotencyKeyRef": { "type": "string", "minLength": 1 },
+            "acknowledgementRequired": { "const": true },
+            "authorityEffect": { "const": "none" }
+          }
+        }
+      }
+    },
     "decision": { "enum": ["execute_now", "ask_human", "blocked"] },
     "hitl": {
       "type": ["object", "null"],
@@ -324,6 +618,8 @@
   },
   "$defs": {
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "portableDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "gitObjectId": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
     "repositoryPath": {
       "type": "string",
       "minLength": 1,
