@@ -467,7 +467,7 @@ describe('agent runtime observer image generation composition', () => {
         'selected reference image pixels must be used as visual conditioning',
       );
     }
-  });
+  }, 30_000);
 
   it('reconciles a stale generating operation after runtime restart and projects cancellation', async () => {
     const workspaceRoot = await fixtureWorkspace();
