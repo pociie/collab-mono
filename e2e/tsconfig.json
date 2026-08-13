@@ -8,7 +8,9 @@
     "types": ["node", "vitest"],
     "noEmit": true,
     "paths": {
-      "@collab/app-admin": ["../apps/components/generic-sub-domain/admin/index.ts"]
+      "@collab/app-admin": ["../apps/components/generic-sub-domain/admin/index.ts"],
+      "@collab/app-admin/inbound": ["../apps/components/generic-sub-domain/admin/inbound.ts"],
+      "@collab/app-board": ["../apps/components/generic-sub-domain/board/index.ts"]
     }
   },
   "include": ["lib/**/*.ts", "specs/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]

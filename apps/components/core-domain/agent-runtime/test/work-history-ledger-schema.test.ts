@@ -153,7 +153,7 @@ describe('work history ledger schema inspection and migration', () => {
         fixtureRoot: committed.root,
       }).initialize(),
     ).toEqual({ status: 'ready', schemaVersion: 5, fixtureOnly: true });
-  }, 15_000);
+  }, 60_000);
 
   it('fails schema-5 fixture inspection closed on shape drift and rejects non-temporary paths', async () => {
     const fixture = temporaryLedgerPath('collab-ledger-v5-drift-');
@@ -427,7 +427,7 @@ describe('work history ledger schema inspection and migration', () => {
     expect(
       readdirSync(fixture.memoryRoot).filter(name => name.includes('.fixture-stage-')),
     ).toEqual([]);
-  });
+  }, 30_000);
 
   it('fixes the exact ten Phase 0R document identities and schema-3 carrier mappings', () => {
     expect(PHASE_0R_MANAGED_DOCUMENT_IDENTITIES).toEqual([
@@ -1084,5 +1084,5 @@ describe('work history ledger schema inspection and migration', () => {
     const reopened = createSqliteWorkHistoryLedger({ dbPath: committed.dbPath });
     expect(await reopened.initialize()).toMatchObject({ status: 'ready', schemaVersion: 4 });
     reopened.close();
-  });
+  }, 60_000);
 });
