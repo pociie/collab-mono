@@ -30,6 +30,10 @@ The reusable rationale is in
 [Domain Team, Work Category, And Role Model](../../artifacts/knowledge/operations/domain-team-work-category-role-model.md).
 The live GitHub procedure and observed provider state are in
 [Domain Team Work Category Operation](../reference/operations/domain-team-work-category-operation.md).
+Durable people/team responsibility is routed through
+[Human Resources](../human-resources/README.md); work classification,
+assignment, scheduling, and team-knowledge mediation are routed through
+[Project Management](../project-management/README.md).
 
 ## Authority Boundaries
 
@@ -88,16 +92,30 @@ receives `maintain`. No team receives `admin` from this model.
 6. Split or combine teams only after context/contact-point and cognitive-load
    evidence; do not mirror every directory with a team.
 
-### Current interaction map
+### Knowledge-mediated interaction discovery
 
-| Provider             | Consumer/contact point                   | Default interaction                                          | Review rule                                                        |
-| -------------------- | ---------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| agent runtime        | conversation and product experience      | explicit composition/ports; no root-surface shortcut         | runtime owner plus affected consumer for public/composition change |
-| conversation         | product experience and workspace         | composition/read-model/inbound surfaces                      | conversation owner plus affected consumer                          |
-| workspace            | product experience                       | inbound/read-model/composition surfaces                      | workspace owner plus UI/board consumer                             |
-| evidence             | all domains needing provenance/reporting | X-as-a-Service through explicit contracts                    | evidence owner plus producing/consuming domain                     |
-| extensions           | agent runtime and product experience     | platform service and adapters                                | extensions owner plus consumer for contract change                 |
-| platform engineering | all teams                                | CI, repository, shared platform and integration as a service | platform owner plus affected domain for policy/contract change     |
+Collab does not freeze a global provider-consumer matrix or permanent
+translation pattern for team pairs. Such a table would make today's observed
+dependency graph an organization invariant and would bypass later language,
+boundary, public-contract, and ownership evidence.
+
+Every team curates a source-backed knowledge home under
+`docs/human-resources/teams/**`. For each cross-team work item, the owner
+selects the smallest current primary/candidate-affected team pages, module
+responsibility documents, public contracts, and applicable reusable knowledge.
+The selected sources are composed through the loop-architecture Knowledge
+Context Contract. AI may propose primary/affected teams, contact points,
+translation patterns, semantic loss, alternatives, and mediation owners, but
+the proposal requires explicit human confirmation and independent review when
+the category requires it.
+
+Patterns such as Anti-Corruption Layer, Published Language, Read Model,
+X-as-a-Service, Partnership, or Conformist mapping remain choices justified by
+the current work context. No team pair receives one by default. Accepted
+repeated interaction may propose a context-map decision; inference alone does
+not change team structure, domain language, source, assignment, or provider
+state. The complete procedure is
+[Team Knowledge Mediation](../project-management/team-knowledge-mediation.md).
 
 ## Work Category Model
 
@@ -232,8 +250,9 @@ role, readiness, review, integration, effect, or scheduling invariants above.
 
 ## Issue-To-Delivery Workflow
 
-1. **Classify.** Select one primary Domain Team, one Work Category, affected
-   teams, outcome, and non-scope.
+1. **Classify.** Compose the smallest current team knowledge context, then
+   select one primary Domain Team, one Work Category, affected teams, outcome,
+   and non-scope with source evidence.
 2. **Bind roles.** Record Domain Steward and primary Delivery DRI. Apply the
    category matrix and effect/integration conditions. Set Role Readiness.
 3. **Plan.** Link dependencies and parent, choose priority, then set Iteration,
@@ -244,7 +263,8 @@ role, readiness, review, integration, effect, or scheduling invariants above.
 5. **Contribute.** Create a short-lived branch/worktree from exact
    `origin/integration`; the contributor owns only declared paths.
 6. **Review.** Request the owning domain team and an affected non-author team or
-   person when public/cross-context behavior changes. Revalidate exact head.
+   person when public/cross-context behavior changes. Attach the selected
+   translation/mediation record and revalidate exact head.
 7. **Integrate.** Platform engineering verifies target, checks, review,
    contribution, and settlement before PR fan-in to `integration`.
 8. **Promote/operate.** Promotion to `main`, activation, and operational effects

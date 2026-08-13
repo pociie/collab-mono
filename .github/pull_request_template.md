@@ -20,6 +20,17 @@
 - Effect Owner:
 - Role exception / expiry:
 
+## Team Knowledge And Mediation
+
+- Selected team knowledge homes / revisions:
+- Primary / affected team evidence:
+- Terms and invariants needing translation:
+- Candidate patterns / contact points:
+- Preferred mapping / semantic loss:
+- Alternatives / unknowns / confidence:
+- Human confirmation / unresolved decision:
+- Refresh / invalidation triggers:
+
 ## Git And Contribution
 
 - Target repository / base:

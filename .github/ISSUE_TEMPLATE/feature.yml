@@ -103,6 +103,22 @@ body:
     validations:
       required: true
   - type: textarea
+    id: team-knowledge-context
+    attributes:
+      label: Team knowledge context and cross-domain mediation
+      description: Record the source-backed inference proposal when another bounded context is affected; write "none - internal single-context work" when it is not applicable.
+      placeholder: |
+        Selected team knowledge homes/revisions:
+        Primary/affected team evidence:
+        Terms/invariants needing translation:
+        Candidate patterns/contact points:
+        Preferred mapping/semantic loss:
+        Alternatives/unknowns/confidence:
+        Owners/human confirmation:
+        Refresh/invalidation triggers:
+    validations:
+      required: true
+  - type: textarea
     id: next-action
     attributes:
       label: First bounded action

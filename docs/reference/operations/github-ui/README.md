@@ -9,7 +9,7 @@
 - Owners: `platform engineering, domain stewards, organization owner`
 - Last reviewed: `2026-08-13`
 - Review cadence: `30 days or on team, repository, Project, workflow, GitHub plan, or API change`
-- Content revision: `github-ui-operating-projection/v1`
+- Content revision: `github-ui-operating-projection/v2`
 
 ## Summary
 
@@ -32,24 +32,30 @@ semantics and accepted provider receipts prove only observed convergence.
 
 ## Start By Question
 
-| Question                                               | UI                               | Contract                                                        |
-| ------------------------------------------------------ | -------------------------------- | --------------------------------------------------------------- |
-| Which domain owns this boundary?                       | Organization team and CODEOWNERS | [Organization and repository](./organization-and-repository.md) |
-| What kind of lifecycle outcome is this work?           | Project `Work Category`          | [Project fields](./project-fields.md)                           |
-| Who is accountable for this exact item?                | Assignee and role fields         | [Project fields](./project-fields.md)                           |
-| What is ready, active, blocked, or waiting for review? | Saved views                      | [Views and workflows](./project-views-and-workflows.md)         |
-| How is the UI changed without drift?                   | Manifest, apply, read-back       | [Change procedure](./change-procedure.md)                       |
-| Which document maps to a GitHub screen?                | Stable surface ID                | [Surface map](./surface-map.md)                                 |
+| Question                                                         | UI                                   | Contract                                                                            |
+| ---------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| Which domain owns this boundary?                                 | Organization team and CODEOWNERS     | [Organization and repository](./organization-and-repository.md)                     |
+| Which person stewards a team and where is its current knowledge? | Organization team and Project README | [Human resources](../../../human-resources/README.md)                               |
+| What kind of lifecycle outcome is this work?                     | Project `Work Category`              | [Project fields](./project-fields.md)                                               |
+| Who is accountable for this exact item?                          | Assignee and role fields             | [Project fields](./project-fields.md)                                               |
+| Which cross-domain meaning must be translated now?               | Issue/PR knowledge section           | [Team knowledge mediation](../../../project-management/team-knowledge-mediation.md) |
+| What is ready, active, blocked, or waiting for review?           | Saved views                          | [Views and workflows](./project-views-and-workflows.md)                             |
+| How is the UI changed without drift?                             | Manifest, apply, read-back           | [Change procedure](./change-procedure.md)                                           |
+| Which document maps to a GitHub screen?                          | Stable surface ID                    | [Surface map](./surface-map.md)                                                     |
 
 ## Authority Order
 
 1. `config/project-structure/module-boundary-map.mjs` and architecture owner
    documents define boundaries and semantics.
-2. `docs/architecture/domain-team-operating-model.md` defines team, category,
+2. `docs/human-resources/**` owns durable people/team responsibility and team
+   knowledge homes.
+3. `docs/project-management/**` owns mutable work operation and per-item
+   translation/mediation.
+4. `docs/architecture/domain-team-operating-model.md` defines team, category,
    role, readiness, and scheduling rules.
-3. `config/github/project-ui.json` expresses provider desired state.
-4. GitHub UI is the current operational projection.
-5. A canonical read-back receipt records an observation; it does not accept the
+5. `config/github/project-ui.json` expresses provider desired state.
+6. GitHub UI is the current operational projection.
+7. A canonical read-back receipt records an observation; it does not accept the
    policy or a work item.
 
 Manual UI changes are provisional until the manifest, this guide, and read-back
@@ -64,6 +70,8 @@ check to infer product, review, integration, or effect authority.
   Review Partner.
 - Active work is classified by Domain Team, Work Category, Role Readiness, and
   exact role fields.
+- Project README start links route to Human Resources and Project Management;
+  Issue/PR forms retain work-specific knowledge mediation and human confirmation.
 - Ordinary source work targets `integration`; `main` remains promotion/hotfix
   authority.
 
@@ -91,6 +99,8 @@ read-back limitations; the adapter never deletes resources or invents values.
 ## Relationships
 
 - [Domain Team Operating Model](../../../architecture/domain-team-operating-model.md)
+- [Human Resources](../../../human-resources/README.md)
+- [Project Management](../../../project-management/README.md)
 - [Domain Team Work Category Operation](../domain-team-work-category-operation.md)
 - [GitHub Organization And Integration Flow](../github-organization-and-integration-flow.md)
 - [Desired-state manifest](../../../../config/github/project-ui.json)
@@ -120,3 +130,5 @@ schedule work, merge a branch, authorize an effect, or accept a provider change.
 ## Change History
 
 - 2026-08-13: Published the Project UI projection index and authority order.
+- 2026-08-13: Added one-to-one routes from Project, Issue, PR, and team surfaces
+  to Human Resources, Project Management, and per-work-item knowledge mediation.

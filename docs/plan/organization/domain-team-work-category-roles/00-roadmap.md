@@ -32,6 +32,17 @@ This roadmap supplies ordering only. Every executable phase has its own
 contract below. Phase state, attempts, provider receipts, validation receipts,
 and digest-bound transitions remain outside `docs/plan/**`.
 
+## Objective Change: Human Resources And Knowledge-Mediated Operation
+
+The user further refined the information architecture on 2026-08-13. Durable
+people/team responsibility now belongs under `docs/human-resources/**`, mutable
+portfolio operation belongs under `docs/project-management/**`, and a static
+team-pair interaction map is no longer accepted as organization policy. The
+[Human Resources And Project Management Roadmap](../human-resources-project-management/00-roadmap.md)
+owns that successor scope, its digest-bound phase records, GitHub form
+projection, fitness, and renewed delivery evidence. Completed work in this
+roadmap remains historical evidence rather than being rewritten.
+
 ## Phase Sequence
 
 | Order | Phase                                           | Contract                                                                                                                    |

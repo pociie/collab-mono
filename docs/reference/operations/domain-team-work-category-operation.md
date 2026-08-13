@@ -10,7 +10,7 @@
 - Tags: `GitHub, DDD, domain-team, work-category, role-readiness, Project, scheduling, CODEOWNERS`
 - Last reviewed: `2026-08-13`
 - Review cadence: `30 days during bootstrap, then quarterly or on team, member, context-map, Project, or delivery-policy change`
-- Content revision: `domain-team-work-category-operation/v1`
+- Content revision: `domain-team-work-category-operation/v2`
 
 ## Summary
 
@@ -39,6 +39,7 @@ deployment by itself.
 | `claim:collab-team:bootstrap-limit`    | observation | The organization currently has one member, so bootstrap stewardship can be assigned but independent non-author review cannot be satisfied.  | high       | `source:provider:baseline`                                                   |
 | `claim:collab-team:schedule-readiness` | decision    | Only role-ready work enters an iteration; target dates and estimates do not alter readiness, priority, or acceptance.                       | high       | `source:local:domain-team-model`                                             |
 | `claim:collab-team:integration-flow`   | decision    | Ordinary work continues from and to `integration`; domain-team changes do not broaden main, push, PR, review, or merge authority.           | high       | `source:knowledge:branching`, `source:local:integration-flow`                |
+| `claim:collab-team:knowledge-mediated` | decision    | Cross-team translation is inferred per work item from current team knowledge; no fixed provider-consumer matrix owns the relationship.      | high       | `source:knowledge:team-knowledge-mediated-collaboration`                     |
 
 ## Purpose
 
@@ -48,6 +49,25 @@ classification, role assignment, scheduling, review, and integration in
 [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md);
 semantic policy belongs in the
 [Domain Team Operating Model](../../architecture/domain-team-operating-model.md).
+People and durable team responsibility belong in
+[Human Resources](../../human-resources/README.md); mutable routing, schedule,
+and mediation records belong in
+[Project Management](../../project-management/README.md).
+
+## Team Knowledge Context
+
+Each team maintains a source-backed knowledge home under
+`docs/human-resources/teams/**`. For a new or materially changed work item,
+select the smallest current set of team knowledge, source responsibilities,
+public contracts, and authority constraints. AI may propose primary and
+affected teams, translation points, and mediation patterns, but the proposal
+must expose alternatives, loss, unknowns, confidence, and a human confirmation
+owner.
+
+Do not turn one accepted proposal into a permanent provider-consumer relation.
+Only repeated accepted evidence and an owner-approved architecture decision may
+change the durable context map. See
+[Team Knowledge Mediation](../../project-management/team-knowledge-mediation.md).
 
 ## Observed Baseline
 
@@ -202,6 +222,14 @@ Integration Owner:
 Product Decision Owner:
 Effect Owner:
 Role exception / expiry:
+
+Selected team knowledge homes and revisions:
+Terms/invariants needing translation:
+Candidate patterns/contact points:
+Preferred mapping and semantic loss:
+Alternatives/unknowns/confidence:
+Human confirmation / unresolved decision:
+Refresh and invalidation triggers:
 ```
 
 The remainder follows the bounded work-item contract: outcome, relationships,
@@ -219,6 +247,9 @@ Every PR declares:
   Owner, Product Decision Owner when applicable, and Effect Owner when needed;
 - exact base/head/tree, contribution state, validation, check state, effect
   boundary, and settlement evidence.
+- selected team knowledge revisions, inferred translation/mediation proposal,
+  semantic loss, unknowns, human confirmation, and invalidation triggers when
+  more than one bounded context is involved.
 
 Review routing:
 
@@ -344,16 +375,17 @@ ready items, iteration rollover, stale target dates, and legacy team retirement.
 
 ## Sources And Provenance
 
-| Source ID                               | Authority           | Locator                                                                                                                                         | Revision/observation          | Supports                                               | Limitations                                                             |
-| --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `source:knowledge:domain-team-role`     | reusable            | [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md)                   | `v1`, reviewed 2026-08-13     | domain/category/role/schedule rationale                | Provider target state belongs here.                                     |
-| `source:local:domain-team-model`        | owner-document      | [Domain Team Operating Model](../../architecture/domain-team-operating-model.md)                                                                | selected 2026-08-13           | current semantic team/category/role policy             | Does not perform provider effects.                                      |
-| `source:local:module-map`               | owner-document      | [`module-boundary-map.mjs`](../../../config/project-structure/module-boundary-map.mjs)                                                          | selected integration revision | current package/module surfaces                        | Does not prove staffing or value streams.                               |
-| `source:knowledge:github-collaboration` | reusable            | [GitHub Organization And Repository Collaboration](../../../artifacts/knowledge/operations/github-organization-and-repository-collaboration.md) | `v1`, reviewed 2026-08-13     | access, team, review, security boundaries              | Live state requires reread.                                             |
-| `source:knowledge:branching`            | reusable            | [Git Branching And Promotion Strategies](../../../artifacts/knowledge/operations/git-branching-and-promotion-strategies.md)                     | `v1`, reviewed 2026-08-13     | branch and promotion choices                           | Project policy selects the actual workflow.                             |
-| `source:local:integration-flow`         | owner-document      | [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)                                                       | current integration revision  | repository target, CI, review and Git procedure        | Provider facts change over time.                                        |
-| `source:provider:baseline`              | runtime-observation | GitHub organization, team, repository, Project, issue, and PR API rereads                                                                       | observed 2026-08-13           | one-member and four-team baseline, Project field count | Time-sensitive; contains no credential or reusable mutation authority.  |
-| `source:provider:applied`               | runtime-observation | GitHub team, repository, Project field/collaborator, and Project item API rereads                                                               | observed 2026-08-13           | applied eight-team and scheduling control state        | Runtime receipt is ignored; refresh after provider or membership drift. |
+| Source ID                                                | Authority           | Locator                                                                                                                                         | Revision/observation          | Supports                                               | Limitations                                                             |
+| -------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `source:knowledge:domain-team-role`                      | reusable            | [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md)                   | `v1`, reviewed 2026-08-13     | domain/category/role/schedule rationale                | Provider target state belongs here.                                     |
+| `source:local:domain-team-model`                         | owner-document      | [Domain Team Operating Model](../../architecture/domain-team-operating-model.md)                                                                | selected 2026-08-13           | current semantic team/category/role policy             | Does not perform provider effects.                                      |
+| `source:local:module-map`                                | owner-document      | [`module-boundary-map.mjs`](../../../config/project-structure/module-boundary-map.mjs)                                                          | selected integration revision | current package/module surfaces                        | Does not prove staffing or value streams.                               |
+| `source:knowledge:github-collaboration`                  | reusable            | [GitHub Organization And Repository Collaboration](../../../artifacts/knowledge/operations/github-organization-and-repository-collaboration.md) | `v1`, reviewed 2026-08-13     | access, team, review, security boundaries              | Live state requires reread.                                             |
+| `source:knowledge:branching`                             | reusable            | [Git Branching And Promotion Strategies](../../../artifacts/knowledge/operations/git-branching-and-promotion-strategies.md)                     | `v1`, reviewed 2026-08-13     | branch and promotion choices                           | Project policy selects the actual workflow.                             |
+| `source:knowledge:team-knowledge-mediated-collaboration` | reusable            | [Team Knowledge-Mediated Collaboration](../../../artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md)                       | `v1`, reviewed 2026-08-13     | per-work-item team knowledge selection and mediation   | AI inference remains a proposal and requires human confirmation.        |
+| `source:local:integration-flow`                          | owner-document      | [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)                                                       | current integration revision  | repository target, CI, review and Git procedure        | Provider facts change over time.                                        |
+| `source:provider:baseline`                               | runtime-observation | GitHub organization, team, repository, Project, issue, and PR API rereads                                                                       | observed 2026-08-13           | one-member and four-team baseline, Project field count | Time-sensitive; contains no credential or reusable mutation authority.  |
+| `source:provider:applied`                                | runtime-observation | GitHub team, repository, Project field/collaborator, and Project item API rereads                                                               | observed 2026-08-13           | applied eight-team and scheduling control state        | Runtime receipt is ignored; refresh after provider or membership drift. |
 
 ## Relationships
 
@@ -361,6 +393,9 @@ ready items, iteration rollover, stale target dates, and legacy team retirement.
 - [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md)
 - [GitHub Organization And Repository Collaboration](../../../artifacts/knowledge/operations/github-organization-and-repository-collaboration.md)
 - [Git Branching And Promotion Strategies](../../../artifacts/knowledge/operations/git-branching-and-promotion-strategies.md)
+- [Team Knowledge-Mediated Collaboration](../../../artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md)
+- [Human Resources](../../human-resources/README.md)
+- [Project Management](../../project-management/README.md)
 - [GitHub Work Item Governance](../../../artifacts/loop-architecture/core/github-work-item-governance.md)
 - [Selected roadmap](../../plan/organization/domain-team-work-category-roles/00-roadmap.md)
 
@@ -408,3 +443,6 @@ effect, deployment, or acceptance authority.
 - 2026-08-13: Applied and reread the eight-team hierarchy, least-privilege
   repository grants, ten Project fields, Project team collaborator grants, and
   the evidence-based #79 pilot classification.
+- 2026-08-13: Split durable people/team responsibility into Human Resources and
+  mutable work operation into Project Management; replaced a fixed team-pair
+  interaction map with per-work-item, source-backed knowledge mediation.
