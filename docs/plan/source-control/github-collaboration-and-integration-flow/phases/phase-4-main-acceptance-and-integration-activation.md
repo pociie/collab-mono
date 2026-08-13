@@ -1,7 +1,7 @@
 # Phase 4: Main Acceptance And Integration Activation
 
 - Phase ID: `phase-4-main-acceptance-and-integration-activation`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/source-control/github-collaboration-and-integration-flow/github-collaboration-and-integration-flow-roadmap.md`
 - Phase revision: `1`
 - Owner: `git-delivery-and-repository-administrator`
