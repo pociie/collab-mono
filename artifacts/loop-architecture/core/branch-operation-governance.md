@@ -274,7 +274,8 @@ Target repository behavior:
 
 - no direct push to `main`;
 - pull request required before merge;
-- approving review required;
+- approving review from a non-author with `write`, `maintain`, or `admin`
+  permission required when an eligible reviewer exists;
 - required status checks come from Woodpecker;
 - force push disabled on protected branches;
 - branch deletion disabled for protected branches;
@@ -283,6 +284,30 @@ Target repository behavior:
 
 When the repository plan cannot enforce a rule automatically, workers must
 still treat it as policy and record the limitation in the PR or loop report.
+
+### Independent Review Unavailable
+
+GitHub does not allow a pull-request author to approve their own pull request.
+Prefer a non-author member of an authorized repository team and grant the team
+the least permission that makes its review count (`push`/write or above).
+
+When the current repository membership contains no eligible non-author and the
+repository's GitHub plan cannot enforce branch protection or a ruleset, a named
+repository administrator may use an `operator_review_bypass`. This is an
+explicit exceptional merge authorization, not an approving review. Before the
+merge, the pull request must record:
+
+- the exact base and head commit ids;
+- the repository plan limitation and current authorized team permission;
+- the absence of an eligible non-author reviewer;
+- every required status as successful for the exact head;
+- zero unresolved review conversations;
+- local validation evidence and the bypassing administrator identity.
+
+An operator bypass must not override a failed, pending, missing, stale, or
+ambiguous required check. Add a qualified non-author reviewer or enforce the
+policy with branch protection/rulesets as soon as repository capability makes
+that possible.
 
 ## Post-Merge Cleanup
 
