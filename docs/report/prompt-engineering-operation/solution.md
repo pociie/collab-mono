@@ -2,14 +2,14 @@
 
 ## Current Status
 
-- Repository candidate: `validated locally; delivery pending`
+- Repository candidate: `validated and delivered for review`
 - Consumer scope: reusable artifacts, generated loops, and dynamic-agent
   composition
 - Control strength: deterministic local contract checks plus report-only
   workflow routing
 - Runtime adoption: `pending separate owner decision`
 - Independent acceptance: `pending pull-request review`
-- Delivery target: draft PR to `integration`
+- Delivery target: draft PR [#90](https://github.com/pociie/collab-mono/pull/90) to `integration`
 
 ## Selected Design
 
@@ -105,6 +105,13 @@ remains non-evidentiary rather than being misreported as a source failure.
 - 2026-08-14: integrated the canonical example and 11-test regression suite
   into central governance fitness; focused checks, formatting, knowledge,
   loop-architecture, and full fitness passed.
+- 2026-08-14: worktree settlement returned `allow_current_writer`; the Git
+  delivery check confirmed the exact accepted base, remote, head, and PR target
+  with no issues. It retained a generic branch-prefix warning because the
+  Orca-created `judangs/` branch differs from the default prefix list; the
+  selected phase records the exact branch as its explicit override.
+- 2026-08-14: committed and pushed the semantic candidate, then opened draft
+  PR #90 against `integration`. Provider CI was pending at the delivery read.
 
 ## Expected Paths
 
@@ -130,9 +137,10 @@ accept the candidate.
 
 ## Delivery
 
-- Candidate digest: pending semantic commit
+- Semantic candidate commit: `147810ce385af4dcbf0ad554eb5b2260ed8946fe`
 - Branch: `judangs/prompt-engineering-governance`
 - Push remote: `origin`
 - PR target: `integration`
-- Pull request: pending
+- Pull request: [draft #90](https://github.com/pociie/collab-mono/pull/90)
+- CI at delivery read: four required Woodpecker contexts pending
 - Merge and activation: not authorized by this ledger
