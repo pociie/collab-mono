@@ -49,6 +49,7 @@ REQUIRED_PATHS = (
     "package/ai-execution-envelope-contract.md",
     "package/ai-execution-mode-catalog.json",
     "package/ai-execution-mode-operation-catalog.json",
+    "package/ai-execution-routing-policy-catalog.json",
     "package/instruction-execution-admission-contract/README.md",
     "package/instruction-execution-admission-contract/schemas/instruction-execution-admission.schema.json",
     "package/instruction-execution-admission-contract/fixtures/six-mode-admission-matrix.json",

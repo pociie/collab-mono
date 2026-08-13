@@ -8,7 +8,8 @@ session control, model strength, or delivery authority. It complements
 [AI Execution Governance](./ai-execution-governance.md), the
 [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md),
 and the machine-readable
-[operation catalog](../package/ai-execution-mode-operation-catalog.json).
+[operation catalog](../package/ai-execution-mode-operation-catalog.json) and
+[routing policy catalog](../package/ai-execution-routing-policy-catalog.json).
 
 The profiles and checks begin `report_only`. They describe evidence needed to
 operate a mode consistently; they do not prove that a runtime implements the
@@ -32,6 +33,46 @@ easier lower mode.
 Branch names, commit counts, role names, terminal counts, model strength, and
 words such as “loop” or “orchestrate” are signals only. They do not satisfy the
 structural predicates.
+
+## Multi-Dimensional Routing Policy
+
+Work purpose never selects a mode by itself. Explanation, research, diagnosis,
+planning, design, implementation, refactoring, validation, integration,
+monitoring, recovery, and delivery are intake profiles that expose different
+questions; each may map to several modes.
+
+Before selection, normalize at least:
+
+- work purpose, effect intent, output shape, and temporal shape;
+- contribution and dependency shape;
+- uncertainty, novelty, risk, and reversibility;
+- validation separability and context partitionability;
+- capability and lifecycle readiness;
+- evidence diversity, source conflict, urgency, and cost sensitivity when they
+  can alter the route.
+
+Preserve the source, revision, uncertainty, and conflict for each fact. Unknown
+authority, owner, material source conflict, required capability or lifecycle
+behavior, irreversible-effect approval, or privacy/security boundary is a
+non-compensatory blocker. No weighted or composite score may offset it.
+
+Mode and architecture are two decisions:
+
+1. choose the smallest complete structural mode in the fixed precedence order;
+2. after that mode is bound, choose the simplest compatible architecture whose
+   minimum activation evidence and runtime behavior are available.
+
+Record eligible, selected, incomplete, and rejected candidates with reason
+codes. If a higher-precedence shape is signaled but incomplete, return
+`require_context`. If two complete candidates remain, prefer complete evidence,
+the smaller authority/effect surface, lower coordination overhead, and stronger
+validation/recovery evidence, in that order; otherwise require context.
+
+The routing catalog's indicators are diagnostic. They may explain evidence
+coverage, escalation pressure, context sufficiency, parallelization readiness,
+coordination overhead, evidence/validation independence, lifecycle convergence,
+recovery complexity, routing stability, and outcome quality. They cannot grant
+permission, prove activation, advance a phase, or override an exact blocker.
 
 ## Minimum Operation Envelope
 
@@ -224,6 +265,30 @@ selected runtime can activate it.
 Record pattern `selected`, `activated`, `completed`, `accepted`, and
 `converged` separately. A selected pattern may validly fall back before
 activation.
+
+### Architecture Routing Facts
+
+Do not select a pattern from role names or a desire for parallelism. Compare
+ordered dependencies, lane independence, context partitionability, evidence
+diversity, validation separability, aggregation readiness, dynamic discovery,
+ownership levels, expected coordination cost, and verified capability/lifecycle
+behavior.
+
+- `pipeline` needs at least two ordered stages and an output-to-input edge.
+- `fan_out_fan_in` needs at least two independent lanes, bounded shared input,
+  and one aggregation owner; conflicting writes or missing lifecycle completion
+  disqualify it.
+- `expert_pool` needs materially different candidate capabilities, a selected
+  route reason, and rejected route reasons.
+- `generator_validator` needs separate authorship and validation, exact
+  criteria, bounded revision, and a stop policy.
+- `supervisor` needs runtime discovery, adaptive assignment, a worker cap,
+  interruption policy, aggregation owner, and verified lifecycle readiness.
+- `hierarchical_delegation` needs at least two non-overlapping ownership levels,
+  local synthesis, escalation, and global fan-in.
+
+When the expected benefit does not exceed context duplication, handoff, fan-in,
+wait, and settlement cost, use a simpler compatible pattern.
 
 ## Tool And Command Responsibility
 

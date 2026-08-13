@@ -9,6 +9,7 @@ const REPOSITORY_ROOT = path.resolve(ARCHITECTURE_ROOT, '..', '..');
 const CATALOG_PATHS = {
   modes: path.join(ARCHITECTURE_ROOT, 'package', 'ai-execution-mode-catalog.json'),
   operations: path.join(ARCHITECTURE_ROOT, 'package', 'ai-execution-mode-operation-catalog.json'),
+  routing: path.join(ARCHITECTURE_ROOT, 'package', 'ai-execution-routing-policy-catalog.json'),
   capabilities: path.join(ARCHITECTURE_ROOT, 'package', 'runtime-capability-catalog.json'),
   evidence: path.join(ARCHITECTURE_ROOT, 'package', 'runtime-evidence-policy-catalog.json'),
   modelPolicy: path.join(ARCHITECTURE_ROOT, 'package', 'model-execution-policy-catalog.json'),
@@ -126,6 +127,60 @@ const EXPECTED_OPERATION_SELECTIONS = Object.freeze({
     ]),
   }),
 });
+const EXPECTED_ARCHITECTURE_MODE_COMPATIBILITY = Object.freeze({
+  pipeline: Object.freeze([
+    'communication',
+    'investigation',
+    'single_task',
+    'loop',
+    'orchestration',
+    'session_control',
+  ]),
+  fan_out_fan_in: Object.freeze(['investigation', 'orchestration']),
+  expert_pool: Object.freeze([
+    'investigation',
+    'single_task',
+    'loop',
+    'orchestration',
+    'session_control',
+  ]),
+  generator_validator: Object.freeze(['single_task', 'loop', 'orchestration', 'session_control']),
+  supervisor: Object.freeze(['orchestration']),
+  hierarchical_delegation: Object.freeze(['orchestration']),
+});
+const ROUTING_INDICATOR_PERSPECTIVES = new Set([
+  'selection_quality',
+  'scope_complexity',
+  'context_quality',
+  'execution_efficiency',
+  'evidence_quality',
+  'quality_assurance',
+  'operational_safety',
+  'adaptation_quality',
+  'feedback_quality',
+]);
+const EXPECTED_ROUTING_INDICATOR_IDS = Object.freeze([
+  'mode_evidence_coverage',
+  'mode_escalation_pressure',
+  'context_sufficiency',
+  'parallelization_readiness',
+  'coordination_overhead',
+  'evidence_independence',
+  'validation_independence',
+  'lifecycle_convergence_risk',
+  'recovery_complexity',
+  'routing_stability',
+  'routing_outcome_quality',
+]);
+const EXPECTED_NON_COMPENSATORY_BLOCKERS = Object.freeze([
+  'authority_unknown',
+  'owner_unknown',
+  'unresolved_material_source_conflict',
+  'capability_unknown_for_effect',
+  'lifecycle_unknown_for_worker_pattern',
+  'destructive_or_irreversible_effect_unapproved',
+  'privacy_or_security_boundary_unresolved',
+]);
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -177,6 +232,7 @@ function validateCatalogs(catalogs) {
   const {
     modes,
     operations,
+    routing,
     capabilities,
     evidence,
     modelPolicy,
@@ -188,6 +244,7 @@ function validateCatalogs(catalogs) {
   for (const [name, catalog] of Object.entries({
     modes,
     operations,
+    routing,
     capabilities,
     evidence,
     modelPolicy,
@@ -215,7 +272,15 @@ function validateCatalogs(catalogs) {
   const capabilityIds = (capabilities.capabilities ?? []).map(capability => capability.id);
   const evidenceKinds = evidence.evidenceKinds ?? [];
   const tierIds = (evidence.tiers ?? []).map(tier => tier.id);
-  const patternIds = new Set((patterns.patterns ?? []).map(pattern => pattern.id));
+  const patternIdList = (patterns.patterns ?? []).map(pattern => pattern.id);
+  const patternIds = new Set(patternIdList);
+  const routingDimensionIds = (routing.routingDimensions ?? []).map(dimension => dimension.id);
+  const routingPurposeIds = (routing.workPurposeProfiles ?? []).map(profile => profile.id);
+  const routingModeIds = (routing.modeRoutingProfiles ?? []).map(profile => profile.id);
+  const routingArchitectureIds = (routing.architectureRoutingProfiles ?? []).map(
+    profile => profile.id,
+  );
+  const routingIndicatorIds = (routing.decisionIndicators ?? []).map(indicator => indicator.id);
   const qualityClassIds = (modelPolicy.qualityClasses ?? []).map(entry => entry.id);
   const modelIds = (openaiModels.models ?? []).map(model => model.id);
 
@@ -229,6 +294,11 @@ function validateCatalogs(catalogs) {
   addDuplicateIssues(issues, operations.executionSurfaces ?? [], 'operation execution surface');
   addDuplicateIssues(issues, operations.fallbackOutcomes ?? [], 'operation fallback outcome');
   addDuplicateIssues(issues, modes.workPurposes ?? [], 'work purpose');
+  addDuplicateIssues(issues, routingDimensionIds, 'routing dimension id');
+  addDuplicateIssues(issues, routingPurposeIds, 'routing work purpose profile id');
+  addDuplicateIssues(issues, routingModeIds, 'routing mode profile id');
+  addDuplicateIssues(issues, routingArchitectureIds, 'routing architecture profile id');
+  addDuplicateIssues(issues, routingIndicatorIds, 'routing decision indicator id');
   addDuplicateIssues(issues, capabilityIds, 'capability id');
   addDuplicateIssues(issues, evidenceKinds, 'evidence kind');
   addDuplicateIssues(issues, tierIds, 'evidence tier');
@@ -256,6 +326,9 @@ function validateCatalogs(catalogs) {
   }
   if (operations.authorityEffect !== 'none') {
     issues.push('mode operation catalog authorityEffect must be none');
+  }
+  if (routing.authorityEffect !== 'none') {
+    issues.push('routing policy catalog authorityEffect must be none');
   }
   if (modelPolicy.authorityEffect !== 'none') {
     issues.push('model policy catalog authorityEffect must be none');
@@ -407,6 +480,172 @@ function validateCatalogs(catalogs) {
       issues.push(`mode operation source catalog does not resolve: ${expectedRef}`);
     }
   }
+
+  const routingCatalogRef =
+    'artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json';
+  if (operations.routingPolicyRef !== routingCatalogRef) {
+    issues.push(`mode operation routingPolicyRef must resolve to ${routingCatalogRef}`);
+  }
+  const expectedRoutingSourceCatalogRefs = {
+    modes: 'artifacts/loop-architecture/package/ai-execution-mode-catalog.json',
+    operations: operationCatalogRef,
+    patterns:
+      'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json',
+  };
+  for (const [name, expectedRef] of Object.entries(expectedRoutingSourceCatalogRefs)) {
+    if (routing.sourceCatalogRefs?.[name] !== expectedRef) {
+      issues.push(`routing policy sourceCatalogRefs.${name} must equal ${expectedRef}`);
+    }
+    if (!fs.existsSync(path.resolve(REPOSITORY_ROOT, expectedRef))) {
+      issues.push(`routing policy source catalog does not resolve: ${expectedRef}`);
+    }
+  }
+
+  const expectedRoutingDimensionIds = [
+    'work_purpose',
+    'effect_intent',
+    'output_shape',
+    'temporal_shape',
+    'contribution_shape',
+    'uncertainty',
+    'novelty',
+    'risk',
+    'reversibility',
+    'evidence_diversity',
+    'source_conflict',
+    'validation_separability',
+    'context_partitionability',
+    'capability_readiness',
+    'lifecycle_readiness',
+    'urgency',
+    'cost_sensitivity',
+  ];
+  if (!sameOrderedValues(routingDimensionIds, expectedRoutingDimensionIds)) {
+    issues.push('routing policy must preserve the canonical routing dimensions in order');
+  }
+  for (const dimension of routing.routingDimensions ?? []) {
+    if (!(dimension.values ?? []).length || typeof dimension.required !== 'boolean') {
+      issues.push(`routing dimension ${dimension.id} requires values and a required flag`);
+    }
+    addDuplicateIssues(
+      issues,
+      dimension.values ?? [],
+      `value in routing dimension ${dimension.id}`,
+    );
+  }
+
+  if (!sameOrderedValues(routingPurposeIds, modes.workPurposes ?? [])) {
+    issues.push('routing work-purpose profiles must cover canonical purposes in catalog order');
+  }
+  for (const profile of routing.workPurposeProfiles ?? []) {
+    if (!(profile.eligibleModeIds ?? []).length || !profile.routingConcern?.trim()) {
+      issues.push(`routing work-purpose profile ${profile.id} requires modes and a concern`);
+    }
+    addDuplicateIssues(
+      issues,
+      profile.eligibleModeIds ?? [],
+      `eligible mode in purpose ${profile.id}`,
+    );
+    for (const modeId of profile.eligibleModeIds ?? []) {
+      if (!knownModes.has(modeId)) {
+        issues.push(`routing work-purpose profile ${profile.id} references unknown mode ${modeId}`);
+      }
+    }
+  }
+
+  if (!sameOrderedValues(routingModeIds, modeIds)) {
+    issues.push('routing mode profiles must cover the six canonical modes in catalog order');
+  }
+  for (const profile of routing.modeRoutingProfiles ?? []) {
+    const mode = (modes.modes ?? []).find(entry => entry.id === profile.id);
+    if (!(profile.requiredDimensionPredicates ?? []).length) {
+      issues.push(`routing mode profile ${profile.id} requires dimension predicates`);
+    }
+    if (!(profile.disqualifiers ?? []).length) {
+      issues.push(`routing mode profile ${profile.id} requires disqualifiers`);
+    }
+    for (const field of ['requiredDimensionPredicates', 'disqualifiers', 'escalationTargets']) {
+      addDuplicateIssues(issues, profile[field] ?? [], `${field} in routing mode ${profile.id}`);
+    }
+    for (const target of profile.escalationTargets ?? []) {
+      if (!knownModes.has(target)) {
+        issues.push(`routing mode profile ${profile.id} references unknown target ${target}`);
+      } else if (!(mode?.transitionTargets ?? []).includes(target)) {
+        issues.push(`routing mode profile ${profile.id} target ${target} is not a mode transition`);
+      }
+    }
+  }
+
+  if (!sameOrderedValues(routingArchitectureIds, patternIdList)) {
+    issues.push('routing architecture profiles must cover registered patterns in catalog order');
+  }
+  for (const profile of routing.architectureRoutingProfiles ?? []) {
+    if (
+      !sameOrderedValues(
+        profile.compatibleModeIds,
+        EXPECTED_ARCHITECTURE_MODE_COMPATIBILITY[profile.id],
+      )
+    ) {
+      issues.push(`routing architecture profile ${profile.id} has incorrect mode compatibility`);
+    }
+    for (const field of ['positiveSignals', 'minimumActivationEvidence', 'disqualifiers']) {
+      if (!(profile[field] ?? []).length) {
+        issues.push(`routing architecture profile ${profile.id} requires ${field}`);
+      }
+      addDuplicateIssues(issues, profile[field] ?? [], `${field} in architecture ${profile.id}`);
+    }
+    for (const modeId of profile.compatibleModeIds ?? []) {
+      const mode = (modes.modes ?? []).find(entry => entry.id === modeId);
+      if (!mode) {
+        issues.push(`routing architecture profile ${profile.id} references unknown mode ${modeId}`);
+      } else if (!(mode.compatiblePatterns ?? []).includes(profile.id)) {
+        issues.push(`routing architecture ${profile.id} is incompatible with mode ${modeId}`);
+      }
+    }
+  }
+
+  if (!sameOrderedValues(routingIndicatorIds, EXPECTED_ROUTING_INDICATOR_IDS)) {
+    issues.push('routing policy must preserve canonical decision indicators in order');
+  }
+  for (const indicator of routing.decisionIndicators ?? []) {
+    if (!ROUTING_INDICATOR_PERSPECTIVES.has(indicator.perspective)) {
+      issues.push(
+        `routing indicator ${indicator.id} has unknown perspective ${indicator.perspective}`,
+      );
+    }
+    if (!(indicator.observations ?? []).length || !indicator.interpretation?.trim()) {
+      issues.push(`routing indicator ${indicator.id} requires observations and interpretation`);
+    }
+    addDuplicateIssues(
+      issues,
+      indicator.observations ?? [],
+      `observation in indicator ${indicator.id}`,
+    );
+  }
+
+  const routingPolicy = routing.decisionPolicy ?? {};
+  for (const field of [
+    'workPurposeAloneNeverSelectsMode',
+    'modeBeforeArchitecture',
+    'simplestViableArchitecture',
+    'compositeScoreCannotOverrideBlocker',
+  ]) {
+    if (routingPolicy[field] !== true) {
+      issues.push(`routing decision policy requires ${field}=true`);
+    }
+  }
+  for (const field of ['nonCompensatoryBlockers', 'tieBreakOrder', 'reassessmentTriggers']) {
+    if (!(routingPolicy[field] ?? []).length) {
+      issues.push(`routing decision policy requires ${field}`);
+    }
+    addDuplicateIssues(issues, routingPolicy[field] ?? [], `routing decision policy ${field}`);
+  }
+  if (
+    !sameOrderedValues(routingPolicy.nonCompensatoryBlockers, EXPECTED_NON_COMPENSATORY_BLOCKERS)
+  ) {
+    issues.push('routing decision policy must preserve canonical non-compensatory blockers');
+  }
+  addForbiddenOperationCommandIssues(issues, routing, 'routing policy catalog');
 
   if (!sameOrderedValues(operationProfileIds, modeIds)) {
     issues.push('mode operation profiles must cover the six canonical modes in catalog order');
@@ -760,6 +999,11 @@ function validateCatalogs(catalogs) {
     summary: {
       modes: modeIds.length,
       operationProfiles: operationProfileIds.length,
+      routingDimensions: routingDimensionIds.length,
+      routingPurposeProfiles: routingPurposeIds.length,
+      routingModeProfiles: routingModeIds.length,
+      routingArchitectureProfiles: routingArchitectureIds.length,
+      routingDecisionIndicators: routingIndicatorIds.length,
       commandCapabilityFamilies: commandFamilyIds.length,
       purposes: (modes.workPurposes ?? []).length,
       capabilities: capabilityIds.length,

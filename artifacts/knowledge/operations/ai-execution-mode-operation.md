@@ -157,6 +157,7 @@ worktree, session, and external-effect state reconcile.
 ## Relationships
 
 - `knowledge:operation:agent-workflow-pattern-selection-evaluation`
+- `knowledge:operation:ai-execution-routing-decision-intelligence`
 - `knowledge:operation:task-context-knowledge-reuse`
 - `knowledge:operation:knowledge-projection-contextualization`
 - `knowledge:operation:event-driven-orchestration`
@@ -170,6 +171,8 @@ worktree, session, and external-effect state reconcile.
 mode`, `orchestration mode`, `session control`, `mode selection`, `new
 instruction`, `replan`, `checkpoint`, `rollback`, `agent architecture`,
 `execution surface`.
+`broad work category`, `routing dimension`, `routing blocker`, `routing
+indicator`, `architecture routing`, `context partitionability`.
 `instruction admission`, `report_only_candidate`, `require_context`,
 `not_admitted`, `legacy_unverified`, `worktree mismatch`, `worker_done`,
 `resource settlement`.
@@ -202,3 +205,5 @@ activated.
   provenance, decision meanings, retrieval cues, and invalidation triggers.
 - 2026-08-13: Established portable six-mode selection, context, architecture,
   reassessment, and recovery operation guidance.
+- 2026-08-14: Related the mode procedure to the multi-dimensional routing and
+  decision-indicator knowledge contract.

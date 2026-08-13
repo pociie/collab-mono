@@ -22,6 +22,7 @@ tool mutation.
 | `knowledge:operation:github-organization-repository-collaboration` | `procedure`        | current | GitHub, organization, team, repository-role, CODEOWNERS, review      | [GitHub organization and repository collaboration](operations/github-organization-and-repository-collaboration.md)         |
 | `knowledge:operation:git-branching-promotion-strategies`           | `decision-context` | current | Git, branch, GitHub Flow, Gitflow, integration, promotion, CI        | [Git branching and promotion strategies](operations/git-branching-and-promotion-strategies.md)                             |
 | `knowledge:operation:ai-execution-mode-operation`                  | `procedure`        | current | execution-mode, agent-architecture, context, replan, checkpoint      | [AI execution mode operation](operations/ai-execution-mode-operation.md)                                                   |
+| `knowledge:operation:ai-execution-routing-decision-intelligence`   | `procedure`        | current | execution-mode, routing, decision-intelligence, metrics, lifecycle   | [AI execution routing decision intelligence](operations/ai-execution-routing-decision-intelligence.md)                     |
 
 ## Source Analysis
 

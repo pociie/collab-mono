@@ -12,6 +12,11 @@ const repositoryResult = checkRepository();
 assert.deepEqual(repositoryResult.issues, []);
 assert.equal(repositoryResult.summary.modes, 6);
 assert.equal(repositoryResult.summary.operationProfiles, 6);
+assert.equal(repositoryResult.summary.routingDimensions, 17);
+assert.equal(repositoryResult.summary.routingPurposeProfiles, 12);
+assert.equal(repositoryResult.summary.routingModeProfiles, 6);
+assert.equal(repositoryResult.summary.routingArchitectureProfiles, 6);
+assert.equal(repositoryResult.summary.routingDecisionIndicators, 11);
 assert.equal(repositoryResult.summary.commandCapabilityFamilies, 11);
 assert.equal(repositoryResult.summary.capabilities, 16);
 assert.equal(repositoryResult.summary.evidenceTiers, 5);
@@ -38,6 +43,18 @@ invalidCatalogs.operations.modeProfiles[2].conditionalPatterns.push('unknown_pat
 invalidCatalogs.operations.modeProfiles[3].authorityEffect = 'grant';
 invalidCatalogs.operations.modeProfiles[4].commands = ['git status'];
 invalidCatalogs.operations.modeProfiles[5].selection.conditionalRequirements[0].requires = [];
+invalidCatalogs.operations.routingPolicyRef = 'artifacts/loop-architecture/package/missing.json';
+invalidCatalogs.routing.authorityEffect = 'grant';
+invalidCatalogs.routing.routingDimensions[0].values = [];
+invalidCatalogs.routing.workPurposeProfiles[0].eligibleModeIds.push('unknown_mode');
+invalidCatalogs.routing.modeRoutingProfiles[0].escalationTargets.push('orchestration');
+invalidCatalogs.routing.architectureRoutingProfiles[0].compatibleModeIds = ['communication'];
+invalidCatalogs.routing.architectureRoutingProfiles[1].minimumActivationEvidence = [];
+invalidCatalogs.routing.decisionIndicators[0].perspective = 'authority';
+invalidCatalogs.routing.decisionIndicators[1].id = 'route_score';
+invalidCatalogs.routing.decisionPolicy.modeBeforeArchitecture = false;
+invalidCatalogs.routing.decisionPolicy.nonCompensatoryBlockers = [];
+invalidCatalogs.routing.commands = ['route automatically'];
 
 const invalidResult = validateCatalogs(invalidCatalogs);
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown capability')));
@@ -58,5 +75,24 @@ assert.ok(
 );
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect conditional requirements')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect context or plan policy')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('routingPolicyRef')));
+assert.ok(
+  invalidResult.issues.some(issue => issue.includes('routing policy catalog authorityEffect')),
+);
+assert.ok(invalidResult.issues.some(issue => issue.includes('work_purpose requires values')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('references unknown mode')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('is not a mode transition')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect mode compatibility')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('requires minimumActivationEvidence')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('unknown perspective')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('canonical decision indicators')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('modeBeforeArchitecture=true')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('requires nonCompensatoryBlockers')));
+assert.ok(
+  invalidResult.issues.some(issue => issue.includes('canonical non-compensatory blockers')),
+);
+assert.ok(
+  invalidResult.issues.some(issue => issue.includes('embeds exact command field commands')),
+);
 
 process.stdout.write('AI execution contract checker tests passed.\n');

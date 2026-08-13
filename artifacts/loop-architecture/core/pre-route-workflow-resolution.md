@@ -33,9 +33,11 @@ than assuming the full roadmap is one execution unit.
 ```text
 request or plan evidence
   -> loop/workflow boundary
+  -> routing fact normalization
+  -> six-mode structural decision
   -> phase candidate extraction
   -> evidence signal detection
-  -> pattern selection
+  -> compatible pattern comparison
   -> execution surface selection
   -> role, communication, hook, skill, and tool binding
   -> report-only workflow candidate
@@ -54,21 +56,55 @@ Do not start from a fixed phase list.
 1. Read the plan, prompt request, package profile, source files, tests, and
    existing artifacts that define the current work.
 2. Identify the loop or workflow boundary.
-3. Extract phases from that evidence.
-4. Detect the evidence signal for each phase.
-5. Select the primary and nested architecture pattern.
-6. Select the execution surface when the pattern needs workers, subagents,
+3. Normalize the dimensions from the
+   [routing policy catalog](../package/ai-execution-routing-policy-catalog.json)
+   and preserve missing or conflicting facts.
+4. Select the smallest complete structural mode before architecture. Work
+   purpose alone never selects the mode, and a non-compensatory blocker cannot
+   be offset by a score.
+5. Extract phases from that evidence.
+6. Detect the evidence signal for each phase.
+7. Compare compatible patterns, including rejected candidates, and select the
+   simplest pattern that preserves dependencies, independence, validation,
+   aggregation, and recovery.
+8. Select the execution surface when the pattern needs workers, subagents,
    dispatch, or coordinator-only provenance.
-7. Bind roles, communication, hooks, skills, tools, validation, interruptions,
+9. Bind roles, communication, hooks, skills, tools, validation, interruptions,
    observations, and configuration refs.
-8. Bind role-specific context capsules, revision limits, validation retry
-   boundaries, and tool fallbacks when execution cost is material.
-9. Bind primary, nested, context-defined, and inferred patterns to delivery
-   adapters that define contribution, aggregation, decision and commit
-   authority, partial completion, recovery, and metric semantics.
-10. Keep the result report-only unless lifecycle hardening accepts enforcement.
+10. Bind role-specific context capsules, revision limits, validation retry
+    boundaries, and tool fallbacks when execution cost is material.
+11. Bind primary, nested, context-defined, and inferred patterns to delivery
+    adapters that define contribution, aggregation, decision and commit
+    authority, partial completion, recovery, and metric semantics.
+12. Keep the result report-only unless lifecycle hardening accepts enforcement.
 
 Phase names from previous reports are examples. They are not canonical phases.
+
+## Routing Decision Packet
+
+Before pattern selection, record:
+
+- the exact routing-policy catalog ref/digest and target objective revision;
+- required dimension values with source, confidence, conflicts, and unknowns;
+- mode candidates classified as eligible, selected, incomplete, or rejected;
+- triggered non-compensatory blockers and missing context;
+- the selected mode's operation envelope;
+- architecture candidates, expected benefit, coordination cost, minimum
+  activation evidence, disqualifiers, and runtime readiness;
+- selected primary/nested patterns, fallback, reassessment triggers, and stop
+  conditions.
+
+Use component observations, not one authority-like score. In particular,
+parallelization readiness combines lane independence, context partitionability,
+aggregation readiness, write-conflict count, and lifecycle readiness, while
+coordination overhead retains handoffs, fan-in, duplicated context, waits, and
+settlement work. Evidence or validation independence must record source/framing
+or author/validator correlation; agent count alone is insufficient.
+
+A change to objective, effects, iteration, contribution graph, capability,
+lifecycle readiness, material source conflict, or session action invalidates
+the affected routing decision and requires reassessment from the normalized
+facts.
 
 ## Execution Evidence Rule
 
@@ -226,6 +262,11 @@ Use evidence signals instead of fixed phase names.
 | Dynamic worker assignment          | `supervisor`              | `fan_out_fan_in`         | Let a coordinator assign bounded work, collect worker evidence, then synthesize the result.                  |
 | Multi-level ownership              | `hierarchical_delegation` | `supervisor`             | Delegate to area leads when one coordinator cannot preserve ownership and evidence boundaries alone.         |
 
+The primary candidate is still rejected when its catalog disqualifiers are
+present or its minimum activation evidence cannot be produced. Record that
+rejection and select the next simplest compatible pattern; do not silently
+rename the same execution shape.
+
 ## Workflow Binding Rules
 
 Pattern selection is incomplete until the workflow candidate states what must be
@@ -262,6 +303,8 @@ work and how the selected architecture improves them.
 | Quality              | validation coverage, contract coverage, rejected findings, residual risk                         | generator-validator loops and explicit output contracts prevent vague completion claims                                        |
 | Governance safety    | hard gate count, report-only findings, tool grants, policy widenings                             | report-only first and explicit tool grants prevent premature enforcement or accidental permission widening                     |
 | Reusability          | phase candidate reuse, skill binding reuse, hook reuse                                           | evidence-oriented candidates can be reused across plan, prompt, and runtime projections without binding implementation classes |
+| Routing quality      | candidate coverage, reassessment count, false route, rework, residual risk                       | joined decision/outcome evidence improves intake questions without converting metrics into authority                           |
+| Convergence safety   | dispatch/delivery/release gaps, retained resources, checkpoint age, recovery fan-out             | explicit lifecycle and recovery boundaries prevent premature completion and unsafe pattern reuse                               |
 
 ## Report-Only First
 

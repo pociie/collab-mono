@@ -174,6 +174,10 @@ For ordinary loop operation:
    [AI Execution Mode Operation Governance](./core/ai-execution-mode-operation-governance.md)
    when the selected mode needs an operational context, plan policy, command
    capability families, architecture bindings, reassessment, or recovery.
+   Use the
+   [AI Execution Routing Policy Catalog](./package/ai-execution-routing-policy-catalog.json)
+   to normalize broad-work dimensions, compare mode and architecture
+   candidates, preserve blockers, and select non-authoritative indicators.
 9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
    when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
