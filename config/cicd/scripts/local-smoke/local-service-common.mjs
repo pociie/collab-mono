@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import net from 'node:net';
@@ -86,16 +87,57 @@ export async function targetProcessEnv(target, baseEnv = process.env, profileNam
   const profileEnv = await readEnvFile(
     profileName ? target.profileEnvFiles?.[profileName] : undefined,
   );
-  const env = {
-    ...targetEnv,
-    ...profileEnv,
-    ...baseEnv,
-    CI: baseEnv.CI ?? '1',
-  };
+  const env = withLocalSmokeServiceIdentities(
+    {
+      ...targetEnv,
+      ...profileEnv,
+      ...baseEnv,
+      CI: baseEnv.CI ?? '1',
+    },
+    profileName ? (target.profiles?.[profileName] ?? []) : [],
+  );
   return {
     ...env,
     COLLAB_ROOT: env.COLLAB_ROOT ?? target.workspaceRoot,
     PATH: pathWithNode22(env.PATH),
+  };
+}
+
+export function withLocalSmokeServiceIdentities(
+  env,
+  serviceIds,
+  tokenFactory = () => randomBytes(32).toString('base64url'),
+) {
+  if (!serviceIds.includes('chat')) return env;
+
+  const keys = [
+    'COLLAB_CHAT_SERVICE_IDENTITIES_JSON',
+    'COLLAB_ADMIN_SERVICE_IDENTITIES_JSON',
+    'COLLAB_BOARD_SERVICE_IDENTITIES_JSON',
+  ];
+  const configured = keys.filter(key => typeof env[key] === 'string' && env[key].length > 0);
+  if (configured.length === keys.length) return env;
+  if (configured.length > 0) {
+    throw new Error('Local smoke service identities must be configured together.');
+  }
+
+  const admin = {
+    serviceId: 'local-smoke-chat-admin',
+    audience: 'admin',
+    token: tokenFactory(),
+    capabilities: ['team:read'],
+  };
+  const board = {
+    serviceId: 'local-smoke-chat-board',
+    audience: 'board',
+    token: tokenFactory(),
+    capabilities: ['workspace:read'],
+  };
+  return {
+    ...env,
+    COLLAB_CHAT_SERVICE_IDENTITIES_JSON: JSON.stringify([admin, board]),
+    COLLAB_ADMIN_SERVICE_IDENTITIES_JSON: JSON.stringify([admin]),
+    COLLAB_BOARD_SERVICE_IDENTITIES_JSON: JSON.stringify([board]),
   };
 }
 
