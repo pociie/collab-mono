@@ -11,6 +11,8 @@ const {
 const repositoryResult = checkRepository();
 assert.deepEqual(repositoryResult.issues, []);
 assert.equal(repositoryResult.summary.modes, 6);
+assert.equal(repositoryResult.summary.operationProfiles, 6);
+assert.equal(repositoryResult.summary.commandCapabilityFamilies, 11);
 assert.equal(repositoryResult.summary.capabilities, 16);
 assert.equal(repositoryResult.summary.evidenceTiers, 5);
 assert.equal(repositoryResult.summary.modelQualityClasses, 3);
@@ -24,6 +26,18 @@ invalidCatalogs.modelPolicy.authorityEffect = 'grant';
 invalidCatalogs.openaiModels.aliases['broken-alias'] = 'unknown-model';
 invalidCatalogs.openaiModels.models[0].qualityClass = 'unknown-quality';
 invalidCatalogs.openaiModels.models[0].pricing.standard.short.input = -1;
+invalidCatalogs.modes.operationCatalogRef = 'artifacts/loop-architecture/package/missing.json';
+invalidCatalogs.operations.modeProfiles[0].commandCapabilityFamilyIds.push('unknown_family');
+invalidCatalogs.operations.modeProfiles[0].precedence = 1;
+invalidCatalogs.operations.requiredNonCommunicationContextKinds[0] = 'owner_source_refs';
+invalidCatalogs.operations.modeProfiles[1].entryHookRefs.push(
+  'artifacts/loop-architecture/hooks/missing.md',
+);
+invalidCatalogs.operations.modeProfiles[1].contextPolicy = 'selected_session_context';
+invalidCatalogs.operations.modeProfiles[2].conditionalPatterns.push('unknown_pattern');
+invalidCatalogs.operations.modeProfiles[3].authorityEffect = 'grant';
+invalidCatalogs.operations.modeProfiles[4].commands = ['git status'];
+invalidCatalogs.operations.modeProfiles[5].selection.conditionalRequirements[0].requires = [];
 
 const invalidResult = validateCatalogs(invalidCatalogs);
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown capability')));
@@ -32,5 +46,17 @@ assert.ok(invalidResult.issues.some(issue => issue.includes('authorityEffect mus
 assert.ok(invalidResult.issues.some(issue => issue.includes('references unknown model')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown quality class')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('invalid standard/short/input rate')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('operationCatalogRef')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('unknown command family')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect fixed precedence')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('minimum non-communication context')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('unresolved hook')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('unknown pattern')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('must not grant authority')));
+assert.ok(
+  invalidResult.issues.some(issue => issue.includes('embeds exact command field commands')),
+);
+assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect conditional requirements')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect context or plan policy')));
 
 process.stdout.write('AI execution contract checker tests passed.\n');

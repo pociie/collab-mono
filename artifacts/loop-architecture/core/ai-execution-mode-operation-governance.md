@@ -1,0 +1,280 @@
+# AI Execution Mode Operation Governance
+
+## Purpose
+
+This document turns the six provider-neutral AI execution modes into
+operational profiles without letting a mode label grant tools, source scope,
+session control, model strength, or delivery authority. It complements
+[AI Execution Governance](./ai-execution-governance.md), the
+[AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md),
+and the machine-readable
+[operation catalog](../package/ai-execution-mode-operation-catalog.json).
+
+The profiles and checks begin `report_only`. They describe evidence needed to
+operate a mode consistently; they do not prove that a runtime implements the
+profile.
+
+## Selection Uses Normalized Facts
+
+Select the highest-precedence complete shape. An incomplete higher-precedence
+shape returns `require_context`; it is not silently skipped in favor of an
+easier lower mode.
+
+| Precedence | Mode              | Complete structural evidence                                                                      | Typical missing context              |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 1          | `session_control` | requested session action, explicit session ref, and expected revision for a mutating action       | session ref or expected revision     |
+| 2          | `orchestration`   | more than one contribution unit, explicit aggregation, and dependency-shape ref                   | aggregation rule or dependency shape |
+| 3          | `loop`            | checkpoint, iteration, or multi-phase signal plus bounded phase/revision count and stop condition | iteration bound or stop condition    |
+| 4          | `single_task`     | one primary task-boundary ref and one output-contract ref                                         | task boundary or output contract     |
+| 5          | `investigation`   | evidence-backed inspection and explicit `mutationIntent: none`                                    | mutation intent or source evidence   |
+| 6          | `communication`   | direct response is eligible and requires neither execution state nor effect                       | direct-response requirements         |
+
+Branch names, commit counts, role names, terminal counts, model strength, and
+words such as “loop” or “orchestrate” are signals only. They do not satisfy the
+structural predicates.
+
+## Minimum Operation Envelope
+
+Every non-communication execution records or references:
+
+- objective, scope, exclusions, target identity, and target revision;
+- relevant owner sources and governing contract digests;
+- selected and excluded reusable knowledge and project-reference material;
+- execution surface, capability requests, and capability decisions;
+- output contract, validation, completion or stop condition, and uncertainty;
+- plan ref when the plan policy for the selected mode or repository requires
+  one.
+
+The record may be a runtime task context, Knowledge Projection, execution
+context, selected plan, or bounded generated artifact. It need not become a
+new durable wiki page. `communication` is the exception because a direct
+answer may intentionally have no workspace or execution context.
+
+## Mode Profiles
+
+### Communication
+
+Use for a direct explanation, clarification, translation, or ideation response
+that needs no workspace read, tool effect, session state, or durable execution
+claim. Tool use, repository inspection, or a claim about current state triggers
+reassessment before the effect. A conversation is not evidence that a
+`pipeline` activated unless at least two ordered stages and their handoff exist.
+
+Completion is the bounded response itself. Do not fabricate source freshness,
+tool use, validation, or delivery evidence.
+
+### Investigation
+
+Use for source-backed research, review, diagnosis, status analysis, or
+validation with `mutationIntent: none`. Select the smallest relevant owner
+sources, `artifacts/knowledge/**` items, and project-purpose
+`docs/reference/**` views; preserve exclusions, freshness, contradictions,
+unknowns, and confidence.
+
+The default execution surface is `local_coordinator_only`. A
+`fan_out_fan_in` or `expert_pool` may be selected as report-only architecture,
+but multiple material assignments and explicit aggregation satisfy the
+`orchestration` predicate. Until the runtime has matching dispatch capability,
+promote the operating shape before launching workers rather than claiming a
+multi-agent investigation ran.
+
+Completion requires a sourced finding or decision packet with uncertainty and
+no mutation. A recommended fix is not an implemented fix.
+
+### Single Task
+
+Use for one bounded output contract and one primary task boundary. Record
+effect intent, exact write paths, semantic conflict domains, focused
+validation, and delivery boundary. A selected project plan is required when
+repository policy, materiality, multi-file mutation, public-boundary risk, or
+external effect requires one.
+
+`expert_pool` means one evidence-backed specialist route, not several
+equivalent workers. `generator_validator` is valid only with a separate
+criterion, bounded revision count, and stop policy. Multi-phase work promotes
+to `loop`; more than one material contribution with aggregation promotes to
+`orchestration`.
+
+Completion requires the exact output, focused validation, effect receipts, and
+an honest residual-risk statement. A passing unrelated check or a commit alone
+is insufficient.
+
+### Loop
+
+Use for iterative, checkpointed, or multi-phase work. Select one plan revision,
+give every executable phase its own plan document, keep mutable phase state in
+the runtime-memory boundary, and bind bounded phase/revision budgets and stop
+conditions. The common baseline is an ordered `pipeline`; use
+`generator_validator` only for a bounded local revision cycle and
+`expert_pool` only for explicit route selection.
+
+Every phase starts from a digest-bound checkpoint and ends in a
+revision-bound acceptance decision. A worker, test, commit, or roadmap row does
+not advance the phase by itself. Multiple material assignments with fan-in
+promote the active operating shape to `orchestration` even when the work still
+contains nested loops.
+
+### Orchestration
+
+Use when at least two assignments, specialists, validators, branches, leads,
+or dynamic worker units must be aggregated. Before dispatch, freeze the active
+slice, dependency DAG, worker cap, output contracts, context capsules,
+execution surface, integration owner, fan-in rule, interruption policy, and
+resource-settlement policy.
+
+Architecture names require their distinct activation evidence from
+[Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md): static
+independent lanes are `fan_out_fan_in`; capability routing is `expert_pool`;
+bounded production/review is `generator_validator`; runtime-discovered work is
+`supervisor`; and two or more ownership levels with local synthesis are
+`hierarchical_delegation`. Task parentage, Orca lineage, or a coordinator label
+does not establish those patterns.
+
+Smoke-test worker placement, input acceptance, result delivery, and completion
+capability before a material fan-out. If the completion capability fails, do
+not create an equivalent wave. Collapse to `local_coordinator_only` only when
+one owner can preserve the accepted scope and output contract; otherwise stop
+for context or an alternate adapter.
+
+Completion requires fan-in classification of every required output, exact
+validator evidence, scoped integration, delivery acknowledgement, and
+mutually compatible terminal states for Task, Dispatch, worker, worktree,
+contribution, and resource settlement.
+
+### Session Control
+
+Use for observation or control of one explicitly selected existing session.
+Observation, pause, resume, cancel, retry, recovery, transfer, archive, and
+checkpoint fork are distinct; a checkpoint fork is a recovery disposition, not
+resume. Every mutating action requires the current and expected session
+revision, owner policy, causation ref, and result evidence.
+
+A provider resume-last shortcut or a runtime terminal handle is operator
+convenience, not a portable session identity or authority source. A
+session-control operation does not inherit the target session's source-write,
+integration, or external effect authority. Retry is not resume, and recovery
+starts from accepted facts and an explicit checkpoint.
+
+## Architecture And Execution-Surface Compatibility
+
+Compatibility means a pattern can express the mode; it does not prove the
+selected runtime can activate it.
+
+| Mode              | Simplest viable pattern                                                 | Conditional patterns                 | Default execution consequence                                                                |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `communication`   | direct response; `pipeline` remains unactivated unless two stages exist | none                                 | coordinator response only                                                                    |
+| `investigation`   | `pipeline`                                                              | `fan_out_fan_in`, `expert_pool`      | promote to `orchestration` before material worker fan-out when dispatch capability is absent |
+| `single_task`     | `pipeline`                                                              | `expert_pool`, `generator_validator` | one owner; several contributions require orchestration                                       |
+| `loop`            | `pipeline`                                                              | `expert_pool`, `generator_validator` | one checkpointed owner unless reassessed                                                     |
+| `orchestration`   | `pipeline`                                                              | all six registered patterns          | explicit dispatch, aggregation, validation, integration, and settlement                      |
+| `session_control` | `pipeline`                                                              | `expert_pool`, `generator_validator` | operate only on the selected session; multi-session fan-in is orchestration                  |
+
+Record pattern `selected`, `activated`, `completed`, `accepted`, and
+`converged` separately. A selected pattern may validly fall back before
+activation.
+
+## Tool And Command Responsibility
+
+The common operation catalog references runtime capability IDs, reusable tool
+knowledge IDs, and hook paths. It intentionally does not embed provider CLI
+flags or project package commands.
+
+- `artifacts/knowledge/tools/**` owns version-aware reusable Orca, Codex, Git,
+  GitHub, and other tool capability profiles.
+- `artifacts/knowledge/operations/**` owns portable operating procedures and
+  safe fallback rules.
+- `docs/reference/**` composes those claims with this repository's owner
+  documents, scripts, paths, and observed versions.
+- the selected tool adapter and live preflight own exact target resolution and
+  effect receipts.
+
+A command appearing in a guide does not authorize its execution. Destructive
+Git operations, session control, external publication, and source delivery
+retain their normal authority checks.
+
+## Reassessment And New Instructions
+
+The primary ladder is:
+
+```text
+communication -> investigation -> single_task -> loop -> orchestration
+```
+
+Active promotion is adjacent so that each newly required context, capability,
+budget, and evidence boundary is evaluated. `session_control` is a separate
+branch that suspends and later resumes a named primary mode.
+
+When a new instruction arrives during active work:
+
+1. freeze new affected mutation and capture objective/plan revisions, target
+   HEAD, assignment set, dirty state, and governing digests;
+2. map impact through paths, semantic domains, dependencies, contracts,
+   validation, contribution lineage, and external effects;
+3. collect current acknowledgements from affected owners and synthesize one
+   impact packet;
+4. require the appropriate decision when the active slice changes materially;
+5. checkpoint affected lanes and preserve contributions;
+6. publish one next objective and plan revision;
+7. deliver revision-bound change envelopes and record delivery separately from
+   acknowledgement;
+8. rebind or fence affected assignments, invalidate only affected validation,
+   and keep dependent fan-in fenced;
+9. rerun readiness, worktree settlement, and shared-worktree preflight before
+   resuming.
+
+Use
+[Active Work Change Impact Review](../hooks/active-work-change-impact-review.md)
+and
+[Work Objective Change Propagation](../hooks/work-objective-change-propagation.md)
+for the machine-facing procedure.
+
+## Checkpoint, Rollback, And Recovery
+
+Rollback never deletes or rewrites canonical work history. Select an explicit
+session and checkpoint; do not infer “latest” as the intended target. Reconcile
+event position, session and projection revisions, checkpoint digest, Git HEAD
+and tree, dirty manifests, ownership, validation, and external effects.
+
+Before a recovery mutation, create a safety checkpoint and choose exactly one
+accepted mode:
+
+- `resume` keeps current source state and refreshes derived state;
+- `restore_owned_paths` restores only accepted digest-bound resources;
+- `fork_from_checkpoint` preserves current state and starts an isolated
+  workspace from the selected anchor.
+
+Stop on the first uncontained failure, preserve the safety checkpoint, rerun
+only invalidated validation, increment the recovery epoch, and resume after
+canonical, projection, worktree, and ownership reconciliation. Follow the
+[Checkpoint Recovery Hook](../hooks/checkpoint-recovery.md) and
+[Work History, Checkpoint, And Recovery Contract](../package/work-history-checkpoint-recovery-contract.md).
+
+## Runtime Compatibility Boundary
+
+Some consumer runtimes expose legacy compatibility profiles for workflow,
+worker, loop, and parallelism budgets. Those profiles are not the canonical
+operation catalog. In particular, a common mode may be compatible with a
+multi-agent pattern while the consumer runtime profile lacks
+`agent_dispatch` or a worker budget. Keep that pattern selected/report-only or
+promote to an operating shape whose effective capability policy supports it;
+never infer activation from catalog compatibility.
+
+Promotion to enforcement requires shadow comparisons, false-positive review,
+runtime parity for every enforced field, an owner decision, migration, and a
+rollback path.
+
+## Stop Conditions
+
+Stop, rescope, or require context when:
+
+- a mode, role, pattern, model, branch, or tool name is being used as authority;
+- a non-communication mode lacks its bounded context or required plan;
+- a higher-precedence shape is present but incomplete;
+- mutation is requested while the mode remains `investigation`;
+- an unbounded revision, worker wave, hierarchy, or retry is proposed;
+- a pattern has no distinct output contract, aggregation, or execution surface;
+- a new instruction changes active work without impact review and checkpoint;
+- checkpoint identity, ownership, target revision, or effect state is unknown;
+- completion is inferred from a worker, commit, PR, or worktree state while
+  lifecycle or resource settlement diverges;
+- a report-only profile is presented as effective runtime enforcement.

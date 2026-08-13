@@ -48,6 +48,7 @@ artifacts/loop-architecture/
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
     ai-execution-governance.md
+    ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
     execution-provenance-governance.md
     runtime-work-session-governance.md
@@ -80,6 +81,7 @@ artifacts/loop-architecture/
     agent-responsibility-catalog.json
     ai-execution-envelope-contract.md
     ai-execution-mode-catalog.json
+    ai-execution-mode-operation-catalog.json
     runtime-capability-catalog.json
     runtime-evidence-policy-catalog.json
     model-execution-cost-policy-contract.md
@@ -167,6 +169,10 @@ For ordinary loop operation:
 8. [AI Execution Governance](./core/ai-execution-governance.md) when a request
    needs a high-level participation mode, capability decisions, and an evidence
    tier without confusing them with coordinator authority or execution surface.
+   Continue with
+   [AI Execution Mode Operation Governance](./core/ai-execution-mode-operation-governance.md)
+   when the selected mode needs an operational context, plan policy, command
+   capability families, architecture bindings, reassessment, or recovery.
 9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
    when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
@@ -254,8 +260,9 @@ For creating or reviewing a context-specific loop package:
    when reusable project profiles need runtime-loadable instructions, skills,
    MCP adapter refs, or initialization assets without storing personal state.
 8. [AI Execution Envelope Contract](./package/ai-execution-envelope-contract.md)
-   and its mode, capability, and evidence catalogs when a loop declares which
-   execution-policy candidates it can support.
+   and its mode, operation, capability, and evidence catalogs when a loop
+   declares which execution-policy candidates and report-only operation
+   profiles it can support.
 9. [Context Documentation Governance](./package/context-documentation-governance.md)
    when a loop updates agent context files, architecture docs, module READMEs,
    or documentation fitness.

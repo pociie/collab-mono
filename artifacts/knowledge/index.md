@@ -19,6 +19,7 @@ tool mutation.
 | `knowledge:operation:agent-role-persona-dynamic-composition`      | `procedure`        | current | agent-role, persona, authority, knowledge-use, dynamic-agent         | [Agent role, persona, and dynamic composition](operations/agent-role-persona-and-dynamic-composition.md)                   |
 | `knowledge:operation:external-tool-context-acquisition`           | `procedure`        | current | external-tool, CLI, MCP, capability, source-gap, progressive-context | [External tool context acquisition and gap resolution](operations/external-tool-context-acquisition-and-gap-resolution.md) |
 | `knowledge:operation:external-tool-consumer-adoption-levels`      | `decision-context` | current | external-tool, adoption, automation, hard-gate, receipt, atomicity   | [External tool consumer adoption levels](operations/external-tool-consumer-adoption-levels.md)                             |
+| `knowledge:operation:ai-execution-mode-operation`                 | `procedure`        | current | execution-mode, agent-architecture, context, replan, checkpoint      | [AI execution mode operation](operations/ai-execution-mode-operation.md)                                                   |
 
 ## Source Analysis
 
@@ -48,6 +49,7 @@ tool mutation.
 | -------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `knowledge:tool:docker-buildkit-buildx-bake` | `system` | current | Docker, BuildKit, Buildx, Bake, OCI, linux/amd64, GHCR, SBOM, provenance | [Docker BuildKit, Buildx, and Bake capability profile](tools/docker-buildkit-buildx-bake-capability-profile.md) |
 | `knowledge:tool:orca-cli`                    | `system` | current | Orca, worktree, terminal, orchestration, automation, browser             | [Orca CLI capability profile](tools/orca-cli-capability-profile.md)                                             |
+| `knowledge:tool:codex-cli`                   | `system` | current | Codex, CLI, exec, session, resume, workspace, agent                      | [Codex CLI capability profile](tools/codex-cli-capability-profile.md)                                           |
 | `knowledge:tool:git`                         | `system` | current | Git, commit, branch, worktree, remote, delivery                          | [Git capability profile](tools/git-capability-profile.md)                                                       |
 | `knowledge:tool:github`                      | `system` | current | GitHub, CLI, MCP, issue, pull-request, review, Actions, provider         | [GitHub provider, CLI, and MCP capability profile](tools/github-provider-cli-mcp-capability-profile.md)         |
 

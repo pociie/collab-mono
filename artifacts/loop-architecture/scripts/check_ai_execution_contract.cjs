@@ -8,6 +8,7 @@ const REPOSITORY_ROOT = path.resolve(ARCHITECTURE_ROOT, '..', '..');
 
 const CATALOG_PATHS = {
   modes: path.join(ARCHITECTURE_ROOT, 'package', 'ai-execution-mode-catalog.json'),
+  operations: path.join(ARCHITECTURE_ROOT, 'package', 'ai-execution-mode-operation-catalog.json'),
   capabilities: path.join(ARCHITECTURE_ROOT, 'package', 'runtime-capability-catalog.json'),
   evidence: path.join(ARCHITECTURE_ROOT, 'package', 'runtime-evidence-policy-catalog.json'),
   modelPolicy: path.join(ARCHITECTURE_ROOT, 'package', 'model-execution-policy-catalog.json'),
@@ -21,6 +22,8 @@ const CATALOG_PATHS = {
   ),
 };
 
+const KNOWLEDGE_INDEX_PATH = path.join(REPOSITORY_ROOT, 'artifacts', 'knowledge', 'index.md');
+
 const COORDINATOR_MODES = new Set([
   'local_owner',
   'coordination_and_integration',
@@ -31,15 +34,110 @@ const MODEL_QUALITY_CLASSES = new Set(['economy', 'balanced', 'frontier']);
 const CANONICAL_REASONING_EFFORTS = new Set(['none', 'low', 'medium', 'high', 'xhigh', 'max']);
 const MODEL_SERVICE_CLASSES = new Set(['standard', 'batch', 'flex', 'fast']);
 const TOKEN_RATE_FIELDS = ['input', 'cachedInput', 'cacheWrite', 'output'];
+const OPERATION_HOOK_FIELDS = [
+  'entryHookRefs',
+  'conditionalHookRefs',
+  'mutationHookRefs',
+  'changeHookRefs',
+  'completionHookRefs',
+];
+const OPERATION_EFFECT_CLASSES = new Set([
+  'none',
+  'read_only',
+  'local_mutation',
+  'external_mutation',
+  'mixed',
+]);
+const FORBIDDEN_OPERATION_COMMAND_FIELDS = new Set([
+  'command',
+  'commands',
+  'argv',
+  'shell',
+  'shellCommand',
+  'shellCommands',
+]);
+const EXPECTED_NON_COMMUNICATION_CONTEXT_KINDS = Object.freeze([
+  'objective_and_scope',
+  'owner_source_refs',
+  'target_identity_and_revision',
+  'project_reference_selection',
+  'reusable_knowledge_selection',
+  'execution_surface',
+  'capability_decisions',
+  'output_contract',
+  'completion_or_stop_condition',
+  'uncertainty_and_unknowns',
+]);
+const EXPECTED_OPERATION_SELECTIONS = Object.freeze({
+  communication: Object.freeze({
+    precedence: 6,
+    contextPolicy: 'direct_response_only',
+    planPolicy: 'not_required',
+    completeWhen: Object.freeze([
+      'direct_response_eligible',
+      'execution_state_not_required',
+      'effect_not_required',
+      'no_higher_precedence_signal',
+    ]),
+  }),
+  investigation: Object.freeze({
+    precedence: 5,
+    contextPolicy: 'written_task_context',
+    planPolicy: 'required_when_material_or_selected_plan',
+    completeWhen: Object.freeze(['evidence_backed_inspection', 'mutation_intent_none']),
+  }),
+  single_task: Object.freeze({
+    precedence: 4,
+    contextPolicy: 'written_task_context_and_conditional_plan',
+    planPolicy: 'required_when_mutating_multifile_or_material',
+    completeWhen: Object.freeze(['primary_task_boundary_present', 'output_contract_present']),
+  }),
+  loop: Object.freeze({
+    precedence: 3,
+    contextPolicy: 'selected_plan_and_phase_contracts',
+    planPolicy: 'required_with_phase_documents',
+    completeWhen: Object.freeze([
+      'iteration_signal_present',
+      'bounded_iteration_present',
+      'stop_condition_present',
+    ]),
+  }),
+  orchestration: Object.freeze({
+    precedence: 2,
+    contextPolicy: 'selected_plan_and_phase_contracts',
+    planPolicy: 'required_with_phase_documents',
+    completeWhen: Object.freeze([
+      'multiple_contribution_units',
+      'aggregation_required',
+      'dependency_shape_present',
+    ]),
+  }),
+  session_control: Object.freeze({
+    precedence: 1,
+    contextPolicy: 'selected_session_context',
+    planPolicy: 'required_for_mutation_recovery_or_transfer',
+    completeWhen: Object.freeze(['requested_session_action', 'explicit_session_ref']),
+    conditionalRequirements: Object.freeze([
+      Object.freeze({
+        when: 'mutating_session_action',
+        requires: Object.freeze(['expected_revision_for_mutation']),
+        missingContextKinds: Object.freeze(['expected_revision']),
+      }),
+    ]),
+  }),
+});
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
 function loadCatalogs() {
-  return Object.fromEntries(
-    Object.entries(CATALOG_PATHS).map(([name, filePath]) => [name, readJson(filePath)]),
-  );
+  return {
+    ...Object.fromEntries(
+      Object.entries(CATALOG_PATHS).map(([name, filePath]) => [name, readJson(filePath)]),
+    ),
+    knowledgeIndexText: fs.readFileSync(KNOWLEDGE_INDEX_PATH, 'utf8'),
+  };
 }
 
 function addDuplicateIssues(issues, values, label) {
@@ -52,12 +150,44 @@ function addDuplicateIssues(issues, values, label) {
   }
 }
 
+function addForbiddenOperationCommandIssues(issues, value, location = 'operation catalog') {
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) =>
+      addForbiddenOperationCommandIssues(issues, entry, `${location}[${index}]`),
+    );
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  for (const [key, entry] of Object.entries(value)) {
+    if (FORBIDDEN_OPERATION_COMMAND_FIELDS.has(key)) {
+      issues.push(
+        `${location} embeds exact command field ${key}; use a version-aware tool knowledge profile`,
+      );
+    }
+    addForbiddenOperationCommandIssues(issues, entry, `${location}.${key}`);
+  }
+}
+
+function sameOrderedValues(left, right) {
+  return JSON.stringify(left ?? []) === JSON.stringify(right ?? []);
+}
+
 function validateCatalogs(catalogs) {
   const issues = [];
-  const { modes, capabilities, evidence, modelPolicy, openaiModels, patterns } = catalogs;
+  const {
+    modes,
+    operations,
+    capabilities,
+    evidence,
+    modelPolicy,
+    openaiModels,
+    patterns,
+    knowledgeIndexText,
+  } = catalogs;
 
   for (const [name, catalog] of Object.entries({
     modes,
+    operations,
     capabilities,
     evidence,
     modelPolicy,
@@ -80,6 +210,8 @@ function validateCatalogs(catalogs) {
   }
 
   const modeIds = (modes.modes ?? []).map(mode => mode.id);
+  const operationProfileIds = (operations.modeProfiles ?? []).map(profile => profile.id);
+  const commandFamilyIds = (operations.commandCapabilityFamilies ?? []).map(family => family.id);
   const capabilityIds = (capabilities.capabilities ?? []).map(capability => capability.id);
   const evidenceKinds = evidence.evidenceKinds ?? [];
   const tierIds = (evidence.tiers ?? []).map(tier => tier.id);
@@ -88,6 +220,14 @@ function validateCatalogs(catalogs) {
   const modelIds = (openaiModels.models ?? []).map(model => model.id);
 
   addDuplicateIssues(issues, modeIds, 'mode id');
+  addDuplicateIssues(issues, operationProfileIds, 'mode operation profile id');
+  addDuplicateIssues(issues, commandFamilyIds, 'command capability family id');
+  addDuplicateIssues(issues, operations.selectionFactKinds ?? [], 'operation selection fact');
+  addDuplicateIssues(issues, operations.missingContextKinds ?? [], 'operation missing context');
+  addDuplicateIssues(issues, operations.contextPolicies ?? [], 'operation context policy');
+  addDuplicateIssues(issues, operations.planPolicies ?? [], 'operation plan policy');
+  addDuplicateIssues(issues, operations.executionSurfaces ?? [], 'operation execution surface');
+  addDuplicateIssues(issues, operations.fallbackOutcomes ?? [], 'operation fallback outcome');
   addDuplicateIssues(issues, modes.workPurposes ?? [], 'work purpose');
   addDuplicateIssues(issues, capabilityIds, 'capability id');
   addDuplicateIssues(issues, evidenceKinds, 'evidence kind');
@@ -96,6 +236,12 @@ function validateCatalogs(catalogs) {
   addDuplicateIssues(issues, modelIds, 'provider model id');
 
   const knownModes = new Set(modeIds);
+  const knownOperationSelectionFacts = new Set(operations.selectionFactKinds ?? []);
+  const knownOperationMissingContext = new Set(operations.missingContextKinds ?? []);
+  const knownOperationContextPolicies = new Set(operations.contextPolicies ?? []);
+  const knownOperationPlanPolicies = new Set(operations.planPolicies ?? []);
+  const knownOperationExecutionSurfaces = new Set(operations.executionSurfaces ?? []);
+  const knownOperationFallbacks = new Set(operations.fallbackOutcomes ?? []);
   const knownCapabilities = new Set(capabilityIds);
   const knownEvidenceKinds = new Set(evidenceKinds);
   const knownTiers = new Set(tierIds);
@@ -107,6 +253,9 @@ function validateCatalogs(catalogs) {
 
   if (modes.authorityEffect !== 'none') {
     issues.push('mode catalog authorityEffect must be none');
+  }
+  if (operations.authorityEffect !== 'none') {
+    issues.push('mode operation catalog authorityEffect must be none');
   }
   if (modelPolicy.authorityEffect !== 'none') {
     issues.push('model policy catalog authorityEffect must be none');
@@ -237,6 +386,354 @@ function validateCatalogs(catalogs) {
     }
   }
 
+  const operationCatalogRef =
+    'artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json';
+  if (modes.operationCatalogRef !== operationCatalogRef) {
+    issues.push(`mode catalog operationCatalogRef must resolve to ${operationCatalogRef}`);
+  }
+
+  const expectedSourceCatalogRefs = {
+    modes: 'artifacts/loop-architecture/package/ai-execution-mode-catalog.json',
+    capabilities: 'artifacts/loop-architecture/package/runtime-capability-catalog.json',
+    evidence: 'artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json',
+    patterns:
+      'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json',
+  };
+  for (const [name, expectedRef] of Object.entries(expectedSourceCatalogRefs)) {
+    if (operations.sourceCatalogRefs?.[name] !== expectedRef) {
+      issues.push(`mode operation sourceCatalogRefs.${name} must equal ${expectedRef}`);
+    }
+    if (!fs.existsSync(path.resolve(REPOSITORY_ROOT, expectedRef))) {
+      issues.push(`mode operation source catalog does not resolve: ${expectedRef}`);
+    }
+  }
+
+  if (!sameOrderedValues(operationProfileIds, modeIds)) {
+    issues.push('mode operation profiles must cover the six canonical modes in catalog order');
+  }
+  const precedences = (operations.modeProfiles ?? []).map(profile => profile.precedence);
+  if (
+    !sameOrderedValues(
+      [...precedences].sort((left, right) => left - right),
+      [1, 2, 3, 4, 5, 6],
+    )
+  ) {
+    issues.push('mode operation profile precedence must contain each integer from 1 through 6');
+  }
+
+  addDuplicateIssues(
+    issues,
+    operations.requiredNonCommunicationContextKinds ?? [],
+    'non-communication context kind',
+  );
+  if (
+    !sameOrderedValues(
+      operations.requiredNonCommunicationContextKinds,
+      EXPECTED_NON_COMMUNICATION_CONTEXT_KINDS,
+    )
+  ) {
+    issues.push('mode operation catalog has incorrect minimum non-communication context');
+  }
+
+  const commandFamilyById = new Map();
+  for (const family of operations.commandCapabilityFamilies ?? []) {
+    commandFamilyById.set(family.id, family);
+    if (!OPERATION_EFFECT_CLASSES.has(family.effectClass)) {
+      issues.push(
+        `command capability family ${family.id} has unknown effect class ${family.effectClass}`,
+      );
+    }
+    addDuplicateIssues(
+      issues,
+      family.capabilityIds ?? [],
+      `capability in command family ${family.id}`,
+    );
+    addDuplicateIssues(
+      issues,
+      family.toolProfileRefs ?? [],
+      `tool profile in command family ${family.id}`,
+    );
+    for (const capabilityId of family.capabilityIds ?? []) {
+      if (!knownCapabilities.has(capabilityId)) {
+        issues.push(
+          `command capability family ${family.id} references unknown capability ${capabilityId}`,
+        );
+      }
+    }
+    for (const toolProfileRef of family.toolProfileRefs ?? []) {
+      if (!toolProfileRef.startsWith('knowledge:tool:')) {
+        issues.push(
+          `command capability family ${family.id} has invalid tool profile ${toolProfileRef}`,
+        );
+      } else if (!knowledgeIndexText.includes(`\`${toolProfileRef}\``)) {
+        issues.push(
+          `command capability family ${family.id} references unindexed tool profile ${toolProfileRef}`,
+        );
+      }
+    }
+  }
+  addForbiddenOperationCommandIssues(issues, operations);
+
+  const modeById = new Map((modes.modes ?? []).map(mode => [mode.id, mode]));
+  for (const profile of operations.modeProfiles ?? []) {
+    const mode = modeById.get(profile.id);
+    if (!mode) {
+      issues.push(`mode operation profile references unknown mode ${profile.id}`);
+      continue;
+    }
+    if (profile.authorityEffect !== 'none') {
+      issues.push(`mode operation profile ${profile.id} must not grant authority`);
+    }
+    const expectedSelection = EXPECTED_OPERATION_SELECTIONS[profile.id];
+    if (!expectedSelection || profile.precedence !== expectedSelection.precedence) {
+      issues.push(`mode operation profile ${profile.id} has incorrect fixed precedence`);
+    }
+    if (!sameOrderedValues(profile.selection?.completeWhen, expectedSelection?.completeWhen)) {
+      issues.push(`mode operation profile ${profile.id} has incorrect structural selection facts`);
+    }
+    if (
+      profile.contextPolicy !== expectedSelection?.contextPolicy ||
+      profile.planPolicy !== expectedSelection?.planPolicy
+    ) {
+      issues.push(`mode operation profile ${profile.id} has incorrect context or plan policy`);
+    }
+    if (
+      !sameOrderedValues(
+        profile.selection?.conditionalRequirements,
+        expectedSelection?.conditionalRequirements,
+      )
+    ) {
+      issues.push(`mode operation profile ${profile.id} has incorrect conditional requirements`);
+    }
+    for (const fact of profile.selection?.completeWhen ?? []) {
+      if (!knownOperationSelectionFacts.has(fact)) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown selection fact ${fact}`,
+        );
+      }
+    }
+    for (const missing of profile.selection?.missingContextKinds ?? []) {
+      if (!knownOperationMissingContext.has(missing)) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown missing context ${missing}`,
+        );
+      }
+    }
+    for (const requirement of profile.selection?.conditionalRequirements ?? []) {
+      if (!knownOperationSelectionFacts.has(requirement.when)) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown conditional fact ${requirement.when}`,
+        );
+      }
+      for (const fact of requirement.requires ?? []) {
+        if (!knownOperationSelectionFacts.has(fact)) {
+          issues.push(
+            `mode operation profile ${profile.id} references unknown conditional requirement ${fact}`,
+          );
+        }
+      }
+      for (const missing of requirement.missingContextKinds ?? []) {
+        if (!knownOperationMissingContext.has(missing)) {
+          issues.push(
+            `mode operation profile ${profile.id} references unknown conditional missing context ${missing}`,
+          );
+        }
+      }
+    }
+    if (!knownOperationContextPolicies.has(profile.contextPolicy)) {
+      issues.push(
+        `mode operation profile ${profile.id} has unknown context policy ${profile.contextPolicy}`,
+      );
+    }
+    if (!knownOperationPlanPolicies.has(profile.planPolicy)) {
+      issues.push(
+        `mode operation profile ${profile.id} has unknown plan policy ${profile.planPolicy}`,
+      );
+    }
+    if (profile.id === 'communication') {
+      if (
+        profile.contextPolicy !== 'direct_response_only' ||
+        profile.planPolicy !== 'not_required'
+      ) {
+        issues.push(
+          'communication operation profile must remain direct-response and plan-optional',
+        );
+      }
+    } else if (profile.contextPolicy === 'direct_response_only') {
+      issues.push(`non-communication mode ${profile.id} requires written execution context`);
+    }
+
+    const profilePatterns = [profile.baselinePattern, ...(profile.conditionalPatterns ?? [])];
+    addDuplicateIssues(issues, profilePatterns, `pattern in mode operation profile ${profile.id}`);
+    for (const patternId of profilePatterns) {
+      if (!patternIds.has(patternId)) {
+        issues.push(`mode operation profile ${profile.id} references unknown pattern ${patternId}`);
+      } else if (!(mode.compatiblePatterns ?? []).includes(patternId)) {
+        issues.push(`mode operation profile ${profile.id} uses incompatible pattern ${patternId}`);
+      }
+    }
+    addDuplicateIssues(
+      issues,
+      profile.executionSurfaces ?? [],
+      `execution surface in mode operation profile ${profile.id}`,
+    );
+    for (const surface of profile.executionSurfaces ?? []) {
+      if (!knownOperationExecutionSurfaces.has(surface)) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown execution surface ${surface}`,
+        );
+      }
+    }
+
+    const candidateCapabilities = new Set(mode.candidateCapabilities ?? []);
+    addDuplicateIssues(
+      issues,
+      profile.commandCapabilityFamilyIds ?? [],
+      `command family in mode operation profile ${profile.id}`,
+    );
+    for (const familyId of profile.commandCapabilityFamilyIds ?? []) {
+      const family = commandFamilyById.get(familyId);
+      if (!family) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown command family ${familyId}`,
+        );
+        continue;
+      }
+      for (const capabilityId of family.capabilityIds ?? []) {
+        if (!candidateCapabilities.has(capabilityId)) {
+          issues.push(
+            `mode operation profile ${profile.id} command family ${familyId} requires undeclared capability ${capabilityId}`,
+          );
+        }
+      }
+    }
+
+    for (const hookField of OPERATION_HOOK_FIELDS) {
+      addDuplicateIssues(issues, profile[hookField] ?? [], `${hookField} in ${profile.id}`);
+      for (const hookRef of profile[hookField] ?? []) {
+        if (
+          !hookRef.startsWith('artifacts/loop-architecture/hooks/') ||
+          !fs.existsSync(path.resolve(REPOSITORY_ROOT, hookRef))
+        ) {
+          issues.push(`mode operation profile ${profile.id} has unresolved hook ${hookRef}`);
+        }
+      }
+    }
+    const profileEvidenceKinds = [
+      ...(profile.entryEvidenceKinds ?? []),
+      ...(profile.completionEvidenceKinds ?? []),
+    ];
+    addDuplicateIssues(
+      issues,
+      profile.entryEvidenceKinds ?? [],
+      `entry evidence in mode operation profile ${profile.id}`,
+    );
+    addDuplicateIssues(
+      issues,
+      profile.completionEvidenceKinds ?? [],
+      `completion evidence in mode operation profile ${profile.id}`,
+    );
+    for (const kind of profileEvidenceKinds) {
+      if (!knownEvidenceKinds.has(kind)) {
+        issues.push(
+          `mode operation profile ${profile.id} references unknown evidence kind ${kind}`,
+        );
+      }
+    }
+    if (!sameOrderedValues(profile.transitionTargets, mode.transitionTargets)) {
+      issues.push(
+        `mode operation profile ${profile.id} transition targets drift from mode catalog`,
+      );
+    }
+    addDuplicateIssues(
+      issues,
+      profile.fallbackOutcomes ?? [],
+      `fallback outcome in mode operation profile ${profile.id}`,
+    );
+    addDuplicateIssues(
+      issues,
+      profile.reassessmentTriggers ?? [],
+      `reassessment trigger in mode operation profile ${profile.id}`,
+    );
+    addDuplicateIssues(
+      issues,
+      profile.completionCriteria ?? [],
+      `completion criterion in mode operation profile ${profile.id}`,
+    );
+    addDuplicateIssues(
+      issues,
+      profile.stopConditions ?? [],
+      `stop condition in mode operation profile ${profile.id}`,
+    );
+    for (const fallback of profile.fallbackOutcomes ?? []) {
+      if (!knownOperationFallbacks.has(fallback)) {
+        issues.push(`mode operation profile ${profile.id} references unknown fallback ${fallback}`);
+      }
+    }
+    if (!(profile.completionCriteria ?? []).length || !(profile.stopConditions ?? []).length) {
+      issues.push(`mode operation profile ${profile.id} requires completion and stop criteria`);
+    }
+  }
+
+  const transitionPolicy = operations.transitionPolicy ?? {};
+  if (
+    !sameOrderedValues(transitionPolicy.primaryLadder, [
+      'communication',
+      'investigation',
+      'single_task',
+      'loop',
+      'orchestration',
+    ]) ||
+    transitionPolicy.adjacentPromotionOnly !== true ||
+    transitionPolicy.sessionControlSeparateBranch !== true
+  ) {
+    issues.push(
+      'mode operation transition policy must preserve the adjacent primary ladder and session branch',
+    );
+  }
+  for (const hookRef of [
+    ...(transitionPolicy.objectiveChangeHookRefs ?? []),
+    transitionPolicy.recoveryHookRef,
+  ].filter(Boolean)) {
+    if (!fs.existsSync(path.resolve(REPOSITORY_ROOT, hookRef))) {
+      issues.push(`mode operation transition policy has unresolved hook ${hookRef}`);
+    }
+  }
+
+  const orchestrationProfile = (operations.modeProfiles ?? []).find(
+    profile => profile.id === 'orchestration',
+  );
+  if (
+    !orchestrationProfile?.commandCapabilityFamilyIds?.includes('agent_coordination') ||
+    !orchestrationProfile?.executionSurfaces?.includes('orca_orchestration') ||
+    !orchestrationProfile?.entryHookRefs?.includes(
+      'artifacts/loop-architecture/hooks/pre-route-workflow-resolution.md',
+    ) ||
+    !orchestrationProfile?.entryHookRefs?.includes(
+      'artifacts/loop-architecture/hooks/shared-worktree-preflight.md',
+    )
+  ) {
+    issues.push(
+      'orchestration operation profile requires coordination, Orca, pre-route, and preflight bindings',
+    );
+  }
+
+  for (const modeId of ['loop', 'orchestration']) {
+    const profile = (operations.modeProfiles ?? []).find(entry => entry.id === modeId);
+    for (const requiredHook of [
+      'artifacts/loop-architecture/hooks/active-work-change-impact-review.md',
+      'artifacts/loop-architecture/hooks/work-objective-change-propagation.md',
+      'artifacts/loop-architecture/hooks/checkpoint-recovery.md',
+    ]) {
+      if (!profile?.changeHookRefs?.includes(requiredHook)) {
+        issues.push(`${modeId} operation profile is missing change/recovery hook ${requiredHook}`);
+      }
+    }
+    if (profile?.planPolicy !== 'required_with_phase_documents') {
+      issues.push(`${modeId} operation profile requires per-phase plan documents`);
+    }
+  }
+
   for (const capability of capabilities.capabilities ?? []) {
     for (const kind of capability.minimumEvidenceKinds ?? []) {
       if (!knownEvidenceKinds.has(kind)) {
@@ -262,6 +759,8 @@ function validateCatalogs(catalogs) {
     issues,
     summary: {
       modes: modeIds.length,
+      operationProfiles: operationProfileIds.length,
+      commandCapabilityFamilies: commandFamilyIds.length,
       purposes: (modes.workPurposes ?? []).length,
       capabilities: capabilityIds.length,
       evidenceKinds: evidenceKinds.length,
@@ -286,6 +785,8 @@ function main() {
   } else if (result.issues.length === 0) {
     process.stdout.write(
       `AI execution contract check passed (${result.summary.modes} modes, ` +
+        `${result.summary.operationProfiles} operation profiles, ` +
+        `${result.summary.commandCapabilityFamilies} command capability families, ` +
         `${result.summary.capabilities} capabilities, ${result.summary.evidenceTiers} evidence tiers, ` +
         `${result.summary.providerModels} provider models).\n`,
     );

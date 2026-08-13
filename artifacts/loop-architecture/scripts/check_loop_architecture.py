@@ -18,6 +18,7 @@ REQUIRED_PATHS = (
     "core/agent-configuration-governance.md",
     "core/agent-knowledge-role-governance.md",
     "core/ai-execution-governance.md",
+    "core/ai-execution-mode-operation-governance.md",
     "core/runtime-work-session-governance.md",
     "core/slice-delivery-observability-governance.md",
     "core/loop-composition-guide.md",
@@ -47,6 +48,7 @@ REQUIRED_PATHS = (
     "package/agent-responsibility-catalog.json",
     "package/ai-execution-envelope-contract.md",
     "package/ai-execution-mode-catalog.json",
+    "package/ai-execution-mode-operation-catalog.json",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
     "package/work-history-checkpoint-recovery-contract.md",
@@ -141,6 +143,12 @@ REQUIRED_CONTENT = {
         "orchestration",
         "session_control",
         "Report-Only And Hardening Policy",
+    ),
+    "core/ai-execution-mode-operation-governance.md": (
+        "Minimum Operation Envelope",
+        "Reassessment And New Instructions",
+        "Checkpoint, Rollback, And Recovery",
+        "Runtime Compatibility Boundary",
     ),
     "core/runtime-work-session-governance.md": (
         ".collab/memory/",
