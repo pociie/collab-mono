@@ -2,14 +2,9 @@
 
 - Plan ID: `six-mode-engineering-operation`
 - Plan status: `active`
-- Plan revision: `4`
-- Owner: `instruction-execution-admission-coordinator`
+- Owner: `six-mode-operation-coordinator`
 - Selected base: `2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`
-- Selected base tree: `53059dd8eeda0bd24f0368aa593d757eb0b37b19`
-- Task Root topology: `dedicated_task_root_required`
-- Writer placement: `task_root_single_writer`
-- Selected work branch: `judangs/instruction-execution-admission-writer`
-- Local execution envelope: `local-execution-envelope:runtime-only`
+- Selected worktree: `judangs/six-mode-engineering-operation`
 - Canonical state namespace: `.collab/memory/six-mode-engineering-operation/`
 - Evidence strategy: `canonical evidence ledger under the canonical state namespace`
 
@@ -17,10 +12,9 @@
 
 Make the six AI execution modes practical for this repository without letting
 mode names grant authority. Reconcile the existing report-only implementation
-with current branch and worktree state, add a backward-compatible admission
-contract that binds an instruction to its exact worktree, phase, authority, and
-completion evidence, prove agent-architecture and recovery behavior, then
-adopt it through a bounded shadow operation before any enforcement decision.
+with current branch and worktree state, close its planning-contract gap, prove
+agent-architecture activation and recovery behavior, then adopt it through a
+bounded shadow operation before any enforcement or external delivery decision.
 
 This roadmap records ordering only. Each linked phase document is the
 executable contract. Mutable attempts, acknowledgements, checkpoints,
@@ -31,12 +25,9 @@ validation, integration, worker, and resource state remain outside
 
 The only selected execution slice is
 [Phase 0: Predecessor And Baseline Reconciliation](./phases/phase-0-predecessor-and-baseline-reconciliation.md).
-It is an Orca `orchestration` containing a checkpointed `loop`, serialized as
-one target-local writer -> one independent read-only validator -> one
-transition-only owner. At most one target-local writer or validator Dispatch
-may be active at a time. It may establish facts, correct the selected plan, and
-record a dependency decision; it may not edit the mode contract, integrate
-branches, push, publish, or perform product/runtime/provider effects.
+It is a read-only `investigation` inside a checkpointed `loop`, executed by one
+local coordinator. It may establish facts and a dependency decision; it may not
+edit the mode contract, dispatch workers, integrate branches, push, or publish.
 
 No later phase becomes ready from this roadmap row. Phase 0 must first produce
 a digest-bound transition record after the selected worktree and every observed
@@ -44,66 +35,30 @@ predecessor resource settle.
 
 ## Preconditions And Dependencies
 
-The mandatory predecessor is Draft PR #88 at the report-only six-mode
-operation candidate
+The selected base is the report-only six-mode operation candidate at
 `2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`. It contains the common operation
 governance, machine-readable catalog, reusable knowledge, project reference,
-and report-only checks. This Task Root is intentionally stacked on that exact
-head. PR #88 remains open and unmerged, so its merge, review, or acceptance is
-not inferred from ancestry or from this plan.
+and report-only checks. Pull request #88 is its semantic predecessor; this plan
+does not infer merge, push, or target-branch authority from that relation.
 
-The 2026-08-13 bootstrap snapshot observed Draft PR #89 at
-`16265c09aa9467b2f570d52a1cd7296a937fe8b5` from
-`integration@698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9`. That exact head is a
-timestamped historical observation only, not live plan authority. The stable
-plan boundary classifies PR #89 as a parallel, non-ancestry predecessor, fences
-`artifacts/knowledge/index.md` and `docs/reference/index.md`, and requires zero
-overlap with the Phase 1 owned paths. No acceptance or integration state is
-inferred from its open Draft PR.
+The domain-team operation lane at
+`11ccb8c29056789b17471f1fd19f090b13c35980` touches adjacent knowledge and
+reference surfaces. Phase 0 must classify path and semantic overlap and choose
+one explicit order: wait for it, rebase after it, integrate its accepted tree,
+or fence all overlapping paths. Parallel source writing is blocked until that
+decision and the shared-worktree preflight are accepted.
 
-Immediately before validation, transition, or admission, runtime-only evidence
-under `.collab/memory` must reread PR #89's current head and base, compute a
-digest of its current changed-path set, and recompute both its intersection
-with PR #88 and its overlap with Phase 1 owned paths. Head-only or changed-path
-count drift is an evidence refresh, not a plan revision, when the base,
-parallel relationship, two fenced indexes, zero owned-scope overlap, and
-authority boundary are unchanged. A change to any of those stable facts
-invalidates this plan and requires replan.
-
-## Authorization And Branch Operation Contract
-
-The current user authorization covers the bounded Phase 1 implementation and
-one Draft pull request. It does not authorize runtime/tool/provider hard
-enforcement, merge, deployment, destructive Git operations, or direct writes
-to `integration` or `main`. The present plan-correction Dispatch may create one
-target-local commit containing only corrected tracked plan documents; it may
-not mutate canonical phase state, push, or mutate a pull request.
-
-- Base repository: `pociie/collab-mono`
-- Base remote and URL: `origin` / `https://github.com/pociie/collab-mono.git`
-- Mandatory predecessor ref and commit: `origin/agent/ai-execution-mode-operation` / `2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`
-- Predecessor pull request: Draft PR #88, targeting `integration`
-- Work branch: `judangs/instruction-execution-admission-writer`
-- Source-control mode: `continue_current_branch`
-- Push remote and URL: `origin` / `https://github.com/pociie/collab-mono.git`
-- Head repository and branch: `pociie/collab-mono` / `judangs/instruction-execution-admission-writer`
-- Initial Draft PR repository and base: `pociie/collab-mono` / `agent/ai-execution-mode-operation`
-- Retarget condition: after provider read-back proves PR #88 merged and the accepted `integration` head contains its exact accepted contribution, retarget the same Draft PR to `integration` and revalidate the resulting diff
-- Update policy: no rebase or force push; reconcile changed accepted bases through an explicit plan revision and branch-operation decision
-- Merge policy: PR merge only under separate authorization; no merge is authorized by this plan
-- Fenced parallel predecessor: Draft PR #89; do not edit `artifacts/knowledge/index.md` or `docs/reference/index.md`
-
-Before the authorized Draft PR effect, the integration owner must reread all
-repository, remote, base, head, target, existing-PR, and provider facts. This
-contract records the selected stack; it does not make stale observations or
-Orca lineage authoritative.
+Before external delivery, the integration owner must resolve the repository,
+Git base, push remote, and pull-request target through branch-operation
+governance. Orca lineage, a remote name, or this plan's selected base is not
+sufficient delivery evidence.
 
 ## Phase Sequence
 
 | Order | Phase                                          | Contract                                                                                                                        | Selected status | Primary mode                       | Intended architecture                                                |
 | ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| 0     | predecessor and baseline reconciliation        | [phase-0-predecessor-and-baseline-reconciliation.md](./phases/phase-0-predecessor-and-baseline-reconciliation.md)               | selected        | `orchestration` with nested `loop` | serialized writer -> validator -> transition `pipeline`              |
-| 1     | contract and artifact-responsibility hardening | [phase-1-contract-and-artifact-responsibility-hardening.md](./phases/phase-1-contract-and-artifact-responsibility-hardening.md) | planned         | `orchestration` with nested `loop` | serialized writer -> validator -> transition `pipeline`              |
+| 0     | predecessor and baseline reconciliation        | [phase-0-predecessor-and-baseline-reconciliation.md](./phases/phase-0-predecessor-and-baseline-reconciliation.md)               | selected        | `investigation` in a `loop`        | local `pipeline`                                                     |
+| 1     | contract and artifact-responsibility hardening | [phase-1-contract-and-artifact-responsibility-hardening.md](./phases/phase-1-contract-and-artifact-responsibility-hardening.md) | planned         | `loop`                             | serialized-writer `pipeline` plus bounded `generator_validator`      |
 | 2     | mode and agent-architecture validation         | [phase-2-mode-and-agent-architecture-validation.md](./phases/phase-2-mode-and-agent-architecture-validation.md)                 | planned         | `orchestration`                    | bounded `fan_out_fan_in` after capability smoke                      |
 | 3     | shadow operation and recovery drill            | [phase-3-shadow-operation-and-recovery-drill.md](./phases/phase-3-shadow-operation-and-recovery-drill.md)                       | planned         | `orchestration` with nested `loop` | static `fan_out_fan_in`; coordinator-only fallback before activation |
 | 4     | acceptance, integration, and settlement        | [phase-4-acceptance-integration-and-settlement.md](./phases/phase-4-acceptance-integration-and-settlement.md)                   | planned         | `loop`                             | one integration-owner `pipeline`                                     |
@@ -121,8 +76,7 @@ The first readiness review must bind:
 - the selected plan and phase revision digests;
 - the exact candidate commit and tree;
 - current `AGENTS.md` and architecture owner-document digests;
-- the PR #88 invariant and a fresh runtime-only PR #89 head, base, changed-path
-  digest, fence intersection, and Phase 1 overlap observation;
+- PR #88 and domain-team predecessor dispositions;
 - the isolated worktree settlement result;
 - current Orca, Codex, Git, and checker capability observations;
 - an explicit `ready`, `blocked_external`, `requires_replan`, or `requires_hitl`
@@ -135,11 +89,11 @@ The coordinator context packet contains only the selected phase, this roadmap,
 documents, selected knowledge claims, exact target revisions, and current
 evidence receipts. Historical plans are inputs only when named by Phase 0.
 
-Every dispatched writer or validator receives a context capsule containing one
-task contract, exact path or snapshot scope, selected claim IDs, exclusions,
+Delegated work in Phases 2 and 3 receives a context capsule containing one
+lane contract, exact path or snapshot scope, selected claim IDs, exclusions,
 output schema, validation criterion, phase and objective revisions, and stop
 condition. It must not receive unrestricted session transcripts, the full
-knowledge store, or mutable handles unrelated to the task.
+knowledge store, or mutable handles unrelated to the lane.
 
 ## Tool Readiness And Preflight
 
@@ -157,9 +111,7 @@ target-revision change. Before source writing or worker dispatch, record:
    integration, and external effects.
 
 A successful process start or terminal connection is not a successful worker
-smoke. A rejected `worker_done` capability is an explicit degraded settlement:
-it requires a coordinator override plus independent evidence, is never ordinary
-acceptance, and must not be retried with an equivalent lifecycle send.
+smoke.
 
 ## Validation Ladder
 
@@ -203,18 +155,12 @@ rerun invalidated validation. Destructive cleanup is outside this plan.
 - Every attempt carries the plan ID, phase ID, phase revision, objective
   revision, target revision, and stable fingerprint.
 - One serialized writer owns each semantic conflict domain.
-- At most one target-local writer or validator Dispatch is active in Phases 0
-  and 1; validation depends on the writer candidate and transition depends on
-  accepted independent validation.
 - Worker completion, output acceptance, validation, integration, delivery, and
   lifecycle settlement are independent decisions.
 - Run-wide Task totals and raw retained-worker counts never represent phase
   state.
 - A selected workflow pattern is not activated until its distinct evidence is
   present.
-- Exact PR #89 heads and changed-path counts in tracked documents are
-  historical observations only; current provider evidence stays in the local
-  execution envelope.
 - `session_control` never inherits source, integration, or external-effect
   authority from the selected session.
 - `artifacts/knowledge/**` and `docs/reference/**` are selected claim sources,
@@ -254,15 +200,8 @@ This plan completes only when:
 
 ## Publication Boundary
 
-This correction authorizes revision of the selected plan and its sanitized
-source-manifest reference in one local commit containing only corrected tracked
-plan documents. It does not authorize mutation of `.collab/memory`, product,
-runtime, provider, reusable contract, integration, push, or pull-request
-surfaces.
-
-Standing user authorization permits the bounded Phase 1 source implementation
-and one later stacked Draft PR, but each effect remains gated by its phase
-entry, exact-path ownership, validation, branch-operation read-back, and
-settlement contract. No push, pull-request mutation, merge, runtime/tool/
-provider hard enforcement, deployment, or destructive operation is authorized
-in the bootstrap Dispatch.
+This docs-first plan authorizes only plan creation and the selected read-only
+Phase 0 investigation. It does not authorize source implementation, worker
+dispatch, session mutation, commit, cross-worktree integration, push, pull
+request mutation, enforcement promotion, or release. Those effects require the
+corresponding phase entry gate and an explicit capability decision.
