@@ -197,6 +197,12 @@ const checks = [
     command: ['node', 'governance/documentation/artifact-knowledge-fitness.mjs'],
   },
   {
+    id: 'GOV-GITHUB-001',
+    label: 'GitHub UI projection contract',
+    mode: 'strict',
+    command: ['node', 'governance/github/github-ui-fitness.mjs'],
+  },
+  {
     id: 'GOV-DOC-006',
     label: 'knowledge context contract tests',
     mode: 'strict',

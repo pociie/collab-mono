@@ -18,6 +18,16 @@ people. Project classification and scheduling, CODEOWNERS, issue/PR contracts,
 Git/worktree delivery, and provider team access must express the same model
 without conflating access, live execution, contribution, review, or effects.
 
+## Objective Change: GitHub UI Projection
+
+The user extended the selected outcome on 2026-08-13 after the original Phase 4
+candidate entered review. The prior candidate
+`16265c09aa9467b2f570d52a1cd7296a937fe8b5` remains the immutable checkpoint;
+completed phases are not reopened or rewritten. The successor
+[GitHub UI Operating Projection Roadmap](../github-ui-operating-projection/00-roadmap.md)
+owns UI-to-document mapping, desired state, reconciliation fitness, bounded
+provider projection, and renewed delivery evidence in the same draft PR.
+
 This roadmap supplies ordering only. Every executable phase has its own
 contract below. Phase state, attempts, provider receipts, validation receipts,
 and digest-bound transitions remain outside `docs/plan/**`.

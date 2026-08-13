@@ -194,6 +194,7 @@ view. It adds these fields without replacing existing state/evidence fields:
 | `Review Partner`         | text          | requested/accepted non-author identity or explicit vacancy           |
 | `Integration Owner`      | text          | current person; normally a platform-engineering maintainer           |
 | `Product Decision Owner` | text          | current product priority/tradeoff authority                          |
+| `Effect Owner`           | text          | current bounded provider/runtime/data/deployment effect owner        |
 | `Iteration`              | iteration     | two-week planning window; unscheduled backlog remains empty          |
 | `Target Date`            | date          | forecast/external coordination date                                  |
 | `Estimate`               | number        | relative size for capacity, not productivity                         |
@@ -213,6 +214,21 @@ separate data-preservation decision.
   work rolls only after DRI reconciliation, never automatically.
 - Domain Team × Work Category views expose whether a domain is overloaded in
   discovery, implementation, review, integration, or recovery.
+
+### GitHub UI projection contract
+
+GitHub UI is a provider projection of this model, not its semantic owner. Every
+managed organization, repository, Project field, saved view, and workflow
+surface has a stable ID in
+[GitHub UI Surface Map](../reference/operations/github-ui/surface-map.md). The
+tracked provider intent is `config/github/project-ui.json`; the operator guide
+owns change and read-back procedure.
+
+Public provider mutations may manage the Project header, additive required
+fields, and saved view name/layout/filter/visible fields. Grouping, sorting,
+slicing, WIP, and workflow changes remain manual UI operations when the public
+API does not expose a stable mutation. Unsupported automation never weakens the
+role, readiness, review, integration, effect, or scheduling invariants above.
 
 ## Issue-To-Delivery Workflow
 
