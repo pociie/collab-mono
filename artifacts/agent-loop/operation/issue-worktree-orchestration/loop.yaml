@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: issue-worktree-orchestration
-version: 4
+version: 5
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -245,7 +245,8 @@ agentComposition:
 preRouteLane:
   mode: always
   owner: work-orchestration-coordinator
-  outputContract: issue-execution-intake/v1
+  outputContract: issue-execution-intake/v2
+  legacyReplayContract: issue-execution-intake/v1
   schemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/issue-execution-intake.schema.json
   checkerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/check_issue_execution_intake.py
   orderedChecks:
@@ -255,6 +256,7 @@ preRouteLane:
     - active-phase-plan-materialization
     - plan-readiness-review
     - worktree-and-tool-preflight
+    - progressive-context-and-local-execution-admission
     - component-inventory-and-bounded-lane-plan
     - execution-and-supervision-policy
   conditionalProfiles:
@@ -268,6 +270,40 @@ preRouteLane:
     ]
   activationDecision: [execute_now, ask_human, blocked]
   writerFence: execute_now_only
+  contextAdmissionPolicy:
+    mode: required_for_new_material_dispatch
+    referenceRef: docs/reference/operations/runtime-context-admission-and-lifecycle-convergence.md
+    knowledgeProjection:
+      portability: portable
+      requireDigestBinding: true
+      authorityEffect: none
+    executionContext:
+      portability: portable
+      requireProjectionDigestBinding: true
+      requireConsumerSufficiency: true
+      prohibitRawTranscriptRefs: true
+      budgets: [token, byte, conflict_reserve]
+      authorityEffect: none
+    localExecutionEnvelope:
+      portability: runtime_only
+      requireOpaqueRefAndDigest: true
+      authorityEffect: none
+    disclosureLevels: [safety_header, descriptor, body, just_in_time_gate, completion_capsule]
+    requiredBeforeExecuteNow: [safety_header, descriptor, just_in_time_gate]
+    conflictDecision: resolved_or_scope_narrowed
+    unknownDecision: resolved_or_retained_nonblocking
+    placement:
+      verifyBeforeAgentStart: true
+      requireWorktreeMatch: true
+      requireHeadMatch: true
+      requireInstructionBinding: true
+    completionDelivery:
+      requireCapabilitySmoke: true
+      intentProduction: once
+      deliverySemantics: at_least_once_until_acknowledged
+      applicationSemantics: exactly_once_idempotent
+      requireAcknowledgement: true
+    authorityEffect: none
   knowledgeRolePolicy:
     mode: conditional_before_material_agent_dispatch
     governanceRef: artifacts/loop-architecture/core/agent-knowledge-role-governance.md
@@ -425,6 +461,11 @@ metrics:
   - coordination.component_coverage_ratio
   - coordination.completion_capability_preflight_failure_count
   - coordination.dispatch_placement_mismatch_count
+  - coordination.context_admission_rejection_count
+  - coordination.progressive_disclosure_budget_ratio
+  - coordination.raw_transcript_rejection_count
+  - coordination.completion_acknowledgement_seconds
+  - coordination.idempotent_duplicate_apply_suppression_count
   - quality.first_pass_validation_ratio
   - quality.acceptance_evidence_coverage_ratio
   - quality.semantic_invariant_coverage_ratio
