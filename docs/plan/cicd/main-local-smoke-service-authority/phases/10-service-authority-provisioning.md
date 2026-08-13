@@ -26,3 +26,9 @@ they are not committed or written to reports.
 - `node --test config/cicd/scripts/local-smoke/local-service-common.test.mjs`
 - Chat Gateway health through the `runtime-full` local-smoke path
 - repository fitness and Woodpecker PR checks
+
+The MCP image and Agent Runtime filesystem suites perform bounded integration
+work and run concurrently with the rest of the monorepo in CI. Their package
+configs use a 30-second test ceiling so successful 5-30 second work is not
+misclassified by Vitest's 5-second unit-test default; internal operation
+timeouts remain unchanged.
