@@ -830,6 +830,36 @@
       "replacementCandidateFor": []
     },
     {
+      "id": "GOV-GITHUB-001",
+      "name": "GitHub UI projection contract",
+      "category": "documentation",
+      "owner": "platform-engineering",
+      "script": "governance/github/github-ui-fitness.mjs",
+      "scopeSource": "config/github/project-ui.json",
+      "defaultMode": "strict",
+      "currentMode": "strict",
+      "blocking": true,
+      "evidence": [
+        "config/github/project-ui.json",
+        "docs/reference/operations/github-ui/**",
+        "docs/architecture/domain-team-operating-model.md"
+      ],
+      "promotionCriteria": "Static UI surface and desired-state coherence is accepted as a root drift gate; live provider comparison remains explicit and receipt-bound",
+      "waiverPolicy": "Platform Engineering and affected Domain Steward approval with an expiry-bound plan record",
+      "valueProtected": "GitHub UI surfaces remain traceable to domain semantics and tracked desired state.",
+      "riskIfFailed": "Provider drift can hide ownership and roles or make later UI changes unreproducible.",
+      "maintenanceCost": "medium",
+      "reviewCadence": "per-pr",
+      "ciSurface": "woodpecker-docker",
+      "toolRuntime": "node",
+      "sourceOfTruth": "node",
+      "failureHandling": "strict",
+      "constraintType": "policy-decision",
+      "decisionLayer": "team",
+      "controlStrength": "M",
+      "replacementCandidateFor": []
+    },
+    {
       "id": "GOV-REFACTOR-001",
       "name": "Refactor coupling fitness",
       "category": "refactor-coupling",
