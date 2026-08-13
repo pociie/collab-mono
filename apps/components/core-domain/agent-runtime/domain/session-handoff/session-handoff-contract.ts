@@ -223,6 +223,24 @@ export interface SessionHandoffResumeSnapshot {
   readonly recordedAt: string;
 }
 
+export type SessionHandoffResumeReadinessDecision =
+  | 'ready_to_resume'
+  | 'blocked_acceptance'
+  | 'blocked_freshness'
+  | 'blocked_ownership'
+  | 'blocked_lifecycle'
+  | 'blocked_retry_lineage'
+  | 'blocked_human_gate';
+
+export interface SessionHandoffResumeReadinessEvidence {
+  decision(): SessionHandoffResumeReadinessDecision;
+  toSnapshot(): {
+    readonly reportId: string;
+    readonly capsuleDigest: SessionHandoffSha256Digest;
+    readonly targetSessionRef: string;
+  };
+}
+
 export interface SessionHandoffAggregateSnapshot {
   readonly version: number;
   readonly lifecycleState: SessionHandoffLifecycleState;

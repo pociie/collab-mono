@@ -14,11 +14,11 @@ import {
   type RejectSessionHandoffInput,
   type SessionHandoffAggregateSnapshot,
   type SessionHandoffCapsuleSnapshot,
+  type SessionHandoffResumeReadinessEvidence,
   type SessionHandoffResumeSnapshot,
   type TransferSessionHandoffInput,
   SessionHandoffInvariantError,
 } from './session-handoff-contract.js';
-import type { SessionHandoffResumeReadinessReport } from './session-handoff-resume-readiness.js';
 
 const REJECTION_CODES = new Set([
   'digest_mismatch',
@@ -202,7 +202,7 @@ export class SessionHandoff {
   }
 
   recordResumed(
-    readiness: SessionHandoffResumeReadinessReport,
+    readiness: SessionHandoffResumeReadinessEvidence,
     input: Omit<
       SessionHandoffResumeSnapshot,
       'capsuleDigest' | 'targetSessionRef' | 'readinessReportRef'
