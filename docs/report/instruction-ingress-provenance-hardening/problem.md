@@ -2,18 +2,24 @@
 
 ## Document Metadata
 
-- Report status: `confirmed-problem-successor-plan-selected`
-- Plan revision: `2`
+- Report status: `candidate-accepted-delivery-blocked-external`
+- Plan revision: `3`
 - Observation date: `2026-08-14`
 - Evidence basis: repository snapshot at
   `0ea01a5c2facf02db00a4d0696e52d34a42b0d29` /
-  `6325f75a63b68fe47d955720c52272c9e9c69675` plus dated read-only PR
+  `6325f75a63b68fe47d955720c52272c9e9c69675`, accepted candidate and
+  validation at `21022c84c40db09f2a347883f20202609287ace0` /
+  `ef1204a7b73f057360512552353d2a08920c913c`, plus dated read-only PR
   observations
 - Investigation scope: instruction ingress provenance, six-mode admission,
   session/objective lifecycle, privacy, validation, delivery, and settlement
 - Owner: `owner:instruction-ingress-coordinator`
 - Recovery checkpoint: `checkpoint:phase10-authority-scope-fork-r1`
 - Recovery branch: `judangs/instruction-ingress-provenance-hardening-r1`
+- Accepted candidate commit:
+  `21022c84c40db09f2a347883f20202609287ace0`
+- Accepted candidate tree: `ef1204a7b73f057360512552353d2a08920c913c`
+- Independent validation: `validation:phase20-exact-candidate-accept-r1`
 - Selected plan:
   [Instruction Ingress Provenance Hardening Roadmap](../../plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md)
 - Runtime state boundary:
@@ -26,22 +32,36 @@ runtime control.
 
 ## Summary
 
-The current admission candidate binds an instruction ID, revision, and content
-digest but not a typed, causal record of who introduced it, for what purpose,
-through which channel, or under which authority. Consequently, structurally
-valid supplied evidence can describe the selected instruction while remaining
-unable to distinguish a fresh user objective from a replay, a coordinator
-assignment from user authority, a validator finding from a correction grant,
-or a session handoff from ownership transfer.
+The selected rejected predecessor binds an instruction ID, revision, and
+content digest but not a typed, causal record of who introduced it, for what
+purpose, through which channel, or under which authority. Consequently,
+structurally valid supplied evidence at that base can describe the selected
+instruction while remaining unable to distinguish a fresh user objective from
+a replay, a coordinator assignment from user authority, a validator finding
+from a correction grant, or a session handoff from ownership transfer.
 
-Three candidates attempted to harden adjacent evidence, lifecycle, and privacy
-rules. All three are explicitly rejected. The latest 2026-08-14 direct user
-request is fresh HITL selecting and authorizing one bounded successor through
-plan/report, package-local implementation and correction, tests, commits,
-independent validation, push, and one stacked Draft PR over PR #88. It does not
+Three predecessor candidates attempted to harden adjacent evidence, lifecycle,
+and privacy rules. All three are explicitly rejected. A fresh bounded successor
+has now implemented the provenance boundary and passed independent exact-tree
+validation at `21022c84c40db09f2a347883f20202609287ace0` /
+`ef1204a7b73f057360512552353d2a08920c913c`: 87 of 87 current tests, 63 of 63
+frozen v1 compatibility tests, and 39 of 39 independent adversarial checks.
+
+The latest 2026-08-14 direct user request is fresh HITL selecting and
+authorizing one bounded successor through plan/report, package-local
+implementation and correction, tests, commits, independent validation, push,
+and one Draft PR. It does not
 retroactively accept or authorize the rejected candidates or their stale Run,
 and it denies merge, retarget, runtime promotion, destructive recovery, fenced
 paths, and PR #88/#89/#90 mutation.
+
+Delivery is now blocked by a separate owner-contract fact. The activated branch
+flow requires ordinary work to start from the accepted remote `integration`
+commit on an `agent/<slug>` branch and target `integration`. PR #88 remains an
+open Draft and owns a contribution required by this package. The accepted local
+recovery branch cannot be stacked, retargeted, or published as though it had a
+compliant integration base. This is tracked as `P-IIP-010`, not as a technical
+candidate rejection.
 
 The expected state is a content-free portable provenance chain that binds
 typed actor, purpose, channel, causal lineage, authority request/grant/scope,
@@ -105,12 +125,17 @@ rewritten, imported as current state, or reported as settled by the fork.
 
 ## Problem Inventory
 
+P-IIP-001 through P-IIP-009 below record the selected-base failure conditions.
+Their dispositions state the accepted successor's bounded result; they are not
+claims that the original evidence was always safe or that runtime enforcement
+now exists.
+
 ### P-IIP-001 — Instruction identity lacks ingress provenance
 
 - Trigger: any v1 packet identifies only `instructionId`, `revision`, and
   `contentDigest`.
-- Observed evidence: the current schema has no actor, purpose, channel, causal
-  source, ingress disposition, or source-authority binding under
+- Observed evidence: the selected-base v1 schema has no actor, purpose, channel,
+  causal source, ingress disposition, or source-authority binding under
   `instruction`.
 - Impact: equal content digests can conceal materially different origins and
   permissions; admission cannot prove which instruction is current.
@@ -118,7 +143,8 @@ rewritten, imported as current state, or reported as settled by the fork.
   stopped at identity/digest rather than provenance.
 - Validation: require a typed causal ingress chain and adversarial cases for
   fresh, stale, replayed, superseded, and contradictory sources.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-002 — Actor, purpose, channel, and authority can be conflated
 
@@ -133,7 +159,8 @@ rewritten, imported as current state, or reported as settled by the fork.
 - Cause hypothesis: assignment/evidence ownership was hardened without a
   first-class ingress boundary.
 - Validation: closed type matrices and negative authority-inheritance tests.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-003 — Session pause/resume and coordinator handoff lack instruction causality
 
@@ -148,7 +175,8 @@ rewritten, imported as current state, or reported as settled by the fork.
 - Cause hypothesis: session control and instruction selection are adjacent but
   unjoined contracts.
 - Validation: valid/stale pause-resume and complete/incomplete handoff replays.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-004 — Findings and HITL decisions are not purpose-safe
 
@@ -163,7 +191,8 @@ rewritten, imported as current state, or reported as settled by the fork.
   purpose, decision freshness, revocation, or causal scope.
 - Validation: finding-without-grant, fresh-HITL, stale/replayed-HITL, and
   out-of-scope decision fixtures.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-005 — Objective change, checkpoint, and rollback do not fence admission
 
@@ -179,7 +208,8 @@ rewritten, imported as current state, or reported as settled by the fork.
   objective/instruction transition evidence.
 - Validation: material change, partial acknowledgement, stale checkpoint,
   restore/fork, and invalidated-validation scenarios.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-006 — Stale Run evidence can be mistaken for current execution state
 
@@ -194,13 +224,14 @@ rewritten, imported as current state, or reported as settled by the fork.
   runtime lifecycle continuity.
 - Validation: stale-run replay must be `replay_only`/not current and a new Run
   must bind a new objective and recovery epoch.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-007 — Portable privacy scanning has named false-negative classes
 
 - Trigger: prohibited content is placed inside an otherwise allowed string or
   under an unrecognized alias/encoding.
-- Observed evidence: the current checker rejects known absolute paths,
+- Observed evidence: the selected-base checker rejects known absolute paths,
   provider-ID patterns, secret patterns, and forbidden key names. It cannot
   prove that arbitrary permitted IDs/refs are content-free and has no explicit
   privacy classification/payload-policy requirement at ingress.
@@ -211,7 +242,8 @@ rewritten, imported as current state, or reported as settled by the fork.
   rather than defense in depth behind a closed content-free contract.
 - Validation: sanitized false-negative fixtures, explicit classification and
   payload policy, closed fields, and bounded detector claims.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate.
 
 ### P-IIP-008 — Parallel PR and delivery boundaries can invalidate the slice
 
@@ -219,13 +251,15 @@ rewritten, imported as current state, or reported as settled by the fork.
   or delivery infers a base/target from Orca lineage.
 - Observed evidence: PR #89 and PR #90 both touch shared owner/index/fitness
   paths; PR #90 owns the prompt-engineering contract and `docs/report/README.md`.
-  The successor is stacked on PR #88 and begins at a later rejected commit.
+  Revision 2 selected a stack on PR #88 while the recovery branch began at a
+  later rejected commit; revision 3 rejects that delivery path.
 - Impact: semantic conflicts, duplicate ownership, wrong-base PRs, or hidden
   target drift can invalidate independent validation.
 - Cause hypothesis: the old plan fenced PR #89 before PR #90 existed.
 - Validation: fresh provider read-back, sorted path digests, exact intersection
-  checks, and a frozen stacked delivery target.
-- Disposition: `confirmed-open`.
+  checks, and the integration-based delivery target in P-IIP-010.
+- Disposition: `resolved-for-local-candidate-scope`; delivery settlement remains
+  blocked by P-IIP-010.
 
 ### P-IIP-009 — Report-only evidence can be mistaken for runtime promotion
 
@@ -240,7 +274,31 @@ rewritten, imported as current state, or reported as settled by the fork.
   acceptance, integration, and activation states.
 - Validation: output/status assertions, explicit promotion non-scope, and
   negative tests preventing effects.
-- Disposition: `confirmed-open`.
+- Disposition: `resolved-for-report-only-consumer-scope` at the accepted exact
+  candidate; runtime promotion remains excluded.
+
+### P-IIP-010 — The selected stacked delivery conflicts with the active branch owner contract
+
+- Trigger: Phase 40 attempts to push the recovery branch or open the revision-2
+  stacked pull request over PR #88.
+- Observed evidence: branch-operation governance and the activated GitHub
+  integration-flow reference require ordinary work to start from the exact
+  accepted remote `integration` commit, use an ordinary-work branch pattern,
+  and target `integration`. PR #88 was observed `OPEN` and `Draft` at
+  `agent/ai-execution-mode-operation@2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`
+  over
+  `integration@698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9`.
+- Impact: stacking or retargeting the current recovery branch would conceal its
+  true base and import non-delivery ancestry. Projecting before PR #88 settles
+  would either duplicate its owned contribution or omit a required dependency.
+- Cause hypothesis: revision 2 froze the predecessor-branch stack before
+  reconciling the later activated integration-flow owner contract.
+- Validation: require provider proof that PR #88 merged, refresh
+  `origin/integration`, prove containment, create a fresh Task Root and
+  `agent/instruction-ingress-provenance-hardening` branch from that exact
+  commit, project only accepted owned blobs, and independently validate the
+  exact new tree before one Draft PR to `integration`.
+- Disposition: `confirmed-blocked-external`.
 
 ## Facts, Interpretations, And Decisions
 
@@ -256,6 +314,10 @@ rewritten, imported as current state, or reported as settled by the fork.
 | Decision       | Keep the correction package-local, fence all PR #89/#90 paths, and require independent shadow validation.                 |
 | Decision       | Keep repository controls report-only; runtime promotion is a separate lifecycle and authority decision.                   |
 | Decision       | Treat the direct-user scope and each narrower phase/worker assignment as distinct evidence.                               |
+| Fact           | The successor candidate at `21022c84` / `ef1204a7` passed 87/87 current, 63/63 frozen v1, and 39/39 adversarial checks.   |
+| Fact           | PR #88 remains an open Draft over `integration`; the accepted local candidate is unpushed and has no pull request.        |
+| Decision       | Block Phase 40 until PR #88 merges and refreshed `origin/integration` contains its accepted contribution.                 |
+| Decision       | After wake, project owned blobs onto a fresh `agent/` branch from exact integration and target `integration`.             |
 
 ## Conflicts And Unknowns
 
@@ -271,6 +333,9 @@ rewritten, imported as current state, or reported as settled by the fork.
   explicit residual risk.
 - Runtime adapter behavior and enforcement are unknown/not implemented in this
   slice and cannot be inferred from checker results.
+- PR #88 merge timing and the exact future `origin/integration` head are
+  external and mutable. The accepted local candidate remains reachable while
+  Phase 40 is blocked.
 
 ## Impact And Priority
 
@@ -299,18 +364,20 @@ destructive recovery, or retirement.
 
 ## Acceptance Criteria
 
-| Problem   | Evidence required for bounded resolution                                           |
-| --------- | ---------------------------------------------------------------------------------- |
-| P-IIP-001 | typed causal ingress chain and fresh/stale/replay tests                            |
-| P-IIP-002 | closed actor/purpose/channel/authority matrix and non-inheritance checks           |
-| P-IIP-003 | pause/resume and sealed-handoff replay with claim/authority freshness              |
-| P-IIP-004 | validator-finding and fresh/stale HITL scenarios with separate grants              |
-| P-IIP-005 | objective-change impact/checkpoint/rollback scenarios and invalidation evidence    |
-| P-IIP-006 | stale Run preservation plus new Run/objective/recovery-epoch evidence              |
-| P-IIP-007 | named false-negative fixtures, explicit privacy policy, and bounded detector claim |
-| P-IIP-008 | zero path intersection, exact stacked target, provider read-back, and settlement   |
-| P-IIP-009 | report-only outputs, no runtime effect, and separate promotion gate                |
+| Problem   | Evidence required for bounded resolution                                                         |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| P-IIP-001 | typed causal ingress chain and fresh/stale/replay tests                                          |
+| P-IIP-002 | closed actor/purpose/channel/authority matrix and non-inheritance checks                         |
+| P-IIP-003 | pause/resume and sealed-handoff replay with claim/authority freshness                            |
+| P-IIP-004 | validator-finding and fresh/stale HITL scenarios with separate grants                            |
+| P-IIP-005 | objective-change impact/checkpoint/rollback scenarios and invalidation evidence                  |
+| P-IIP-006 | stale Run preservation plus new Run/objective/recovery-epoch evidence                            |
+| P-IIP-007 | named false-negative fixtures, explicit privacy policy, and bounded detector claim               |
+| P-IIP-008 | zero path intersection, exact integration target, provider read-back, and settlement             |
+| P-IIP-009 | report-only outputs, no runtime effect, and separate promotion gate                              |
+| P-IIP-010 | PR #88 merge/containment, fresh integration branch, blob projection, and exact-tree revalidation |
 
-No problem is `resolved` at plan selection. Repository implementation may later
-be `resolved-for-report-only-consumer-scope`; runtime enforcement remains
+P-IIP-001 through P-IIP-009 are resolved for the bounded report-only repository
+consumer scope by the independently accepted exact candidate. P-IIP-010 is
+`blocked_external`, so delivery is not resolved. Runtime enforcement remains
 `pending-runtime-adoption` until separately authorized and implemented.

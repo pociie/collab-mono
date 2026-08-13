@@ -2,14 +2,16 @@
 
 - Plan ID: `instruction-ingress-provenance-hardening`
 - Plan status: `active`
-- Plan revision: `2`
+- Plan revision: `3`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-coordinator`
 - Selected base: `0ea01a5c2facf02db00a4d0696e52d34a42b0d29`
 - Selected base tree: `6325f75a63b68fe47d955720c52272c9e9c69675`
 - Task Root topology: `dedicated_task_root_required`
 - Writer placement: `task_root_single_writer`
-- Selected work branch: `judangs/instruction-ingress-provenance-hardening-r1`
+- Current validated local branch:
+  `judangs/instruction-ingress-provenance-hardening-r1`
+- Future delivery branch: `agent/instruction-ingress-provenance-hardening`
 - Recovery mode: `fork_from_checkpoint`
 - Recovery checkpoint: `checkpoint:phase10-authority-scope-fork-r1`
 - Rejected plan commit: `265cc7e90c1c30ad6384613a6918272f62d756ff`
@@ -27,8 +29,9 @@ which channel carried it, or which authority it can exercise. Preserve the
 three rejected admission candidates and their stale Run as immutable history,
 start one fresh successor plan from the exact third candidate, prove lifecycle
 and privacy behavior through sanitized shadow replay, obtain independent
-validation on one exact candidate, and deliver one stacked Draft pull request
-only after explicit delivery authority and settlement.
+validation on one exact candidate, and deliver one ordinary-work Draft pull
+request to `integration` only after the current branch-operation prerequisite
+and settlement gates are satisfied.
 
 This roadmap records phase ordering and durable decisions. Mutable Run, Task,
 Dispatch, session, checkpoint, validation, provider, and resource state belongs
@@ -44,8 +47,9 @@ this plan:
 - creation, correction, validation, and commit of the plan and detailed report;
 - bounded package-local implementation, corrections, tests, package
   documentation, commits, and independent validation;
-- push of the selected successor branch and creation or update of exactly one
-  stacked Draft pull request targeting the recorded PR #88 head branch.
+- delivery of the independently accepted contribution through exactly one
+  ordinary-work Draft pull request after rebasing the delivery contract—not
+  Git history—onto the current `integration` branch policy.
 
 The decision is non-retroactive. It does not:
 
@@ -69,7 +73,7 @@ Every later effect still requires the selected phase entry gate, an exact live
 assignment, current capability and authority evidence, instruction admission,
 dependency and invalidation checks, per-resource settlement, and, for provider
 effects, immediate provider read-back. No additional user authorization is
-required while the objective, bounded paths, stacked target, and denied effects
+required while the objective, bounded paths, compliant target, and denied effects
 remain unchanged. A worker assignment, validator finding, transition, or
 delivery acknowledgement cannot substitute for any of those gates.
 
@@ -151,38 +155,77 @@ whose source and target phase revisions, candidate commit/tree, independent
 validation, invalidation conditions, and per-resource settlement all agree.
 Worker completion or a roadmap row never advances a phase.
 
-## Branch Operation And Stacked Delivery Contract
+## Accepted Candidate And Delivery Replan
+
+The package-local candidate was committed and independently accepted at:
+
+- candidate commit: `21022c84c40db09f2a347883f20202609287ace0`;
+- candidate tree: `ef1204a7b73f057360512552353d2a08920c913c`;
+- validation decision: `validation:phase20-exact-candidate-accept-r1`;
+- current suite: 87 passed of 87;
+- frozen v1 compatibility suite: 63 passed of 63;
+- independent adversarial suite: 39 passed of 39.
+
+This evidence accepts the exact report-only repository candidate. It does not
+advance mutable phase state by itself, prove runtime adoption, authorize an
+external effect, or make the current recovery branch a valid delivery branch.
+The candidate remains local, unpushed, and absent from any pull request.
+
+Revision 2 selected a stacked pull request over PR #88. That target is now
+rejected by `P-IIP-010`: the latest branch-operation owner contract requires
+ordinary work to start from the exact accepted remote `integration` commit,
+use an `agent/<slug>` branch, and target `integration`. Reinterpreting the
+current recovery branch as a compliant delivery branch would conceal its base
+and ancestry. Revision 3 therefore preserves the accepted local candidate and
+makes Phase 40 `blocked_external` until its prerequisite is observable.
+
+## Branch Operation And Deferred Integration Delivery Contract
 
 - Base repository: `pociie/collab-mono`
 - Base remote and URL: `origin` /
   `https://github.com/pociie/collab-mono.git`
-- Mandatory stacked predecessor: Draft PR #88
-- PR #88 branch and frozen commit:
+- External prerequisite: Draft PR #88 must merge into `integration`
+- PR #88 observed branch and head:
   `agent/ai-execution-mode-operation` /
   `2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`
-- PR #88 frozen tree: `53059dd8eeda0bd24f0368aa593d757eb0b37b19`
-- Successor base: `candidate:rejected-03` at the selected base commit/tree
-- Work branch: `judangs/instruction-ingress-provenance-hardening-r1`
-- Source-control mode: `fork_from_checkpoint_then_continue`
+- PR #88 observed state and base:
+  `OPEN` / `Draft` ->
+  `integration@698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9`
+- Current accepted contribution:
+  `21022c84c40db09f2a347883f20202609287ace0` /
+  `ef1204a7b73f057360512552353d2a08920c913c`
+- Current recovery branch:
+  `judangs/instruction-ingress-provenance-hardening-r1` (`local_only`)
+- Wake condition: provider read-back reports PR #88 `MERGED` and refreshed
+  `origin/integration` contains its accepted contribution
+- Future Task Root logical ref:
+  `worktree:instruction-ingress-provenance-hardening-integration-r2`
+- Future branch: `agent/instruction-ingress-provenance-hardening`
+- Future source-control mode: `new_worktree_from_remote_base`
+- Future exact base: refreshed accepted `origin/integration` after wake
 - Push remote and URL: `origin` /
   `https://github.com/pociie/collab-mono.git`
-- Head repository and branch: `pociie/collab-mono` /
-  `judangs/instruction-ingress-provenance-hardening-r1`
-- Initial pull-request repository and base: `pociie/collab-mono` /
-  `agent/ai-execution-mode-operation`
+- Future head repository and branch: `pociie/collab-mono` /
+  `agent/instruction-ingress-provenance-hardening`
+- Pull-request repository and base: `pociie/collab-mono` / `integration`
 - Existing pull-request lookup:
-  `pociie/collab-mono:judangs/instruction-ingress-provenance-hardening-r1 -> pociie/collab-mono:agent/ai-execution-mode-operation`
-- Update policy: preserve published and rejected history; no rebase, force
-  push, squash, amend, or candidate replacement.
+  `pociie/collab-mono:agent/instruction-ingress-provenance-hardening -> pociie/collab-mono:integration`
+- Projection policy: copy only accepted path-scoped blobs for the package and
+  this plan/report directory into the fresh Task Root; do not cherry-pick the
+  recovery branch wholesale.
+- Update policy: preserve published and rejected history; no stack, retarget,
+  rebase, force push, squash, amend, or candidate replacement.
 - Merge policy: no merge is authorized by this plan.
-- Retarget policy: the current decision does not authorize retarget. After
-  provider read-back proves PR #88 merged and the accepted `integration` head
-  contains its exact accepted contribution, only a separate future decision
-  may authorize retarget and complete-diff revalidation.
+- Delivery policy: after projection, independently revalidate the exact new
+  commit/tree and create exactly one Draft pull request to `integration`.
+- Retirement policy: branch deletion, worktree removal, runtime promotion, and
+  merge remain separately authorized work.
 
 Orca lineage supplies none of these Git or provider facts. Phase 40 must reread
 the remote URLs, refs, full heads, provider permission, existing-PR lookup, and
-PR #88 state immediately before an authorized effect.
+PR #88 state before wake and immediately before any authorized effect. While
+PR #88 remains open, it records `blocked_external` and creates no equivalent
+Task, branch, push, or pull request.
 
 ## Parallel Pull-Request Path Fences
 
@@ -273,8 +316,9 @@ falls outside the exact current decision.
 ## Completion Contract
 
 The plan completes only when an additive provenance-aware admission candidate
-passes sanitized shadow replay and independent validation; the exact stacked
-candidate is delivered or delivery is explicitly deferred; PR #89/#90 fences
+passes sanitized shadow replay and independent validation; the exact projected
+candidate is delivered through one Draft pull request to `integration`; PR
+#89/#90 fences
 remain intact; every current-plan resource has a terminal or evidenced retained
 disposition; rejected candidates and stale Run remain preserved; and a final
 digest-bound transition leaves no phase selected. The rejected revision-1 plan
