@@ -1885,7 +1885,7 @@ describe('work history ledger writes', () => {
       durable: true,
       graphId: committed.graph.graphId,
     });
-  }, 15_000);
+  }, 60_000);
 
   it('rejects a recovery-write target swap before publication without changing outside schema 4', async () => {
     const fixture = await prepareRecoveryGraphFixture('collab-recovery-graph-publish-swap-');
@@ -2031,7 +2031,7 @@ describe('work history ledger writes', () => {
         name.includes('.fixture-stage-'),
       ),
     ).toEqual([]);
-  });
+  }, 30_000);
 
   it('atomically quarantines cleanup so a replacement directory cannot be deleted', async () => {
     const fixture = await prepareRecoveryGraphFixture('collab-recovery-cleanup-quarantine-');

@@ -7,6 +7,7 @@ import {
   timestamp,
   uniqueRefs,
   type SessionHandoffObservedCheckpoint,
+  type SessionHandoffResumeReadinessDecision,
   type SessionHandoffSha256Digest,
 } from './session-handoff-contract.js';
 
@@ -70,14 +71,7 @@ export interface SessionHandoffResumeReadinessInput {
   readonly unresolvedHumanGateRefs: readonly string[];
 }
 
-export type SessionHandoffResumeReadinessDecision =
-  | 'ready_to_resume'
-  | 'blocked_acceptance'
-  | 'blocked_freshness'
-  | 'blocked_ownership'
-  | 'blocked_lifecycle'
-  | 'blocked_retry_lineage'
-  | 'blocked_human_gate';
+export type { SessionHandoffResumeReadinessDecision } from './session-handoff-contract.js';
 
 export interface SessionHandoffResumeReadinessSnapshot {
   readonly reportId: string;

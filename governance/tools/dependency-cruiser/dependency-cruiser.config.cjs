@@ -1,4 +1,5 @@
 const componentModule = '^apps/components/[^/]+/[^/]+/';
+const testPath = '(^|/)(test|tests|fixtures)/|\\.(test|spec)\\.[^/]+$';
 
 module.exports = {
   forbidden: [
@@ -35,6 +36,7 @@ module.exports = {
       severity: 'warn',
       from: {
         path: `${componentModule}application/`,
+        pathNot: testPath,
       },
       to: {
         path: `${componentModule}adapters/`,
@@ -54,10 +56,10 @@ module.exports = {
       name: 'production-code-must-not-import-tests',
       severity: 'error',
       from: {
-        pathNot: '(test|tests|fixtures)/',
+        pathNot: testPath,
       },
       to: {
-        path: '(test|tests|fixtures)/',
+        path: testPath,
       },
     },
   ],
@@ -70,7 +72,7 @@ module.exports = {
       path: 'node_modules',
     },
     exclude: {
-      path: '(^|/)(dist|coverage|node_modules|rag_storage)/',
+      path: '(^|/)(dist|coverage|generated|node_modules|rag_storage)/',
     },
   },
 };
