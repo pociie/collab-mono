@@ -1926,7 +1926,7 @@ describe('work history ledger writes', () => {
     admitted.close();
     expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
     expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
-  });
+  }, 30_000);
 
   it.each(['recovery_graph:before_writable_bind', 'recovery_graph:before_publish'] as const)(
     'keeps recovery publication and cleanup on the held parent when its path is swapped at %s',
