@@ -47,6 +47,7 @@ artifacts/knowledge/
 | stalled coordination, terminal polling, completion events, repeated waits         | `knowledge:operation:event-driven-orchestration`             | Orca capability profile and session supervision                        |
 | component-bounded parallel lanes, capacity, worktree placement, fan-in            | `knowledge:operation:bounded-parallel-lane-planning`         | issue intake and orchestration policy                                  |
 | worker/phase/PR completion, merge follow-up, issue/session close, cleanup         | `knowledge:operation:post-completion-reconciliation`         | delivery, work-item, knowledge and settlement owners                   |
+| harness hook, PreHook, PostHook, lifecycle matcher, middleware, setup or cleanup  | `knowledge:source:harness-lifecycle-hook-models`             | current project hook Projection and owner contracts                    |
 | Orca worktree, terminal, orchestration, automation, browser, artifact             | `knowledge:tool:orca-cli`                                    | source-control governance and Git profile                              |
 | Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                         | branch-operation governance and provider PR evidence                   |
 | GitHub repository, issue, PR, review, check, Actions, provider API or MCP         | `knowledge:tool:github`                                      | Git profile and GitHub issue/delivery governance                       |

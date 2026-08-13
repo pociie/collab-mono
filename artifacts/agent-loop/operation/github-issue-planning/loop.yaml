@@ -1,13 +1,13 @@
 schema: harness-loop/v1
 id: github-issue-planning
-version: 2
+version: 5
 status: report_only
 
 planMatching:
   pathHints:
     [.github/ISSUE_TEMPLATE, docs/reference, docs/operations, artifacts/agent-loop/operation]
   titleHints: [GitHub Issue Planning, Follow-up Work, Backlog Reclassification, Issue Handoff]
-  sourceSectionHints: [Follow-up, References, Priority, Dependencies, Handoff]
+  sourceSectionHints: [Follow-up, References, Fields, Dependencies, Handoff]
 
 frameworkRefs:
   - artifacts/loop-architecture
@@ -24,6 +24,14 @@ governance:
   knowledgeContract: artifacts/loop-architecture/package/knowledge-context-contract/README.md
   issueOperations: docs/operations/github-issue-operations.md
   referenceBoundary: docs/reference/README.md
+  harnessHookContract: artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md
+  hookSet: artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json
+  shadowPilotProtocol: artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md
+  shadowPilotSchema: artifacts/agent-loop/operation/github-issue-planning/schemas/github-shadow-pilot-record.schema.json
+  shadowPilotChecker: artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py
+  shadowPilotPreEntryExample: artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json
+  hookAuthority: report_only
+  providerHookAdapter: not_selected
   controlStrength: report_only
 
 agentComposition:
@@ -135,7 +143,7 @@ phases:
       ]
   - id: classify-and-slice
     parallelism: serial
-    outputs: [type-priority-status-kind-lane, relationships, next-bounded-action]
+    outputs: [category-type-and-field-projection, relationships, next-bounded-action]
   - id: compose-and-validate-handoff
     parallelism: read_only_review
     outputs: [sanitized-execution-brief, completed-handoff-block, validation-report]
@@ -151,9 +159,17 @@ toolBindings:
 guardrails:
   - issue_state_does_not_dispatch
   - labels_do_not_grant_authority
+  - labels_express_exactly_one_work_category
+  - structured_planning_axes_use_typed_fields
   - reference_material_is_not_execution_scope
   - knowledge_context_and_publication_do_not_grant_execution_authority
   - raw_prompt_private_reasoning_credentials_and_unredacted_output_are_forbidden
   - duplicate_outcomes_are_reconciled_before_creation
   - blocked_dependencies_do_not_become_ready
   - roadmap_phases_require_separate_execution_contracts
+  - pre_hooks_do_not_grant_effect_authority
+  - post_hooks_do_not_claim_rollback_or_prevention
+  - runtime_hook_activation_requires_separate_adapter_promotion
+  - shadow_pilot_entry_requires_accepted_predecessor_and_mainline_verification
+  - valid_pre_entry_evidence_does_not_make_the_pilot_executable
+  - terminal_pilot_requires_all_receipts_measures_and_resource_settlement

@@ -19,6 +19,12 @@ tool mutation.
 | `knowledge:operation:external-tool-context-acquisition`      | `procedure`        | current | external-tool, CLI, MCP, capability, source-gap, progressive-context | [External tool context acquisition and gap resolution](operations/external-tool-context-acquisition-and-gap-resolution.md) |
 | `knowledge:operation:external-tool-consumer-adoption-levels` | `decision-context` | current | external-tool, adoption, automation, hard-gate, receipt, atomicity   | [External tool consumer adoption levels](operations/external-tool-consumer-adoption-levels.md)                             |
 
+## Source Analysis
+
+| Knowledge ID                                     | Type              | Status  | Tags                                                           | Page                                                                      |
+| ------------------------------------------------ | ----------------- | ------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `knowledge:source:harness-lifecycle-hook-models` | `source-analysis` | current | harness, hook, prehook, posthook, lifecycle, middleware, agent | [Harness lifecycle hook models](sources/harness-lifecycle-hook-models.md) |
+
 ## AI Systems
 
 | Knowledge ID                                  | Type     | Status  | Tags                                              | Page                                                                   |
@@ -57,3 +63,6 @@ tool mutation.
   unknown or knowledge change request rather than filling it from memory.
 - Treat retrieval scores and model judgments as selection/evaluation evidence,
   not truth, applicability, or authority.
+- For lifecycle-hook work, compose the portable source analysis with current
+  project owner documents; never treat similar provider event names as wire or
+  authority compatibility.

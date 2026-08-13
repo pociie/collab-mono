@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/github-shadow-pilot-record.schema.json",
+  "title": "GitHub Work-Item Shadow Pilot Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "pilotId",
+    "owner",
+    "controlIssueRef",
+    "phaseRef",
+    "phaseRevision",
+    "hookSetRef",
+    "hookSetRevision",
+    "controlStrength",
+    "status",
+    "providerAdapterState",
+    "observedAt",
+    "entryGate",
+    "pilotPayload",
+    "expectedHookSequence",
+    "invocations",
+    "failureScenarios",
+    "measures",
+    "stateAxes",
+    "resources",
+    "blockers",
+    "decision",
+    "nonAuthority"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "github-shadow-pilot-record/v1" },
+    "pilotId": { "type": "string", "minLength": 1 },
+    "owner": { "type": "string", "minLength": 1 },
+    "controlIssueRef": { "type": "string", "minLength": 1 },
+    "phaseRef": { "type": "string", "minLength": 1 },
+    "phaseRevision": { "type": "integer", "minimum": 1 },
+    "hookSetRef": { "type": "string", "minLength": 1 },
+    "hookSetRevision": { "type": "string", "minLength": 1 },
+    "controlStrength": { "const": "report_only" },
+    "status": { "enum": ["pre_entry", "ready", "active", "terminal"] },
+    "providerAdapterState": { "enum": ["inactive", "selected", "active"] },
+    "observedAt": { "type": "string", "minLength": 1 },
+    "entryGate": { "$ref": "#/$defs/entryGate" },
+    "pilotPayload": { "$ref": "#/$defs/pilotPayload" },
+    "expectedHookSequence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "invocations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/invocation" }
+    },
+    "failureScenarios": {
+      "type": "array",
+      "minItems": 6,
+      "items": { "$ref": "#/$defs/failureScenario" }
+    },
+    "measures": { "$ref": "#/$defs/measures" },
+    "stateAxes": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/stateAxis" }
+    },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resource" }
+    },
+    "blockers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blocker" }
+    },
+    "decision": { "$ref": "#/$defs/decision" },
+    "nonAuthority": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "entryGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase30Acceptance",
+        "independentReview",
+        "mainlineContract",
+        "resourceSettlement",
+        "hookSetValidation",
+        "intakeDecision"
+      ],
+      "properties": {
+        "phase30Acceptance": { "enum": ["pending", "accepted", "rejected"] },
+        "independentReview": { "enum": ["pending", "accepted", "rejected"] },
+        "mainlineContract": { "enum": ["candidate_only", "verified", "drifted"] },
+        "resourceSettlement": { "enum": ["pending", "settled", "unsettled"] },
+        "hookSetValidation": { "enum": ["pending", "accepted", "rejected"] },
+        "intakeDecision": {
+          "enum": ["not_evaluated", "execute_now", "ask_human", "blocked"]
+        }
+      }
+    },
+    "pilotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection", "issueRef", "outcome", "riskClass", "pathRefs", "validationRefs"],
+      "properties": {
+        "selection": { "enum": ["not_selected", "control_issue", "post_merge_child"] },
+        "issueRef": { "type": "string" },
+        "outcome": { "type": "string" },
+        "riskClass": { "enum": ["not_assessed", "low", "moderate", "high"] },
+        "pathRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "validationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiptId",
+        "bindingId",
+        "sequence",
+        "timing",
+        "boundary",
+        "triggeredAt",
+        "inputDigest",
+        "idempotencyKey",
+        "handlerRevision",
+        "executionOutcome",
+        "normalizedDecision",
+        "failureOrLimitation",
+        "sideEffectPolicy",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "receiptId": { "type": "string", "minLength": 1 },
+        "bindingId": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "timing": { "enum": ["pre", "post"] },
+        "boundary": { "type": "string", "minLength": 1 },
+        "triggeredAt": { "type": "string", "minLength": 1 },
+        "inputDigest": { "type": "string", "minLength": 1 },
+        "idempotencyKey": { "type": "string", "minLength": 1 },
+        "handlerRevision": { "type": "string", "minLength": 1 },
+        "executionOutcome": { "enum": ["completed", "timed_out", "failed"] },
+        "normalizedDecision": {
+          "enum": ["continue", "hold", "stop", "request_hitl", "record_only"]
+        },
+        "failureOrLimitation": { "type": "string" },
+        "sideEffectPolicy": { "const": "none" },
+        "operationDigest": { "type": "string", "minLength": 1 },
+        "readBackDigest": { "type": "string", "minLength": 1 },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "failureScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expectedDecision", "status", "evidenceRefs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "expectedDecision": { "enum": ["hold", "stop", "request_hitl"] },
+        "status": { "enum": ["planned", "passed", "failed", "not_applicable"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "measures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "triggerCoverage",
+        "receiptLatency",
+        "falseHoldOrContinue",
+        "duplicateSuppression",
+        "postEffectDrift",
+        "operatorCost"
+      ],
+      "properties": {
+        "triggerCoverage": { "type": "string", "minLength": 1 },
+        "receiptLatency": { "type": "string", "minLength": 1 },
+        "falseHoldOrContinue": { "type": "string", "minLength": 1 },
+        "duplicateSuppression": { "type": "string", "minLength": 1 },
+        "postEffectDrift": { "type": "string", "minLength": 1 },
+        "operatorCost": { "type": "string", "minLength": 1 }
+      }
+    },
+    "stateAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "state", "evidenceRefs"],
+      "properties": {
+        "axis": {
+          "enum": [
+            "github_intent",
+            "orca_execution",
+            "git_contribution",
+            "pr_delivery",
+            "runtime_effect"
+          ]
+        },
+        "state": { "enum": ["not_started", "working", "settled", "blocked", "not_applicable"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "settlement", "evidenceRefs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": [
+            "task",
+            "dispatch",
+            "worker",
+            "worktree",
+            "branch",
+            "pull_request",
+            "provider_effect"
+          ]
+        },
+        "settlement": { "enum": ["pending", "settled", "blocked", "not_applicable"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner", "resumeCondition", "fingerprint", "evidenceRefs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "resumeCondition": { "type": "string", "minLength": 1 },
+        "fingerprint": { "type": "string", "minLength": 1 },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "authorityRef", "limitations"],
+      "properties": {
+        "disposition": {
+          "enum": ["pending", "accepted", "narrowed", "rejected", "blocked_external"]
+        },
+        "authorityRef": { "type": "string" },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

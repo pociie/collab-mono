@@ -2,11 +2,23 @@
 
 ## Classification
 
-- GitHub Type: `Task` | `Bug` | `Feature`
-- priority: `priority:p0` | `priority:p1` | `priority:p2` | `priority:p3`
-- status: `status:needs-refinement` | `status:needs-reconciliation` | `status:blocked` | `status:ready` | `status:in-review` | `status:tracking`
-- work item: `work-item:epic` | `work-item:delivery` | `work-item:slice` | `work-item:decision`
-- lane: `lane:<bounded-lane>`
+- category label: `Feature` | `Task` | `Docs` | `Bug`
+- matching GitHub Issue Type:
+- Project / phase binding:
+- Field read-back receipt:
+
+## Fields
+
+- Status: `Inbox` | `Needs refinement` | `Needs reconciliation` | `Blocked` | `Ready` | `In progress` | `In review` | `Done`
+- Priority: `P0` | `P1` | `P2` | `P3`
+- Work Item: `Epic` | `Delivery` | `Slice` | `Decision`
+- Lane:
+- Contribution State: `None` | `Working` | `Candidate accepted` | `Integration ready` | `Integrated` | `Superseded`
+- Authority State: `Bookkeeping only` | `Report only` | `HITL required` | `Bounded approval` | `Activated`
+- Promotion Boundary: `Tracking` | `Report only` | `Candidate accepted` | `Integrated` | `Activated`
+- Plan / Phase Ref:
+- Last Reconciled:
+- Disposition: `Completed` | `Not planned` | `Duplicate` | `Superseded` | `Rejected`
 
 ## Relationships
 

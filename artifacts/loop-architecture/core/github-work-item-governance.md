@@ -59,8 +59,9 @@ and item digests through the
   research conclusions, applicability, unknowns, and refresh triggers;
 - `docs/reference/**` is this project's tracked wiki adapter, not part of the
   provider-neutral work-item contract;
-- the issue owns outcome, relationships, Type/priority/status/kind/lane, first
-  action, environment, scope, gates, validation, completion, and promotion;
+- the issue owns outcome, native relationships, category and Type binding,
+  first action, environment, scope, gates, validation, completion, and
+  promotion; typed Project Fields own structured planning metadata;
 - issue comments append changing execution evidence;
 - Orca, Git, and effect ledgers retain their existing live authorities.
 
@@ -86,9 +87,9 @@ Before a slice becomes executable, its issue or linked packet records:
 - one next bounded action and the work environment/settlement rule for the
   receiving session.
 
-An issue may be created in `blocked` state before these fields are settled. It
-must not become `ready` or `active` while a required owner, predecessor,
-governing-contract digest, or HITL receipt is missing.
+An issue may be created with `Status: Blocked` before these Fields are settled.
+It must not become `Ready` or `In progress` while a required owner,
+predecessor, governing-contract digest, or HITL receipt is missing.
 
 ## Reconciliation
 

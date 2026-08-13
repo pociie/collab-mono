@@ -72,6 +72,30 @@ an agent profile; and a contribution is not automatic integration. Use the
 and [source-control governance](../../artifacts/loop-architecture/core/source-control-governance.md)
 for their respective authorities.
 
+## EOM-lifecycle-hook-model
+
+Engineering lifecycle hooks express repeatable evidence checkpoints around a
+bounded operation. `PreHook` and `PostHook` are timing roles, not new authority
+classes and not synonyms for provider command hooks.
+
+| Role       | Runs against                                                      | May produce                                                                                        | Must not claim                                                                                                  |
+| ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `PreHook`  | an operation that has not crossed its declared lifecycle boundary | bounded context, readiness/policy result, continue/hold/stop/HITL recommendation, input digest     | rollback, post-effect settlement, or authority not present in the operation                                     |
+| `PostHook` | an operation receipt and canonical read-back after the boundary   | validation, reconciliation, successor fence, recovery/HITL recommendation, output/read-back digest | that the earlier effect was prevented, rewritten, rolled back, integrated, or activated without owning evidence |
+
+Every project binding names the lifecycle boundary, trigger, handler/protocol,
+owner, order, input and output contracts, timeout, failure policy, side-effect
+policy, idempotency keys, authority mode, and receipt type. Existing protocols
+under `artifacts/loop-architecture/hooks/**` retain their semantic identity;
+the binding selects whether and where one is used as a PreHook or PostHook.
+
+The provider-neutral contract belongs to
+[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md).
+Codex, Claude, middleware, CI, and future runtimes require separate adapters
+that prove trust, event mapping, handler capability, failure semantics,
+observability, and rollback before activation. The default project control
+strength is report-only.
+
 ## EOM-tier-rule
 
 Resolve a decision by the following tiers; a lower tier cannot silently override
@@ -297,6 +321,9 @@ stops the route and escalates to the owning decision path.
 Report-only signals and experiments do not become hard enforcement. Promotion
 is only after repeated accepted guidance/evidence and through an existing
 authority; no authority is inferred from a signal, experiment, or checker.
+Lifecycle-hook promotion additionally requires an exact provider adapter,
+positive and negative fixtures, timeout/error behavior, idempotency,
+observability, a rollback route, and a digest-bound authority decision.
 
 ## Stop conditions
 
