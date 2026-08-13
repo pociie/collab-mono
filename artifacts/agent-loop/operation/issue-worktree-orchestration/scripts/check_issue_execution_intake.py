@@ -43,6 +43,10 @@ COMPLETION_AXES = {
     "resources",
     "lifecycle",
 }
+SUPPORTED_SCHEMA_VERSIONS = {
+    "issue-execution-intake/v1",
+    "issue-execution-intake/v2",
+}
 READY_DECISIONS = {"execute_now", "ready", "ready_with_warnings"}
 WRITABLE_PREFLIGHTS = {"allow_current_writer", "allow_isolated_child"}
 SCHEMA_PATH = Path(__file__).parents[1] / "schemas" / "issue-execution-intake.schema.json"
@@ -126,6 +130,9 @@ def _validate_schema_value(
         minimum_items = schema.get("minItems")
         if isinstance(minimum_items, int) and len(value) < minimum_items:
             errors.append(f"{path} must contain at least {minimum_items} items")
+        maximum_items = schema.get("maxItems")
+        if isinstance(maximum_items, int) and len(value) > maximum_items:
+            errors.append(f"{path} must contain at most {maximum_items} items")
         if schema.get("uniqueItems") is True:
             canonical = [json.dumps(item, sort_keys=True, separators=(",", ":")) for item in value]
             if len(canonical) != len(set(canonical)):
@@ -175,6 +182,213 @@ def _digest(value: Any, field: str, errors: list[str]) -> None:
         errors.append(f"{field} must be a lowercase sha256 digest")
 
 
+def _validate_budget(
+    mapping: dict[str, Any], budget_field: str, used_field: str, prefix: str, errors: list[str]
+) -> None:
+    budget = mapping.get(budget_field)
+    used = mapping.get(used_field)
+    if (
+        isinstance(budget, int)
+        and not isinstance(budget, bool)
+        and isinstance(used, int)
+        and not isinstance(used, bool)
+        and used > budget
+    ):
+        errors.append(f"{prefix}.{used_field} cannot exceed {prefix}.{budget_field}")
+
+
+def _validate_v2_context_admission(
+    root: dict[str, Any],
+    execution: dict[str, Any],
+    lane_plan: dict[str, Any],
+    decision: Any,
+    errors: list[str],
+) -> None:
+    admission = _mapping(root.get("contextAdmission"), "contextAdmission", errors)
+    _required(
+        admission,
+        [
+            "knowledgeProjection",
+            "executionContext",
+            "localExecutionEnvelope",
+            "disclosure",
+            "conflictResolution",
+            "placement",
+            "completionDelivery",
+        ],
+        "contextAdmission",
+        errors,
+    )
+
+    projection = _mapping(
+        admission.get("knowledgeProjection"),
+        "contextAdmission.knowledgeProjection",
+        errors,
+    )
+    context = _mapping(
+        admission.get("executionContext"),
+        "contextAdmission.executionContext",
+        errors,
+    )
+    if context.get("projectionDigest") != projection.get("digest"):
+        errors.append(
+            "contextAdmission.executionContext.projectionDigest must match the admitted Knowledge Projection digest"
+        )
+    _validate_budget(
+        context,
+        "tokenBudget",
+        "usedTokens",
+        "contextAdmission.executionContext",
+        errors,
+    )
+    _validate_budget(
+        context,
+        "byteBudget",
+        "usedBytes",
+        "contextAdmission.executionContext",
+        errors,
+    )
+    if context.get("rawTranscriptRefs") not in ([], None):
+        errors.append(
+            "contextAdmission.executionContext.rawTranscriptRefs must be empty; use sanitized digest-bound evidence"
+        )
+
+    disclosure = _mapping(
+        admission.get("disclosure"), "contextAdmission.disclosure", errors
+    )
+    _validate_budget(
+        disclosure,
+        "tokenBudget",
+        "usedTokens",
+        "contextAdmission.disclosure",
+        errors,
+    )
+    _validate_budget(
+        disclosure,
+        "byteBudget",
+        "usedBytes",
+        "contextAdmission.disclosure",
+        errors,
+    )
+    _validate_budget(
+        disclosure,
+        "conflictReserveTokens",
+        "usedConflictReserveTokens",
+        "contextAdmission.disclosure",
+        errors,
+    )
+    if disclosure.get("rawTranscriptRefs") not in ([], None):
+        errors.append(
+            "contextAdmission.disclosure.rawTranscriptRefs must be empty; raw session logs are evidence sources, not delivery context"
+        )
+
+    conflict_resolution = _mapping(
+        admission.get("conflictResolution"),
+        "contextAdmission.conflictResolution",
+        errors,
+    )
+    conflicts = conflict_resolution.get("conflicts", [])
+    unknowns = conflict_resolution.get("unknowns", [])
+    if isinstance(conflicts, list) and context.get("conflictCount") != len(conflicts):
+        errors.append(
+            "contextAdmission.executionContext.conflictCount must equal the conflict-resolution inventory"
+        )
+    if isinstance(unknowns, list) and context.get("unknownCount") != len(unknowns):
+        errors.append(
+            "contextAdmission.executionContext.unknownCount must equal the unknown-resolution inventory"
+        )
+
+    placement = _mapping(
+        admission.get("placement"), "contextAdmission.placement", errors
+    )
+    completion = _mapping(
+        admission.get("completionDelivery"),
+        "contextAdmission.completionDelivery",
+        errors,
+    )
+    if lane_plan.get("completionCapabilityRef") != completion.get(
+        "capabilityReceiptRef"
+    ):
+        errors.append(
+            "execution.lanePlan.completionCapabilityRef must match contextAdmission.completionDelivery.capabilityReceiptRef"
+        )
+
+    if decision != "execute_now":
+        return
+
+    if projection.get("assuranceDecision") not in {
+        "accepted",
+        "accepted_with_limitations",
+    }:
+        errors.append("execute_now requires an accepted Knowledge Projection")
+    if context.get("assuranceDecision") not in {
+        "accepted",
+        "accepted_with_limitations",
+    }:
+        errors.append("execute_now requires an accepted Execution Context")
+    if context.get("sufficiencyDecision") != "sufficient":
+        errors.append("execute_now requires sufficient consumer Execution Context")
+    if disclosure.get("sufficiencyDecision") != "sufficient":
+        errors.append("execute_now requires a sufficient progressive-disclosure decision")
+    required_levels = {"safety_header", "descriptor", "just_in_time_gate"}
+    levels = disclosure.get("levels", [])
+    if not isinstance(levels, list) or not required_levels.issubset(set(levels)):
+        errors.append(
+            "execute_now disclosure must include safety_header, descriptor, and just_in_time_gate"
+        )
+
+    if conflict_resolution.get("decision") != "admit":
+        errors.append("execute_now requires contextAdmission.conflictResolution.decision=admit")
+    if isinstance(conflicts, list):
+        for index, conflict in enumerate(conflicts):
+            if not isinstance(conflict, dict):
+                continue
+            if conflict.get("material") is True and conflict.get("disposition") not in {
+                "resolved",
+                "scope_narrowed",
+            }:
+                errors.append(
+                    f"contextAdmission.conflictResolution.conflicts[{index}] has an unresolved material conflict"
+                )
+    if isinstance(unknowns, list):
+        for index, unknown in enumerate(unknowns):
+            if not isinstance(unknown, dict):
+                continue
+            if unknown.get("disposition") not in {
+                "resolved",
+                "retained_nonblocking",
+            }:
+                errors.append(
+                    f"contextAdmission.conflictResolution.unknowns[{index}] blocks execute_now"
+                )
+
+    if placement.get("state") != "verified":
+        errors.append("execute_now requires verified worktree placement")
+    if placement.get("requestedWorktreeRef") != placement.get("observedWorktreeRef"):
+        errors.append("requested and observed worktree refs must match before execute_now")
+    if placement.get("expectedHead") != placement.get("actualHead"):
+        errors.append("expected and actual worktree HEAD must match before execute_now")
+    if placement.get("instructionBinding") != "verified":
+        errors.append("execute_now requires verified Task instruction binding")
+    if placement.get("baseVerifiedBeforeAgentStart") is not True:
+        errors.append("execute_now requires base verification before the agent starts")
+
+    if completion.get("state") != "verified":
+        errors.append("execute_now requires a verified completion capability smoke")
+    if completion.get("failureFingerprint") is not None:
+        errors.append("execute_now cannot retain a completion-capability failure fingerprint")
+    if completion.get("repeatedFailureCount") != 0:
+        errors.append("execute_now requires zero repeated completion-capability failures")
+    if completion.get("intentProduction") != "once":
+        errors.append("completion intent must be produced once")
+    if completion.get("deliverySemantics") != "at_least_once_until_acknowledged":
+        errors.append("completion delivery must retry idempotently until acknowledged")
+    if completion.get("applicationSemantics") != "exactly_once_idempotent":
+        errors.append("completion application must be exactly-once and idempotent")
+    if completion.get("acknowledgementRequired") is not True:
+        errors.append("completion delivery requires an acknowledgement receipt")
+
+
 def validate(record: Any) -> list[str]:
     errors = validate_schema(record)
     if errors:
@@ -186,8 +400,11 @@ def validate(record: Any) -> list[str]:
         "record",
         errors,
     )
-    if root.get("schemaVersion") != "issue-execution-intake/v1":
-        errors.append("schemaVersion must be issue-execution-intake/v1")
+    schema_version = root.get("schemaVersion")
+    if schema_version not in SUPPORTED_SCHEMA_VERSIONS:
+        errors.append(
+            "schemaVersion must be issue-execution-intake/v1 or issue-execution-intake/v2"
+        )
     if not isinstance(root.get("issueRef"), str) or not root.get("issueRef"):
         errors.append("issueRef must be non-empty")
     if not isinstance(root.get("objective"), str) or not root.get("objective"):
@@ -330,6 +547,9 @@ def validate(record: Any) -> list[str]:
     if decision == "ask_human":
         hitl = _mapping(root.get("hitl"), "hitl", errors)
         _required(hitl, ["owner", "question", "resumeCondition"], "hitl", errors)
+
+    if schema_version == "issue-execution-intake/v2":
+        _validate_v2_context_admission(root, execution, lane_plan, decision, errors)
 
     return errors
 

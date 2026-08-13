@@ -48,8 +48,12 @@ artifacts/knowledge/
 | component-bounded parallel lanes, capacity, worktree placement, fan-in            | `knowledge:operation:bounded-parallel-lane-planning`              | issue intake and orchestration policy                                  |
 | worker/phase/PR completion, merge follow-up, issue/session close, cleanup         | `knowledge:operation:post-completion-reconciliation`              | delivery, work-item, knowledge and settlement owners                   |
 | agent pattern selection, handoff reliability, token/time per accepted outcome     | `knowledge:operation:agent-workflow-pattern-selection-evaluation` | bounded lanes, event supervision and post-completion reconciliation    |
+| harness hook, PreHook, PostHook, lifecycle matcher, middleware, setup or cleanup  | `knowledge:source:harness-lifecycle-hook-models`                  | current project hook Projection and owner contracts                    |
 | Orca worktree, terminal, orchestration, automation, browser, artifact             | `knowledge:tool:orca-cli`                                         | source-control governance and Git profile                              |
 | Git history, branch, worktree, remote, commit, integration                        | `knowledge:tool:git`                                              | branch-operation governance and provider PR evidence                   |
+| GitHub repository, issue, PR, review, check, Actions, provider API or MCP         | `knowledge:tool:github`                                           | Git profile and GitHub issue/delivery governance                       |
+| external CLI/MCP selection, missing official docs, capability or version gap      | `knowledge:operation:external-tool-context-acquisition`           | selected tool profiles and project external-tool reference             |
+| external-tool automation level, hard gate, private envelope, receipts, atomicity  | `knowledge:operation:external-tool-consumer-adoption-levels`      | acquisition procedure, tool profiles, and project adoption options     |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed

@@ -1,0 +1,121 @@
+name: Task
+description: Define bounded delivery, migration, policy, decision, cleanup, or coordination work.
+title: '[Task]: '
+type: Task
+labels: ['Task']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:start -->
+        This issue records durable intent. Project Fields hold mutable planning metadata; issue creation does not dispatch work or grant authority.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: State one bounded result, not an unbounded roadmap.
+    validations:
+      required: true
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships and ordering
+      description: Link parent, dependencies, blocked-by, blocks, related issues, and active PRs. Also create native relationships after submission.
+      placeholder: |
+        Parent: none
+        Depends on: none
+        Blocked by: none
+        Blocks: none
+        Related: none
+        Active PR: none
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-scope
+      placeholder: |
+        In scope:
+        Non-scope:
+        External effects remaining prohibited:
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Required sources and knowledge context
+      description: Link the smallest authoritative source set and exact revisions.
+      placeholder: |
+        Required local sources:
+        Knowledge IDs/pages:
+        Observed revision/date:
+        Refresh trigger:
+    validations:
+      required: true
+  - type: textarea
+    id: next-action
+    attributes:
+      label: First bounded action
+      description: Tell a fresh session exactly what to do first after refreshing provider and Git state.
+    validations:
+      required: true
+  - type: textarea
+    id: execution-brief
+    attributes:
+      label: Sanitized execution brief
+      description: Include required context without raw prompts, private reasoning, secrets, or unredacted output.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Work environment and ownership
+      placeholder: |
+        Environment and accepted base:
+        Coordinator / writer / validator / integration owner:
+        Expected paths and semantic conflict domains:
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: Entry gate and stop conditions
+      placeholder: |
+        Entry gate:
+        Stop when:
+        Required HITL:
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation and independent evidence
+      placeholder: Focused checks, wider checks, independent review, and exact-tree evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion evidence and promotion boundary
+      placeholder: |
+        Result commit/tree and path manifest:
+        Completion receipt:
+        Residual blockers/successors:
+        Promotion boundary:
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Handoff safety
+      options:
+        - label: I searched for an existing issue or PR with the same outcome.
+          required: true
+        - label: This issue contains no sensitive or replayable authority material.
+          required: true
+        - label: I understand that issue metadata does not prove live execution, integration, or effects.
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:end -->

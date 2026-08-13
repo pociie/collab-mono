@@ -1,0 +1,127 @@
+name: Bug
+description: Report observed behavior that contradicts an accepted contract.
+title: '[Bug]: '
+type: Bug
+labels: ['Bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:start -->
+        This issue records an observed contract violation. Project Fields hold mutable planning metadata; issue creation does not dispatch work or grant authority.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: State the accepted behavior that must be restored.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Observed behavior and reproduction
+      description: Provide minimal sanitized reproduction and evidence. Do not paste secrets or unredacted logs.
+      placeholder: |
+        Observed:
+        Reproduction:
+        Frequency:
+        First/last observed:
+    validations:
+      required: true
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships and ordering
+      description: Link the violated contract, parent, dependencies, related issues, and active PRs. Also create native relationships after submission.
+      placeholder: |
+        Violated contract:
+        Parent: none
+        Blocked by: none
+        Related: none
+        Active PR: none
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-scope
+      placeholder: |
+        In scope:
+        Non-scope:
+        Prohibited external effects:
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Required sources and knowledge context
+      description: Link the smallest authoritative source set and exact revisions.
+    validations:
+      required: true
+  - type: textarea
+    id: next-action
+    attributes:
+      label: First bounded diagnostic action
+      description: Tell a fresh session what to verify first without assuming the fix.
+    validations:
+      required: true
+  - type: textarea
+    id: execution-brief
+    attributes:
+      label: Sanitized execution brief
+      description: Include required context without raw prompts, private reasoning, secrets, or unredacted output.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and ownership
+      placeholder: |
+        Affected environment and accepted base:
+        Diagnostic owner / writer / validator / integration owner:
+        Expected paths and semantic conflict domains:
+    validations:
+      required: true
+  - type: textarea
+    id: gates
+    attributes:
+      label: Entry gate and stop conditions
+      placeholder: |
+        Entry gate:
+        Stop when:
+        Required HITL:
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Regression validation and independent evidence
+      placeholder: Failing-before/passing-after proof, focused checks, wider checks, and exact-tree review.
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion evidence and promotion boundary
+      placeholder: |
+        Result commit/tree and path manifest:
+        Regression receipt:
+        Residual blockers/successors:
+        Promotion boundary:
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Handoff safety
+      options:
+        - label: I searched for an existing issue or PR with the same observed contract violation.
+          required: true
+        - label: This issue contains no sensitive or replayable authority material.
+          required: true
+        - label: I understand that a label or reproduction does not prove a fix, integration, or effect.
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        <!-- collab-handoff:end -->

@@ -289,16 +289,20 @@ For creating or reviewing a context-specific loop package:
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
-19. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+19. [Harness PreHook/PostHook Contract](./package/harness-engineering/references/harness-pre-post-hook-contract.md)
+    when a repeatable protocol must be bound before or after a named lifecycle
+    boundary with explicit timing, ordering, failure, side-effect, authority,
+    idempotency, and receipt semantics.
+20. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
-20. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+21. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
     across affected assignments before dependent fan-in.
-21. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model.
-22. [Operational Observability Contract](./package/operational-observability-contract/README.md)
+23. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.

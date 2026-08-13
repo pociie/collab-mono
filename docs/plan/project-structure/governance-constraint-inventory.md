@@ -17,7 +17,7 @@ The inventory is not a second catalog. The catalog remains the machine-readable
 source for rule metadata. This document is the review surface that explains how
 the rules are grouped by constraint type, source of truth, and promotion state.
 
-Catalog rule count: `51`
+Catalog rule count: `56`
 
 ## Source Evidence
 
@@ -51,7 +51,7 @@ Generated evidence:
 
 | Constraint Type    | Source Of Truth      | Mode          | Rule Count |
 | ------------------ | -------------------- | ------------- | ---------- |
-| `cicd-contract`    | `node`               | `strict`      | 5          |
+| `cicd-contract`    | `node`               | `strict`      | 6          |
 | `import-graph`     | `dependency-cruiser` | `report-only` | 2          |
 | `import-graph`     | `dependency-cruiser` | `strict`      | 2          |
 | `import-graph`     | `dependency-cruiser` | `warning`     | 2          |
@@ -59,7 +59,7 @@ Generated evidence:
 | `package-metadata` | `node`               | `report-only` | 1          |
 | `package-metadata` | `node`               | `strict`      | 11         |
 | `policy-decision`  | `node`               | `report-only` | 14         |
-| `policy-decision`  | `node`               | `strict`      | 5          |
+| `policy-decision`  | `node`               | `strict`      | 9          |
 | `policy-decision`  | `opa`                | `report-only` | 1          |
 | `security-posture` | `openssf-scorecard`  | `report-only` | 1          |
 | `security-posture` | `openssf-scorecard`  | `warning`     | 3          |
@@ -91,9 +91,14 @@ Generated evidence:
 | GOV-WEB-001                          | web                    | cicd-contract    | node               | strict      | strict           | team      | governance/web/web-fitness.mjs                                                 |
 | GOV-ENV-001                          | environment            | cicd-contract    | node               | strict      | strict           | team      | governance/environment/env-secret-boundary-fitness.mjs                         |
 | GOV-ENV-002                          | environment            | cicd-contract    | node               | strict      | strict           | team      | governance/environment/vercel-env-ownership-fitness.mjs                        |
+| GOV-ENV-003                          | environment            | cicd-contract    | node               | strict      | strict           | team      | governance/environment/development-webhook-production-fitness.mjs              |
 | GOV-HARNESS-001                      | harness                | policy-decision  | node               | strict      | strict           | team      | governance/harness/harness-engineering-fitness.mjs                             |
 | GOV-CONFIG-001                       | governance-process     | cicd-contract    | node               | strict      | strict           | framework | governance/config/config-script-ownership-fitness.mjs                          |
 | GOV-DOCS-001                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/module-documentation-fitness.mjs                      |
+| GOV-DOCS-002                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/engineering-operating-model-fitness.mjs               |
+| GOV-DOCS-003                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/github-issue-operations-fitness.mjs                   |
+| GOV-DOCS-004                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/reference-knowledge-fitness.mjs                       |
+| GOV-DOCS-005                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/artifact-knowledge-fitness.mjs                        |
 | GOV-REFACTOR-001                     | refactor-coupling      | policy-decision  | node               | report-only | report-only      | team      | governance/refactor-coupling/refactor-coupling-fitness.mjs                     |
 | GOV-REFACTOR-002                     | refactor-coupling      | policy-decision  | node               | report-only | report-only      | team      | governance/refactor-coupling/refactor-coupling-report.mjs                      |
 | GOV-CATALOG-001                      | governance-process     | policy-decision  | node               | report-only | report-only      | framework | governance/catalog/governance-rule-catalog-fitness.mjs                         |

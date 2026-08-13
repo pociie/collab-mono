@@ -30,21 +30,25 @@ command-specific help. Project guardrails can narrow every capability.
 
 ## Knowledge Claims
 
-| Claim ID                   | Kind        | Statement                                                                                                                                                                                                                                   | Confidence | Source refs                                              |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------- |
-| `claim:orca:surface`       | observation | The installed CLI exposes command families for startup/diagnostics, accounts/skills/environments, projects/repos/worktrees/files, terminals, orchestration, automations, artifacts, browser automation, computer use, and mobile emulation. | high       | `source:orca:help`                                       |
-| `claim:orca:guide`         | fact        | The bundled skill guide is version-matched to the selected binary and instructs agents to reload it instead of guessing changing subcommands.                                                                                               | high       | `source:orca:skill-guide`                                |
-| `claim:orca:lineage`       | fact        | Orca parent/child lineage does not choose or prove a Git base; the actual child HEAD and the delivery target must be verified separately.                                                                                                   | high       | `source:orca:skill-guide`, `source:local:source-control` |
-| `claim:orca:handles`       | fact        | Terminal handles are runtime-scoped and must be rediscovered when stale; bounded reads and explicit wait timeouts are preferred.                                                                                                            | high       | `source:orca:skill-guide`                                |
-| `claim:orca:artifact-gate` | fact        | Public artifact sharing is disabled by default and requires a human-enabled device capability; denial must not be retried until the human changes it.                                                                                       | high       | `source:orca:skill-guide`                                |
+| Claim ID                            | Kind             | Statement                                                                                                                                                                                                                                       | Confidence | Source refs                                               |
+| ----------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------- |
+| `claim:orca:surface`                | observation      | The installed CLI exposes command families for startup/diagnostics, accounts/skills/environments, projects/repos/worktrees/files, terminals, orchestration, automations, artifacts, browser automation, computer use, and mobile emulation.     | high       | `source:orca:help`                                        |
+| `claim:orca:guide`                  | fact             | The bundled skill guide is version-matched to the selected binary and instructs agents to reload it instead of guessing changing subcommands.                                                                                                   | high       | `source:orca:skill-guide`                                 |
+| `claim:orca:lineage`                | fact             | Orca parent/child lineage does not choose or prove a Git base; the actual child HEAD and the delivery target must be verified separately.                                                                                                       | high       | `source:orca:skill-guide`, `source:local:source-control`  |
+| `claim:orca:handles`                | fact             | Terminal handles are runtime-scoped and must be rediscovered when stale; bounded reads and explicit wait timeouts are preferred.                                                                                                                | high       | `source:orca:skill-guide`                                 |
+| `claim:orca:artifact-gate`          | fact             | Public artifact sharing is disabled by default and requires a human-enabled device capability; denial must not be retried until the human changes it.                                                                                           | high       | `source:orca:skill-guide`                                 |
+| `claim:orca:capability-observation` | observation      | Orca 1.4.180 reported a ready runtime and advertised runtime, orchestration, terminal, workspace, worktree-idempotency, session-boundary, and file-ownership capability names on 2026-08-12; advertised names do not prove operation authority. | high       | `source:orca:status`, `source:local:tool-governance`      |
+| `claim:orca:consumer-boundary`      | decision-context | Consumer-side CLI/MCP use does not require the Orca product source repository; product source and build revision become necessary only for an explicit product implementation or guarantee task.                                                | high       | `source:orca:skill-guide`, `source:local:tool-governance` |
 
 ## Sources And Provenance
 
-| Source ID                     | Authority           | Locator                                                                                | Revision or observation                              | Supports                                                                                   | Limitations                                                                                         |
-| ----------------------------- | ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `source:orca:skill-guide`     | owner-document      | `orca skills get orca-cli`                                                             | selected installed binary guide, observed 2026-08-12 | `claim:orca:guide`, `claim:orca:lineage`, `claim:orca:handles`, `claim:orca:artifact-gate` | No semantic version was printed; reload after binary/runtime change.                                |
-| `source:orca:help`            | runtime-observation | `orca --help` and command-group `--help`                                               | installed command surface, observed 2026-08-12       | `claim:orca:surface`                                                                       | Presence of a command does not prove auth, permission, runtime readiness, or project authorization. |
-| `source:local:source-control` | owner-document      | [Source Control Governance](../../loop-architecture/core/source-control-governance.md) | current branch revision                              | `claim:orca:lineage`                                                                       | Project governance, not Orca product documentation.                                                 |
+| Source ID                      | Authority           | Locator                                                                                    | Revision or observation                              | Supports                                                                                   | Limitations                                                                                         |
+| ------------------------------ | ------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `source:orca:skill-guide`      | owner-document      | `orca skills get orca-cli`                                                                 | selected installed binary guide, observed 2026-08-12 | `claim:orca:guide`, `claim:orca:lineage`, `claim:orca:handles`, `claim:orca:artifact-gate` | No semantic version was printed; reload after binary/runtime change.                                |
+| `source:orca:help`             | runtime-observation | `orca --help` and command-group `--help`                                                   | installed command surface, observed 2026-08-12       | `claim:orca:surface`                                                                       | Presence of a command does not prove auth, permission, runtime readiness, or project authorization. |
+| `source:orca:status`           | runtime-observation | redacted `orca status --json`                                                              | Orca 1.4.180 capability names, observed 2026-08-12   | `claim:orca:capability-observation`                                                        | Runtime identifiers are mutable and intentionally excluded.                                         |
+| `source:local:source-control`  | owner-document      | [Source Control Governance](../../loop-architecture/core/source-control-governance.md)     | current branch revision                              | `claim:orca:lineage`                                                                       | Project governance, not Orca product documentation.                                                 |
+| `source:local:tool-governance` | owner-document      | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md) | current branch revision                              | `claim:orca:capability-observation`, `claim:orca:consumer-boundary`                        | Project capability/authority boundary, not Orca product internals.                                  |
 
 ## Verification Record
 
@@ -90,8 +94,9 @@ command-specific help. Project guardrails can narrow every capability.
 
 ## Version And Freshness
 
-The observed binary printed `orca` rather than a semantic version. The
-version-matched skill guide is therefore the operational source. Refresh this
+Runtime status reported application version 1.4.180 while the binary's version
+command printed only `orca`. The version-matched skill guide and live status
+are therefore the operational sources. Refresh this
 profile after CLI update, runtime/environment switch, changed help output,
 stale-handle errors, or changed artifact/browser permission behavior. Always
 reload the guide immediately before unfamiliar or destructive commands.
@@ -111,6 +116,8 @@ reload the guide immediately before unfamiliar or destructive commands.
 ## Relationships
 
 - `knowledge:tool:git`
+- `knowledge:tool:github`
+- `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:operation:evidence-cross-validation`
 - [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)
 - [Worktree Lifecycle Governance](../../loop-architecture/core/worktree-lifecycle-governance.md)
@@ -123,9 +130,14 @@ reload the guide immediately before unfamiliar or destructive commands.
 
 ## Unknowns And Conflicts
 
-The CLI's semantic version was not available from the observed version output.
-The help surface can include capabilities unavailable in a particular remote
-environment, account, permission profile, or runtime state.
+The CLI's semantic version was not available from the version command, while
+runtime status reported application version 1.4.180. That association is an
+observation, not a reproducible product build mapping. The help/status surface
+can include capabilities unavailable in a particular remote environment,
+account, permission profile, or runtime state. No public compare-and-start
+transaction or durable completion acknowledgement guarantee was established;
+consumer workflows must record this as a limitation instead of claiming
+product-level atomicity.
 
 ## Invalidation And Refresh
 
@@ -143,3 +155,6 @@ artifact publication.
 
 - 2026-08-12: Captured the installed Orca capability families, project use,
   version limits, and recovery boundaries.
+- 2026-08-12: Added the observed 1.4.180 runtime capability set, clarified the
+  consumer-versus-product-source boundary, and recorded unproven atomicity and
+  acknowledgement guarantees as limitations.

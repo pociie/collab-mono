@@ -8,6 +8,14 @@ They describe when to inspect context, package shape, execution scope, validatio
 These hooks are not Git hooks.
 They are operational protocols used by workers and may call scripts from [../scripts](../scripts/README.md).
 
+`PreHook` and `PostHook` are timing roles applied to these protocols, not a
+second hook catalog. Bind a concrete protocol, boundary, trigger, order,
+failure policy, authority mode, and receipt through the
+[Harness PreHook/PostHook Contract](../package/harness-engineering/references/harness-pre-post-hook-contract.md).
+Use [Harness PreHook](./harness-pre-hook.md) before a declared operation and
+[Harness PostHook](./harness-post-hook.md) after it. A provider runtime adapter
+is separate and is never activated merely because a binding exists.
+
 ## Hook Order
 
 Use this order unless the latest user request narrows the work:
@@ -127,6 +135,14 @@ before agent composition, dispatch, or implementation.
   context, validation, retry, evidence, and budget strategy before expensive
   execution starts.
 - Start automated checks as report-only.
+- Declare every harness binding as `pre` or `post` against an exact lifecycle
+  boundary; do not infer timing from a document name.
+- A PreHook may recommend prevention or input narrowing only before the effect.
+  A PostHook may reconcile or fence successors but cannot claim that an
+  already-produced effect was prevented or rolled back.
+- Declare hook order, timeout, failure policy, idempotency keys, side-effect
+  policy, and receipt type. Similar provider event names do not prove compatible
+  behavior or authority.
 - Keep reasoning-evidence retention `policy_refs_only_activation_off`; hook
   output never grants hidden-reasoning capture, persistence, decrypt, rollout,
   or production authority.
@@ -146,6 +162,8 @@ When a hook is applied, record:
 - knowledge query, catalog digest, selected/excluded items, freshness,
   unknowns, context packet digest, or change/publication receipt;
 - hook used;
+- hook-set and binding ID/digest, timing role, lifecycle boundary, order,
+  failure policy, input/output digests, normalized outcome, and receipt ref;
 - scripts run;
 - workflow pattern and fan-in policy when pre-route workflow resolution was
   applied;
