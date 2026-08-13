@@ -3,7 +3,7 @@
 - Phase ID: `phase-3-shadow-operation-and-recovery-drill`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-shadow-coordinator`
 - Predecessor phase: `phase-2-mode-and-agent-architecture-validation`
 - Successor phase: `phase-4-acceptance-integration-and-settlement`
@@ -66,6 +66,8 @@ revision, or is safe to propose for later promotion.
 - `architecture_activation_smoke` for selected pattern evidence.
 - One `material_instruction_change_drill` with revision-bound delivery and
   acknowledgement.
+- One `instruction_execution_admission_incident_replay` using sanitized input
+  where placement/input acceptance exists but completion and settlement do not.
 - One `checkpoint_recovery_drill` using an approved disposable target.
 - One coordinator-owned `shadow_aggregation` and one `transition_only` task.
 
@@ -110,6 +112,8 @@ Completion requires an aggregated scenario matrix that covers:
   revalidation;
 - completion-capability failure/fallback behavior without equivalent retry
   waves;
+- source-plan/canonical-state/transition cross-checks and the missing-
+  `worker_done` incident classified as incomplete/not admitted;
 - compatible settlement and proof of no production mutation.
 
 An independent lifecycle reviewer must decide `retain_report_only`,

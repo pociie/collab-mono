@@ -90,6 +90,7 @@ artifacts/loop-architecture/
     context-documentation-governance.md
     github-work-item-contract/
     knowledge-context-contract/
+    instruction-execution-admission-contract/
     work-objective-change-contract/
     tool-adapter-contract/
     operational-observability-contract/
@@ -313,6 +314,11 @@ For creating or reviewing a context-specific loop package:
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.
+24. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
+    when an instruction must be cross-checked against its exact mode catalog,
+    intake decision, Task Root/worktree/Git observation, phase state, authority,
+    completion, retained-resource scope, and settlement evidence without
+    creating runtime authority.
 
 For managing loop packages over time:
 

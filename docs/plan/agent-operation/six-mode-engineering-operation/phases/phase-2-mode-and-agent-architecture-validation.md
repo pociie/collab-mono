@@ -3,7 +3,7 @@
 - Phase ID: `phase-2-mode-and-agent-architecture-validation`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-validation-coordinator`
 - Predecessor phase: `phase-1-contract-and-artifact-responsibility-hardening`
 - Successor phase: `phase-3-shadow-operation-and-recovery-drill`
@@ -37,7 +37,8 @@ lifecycle before any live shadow operation.
 - Exact Phase 1 candidate commit/tree, checkpoint, transition, and validation
   receipts.
 - Current pre-route workflow resolution, six-mode governance/catalog, knowledge
-  and project reference, mode checker/tests, and owner documents.
+  and project reference, instruction execution admission contract/checker,
+  mode checker/tests, and owner documents.
 - Three bounded context capsules: routing/plan policy,
   knowledge/reference/command responsibility, and architecture/change/
   recovery lifecycle.
@@ -100,6 +101,9 @@ All three required lane outputs are delivered and classified `accepted`,
 `rejected`, `superseded`, or `blocked` by one aggregation. Acceptance requires:
 
 - deterministic positive and missing-context coverage for all six modes;
+- admission decisions that detect plan/phase, worktree/Git, authority,
+  canonical-state, transition, completion, or settlement mismatches without
+  claiming runtime enforcement;
 - consistent plan/context/tool policy and artifact responsibility;
 - distinct evidence for every supported workflow pattern and unsupported
   fallback;
@@ -137,10 +141,11 @@ Task/Dispatch state.
 ## Validation
 
 Each lane runs only its declared read-only criteria. The coordinator reruns the
-focused mode checker/test and loop-architecture/plan checks against the exact
-candidate tree, verifies `git status --short` is clean, and compares all lane
-reports to governing source digests. The aggregation itself receives an
-independent consistency review and records the candidate commit/tree.
+focused mode and instruction-admission checkers/tests plus loop-architecture/
+plan checks against the exact candidate tree, verifies `git status --short` is
+clean, and compares all lane reports to governing source digests. The
+aggregation itself receives an independent consistency review and records the
+candidate commit/tree.
 
 ## Retry And Replan
 

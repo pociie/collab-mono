@@ -191,6 +191,50 @@ revision, and fingerprint. A retained row blocks settlement only when the
 current phase owns it and terminal/release evidence proves that it is still
 releasable, pending, or unknown.
 
+### Instruction execution admission
+
+Before a material execution, a new writer wave, or a phase transition, bind
+the instruction to the current six-mode catalog; the independently evidenced
+`issue-execution-intake/v2` `execute_now` decision for a mutating mode;
+requested and observed Task
+Root/worktree/HEAD/tree; capability and authority evidence; separate roadmap
+source plan/revision, source-phase projection, and canonical-phase projection;
+predecessor disposition; stage-appropriate contiguous transition evidence;
+assignment acknowledgements; output and validation contract; completion
+signal; and per-resource settlement through the report-only
+[Instruction Execution Admission Contract](../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md).
+
+Run the project command against the runtime-local packet:
+
+```sh
+node artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
+```
+
+`report_only_candidate` is decision support, not permission or acceptance.
+`require_context` keeps the pre-execution boundary closed until missing facts
+are supplied. `not_admitted` fences the effect or transition, and
+`legacy_unverified` preserves backward compatibility without v1 verification.
+`loop` and `orchestration` inherit the `single_task` exact-target,
+single-writer, bounded workspace, and effect-authority rules. The intake
+decision establishes readiness only; neither it nor this report grants effect
+authority. Every referenced owner, checkpoint, transition, snapshot,
+completion, and settlement item must resolve through unique, fresh,
+role-appropriate evidence. During pre-execution, current resources may not be
+completed, released, or retained. A distinguishable `pre_existing` retained
+resource is compatible only with an evidenced retention owner, sanitized
+reason, wake condition, and settlement receipt.
+Require a non-empty transition chain for `phase_transition` or a changed
+source-phase/canonical-phase ID, state, revision, or digest, with endpoints
+anchored to both projections. Permit an empty chain only for an initial
+same-projection `pre_execution` packet that explicitly records a not-applicable
+predecessor. Do not compare the roadmap source-plan revision/digest to the
+canonical phase projection.
+Re-run admission immediately before each parallel wave; changed worktree,
+HEAD/tree, assignment set, governing digest, capability, authority, phase
+state, or resource inventory invalidates the wave fence. Keep exact mutable
+selectors in the runtime-local envelope and never store raw prompts,
+transcripts, credentials, or private reasoning in a tracked packet.
+
 ## Lifecycle Hook Gate
 
 Use the provider-neutral

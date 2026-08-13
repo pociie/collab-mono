@@ -50,6 +50,55 @@ context, selected plan, or bounded generated artifact. It need not become a
 new durable wiki page. `communication` is the exception because a direct
 answer may intentionally have no workspace or execution context.
 
+## Instruction Execution Admission
+
+Mode selection is not execution admission. Before a material execution or
+after a completion claim, a consumer may supply an
+`instruction-execution-admission/v1` packet to the report-only
+[Instruction Execution Admission Contract](../package/instruction-execution-admission-contract/README.md).
+The packet keeps structural validity separate from operational verification
+and binds:
+
+- sanitized instruction identity, content digest, and revision;
+- one selected mode and the exact operation-catalog digest;
+- `pre_execution`, `post_execution`, or `phase_transition` evaluation stage;
+- requested versus observed Task Root/worktree/HEAD/tree;
+- capability and separately owned effect-authority evidence;
+- an independently evidenced `issue-execution-intake/v2` `execute_now`
+  decision for mutating modes, without treating readiness as effect authority;
+- separately bound roadmap plan revision, source-phase projection, canonical
+  phase projection and revision, checkpoint, predecessor disposition, and
+  stage-appropriate contiguous transition evidence without treating a
+  projection as authority;
+- assignment acknowledgement, output and validation, completion signal,
+  Dispatch completion, release disposition, and per-resource settlement;
+- a unique evidence index that resolves the exact digest, fresh origin, and
+  role-appropriate evidence for each owner, plan, checkpoint, transition,
+  snapshot, completion, and settlement ref;
+- deterministic integrity without raw prompts, transcripts, credentials,
+  private reasoning, or runtime-private locators.
+
+The report kind is `instruction-execution-admission-report/v1`, with decision
+`report_only_candidate`, `require_context`, `not_admitted`, or
+`legacy_unverified`. Every result remains `report_only`, has
+`authorityEffect: none`, and sets `acceptedAsEvidence: false`. Self-report,
+mode selection, or a report-only recommendation cannot create effect authority,
+accept output, advance a phase, or settle a resource. Legacy evidence that does
+not opt into v1 remains backward compatible and unverified.
+
+`loop` and `orchestration` inherit every `single_task` exact-target,
+single-writer, bounded workspace, and effect-authority requirement. In
+pre-execution, current resources cannot already be completed, released, or
+retained. A distinguishable `pre_existing` retained resource is compatible
+only when it names a separately evidenced retention owner, sanitized reason,
+wake condition, and settlement receipt; every other pre-existing settlement
+state is fenced.
+Transition evidence is non-empty for `phase_transition` or a changed
+source-phase/canonical-phase ID, state, revision, or digest, and its endpoints
+bind those projections. An empty chain is valid only for same-projection
+`pre_execution` with an explicit not-applicable predecessor. Roadmap plan
+revision is not a phase-projection comparison field.
+
 ## Mode Profiles
 
 ### Communication

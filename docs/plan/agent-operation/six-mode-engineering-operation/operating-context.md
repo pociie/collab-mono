@@ -20,6 +20,26 @@ base are:
 This plan does not duplicate those owners. It records why and how this project
 will reconcile, validate, and adopt them.
 
+## Bootstrap Provenance And Local Binding
+
+The seven-file source plan bundle was observed read-only at source HEAD
+`2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7` and tree
+`53059dd8eeda0bd24f0368aa593d757eb0b37b19`. Its recorded aggregate
+`7abba967861612f452846cb11886d05a8a6bd2b57f01e5e12d006c78a9d65a85`
+is exactly reproducible from the source worktree root and intentionally binds
+repository-root-relative path strings. The seven raw per-file SHA-256 values
+in the sanitized Phase 0 reference are also bound source inputs. A
+path-normalized successor manifest over those values produces
+`c1895858ac89b9c82c46840957d8d062f775ec83442a65fdf6351691774eb518`.
+The source worktree remains read-only and has `authorityEffect: none`.
+
+Tracked plan documents bind only symbolic topology and ownership:
+`dedicated_task_root_required`, `task_root_single_writer`, and
+`local-execution-envelope:runtime-only`. Exact local paths, Run, Task,
+Dispatch, terminal, and mutable assignment state exist only in the ignored
+canonical state namespace. Neither the symbolic binding nor its local envelope
+grants acceptance, integration, provider, or enforcement authority.
+
 ## Authority And Artifact Responsibilities
 
 | Surface                                                        | Responsibility in this work                                                                              | Must not contain or decide                                                   |
@@ -59,16 +79,32 @@ Observed facts relevant to planning are:
   which 451 used Orca-managed worktrees and 71 used the main checkout;
 - the selected base `2b7c20cc` is a clean report-only six-mode candidate based
   on the integration line and is also the head of the PR #88 worktree;
-- the adjacent domain-team operation candidate `11ccb8c` may overlap knowledge
-  and reference integration surfaces;
+- the 2026-08-13 bootstrap snapshot observed Draft PR #89 at
+  `16265c09aa9467b2f570d52a1cd7296a937fe8b5`; that exact head is historical
+  calibration evidence only, while the durable boundary classifies PR #89 as
+  parallel rather than an ancestry input and fences
+  `artifacts/knowledge/index.md` and `docs/reference/index.md`;
 - a prior Orca worker-completion smoke placed the worker and accepted input but
   did not produce `worker_done` or complete resource release. Its declared
   coordinator-only fallback was therefore the only credible completion path.
 
-These facts are calibration evidence, not productivity measures. Counts can
-change and must be refreshed in Phase 0. Branch names, commit counts, terminal
-counts, and worktree lineage are signals only; they do not prove a mode,
-workflow pattern, delivery state, or acceptance.
+These facts are calibration evidence, not productivity measures. Counts and
+mutable provider values can change and must be refreshed in Phase 0. A
+read-only validation snapshot at `2026-08-13T11:56Z` observed PR #89 at
+`320a2ef95e73ab41daa6556d6fc2ddc7f8ca89f5` with 43 changed paths, the same
+base and parallel relationship, the same two PR #88 intersections, and zero
+overlap with Phase 1 owned paths. Those exact values are also historical
+evidence only. Branch names, commit counts, terminal counts, and worktree
+lineage are signals only; they do not prove a mode, workflow pattern, delivery
+state, or acceptance.
+
+Immediately before validation, transition, or admission, the local execution
+envelope must capture PR #89's fresh head and base, a digest of its current
+changed-path set, its current PR #88 intersection, and its current Phase 1
+owned-path overlap. Head-only or changed-path count drift requires evidence
+refresh without tracked-plan mutation when the base, parallel relationship,
+two fenced indexes, zero owned-scope overlap, and authority boundary remain
+unchanged. Drift in any of those stable facts requires replan.
 
 ## Existing Gap And Immediate Improvement
 
@@ -83,7 +119,18 @@ phases and reports dozens of findings.
 The new plan directory closes that operational gap without rewriting planning
 history. It provides exactly one active roadmap, exactly one selected phase,
 one complete contract per executable phase, canonical mutable-state refs,
-bounded retries, transition gates, worker settlement, and recovery rules.
+bounded retries, transition gates, worker settlement, and recovery rules. The
+bounded implementation slice additionally introduces report-only instruction
+execution admission so an instruction cannot be represented as executable from
+mode selection alone: supplied plan/phase, exact worktree/Git, authority,
+canonical-state, transition, completion, and settlement evidence must agree.
+
+The current user authorization covers that bounded implementation and one
+stacked Draft PR. It does not authorize runtime/tool/provider hard enforcement,
+merge, deployment, destructive recovery, or direct writes to protected
+branches. The Draft PR initially targets the PR #88 head branch and is
+retargeted to `integration` only after provider read-back proves #88 merged and
+the target contains its accepted contribution.
 
 ## Structural Mode Resolution
 
@@ -281,18 +328,22 @@ external-effect state before transition.
 | predecessor plan is not phase-contract compliant           | no reliable selected phase or transition                                  | this new directory supplies the active roadmap and complete phase contracts without rewriting history                     |
 | prior worker smoke did not reach completion/release        | false orchestration completion and leaked resources                       | Phase 2 requires exact completion-capability smoke; fallback occurs before activation and equivalent waves are prohibited |
 | mode and architecture can be conflated                     | fan-out may run under investigation or loop without orchestration context | structural precedence and five-state pattern evidence are validated together                                              |
-| mutable status can leak into plans                         | stale roadmaps appear executable                                          | all live state moves to `.collab/memory` and transitions are digest-bound                                                 |
+| mutable status can leak into plans                         | stale roadmaps appear executable                                          | all live state and current provider observations move to `.collab/memory`; tracked exact heads/counts remain historical   |
 | new instructions can split nested loop goals               | lanes continue against incompatible objectives                            | change-impact packet, one successor revision, acknowledgements, fencing, and scoped validation invalidation               |
-| parallel branches touch shared knowledge/reference indexes | silent semantic conflict during integration                               | Phase 0 orders predecessors and Phase 1 uses one serialized writer per conflict domain                                    |
+| parallel branches touch shared knowledge/reference indexes | silent semantic conflict during integration                               | PR #89 owns the parallel index edits; Phase 1 fences both shared indexes and uses one serialized writer elsewhere         |
 | tool flags and runtime capabilities drift                  | stale command recipes appear executable                                   | version-aware knowledge profiles plus installed-help and completion smoke at each phase                                   |
 | session history can contain private content                | excessive durable context and disclosure                                  | metadata-minimum aggregation; no transcript body as routine knowledge                                                     |
 | session resume can select or empower the wrong work        | wrong-context effects and authority leakage                               | explicit session identity/revision, primary-mode rebind, and independent effect authority                                 |
 
 ## Phase-0 Readiness Decision Boundary
 
-The current work is a docs-first plan bootstrap, not Phase 0 completion. Phase 0
-may start only after these plan files pass the phase-contract, readiness,
-format, and link checks and the resulting plan-bootstrap candidate is accepted
-as its immutable input. Its output is an evidence-backed predecessor and
-baseline decision in `.collab/memory`, followed by a digest-bound transition or
-a typed block. It cannot make source, integration, or external effects.
+The current work is a docs-first plan bootstrap plus read-only Phase 0
+investigation, not Phase 0 acceptance or transition. The target-local executor
+may commit the selected plan and immutable sanitized predecessor/scope
+reference together after phase-contract, readiness, format, and link checks.
+That exact commit/tree then becomes the candidate for independent review and a
+digest-bound transition or typed block. Mutable evidence remains in
+`.collab/memory`, including the fresh PR #89 head/base/change-set digest and
+recomputed overlaps required immediately before validation or transition;
+this bootstrap cannot make reusable-contract, product, runtime, provider,
+integration, or external effects.

@@ -3,7 +3,7 @@
 - Phase ID: `phase-4-acceptance-integration-and-settlement`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-integration-owner`
 - Predecessor phase: `phase-3-shadow-operation-and-recovery-drill`
 - Successor phase: `none`
@@ -28,10 +28,12 @@ phase.
 - Worktree settlement and shared-worktree preflight authorize one serialized
   integration owner.
 - Branch-operation governance explicitly resolves the repository, candidate
-  branch, Git base, integration target, push remote, and PR target; no value is
-  inferred from Orca lineage or remote naming.
-- Integration capability is approved. Push/PR/publication capability is
-  separately approved or explicitly outside the phase outcome.
+  branch, PR #88 predecessor head, push remote, initial stacked Draft PR target,
+  and later `integration` retarget condition; no value is inferred from Orca
+  lineage or remote naming.
+- Integration capability and one stacked Draft PR are approved by the current
+  user authorization. Merge, deployment, direct protected-branch writes, and
+  runtime/tool/provider enforcement remain denied.
 
 ## Inputs And Evidence
 
@@ -59,13 +61,16 @@ phase.
   resources owned by another plan.
 - Push, PR creation/update, merge, or publication without the corresponding
   explicit capability decision.
+- Any edit to `artifacts/knowledge/index.md` or `docs/reference/index.md` while
+  the PR #89 fence remains active.
 - Claiming delivery, acceptance, or plan completion from a local commit alone.
 
 ## Allowed Task Kinds
 
 - One `integration_preflight` and one serialized `integration_candidate` task.
 - One `target_tree_validation` and one independent `acceptance_review`.
-- Conditional `external_delivery` only after exact target authorization.
+- One conditional `external_delivery` limited to creating/updating the same
+  stacked Draft PR and later retargeting it after PR #88 merge read-back.
 - One `resource_settlement` and one `transition_only` completion task.
 
 No parallel integration writer, new feature, broad conflict rewrite,
@@ -77,7 +82,8 @@ allowed.
 Use a one-owner `pipeline` within the overall `loop`: resolve exact targets ->
 capture safety checkpoint -> integrate accepted contributions -> resolve only
 owned conflicts -> validate exact target tree -> independent acceptance ->
-optional authorized delivery -> per-resource settlement -> completion
+authorized stacked Draft delivery -> PR #88 settlement/read-back -> conditional
+retarget and diff revalidation -> per-resource settlement -> completion
 transition. No multi-agent architecture is required; a read-only independent
 reviewer does not create a second material contribution unit.
 
@@ -103,6 +109,9 @@ Completion requires:
 - independent acceptance bound to that tree;
 - delivery explicitly acknowledged or explicitly recorded as outside the
   completed plan;
+- the single Draft PR initially targets `agent/ai-execution-mode-operation`;
+  after PR #88 merges it is retargeted to `integration` and its resulting diff
+  is revalidated before completion;
 - all current-plan resources terminally compatible or explicitly retained with
   owner/reason/wake condition;
 - a final canonical snapshot and digest-bound completion transition;
@@ -155,9 +164,9 @@ Change Impact Review and a new phase revision. Three rejections require HITL.
 
 Record target/delivery owner, exact ref or request digest, missing condition,
 and wake event. Preserve the accepted integration checkpoint and do not repeat
-push/PR/merge requests against unchanged state. If external delivery is not
-authorized, record it as outside the plan rather than as a blocker to local
-acceptance when the roadmap permits that outcome.
+push/PR/merge requests against unchanged state. An unchanged open/unmerged PR
+#88 is a delivery blocker after the stacked Draft PR exists; wait for its merge
+read-back rather than creating another PR or retargeting early.
 
 ## Transition And Successor
 

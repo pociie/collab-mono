@@ -10,7 +10,7 @@
 - Tags: `AI execution mode, agent architecture, context, plan, checkpoint, rollback, reassessment`
 - Last reviewed: `2026-08-13`
 - Review cadence: `90 days or on execution-mode, workflow-resolution, or recovery-contract change`
-- Content revision: `ai-execution-mode-operation/v1`
+- Content revision: `ai-execution-mode-operation/v2`
 
 ## Summary
 
@@ -31,14 +31,15 @@ owner documents, plans, validation, or delivery policy.
 
 ## Knowledge Claims
 
-| Claim ID                                | Epistemic kind | Reusable roles         | Statement                                                                                                                                                                        | Confidence | Source refs                                                         |
-| --------------------------------------- | -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| `claim:mode:structural-selection`       | procedure      | classifier, planner    | Select the highest-precedence complete structural shape; names, branch labels, model strength, and terminal counts are signals rather than sufficient selection evidence.        | high       | `source:local:mode-operation`, `source:local:ai-execution`          |
-| `claim:mode:context-minimum`            | procedure      | context, constraint    | Every non-communication mode needs reconstructable objective, sources, target revision, knowledge selection, execution surface, capability decisions, output, and stop evidence. | high       | `source:local:mode-operation`, `source:local:knowledge-governance`  |
-| `claim:mode:pattern-activation`         | procedure      | architecture, evidence | Pattern compatibility is not runtime activation; activation requires pattern-specific assignments, outputs, aggregation or routing, and execution-surface evidence.              | high       | `source:local:mode-operation`, `source:knowledge:pattern-selection` |
-| `claim:mode:adjacent-reassessment`      | procedure      | planner, coordinator   | Promote through adjacent primary modes so each newly required context, plan, capability, and evidence boundary is evaluated; session control remains a separate branch.          | high       | `source:local:mode-operation`, `source:local:objective-change`      |
-| `claim:mode:change-recovery`            | procedure      | coordinator, recovery  | Freeze affected mutation, map dependency impact, checkpoint, publish one revision, rebind affected work, and reconcile ownership and validation before resuming.                 | high       | `source:local:objective-change`, `source:local:checkpoint-recovery` |
-| `claim:mode:knowledge-responsibilities` | procedure      | context, knowledge     | Common contracts, reusable knowledge, project-purpose compositions, and mutable execution state require distinct stores and must be joined through revision-bound references.    | high       | `source:local:knowledge-governance`, `source:local:mode-operation`  |
+| Claim ID                                | Epistemic kind | Reusable roles         | Statement                                                                                                                                                                                            | Confidence | Source refs                                                         |
+| --------------------------------------- | -------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
+| `claim:mode:structural-selection`       | procedure      | classifier, planner    | Select the highest-precedence complete structural shape; names, branch labels, model strength, and terminal counts are signals rather than sufficient selection evidence.                            | high       | `source:local:mode-operation`, `source:local:ai-execution`          |
+| `claim:mode:context-minimum`            | procedure      | context, constraint    | Every non-communication mode needs reconstructable objective, sources, target revision, knowledge selection, execution surface, capability decisions, output, and stop evidence.                     | high       | `source:local:mode-operation`, `source:local:knowledge-governance`  |
+| `claim:mode:pattern-activation`         | procedure      | architecture, evidence | Pattern compatibility is not runtime activation; activation requires pattern-specific assignments, outputs, aggregation or routing, and execution-surface evidence.                                  | high       | `source:local:mode-operation`, `source:knowledge:pattern-selection` |
+| `claim:mode:adjacent-reassessment`      | procedure      | planner, coordinator   | Promote through adjacent primary modes so each newly required context, plan, capability, and evidence boundary is evaluated; session control remains a separate branch.                              | high       | `source:local:mode-operation`, `source:local:objective-change`      |
+| `claim:mode:change-recovery`            | procedure      | coordinator, recovery  | Freeze affected mutation, map dependency impact, checkpoint, publish one revision, rebind affected work, and reconcile ownership and validation before resuming.                                     | high       | `source:local:objective-change`, `source:local:checkpoint-recovery` |
+| `claim:mode:knowledge-responsibilities` | procedure      | context, knowledge     | Common contracts, reusable knowledge, project-purpose compositions, and mutable execution state require distinct stores and must be joined through revision-bound references.                        | high       | `source:local:knowledge-governance`, `source:local:mode-operation`  |
+| `claim:mode:instruction-admission`      | procedure      | planner, coordinator   | Mode selection does not admit execution; a report-only admission packet may cross-check exact worktree/Git, phase, authority, completion, and settlement evidence while remaining non-authoritative. | high       | `source:local:instruction-admission`, `source:local:mode-operation` |
 
 ## Sources And Provenance
 
@@ -50,6 +51,7 @@ owner documents, plans, validation, or delivery policy.
 | `source:local:knowledge-governance`  | owner-document | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                                                    | current branch revision  | `claim:mode:context-minimum`, `claim:mode:knowledge-responsibilities` | does not select a task mode                                  |
 | `source:local:objective-change`      | owner-document | [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)                      | current branch revision  | `claim:mode:adjacent-reassessment`, `claim:mode:change-recovery`      | applies after an accepted objective revision exists          |
 | `source:local:checkpoint-recovery`   | owner-document | [Work History, Checkpoint, And Recovery Contract](../../loop-architecture/package/work-history-checkpoint-recovery-contract.md) | current branch revision  | `claim:mode:change-recovery`                                          | recovery authority and live adapter evidence remain separate |
+| `source:local:instruction-admission` | owner-document | [Instruction Execution Admission Contract](../../loop-architecture/package/instruction-execution-admission-contract/README.md)  | v1 report-only contract  | `claim:mode:instruction-admission`                                    | packet and report cannot authorize or enforce execution      |
 
 ## Verification Record
 
@@ -76,6 +78,43 @@ owner documents, plans, validation, or delivery policy.
    project-purpose reference. Command availability never grants authority.
 7. Record completion according to the selected mode and keep worker, commit,
    delivery, acceptance, and lifecycle settlement as separate states.
+
+## Instruction Admission Procedure
+
+1. Preserve a sanitized instruction ID, revision, and content digest; exclude
+   sensitive instruction and session content from admission evidence.
+2. Bind the selected six-mode catalog revision and evaluation stage. For a
+   mutating mode, compose an independently evidenced
+   `issue-execution-intake/v2` `execute_now` decision; readiness remains
+   distinct from effect authority, and the checker does not derive the intake
+   decision.
+3. For executable modes, compare requested and observed Task
+   Root/worktree/HEAD/tree and stop on mismatch.
+4. Keep roadmap source plan/revision, source-phase projection, canonical-phase
+   projection/revision, checkpoint, and transition records separate; verify
+   each revision against its owner, compare phase projections rather than the
+   roadmap to canonical state, and bind transition endpoints to both
+   projections. Require a non-empty chain for a phase transition or changed
+   source-phase/canonical-phase ID, state, revision, or digest; permit an empty
+   chain only for same-projection pre-execution with an explicit not-applicable
+   predecessor.
+5. Resolve each owner, capability, plan, checkpoint, transition, snapshot,
+   validation, completion, and settlement reference through one unique, fresh,
+   role-appropriate evidence-index entry and match exact supplied digests.
+6. Preserve assignment acknowledgement, output delivery, validation,
+   completion signal, Dispatch completion, release, and resource settlement as
+   independent evidence.
+7. Require separately sourced capability and effect-authority evidence. A
+   self-report or report-only packet cannot supply it.
+8. Apply the exact-target, single-writer, bounded workspace, and effect-
+   authority rules to `single_task`, `loop`, and `orchestration`. Pre-execution
+   rejects current completed, released, or retained resources. It permits a
+   distinguishable `pre_existing` retained resource only with a separately
+   evidenced retention owner, sanitized reason, wake condition, and settlement
+   receipt.
+9. Treat `report_only_candidate` as decision support, `require_context` as a
+   closed pre-execution boundary, `not_admitted` as a fence, and
+   `legacy_unverified` as backward-compatible non-opt-in evidence.
 
 ## Mode And Architecture Guide
 
@@ -131,6 +170,9 @@ worktree, session, and external-effect state reconcile.
 mode`, `orchestration mode`, `session control`, `mode selection`, `new
 instruction`, `replan`, `checkpoint`, `rollback`, `agent architecture`,
 `execution surface`.
+`instruction admission`, `report_only_candidate`, `require_context`,
+`not_admitted`, `legacy_unverified`, `worktree mismatch`, `worker_done`,
+`resource settlement`.
 
 ## Unknowns And Conflicts
 
@@ -143,7 +185,9 @@ an explicit degraded or promotion decision rather than inferring support.
 
 Refresh when the mode catalog, pre-route architecture vocabulary, capability
 catalog, evidence policy, objective-change contract, checkpoint contract, or a
-consumer adapter changes. Revalidate runtime parity before enforcement.
+consumer adapter changes. Also refresh when the instruction-admission schema,
+checker semantics, target-identity fields, completion signal, or settlement
+model changes. Revalidate runtime parity before enforcement.
 
 ## Non-Authority Boundary
 
@@ -154,5 +198,7 @@ activated.
 
 ## Change History
 
+- 2026-08-13: Revision v2 added report-only instruction execution admission,
+  provenance, decision meanings, retrieval cues, and invalidation triggers.
 - 2026-08-13: Established portable six-mode selection, context, architecture,
   reassessment, and recovery operation guidance.

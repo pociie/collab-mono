@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "instruction-execution-admission-matrix/v1",
+  "catalogDigest": "sha256:6da7c17e982d24c47a60d8c7c9a61b35db42b637949d1307f33fee082abf820c",
+  "cases": [
+    {
+      "caseId": "communication-positive",
+      "mode": "communication",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "investigation-positive",
+      "mode": "investigation",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "single-task-positive",
+      "mode": "single_task",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "loop-positive",
+      "mode": "loop",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "orchestration-positive",
+      "mode": "orchestration",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "session-control-positive",
+      "mode": "session_control",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDecision": "report_only_candidate"
+    },
+    {
+      "caseId": "communication-negative",
+      "mode": "communication",
+      "polarity": "negative",
+      "mutation": "add_target",
+      "expectedDecision": "not_admitted",
+      "expectedFinding": "mode_target_forbidden"
+    },
+    {
+      "caseId": "investigation-negative",
+      "mode": "investigation",
+      "polarity": "negative",
+      "mutation": "grant_writer_authority",
+      "expectedDecision": "not_admitted",
+      "expectedFinding": "investigation_writer_authority_forbidden"
+    },
+    {
+      "caseId": "single-task-negative",
+      "mode": "single_task",
+      "polarity": "negative",
+      "mutation": "remove_task_acknowledgement",
+      "expectedDecision": "require_context",
+      "expectedFinding": "task_acknowledgement_missing"
+    },
+    {
+      "caseId": "loop-negative",
+      "mode": "loop",
+      "polarity": "negative",
+      "mutation": "break_transition_chain",
+      "expectedDecision": "not_admitted",
+      "expectedFinding": "transition_chain_gap"
+    },
+    {
+      "caseId": "orchestration-negative",
+      "mode": "orchestration",
+      "polarity": "negative",
+      "mutation": "remove_second_assignment",
+      "expectedDecision": "require_context",
+      "expectedFinding": "assignment_count_insufficient"
+    },
+    {
+      "caseId": "session-control-negative",
+      "mode": "session_control",
+      "polarity": "negative",
+      "mutation": "drift_session_revision",
+      "expectedDecision": "not_admitted",
+      "expectedFinding": "session_revision_mismatch"
+    }
+  ]
+}
