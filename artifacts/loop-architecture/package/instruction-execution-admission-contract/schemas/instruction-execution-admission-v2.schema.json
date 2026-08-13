@@ -1,0 +1,707 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "instruction-execution-admission-v2.schema.json",
+  "title": "Instruction Execution Admission v2 provenance overlay",
+  "type": "object",
+  "required": ["kind", "schemaVersion", "provenance"],
+  "properties": {
+    "kind": { "const": "instruction-execution-admission/v2" },
+    "schemaVersion": { "const": 2 },
+    "provenance": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "currentEnvelopeRef",
+            "currentRunRef",
+            "currentObjectiveRef",
+            "currentObjectiveRevision",
+            "currentSessionRef",
+            "currentSessionRevision",
+            "currentRecoveryEpoch",
+            "envelopes",
+            "rejectionGate",
+            "sessionTransition",
+            "hitl",
+            "handoff",
+            "objectiveChange",
+            "recovery",
+            "privacy",
+            "bindings"
+          ],
+          "properties": {
+            "currentEnvelopeRef": { "$ref": "#/$defs/ref" },
+            "currentRunRef": { "$ref": "#/$defs/ref" },
+            "currentObjectiveRef": { "$ref": "#/$defs/ref" },
+            "currentObjectiveRevision": { "$ref": "#/$defs/id" },
+            "currentSessionRef": { "$ref": "#/$defs/ref" },
+            "currentSessionRevision": { "$ref": "#/$defs/id" },
+            "currentRecoveryEpoch": { "$ref": "#/$defs/id" },
+            "envelopes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/envelope" }
+            },
+            "rejectionGate": { "$ref": "#/$defs/rejectionGate" },
+            "sessionTransition": {
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/sessionTransition" }]
+            },
+            "hitl": {
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/hitl" }]
+            },
+            "handoff": {
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/handoff" }]
+            },
+            "objectiveChange": {
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/objectiveChange" }]
+            },
+            "recovery": {
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/recovery" }]
+            },
+            "privacy": { "$ref": "#/$defs/privacy" },
+            "bindings": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/binding" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/#@+-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/actorKind" },
+        "ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "instructionProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instructionId", "revision", "contentDigest"],
+      "properties": {
+        "instructionId": { "$ref": "#/$defs/id" },
+        "revision": { "$ref": "#/$defs/id" },
+        "contentDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelopeRef",
+        "sequence",
+        "actor",
+        "purpose",
+        "channel",
+        "instruction",
+        "runRef",
+        "objectiveRef",
+        "objectiveRevision",
+        "sessionRef",
+        "sessionRevision",
+        "recoveryEpoch",
+        "disposition",
+        "predecessorInstructionRef",
+        "rejectionFingerprint",
+        "rejectionOrdinal",
+        "claims",
+        "targetObservation",
+        "actorEvidenceRef",
+        "actorEvidenceDigest",
+        "lifecycleFreshnessRef",
+        "lifecycleFreshnessDigest",
+        "authority",
+        "causationRefs",
+        "correlationRefs"
+      ],
+      "properties": {
+        "envelopeRef": { "$ref": "#/$defs/ref" },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "actor": { "$ref": "#/$defs/actor" },
+        "purpose": { "$ref": "#/$defs/purpose" },
+        "channel": { "$ref": "#/$defs/channel" },
+        "instruction": { "$ref": "#/$defs/instructionProjection" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/id" },
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "sessionRevision": { "$ref": "#/$defs/id" },
+        "recoveryEpoch": { "$ref": "#/$defs/id" },
+        "disposition": {
+          "enum": ["current", "consumed", "superseded", "rejected", "replay_only"]
+        },
+        "predecessorInstructionRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "rejectionFingerprint": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        },
+        "rejectionOrdinal": { "type": "integer", "minimum": 0 },
+        "claims": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digestRef" }]
+        },
+        "targetObservation": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digestRef" }]
+        },
+        "actorEvidenceRef": { "$ref": "#/$defs/ref" },
+        "actorEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "lifecycleFreshnessRef": { "$ref": "#/$defs/ref" },
+        "lifecycleFreshnessDigest": { "$ref": "#/$defs/digest" },
+        "authority": { "$ref": "#/$defs/authority" },
+        "causationRefs": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "correlationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "purpose": {
+      "enum": [
+        "objective_selection",
+        "objective_change",
+        "recovery_decision",
+        "assignment",
+        "execution_request",
+        "correction_request",
+        "session_pause",
+        "session_resume",
+        "coordinator_handoff",
+        "validator_finding",
+        "hitl_decision",
+        "rollback_request",
+        "delivery_request",
+        "observation",
+        "result_delivery"
+      ]
+    },
+    "channel": {
+      "enum": [
+        "direct_user_input",
+        "supervised_dispatch",
+        "orchestration_message",
+        "sealed_handoff",
+        "validator_report",
+        "decision_gate",
+        "runtime_callback",
+        "provider_readback",
+        "replay",
+        "unverified_terminal_input"
+      ]
+    },
+    "authorityClass": {
+      "enum": [
+        "source",
+        "coordination",
+        "correction",
+        "validation",
+        "acceptance",
+        "workspace_write",
+        "session_control",
+        "hitl_decision",
+        "external_effect",
+        "integration"
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedClasses", "grants", "explicitNonAuthority", "scope"],
+      "properties": {
+        "requestedClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/authorityClass" }
+        },
+        "grants": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/grant" }
+        },
+        "explicitNonAuthority": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/authorityClass" }
+        },
+        "scope": { "$ref": "#/$defs/authorityScope" }
+      }
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorityClass",
+        "ref",
+        "digest",
+        "issuerKind",
+        "issuerRef",
+        "scopeRef",
+        "scopeDigest",
+        "fresh",
+        "revoked"
+      ],
+      "properties": {
+        "authorityClass": { "$ref": "#/$defs/authorityClass" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "issuerKind": { "$ref": "#/$defs/actorKind" },
+        "issuerRef": { "$ref": "#/$defs/ref" },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "fresh": { "type": "boolean" },
+        "revoked": { "type": "boolean" }
+      }
+    },
+    "hitl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionRef",
+        "decisionDigest",
+        "envelopeRef",
+        "decision",
+        "scopeRef",
+        "scopeDigest",
+        "objectiveRevision",
+        "instructionDigest",
+        "rejectionFingerprint",
+        "rejectionOrdinal",
+        "fresh",
+        "revoked"
+      ],
+      "properties": {
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "decisionDigest": { "$ref": "#/$defs/digest" },
+        "envelopeRef": { "$ref": "#/$defs/ref" },
+        "decision": { "enum": ["approve", "reject"] },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "objectiveRevision": { "$ref": "#/$defs/id" },
+        "instructionDigest": { "$ref": "#/$defs/digest" },
+        "rejectionFingerprint": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        },
+        "rejectionOrdinal": { "type": "integer", "minimum": 0 },
+        "fresh": { "type": "boolean" },
+        "revoked": { "type": "boolean" }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handoffRef",
+        "scopeDigest",
+        "capsuleRef",
+        "capsuleDigest",
+        "sourceSessionRef",
+        "targetSessionRef",
+        "checkpoint",
+        "seal",
+        "offer",
+        "delivery",
+        "acceptance",
+        "sourceRelease",
+        "ownershipTransfer",
+        "targetClaim",
+        "revalidation",
+        "accepted",
+        "transferred",
+        "revalidated"
+      ],
+      "properties": {
+        "handoffRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "capsuleRef": { "$ref": "#/$defs/ref" },
+        "capsuleDigest": { "$ref": "#/$defs/digest" },
+        "sourceSessionRef": { "$ref": "#/$defs/ref" },
+        "targetSessionRef": { "$ref": "#/$defs/ref" },
+        "checkpoint": { "$ref": "#/$defs/scopedDigestRef" },
+        "seal": { "$ref": "#/$defs/scopedDigestRef" },
+        "offer": { "$ref": "#/$defs/scopedDigestRef" },
+        "delivery": { "$ref": "#/$defs/scopedDigestRef" },
+        "acceptance": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scopedDigestRef" }]
+        },
+        "sourceRelease": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scopedDigestRef" }]
+        },
+        "ownershipTransfer": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scopedDigestRef" }]
+        },
+        "targetClaim": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scopedDigestRef" }]
+        },
+        "revalidation": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scopedDigestRef" }]
+        },
+        "accepted": { "type": "boolean" },
+        "transferred": { "type": "boolean" },
+        "revalidated": { "type": "boolean" }
+      }
+    },
+    "objectiveChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material",
+        "changeRef",
+        "changeDigest",
+        "priorObjectiveRevision",
+        "impactReview",
+        "checkpoint",
+        "affectedOwnerRefs",
+        "ownerAcknowledgements",
+        "invalidatedEvidenceRefs",
+        "successorObjectiveRevision",
+        "affectedOwnerDigest",
+        "decision"
+      ],
+      "properties": {
+        "material": { "type": "boolean" },
+        "changeRef": { "$ref": "#/$defs/ref" },
+        "changeDigest": { "$ref": "#/$defs/digest" },
+        "priorObjectiveRevision": { "$ref": "#/$defs/id" },
+        "impactReview": { "$ref": "#/$defs/digestRef" },
+        "checkpoint": { "$ref": "#/$defs/digestRef" },
+        "affectedOwnerRefs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "ownerAcknowledgements": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ownerAcknowledgement" }
+        },
+        "invalidatedEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "successorObjectiveRevision": { "$ref": "#/$defs/id" },
+        "affectedOwnerDigest": { "$ref": "#/$defs/digest" },
+        "decision": {
+          "enum": ["approve_successor", "approve_pause_and_replan", "approve_owner_transfer"]
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint",
+        "ownerDecision",
+        "decisionEnvelopeRef",
+        "recoveryRef",
+        "scopeDigest",
+        "targetRef",
+        "ownedPathsDigest",
+        "mode",
+        "fromRecoveryEpoch",
+        "toRecoveryEpoch",
+        "historyRewrite"
+      ],
+      "properties": {
+        "checkpoint": { "$ref": "#/$defs/scopedDigestRef" },
+        "ownerDecision": { "$ref": "#/$defs/scopedDigestRef" },
+        "decisionEnvelopeRef": { "$ref": "#/$defs/ref" },
+        "recoveryRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "ownedPathsDigest": { "$ref": "#/$defs/digest" },
+        "mode": {
+          "enum": ["resume", "restore_owned_paths", "fork_from_checkpoint"]
+        },
+        "fromRecoveryEpoch": { "$ref": "#/$defs/id" },
+        "toRecoveryEpoch": { "$ref": "#/$defs/id" },
+        "historyRewrite": { "const": false }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "payloadPolicy",
+        "inlineContent",
+        "managedContentStatus",
+        "managedContentRef",
+        "managedContentDigest",
+        "accessPolicy"
+      ],
+      "properties": {
+        "classification": {
+          "enum": ["synthetic", "sanitized_metadata", "managed_content_ref"]
+        },
+        "payloadPolicy": { "const": "content_free_refs_only" },
+        "inlineContent": { "const": false },
+        "managedContentStatus": {
+          "enum": ["not_applicable", "classified_available", "access_denied", "unavailable"]
+        },
+        "managedContentRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "managedContentDigest": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        },
+        "accessPolicy": {
+          "enum": ["not_applicable", "explicit_owner_authorization_required"]
+        }
+      }
+    },
+    "rejectionGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledgerRef",
+        "ledgerDigest",
+        "basis",
+        "totalCount",
+        "sameFingerprintCount",
+        "fingerprint",
+        "scopeRef",
+        "scopeDigest"
+      ],
+      "properties": {
+        "ledgerRef": { "$ref": "#/$defs/ref" },
+        "ledgerDigest": { "$ref": "#/$defs/digest" },
+        "basis": { "enum": ["none", "total_phase", "same_fingerprint"] },
+        "totalCount": { "type": "integer", "minimum": 0 },
+        "sameFingerprintCount": { "type": "integer", "minimum": 0 },
+        "fingerprint": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "sessionTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "fromSessionRevision",
+        "toSessionRevision",
+        "fromObjectiveRevision",
+        "toObjectiveRevision",
+        "fromRecoveryEpoch",
+        "toRecoveryEpoch",
+        "pauseDecision",
+        "checkpoint",
+        "claimAudit",
+        "targetObservation"
+      ],
+      "properties": {
+        "action": { "enum": ["pause", "resume"] },
+        "fromSessionRevision": { "$ref": "#/$defs/id" },
+        "toSessionRevision": { "$ref": "#/$defs/id" },
+        "fromObjectiveRevision": { "$ref": "#/$defs/id" },
+        "toObjectiveRevision": { "$ref": "#/$defs/id" },
+        "fromRecoveryEpoch": { "$ref": "#/$defs/id" },
+        "toRecoveryEpoch": { "$ref": "#/$defs/id" },
+        "pauseDecision": { "$ref": "#/$defs/digestRef" },
+        "checkpoint": { "$ref": "#/$defs/digestRef" },
+        "claimAudit": { "$ref": "#/$defs/digestRef" },
+        "targetObservation": { "$ref": "#/$defs/digestRef" }
+      }
+    },
+    "ownerAcknowledgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerRef",
+        "ref",
+        "digest",
+        "changeRef",
+        "changeDigest",
+        "priorObjectiveRevision",
+        "successorObjectiveRevision",
+        "affectedOwnerDigest"
+      ],
+      "properties": {
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "changeRef": { "$ref": "#/$defs/ref" },
+        "changeDigest": { "$ref": "#/$defs/digest" },
+        "priorObjectiveRevision": { "$ref": "#/$defs/id" },
+        "successorObjectiveRevision": { "$ref": "#/$defs/id" },
+        "affectedOwnerDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "digestRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "authorityScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest",
+        "runRef",
+        "objectiveRef",
+        "objectiveRevision",
+        "sessionRef",
+        "sessionRevision",
+        "recoveryEpoch",
+        "instructionContentDigest",
+        "targetRef",
+        "targetDigest",
+        "planRef",
+        "planRevision",
+        "phaseRef",
+        "phaseRevision"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/id" },
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "sessionRevision": { "$ref": "#/$defs/id" },
+        "recoveryEpoch": { "$ref": "#/$defs/id" },
+        "instructionContentDigest": { "$ref": "#/$defs/digest" },
+        "targetRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "targetDigest": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        },
+        "planRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "planRevision": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        },
+        "phaseRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "phaseRevision": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        }
+      }
+    },
+    "scopedDigestRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "scopeRef", "scopeDigest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "scopeDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "ref", "digest", "subjectRef", "subjectKind", "scopeRef", "scopeDigest"],
+      "properties": {
+        "role": {
+          "enum": [
+            "instruction_origin",
+            "actor_identity",
+            "causal_predecessor",
+            "correlation_context",
+            "authority_scope",
+            "authority_grant",
+            "hitl_decision",
+            "lifecycle_observation",
+            "rejection_ledger",
+            "rejection_scope",
+            "session_claims",
+            "session_pause_decision",
+            "session_checkpoint",
+            "session_claim_audit",
+            "target_observation",
+            "handoff_checkpoint",
+            "handoff_seal",
+            "handoff_offer",
+            "message_delivery",
+            "handoff_acceptance",
+            "source_release",
+            "ownership_transfer",
+            "target_claim",
+            "handoff_revalidation",
+            "change_impact",
+            "change_checkpoint",
+            "owner_acknowledgement",
+            "recovery_checkpoint",
+            "recovery_decision",
+            "managed_content"
+          ]
+        },
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "subjectKind": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/actorKind" }]
+        },
+        "scopeRef": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "scopeDigest": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        }
+      }
+    },
+    "actorKind": {
+      "enum": [
+        "human_requester",
+        "coordinator",
+        "worker",
+        "validator",
+        "runtime_adapter",
+        "provider_adapter",
+        "unverified_sender"
+      ]
+    }
+  }
+}
