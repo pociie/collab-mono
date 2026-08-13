@@ -1,0 +1,279 @@
+{
+  "kind": "workflow-pattern-observation/v1",
+  "observationId": "observation:workflow-pattern:representative-topology",
+  "observedAt": "2026-08-12T12:00:00Z",
+  "scope": {
+    "repositoryRef": "github:pociie/collab-mono",
+    "objectiveRevisionRef": "objective:representative-topology@revision-1",
+    "phaseId": "topology-contract-convergence",
+    "phaseRevision": 1,
+    "phasePlanDigest": "sha256:phase-plan-example",
+    "deliveryMode": "local_only"
+  },
+  "sourceRefs": [
+    "source:orchestration:sanitized-representative-run",
+    "source:validation:exact-candidate"
+  ],
+  "dataQuality": {
+    "sourceCompleteness": 1,
+    "overallJoinCoverage": 0.7777777778,
+    "clockQuality": "bounded_skew",
+    "limitationCodes": [
+      "dispatch_session_join_partial",
+      "session_usage_join_partial",
+      "usage_not_attributable"
+    ]
+  },
+  "patternExecutions": [
+    {
+      "patternExecutionRef": "pattern-execution:representative-topology@revision-1",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": ["fan_out_fan_in", "generator_validator"],
+      "executionSurface": "orca_orchestration",
+      "selection": {
+        "baselineRef": "baseline:single-coordinator-analysis",
+        "evidenceRefs": ["evidence:independent-mappers-and-bounded-validation"],
+        "expectedBenefitCodes": ["parallel_read_latency", "independent_validation"],
+        "reasonCodes": ["ordered_stage_dependencies", "independent_mapper_inputs"],
+        "rejectedCandidates": [
+          {
+            "candidate": "supervisor",
+            "reasonCodes": ["dynamic_assignment_not_required"]
+          },
+          {
+            "candidate": "hierarchical_delegation",
+            "reasonCodes": ["single_level_ownership_sufficient"]
+          }
+        ]
+      },
+      "states": {
+        "selection": "selected",
+        "activation": "activated",
+        "completion": "completed",
+        "outcome": "accepted",
+        "convergence": "converged"
+      },
+      "bindings": {
+        "pipeline": {
+          "stages": [
+            {
+              "stageId": "parallel-mapping",
+              "inputRefs": ["artifact:shared-topology-evidence"],
+              "outputRefs": ["artifact:mapper-packets"]
+            },
+            {
+              "stageId": "candidate-writing",
+              "inputRefs": ["artifact:mapper-packets"],
+              "outputRefs": ["artifact:topology-candidate"]
+            },
+            {
+              "stageId": "validation-and-correction",
+              "inputRefs": ["artifact:topology-candidate"],
+              "outputRefs": ["artifact:accepted-topology-candidate"]
+            }
+          ]
+        },
+        "fan_out_fan_in": {
+          "laneCount": 2,
+          "sharedInputRefs": ["artifact:shared-topology-evidence"],
+          "packetRefs": ["artifact:mapper-packet-a", "artifact:mapper-packet-b"],
+          "fanInRef": "artifact:mapper-packets",
+          "aggregationRuleRef": "rule:topology-mapper-fan-in"
+        },
+        "generator_validator": {
+          "generatorRef": "role:topology-writer",
+          "validatorRef": "role:topology-validator",
+          "criteriaRefs": ["criteria:topology-acceptance"],
+          "revisionLimit": 3,
+          "attemptCount": 3,
+          "stopPolicyRef": "policy:bounded-generator-validator"
+        }
+      },
+      "contracts": {
+        "inputRefs": ["artifact:shared-topology-evidence"],
+        "outputRefs": ["artifact:accepted-topology-candidate"],
+        "validationRefs": ["validation:topology-accepted-attempt-3"],
+        "aggregationRefs": ["artifact:mapper-packets"]
+      },
+      "handoffs": [
+        {
+          "handoffRef": "handoff:mapper-a-completion",
+          "kind": "completion_signal",
+          "targetCapabilityRef": "capability:dispatch-mapper-a",
+          "idempotencyKeyRef": "idempotency:mapper-a-completion-v1",
+          "payloadRef": "artifact:mapper-packet-a",
+          "sendOutcome": "accepted",
+          "ackOutcome": "acknowledged",
+          "reconciliationOutcome": "not_required",
+          "evidenceRefs": ["receipt:mapper-a-delivery"]
+        },
+        {
+          "handoffRef": "handoff:mapper-b-completion",
+          "kind": "completion_signal",
+          "targetCapabilityRef": "capability:dispatch-mapper-b",
+          "idempotencyKeyRef": "idempotency:mapper-b-completion-v1",
+          "payloadRef": "artifact:mapper-packet-b",
+          "sendOutcome": "accepted",
+          "ackOutcome": "acknowledged",
+          "reconciliationOutcome": "not_required",
+          "evidenceRefs": ["receipt:mapper-b-delivery"]
+        },
+        {
+          "handoffRef": "handoff:validator-acceptance",
+          "kind": "role_output",
+          "targetCapabilityRef": "capability:integration-owner",
+          "idempotencyKeyRef": "idempotency:validator-acceptance-v3",
+          "payloadRef": "validation:topology-accepted-attempt-3",
+          "sendOutcome": "accepted",
+          "ackOutcome": "acknowledged",
+          "reconciliationOutcome": "reconciled",
+          "evidenceRefs": ["receipt:validator-acceptance-delivery"]
+        }
+      ],
+      "projections": {
+        "phase": {
+          "stateClass": "terminal",
+          "state": "completed",
+          "revisionRef": "phase:topology-contract-convergence@revision-1",
+          "observedAt": "2026-08-12T11:55:00Z",
+          "sourceRefs": ["transition:phase-completed"]
+        },
+        "run": {
+          "stateClass": "terminal",
+          "state": "completed",
+          "revisionRef": "run:sanitized-topology@revision-1",
+          "observedAt": "2026-08-12T11:54:00Z",
+          "sourceRefs": ["receipt:run-terminal"]
+        },
+        "task": {
+          "stateClass": "terminal",
+          "state": "completed",
+          "revisionRef": "task-set:sanitized-topology@revision-1",
+          "observedAt": "2026-08-12T11:53:00Z",
+          "sourceRefs": ["receipt:task-set-terminal"]
+        },
+        "worktree": {
+          "stateClass": "terminal",
+          "state": "settled",
+          "revisionRef": "worktree:sanitized-topology@candidate-tree",
+          "observedAt": "2026-08-12T11:56:00Z",
+          "sourceRefs": ["receipt:worktree-settlement"]
+        },
+        "contribution": {
+          "stateClass": "terminal",
+          "state": "integrated",
+          "revisionRef": "contribution:topology@candidate-tree",
+          "observedAt": "2026-08-12T11:52:00Z",
+          "sourceRefs": ["receipt:contribution-integration"]
+        },
+        "pullRequest": {
+          "stateClass": "not_applicable",
+          "state": "not_applicable",
+          "revisionRef": "delivery-mode:local-only",
+          "observedAt": "2026-08-12T11:56:00Z",
+          "sourceRefs": ["scope:local-only-delivery"]
+        },
+        "delivery": {
+          "stateClass": "terminal",
+          "state": "accepted",
+          "revisionRef": "delivery:topology@candidate-tree",
+          "observedAt": "2026-08-12T11:56:00Z",
+          "sourceRefs": ["receipt:local-delivery-accepted"]
+        },
+        "settlement": {
+          "stateClass": "terminal",
+          "state": "settled",
+          "revisionRef": "settlement:topology@revision-1",
+          "observedAt": "2026-08-12T11:57:00Z",
+          "sourceRefs": ["receipt:resource-settlement"]
+        }
+      },
+      "timing": {
+        "wallSeconds": 2940,
+        "queueSeconds": null,
+        "workerSeconds": null,
+        "validationSeconds": null,
+        "fanInSeconds": null,
+        "quality": "derived",
+        "sourceRefs": ["source:orchestration:sanitized-representative-run"]
+      },
+      "usage": {
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "reasoningTokens": null,
+        "totalTokens": null,
+        "attributableTokens": null,
+        "costMinor": null,
+        "currency": null,
+        "attributionState": "partial",
+        "sourceRefs": ["source:codex:session-join-gap"]
+      },
+      "allocationPolicy": "root_total",
+      "joins": {
+        "phaseRun": {
+          "status": "exact",
+          "matchedCount": 1,
+          "eligibleCount": 1,
+          "sourceRefs": ["join:phase-run"]
+        },
+        "runTask": {
+          "status": "exact",
+          "matchedCount": 9,
+          "eligibleCount": 9,
+          "sourceRefs": ["join:run-task"]
+        },
+        "taskDispatch": {
+          "status": "exact",
+          "matchedCount": 9,
+          "eligibleCount": 9,
+          "sourceRefs": ["join:task-dispatch"]
+        },
+        "dispatchSession": {
+          "status": "partial",
+          "matchedCount": 0,
+          "eligibleCount": 9,
+          "sourceRefs": ["join-gap:dispatch-session"]
+        },
+        "sessionUsage": {
+          "status": "partial",
+          "matchedCount": 0,
+          "eligibleCount": 9,
+          "sourceRefs": ["join-gap:session-usage"]
+        },
+        "taskAcceptance": {
+          "status": "exact",
+          "matchedCount": 9,
+          "eligibleCount": 9,
+          "sourceRefs": ["join:task-acceptance"]
+        },
+        "acceptanceContribution": {
+          "status": "exact",
+          "matchedCount": 1,
+          "eligibleCount": 1,
+          "sourceRefs": ["join:acceptance-contribution"]
+        },
+        "contributionDelivery": {
+          "status": "exact",
+          "matchedCount": 1,
+          "eligibleCount": 1,
+          "sourceRefs": ["join:contribution-delivery"]
+        },
+        "deliverySettlement": {
+          "status": "exact",
+          "matchedCount": 1,
+          "eligibleCount": 1,
+          "sourceRefs": ["join:delivery-settlement"]
+        }
+      },
+      "limitationCodes": ["usage_not_attributable"],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "opaque_refs",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true
+  },
+  "authorityEffect": "none"
+}

@@ -94,6 +94,84 @@ If a plan selects agent roles but does not name where these artifacts will be
 written, keep the workflow candidate report-only and do not claim the role-based
 execution is complete.
 
+## Pattern Lifecycle And Outcome Identity
+
+A pattern name is a selection hypothesis, not one boolean execution state.
+Every material pattern execution should carry one stable
+`patternExecutionRef`, the exact objective and phase revision, the primary
+pattern, nested patterns, and these distinct states:
+
+| State       | Required evidence                                                                                     | Must not be inferred from                                   |
+| ----------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `selected`  | evidence signals, expected benefit, simplest viable baseline, rejected candidates and reason codes    | a role or agent catalog                                     |
+| `activated` | pattern-specific input, role/worker start receipts, and required binding materialization              | Task creation, terminal presence, or `input_accepted` alone |
+| `completed` | every required output contract and aggregation/routing artifact                                       | `worker_done` or terminal status alone                      |
+| `accepted`  | validator evidence bound to the exact output and phase revision                                       | completed output or passing unrelated validation            |
+| `converged` | terminal-compatible phase, Run, Task, worktree, contribution, delivery/PR, and settlement projections | acceptance, commit, PR creation, or worktree status alone   |
+
+Pattern metrics use one of these states explicitly. An execution that was not
+selected does not enter an activation denominator. A selected but non-activated
+pattern is distinct from a failed activated pattern. An unmeasured pattern is
+neither successful nor failed.
+
+Primary and nested patterns are non-exclusive. End-to-end reporting uses one
+`root_total` allocation. Component comparison may instead use one declared
+`exclusive_assignment`, but must not sum both views as total token, cost, or
+worker time.
+
+## Pattern-Specific Activation Evidence
+
+Use these minimum records before crediting a pattern as activated or completed:
+
+| Pattern                   | Activation evidence                                                                                               | Completion evidence                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pipeline`                | at least two ordered stages with an explicit output-to-input edge                                                 | each stage output exists and the terminal stage meets its contract                                     |
+| `fan_out_fan_in`          | shared input, at least two independent bounded lanes, and an aggregation rule                                     | every required packet is synthesized, rejected, deferred, or unresolved in one fan-in artifact         |
+| `expert_pool`             | at least two candidate capabilities, selected specialist and route reason, and rejected candidate reasons         | the selected specialist output is accepted and non-selected candidates did not perform equivalent work |
+| `generator_validator`     | separate generator and validator bindings, criteria, revision limit, and stop policy                              | validator accepts an exact attempt or the bounded loop closes as rejected/blocked                      |
+| `supervisor`              | dynamic assignment evidence, worker cap, bounded Task contracts, interruption policy, and final aggregation owner | assigned outputs are synthesized and every worker resource is settled or explicitly retained           |
+| `hierarchical_delegation` | at least two ownership levels, non-overlapping subarea boundaries, escalation and final synthesis contracts       | every level produces local synthesis before the parent-level synthesis and resources settle per level  |
+
+Specialist names do not prove an expert pool. A coordinator with static workers
+does not prove supervision. Task parentage or worktree lineage does not prove a
+hierarchy. Keep these patterns `selected` or `unmeasured` until their distinct
+records materialize.
+
+## Handoff Delivery Evidence
+
+Every inter-role handoff and completion signal should preserve separate,
+idempotent evidence for:
+
+1. intent and exact target Dispatch/capability binding;
+2. bounded input or output reference and revision;
+3. send acceptance or typed rejection;
+4. receiver/coordinator acknowledgement;
+5. canonical Task or phase reconciliation;
+6. fallback or supersession when delivery is rejected, unknown, or stale.
+
+A send attempt, terminal echo, or local `worker_done` is not delivery. A
+rejected completion signal cannot support `completed` or `accepted` unless a
+distinct reconciliation receipt binds the same output to canonical state.
+
+## Pattern Observation And Cost Join
+
+Use the report-only
+[Operational Observability Contract](../package/operational-observability-contract/README.md)
+to record pattern lifecycle and data quality. High-cardinality refs remain in
+the observation/trace record; bounded metric dimensions use the catalog.
+
+Token, cost, and worker-time efficiency require an exact join chain:
+
+```text
+usage -> session -> Dispatch -> Task -> phase revision
+      -> pattern execution -> accepted output -> delivery/convergence
+```
+
+If any required edge is partial or unavailable, report join coverage and the
+missing edge. Do not emit token-per-accepted-outcome, cost-per-success, or a
+pattern efficiency comparison. Separate wall, queue, active-worker,
+validation/rework, and fan-in-wait time; summed worker time is not wall time.
+
 ## Execution Surface Selection
 
 Pattern selection is incomplete when a role-based or parallel pattern does not
@@ -221,6 +299,13 @@ the finding has repeated value, a stable contract, and a rollback path.
 | `hard_gate_too_early`               | Keep the check report-only until lifecycle hardening.                                           |
 | `hidden_memory_dependency`          | Add evidence refs or resume material.                                                           |
 | `technology_leak`                   | Move SDK, socket, storage, filesystem, or provider details to adapter/composition evidence.     |
+| `pattern_state_collapse`            | Record selected, activated, completed, accepted, and converged as separate states.              |
+| `completion_delivery_assumed`       | Require capability, send, acknowledgement, reconciliation, and fallback receipts.               |
+| `pattern_cost_double_count`         | Select root-total or exclusive allocation and do not sum nested executions twice.               |
+| `efficiency_without_outcome_join`   | Report join coverage; withhold token, cost, or time efficiency until the chain is exact.        |
+| `specialist_name_as_expert_pool`    | Require candidate capabilities, route decision, rejected candidates, and selected output.       |
+| `coordinator_name_as_supervisor`    | Require dynamic assignment, worker cap, interruption, aggregation, and settlement evidence.     |
+| `lineage_as_hierarchy`              | Require level ownership, local synthesis, escalation, and final synthesis evidence.             |
 
 ## Stop Conditions
 

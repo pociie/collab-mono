@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-pattern-observation.schema.json",
+  "title": "Workflow pattern observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "observationId",
+    "observedAt",
+    "scope",
+    "sourceRefs",
+    "dataQuality",
+    "patternExecutions",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-pattern-observation/v1" },
+    "observationId": { "$ref": "#/$defs/ref" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repositoryRef",
+        "objectiveRevisionRef",
+        "phaseId",
+        "phaseRevision",
+        "phasePlanDigest",
+        "deliveryMode"
+      ],
+      "properties": {
+        "repositoryRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevisionRef": { "$ref": "#/$defs/ref" },
+        "phaseId": { "$ref": "#/$defs/code" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
+        "phasePlanDigest": { "$ref": "#/$defs/ref" },
+        "deliveryMode": {
+          "enum": ["local_only", "draft_pr", "merged_pr", "external_effect"]
+        }
+      }
+    },
+    "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "dataQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceCompleteness", "overallJoinCoverage", "clockQuality", "limitationCodes"],
+      "properties": {
+        "sourceCompleteness": { "$ref": "#/$defs/ratio" },
+        "overallJoinCoverage": { "$ref": "#/$defs/ratio" },
+        "clockQuality": {
+          "enum": ["synchronized", "bounded_skew", "unknown"]
+        },
+        "limitationCodes": { "$ref": "#/$defs/codes" }
+      }
+    },
+    "patternExecutions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/patternExecution" }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "containsSensitiveData", "highCardinalityRefsExternalized"],
+      "properties": {
+        "classification": { "enum": ["aggregate_only", "opaque_refs"] },
+        "containsSensitiveData": { "const": false },
+        "highCardinalityRefsExternalized": { "const": true }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-#]*$"
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/code" }
+    },
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baselineRef",
+        "evidenceRefs",
+        "expectedBenefitCodes",
+        "reasonCodes",
+        "rejectedCandidates"
+      ],
+      "properties": {
+        "baselineRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "expectedBenefitCodes": { "$ref": "#/$defs/codes" },
+        "reasonCodes": { "$ref": "#/$defs/codes" },
+        "rejectedCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["candidate", "reasonCodes"],
+            "properties": {
+              "candidate": { "$ref": "#/$defs/code" },
+              "reasonCodes": { "$ref": "#/$defs/codes" }
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection", "activation", "completion", "outcome", "convergence"],
+      "properties": {
+        "selection": { "enum": ["selected", "rejected"] },
+        "activation": { "enum": ["activated", "not_activated", "unknown"] },
+        "completion": { "enum": ["completed", "incomplete", "blocked", "unknown"] },
+        "outcome": { "enum": ["accepted", "rejected", "partial", "unknown"] },
+        "convergence": { "enum": ["converged", "diverged", "pending", "unknown"] }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputRefs", "outputRefs", "validationRefs", "aggregationRefs"],
+      "properties": {
+        "inputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputRefs": { "$ref": "#/$defs/refs" },
+        "validationRefs": { "$ref": "#/$defs/refs" },
+        "aggregationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handoffRef",
+        "kind",
+        "targetCapabilityRef",
+        "idempotencyKeyRef",
+        "payloadRef",
+        "sendOutcome",
+        "ackOutcome",
+        "reconciliationOutcome",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "handoffRef": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["work_assignment", "role_output", "completion_signal"] },
+        "targetCapabilityRef": { "$ref": "#/$defs/ref" },
+        "idempotencyKeyRef": { "$ref": "#/$defs/ref" },
+        "payloadRef": { "$ref": "#/$defs/ref" },
+        "sendOutcome": { "enum": ["accepted", "rejected", "unknown"] },
+        "ackOutcome": { "enum": ["acknowledged", "not_acknowledged", "unknown"] },
+        "reconciliationOutcome": {
+          "enum": ["reconciled", "not_reconciled", "not_required", "unknown"]
+        },
+        "fallbackRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stateClass", "state", "revisionRef", "observedAt", "sourceRefs"],
+      "properties": {
+        "stateClass": { "enum": ["terminal", "nonterminal", "unknown", "not_applicable"] },
+        "state": { "$ref": "#/$defs/code" },
+        "revisionRef": { "$ref": "#/$defs/ref" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "projections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "run",
+        "task",
+        "worktree",
+        "contribution",
+        "pullRequest",
+        "delivery",
+        "settlement"
+      ],
+      "properties": {
+        "phase": { "$ref": "#/$defs/projection" },
+        "run": { "$ref": "#/$defs/projection" },
+        "task": { "$ref": "#/$defs/projection" },
+        "worktree": { "$ref": "#/$defs/projection" },
+        "contribution": { "$ref": "#/$defs/projection" },
+        "pullRequest": { "$ref": "#/$defs/projection" },
+        "delivery": { "$ref": "#/$defs/projection" },
+        "settlement": { "$ref": "#/$defs/projection" }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wallSeconds",
+        "queueSeconds",
+        "workerSeconds",
+        "validationSeconds",
+        "fanInSeconds",
+        "quality",
+        "sourceRefs"
+      ],
+      "properties": {
+        "wallSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "queueSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "workerSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "validationSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "fanInSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "quality": { "enum": ["exact", "derived", "inferred", "unavailable"] },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputTokens",
+        "cachedInputTokens",
+        "outputTokens",
+        "reasoningTokens",
+        "totalTokens",
+        "attributableTokens",
+        "costMinor",
+        "currency",
+        "attributionState",
+        "sourceRefs"
+      ],
+      "properties": {
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cachedInputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoningTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "totalTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "attributableTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "costMinor": { "type": ["integer", "null"], "minimum": 0 },
+        "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+        "pricingRef": { "$ref": "#/$defs/ref" },
+        "attributionState": { "enum": ["exact", "partial", "unavailable"] },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "join": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "matchedCount", "eligibleCount", "sourceRefs"],
+      "properties": {
+        "status": { "enum": ["exact", "partial", "unavailable", "not_applicable"] },
+        "matchedCount": { "type": "integer", "minimum": 0 },
+        "eligibleCount": { "type": "integer", "minimum": 0 },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "joins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phaseRun",
+        "runTask",
+        "taskDispatch",
+        "dispatchSession",
+        "sessionUsage",
+        "taskAcceptance",
+        "acceptanceContribution",
+        "contributionDelivery",
+        "deliverySettlement"
+      ],
+      "properties": {
+        "phaseRun": { "$ref": "#/$defs/join" },
+        "runTask": { "$ref": "#/$defs/join" },
+        "taskDispatch": { "$ref": "#/$defs/join" },
+        "dispatchSession": { "$ref": "#/$defs/join" },
+        "sessionUsage": { "$ref": "#/$defs/join" },
+        "taskAcceptance": { "$ref": "#/$defs/join" },
+        "acceptanceContribution": { "$ref": "#/$defs/join" },
+        "contributionDelivery": { "$ref": "#/$defs/join" },
+        "deliverySettlement": { "$ref": "#/$defs/join" }
+      }
+    },
+    "patternExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternExecutionRef",
+        "primaryPattern",
+        "nestedPatterns",
+        "executionSurface",
+        "selection",
+        "states",
+        "bindings",
+        "contracts",
+        "handoffs",
+        "projections",
+        "timing",
+        "usage",
+        "allocationPolicy",
+        "joins",
+        "limitationCodes",
+        "authorityEffect"
+      ],
+      "properties": {
+        "patternExecutionRef": { "$ref": "#/$defs/ref" },
+        "primaryPattern": { "$ref": "#/$defs/pattern" },
+        "nestedPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pattern" }
+        },
+        "executionSurface": {
+          "enum": ["orca_orchestration", "codex_subagent", "local_coordinator_only"]
+        },
+        "selection": { "$ref": "#/$defs/selection" },
+        "states": { "$ref": "#/$defs/states" },
+        "bindings": { "type": "object" },
+        "contracts": { "$ref": "#/$defs/contracts" },
+        "handoffs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/handoff" }
+        },
+        "projections": { "$ref": "#/$defs/projections" },
+        "timing": { "$ref": "#/$defs/timing" },
+        "usage": { "$ref": "#/$defs/usage" },
+        "allocationPolicy": { "enum": ["root_total", "exclusive_assignment"] },
+        "joins": { "$ref": "#/$defs/joins" },
+        "limitationCodes": { "$ref": "#/$defs/codes" },
+        "authorityEffect": { "const": "none" }
+      }
+    }
+  }
+}
