@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This contract defines one provider-neutral, report-only snapshot for checking
+This contract defines provider-neutral, report-only snapshots for checking
 whether worktree, orchestration, work-session, worker, acceptance-gate,
 projection, and activation states describe the same operation truth.
 
@@ -11,6 +11,11 @@ workers, activate routing, or grant authority. Runtime adapters assemble the
 snapshot from public read APIs and CLI JSON. The checker never reads raw
 SQLite, edits generated projections, or treats a projection as mutation
 authority.
+
+Version 2 adds an end-to-end worker lifecycle without reinterpreting v1
+snapshots. Version 1 remains compatibility evidence; only v2 can prove Task
+acknowledgement, completion delivery, Dispatch closure, terminal disposition,
+and resource disposition as separate facts.
 
 ## Contract
 
@@ -50,6 +55,12 @@ All top-level fields except `activation` are required. Empty collections are
 explicit. Missing collections are not interpreted as proof that no task,
 worker, gate, decision, or projection exists.
 
+A v2 snapshot changes only `kind` to
+`runtime-operation-convergence/v2` and requires every worker to carry
+`assignmentRef`, `taskRef`, `dispatchRef`, `instruction`, `completion`,
+`dispatch`, `terminal`, and `resource` objects. Provider-private handles stay in
+the runtime-local envelope; portable refs are opaque.
+
 ## Normalized Fields
 
 ### Worktree And Session
@@ -88,12 +99,20 @@ true for every Task status, including `completed`. The checker emits the typed
 the finding preserves execution success as a separate axis and does not turn
 transport recovery into execution or acceptance evidence.
 
-### Worker Startup
+### Worker Lifecycle
 
 Each worker records `state`, `startupStage`, `startupAgeSeconds`, optional
-`heartbeatAgeSeconds`, `firstAcknowledgedAt`, and `lastHeartbeatAt`.
-Settled workers also record `resourceDisposition` as `released`, `retained`, or
-`transferred`.
+`heartbeatAgeSeconds`, `firstAcknowledgedAt`, and `lastHeartbeatAt`. Version 2
+also binds exact assignment, Task, and Dispatch refs and these independent
+records:
+
+- `instruction`: expected and acknowledged instruction digests, transport
+  receipt, and worker-side Task acknowledgement receipt;
+- `completion`: output-delivery fact, `workerDoneState`, and its receipt;
+- `dispatch`: canonical Dispatch state and terminal transition receipt;
+- `terminal`: presence and disposition;
+- `resource`: release attempt, outcome, receipt or rejection code, final
+  disposition, and reconciliation owner/wake evidence.
 
 Use progressive startup stages:
 
@@ -110,7 +129,27 @@ terminal_created
 ```
 
 An input write or `input_accepted` receipt proves transport only. It does not
-prove authentication, tool readiness, task acknowledgement, or execution.
+prove authentication, tool readiness, Task acknowledgement, or execution. A
+Task acknowledgement binds the exact instruction digest observed by the worker;
+an acknowledgement of another prompt or revision is a mismatch, not progress.
+
+After execution, preserve this sequence without collapsing its edges:
+
+```text
+output delivered -> worker_done accepted -> Dispatch terminal
+  -> terminal disposition -> resource disposition
+```
+
+`worker_done` does not prove validation or release. `worker-stop` is a
+containment action; it does not prove worker completion or resource release.
+Terminal absence proves neither a released provider row nor a released claim.
+
+Release outcomes are `not_attempted`, `pending`, `accepted`, `rejected`, or
+`unknown`. Final dispositions are `unresolved`, `released`, `retained`,
+`transferred`, or `stale_metadata`. A rejected release may become
+`stale_metadata` only when the Dispatch is terminal, terminal absence is proven,
+no process or claim remains, and an owner-bound reconciliation record names the
+provider limitation and wake condition. Until then it is lifecycle divergence.
 
 ### Acceptance Gates
 
@@ -165,6 +204,9 @@ A worktree or session may claim completion only when all of these are true:
    continuation owner and resume condition;
 9. no successfully executed Task has a `transport_failed` or
    `lifecycle_rejected` delivery outcome, regardless of Task status.
+10. for v2, every worker has accepted or reconciled completion and one terminal
+    resource disposition; stopped Dispatches and absent terminals do not
+    substitute for release receipts.
 
 Phase acceptance may precede publication or integration. While either remains
 open, keep the session active and the worktree in an operating or review state;
@@ -173,9 +215,12 @@ implication.
 
 ## Checker Boundary
 
-Use
-`scripts/check_runtime_operation_convergence.py <snapshot.json>` to report
-shape and convergence findings. Findings are advisory by default. Promote a
+Use `scripts/check_runtime_operation_convergence.py <snapshot.json>` to report
+v1 compatibility or v2 lifecycle/convergence findings. Version 2 reports the
+exact missing edge, including transport-without-Task-acknowledgement,
+instruction mismatch, rejected completion, terminal Dispatch without
+completion, release rejection, absent-terminal retained metadata, and
+unresolved disposition. Findings are advisory by default. Promote a
 rule only through lifecycle hardening after adapters, false positives, owner,
 waiver, and rollback behavior are accepted.
 

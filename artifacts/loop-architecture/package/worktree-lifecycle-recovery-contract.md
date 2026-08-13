@@ -224,6 +224,15 @@ Initial closed fingerprints include:
 - `worktree.duplicate_retained_contribution`;
 - `worktree.task_resource_leak`.
 - `worktree.generated_output_provenance_gap`.
+- `worktree.input_transport_without_task_ack`.
+- `worktree.release_rejected_after_dispatch_stop`.
+- `worktree.terminal_absent_retained_row`.
+
+The last two fingerprints remain lifecycle divergence until a provider/runtime
+owner proves final disposition. `worker-stop` and terminal absence never create
+a release receipt. An owner-bound reconciliation may classify stale provider
+metadata only after it proves no live process or claim and records the exact
+rejection plus wake condition.
 
 The report may recommend documentation, contract, hook, checker, adapter, or
 runtime changes. It must not automatically strengthen a policy from one

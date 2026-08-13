@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "instruction-execution-admission.schema.json",
-  "title": "Instruction Execution Admission v1",
+  "title": "Instruction Execution Admission v1 and v2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,8 +29,10 @@
     "integrity"
   ],
   "properties": {
-    "kind": { "const": "instruction-execution-admission/v1" },
-    "schemaVersion": { "const": 1 },
+    "kind": {
+      "enum": ["instruction-execution-admission/v1", "instruction-execution-admission/v2"]
+    },
+    "schemaVersion": { "enum": [1, 2] },
     "packetId": { "$ref": "#/$defs/id" },
     "revision": { "$ref": "#/$defs/id" },
     "status": { "const": "report_only" },
@@ -240,6 +242,53 @@
         }
       }
     },
+    "capabilityProbe": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "digest",
+            "adapterFingerprint",
+            "placement",
+            "taskAcknowledgement",
+            "outputDelivery",
+            "workerDone",
+            "dispatchClosure",
+            "resourceDisposition"
+          ],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "adapterFingerprint": { "$ref": "#/$defs/id" },
+            "placement": { "$ref": "#/$defs/probeState" },
+            "taskAcknowledgement": { "$ref": "#/$defs/probeState" },
+            "outputDelivery": { "$ref": "#/$defs/probeState" },
+            "workerDone": { "$ref": "#/$defs/probeState" },
+            "dispatchClosure": { "$ref": "#/$defs/probeState" },
+            "resourceDisposition": { "$ref": "#/$defs/probeState" }
+          }
+        }
+      ]
+    },
+    "runtimeConvergence": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "kind", "decision"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "kind": { "const": "runtime-operation-convergence-report/v2" },
+            "decision": { "enum": ["converged", "not_converged", "unknown"] }
+          }
+        }
+      ]
+    },
     "resources": {
       "type": "array",
       "items": {
@@ -444,6 +493,15 @@
         "ownerRef": { "$ref": "#/$defs/ref" },
         "role": { "$ref": "#/$defs/id" },
         "inputAcknowledged": { "type": "boolean" },
+        "inputTransportReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "workerTaskAcknowledgementRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "acknowledgedInstructionDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
         "dependencyRefs": {
           "type": "array",
           "uniqueItems": true,
@@ -492,6 +550,9 @@
         "superseded"
       ]
     },
+    "probeState": {
+      "enum": ["verified", "failed", "unknown", "not_applicable"]
+    },
     "evidenceBindingKind": {
       "enum": [
         "source_plan",
@@ -512,6 +573,10 @@
         "retention_owner",
         "wake_condition",
         "validation",
+        "input_transport",
+        "task_acknowledgement",
+        "capability_probe",
+        "runtime_convergence",
         "completion_signal",
         "assignment_completion",
         "dispatch_completion",

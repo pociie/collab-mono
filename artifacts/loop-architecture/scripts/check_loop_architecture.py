@@ -55,6 +55,7 @@ REQUIRED_PATHS = (
     "package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json",
     "package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs",
     "package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs",
+    "package/harness-phase-contract/examples/phase-runtime-release-rejected-after-stop-observation.json",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
     "package/work-history-checkpoint-recovery-contract.md",
@@ -186,6 +187,7 @@ REQUIRED_CONTENT = {
     ),
     "package/runtime-operation-convergence-contract.md": (
         "runtime-operation-convergence/v1",
+        "runtime-operation-convergence/v2",
         "Completion Convergence",
         "Decision Projection Parity",
         "approvalState",
@@ -328,7 +330,9 @@ REQUIRED_CONTENT = {
     ),
     "package/instruction-execution-admission-contract/README.md": (
         "instruction-execution-admission/v1",
+        "instruction-execution-admission/v2",
         "instruction-execution-admission-report/v1",
+        "instruction-execution-admission-report/v2",
         "report_only_candidate",
         "legacy_unverified",
         "issue-execution-intake/v2",

@@ -79,6 +79,14 @@ be a valid `declared_wait`.
 7. Repeat until every expected dispatch is terminal and every worker and claim
    has a recorded disposition.
 
+At the completion boundary, capture immutable snapshots before containment,
+after `worker-stop` or equivalent containment, and after the exact release,
+retain, or transfer attempt. Preserve Task acknowledgement, output delivery,
+`worker_done`, Dispatch state, terminal presence, release request/result, and
+final resource disposition as separate facts. A rejected release after stop
+routes to lifecycle reconciliation; it is never repaired by rewriting the Task
+or treating terminal absence as a release receipt.
+
 ## No-Progress Circuit
 
 Use a configurable checkpoint interval and consecutive-checkpoint limit rather
@@ -108,6 +116,10 @@ than a fixed two-, twenty-, or sixty-minute runtime target.
   and reconcile the lifecycle separately.
 - Do not infer failure from TUI idle, a wait timeout, or absent recent terminal
   output when the declared wait remains valid.
+- Do not create an equivalent dispatch after the same placement,
+  instruction-delivery, completion, or release fingerprint reaches the
+  configured limit. Change the adapter, execution surface, owner, or plan
+  revision before another attempt.
 
 ## Close And Hygiene Check
 

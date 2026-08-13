@@ -537,6 +537,80 @@ function basePacket(mode) {
   return digest(packet);
 }
 
+function upgradeToV2(packet) {
+  packet.kind = 'instruction-execution-admission/v2';
+  packet.schemaVersion = 2;
+  packet.assignments.forEach((item, position) => {
+    item.inputTransportReceiptRef = `receipt:input-transport:${item.role}`;
+    item.workerTaskAcknowledgementRef = `receipt:task-ack:${item.role}`;
+    item.acknowledgedInstructionDigest = packet.instruction.contentDigest;
+    addEvidence(
+      packet,
+      evidence(
+        item.inputTransportReceiptRef,
+        `sha256:${String(position + 6).repeat(64)}`,
+        'runtime_observation',
+        '31',
+        ['input_transport'],
+      ),
+    );
+    addEvidence(
+      packet,
+      evidence(
+        item.workerTaskAcknowledgementRef,
+        `sha256:${String(position + 7).repeat(64)}`,
+        'provider_readback',
+        '32',
+        ['task_acknowledgement'],
+      ),
+    );
+  });
+  if (packet.mode === 'orchestration') {
+    packet.capabilityProbe = {
+      ref: 'probe:synthetic-orchestration',
+      digest: 'sha256:abababababababababababababababababababababababababababababababab',
+      adapterFingerprint: 'adapter-orca-version-1',
+      placement: 'verified',
+      taskAcknowledgement: 'verified',
+      outputDelivery: 'verified',
+      workerDone: 'verified',
+      dispatchClosure: 'verified',
+      resourceDisposition: 'verified',
+    };
+    addEvidence(
+      packet,
+      evidence(packet.capabilityProbe.ref, packet.capabilityProbe.digest, 'validator', '33', [
+        'capability_probe',
+      ]),
+    );
+    packet.runtimeConvergence =
+      packet.evaluationStage === 'pre_execution'
+        ? null
+        : {
+            ref: 'report:synthetic-runtime-convergence',
+            digest: 'sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd',
+            kind: 'runtime-operation-convergence-report/v2',
+            decision: 'converged',
+          };
+    if (packet.runtimeConvergence) {
+      addEvidence(
+        packet,
+        evidence(
+          packet.runtimeConvergence.ref,
+          packet.runtimeConvergence.digest,
+          'validator',
+          '34',
+          ['runtime_convergence'],
+        ),
+      );
+    }
+  } else {
+    packet.capabilityProbe = null;
+    packet.runtimeConvergence = null;
+  }
+  return digest(packet);
+}
+
 function validPacketForEvidenceRole(role) {
   if (
     [
@@ -1304,6 +1378,72 @@ test('complete post-execution orchestration requires and accepts worker_done set
   const report = checkAdmission(settlePostExecution(packet));
   assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
   assert.equal(report.operationallyVerified, true);
+});
+
+test('v2 post-execution orchestration composes Task acknowledgement and runtime convergence', () => {
+  const packet = basePacket('orchestration');
+  settlePostExecution(packet);
+  const report = checkAdmission(upgradeToV2(packet));
+  assert.equal(report.kind, 'instruction-execution-admission-report/v2');
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+  assert.equal(report.operationallyVerified, true);
+});
+
+test('v2 input transport cannot substitute for worker Task acknowledgement', () => {
+  const packet = basePacket('orchestration');
+  upgradeToV2(packet);
+  packet.assignments[0].workerTaskAcknowledgementRef = null;
+  packet.assignments[0].acknowledgedInstructionDigest = null;
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  const ids = report.findings.map(item => item.id);
+  assert.ok(ids.includes('worker_task_acknowledgement_missing'));
+  assert.ok(ids.includes('acknowledged_instruction_digest_missing'));
+});
+
+test('v2 failed completion probe closes orchestration admission', () => {
+  const packet = basePacket('orchestration');
+  upgradeToV2(packet);
+  packet.capabilityProbe.workerDone = 'failed';
+  packet.capabilityProbe.resourceDisposition = 'failed';
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'orchestration_capability_probe_failed'));
+});
+
+test('v2 post-execution orchestration rejects unresolved runtime convergence', () => {
+  const packet = basePacket('orchestration');
+  settlePostExecution(packet);
+  upgradeToV2(packet);
+  packet.runtimeConvergence.decision = 'not_converged';
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'runtime_convergence_not_converged'));
+});
+
+test('v1 admission remains compatible after v2 lifecycle hardening', () => {
+  const packet = basePacket('orchestration');
+  const report = checkAdmission(settlePostExecution(packet));
+  assert.equal(report.kind, 'instruction-execution-admission-report/v1');
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('instruction admission kind and schema version cannot be mixed', () => {
+  const packet = basePacket('orchestration');
+  packet.kind = 'instruction-execution-admission/v2';
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.equal(report.decision, 'not_admitted');
+  assert.ok(report.findings.some(item => item.id === 'instruction_admission_version_mismatch'));
+});
+
+test('v1 cannot carry v2 lifecycle composition fields', () => {
+  const packet = basePacket('orchestration');
+  packet.assignments[0].inputTransportReceiptRef = 'receipt:v2-only';
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.equal(report.decision, 'not_admitted');
+  assert.ok(report.findings.some(item => item.id === 'instruction_admission_version_mismatch'));
 });
 
 test('post-execution accepts explicit fallback evidence for a rejected lifecycle send', () => {

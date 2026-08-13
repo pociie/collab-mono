@@ -275,7 +275,9 @@ For creating or reviewing a context-specific loop package:
     phase needs versioned selection, pricing, usage, and outcome fields.
 12. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
-    must agree before completion.
+    must agree before completion. Use v2 when transport acceptance, worker-side
+    Task acknowledgement, `worker_done`, Dispatch closure, terminal state, and
+    release/disposition must be proven independently.
 13. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
@@ -318,7 +320,9 @@ For creating or reviewing a context-specific loop package:
     when an instruction must be cross-checked against its exact mode catalog,
     intake decision, Task Root/worktree/Git observation, phase state, authority,
     completion, retained-resource scope, and settlement evidence without
-    creating runtime authority.
+    creating runtime authority. Version 2 composes the exact orchestration
+    capability probe and runtime-convergence report; it does not duplicate or
+    mutate their lifecycle facts.
 
 For managing loop packages over time:
 

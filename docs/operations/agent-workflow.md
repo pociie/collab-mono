@@ -204,6 +204,14 @@ assignment acknowledgements; output and validation contract; completion
 signal; and per-resource settlement through the report-only
 [Instruction Execution Admission Contract](../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md).
 
+Use v1 only for compatibility with existing packets. New worker-backed
+orchestration uses v2: bind a transport receipt and a distinct worker-side Task
+acknowledgement plus the acknowledged instruction digest for every assignment;
+bind the exact adapter capability probe before activation; and bind a fresh
+`runtime-operation-convergence-report/v2` after execution. A failed probe or
+non-converged lifecycle is not admitted and cannot be replaced by terminal
+presence or Task status.
+
 Run the project command against the runtime-local packet:
 
 ```sh
@@ -483,7 +491,12 @@ Evaluate these axes independently:
 5. knowledge change validation/publication;
 6. GitHub work-item DoD, child and successor reconciliation;
 7. worker, claim, effect, branch and worktree settlement;
-8. canonical/projection convergence, close checkpoint and final report.
+
+If containment stops a Dispatch and closes its terminal but worker release is
+rejected, preserve all three facts separately. Record lifecycle divergence,
+the rejection code, runtime owner, and wake condition. Do not report the worker
+as released or create an equivalent retry; only an owner-bound reconciliation
+may classify the remaining row as stale provider metadata. 8. canonical/projection convergence, close checkpoint and final report.
 
 After merge and target verification, the knowledge, work-item and resource
 lanes may collect and write through distinct non-overlapping owners in bounded

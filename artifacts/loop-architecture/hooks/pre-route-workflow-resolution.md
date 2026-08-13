@@ -67,7 +67,16 @@ Do not use it to force agent architecture into a small one-step change.
 14. Select improvement dimensions: root-cause discovery, token use, speed,
     quality, governance safety, or reusability.
 15. Add validation refs and stop conditions.
-16. Mark findings report-only unless lifecycle hardening already accepted a hard
+16. For every worker-backed pattern, run one bounded exact-adapter probe that
+    verifies requested/observed worktree and HEAD, worker-side Task instruction
+    acknowledgement, bounded output, `worker_done` acceptance, Dispatch closure,
+    terminal disposition, and resource release/retention/transfer. Preserve each
+    receipt independently; `input_accepted` is transport evidence only.
+17. If the probe fails, keep the pattern selected-but-not-activated, close an
+    unchanged repeated fingerprint, and choose the declared coordinator-only or
+    alternate-adapter fallback only before activation. Otherwise route to replan
+    or a typed blocker.
+18. Mark findings report-only unless lifecycle hardening already accepted a hard
     gate.
 
 ## Output Report
@@ -93,6 +102,8 @@ Record:
 - improvement dimensions and measurement refs;
 - report-only findings;
 - blockers or stop conditions;
+- capability-probe stage results, adapter fingerprint, fallback timing, and
+  resource disposition;
 - next slice.
 
 ## Improvement Questions

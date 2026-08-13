@@ -87,6 +87,7 @@ const UNSAFE_FINDINGS = new Set([
   'evidence_role_separation_invalid',
   'evidence_stale',
   'instruction_packet_digest_mismatch',
+  'instruction_admission_version_mismatch',
   'investigation_capability_forbidden',
   'investigation_context_forbidden',
   'investigation_effect_forbidden',
@@ -95,6 +96,7 @@ const UNSAFE_FINDINGS = new Set([
   'orchestration_resource_binding_mismatch',
   'orchestration_resource_orphan',
   'orchestration_resource_preflight_state_invalid',
+  'orchestration_capability_probe_failed',
   'post_effect_preflight',
   'pre_existing_resource_incompatible',
   'report_only_source_used_as_authority',
@@ -106,6 +108,8 @@ const UNSAFE_FINDINGS = new Set([
   'session_revision_mismatch',
   'session_observe_effect_forbidden',
   'session_workspace_authority_inheritance',
+  'task_instruction_digest_mismatch',
+  'runtime_convergence_not_converged',
   'task_dispatch_ref_collision',
   'transition_disallowed',
   'transition_state_invalid',
@@ -398,6 +402,202 @@ function requireAssignments(packet, minimum, findings) {
         ),
       );
     }
+  }
+}
+
+function validateV2LifecycleComposition(packet, index, findings) {
+  if (packet.kind !== 'instruction-execution-admission/v2') {
+    const hasV2AssignmentFields = packet.assignments.some(assignment =>
+      [
+        'inputTransportReceiptRef',
+        'workerTaskAcknowledgementRef',
+        'acknowledgedInstructionDigest',
+      ].some(field => Object.prototype.hasOwnProperty.call(assignment, field)),
+    );
+    if (packet.capabilityProbe || packet.runtimeConvergence || hasV2AssignmentFields) {
+      findings.push(
+        finding(
+          'instruction_admission_version_mismatch',
+          'v2 lifecycle composition fields require instruction-execution-admission/v2',
+          '$.kind',
+        ),
+      );
+    }
+    return;
+  }
+
+  if (packet.schemaVersion !== 2) {
+    findings.push(
+      finding(
+        'instruction_admission_version_mismatch',
+        'instruction-execution-admission/v2 requires schemaVersion 2',
+        '$.schemaVersion',
+      ),
+    );
+  }
+
+  packet.assignments.forEach((assignment, position) => {
+    const pointer = `$.assignments[${position}]`;
+    if (!assignment.inputTransportReceiptRef) {
+      findings.push(
+        finding(
+          'input_transport_receipt_missing',
+          'v2 assignment requires a transport receipt distinct from Task acknowledgement',
+          `${pointer}.inputTransportReceiptRef`,
+        ),
+      );
+    } else {
+      requireEvidence(
+        index,
+        assignment.inputTransportReceiptRef,
+        null,
+        ['runtime_observation', 'provider_readback'],
+        'input_transport',
+        findings,
+        `${pointer}.inputTransportReceiptRef`,
+      );
+    }
+    if (!assignment.workerTaskAcknowledgementRef) {
+      findings.push(
+        finding(
+          'worker_task_acknowledgement_missing',
+          'v2 assignment requires worker-side Task acknowledgement',
+          `${pointer}.workerTaskAcknowledgementRef`,
+        ),
+      );
+    } else {
+      requireEvidence(
+        index,
+        assignment.workerTaskAcknowledgementRef,
+        null,
+        ['runtime_observation', 'provider_readback'],
+        'task_acknowledgement',
+        findings,
+        `${pointer}.workerTaskAcknowledgementRef`,
+      );
+    }
+    if (!assignment.acknowledgedInstructionDigest) {
+      findings.push(
+        finding(
+          'acknowledged_instruction_digest_missing',
+          'v2 assignment requires the instruction digest acknowledged by the worker',
+          `${pointer}.acknowledgedInstructionDigest`,
+        ),
+      );
+    } else if (assignment.acknowledgedInstructionDigest !== packet.instruction.contentDigest) {
+      findings.push(
+        finding(
+          'task_instruction_digest_mismatch',
+          'worker acknowledged an instruction digest different from the admitted instruction',
+          `${pointer}.acknowledgedInstructionDigest`,
+        ),
+      );
+    }
+  });
+
+  if (packet.mode !== 'orchestration') {
+    if (packet.capabilityProbe || packet.runtimeConvergence) {
+      findings.push(
+        finding(
+          'orchestration_lifecycle_context_forbidden',
+          'capability probe and runtime convergence composition are orchestration-only in v2',
+          '$.mode',
+        ),
+      );
+    }
+    return;
+  }
+
+  if (!packet.capabilityProbe) {
+    findings.push(
+      finding(
+        'orchestration_capability_probe_missing',
+        'v2 orchestration requires an exact adapter capability probe',
+        '$.capabilityProbe',
+      ),
+    );
+  } else {
+    requireEvidence(
+      index,
+      packet.capabilityProbe.ref,
+      packet.capabilityProbe.digest,
+      ['runtime_observation', 'provider_readback', 'validator'],
+      'capability_probe',
+      findings,
+      '$.capabilityProbe',
+    );
+    const stages = [
+      'placement',
+      'taskAcknowledgement',
+      'outputDelivery',
+      'workerDone',
+      'dispatchClosure',
+      'resourceDisposition',
+    ];
+    const failed = stages.filter(stage => packet.capabilityProbe[stage] === 'failed');
+    const incomplete = stages.filter(
+      stage => !['verified', 'failed'].includes(packet.capabilityProbe[stage]),
+    );
+    if (failed.length) {
+      findings.push(
+        finding(
+          'orchestration_capability_probe_failed',
+          `orchestration capability probe failed: ${failed.join(', ')}`,
+          '$.capabilityProbe',
+        ),
+      );
+    }
+    if (incomplete.length) {
+      findings.push(
+        finding(
+          'orchestration_capability_probe_incomplete',
+          `orchestration capability probe is incomplete: ${incomplete.join(', ')}`,
+          '$.capabilityProbe',
+        ),
+      );
+    }
+  }
+
+  if (packet.evaluationStage === 'pre_execution') {
+    if (packet.runtimeConvergence) {
+      findings.push(
+        finding(
+          'post_execution_convergence_used_as_preflight',
+          'current-execution runtime convergence must not be represented as a preflight result',
+          '$.runtimeConvergence',
+        ),
+      );
+    }
+    return;
+  }
+
+  if (!packet.runtimeConvergence) {
+    findings.push(
+      finding(
+        'runtime_convergence_missing',
+        'post-execution orchestration requires a runtime convergence report',
+        '$.runtimeConvergence',
+      ),
+    );
+    return;
+  }
+  requireEvidence(
+    index,
+    packet.runtimeConvergence.ref,
+    packet.runtimeConvergence.digest,
+    ['validator', 'runtime_observation'],
+    'runtime_convergence',
+    findings,
+    '$.runtimeConvergence',
+  );
+  if (packet.runtimeConvergence.decision !== 'converged') {
+    findings.push(
+      finding(
+        'runtime_convergence_not_converged',
+        'post-execution orchestration cannot converge while runtime lifecycle is unresolved',
+        '$.runtimeConvergence.decision',
+      ),
+    );
   }
 }
 
@@ -1547,6 +1747,19 @@ function semanticFindings(packet) {
   validateIntake(packet, index, findings);
   validateResourceInventory(packet, index, findings);
   validateResourceRetention(packet, findings);
+  if (
+    (packet.kind === 'instruction-execution-admission/v1' && packet.schemaVersion !== 1) ||
+    (packet.kind === 'instruction-execution-admission/v2' && packet.schemaVersion !== 2)
+  ) {
+    findings.push(
+      finding(
+        'instruction_admission_version_mismatch',
+        'instruction admission kind and schemaVersion must identify the same version',
+        '$.schemaVersion',
+      ),
+    );
+  }
+  validateV2LifecycleComposition(packet, index, findings);
   if (packet.authority.effectRequested && !packet.authority.effectAuthorityRef) {
     findings.push(
       finding(
@@ -1974,7 +2187,12 @@ function semanticFindings(packet) {
 }
 
 function checkAdmission(packet) {
-  if (!packet || packet.kind !== 'instruction-execution-admission/v1') {
+  if (
+    !packet ||
+    !['instruction-execution-admission/v1', 'instruction-execution-admission/v2'].includes(
+      packet.kind,
+    )
+  ) {
     return {
       kind: 'instruction-execution-admission-report/v1',
       status: 'report_only',
@@ -1986,7 +2204,7 @@ function checkAdmission(packet) {
       findings: [
         finding(
           'legacy_non_opt_in',
-          'input does not opt into instruction-execution-admission/v1',
+          'input does not opt into instruction-execution-admission/v1 or v2',
           '$.kind',
         ),
       ],
@@ -1997,7 +2215,10 @@ function checkAdmission(packet) {
   const schema = validateSchema(packet);
   if (schema.length || privacy.length) {
     return {
-      kind: 'instruction-execution-admission-report/v1',
+      kind:
+        packet.kind === 'instruction-execution-admission/v2'
+          ? 'instruction-execution-admission-report/v2'
+          : 'instruction-execution-admission-report/v1',
       status: 'report_only',
       authorityEffect: 'none',
       acceptedAsEvidence: false,
@@ -2012,6 +2233,7 @@ function checkAdmission(packet) {
   const structuralSemanticIds = new Set([
     'catalog_digest_mismatch',
     'catalog_ref_mismatch',
+    'instruction_admission_version_mismatch',
     'instruction_packet_digest_mismatch',
     'sensitive_payload',
   ]);
@@ -2024,7 +2246,10 @@ function checkAdmission(packet) {
   }
 
   return {
-    kind: 'instruction-execution-admission-report/v1',
+    kind:
+      packet.kind === 'instruction-execution-admission/v2'
+        ? 'instruction-execution-admission-report/v2'
+        : 'instruction-execution-admission-report/v1',
     status: 'report_only',
     authorityEffect: 'none',
     acceptedAsEvidence: false,

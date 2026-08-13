@@ -82,6 +82,9 @@ The evaluator recommends `require_safe_checkpoint` for:
 - stale or unknown liveness without stronger evidence;
 - canonical/projection lifecycle divergence;
 - unresolved lifecycle events;
+- input transport accepted without worker-side Task acknowledgement;
+- terminal Dispatch without accepted completion delivery;
+- terminal absence with rejected or unresolved resource release;
 - review or integration backpressure;
 - Dispatch capability failure repeated without an environment change.
 

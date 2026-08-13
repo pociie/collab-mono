@@ -196,6 +196,20 @@ The execution surface must name:
 - which delivery adapter stack turns accepted pattern outputs into a commit set,
   checkpoint, and final report.
 
+Before activating a worker-backed pattern, bind one exact adapter capability
+probe for the selected version, worktree, HEAD, and instruction revision. The
+probe must independently verify placement, worker-side Task acknowledgement,
+bounded output delivery, `worker_done` acceptance, Dispatch closure, terminal
+disposition, and resource disposition. `input_accepted` verifies transport only.
+Missing or failed probe stages keep the pattern selected-but-not-activated.
+
+A coordinator-only or alternate-adapter fallback may replace a failed execution
+surface only before activation and only when it preserves every required output
+and independence contract. After activation, a material surface change requires
+change-impact review and one successor revision; it must not be reported as a
+silent collapse. A repeated unchanged capability fingerprint closes equivalent
+dispatches for the current revision.
+
 If these are not known before execution, keep the selected architecture
 report-only and record the missing mode as an unresolved decision.
 

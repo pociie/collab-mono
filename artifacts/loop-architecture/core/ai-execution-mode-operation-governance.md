@@ -179,11 +179,14 @@ bounded production/review is `generator_validator`; runtime-discovered work is
 `hierarchical_delegation`. Task parentage, Orca lineage, or a coordinator label
 does not establish those patterns.
 
-Smoke-test worker placement, input acceptance, result delivery, and completion
-capability before a material fan-out. If the completion capability fails, do
-not create an equivalent wave. Collapse to `local_coordinator_only` only when
-one owner can preserve the accepted scope and output contract; otherwise stop
-for context or an alternate adapter.
+Smoke-test worker placement, input transport acceptance, worker-side Task and
+instruction-revision acknowledgement, result delivery, `worker_done`
+acceptance, Dispatch closure, terminal disposition, and resource disposition
+before a material fan-out. Transport acceptance alone is not activation. If any
+completion or settlement capability fails, do not create an equivalent wave.
+Collapse to `local_coordinator_only` only before activation and only when one
+owner can preserve the accepted scope, independence, and output contracts;
+otherwise stop for context, replan, or select an alternate adapter.
 
 Completion requires fan-in classification of every required output, exact
 validator evidence, scoped integration, delivery acknowledgement, and

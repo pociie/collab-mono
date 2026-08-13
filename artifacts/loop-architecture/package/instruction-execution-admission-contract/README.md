@@ -10,8 +10,15 @@ source phase projection, canonical phase state, assignments, output,
 validation, completion signals, and per-resource settlement without reading
 private runtime state.
 
-The input kind is `instruction-execution-admission/v1`; the checker emits
-`instruction-execution-admission-report/v1`. Both remain `report_only`, have
+The accepted input kinds are `instruction-execution-admission/v1` and
+`instruction-execution-admission/v2`; the checker emits the matching report
+kind, `instruction-execution-admission-report/v1` or
+`instruction-execution-admission-report/v2`. Version 1 remains compatibility
+evidence. Version 2 composes an exact
+orchestration capability probe and a runtime-operation-convergence v2 report so
+transport acceptance, worker Task acknowledgement, `worker_done`, Dispatch
+closure, terminal disposition, and resource disposition cannot be collapsed.
+Both remain `report_only`, have
 `authorityEffect: none`, and set `acceptedAsEvidence: false`. Structural
 validity and operational verification are independent. A structurally valid
 packet may still be `require_context`, `not_admitted`, or `legacy_unverified`.
@@ -67,7 +74,7 @@ Every v1 packet:
 6. keeps roadmap `planRevision`, selected `phaseRevision`, supplied source
    plan, canonical state, snapshot, predecessor disposition, and transition
    chain distinct and digest-bound;
-7. keeps assignment input acknowledgement, output delivery, validation,
+7. keeps assignment input transport, worker-side Task acknowledgement, output delivery, validation,
    completion signal, Dispatch completion, release, and resource settlement
    separate;
 8. resolves every owner, typed capability, plan, checkpoint, transition,
@@ -83,18 +90,28 @@ Every v1 packet:
 
 ## Six-Mode Semantics
 
-| Mode              | Required operational evidence                                                                                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `communication`   | no target, assignment, execution effect, or durable output claim                                                                                                                                                            |
-| `investigation`   | exact read-only source target and explicit absence of writer/effect authority                                                                                                                                               |
-| `single_task`     | exact requested/observed Task Root/worktree/HEAD/tree, one acknowledged assignment, bounded writer/effect authority and write paths, output/validation, and applicable settlement                                           |
-| `loop`            | all single-task rules plus separately bound roadmap plan, source-phase and canonical-phase projections, a checkpoint, stage-appropriate contiguous transition evidence, revision bound, and stop bound                      |
-| `orchestration`   | all loop rules plus at least two acknowledged assignments, dependency shape, aggregation owner, exact Dispatch completion signal, release, and per-resource settlement; retained resources name owner/reason/wake condition |
-| `session_control` | exact session/action/current and expected revision plus owner authority; workspace or external authority is never inherited                                                                                                 |
+| Mode              | Required operational evidence                                                                                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `communication`   | no target, assignment, execution effect, or durable output claim                                                                                                                                                                                                                                               |
+| `investigation`   | exact read-only source target and explicit absence of writer/effect authority                                                                                                                                                                                                                                  |
+| `single_task`     | exact requested/observed Task Root/worktree/HEAD/tree, one acknowledged assignment, bounded writer/effect authority and write paths, output/validation, and applicable settlement                                                                                                                              |
+| `loop`            | all single-task rules plus separately bound roadmap plan, source-phase and canonical-phase projections, a checkpoint, stage-appropriate contiguous transition evidence, revision bound, and stop bound                                                                                                         |
+| `orchestration`   | all loop rules plus at least two acknowledged assignments, dependency shape, aggregation owner, exact Dispatch completion signal, release, and per-resource settlement; v2 also requires an exact capability probe and post-execution runtime convergence; retained resources name owner/reason/wake condition |
+| `session_control` | exact session/action/current and expected revision plus owner authority; workspace or external authority is never inherited                                                                                                                                                                                    |
 
-Legacy inputs that do not opt into v1 are classified `legacy_unverified`. They
-remain usable under their existing report-only contracts but cannot be
-represented as v1-admitted.
+Legacy inputs that do not opt into v1 or v2 are classified
+`legacy_unverified`. They remain usable under their existing report-only
+contracts but cannot be represented as v1- or v2-admitted.
+
+For v2, `inputTransportReceiptRef` proves only transport. Every assignment also
+binds `workerTaskAcknowledgementRef` and the exact acknowledged instruction
+digest. Orchestration capability probes separately classify placement, Task
+acknowledgement, output delivery, `worker_done`, Dispatch closure, and resource
+disposition as `verified`, `failed`, `unknown`, or `not_applicable`. Every stage
+must be `verified`; an explicit failure is `not_admitted`, while missing or
+unknown pre-execution evidence requires context. Post-execution orchestration
+also binds a fresh `runtime-operation-convergence-report/v2` whose decision is
+`converged`.
 
 A `phase_transition` packet, or any packet whose supplied source-phase and
 canonical-phase ID/state/revision/digest differ, requires a non-empty
@@ -127,7 +144,10 @@ and denied at every stage.
 
 Post-execution orchestration requires exact bidirectional Task/Dispatch
 inventory coverage, assignment receipts, completion receipts, release
-evidence, and independent resource-settlement receipts.
+evidence, and independent resource-settlement receipts. Version 2 additionally
+requires runtime lifecycle convergence; a stopped Dispatch, absent terminal,
+or rejected release can never be normalized into successful release by this
+checker.
 
 A pre-execution orchestration packet always carries exact current-execution
 `pending` Task and Dispatch inventory for every assignment; `unknown` is a

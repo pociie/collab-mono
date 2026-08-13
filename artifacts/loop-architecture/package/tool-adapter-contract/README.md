@@ -48,6 +48,17 @@ closed state space and deterministic validation.
 The example is `report_only`; it documents a possible Orca binding without
 requiring Orca for the common architecture.
 
+Worker-backed orchestration resolves granular capabilities rather than one
+aggregate `orchestration_mutate` claim. Placement, instruction submission,
+worker-side Task acknowledgement observation, completion send/observation,
+Dispatch terminal observation, terminal disposition, and resource
+release/result observation are separate capabilities. The report-only Orca
+example advertises observation only; it cannot activate placement, stop, or
+release effects. A runtime adapter must bind the missing mutating capabilities,
+exact installed-version fingerprint, freshness triggers, and typed
+`lifecycle_rejected`/`release_rejected` outcomes before a completion probe can
+be verified.
+
 ## External Tool Context Gate
 
 Before a material external-tool effect, construct
