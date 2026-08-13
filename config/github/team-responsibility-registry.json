@@ -11,6 +11,7 @@
   "authority": {
     "teamAndPeopleOwner": "docs/human-resources/team-responsibility-registry.md",
     "workOperationOwner": "docs/project-management/work-routing-and-role-assignment.md",
+    "workAdmissionOwner": "docs/project-management/task-assignment-and-local-execution.md",
     "knowledgeMediationOwner": "docs/project-management/team-knowledge-mediation.md",
     "providerProjection": "config/github/project-ui.json",
     "moduleBoundary": "config/project-structure/module-boundary-map.mjs",
@@ -190,6 +191,19 @@
       ]
     }
   ],
+  "assignmentAdmissionPolicy": {
+    "explicitCommandAliases": ["/task-assignment", "$task-assignment"],
+    "automaticRoutingOnlyWhenExplicit": true,
+    "requesterOwnedDefault": true,
+    "requesterOwnsCompatibleRoles": true,
+    "reviewPartnerMustBeIndependent": true,
+    "missingRequirementOutcome": "local-staffing-gap-issue-draft",
+    "readyOutcome": "execute_now-local-manual-start",
+    "automaticGitHubIssueCreation": false,
+    "automaticOrcaDispatch": false,
+    "webhookExecution": false,
+    "providerEffectRequiresHumanConfirmation": true
+  },
   "knowledgeInferencePolicy": {
     "fixedProviderConsumerMatrix": false,
     "selectSmallestCurrentContext": true,

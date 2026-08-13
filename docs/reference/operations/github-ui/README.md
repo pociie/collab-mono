@@ -7,9 +7,9 @@
 - Status: `current`
 - Scope: `pociie/collab-mono organization, repository, and Project UI`
 - Owners: `platform engineering, domain stewards, organization owner`
-- Last reviewed: `2026-08-13`
+- Last reviewed: `2026-08-14`
 - Review cadence: `30 days or on team, repository, Project, workflow, GitHub plan, or API change`
-- Content revision: `github-ui-operating-projection/v2`
+- Content revision: `github-ui-operating-projection/v3`
 
 ## Summary
 
@@ -32,16 +32,18 @@ semantics and accepted provider receipts prove only observed convergence.
 
 ## Start By Question
 
-| Question                                                         | UI                                   | Contract                                                                            |
-| ---------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
-| Which domain owns this boundary?                                 | Organization team and CODEOWNERS     | [Organization and repository](./organization-and-repository.md)                     |
-| Which person stewards a team and where is its current knowledge? | Organization team and Project README | [Human resources](../../../human-resources/README.md)                               |
-| What kind of lifecycle outcome is this work?                     | Project `Work Category`              | [Project fields](./project-fields.md)                                               |
-| Who is accountable for this exact item?                          | Assignee and role fields             | [Project fields](./project-fields.md)                                               |
-| Which cross-domain meaning must be translated now?               | Issue/PR knowledge section           | [Team knowledge mediation](../../../project-management/team-knowledge-mediation.md) |
-| What is ready, active, blocked, or waiting for review?           | Saved views                          | [Views and workflows](./project-views-and-workflows.md)                             |
-| How is the UI changed without drift?                             | Manifest, apply, read-back           | [Change procedure](./change-procedure.md)                                           |
-| Which document maps to a GitHub screen?                          | Stable surface ID                    | [Surface map](./surface-map.md)                                                     |
+| Question                                                         | UI                                   | Contract                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
+| Which domain owns this boundary?                                 | Organization team and CODEOWNERS     | [Organization and repository](./organization-and-repository.md)                       |
+| Which person stewards a team and where is its current knowledge? | Organization team and Project README | [Human resources](../../../human-resources/README.md)                                 |
+| What kind of lifecycle outcome is this work?                     | Project `Work Category`              | [Project fields](./project-fields.md)                                                 |
+| Who is accountable for this exact item?                          | Assignee and role fields             | [Project fields](./project-fields.md)                                                 |
+| Which cross-domain meaning must be translated now?               | Issue/PR knowledge section           | [Team knowledge mediation](../../../project-management/team-knowledge-mediation.md)   |
+| What is ready, active, blocked, or waiting for review?           | Saved views                          | [Views and workflows](./project-views-and-workflows.md)                               |
+| Was routing explicit, and why can work start or not?             | Assignment/admission/capacity fields | [Task assignment](../../../project-management/task-assignment-and-local-execution.md) |
+| Is the schedule credible for required execution lanes?           | Schedule view and health fields      | [Capacity and scheduling](../../../project-management/capacity-and-scheduling.md)     |
+| How is the UI changed without drift?                             | Manifest, apply, read-back           | [Change procedure](./change-procedure.md)                                             |
+| Which document maps to a GitHub screen?                          | Stable surface ID                    | [Surface map](./surface-map.md)                                                       |
 
 ## Authority Order
 
@@ -70,6 +72,9 @@ check to infer product, review, integration, or effect authority.
   Review Partner.
 - Active work is classified by Domain Team, Work Category, Role Readiness, and
   exact role fields.
+- Explicit local assignment admission is projected through Assignment Mode,
+  Admission Decision, Capacity State, Schedule Health, Missing Requirement,
+  and Execution Ref. No Issue webhook or automatic Orca dispatch is installed.
 - Project README start links route to Human Resources and Project Management;
   Issue/PR forms retain work-specific knowledge mediation and human confirmation.
 - Ordinary source work targets `integration`; `main` remains promotion/hotfix
@@ -109,7 +114,8 @@ read-back limitations; the adapter never deletes resources or invents values.
 ## Retrieval Cues
 
 `GitHub UI`, `Project screen`, `desired state`, `surface ID`, `organization
-team`, `saved view`, `workflow`, `reconciliation`.
+team`, `saved view`, `workflow`, `task assignment`, `capacity`, `schedule
+health`, `reconciliation`.
 
 ## Unknowns And Conflicts
 
@@ -124,11 +130,14 @@ plan/API, module boundary, or operating-model change.
 
 ## Non-Authority Boundary
 
-This guide does not add a member, assign a role, approve review, set priority,
-schedule work, merge a branch, authorize an effect, or accept a provider change.
+This guide does not run task assignment, add a member, assign a role, create an
+Issue, dispatch a worker, approve review, set priority, schedule work, merge a
+branch, authorize an effect, or accept a provider change.
 
 ## Change History
 
 - 2026-08-13: Published the Project UI projection index and authority order.
 - 2026-08-13: Added one-to-one routes from Project, Issue, PR, and team surfaces
   to Human Resources, Project Management, and per-work-item knowledge mediation.
+- 2026-08-14: Added one-to-one routes for explicit assignment admission,
+  staffing/capacity gaps, manual local execution, and schedule health.

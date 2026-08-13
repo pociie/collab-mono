@@ -121,6 +121,23 @@ assert(
   registry.knowledgeInferencePolicy?.noAutomaticEffects === true,
   'knowledge inference must not authorize automatic effects',
 );
+assert(
+  registry.assignmentAdmissionPolicy?.automaticRoutingOnlyWhenExplicit === true &&
+    registry.assignmentAdmissionPolicy?.explicitCommandAliases?.includes('/task-assignment') &&
+    registry.assignmentAdmissionPolicy?.explicitCommandAliases?.includes('$task-assignment'),
+  'automatic routing must require an exact explicit task-assignment alias',
+);
+assert(
+  registry.assignmentAdmissionPolicy?.requesterOwnedDefault === true &&
+    registry.assignmentAdmissionPolicy?.reviewPartnerMustBeIndependent === true,
+  'ordinary work must remain requester-owned without weakening review independence',
+);
+assert(
+  registry.assignmentAdmissionPolicy?.automaticGitHubIssueCreation === false &&
+    registry.assignmentAdmissionPolicy?.automaticOrcaDispatch === false &&
+    registry.assignmentAdmissionPolicy?.webhookExecution === false,
+  'task admission must keep Issue creation, Orca dispatch, and webhook execution disabled',
+);
 
 const requiredDocuments = [
   'AGENTS.md',
@@ -128,6 +145,8 @@ const requiredDocuments = [
   'docs/human-resources/team-responsibility-registry.md',
   'docs/project-management/README.md',
   'docs/project-management/work-routing-and-role-assignment.md',
+  'docs/project-management/task-assignment-and-local-execution.md',
+  'docs/project-management/capacity-and-scheduling.md',
   'docs/project-management/team-knowledge-mediation.md',
   'docs/project-management/metrics-and-reconciliation.md',
   'docs/reference/operations/domain-team-work-category-operation.md',
@@ -135,6 +154,11 @@ const requiredDocuments = [
   'docs/reference/operations/github-ui/surface-map.md',
   'artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md',
   'docs/project-management/examples/team-knowledge-mediation.example.json',
+  'artifacts/loop-architecture/package/team-work-admission-contract/README.md',
+  'artifacts/loop-architecture/package/team-work-admission-contract/scripts/team_work_admission.py',
+  'artifacts/agents/agent-operation/skill/task-assignment/SKILL.md',
+  '.agents/skills/task-assignment/SKILL.md',
+  '.github/ISSUE_TEMPLATE/role-capacity-gap.yml',
 ];
 for (const document of requiredDocuments) assert(exists(document), `missing contract: ${document}`);
 
@@ -143,6 +167,12 @@ assert(
   agentRouting.includes('`docs/human-resources/**`') &&
     agentRouting.includes('`docs/project-management/**`'),
   'AGENTS.md must route human resources and project management separately',
+);
+assert(
+  agentRouting.includes('/task-assignment') &&
+    agentRouting.includes('$task-assignment') &&
+    agentRouting.includes('requester'),
+  'AGENTS.md must preserve the explicit-command and requester-owned boundary',
 );
 
 const projectUi = JSON.parse(read('config/github/project-ui.json'));
@@ -199,6 +229,13 @@ for (const form of ['task.yml', 'feature.yml', 'docs.yml', 'bug.yml']) {
     `${path} must expose the human confirmation owner`,
   );
 }
+const taskForm = read('.github/ISSUE_TEMPLATE/task.yml');
+assert(
+  taskForm.includes('id: assignment-mode') &&
+    taskForm.includes('id: admission') &&
+    taskForm.includes('/task-assignment'),
+  'task Issue form must expose assignment mode and local admission evidence',
+);
 
 const pullRequestTemplate = read('.github/pull_request_template.md');
 assert(
@@ -208,6 +245,33 @@ assert(
 assert(
   pullRequestTemplate.includes('Alternatives / unknowns / confidence:'),
   'pull request template must expose uncertainty and alternatives',
+);
+
+const canonicalSkill = read('artifacts/agents/agent-operation/skill/task-assignment/SKILL.md');
+const discoverySkill = read('.agents/skills/task-assignment/SKILL.md');
+const skillMetadata = read(
+  'artifacts/agents/agent-operation/skill/task-assignment/agents/openai.yaml',
+);
+for (const content of [canonicalSkill, discoverySkill]) {
+  assert(
+    content.includes('/task-assignment') && content.includes('$task-assignment'),
+    'task-assignment skill surfaces must name both explicit aliases',
+  );
+}
+assert(
+  skillMetadata.includes('allow_implicit_invocation: false'),
+  'task-assignment skill must prohibit implicit invocation',
+);
+assert(
+  canonicalSkill.includes('Do not listen for or act on GitHub webhooks') &&
+    canonicalSkill.includes('Do not create a provider Issue'),
+  'task-assignment skill must preserve webhook and provider-effect boundaries',
+);
+
+const capacityGapForm = read('.github/ISSUE_TEMPLATE/role-capacity-gap.yml');
+assert(
+  capacityGapForm.includes('webhook execution and automatic dispatch remain disabled'),
+  'capacity gap Issue form must preserve manual local operation',
 );
 
 const example = JSON.parse(

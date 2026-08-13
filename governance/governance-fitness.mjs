@@ -209,6 +209,15 @@ const checks = [
     command: ['node', 'governance/github/human-resources-project-management-fitness.mjs'],
   },
   {
+    id: 'GOV-GITHUB-003',
+    label: 'team work admission contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/team-work-admission-contract/tests/test_team_work_admission.py',
+    ],
+  },
+  {
     id: 'GOV-DOC-006',
     label: 'knowledge context contract tests',
     mode: 'strict',

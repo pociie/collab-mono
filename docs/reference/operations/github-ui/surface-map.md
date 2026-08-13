@@ -6,7 +6,7 @@
 - Knowledge type: `system`
 - Status: `current`
 - Last reviewed: `2026-08-13`
-- Content revision: `github-ui-surface-map/v2`
+- Content revision: `github-ui-surface-map/v3`
 
 ## Summary
 
@@ -59,6 +59,12 @@ hard-coded as semantic identity.
 | `GH-PROJECT-FIELD-09`    | Project settings / Iteration              | capacity timebox                            | manifest `requiredFields`; field dictionary         |
 | `GH-PROJECT-FIELD-10`    | Project settings / Target Date            | forecast/coordination date                  | manifest `requiredFields`; field dictionary         |
 | `GH-PROJECT-FIELD-11`    | Project settings / Estimate               | relative work size                          | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-12`    | Project settings / Assignment Mode        | explicit automatic or requester-owned mode  | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-13`    | Project settings / Admission Decision     | requester/gap/HITL/execute admission        | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-14`    | Project settings / Capacity State         | required-lane availability summary          | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-15`    | Project settings / Schedule Health        | current forecast quality                    | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-16`    | Project settings / Missing Requirement    | exact role or capacity gap                  | manifest `requiredFields`; field dictionary         |
+| `GH-PROJECT-FIELD-17`    | Project settings / Execution Ref          | local decision or actual runtime ref        | manifest `requiredFields`; field dictionary         |
 | `GH-PROJECT-VIEW-01`     | Project / 01 Portfolio                    | active portfolio                            | manifest `views`; view runbook                      |
 | `GH-PROJECT-VIEW-02`     | Project / 02 Intake & Ownership           | intake and missing ownership                | manifest `views`; view runbook                      |
 | `GH-PROJECT-VIEW-03`     | Project / 03 Delivery Board               | delivery flow and WIP                       | manifest `views`; view runbook                      |
@@ -67,6 +73,8 @@ hard-coded as semantic identity.
 | `GH-PROJECT-VIEW-06`     | Project / 06 Operations & Recovery        | effect and recovery ownership               | manifest `views`; view runbook                      |
 | `GH-PROJECT-VIEW-07`     | Project / 07 My Work                      | current assignee portfolio                  | manifest `views`; view runbook                      |
 | `GH-PROJECT-VIEW-08`     | Project / 08 Reconciliation               | drift and blocker queue                     | manifest `views`; view runbook                      |
+| `GH-PROJECT-VIEW-09`     | Project / 09 Staffing & Capacity Gaps     | unavailable role/capacity queue             | manifest `views`; view runbook                      |
+| `GH-PROJECT-VIEW-10`     | Project / 10 Local Execution Queue        | admitted manual-start queue                 | manifest `views`; view runbook                      |
 | `GH-PROJECT-VIEW-99`     | Project / 99 History                      | terminal history                            | manifest `views`; view runbook                      |
 | `GH-PROJECT-WORKFLOW-01` | Project workflows / sub-issues            | sub-issue intake                            | manifest `workflows`; workflow runbook              |
 | `GH-PROJECT-WORKFLOW-02` | Project workflows / auto-close            | issue close behavior                        | manifest `workflows`; workflow runbook              |
@@ -110,3 +118,5 @@ work, review, integration, or effect shown there.
   workflow surface inventory.
 - 2026-08-13: Connected team, Issue, PR, and Project-header surfaces to their
   Human Resources and Project Management document counterparts.
+- 2026-08-14: Mapped explicit task-assignment admission, staffing/capacity, and
+  local-execution surfaces without introducing webhook execution authority.

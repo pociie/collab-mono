@@ -6,7 +6,7 @@
 - Knowledge type: `procedure`
 - Status: `current`
 - Last reviewed: `2026-08-13`
-- Content revision: `github-ui-project-views-workflows/v1`
+- Content revision: `github-ui-project-views-workflows/v2`
 
 ## Summary
 
@@ -34,17 +34,19 @@ manual and explicit.
 
 ## Saved Views
 
-| Surface              | View                     | Layout  | Question answered                                     | UI-only configuration                            |
-| -------------------- | ------------------------ | ------- | ----------------------------------------------------- | ------------------------------------------------ |
-| `GH-PROJECT-VIEW-01` | 01 Portfolio             | table   | What active work exists by domain and category?       | group Domain Team; sort Priority/Target Date     |
-| `GH-PROJECT-VIEW-02` | 02 Intake & Ownership    | table   | What lacks classification or accountable roles?       | group Role Readiness                             |
-| `GH-PROJECT-VIEW-03` | 03 Delivery Board        | board   | What is ready, active, in review, or blocked?         | columns Status; slice Domain Team; show Estimate |
-| `GH-PROJECT-VIEW-04` | 04 Schedule              | roadmap | Which ready work is committed to a timebox/forecast?  | group Domain Team; use Iteration/Target Date     |
-| `GH-PROJECT-VIEW-05` | 05 Review & Integration  | table   | What awaits independent validation or settlement?     | group Work Category                              |
-| `GH-PROJECT-VIEW-06` | 06 Operations & Recovery | table   | Who owns operational effect and recovery?             | group Work Category                              |
-| `GH-PROJECT-VIEW-07` | 07 My Work               | table   | What does the current assignee drive?                 | group Status                                     |
-| `GH-PROJECT-VIEW-08` | 08 Reconciliation        | table   | Which provider/contribution/authority facts diverged? | group Status                                     |
-| `GH-PROJECT-VIEW-99` | 99 History               | table   | What terminal work and dispositions are retained?     | group Domain Team                                |
+| Surface              | View                        | Layout  | Question answered                                               | UI-only configuration                            |
+| -------------------- | --------------------------- | ------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| `GH-PROJECT-VIEW-01` | 01 Portfolio                | table   | What active work exists by domain and category?                 | group Domain Team; sort Priority/Target Date     |
+| `GH-PROJECT-VIEW-02` | 02 Intake & Ownership       | table   | What lacks classification or accountable roles?                 | group Role Readiness                             |
+| `GH-PROJECT-VIEW-03` | 03 Delivery Board           | board   | What is ready, active, in review, or blocked?                   | columns Status; slice Domain Team; show Estimate |
+| `GH-PROJECT-VIEW-04` | 04 Schedule                 | roadmap | Which ready work is committed to a timebox/forecast?            | group Domain Team; use Iteration/Target Date     |
+| `GH-PROJECT-VIEW-05` | 05 Review & Integration     | table   | What awaits independent validation or settlement?               | group Work Category                              |
+| `GH-PROJECT-VIEW-06` | 06 Operations & Recovery    | table   | Who owns operational effect and recovery?                       | group Work Category                              |
+| `GH-PROJECT-VIEW-07` | 07 My Work                  | table   | What does the current assignee drive?                           | group Status                                     |
+| `GH-PROJECT-VIEW-08` | 08 Reconciliation           | table   | Which provider/contribution/authority facts diverged?           | group Status                                     |
+| `GH-PROJECT-VIEW-09` | 09 Staffing & Capacity Gaps | table   | Which items need a person or bounded capacity before admission? | group Missing Requirement                        |
+| `GH-PROJECT-VIEW-10` | 10 Local Execution Queue    | table   | Which admitted items await or show a manual local start?        | group Domain Team; sort Priority/Target Date     |
+| `GH-PROJECT-VIEW-99` | 99 History                  | table   | What terminal work and dispositions are retained?               | group Domain Team                                |
 
 The exact filters and visible fields are owned by
 `config/github/project-ui.json`. GitHub cannot express arbitrary OR across
@@ -67,6 +69,10 @@ support is not permission to silently omit the documented limitation.
 | `GH-PROJECT-WORKFLOW-06` | Pull request merged            | enabled                      | read-back only    |
 | `GH-PROJECT-WORKFLOW-07` | Auto-add repository issues     | disabled pending UI decision | manual UI pending |
 
+No built-in or custom workflow consumes Issue webhooks for execution.
+`/task-assignment` runs only from an explicit local agent invocation. Project
+views show its reviewed result; they do not trigger the planner or Orca.
+
 If auto-add is activated, use the single bounded filter
 `repo:pociie/collab-mono is:issue`. It only affects newly created or updated
 matching work and does not backfill existing items. Existing open-item migration
@@ -79,7 +85,9 @@ is a separate operation.
 2. Bind Domain Team, Work Category, Steward, and primary DRI.
 3. Evaluate category-specific roles and set Role Readiness.
 4. Schedule only Ready or current Exception items.
-5. Reread item values and retain a bounded migration receipt.
+5. Set Assignment Mode and Admission Decision only from a reviewed current
+   local receipt; never infer them from assignee or team membership.
+6. Reread item values and retain a bounded migration receipt.
 
 Do not auto-archive completed items until the Insights retention requirement is
 decided, because archived items do not contribute to Project Insights.
@@ -93,7 +101,8 @@ decided, because archived items do not contribute to Project Insights.
 ## Retrieval Cues
 
 `Portfolio view`, `Delivery Board`, `Schedule roadmap`, `Review queue`,
-`Operations Recovery`, `auto-add`, `Project workflow`.
+`Operations Recovery`, `Staffing Capacity Gaps`, `Local Execution Queue`,
+`auto-add`, `Project workflow`.
 
 ## Unknowns And Conflicts
 
@@ -108,9 +117,12 @@ or insight-retention decision.
 
 ## Non-Authority Boundary
 
-Views and workflows do not assign roles, prove runtime activity, approve review,
-or authorize integration/effects.
+Views and workflows do not run task assignment, create a gap Issue, dispatch
+Orca, assign roles, prove runtime activity, approve review, or authorize
+integration/effects.
 
 ## Change History
 
 - 2026-08-13: Established nine views, workflow read-back, and manual UI limits.
+- 2026-08-14: Added staffing/capacity-gap and local-execution views while
+  explicitly deferring webhook execution.

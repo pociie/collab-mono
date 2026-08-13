@@ -198,6 +198,22 @@ require independent review remain `Partial`, `Blocked`, or use the documented
 operator-review bypass after all required automated checks; that bypass is not
 an approval.
 
+### Command-scoped assignment admission
+
+Automatic team routing is a bounded application operation, not a default
+property of conversation or issue intake. It activates only for an exact
+explicit `/task-assignment` or `$task-assignment` invocation. The operation
+selects a requested team or one unambiguous cue-based candidate, applies this
+category-role matrix, and checks worker, review, integration, and iteration
+capacity.
+
+Every other request stays in `requester_owned` mode: the requester remains the
+Delivery DRI and holds applicable compatible roles inside the requester team.
+This fallback does not satisfy independent review and does not create Orca
+Tasks. Missing required staffing/capacity produces a local Issue draft;
+`execute_now` produces a manually started local orchestration handoff. Neither
+decision creates a provider effect, and GitHub webhook execution is absent.
+
 ## GitHub Project Contract
 
 Project `collab-mono Engineering Work` remains the portfolio and scheduling
@@ -216,6 +232,12 @@ view. It adds these fields without replacing existing state/evidence fields:
 | `Iteration`              | iteration     | two-week planning window; unscheduled backlog remains empty          |
 | `Target Date`            | date          | forecast/external coordination date                                  |
 | `Estimate`               | number        | relative size for capacity, not productivity                         |
+| `Assignment Mode`        | single select | Automatic routing or Requester owned                                 |
+| `Admission Decision`     | single select | Requester owned, Ask human, Create gap issue, Execute now            |
+| `Capacity State`         | single select | Available or Gap across required execution lanes                     |
+| `Schedule Health`        | single select | Unscheduled, Needs estimate, Over capacity, committed, or on track   |
+| `Missing Requirement`    | text          | role/capacity reason that blocks admission                           |
+| `Execution Ref`          | text          | local decision or actual Run/Task ref; never inferred from status    |
 
 The existing `Status`, `Priority`, `Work Item`, `Contribution State`,
 `Authority State`, `Promotion Boundary`, and `Disposition` keep their meanings.
@@ -232,6 +254,10 @@ separate data-preservation decision.
   work rolls only after DRI reconciliation, never automatically.
 - Domain Team × Work Category views expose whether a domain is overloaded in
   discovery, implementation, review, integration, or recovery.
+- `Admission Decision: Execute now` does not schedule by itself. A manual local
+  start must create and record the actual Run/Task/Dispatch refs.
+- Staffing and capacity gaps are visible in a dedicated view; the Project does
+  not create their Issues or execute their work through a webhook.
 
 ### GitHub UI projection contract
 
@@ -250,27 +276,33 @@ role, readiness, review, integration, effect, or scheduling invariants above.
 
 ## Issue-To-Delivery Workflow
 
-1. **Classify.** Compose the smallest current team knowledge context, then
+1. **Select admission mode.** Exact explicit `/task-assignment` or
+   `$task-assignment` permits automatic routing. Otherwise keep the requester
+   and requester team and do not distribute or dispatch automatically.
+2. **Classify.** Compose the smallest current team knowledge context, then
    select one primary Domain Team, one Work Category, affected teams, outcome,
    and non-scope with source evidence.
-2. **Bind roles.** Record Domain Steward and primary Delivery DRI. Apply the
+3. **Bind roles.** Record Domain Steward and primary Delivery DRI. Apply the
    category matrix and effect/integration conditions. Set Role Readiness.
-3. **Plan.** Link dependencies and parent, choose priority, then set Iteration,
+4. **Plan.** Link dependencies and parent, choose priority, then set Iteration,
    Target Date, and Estimate only when ready.
-4. **Prepare execution.** Freeze governing sources, exact base, paths, semantic
+5. **Admit.** Check required people plus worker, review, integration, and
+   iteration capacity. Produce `ask_human`, a local staffing-gap Issue draft,
+   `requester_owned`, or `execute_now`.
+6. **Prepare execution.** Freeze governing sources, exact base, paths, semantic
    domains, validation, stop conditions, and settlement route. GitHub does not
    dispatch Orca.
-5. **Contribute.** Create a short-lived branch/worktree from exact
+7. **Contribute.** Create a short-lived branch/worktree from exact
    `origin/integration`; the contributor owns only declared paths.
-6. **Review.** Request the owning domain team and an affected non-author team or
+8. **Review.** Request the owning domain team and an affected non-author team or
    person when public/cross-context behavior changes. Attach the selected
    translation/mediation record and revalidate exact head.
-7. **Integrate.** Platform engineering verifies target, checks, review,
+9. **Integrate.** Platform engineering verifies target, checks, review,
    contribution, and settlement before PR fan-in to `integration`.
-8. **Promote/operate.** Promotion to `main`, activation, and operational effects
-   remain separate decisions and receipts.
-9. **Reconcile.** Update issue/Project, role readiness, contribution/effect
-   state, worktree resources, and terminal disposition independently.
+10. **Promote/operate.** Promotion to `main`, activation, and operational effects
+    remain separate decisions and receipts.
+11. **Reconcile.** Update issue/Project, role readiness, contribution/effect
+    state, worktree resources, and terminal disposition independently.
 
 ## Pull Request Routing
 

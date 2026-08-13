@@ -48,6 +48,30 @@ body:
         - Recover and learn
     validations:
       required: true
+  - type: dropdown
+    id: assignment-mode
+    attributes:
+      label: Assignment Mode
+      description: Automatic routing is valid only after an exact explicit /task-assignment or $task-assignment invocation.
+      options:
+        - Requester owned
+        - Automatic routing
+    validations:
+      required: true
+  - type: textarea
+    id: admission
+    attributes:
+      label: Local assignment admission
+      description: Copy the reviewed local result; write "not run - requester owned" for ordinary work.
+      placeholder: |
+        Admission Decision: Requester owned | Ask human | Create gap issue | Execute now
+        Decision ref/digest:
+        Capacity State: Available | Gap
+        Missing Requirement:
+        Schedule Health:
+        Execution Ref: none until an actual local Run/Task/Dispatch exists
+    validations:
+      required: true
   - type: textarea
     id: role-assignments
     attributes:

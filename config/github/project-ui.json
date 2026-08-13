@@ -102,8 +102,8 @@
   ],
   "project": {
     "surfaceId": "GH-PROJECT-HEADER-01",
-    "shortDescription": "Domain-owned engineering portfolio classified by Domain Team, Work Category, Role Readiness, and accountable delivery roles.",
-    "readme": "# Collab Engineering Work\n\nThis Project is the operational portfolio for `pociie/collab-mono`. Durable ownership is shown by **Domain Team**, lifecycle intent by **Work Category**, and assignment completeness by **Role Readiness**.\n\n## Start here\n\n- [Human resources and team knowledge](https://github.com/pociie/collab-mono/blob/integration/docs/human-resources/README.md)\n- [Project management](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/README.md)\n- [Domain team operating model](https://github.com/pociie/collab-mono/blob/integration/docs/architecture/domain-team-operating-model.md)\n- [GitHub UI operator guide](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/README.md)\n- [Project field dictionary](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-fields.md)\n- [Saved views and workflows](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-views-and-workflows.md)\n\n## Operating rules\n\n1. One item has one primary Domain Team and one primary Work Category.\n2. The primary issue assignee is the Delivery DRI. Team membership does not assign work.\n3. Ready, In progress, and In review require category-appropriate roles or an explicit, expiring exception.\n4. Only Ready or Exception items enter an Iteration. Target Date is a forecast, not acceptance.\n5. Cross-team translation is proposed from current team knowledge with sources, alternatives, loss, unknowns, confidence, and human confirmation; no fixed team-pair matrix or AI inference grants authority.\n6. Review requests route attention; only exact-current-candidate review evidence counts.\n7. GitHub UI is a provider projection. Repository documents and accepted decisions own semantics.\n\nChange this Project through `config/github/project-ui.json`, review the diff, apply through the reconciliation procedure, and retain the canonical read-back receipt."
+    "shortDescription": "Domain-owned engineering portfolio with explicit assignment admission, accountable roles, capacity, and schedule health.",
+    "readme": "# Collab Engineering Work\n\nThis Project is the operational portfolio for `pociie/collab-mono`. Durable ownership is shown by **Domain Team**, lifecycle intent by **Work Category**, assignment completeness by **Role Readiness**, and local execution admission by **Assignment Mode** and **Admission Decision**.\n\n## Start here\n\n- [Human resources and team knowledge](https://github.com/pociie/collab-mono/blob/integration/docs/human-resources/README.md)\n- [Project management](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/README.md)\n- [Task assignment and local execution](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/task-assignment-and-local-execution.md)\n- [Capacity and scheduling](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/capacity-and-scheduling.md)\n- [Domain team operating model](https://github.com/pociie/collab-mono/blob/integration/docs/architecture/domain-team-operating-model.md)\n- [GitHub UI operator guide](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/README.md)\n- [Project field dictionary](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-fields.md)\n- [Saved views and workflows](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-views-and-workflows.md)\n\n## Operating rules\n\n1. One item has one primary Domain Team and one primary Work Category.\n2. The primary issue assignee is the Delivery DRI. Team membership does not assign work.\n3. Only exact explicit `/task-assignment` or `$task-assignment` invocation enables automatic routing; every other request stays requester-owned in the requester team.\n4. `Create gap issue` yields a local draft for manual review; `Execute now` yields a manually started local handoff. Neither result creates a webhook or provider/runtime effect.\n5. Ready, In progress, and In review require category-appropriate roles or an explicit, expiring exception.\n6. Only Ready or Exception items enter an Iteration. Target Date is a forecast, not acceptance. Capacity and Schedule Health are team-level planning signals only.\n7. Cross-team translation is proposed from current team knowledge with sources, alternatives, loss, unknowns, confidence, and human confirmation; no fixed team-pair matrix or AI inference grants authority.\n8. Review requests route attention; only exact-current-candidate review evidence counts.\n9. GitHub UI is a provider projection. Repository documents and accepted decisions own semantics.\n\nChange this Project through `config/github/project-ui.json`, review the diff, apply through the reconciliation procedure, and retain the canonical read-back receipt."
   },
   "requiredFields": [
     { "surfaceId": "GH-PROJECT-FIELD-01", "name": "Domain Team", "dataType": "SINGLE_SELECT" },
@@ -121,7 +121,17 @@
     },
     { "surfaceId": "GH-PROJECT-FIELD-09", "name": "Iteration", "dataType": "ITERATION" },
     { "surfaceId": "GH-PROJECT-FIELD-10", "name": "Target Date", "dataType": "DATE" },
-    { "surfaceId": "GH-PROJECT-FIELD-11", "name": "Estimate", "dataType": "NUMBER" }
+    { "surfaceId": "GH-PROJECT-FIELD-11", "name": "Estimate", "dataType": "NUMBER" },
+    { "surfaceId": "GH-PROJECT-FIELD-12", "name": "Assignment Mode", "dataType": "SINGLE_SELECT" },
+    {
+      "surfaceId": "GH-PROJECT-FIELD-13",
+      "name": "Admission Decision",
+      "dataType": "SINGLE_SELECT"
+    },
+    { "surfaceId": "GH-PROJECT-FIELD-14", "name": "Capacity State", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-15", "name": "Schedule Health", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-16", "name": "Missing Requirement", "dataType": "TEXT" },
+    { "surfaceId": "GH-PROJECT-FIELD-17", "name": "Execution Ref", "dataType": "TEXT" }
   ],
   "existingFieldDependencies": [
     { "name": "Title", "dataType": "TITLE" },
@@ -151,6 +161,9 @@
         "Work Category",
         "Status",
         "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Capacity State",
         "Assignees",
         "Priority",
         "Iteration",
@@ -170,6 +183,9 @@
         "Domain Team",
         "Work Category",
         "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Missing Requirement",
         "Assignees",
         "Domain Steward",
         "Product Decision Owner",
@@ -189,6 +205,9 @@
         "Domain Team",
         "Work Category",
         "Role Readiness",
+        "Admission Decision",
+        "Capacity State",
+        "Schedule Health",
         "Priority",
         "Iteration",
         "Estimate"
@@ -220,6 +239,9 @@
           "Domain Team",
           "Status",
           "Role Readiness",
+          "Admission Decision",
+          "Capacity State",
+          "Schedule Health",
           "Assignees",
           "Iteration",
           "Target Date",
@@ -278,6 +300,9 @@
         "Domain Team",
         "Work Category",
         "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Schedule Health",
         "Priority",
         "Iteration",
         "Target Date"
@@ -295,6 +320,12 @@
         "Domain Team",
         "Work Category",
         "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Capacity State",
+        "Schedule Health",
+        "Missing Requirement",
+        "Execution Ref",
         "Assignees",
         "Domain Steward",
         "Review Partner",
@@ -309,6 +340,51 @@
       "uiOnly": { "groupBy": "Status", "sortBy": ["Last Reconciled"] }
     },
     {
+      "surfaceId": "GH-PROJECT-VIEW-09",
+      "name": "09 Staffing & Capacity Gaps",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done admission-decision:\"Create gap issue\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Assignment Mode",
+        "Admission Decision",
+        "Role Readiness",
+        "Capacity State",
+        "Missing Requirement",
+        "Assignees",
+        "Iteration",
+        "Target Date",
+        "Schedule Health"
+      ],
+      "uiOnly": { "groupBy": "Missing Requirement", "sortBy": ["Target Date", "Updated"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-10",
+      "name": "10 Local Execution Queue",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done admission-decision:\"Execute now\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Assignment Mode",
+        "Admission Decision",
+        "Role Readiness",
+        "Capacity State",
+        "Schedule Health",
+        "Assignees",
+        "Iteration",
+        "Target Date",
+        "Estimate",
+        "Execution Ref"
+      ],
+      "uiOnly": { "groupBy": "Domain Team", "sortBy": ["Priority", "Target Date"] }
+    },
+    {
       "surfaceId": "GH-PROJECT-VIEW-99",
       "name": "99 History",
       "layout": "TABLE_LAYOUT",
@@ -319,6 +395,9 @@
         "Work Category",
         "Status",
         "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Schedule Health",
         "Assignees",
         "Disposition",
         "Contribution State",
@@ -377,6 +456,7 @@
     "Public ProjectV2 mutations do not expose saved-view grouping, sorting, slicing, board WIP, or workflow creation/update.",
     "The adapter never deletes fields, views, workflows, teams, or project items.",
     "Role values and Role Readiness are human decisions; the adapter only exposes and checks their fields.",
-    "Historical item backfill is a separate migration and is not implied by auto-add."
+    "Historical item backfill is a separate migration and is not implied by auto-add.",
+    "Task assignment is a manually invoked local operation; no GitHub Issue webhook listener or automatic Orca dispatch is installed."
   ]
 }

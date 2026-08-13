@@ -88,6 +88,19 @@ assert(
   manifest.requiredFields.some(field => field.name === 'Effect Owner'),
   'Effect Owner field is required',
 );
+for (const fieldName of [
+  'Assignment Mode',
+  'Admission Decision',
+  'Capacity State',
+  'Schedule Health',
+  'Missing Requirement',
+  'Execution Ref',
+]) {
+  assert(
+    manifest.requiredFields.some(field => field.name === fieldName),
+    `${fieldName} field is required`,
+  );
+}
 assert(
   manifest.organizationTeams.length === 8,
   'exactly eight domain/platform ownership cells are required',
@@ -108,12 +121,36 @@ assert(
   'operations view must expose Effect Owner',
 );
 assert(
+  manifest.views.some(
+    view =>
+      view.name === '09 Staffing & Capacity Gaps' &&
+      view.visibleFields.includes('Missing Requirement') &&
+      view.visibleFields.includes('Schedule Health'),
+  ),
+  'staffing/capacity gap view must expose blocker and schedule state',
+);
+assert(
+  manifest.views.some(
+    view =>
+      view.name === '10 Local Execution Queue' &&
+      view.visibleFields.includes('Admission Decision') &&
+      view.visibleFields.includes('Execution Ref'),
+  ),
+  'local execution queue must expose admission and actual execution reference',
+);
+assert(
   manifest.project.readme.includes('GitHub UI is a provider projection'),
   'Project README must preserve the non-authority boundary',
 );
 assert(
   !manifest.project.readme.toLowerCase().includes('individual productivity'),
   'Project README must not introduce individual productivity ranking',
+);
+assert(
+  manifest.project.readme.includes('/task-assignment') &&
+    manifest.project.readme.includes('requester-owned') &&
+    manifest.project.readme.includes('webhook'),
+  'Project README must expose explicit assignment, requester-owned fallback, and no-webhook boundary',
 );
 
 const surfaceMapPath = resolve(projectRoot, manifest.authority.surfaceMap);
