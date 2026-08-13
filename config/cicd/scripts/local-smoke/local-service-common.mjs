@@ -87,14 +87,18 @@ export async function targetProcessEnv(target, baseEnv = process.env, profileNam
   const profileEnv = await readEnvFile(
     profileName ? target.profileEnvFiles?.[profileName] : undefined,
   );
-  const env = withLocalSmokeServiceIdentities(
-    {
-      ...targetEnv,
-      ...profileEnv,
-      ...baseEnv,
-      CI: baseEnv.CI ?? '1',
-    },
-    profileName ? (target.profiles?.[profileName] ?? []) : [],
+  const serviceIds = profileName ? (target.profiles?.[profileName] ?? []) : [];
+  const env = withLocalSmokeReportingAuthority(
+    withLocalSmokeServiceIdentities(
+      {
+        ...targetEnv,
+        ...profileEnv,
+        ...baseEnv,
+        CI: baseEnv.CI ?? '1',
+      },
+      serviceIds,
+    ),
+    serviceIds,
   );
   return {
     ...env,
@@ -138,6 +142,31 @@ export function withLocalSmokeServiceIdentities(
     COLLAB_CHAT_SERVICE_IDENTITIES_JSON: JSON.stringify([admin, board]),
     COLLAB_ADMIN_SERVICE_IDENTITIES_JSON: JSON.stringify([admin]),
     COLLAB_BOARD_SERVICE_IDENTITIES_JSON: JSON.stringify([board]),
+  };
+}
+
+export function withLocalSmokeReportingAuthority(
+  env,
+  serviceIds,
+  tokenFactory = () => randomBytes(32).toString('base64url'),
+) {
+  if (!serviceIds.includes('report')) return env;
+  if (
+    typeof env.COLLAB_REPORTING_SERVICE_IDENTITIES_JSON === 'string' &&
+    env.COLLAB_REPORTING_SERVICE_IDENTITIES_JSON.length > 0
+  ) {
+    return env;
+  }
+
+  return {
+    ...env,
+    COLLAB_REPORTING_SERVICE_IDENTITIES_JSON: JSON.stringify([
+      {
+        serviceId: 'local-smoke-report-reader',
+        token: tokenFactory(),
+        capabilities: ['report:read'],
+      },
+    ]),
   };
 }
 
