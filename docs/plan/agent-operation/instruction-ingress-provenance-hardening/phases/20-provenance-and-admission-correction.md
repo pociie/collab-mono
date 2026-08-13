@@ -4,7 +4,7 @@
 - Plan status: `planned`
 - Plan ref:
   `docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-writer`
 - Predecessor phase: `instruction-ingress-baseline-authority`
@@ -48,7 +48,10 @@ provider payloads, raw prompts/transcripts, and unrelated knowledge.
 Require one acknowledged writer assignment at the selected Task Root/HEAD/tree,
 exclusive ownership of the package path, no fenced-path intersection, current
 write capability, an `execute_now` intake/admission decision that does not
-self-authorize, focused-check smoke, and a pre-mutation checkpoint.
+self-authorize, focused-check smoke, and a pre-mutation checkpoint. Bind the
+writer assignment and admission to
+`decision:successor-bounded-delivery-2026-08-14`; no additional user decision
+is needed while the package-local scope and objective remain unchanged.
 
 ## Inputs And Evidence
 
@@ -113,6 +116,11 @@ Keep v1 behavior available as explicitly provenance-unverified legacy evidence.
 The new revision must fail closed or require context when a required provenance
 role, causal edge, authority source, lifecycle binding, or privacy declaration
 is absent, stale, contradictory, duplicated, or self-attested.
+
+The broad user decision authorizes this bounded implementation and correction
+class but is not a writer assignment, capability receipt, phase transition, or
+acceptance. A validator finding may identify a changed fingerprint; only the
+current phase owner can issue the separate exact correction assignment.
 
 ## Observation
 
@@ -185,7 +193,9 @@ intersection immediately before writer activation.
 One correction is allowed only for a changed failure fingerprint. Rerun the
 invalidated focused test first, then the full Phase 20 ladder. Two unchanged
 rejections or three total phase rejections close the route and require HITL;
-contract or fence drift is replan, not implementation retry.
+contract or fence drift is replan, not implementation retry. A same-scope
+correction uses the current user decision plus a fresh exact writer assignment;
+it does not ask the validator to authorize mutation.
 
 ## Blocked External Policy
 

@@ -4,7 +4,7 @@
 - Plan status: `planned`
 - Plan ref:
   `docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-validator`
 - Predecessor phase: `instruction-ingress-provenance-admission`
@@ -26,7 +26,9 @@ without converting report-only results into runtime authority.
 One read-only replay owner runs deterministic fixtures, followed by one
 independent read-only validator. Neither may edit tracked files, the canonical
 candidate, plan/report documents, old Run state, provider state, or runtime
-adapters. A correction returns to a separately authorized Phase 20 writer.
+adapters. A correction returns to a separately assigned Phase 20 writer under
+the current user decision when scope is unchanged; the validator cannot supply
+that assignment or mutation authority.
 
 ## Dependencies
 
@@ -151,7 +153,9 @@ authority.
 Replay and validator Dispatches are serialized and read-only. Each publishes a
 bounded receipt and is released, transferred, or retained with owner/reason/
 wake condition before transition. Rejected validation returns through a new
-authorized writer assignment, not validator mutation.
+authorized writer assignment, not validator mutation. A changed-fingerprint
+same-scope correction does not require another user decision; a scope change or
+the stated retry threshold does.
 
 ## Validation
 
@@ -178,7 +182,8 @@ digests. A checker that writes or a worktree mismatch invalidates readiness.
 One correction cycle is allowed only for a changed validator fingerprint and
 returns to Phase 20. After correction, rerun the invalidated scenario first,
 then the complete final replay/validation ladder on the new exact tree. A
-second identical or third total rejection requires HITL.
+second identical or third total rejection requires HITL. The validator finding
+is evidence for routing, never the authority for the correction effect.
 
 ## Blocked External Policy
 

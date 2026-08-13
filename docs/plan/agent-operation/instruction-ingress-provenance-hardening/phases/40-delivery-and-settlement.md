@@ -4,7 +4,7 @@
 - Plan status: `planned`
 - Plan ref:
   `docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-integration`
 - Predecessor phase: `instruction-ingress-shadow-validation`
@@ -34,7 +34,10 @@ validator is active during delivery.
 Require the accepted Phase 30 transition, exact candidate commit/tree,
 independent validation, clean task-root settlement, immutable rejected commits,
 current PR #88/#89/#90 provider evidence, frozen delivery target contract, and
-a fresh external-effect authority decision.
+current exact external-effect evidence bound to
+`decision:successor-bounded-delivery-2026-08-14`. The decision already covers
+one push and one stacked Draft PR create/update; it is not a merge or retarget
+grant.
 
 ## Context Budget
 
@@ -49,7 +52,9 @@ Require a clean task-root worktree; exact accepted head/tree; no active child,
 writer, validator, claim, or unknown effect; current remote URLs and base/head
 refs; PR #88 still providing the authorized stack or an approved replan; zero
 PR #89/#90 path overlap; provider permission; duplicate PR lookup; and current
-authority specifically permitting push and Draft PR create/update.
+authority specifically permitting push and Draft PR create/update. Recheck the
+decision's target and denied effects, but do not require a second user message
+when they are unchanged.
 
 ## Inputs And Evidence
 
@@ -133,10 +138,10 @@ unsettled resource, or absent exact external-effect authority.
 
 ## HITL Conditions
 
-Require HITL for push/PR authority when absent, any retarget, merge, branch
-protection exception, compatibility break, enforcement/runtime promotion,
-destructive Git operation, branch deletion, worktree removal, or stale Run
-mutation.
+Require HITL when the recorded push/PR authority is absent, expired, revoked, or
+out of scope, and for any retarget, merge, branch protection exception,
+compatibility break, enforcement/runtime promotion, destructive Git operation,
+branch deletion, worktree removal, or stale Run mutation.
 
 ## Worker Settlement
 
@@ -165,7 +170,8 @@ private reasoning, or replayable authority.
 Immediately before delivery, reread Orca, Git, GitHub authentication and
 permission, remote URLs, branches, PR #88/#89/#90 state, existing matching PR,
 required checks, and the exact external-effect decision. Any drift expires the
-delivery packet.
+delivery packet; unchanged scope does not expire the underlying user decision
+or create a new-user-decision requirement.
 
 ## Retry And Replan
 

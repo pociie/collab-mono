@@ -3,6 +3,7 @@
 ## Document Metadata
 
 - Report status: `confirmed-problem-successor-plan-selected`
+- Plan revision: `2`
 - Observation date: `2026-08-14`
 - Evidence basis: repository snapshot at
   `0ea01a5c2facf02db00a4d0696e52d34a42b0d29` /
@@ -11,6 +12,8 @@
 - Investigation scope: instruction ingress provenance, six-mode admission,
   session/objective lifecycle, privacy, validation, delivery, and settlement
 - Owner: `owner:instruction-ingress-coordinator`
+- Recovery checkpoint: `checkpoint:phase10-authority-scope-fork-r1`
+- Recovery branch: `judangs/instruction-ingress-provenance-hardening-r1`
 - Selected plan:
   [Instruction Ingress Provenance Hardening Roadmap](../../plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md)
 - Runtime state boundary:
@@ -32,9 +35,13 @@ assignment from user authority, a validator finding from a correction grant,
 or a session handoff from ownership transfer.
 
 Three candidates attempted to harden adjacent evidence, lifecycle, and privacy
-rules. All three are explicitly rejected. The 2026-08-14 user request is fresh
-HITL selecting one successor plan from the exact third candidate; it does not
-retroactively accept or authorize the candidates or their stale Run.
+rules. All three are explicitly rejected. The latest 2026-08-14 direct user
+request is fresh HITL selecting and authorizing one bounded successor through
+plan/report, package-local implementation and correction, tests, commits,
+independent validation, push, and one stacked Draft PR over PR #88. It does not
+retroactively accept or authorize the rejected candidates or their stale Run,
+and it denies merge, retarget, runtime promotion, destructive recovery, fenced
+paths, and PR #88/#89/#90 mutation.
 
 The expected state is a content-free portable provenance chain that binds
 typed actor, purpose, channel, causal lineage, authority request/grant/scope,
@@ -79,6 +86,22 @@ The stale prior execution lineage is labeled
 `run:rejected-series-stale`. It is preserved read-only. The successor must use
 a fresh Run/objective/recovery epoch and may use the stale lineage only as
 bounded historical evidence.
+
+## Rejected Plan-Scope Projection
+
+The first plan projection was committed at
+`265cc7e90c1c30ad6384613a6918272f62d756ff` /
+`c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d`. Independent review rejected it as
+`P0-AUTH-SCOPE-001` because it treated the initial docs-only writer assignment
+as the limit of the broader direct-user decision. Two validator resources were
+stopped but remained retained, so their release could not be inferred and the
+original Task Root became read-only.
+
+The safe recovery is a forward correction from
+`checkpoint:phase10-authority-scope-fork-r1` on branch
+`judangs/instruction-ingress-provenance-hardening-r1`. The rejected plan commit,
+its validation disposition, and its retained resources remain history; none is
+rewritten, imported as current state, or reported as settled by the fork.
 
 ## Problem Inventory
 
@@ -232,6 +255,7 @@ bounded historical evidence.
 | Decision       | Prefer an additive provenance-aware admission revision and keep legacy evidence explicitly provenance-unverified.         |
 | Decision       | Keep the correction package-local, fence all PR #89/#90 paths, and require independent shadow validation.                 |
 | Decision       | Keep repository controls report-only; runtime promotion is a separate lifecycle and authority decision.                   |
+| Decision       | Treat the direct-user scope and each narrower phase/worker assignment as distinct evidence.                               |
 
 ## Conflicts And Unknowns
 
@@ -262,14 +286,16 @@ bounded historical evidence.
 
 ## Scope And Non-Scope
 
-The successor may change only the instruction execution admission package and
-its focused synthetic fixtures/tests after Phase 10 accepts the exact path
-contract. This report/plan-writing dispatch changes only the new plan/report
-documents.
+The successor may change only the selected plan/report documents and the
+instruction execution admission package with its focused synthetic
+fixtures/tests and package documentation. The earlier Phase 0 writer assignment
+changed only the seven plan/report documents; that assignment did not narrow the
+user's authorization for later gated phases.
 
-The successor does not own PR #89/#90 paths, prompt-engineering quality,
-team-work assignment, product/runtime/provider adapters, merge, deployment,
-hard enforcement, stale Run mutation, destructive recovery, or retirement.
+The successor does not own PR #88/#89/#90 mutation, their fenced paths,
+prompt-engineering quality, team-work assignment, product/runtime/provider
+adapters, retarget, merge, deployment, hard enforcement, stale Run mutation,
+destructive recovery, or retirement.
 
 ## Acceptance Criteria
 

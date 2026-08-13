@@ -2,14 +2,18 @@
 
 - Plan ID: `instruction-ingress-provenance-hardening`
 - Plan status: `active`
-- Plan revision: `1`
+- Plan revision: `2`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-coordinator`
 - Selected base: `0ea01a5c2facf02db00a4d0696e52d34a42b0d29`
 - Selected base tree: `6325f75a63b68fe47d955720c52272c9e9c69675`
 - Task Root topology: `dedicated_task_root_required`
 - Writer placement: `task_root_single_writer`
-- Selected work branch: `judangs/instruction-ingress-provenance-hardening`
+- Selected work branch: `judangs/instruction-ingress-provenance-hardening-r1`
+- Recovery mode: `fork_from_checkpoint`
+- Recovery checkpoint: `checkpoint:phase10-authority-scope-fork-r1`
+- Rejected plan commit: `265cc7e90c1c30ad6384613a6918272f62d756ff`
+- Rejected plan tree: `c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d`
 - Canonical state namespace:
   `.collab/memory/instruction-ingress-provenance-hardening/`
 - Local execution envelope: `local-execution-envelope:runtime-only`
@@ -30,26 +34,62 @@ This roadmap records phase ordering and durable decisions. Mutable Run, Task,
 Dispatch, session, checkpoint, validation, provider, and resource state belongs
 under the canonical state namespace and is never inferred from this document.
 
-## Fresh HITL And Non-Retroactivity
+## Fresh HITL, Effect Scope, And Non-Retroactivity
 
-The 2026-08-14 user request is recorded as
-`decision:successor-plan-selection-2026-08-14`. It is fresh explicit HITL to
-select this one successor plan and to create and commit its plan/report
-documents. It does not:
+The latest direct 2026-08-14 user request is recorded as
+`decision:successor-bounded-delivery-2026-08-14`. It is fresh explicit HITL for
+this successor objective and authorizes, within the path and phase fences in
+this plan:
 
-- accept, revive, amend, squash, or otherwise rewrite a rejected candidate;
-- retroactively authorize any old Run, Task, Dispatch, session action, source
-  mutation, validation acceptance, integration, or external effect;
+- creation, correction, validation, and commit of the plan and detailed report;
+- bounded package-local implementation, corrections, tests, package
+  documentation, commits, and independent validation;
+- push of the selected successor branch and creation or update of exactly one
+  stacked Draft pull request targeting the recorded PR #88 head branch.
+
+The decision is non-retroactive. It does not:
+
+- accept, revive, amend, squash, or otherwise rewrite a rejected source or plan
+  candidate;
+- authorize any old Run, Task, Dispatch, session action, source mutation,
+  validation acceptance, integration, or external effect as though it had been
+  current when performed;
 - grant a validator correction authority, a coordinator source-write
   capability, or a replayed instruction current effect authority;
-- authorize push, pull-request creation/update, merge, enforcement promotion,
-  runtime activation, destructive recovery, or worktree retirement.
+- authorize merge, retarget, runtime enforcement or promotion, destructive
+  recovery, stale-Run mutation, worktree retirement, fenced-path edits, or any
+  mutation of PR #88, PR #89, or PR #90.
+
+The earlier `assignment:phase0-plan-report-writer-r1` allowed its writer to
+create only the seven selected plan/report documents and expressly denied
+package, push, and pull-request effects. That assignment constrained one worker;
+it did not narrow the direct user's successor-objective decision.
 
 Every later effect still requires the selected phase entry gate, an exact live
-assignment, current authority evidence, instruction admission, and settlement.
-The delivery effect in Phase 40 needs a new just-in-time external-effect
-decision because this Phase 0 planning dispatch expressly forbids push and
-pull-request mutation.
+assignment, current capability and authority evidence, instruction admission,
+dependency and invalidation checks, per-resource settlement, and, for provider
+effects, immediate provider read-back. No additional user authorization is
+required while the objective, bounded paths, stacked target, and denied effects
+remain unchanged. A worker assignment, validator finding, transition, or
+delivery acknowledgement cannot substitute for any of those gates.
+
+## Rejected Plan Revision And Recovery Checkpoint
+
+Plan revision 1 was committed at
+`265cc7e90c1c30ad6384613a6918272f62d756ff` /
+`c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d` and independently rejected with
+fingerprint `P0-AUTH-SCOPE-001`: it collapsed the broad direct-user decision
+into the narrower docs-only writer assignment and therefore required a second
+user decision for already authorized implementation and delivery.
+
+Two independent validator resources from that attempt were stopped but remained
+retained; command success was not treated as release. The original Task Root is
+therefore read-only. Revision 2 preserves the rejected commit and uses
+`checkpoint:phase10-authority-scope-fork-r1` on branch
+`judangs/instruction-ingress-provenance-hardening-r1`. Those predecessor
+resources are not imported into, released by, or counted as current phase state
+for the recovery fork. Their truthful retained disposition remains with their
+recorded owner and wake condition.
 
 ## Immutable Rejected-Candidate History
 
@@ -122,23 +162,23 @@ Worker completion or a roadmap row never advances a phase.
   `2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7`
 - PR #88 frozen tree: `53059dd8eeda0bd24f0368aa593d757eb0b37b19`
 - Successor base: `candidate:rejected-03` at the selected base commit/tree
-- Work branch: `judangs/instruction-ingress-provenance-hardening`
-- Source-control mode: `continue_current_branch`
+- Work branch: `judangs/instruction-ingress-provenance-hardening-r1`
+- Source-control mode: `fork_from_checkpoint_then_continue`
 - Push remote and URL: `origin` /
   `https://github.com/pociie/collab-mono.git`
 - Head repository and branch: `pociie/collab-mono` /
-  `judangs/instruction-ingress-provenance-hardening`
+  `judangs/instruction-ingress-provenance-hardening-r1`
 - Initial pull-request repository and base: `pociie/collab-mono` /
   `agent/ai-execution-mode-operation`
 - Existing pull-request lookup:
-  `pociie/collab-mono:judangs/instruction-ingress-provenance-hardening -> pociie/collab-mono:agent/ai-execution-mode-operation`
+  `pociie/collab-mono:judangs/instruction-ingress-provenance-hardening-r1 -> pociie/collab-mono:agent/ai-execution-mode-operation`
 - Update policy: preserve published and rejected history; no rebase, force
   push, squash, amend, or candidate replacement.
 - Merge policy: no merge is authorized by this plan.
-- Retarget condition: only after provider read-back proves PR #88 merged and
-  the accepted `integration` head contains its exact accepted contribution may
-  a separately authorized owner retarget the same Draft PR to `integration`
-  and revalidate the complete diff.
+- Retarget policy: the current decision does not authorize retarget. After
+  provider read-back proves PR #88 merged and the accepted `integration` head
+  contains its exact accepted contribution, only a separate future decision
+  may authorize retarget and complete-diff revalidation.
 
 Orca lineage supplies none of these Git or provider facts. Phase 40 must reread
 the remote URLs, refs, full heads, provider permission, existing-PR lookup, and
@@ -227,8 +267,8 @@ source/session/integration/external/destructive/promotion effect.
 
 HITL is required for material objective change, exhausted rejection limits,
 authority/ownership conflict, destructive recovery, compatibility break,
-runtime or hard-gate promotion, and external delivery without an exact fresh
-delivery decision.
+runtime or hard-gate promotion, retarget or merge, and external delivery that
+falls outside the exact current decision.
 
 ## Completion Contract
 
@@ -237,5 +277,7 @@ passes sanitized shadow replay and independent validation; the exact stacked
 candidate is delivered or delivery is explicitly deferred; PR #89/#90 fences
 remain intact; every current-plan resource has a terminal or evidenced retained
 disposition; rejected candidates and stale Run remain preserved; and a final
-digest-bound transition leaves no phase selected. Runtime adoption and
-enforcement promotion remain separate successor decisions.
+digest-bound transition leaves no phase selected. The rejected revision-1 plan
+commit also remains reachable, and its retained validator resources are not
+misreported as released. Runtime adoption and enforcement promotion remain
+separate successor decisions.

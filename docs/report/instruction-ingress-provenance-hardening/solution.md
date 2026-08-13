@@ -2,22 +2,28 @@
 
 ## Current Status
 
-- Overall status: `selected-plan-pending-implementation`
+- Overall status: `plan-revision-2-pending-independent-validation`
+- Plan revision: `2`
 - Selected plan:
   [Instruction Ingress Provenance Hardening Roadmap](../../plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md)
 - Problem report: [problem.md](problem.md)
 - Selected base: `0ea01a5c2facf02db00a4d0696e52d34a42b0d29`
 - Selected base tree: `6325f75a63b68fe47d955720c52272c9e9c69675`
+- Recovery checkpoint: `checkpoint:phase10-authority-scope-fork-r1`
+- Recovery branch: `judangs/instruction-ingress-provenance-hardening-r1`
+- Rejected plan commit: `265cc7e90c1c30ad6384613a6918272f62d756ff`
+- Rejected plan tree: `c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d`
 - Candidate status: `not-created`
 - Independent validation: `not-started`
 - Delivery status: `not-started`
 - Runtime promotion: `not-authorized`
 - Control strength: `report_only`
 
-The implemented boundary has not changed in this Phase 0 planning slice. The
-current v1 checker remains the repository behavior at the selected base. The
-new plan/report files select a successor design and execution contract; they do
-not admit an effect, accept a candidate, or activate runtime enforcement.
+The implemented boundary has not changed in this Phase 10 plan correction. The
+current v1 checker remains the repository behavior at the selected base. Plan
+revision 2 corrects the user-authority projection while preserving all phase,
+assignment, admission, validation, settlement, and provider gates. It does not
+accept a source candidate or activate runtime enforcement.
 
 ## Selected Solution
 
@@ -62,11 +68,21 @@ promotion. An actor kind, purpose, channel, or transport cannot grant a class.
 
 ### Fresh HITL and rejected history
 
-`decision:successor-plan-selection-2026-08-14` is a new causal root selecting
-one successor plan. The rejected commits and `run:rejected-series-stale` remain
-historical inputs. Replaying their instruction or validator evidence yields
-`replay_only`, stale, or provenance-unverified results and never current
-authority.
+`decision:successor-bounded-delivery-2026-08-14` is a new causal root selecting
+one successor and authorizing its bounded plan/report, package-local
+implementation/correction/tests/docs, commits, independent validation, branch
+push, and one stacked Draft PR create/update targeting PR #88. The narrower
+docs-only Phase 0 assignment did not shrink this user decision. Later effects
+still need exact phase, assignment, admission, settlement, and provider
+evidence, but need no second user decision while scope remains unchanged.
+
+The rejected source commits, rejected plan commit, and
+`run:rejected-series-stale` remain historical inputs. Replaying their
+instruction or validator evidence yields `replay_only`, stale, or
+provenance-unverified results and never current authority. The current decision
+does not authorize merge, retarget, runtime enforcement/promotion, destructive
+recovery, stale-Run mutation, fenced paths, old-candidate acceptance, or PR
+#88/#89/#90 mutation.
 
 ### Pause and resume
 
@@ -87,7 +103,10 @@ are separate receipts; missing transfer keeps source mutation fenced.
 A validator envelope has purpose `validator_finding` and validation authority.
 It may reject a candidate and identify one changed fingerprint. It cannot edit
 the candidate, authorize correction, accept its own fix, or grant integration.
-A fresh owner/user decision and writer assignment are required for correction.
+Within the already authorized bounded scope, correction requires a fresh exact
+phase-owner writer assignment and admission, not another user decision. A fresh
+user decision is required for material scope change or the stated rejection
+threshold.
 
 ### Objective change, checkpoint, and rollback
 
@@ -146,13 +165,17 @@ fails closed or requires context.
 
 ## Phase And Change Ledger
 
-| Date       | Change                                                              | Result                                               |
-| ---------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
-| 2026-08-13 | `candidate:rejected-01` created                                     | rejected; preserved                                  |
-| 2026-08-13 | `candidate:rejected-02` created                                     | rejected; preserved                                  |
-| 2026-08-13 | `candidate:rejected-03` created                                     | rejected; preserved as immutable successor base      |
-| 2026-08-14 | fresh user HITL selected one successor plan                         | non-retroactive plan authority recorded              |
-| 2026-08-14 | roadmap, four phase contracts, and problem/solution reports created | Phase 10 selected; source implementation not started |
+| Date       | Change                                                              | Result                                                 |
+| ---------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+| 2026-08-13 | `candidate:rejected-01` created                                     | rejected; preserved                                    |
+| 2026-08-13 | `candidate:rejected-02` created                                     | rejected; preserved                                    |
+| 2026-08-13 | `candidate:rejected-03` created                                     | rejected; preserved as immutable successor base        |
+| 2026-08-14 | fresh user HITL selected one successor plan                         | non-retroactive plan authority recorded                |
+| 2026-08-14 | roadmap, four phase contracts, and problem/solution reports created | Phase 10 selected; source implementation not started   |
+| 2026-08-14 | revision-1 plan independently reviewed at `265cc7e9` / `c3eee431`   | rejected as `P0-AUTH-SCOPE-001`; history preserved     |
+| 2026-08-14 | two revision-1 validator resources stopped but remained retained    | original Task Root kept read-only; no release inferred |
+| 2026-08-14 | forked `checkpoint:phase10-authority-scope-fork-r1` for revision 2  | forward correction on recovery branch                  |
+| 2026-08-14 | separated direct-user authority from docs-only writer assignment    | bounded implementation/delivery scope restored         |
 
 Future implementation, validation, correction, delivery, and settlement entries
 must name exact candidate commit/tree, commands/results, failure fingerprint,
@@ -184,6 +207,18 @@ on 2026-08-14 produced:
 | `check_loop_links.py` over the new report directory with `--strict` | passed; zero issues/warnings                     |
 | `check_phase_plan_documents.py` over the selected plan              | passed; four phases, one selected, zero findings |
 | `git diff --check`                                                  | passed                                           |
+
+Independent read-only review of exact revision-1 plan commit
+`265cc7e90c1c30ad6384613a6918272f62d756ff` and tree
+`c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d` rejected that plan with
+`P0-AUTH-SCOPE-001`. The review found that the direct user's bounded
+implementation, validation, push, and stacked Draft PR authority had been
+incorrectly reduced to the docs-only Phase 0 writer assignment. The rejection
+did not accept or mutate any source candidate.
+
+Revision-2 writer checks and the exact correction commit/tree are recorded
+after the forward correction. Independent validation of that new exact tree is
+still required; writer checks are not acceptance.
 
 The isolated worktree did not contain local dependencies, so the repository
 formatter wrapper could not find its worktree-local Prettier binary. The same
@@ -222,9 +257,11 @@ decision is not acceptance.
 
 ## Delivery And Path Fence
 
-The final candidate remains stacked over Draft PR #88. Delivery initially
-targets `agent/ai-execution-mode-operation`; retargeting to `integration` is a
-separate condition and authority after PR #88 merge/read-back.
+The final candidate on
+`judangs/instruction-ingress-provenance-hardening-r1` remains stacked over Draft
+PR #88. Delivery initially targets `agent/ai-execution-mode-operation` under the
+current bounded user decision. Retargeting to `integration` is not authorized;
+it requires a separate future decision after PR #88 merge/read-back.
 
 All PR #89 and PR #90 changed paths are fenced. The implementation target is
 package-local under
@@ -252,6 +289,8 @@ fingerprints, or any ungranted runtime/integration/external/destructive effect.
 - Provider and runtime adapters may expose provenance differently or not at all.
 - Legacy v1 evidence remains weaker and must not be used as v2 proof.
 - PR #89/#90 may drift and invalidate the package-local assumption.
+- Two stopped revision-1 validator resources remain truthfully retained on the
+  read-only predecessor root until their recorded owner/wake settlement occurs.
 - Report-only adoption depends on consumers honoring the result.
 
 Runtime promotion requires representative shadow runs, accepted false-positive

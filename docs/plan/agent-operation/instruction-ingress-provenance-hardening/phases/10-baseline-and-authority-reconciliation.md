@@ -4,7 +4,7 @@
 - Plan status: `selected`
 - Plan ref:
   `docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Objective revision: `objective:successor-2026-08-14-r1`
 - Owner: `owner:instruction-ingress-coordinator`
 - Predecessor phase: `none`
@@ -18,16 +18,20 @@
 ## Purpose
 
 Freeze the exact successor baseline, reconcile the fresh HITL decision with
-three rejected candidates and the stale Run, define the typed provenance and
-compatibility decision, and prove that a new isolated Task Root can proceed
-without retroactive authority or overlap with PR #89/#90.
+three rejected source candidates, the rejected revision-1 plan, and the stale
+Run, define the typed provenance and compatibility decision, and prove that a
+checkpoint-forked Task Root can proceed without retroactive authority or
+overlap with PR #89/#90.
 
 ## Active Slice
 
-This is a read-mostly decision and planning phase. One serialized owner may
-write only digest-bound runtime evidence and a transition record under the
-canonical state ref. Tracked source, governance, knowledge, reference, plan,
-report, index, provider, and pull-request surfaces remain read-only.
+This is a read-mostly decision and planning phase. For revision 2, one
+serialized plan-authority correction writer may update only the affected seven
+selected plan/report documents and commit the forward correction. That narrow
+assignment forbids package, provider, push, and pull-request effects. After the
+correction commit, tracked plan/report and source surfaces remain read-only to
+the independent validator; later source work needs its exact Phase 20
+assignment.
 
 ## Dependencies
 
@@ -47,13 +51,17 @@ Run history.
 
 ## Entry Gate
 
-Require the exact top-level Task Root at
-`0ea01a5c2facf02db00a4d0696e52d34a42b0d29` /
-`6325f75a63b68fe47d955720c52272c9e9c69675`, clean ownership, no parent
-worktree, a fresh settlement result, and the current
-`decision:successor-plan-selection-2026-08-14`. The decision must be scoped to
-one successor and must explicitly deny retroactive candidate acceptance,
-stale-Run mutation, delivery, merge, destructive recovery, and promotion.
+Require the recovery Task Root on branch
+`judangs/instruction-ingress-provenance-hardening-r1`, forked from
+`checkpoint:phase10-authority-scope-fork-r1` at
+`265cc7e90c1c30ad6384613a6918272f62d756ff` /
+`c3eee4310f49be3a3ad601cc03d2bff17f8bfd5d`, with clean current ownership and
+an exact live HEAD/tree read-back. Bind
+`decision:successor-bounded-delivery-2026-08-14` separately from the docs-only
+correction assignment. The decision authorizes the bounded successor through
+one stacked Draft PR; it explicitly denies retroactive acceptance, stale-Run
+mutation, fenced paths, PR #88/#89/#90 mutation, retarget, merge, destructive
+recovery, and runtime enforcement or promotion.
 
 ## Inputs And Evidence
 
@@ -65,30 +73,37 @@ digests, and intersections; source contract digests; and the fresh HITL record.
 ## Owned Scope
 
 - canonical baseline, authority, path-fence, and settlement evidence;
+- the revision-2 plan/report authority-scope correction;
 - a closed typed actor/purpose/channel/authority vocabulary decision;
 - additive schema/version and v1 compatibility decision;
 - phase checkpoint and transition record.
 
 ## Non-Scope
 
-Exclude source or checker edits, replay execution, validator acceptance,
-integration, push, PR mutation, merge, runtime adoption, hard enforcement,
-knowledge/reference/index publication, old Run repair, and worktree retirement.
+This Phase 10 writer assignment excludes source or checker edits, replay
+execution, validator acceptance, integration, push, PR mutation, merge, runtime
+adoption, hard enforcement, knowledge/reference/index publication, old Run
+repair, and worktree retirement. Those assignment limits do not revoke later
+effects already covered by the direct-user decision when their phase gates pass.
 
 ## Allowed Task Kinds
 
-Allow one `baseline_reconciler`, one read-only `authority_reviewer` if needed,
-and one `transition_only` owner after settlement. Do not create a writer,
-validator-of-candidate, correction, replay, or delivery Task in this phase.
+Allow one `plan_authority_correction` writer, one independent read-only
+`authority_reviewer`, one `baseline_reconciler`, and one `transition_only`
+owner after settlement, all serialized. Do not create a source-candidate,
+replay, or delivery Task in this phase.
 
 ## Execution Contract
 
 Build one baseline packet that keeps facts, projections, and decisions
 separate. Bind each candidate and the stale Run as historical evidence; bind
-the 2026-08-14 request as a new causal root; and declare the new Run, objective
+the 2026-08-14 request as a new causal root; bind the earlier docs-only writer
+assignment as a narrower execution grant; and declare the new Run, objective
 revision, Task Root, ownership, and authority independently. Freeze the closed
 matrix for actor, purpose, channel, requested authority, granted authority,
-scope, lifecycle action, disposition, and privacy policy before Phase 20.
+scope, lifecycle action, disposition, and privacy policy before Phase 20. An
+unchanged in-scope later effect reuses the current user decision but must still
+pass its exact phase, assignment, admission, settlement, and provider gates.
 
 The compatibility decision should prefer an additive admission revision. A v1
 packet remains historical report-only evidence and cannot claim ingress
@@ -97,18 +112,21 @@ non-overlap proof, and privacy acceptance criteria are digest-bound.
 
 ## Observation
 
-Record candidate identities/dispositions, missing versus available validator
-evidence, stale Run condition, fresh HITL scope, new Task Root identity,
-provider observations, path intersections, schema/version alternatives,
-privacy false-negative classes, unknowns, and invalidation conditions.
+Record candidate identities/dispositions, the rejected plan commit/tree and
+`P0-AUTH-SCOPE-001`, the two stopped-retained predecessor validator resources,
+stale Run condition, fresh HITL scope, recovery checkpoint/branch, provider
+observations, path intersections, schema/version alternatives, privacy
+false-negative classes, unknowns, and invalidation conditions.
 
 ## Completion Contract
 
-One accepted baseline proves: all three rejected commits remain reachable and
-unchanged; the stale Run is preserved read-only; the current request is a fresh
-non-retroactive decision; the new Task Root/base is exact; PR #88 stack and PR
-#89/#90 fences are current; typed provenance and additive compatibility are
-frozen; and Phase 20 has one non-overlapping writer contract.
+One accepted baseline proves: all three rejected source commits and the
+rejected revision-1 plan commit remain reachable and unchanged; the stale Run
+and original Task Root are preserved read-only; the current request is a fresh
+non-retroactive but sufficiently broad decision; the recovery checkpoint/branch
+is exact; PR #88 stack and PR #89/#90 fences are current; typed provenance and
+additive compatibility are frozen; and Phase 20 has one non-overlapping writer
+contract.
 
 ## Completion Criteria
 
@@ -132,13 +150,18 @@ only on heuristic scanning, or an unresolvable Task Root/HEAD/tree mismatch.
 
 Require HITL for any request to accept an old candidate, resume/close the stale
 Run, rewrite history, transfer unknown claims, break v1 compatibility, edit a
-fenced path, widen future effects, or promote report-only behavior.
+fenced path, widen the recorded objective/effect scope, retarget or merge, or
+promote report-only behavior. Do not require another user decision for an
+unchanged effect already covered by the current bounded decision.
 
 ## Worker Settlement
 
 Every Phase 10 Task and Dispatch must be terminal and its terminal released,
 transferred, or retained with owner/reason/wake condition. The stale Run and
-its resources are observations only and are never released by this phase.
+its resources are observations only and are never released by this phase. The
+two stopped-retained validator resources from revision 1 stay attached to the
+read-only predecessor root and are not projected as released or as current-fork
+phase totals.
 
 ## Validation
 
@@ -183,16 +206,19 @@ Phase 20 writer.
 ## Rollback
 
 Baseline reconciliation is append-only. Supersede an incorrect observation
-with a new record; do not rewrite candidate commits or old Run history. If a
-tracked correction is ever proposed, fork from the selected checkpoint and
-obtain separate authority first.
+with a new record; do not rewrite candidate commits or old Run history. Revision
+2 is a forward correction forked from the selected checkpoint. A later
+same-scope correction requires a fresh exact assignment and admission; a fresh
+user decision is required only for a material scope change or exhausted retry
+threshold.
 
 ## Evidence
 
-Evidence includes the fresh HITL record, immutable Git identities, worktree
-settlement, source-contract digests, sanitized rejection ledger, stale Run
-observation, provider/path snapshots, compatibility decision, checkpoint, and
-transition.
+Evidence includes the fresh HITL record, immutable source and rejected-plan Git
+identities, docs-only assignment, worktree settlement, stopped-retained
+predecessor observation, source-contract digests, sanitized rejection ledger,
+stale Run observation, provider/path snapshots, compatibility decision,
+checkpoint, and transition.
 
 ## Outputs
 
