@@ -17,6 +17,55 @@ body:
       placeholder: When complete, ... can ...
     validations:
       required: true
+  - type: dropdown
+    id: primary-domain
+    attributes:
+      label: Primary Domain Team
+      description: Select the one team that owns the terminal outcome; list affected teams below.
+      options:
+        - Agent Runtime
+        - Conversation
+        - Team Collaboration
+        - Workspace
+        - Evidence
+        - Extensions
+        - Product Experience
+        - Platform Engineering
+    validations:
+      required: true
+  - type: dropdown
+    id: work-category
+    attributes:
+      label: Work Category
+      description: Select the dominant lifecycle outcome, not a contributor skill or workflow status.
+      options:
+        - Discover and frame
+        - Model and decide
+        - Plan and coordinate
+        - Implement and migrate
+        - Validate and review
+        - Integrate and deliver
+        - Operate and observe
+        - Recover and learn
+    validations:
+      required: true
+  - type: textarea
+    id: role-assignments
+    attributes:
+      label: Affected domains and role assignments
+      placeholder: |
+        Affected Domain Teams:
+        Role Readiness: Unassigned | Partial | Ready | Exception | Settled
+        Domain Steward:
+        Primary Delivery DRI:
+        Contributors:
+        Review Partner:
+        Integration Owner:
+        Product Decision Owner:
+        Effect Owner:
+        Exception / expiry:
+    validations:
+      required: true
   - type: textarea
     id: relationships
     attributes:

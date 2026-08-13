@@ -28,6 +28,14 @@ class GitHubWorkItemGraphTests(unittest.TestCase):
     def test_accepts_example(self) -> None:
         self.assertEqual([], MODULE.validate(packet()))
 
+    def test_accepts_legacy_v1_without_domain_role_projection(self) -> None:
+        value = packet()
+        value["schemaVersion"] = 1
+        for item in value["items"]:  # type: ignore[index]
+            for field in ("domain", "workCategory", "roleReadiness", "roleAssignments"):
+                item.pop(field)
+        self.assertEqual([], MODULE.validate(value))
+
     def test_rejects_missing_dependency(self) -> None:
         value = packet()
         value["items"][1]["dependsOn"] = ["#999"]  # type: ignore[index]
@@ -52,6 +60,46 @@ class GitHubWorkItemGraphTests(unittest.TestCase):
         value["items"][1]["owners"]["validator"] = "writer-1"  # type: ignore[index]
         codes = {finding.code for finding in MODULE.validate(value)}
         self.assertIn("validator_not_independent", codes)
+
+    def test_requires_category_review_partner(self) -> None:
+        value = packet()
+        value["items"][1]["roleAssignments"]["reviewPartner"] = None  # type: ignore[index]
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("role_missing", codes)
+
+    def test_requires_independent_review_partner(self) -> None:
+        value = packet()
+        value["items"][1]["roleAssignments"]["reviewPartner"] = "writer-1"  # type: ignore[index]
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("review_partner_not_independent", codes)
+
+    def test_requires_product_decision_owner_for_discovery(self) -> None:
+        value = packet()
+        value["items"][0]["roleAssignments"]["productDecisionOwner"] = None  # type: ignore[index]
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("role_missing", codes)
+
+    def test_requires_integration_owner_for_source_control(self) -> None:
+        value = packet()
+        value["items"][1]["roleAssignments"]["integrationOwner"] = None  # type: ignore[index]
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("role_missing", codes)
+
+    def test_requires_effect_owner_for_proposed_non_source_effect(self) -> None:
+        value = packet()
+        item = value["items"][1]  # type: ignore[index]
+        item["effects"]["runtime"] = "proposed"
+        item["roleAssignments"]["effectOwner"] = None
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("role_missing", codes)
+
+    def test_requires_exception_reference(self) -> None:
+        value = packet()
+        item = value["items"][1]  # type: ignore[index]
+        item["roleReadiness"] = "exception"
+        item["roleAssignments"]["exceptionRef"] = None
+        codes = {finding.code for finding in MODULE.validate(value)}
+        self.assertIn("role_exception_missing", codes)
 
     def test_separates_candidate_from_integration(self) -> None:
         value = packet()

@@ -1,11 +1,41 @@
-# Default repository maintenance owner.
-* @pociie/engineering-maintainers
+# Default and cross-cutting repository/platform ownership.
+* @pociie/platform-engineering
+/.github/ @pociie/platform-engineering
+/.woodpecker/ @pociie/platform-engineering
+/config/ @pociie/platform-engineering
+/governance/ @pociie/platform-engineering
+/shared/ @pociie/platform-engineering
+/apps/infra/ @pociie/platform-engineering
+/artifacts/loop-architecture/ @pociie/platform-engineering
 
-# Governance, delivery, and collaboration policy need a non-author review when
-# engineering-reviewers has an eligible member.
-/AGENTS.md @pociie/engineering-maintainers @pociie/engineering-reviewers
-/.github/ @pociie/engineering-maintainers @pociie/engineering-reviewers
-/.woodpecker/ @pociie/engineering-maintainers @pociie/engineering-reviewers
-/artifacts/loop-architecture/ @pociie/engineering-maintainers @pociie/engineering-reviewers
-/config/cicd/ @pociie/engineering-maintainers @pociie/engineering-reviewers
-/governance/ @pociie/engineering-maintainers @pociie/engineering-reviewers
+# Core bounded contexts.
+/apps/components/core-domain/agent-runtime/ @pociie/domain-agent-runtime
+/apps/components/core-domain/conversation/ @pociie/domain-conversation
+/apps/components/core-domain/team-collaboration/ @pociie/domain-team-collaboration
+/apps/components/core-domain/workspace/ @pociie/domain-workspace
+
+# Generic/subsystem ownership and their primary context consumers.
+/apps/components/generic-sub-domain/chat-gateway/ @pociie/domain-conversation @pociie/product-experience
+/apps/components/generic-sub-domain/board/ @pociie/domain-workspace @pociie/product-experience
+/apps/components/generic-sub-domain/reporting/ @pociie/domain-evidence
+/apps/components/generic-sub-domain/provenance/ @pociie/domain-evidence
+/apps/components/generic-sub-domain/plugin-catalog/ @pociie/platform-extensions
+/apps/components/generic-sub-domain/admin/ @pociie/product-experience
+
+# Supporting platform and product-experience surfaces.
+/apps/components/supporting-domain/plugin-catalog/ @pociie/platform-extensions
+/apps/components/supporting-domain/tool-runtime/ @pociie/platform-extensions
+/apps/components/supporting-domain/design-preview/ @pociie/product-experience
+/apps/components/supporting-domain/design-tooling/ @pociie/product-experience
+/apps/components/supporting-domain/display-system/ @pociie/product-experience
+/apps/web/ @pociie/product-experience
+/apps/agent/ @pociie/platform-extensions
+/apps/tools/agent-runtime-observer/ @pociie/domain-agent-runtime @pociie/domain-evidence
+/apps/tools/design-editor/ @pociie/platform-extensions @pociie/product-experience
+
+# Domain ownership and organization-operation policy are cross-reviewed by the
+# collaboration domain and platform integration owner.
+/artifacts/knowledge/operations/domain-team-work-category-role-model.md @pociie/domain-team-collaboration @pociie/platform-engineering
+/docs/architecture/domain-team-operating-model.md @pociie/domain-team-collaboration @pociie/platform-engineering
+/docs/reference/operations/domain-team-work-category-operation.md @pociie/domain-team-collaboration @pociie/platform-engineering
+/docs/plan/organization/domain-team-work-category-roles/ @pociie/domain-team-collaboration @pociie/platform-engineering
