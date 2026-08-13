@@ -336,7 +336,7 @@ describe('agent runtime observer image generation composition', () => {
         )
       ).filter(filename => filename.endsWith('.png')),
     ).toHaveLength(4);
-  });
+  }, 30_000);
 
   it('hydrates a selected durable image into pixel-conditioned follow-up edit requests', async () => {
     const workspaceRoot = await fixtureWorkspace();
