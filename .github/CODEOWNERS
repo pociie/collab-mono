@@ -1,0 +1,11 @@
+# Default repository maintenance owner.
+* @pociie/engineering-maintainers
+
+# Governance, delivery, and collaboration policy need a non-author review when
+# engineering-reviewers has an eligible member.
+/AGENTS.md @pociie/engineering-maintainers @pociie/engineering-reviewers
+/.github/ @pociie/engineering-maintainers @pociie/engineering-reviewers
+/.woodpecker/ @pociie/engineering-maintainers @pociie/engineering-reviewers
+/artifacts/loop-architecture/ @pociie/engineering-maintainers @pociie/engineering-reviewers
+/config/cicd/ @pociie/engineering-maintainers @pociie/engineering-reviewers
+/governance/ @pociie/engineering-maintainers @pociie/engineering-reviewers

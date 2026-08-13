@@ -7,6 +7,17 @@ const TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND = `node ${cicdScripts.remoteCache.
 const GITHUB_WOODPECKER_STATUS_COMMAND = `node ${cicdScripts.woodpecker.verifyGithubStatus} --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000`;
 const GOVERNANCE_POLICY_WORKFLOW_COMMAND =
   'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
+const CATEGORY_WORKFLOW_CONDITION = `when:
+  - event: pull_request
+    branch: [integration, main]
+  - event: push
+    branch: main
+  - event: manual`;
+const MAIN_WORKFLOW_CONDITION = `when:
+  - event: push
+    branch: main
+  - event: manual
+    branch: main`;
 
 const CATEGORY_WORKFLOWS = [
   {
@@ -187,7 +198,7 @@ async function readWorkflow(filePath) {
 
 for (const workflow of CATEGORY_WORKFLOWS) {
   const text = await readWorkflow(workflow.file);
-  assertIncludes(text, 'event: [push, pull_request, manual]', workflow.file, failures);
+  assertIncludes(text, CATEGORY_WORKFLOW_CONDITION, workflow.file, failures);
   assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
   assertIncludes(text, 'lfs: false', workflow.file, failures);
   assertIncludes(text, 'backend: docker', workflow.file, failures);
@@ -210,7 +221,7 @@ for (const workflow of CATEGORY_WORKFLOWS) {
 
 const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
-assertIncludes(smokeWorkflow, 'event: [push, pull_request, manual]', smokeWorkflowPath, failures);
+assertIncludes(smokeWorkflow, MAIN_WORKFLOW_CONDITION, smokeWorkflowPath, failures);
 assertIncludes(smokeWorkflow, 'skip_clone: true', smokeWorkflowPath, failures);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'when:', smokeWorkflowPath, failures);
 assertStepIncludes(
@@ -231,6 +242,13 @@ assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
   'Skipping main-local-smoke for event',
+  smokeWorkflowPath,
+  failures,
+);
+assertStepIncludes(
+  smokeWorkflow,
+  'main-local-smoke',
+  '[ "${CI_PIPELINE_EVENT:-}" != "manual" ]',
   smokeWorkflowPath,
   failures,
 );

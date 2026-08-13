@@ -1,5 +1,11 @@
 skip_clone: true
 
+when:
+  - event: push
+    branch: main
+  - event: manual
+    branch: main
+
 labels:
   backend: local
 
@@ -7,7 +13,10 @@ steps:
   - name: main-local-smoke
     image: bash
     when:
-      - event: [push, pull_request, manual]
+      - event: push
+        branch: main
+      - event: manual
+        branch: main
     environment:
       TURBO_TOKEN:
         from_secret: turbo_token
@@ -27,7 +36,7 @@ steps:
           echo "Missing local_deploy_root secret for stable local deployment."
           exit 1
         fi
-        if [ "${CI_PIPELINE_EVENT:-}" != "push" ] || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
+        if { [ "${CI_PIPELINE_EVENT:-}" != "push" ] && [ "${CI_PIPELINE_EVENT:-}" != "manual" ]; } || [ "${CI_COMMIT_BRANCH:-}" != "main" ]; then
           echo "Skipping main-local-smoke for event ${CI_PIPELINE_EVENT:-unknown} on branch ${CI_COMMIT_BRANCH:-unknown}."
           exit 0
         fi

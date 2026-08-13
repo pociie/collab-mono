@@ -17,16 +17,29 @@ or dangerous-operation approval rules here.
 
 ## Selected Workflow
 
-Use GitHub Flow as the default repository workflow:
+Use a lightweight integration-promotion flow:
 
 ```text
-origin/main
+accepted main
+  -> long-lived integration
   -> short-lived work branch
-  -> pull request
-  -> Woodpecker PR checks
-  -> review
+  -> pull request to integration
+  -> Woodpecker PR checks and review
+  -> merge to integration
+  -> bounded promotion pull request
   -> merge to main
+  -> main push checks and local smoke/deploy verification
 ```
+
+This is a progressive-stability supplement to short-lived topic branches, not
+full Gitflow. Keep one long-lived `integration` branch and do not add permanent
+`develop`, `release`, `staging`, or `production` branches. `main` remains the
+default and production authority; `integration` is an aggregation surface.
+
+Ordinary work starts from the exact accepted remote `integration` commit and
+targets `integration`. Only a bounded promotion or urgent hotfix starts from or
+targets `main`. After a hotfix or promotion, reconcile `integration` to the
+accepted `main` head before admitting dependent work.
 
 The names `origin` and `upstream` are examples, not authority-bearing roles.
 For same-repository delivery, the base and push remote may be the same. For a
@@ -34,21 +47,16 @@ fork or another external repository, the base remote, writable push remote,
 head repository, and pull-request repository may all differ. Resolve them from
 an explicit delivery target contract before integration or push.
 
-Use GitLab Flow's environment-promotion idea only as a deployment supplement.
-At the current repository stage, merging to `main` triggers the post-merge smoke
-or deployment verification path. Do not create long-lived `develop`, `staging`,
-or `production` branches unless a later plan introduces protected deployment
-targets that need them.
-
 ## Branch Naming Strategy
 
-| Branch pattern       | Role                                                       | PR target |
-| -------------------- | ---------------------------------------------------------- | --------- |
-| `agent/<task-slug>`  | Implementation, planning, refactor, or agent-assisted work | `main`    |
-| `docs/<task-slug>`   | Documentation-only updates                                 | `main`    |
-| `infra/<task-slug>`  | CI, deploy, config, Woodpecker, Vercel, or Docker work     | `main`    |
-| `fix/<task-slug>`    | Ordinary bug fixes                                         | `main`    |
-| `hotfix/<task-slug>` | Urgent repair for a broken mainline or deployed state      | `main`    |
+| Branch pattern       | Role                                                       | PR target     |
+| -------------------- | ---------------------------------------------------------- | ------------- |
+| `agent/<task-slug>`  | Implementation, planning, refactor, or agent-assisted work | `integration` |
+| `docs/<task-slug>`   | Documentation-only updates                                 | `integration` |
+| `infra/<task-slug>`  | CI, deploy, config, Woodpecker, Vercel, or Docker work     | `integration` |
+| `fix/<task-slug>`    | Ordinary bug fixes                                         | `integration` |
+| `hotfix/<task-slug>` | Urgent repair for a broken mainline or deployed state      | `main`        |
+| `integration`        | Accepted work aggregation and promotion head               | `main`        |
 
 Branch names should describe the bounded slice, not the entire roadmap. Use
 lowercase kebab-case after the prefix.
@@ -82,14 +90,14 @@ Recommended shape:
 - Branch scope: one bounded slice only
 - Push remote and URL: `<remote>` / `<url>`
 - Head repository and branch: `<owner>/<repository>` / `<prefix>/<task-slug>`
-- PR repository and base: `<owner>/<repository>` / `main`
+- PR repository and base: `<owner>/<repository>` / `integration` for ordinary work; `main` for promotion or hotfix
 - Existing PR lookup: `<head-repository>:<head-branch> -> <pr-repository>:<pr-base>`
 - Update policy: merge the selected base ref into a published branch; do not rebase without explicit approval
 - Commit policy: split by reviewable meaning
 - Required checks: Woodpecker PR checks, loop validation, affected package checks
 - PR evidence: plan refs, changed artifacts, validation commands, compatibility status, residual risk
-- Merge policy: PR merge only; no direct push to `main`
-- Post-merge: record merge commit, verify target smoke/deploy status, settle worktrees, then clean temporary resources
+- Merge policy: PR merge only; no direct push to `main` or `integration`
+- Post-merge: verify the actual target; run smoke/deploy only for `main`; settle worktrees, then clean temporary resources
 ```
 
 ## Delivery Target Contract
@@ -160,11 +168,11 @@ Prefer a dedicated worktree when:
 - the slice starts from the latest remote base while the current checkout must
   remain active.
 
-Recommended shape:
+Recommended ordinary-work shape:
 
 ```sh
-git fetch origin main
-git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
+git fetch <base-remote> integration
+git worktree add ../<repo>-<task-slug> -b agent/<task-slug> <base-remote>/integration
 ```
 
 Treat this as a same-repository example. Substitute only values frozen in the
@@ -219,6 +227,7 @@ A pull request is ready for review only when these facts are visible:
 
 - the delivery target contract identifies the exact head and target repositories
   and branches;
+- ordinary work targets `integration`; only promotion or hotfix targets `main`;
 - the observed base commit matches the frozen base commit;
 - branch name follows the selected branch pattern;
 - branch owns one bounded slice;
@@ -256,13 +265,9 @@ Woodpecker owns CI/CD execution. GitHub owns source hosting, pull request
 review, branch protection, and status display.
 
 ```text
-work branch push
-  -> Woodpecker branch or PR checks
-  -> GitHub commit status
-  -> PR review and merge decision
-  -> main push
-  -> Woodpecker main-local-smoke or deployment verification
-  -> deployment evidence
+work branch -> PR to integration -> Woodpecker PR checks -> integration
+integration -> promotion PR to main -> Woodpecker PR checks -> main
+main push -> Woodpecker main checks and main-local-smoke -> deployment evidence
 ```
 
 Required GitHub status checks should point to Woodpecker statuses, not GitHub
@@ -272,7 +277,7 @@ Actions jobs, unless a later approved plan changes CI ownership.
 
 Target repository behavior:
 
-- no direct push to `main`;
+- no direct push to `main` or `integration`;
 - pull request required before merge;
 - approving review from a non-author with `write`, `maintain`, or `admin`
   permission required when an eligible reviewer exists;
@@ -280,7 +285,14 @@ Target repository behavior:
 - force push disabled on protected branches;
 - branch deletion disabled for protected branches;
 - conversation resolution required before merge when available;
-- short-lived work branches are deleted after merge.
+- short-lived work branches are deleted after merge;
+- `integration` is retained and reconciled to every accepted `main` promotion
+  or hotfix.
+
+The current private GitHub Free repository cannot enforce protected branches
+or rulesets. Until a plan or visibility change enables enforcement, treat these
+rules as mandatory project policy, use least-privilege teams and CODEOWNERS,
+record every administrator exception, and never claim provider enforcement.
 
 When the repository plan cannot enforce a rule automatically, workers must
 still treat it as policy and record the limitation in the PR or loop report.
@@ -315,8 +327,9 @@ After merge:
 
 1. Record the pull-request URL, merge commit, target repository, and target base
    revision.
-2. Confirm the target smoke or deployment verification path ran or record why
-   it could not run.
+2. Confirm the target-specific verification path ran. Require smoke/deployment
+   evidence for `main`; record that it is intentionally inapplicable to an
+   `integration` merge.
 3. Apply Worktree Settlement and prove accepted contribution reachability,
    claim release or transfer, settled external effects, and zero hidden
    successors.
