@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { serviceProcessEnv, withLocalSmokeServiceIdentities } from './local-service-common.mjs';
+import {
+  serviceProcessEnv,
+  withLocalSmokeReportingAuthority,
+  withLocalSmokeServiceIdentities,
+} from './local-service-common.mjs';
 
 test('projects the deployment target port into a service port environment variable', () => {
   const runtimeEnv = { CHAT_PORT: '3001', OTHER: 'preserved' };
@@ -52,4 +56,22 @@ test('rejects partial identity configuration instead of mixing credentials', () 
       ]),
     /must be configured together/,
   );
+});
+
+test('provisions a least-privilege reporting identity for profiles containing report', () => {
+  const result = withLocalSmokeReportingAuthority({}, ['report'], () => 'r'.repeat(43));
+  assert.deepEqual(JSON.parse(result.COLLAB_REPORTING_SERVICE_IDENTITIES_JSON), [
+    {
+      serviceId: 'local-smoke-report-reader',
+      token: 'r'.repeat(43),
+      capabilities: ['report:read'],
+    },
+  ]);
+});
+
+test('preserves explicit reporting authority and profiles without report', () => {
+  const configured = { COLLAB_REPORTING_SERVICE_IDENTITIES_JSON: 'configured' };
+  assert.equal(withLocalSmokeReportingAuthority(configured, ['report']), configured);
+  const unrelated = { OTHER: 'value' };
+  assert.equal(withLocalSmokeReportingAuthority(unrelated, ['web']), unrelated);
 });
