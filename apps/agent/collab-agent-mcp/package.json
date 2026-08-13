@@ -8,6 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run --exclude 'dist/**'",
+    "test:coverage": "vitest run --coverage --exclude 'dist/**'",
     "start": "node dist/server.js",
     "dev": "tsc -p tsconfig.json --watch",
     "smoke:chat": "node scripts/mcp-chat-smoke.mjs"

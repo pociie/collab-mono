@@ -108,9 +108,19 @@ from
 It must bind a bounded knowledge packet, reusable loop/agent inventory, one
 active phase plan and readiness decision, worktree/tool preflight, validation
 ladder, a validated component-derived lane plan, and event-driven supervision policy into a valid
-`issue-execution-intake/v1` record. Only `execute_now` permits dispatch;
+`issue-execution-intake/v2` record for every new material dispatch. Version 1
+is accepted only as legacy/replay evidence. Version 2 must also bind a portable
+Knowledge Projection and consumer Execution Context to a runtime-only Local
+Execution Envelope, progressive-disclosure decision, exact pre-start placement
+receipt, and completion-delivery receipt. Only `execute_now` permits dispatch;
 `ask_human` publishes one consolidated HITL request and `blocked` records the
 resume condition.
+
+For incident analysis or cross-contract operational drift, create one topic
+under [`docs/report/**`](../report/README.md). Keep stable problem IDs in
+`problem.md` and the implementation/validation ledger in `solution.md`. A report
+does not replace an executable phase plan, reusable `docs/reference/**`
+knowledge, or mutable `.collab/memory/**` state.
 
 Use a written plan before:
 
@@ -251,7 +261,7 @@ that depends on validator acceptance.
 
 Before parallel repository work, use the
 [shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
-The task root is the default execution surface: coordinator, researchers, one
+The dedicated Task Root is the default ownership boundary: coordinator, researchers, one
 serialized writer, read-only validator, and integration owner use separate
 dispatches in that same worktree. Use a delegated child only for actual
 concurrent-writer isolation, a different accepted base, broad/destructive tool
@@ -262,6 +272,13 @@ and worker-start receipt;
 unknown ownership or mismatch stops mutation. Only settled children integrate
 bottom-up, and only the root may fan in or deliver an external PR under an
 explicit Git delivery contract.
+
+Use distinct topology terms: `dedicated_task_root_required` establishes settled
+single-writer ownership, `task_root_single_writer` places that writer in the
+root, and `delegated_child_required` places a writer in an isolated child for
+one of the exception conditions above. A source change does not make every
+delegated child mandatory; every mode still requires exact placement and HEAD
+verification before agent start.
 
 Before continuing in the current checkout, resuming an interrupted chat, or
 retiring a child, apply the
@@ -307,11 +324,15 @@ Productive bounded activity, a valid declared wait, or an existing inspector
 suppresses activation. Reaching the configured limit routes to replan or HITL,
 not another equivalent Task.
 
-Before a parallel wave, smoke-test both placement and completion on one bounded
-probe: the requested exact worktree selector must match the worker-start receipt,
-the Task input must become the active agent instruction, and a completion signal
-must be accepted with the expected Dispatch capability. `input_accepted`, a
-running terminal, or an idle TUI does not prove those three facts. On a repeated
+Before any new material dispatch, and again before a parallel wave, validate
+the progressive context admission and smoke-test both placement and completion
+on one bounded probe. The requested exact worktree selector must match the
+worker-start receipt, the expected HEAD must match the actual HEAD, the Task
+input must become the active agent instruction, and a completion signal must be
+accepted with the expected Dispatch capability. `input_accepted`, a running
+terminal, or an idle TUI does not prove those facts. Keep portable context free
+of raw transcript and runtime locators; resolve exact local selectors only from
+the runtime-only envelope at the just-in-time gate. On a repeated
 placement, input-delivery, or `worker_done` capability fingerprint, stop the
 wave and choose the declared coordinator-only or alternate-adapter fallback;
 do not redispatch equivalent workers or poll their terminals.

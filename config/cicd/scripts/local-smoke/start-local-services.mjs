@@ -10,6 +10,7 @@ import {
   parseOptions,
   readMetadata,
   serviceById,
+  serviceProcessEnv,
   servicePorts,
   targetProcessEnv,
   writeMetadata,
@@ -103,7 +104,7 @@ async function main() {
     log(`starting ${service.id}: ${service.command.join(' ')}`);
     const child = spawn(command, args, {
       cwd: target.workspaceRoot,
-      env: runtimeEnv,
+      env: serviceProcessEnv(runtimeEnv, service),
       detached: true,
       stdio: ['ignore', logFd, logFd],
     });

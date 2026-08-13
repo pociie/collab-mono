@@ -282,14 +282,21 @@ assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'GIT_ASKPASS', smokeWorkfl
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'git fetch --depth 1 origin',
+  'git -c credential.helper= fetch --depth 1 origin',
   smokeWorkflowPath,
   failures,
 );
 assertStepIncludes(
   smokeWorkflow,
   'main-local-smoke',
-  'git clone --no-checkout --depth 1 --filter=blob:none --single-branch --branch "${CI_COMMIT_BRANCH}"',
+  'git -c credential.helper= clone --no-checkout --depth 1 --filter=blob:none --single-branch --branch "${CI_COMMIT_BRANCH}"',
+  smokeWorkflowPath,
+  failures,
+);
+assertStepIncludes(
+  smokeWorkflow,
+  'main-local-smoke',
+  'git -C "$${deploy_root}" -c credential.helper= fetch --depth 1 origin',
   smokeWorkflowPath,
   failures,
 );

@@ -954,6 +954,7 @@ describe('runtime host invocation admission', () => {
       return child;
     });
     const runner = new NodeCliCommandRunner({
+      admission: admission(),
       spawnProcess: spawnProcess as never,
     });
     const root = process.cwd();
@@ -992,6 +993,7 @@ describe('runtime host invocation admission', () => {
       return child;
     });
     const runner = new NodeCliCommandRunner({
+      admission: admission(),
       spawnProcess: spawnProcess as never,
     });
     const root = process.cwd();
