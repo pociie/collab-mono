@@ -100,6 +100,37 @@ allowed only inside Orca-specific skill instructions, compatibility references,
 or evidence records. The same rule applies to `gh`, provider SDKs, and browser
 automation.
 
+## Consumer Context Acquisition
+
+Before a material tool effect, select current reusable profiles and construct
+`external-tool-context/v1` through the
+[Tool Adapter Contract](../package/tool-adapter-contract/README.md). The record
+binds objective/target revision, selected surface, required and observed
+capabilities, owner/official/installed/project evidence, freshness, exact
+portable target refs, limitations, gaps, unknowns, fallback and readiness. It
+has `authorityEffect=none`.
+
+Use progressive disclosure:
+
+1. safety and authority ceiling;
+2. tool descriptor, version, capabilities and limitations;
+3. capability-specific procedure and gap treatment;
+4. runtime-only exact locator and pre-effect receipt;
+5. normalized effect and reconciliation receipt.
+
+Product source and build revisions are not prerequisites for ordinary
+consumer-side use of a documented public surface. They become prerequisites
+only when the selected outcome is to change/rebuild the product or when a
+required guarantee cannot be established or safely compensated at the public
+surface.
+
+If official owner information is missing, create a gap with the exact topic,
+searched evidence, installed observation, classification, risk, owner,
+disposition and refresh trigger. A bounded read-only probe may establish local
+availability; it cannot manufacture product guarantees. Unknown atomicity,
+idempotency, acknowledgement, destructive recovery, target identity, or
+authority fails closed when the operation depends on it.
+
 ## Promotion And Fitness
 
 New adapters and procedural extensions start report-only. Promotion requires
