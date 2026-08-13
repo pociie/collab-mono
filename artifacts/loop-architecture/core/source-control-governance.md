@@ -55,15 +55,17 @@ Use worktrees when a loop may run in parallel with other work, when the current
 checkout has unrelated changes, or when a branch should remain active while a
 new plan slice begins from the remote base.
 
-Recommended shape:
+Recommended ordinary-work shape after the repository integration-flow
+activation:
 
 ```sh
-git fetch origin main
-git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
+git fetch <base-remote> integration
+git worktree add ../<repo>-<task-slug> -b agent/<task-slug> <base-remote>/integration
 ```
 
-The base branch is normally `origin/main`. A context package may name another
-remote base when its repository workflow requires it.
+Ordinary work uses the exact accepted remote `integration` commit. Promotion
+and hotfix work use the exact accepted remote `main` commit. A context package
+may name another base only through an explicit delivery target contract.
 
 This command is a same-repository example only. A fork or external-repository
 delivery may read its base through one remote and push its head through another.
@@ -191,6 +193,7 @@ Pull request text should include:
 - remaining risks, deferred work, or skipped validation.
 - delivery target identity, frozen base commit, and accepted contribution
   commits.
+- target class: ordinary integration, production promotion, or hotfix.
 
 ## Stop Conditions
 

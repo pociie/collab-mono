@@ -36,6 +36,12 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Before cross-worktree integration or external pull-request delivery, use the
   worktree-lifecycle and branch-operation governance; never infer the Git base,
   push remote, or pull-request target from Orca lineage or a remote name.
+- Route GitHub organization, team, repository-role, review, and branch-flow
+  changes through `docs/reference/operations/github-organization-and-integration-flow.md`;
+  reread provider state before and after every effect.
+- After the integration-flow activation receipt, ordinary work branches start
+  from the accepted remote `integration` commit and target `integration`.
+  Only promotion and hotfix pull requests target `main`.
 
 ## Current Reorg Caution
 

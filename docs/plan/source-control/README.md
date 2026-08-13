@@ -18,4 +18,7 @@ workflow와 PR 규칙으로 수행해야 하는지를 계획한다.
 
 ## Documents
 
-- [Branch Operation Governance Plan](./branch-operation-governance-plan.md)
+- [GitHub Collaboration And Integration Flow Roadmap](./github-collaboration-and-integration-flow/github-collaboration-and-integration-flow-roadmap.md)
+  is the selected operating-model plan.
+- [Branch Operation Governance Plan](./branch-operation-governance-plan.md) is
+  retained as the earlier GitHub Flow planning baseline.

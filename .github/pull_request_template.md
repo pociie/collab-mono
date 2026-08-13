@@ -8,6 +8,8 @@
 ## Git And Contribution
 
 - Target repository / base:
+- Target class: `Integration | Promotion | Hotfix`
+- Base rule: ordinary work targets `integration`; only promotion or hotfix targets `main`
 - Head branch / candidate commit / tree:
 - Branch operation contract:
 - Contribution state: `Working | Candidate accepted | Integration ready | Integrated | Superseded`
@@ -26,6 +28,7 @@
 ## CI
 
 - Woodpecker statuses:
+- Event/target matrix: `PR to integration | PR to main | main push`
 - Fitness:
 
 ## Compatibility And Risk
@@ -38,6 +41,13 @@
 
 - Allowed source-control/provider/schema/runtime/external effects:
 - Effects still prohibited or requiring HITL:
+
+## Review And Authorization
+
+- Requested owner/reviewer team:
+- Non-author review: `Accepted | Requested | Unavailable`
+- Merge authorization and self-review limitation:
+- Unresolved conversations at exact head:
 
 ## Settlement And Post-Merge
 

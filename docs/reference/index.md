@@ -33,6 +33,7 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:harness-pre-post-hook-management`           | `procedure` | current | harness, prehook, posthook, lifecycle, receipt, github         | [Harness PreHook/PostHook management](operations/harness-pre-post-hook-management.md)                                      |
 | `knowledge:operation:external-tool-context-runtime`              | `procedure` | current | orca, git, github, CLI, MCP, capability, context-gap           | [External tool context operation](operations/external-tool-context-operation.md)                                           |
 | `knowledge:operation:runtime-context-lifecycle-convergence`      | `procedure` | current | context-admission, disclosure, worktree, completion, outbox    | [Runtime context admission and lifecycle convergence](operations/runtime-context-admission-and-lifecycle-convergence.md)   |
+| `knowledge:operation:github-organization-integration-flow`       | `procedure` | current | GitHub, organization, team, integration, main, worktree, CI    | [GitHub organization and integration flow](operations/github-organization-and-integration-flow.md)                         |
 
 ## Sources
 
