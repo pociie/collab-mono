@@ -150,11 +150,9 @@ Project URL: `https://github.com/orgs/pociie/projects/1`
 | `Estimate`               | number        | no default; relative size only                                                                                                                                       |
 
 Project base access remains private/read for organization members. Each active
-domain team should receive `write`; platform engineering should receive
-`admin` for field/view maintenance if the available provider interface supports
-team collaborator mutation. If not, organization-owner administration and the
-missing team grants remain an explicit UI/API limitation; repository access is
-not inferred from Project access.
+domain team receives `write`; platform engineering receives `admin` for
+field/view maintenance. These grants were applied through the Project
+collaborator mutation and must be reread separately from repository access.
 
 ### Status and role readiness
 
@@ -310,10 +308,21 @@ document candidate defines the target; live receipts remain under
 
 - Baseline: four non-domain teams; only `Collab` and
   `engineering-maintainers` contain `judangs`; Project has 22 fields.
-- Target team operation: pending provider verify-act-reread at document
-  creation.
-- Target Project fields and backlog classification: pending provider
-  verify-act-reread at document creation.
+- Applied teams, observed 2026-08-13: eight visible `Collab` children exist;
+  seven have repository `write`, `platform-engineering` has `maintain`, and
+  `judangs` is the bootstrap maintainer of each. `Collab` now supplies inherited
+  `read` only. The three legacy `engineering-*` teams remain recoverable but no
+  longer have repository access.
+- Applied Project, observed 2026-08-13: all ten target fields exist, bringing
+  the Project field count from 22 to 32. `Iteration` has 14-day windows starting
+  2026-08-17. Seven domain teams were submitted as Project `write`
+  collaborators and `platform-engineering` as `admin`; the mutation returned
+  all eight teams.
+- Pilot, observed 2026-08-13: issue #79 is now in Project #1 as
+  `Extensions` / `Model and decide` / `Unassigned`, remains `Inbox`, has no
+  invented assignee or schedule, and was reconciled on 2026-08-13.
+- Runtime receipt: ignored local state at
+  `.collab/memory/domain-work-category-role-operations/github-provider-receipt.json`.
 - Repository policy projection: pending accepted source contribution.
 
 ## Validation And Audit
@@ -335,15 +344,16 @@ ready items, iteration rollover, stale target dates, and legacy team retirement.
 
 ## Sources And Provenance
 
-| Source ID                               | Authority           | Locator                                                                                                                                         | Revision/observation          | Supports                                               | Limitations                                                            |
-| --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `source:knowledge:domain-team-role`     | reusable            | [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md)                   | `v1`, reviewed 2026-08-13     | domain/category/role/schedule rationale                | Provider target state belongs here.                                    |
-| `source:local:domain-team-model`        | owner-document      | [Domain Team Operating Model](../../architecture/domain-team-operating-model.md)                                                                | selected 2026-08-13           | current semantic team/category/role policy             | Does not perform provider effects.                                     |
-| `source:local:module-map`               | owner-document      | [`module-boundary-map.mjs`](../../../config/project-structure/module-boundary-map.mjs)                                                          | selected integration revision | current package/module surfaces                        | Does not prove staffing or value streams.                              |
-| `source:knowledge:github-collaboration` | reusable            | [GitHub Organization And Repository Collaboration](../../../artifacts/knowledge/operations/github-organization-and-repository-collaboration.md) | `v1`, reviewed 2026-08-13     | access, team, review, security boundaries              | Live state requires reread.                                            |
-| `source:knowledge:branching`            | reusable            | [Git Branching And Promotion Strategies](../../../artifacts/knowledge/operations/git-branching-and-promotion-strategies.md)                     | `v1`, reviewed 2026-08-13     | branch and promotion choices                           | Project policy selects the actual workflow.                            |
-| `source:local:integration-flow`         | owner-document      | [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)                                                       | current integration revision  | repository target, CI, review and Git procedure        | Provider facts change over time.                                       |
-| `source:provider:baseline`              | runtime-observation | GitHub organization, team, repository, Project, issue, and PR API rereads                                                                       | observed 2026-08-13           | one-member and four-team baseline, Project field count | Time-sensitive; contains no credential or reusable mutation authority. |
+| Source ID                               | Authority           | Locator                                                                                                                                         | Revision/observation          | Supports                                               | Limitations                                                             |
+| --------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `source:knowledge:domain-team-role`     | reusable            | [Domain Team, Work Category, And Role Model](../../../artifacts/knowledge/operations/domain-team-work-category-role-model.md)                   | `v1`, reviewed 2026-08-13     | domain/category/role/schedule rationale                | Provider target state belongs here.                                     |
+| `source:local:domain-team-model`        | owner-document      | [Domain Team Operating Model](../../architecture/domain-team-operating-model.md)                                                                | selected 2026-08-13           | current semantic team/category/role policy             | Does not perform provider effects.                                      |
+| `source:local:module-map`               | owner-document      | [`module-boundary-map.mjs`](../../../config/project-structure/module-boundary-map.mjs)                                                          | selected integration revision | current package/module surfaces                        | Does not prove staffing or value streams.                               |
+| `source:knowledge:github-collaboration` | reusable            | [GitHub Organization And Repository Collaboration](../../../artifacts/knowledge/operations/github-organization-and-repository-collaboration.md) | `v1`, reviewed 2026-08-13     | access, team, review, security boundaries              | Live state requires reread.                                             |
+| `source:knowledge:branching`            | reusable            | [Git Branching And Promotion Strategies](../../../artifacts/knowledge/operations/git-branching-and-promotion-strategies.md)                     | `v1`, reviewed 2026-08-13     | branch and promotion choices                           | Project policy selects the actual workflow.                             |
+| `source:local:integration-flow`         | owner-document      | [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)                                                       | current integration revision  | repository target, CI, review and Git procedure        | Provider facts change over time.                                        |
+| `source:provider:baseline`              | runtime-observation | GitHub organization, team, repository, Project, issue, and PR API rereads                                                                       | observed 2026-08-13           | one-member and four-team baseline, Project field count | Time-sensitive; contains no credential or reusable mutation authority.  |
+| `source:provider:applied`               | runtime-observation | GitHub team, repository, Project field/collaborator, and Project item API rereads                                                               | observed 2026-08-13           | applied eight-team and scheduling control state        | Runtime receipt is ignored; refresh after provider or membership drift. |
 
 ## Relationships
 
@@ -368,9 +378,10 @@ ready items, iteration rollover, stale target dates, and legacy team retirement.
 - Private GitHub Free limits enforceable branch protection and team review
   automation.
 - Organization 2FA still requires an authenticated Settings UI action.
-- Project team access or iteration creation may require a provider interface not
-  exposed by the current connector/CLI; failed capability is recorded rather
-  than inferred.
+- The Project collaborator mutation returned all eight requested teams, but
+  every team currently contains only organization owner `judangs`; owner-level
+  effective access masks a non-owner verification of `write` versus `admin`.
+  Repeat that verification when the first non-owner member is onboarded.
 - Backlog classification is an evidence-based projection and must remain
   `Partial` or `Unassigned` where roles/authority are absent.
 
@@ -394,3 +405,6 @@ effect, deployment, or acceptance authority.
 - 2026-08-13: Recorded the current provider/backlog gap, target eight-team
   topology, Project field/schedule contract, role assignment, provider ordering,
   issue/PR/Git workflows, onboarding, audit, and explicit limitations.
+- 2026-08-13: Applied and reread the eight-team hierarchy, least-privilege
+  repository grants, ten Project fields, Project team collaborator grants, and
+  the evidence-based #79 pilot classification.
