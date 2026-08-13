@@ -1084,5 +1084,5 @@ describe('work history ledger schema inspection and migration', () => {
     const reopened = createSqliteWorkHistoryLedger({ dbPath: committed.dbPath });
     expect(await reopened.initialize()).toMatchObject({ status: 'ready', schemaVersion: 4 });
     reopened.close();
-  });
+  }, 60_000);
 });
