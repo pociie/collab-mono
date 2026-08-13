@@ -383,7 +383,8 @@ function openDescriptorBoundDatabase(input: {
     const resolvedBoundPath = realpathSync(boundPath);
     const sqliteOpenPath = input.readOnly ? `file:${boundPath}?mode=ro&immutable=1` : boundPath;
     db = new (loadSqlite().DatabaseSync)(sqliteOpenPath, { readOnly: input.readOnly });
-    if (![boundPath, resolvedBoundPath].includes(db.location())) {
+    const sqliteLocation = db.location();
+    if (sqliteLocation === null || ![boundPath, resolvedBoundPath].includes(sqliteLocation)) {
       throw new FixtureRejectedError('fixture_sqlite_descriptor_binding_mismatch');
     }
     const rebound = fstatSync(fd, { bigint: true });
