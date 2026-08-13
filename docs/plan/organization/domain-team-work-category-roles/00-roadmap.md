@@ -1,6 +1,8 @@
 # Domain Team, Work Category, And Role Operations Roadmap
 
 - Plan ID: `domain-team-work-category-role-operations`
+- Plan status: `active`
+- Selected phase: `phase-2-work-item-contract-and-repository-projection`
 - Selected by: `user request on 2026-08-13`
 - Selected base: `origin/integration@698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9`
 - Integration predecessor: `GitHub PR #88 at initial selection`
