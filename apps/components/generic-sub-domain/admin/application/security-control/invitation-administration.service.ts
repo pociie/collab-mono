@@ -3,7 +3,7 @@ import type {
   TeamInvitationAccessView,
   TeamInvitationSecurityLifecycle,
 } from '@collab/feature-team-collaboration/inbound';
-import type { NodeSecurityTokenService } from '../../adapters/outbound/secret-store/node-security-token-service.js';
+import type { SecurityTokenService } from './ports/security-token-service.js';
 import type {
   IssueInvitationRequestDto,
   InvitationRecoveryResultDto,
@@ -33,7 +33,7 @@ export class InvitationAdministrationService {
   constructor(
     private readonly sessions: AdminSecurityApplicationService,
     private readonly invitations: TeamInvitationSecurityLifecycle,
-    private readonly tokens: NodeSecurityTokenService,
+    private readonly tokens: SecurityTokenService,
     private readonly now: () => Date = () => new Date(),
     private readonly memberships?: EnsureClaimedTeamInvitationMembership,
   ) {}

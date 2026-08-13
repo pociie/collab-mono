@@ -32,6 +32,7 @@
     "serve": "nodemon",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
