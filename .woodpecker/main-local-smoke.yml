@@ -44,7 +44,7 @@ steps:
         chmod 700 "$${askpass}"
         git init .
         git remote add origin "https://github.com/${CI_REPO}.git"
-        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -c credential.helper= fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git checkout --detach FETCH_HEAD
       - node --version
       - npm --version
@@ -64,10 +64,10 @@ steps:
         fi
         if [ ! -d "$${deploy_root}/.git" ]; then
           rm -rf "$${deploy_root}"
-          GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git clone --no-checkout --depth 1 --filter=blob:none --single-branch --branch "${CI_COMMIT_BRANCH}" "https://github.com/${CI_REPO}.git" "$${deploy_root}"
+          GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone --no-checkout --depth 1 --filter=blob:none --single-branch --branch "${CI_COMMIT_BRANCH}" "https://github.com/${CI_REPO}.git" "$${deploy_root}"
         fi
         git -C "$${deploy_root}" remote set-url origin "https://github.com/${CI_REPO}.git"
-        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -C "$${deploy_root}" fetch --depth 1 origin "${CI_COMMIT_SHA}"
+        GIT_ASKPASS="$${askpass}" GIT_TERMINAL_PROMPT=0 git -C "$${deploy_root}" -c credential.helper= fetch --depth 1 origin "${CI_COMMIT_SHA}"
         git -C "$${deploy_root}" checkout --detach FETCH_HEAD
         rm -f "$${askpass}"
       - cd "$${COLLAB_LOCAL_DEPLOY_ROOT}" && node config/cicd/scripts/local-smoke/check-local-prerequisites.mjs --profile local-smoke --target macbook-local
