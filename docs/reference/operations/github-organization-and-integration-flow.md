@@ -219,6 +219,14 @@ Authentication security, then reread `two_factor_requirement_enabled`. This
 UI-session limitation does not grant a source, review, merge, or branch effect
 and does not prevent the independently validated integration-flow activation.
 
+The integration flow was activated through PR
+[#86](https://github.com/pociie/collab-mono/pull/86). GitHub merged the exact
+candidate as `main@58168ba0b45ec100a6b75a4ab09ec75670a6de54`; all ten
+Woodpecker main-push statuses, including `main-local-smoke`, succeeded. Remote
+`integration` was then created at that same commit, and Orca's future-worktree
+base ref was changed to `origin/integration`. GitHub's default branch remains
+`main`.
+
 ## Review And Merge Boundary
 
 - Every material PR requires exact candidate/tree evidence, local validation,
@@ -307,3 +315,7 @@ paid-plan purchase, or runtime settlement.
 - 2026-08-13: Applied organization repository-creation, role-team, team
   permission/membership, and repository merge settings; recorded the
   authenticated-UI requirement that left organization 2FA pending.
+- 2026-08-13: Merged PR #86 after nine successful PR checks, verified ten
+  successful `main` push checks including local smoke, created `integration`
+  at the accepted main commit, and set Orca's future base ref to
+  `origin/integration`.
