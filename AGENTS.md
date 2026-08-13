@@ -16,6 +16,11 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/architecture/module-operating-model.md` before domain, service, or
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
+- Route material instruction design for reusable components, generated loops,
+  or dynamic agents through `knowledge:ai:prompt-design-quality-engineering`
+  and `artifacts/loop-architecture/package/prompt-engineering-contract/`; keep
+  prompt bodies, private reasoning, transcripts, secrets, and runtime handles
+  outside tracked artifacts.
 - Route GitHub follow-up creation and backlog reclassification through
   `artifacts/agent-loop/operation/github-issue-planning/`; use
   `docs/reference/**` as the project knowledge wiki, compose it through the

@@ -30,6 +30,11 @@ Generate planning documents that can guide repeated implementation loops, not on
   reasoning bounds, service class, pricing reference, cost envelope, usage
   observations, and escalation/HITL rules. Do not hard-code a model from mode
   or role alone.
+- When a plan creates material instructions for a reusable component,
+  generated loop, or dynamic agent, select prompt methods from observed
+  failure classes and bind `prompt-engineering-contract/v1`. Keep instruction
+  bodies runtime-private and name method prerequisites, evaluation, privacy,
+  budgets, repeated-fingerprint behavior, and stopping.
 - When a plan selects primary, nested, context-defined, or inferred agent
   architectures, bind every layer to a delivery adapter and name aggregation,
   decision and commit authority, partial completion, recovery, and metric rules.
@@ -68,25 +73,28 @@ Generate planning documents that can guide repeated implementation loops, not on
 11. For model-backed phases, add one model-cost policy block using the common
     contract and provider catalog. Keep it inside the phase contract rather
     than creating a separate readiness document.
-12. Define phased slices, stop conditions, validation commands, and completion
+12. If the phase materially generates or specializes model instructions, bind
+    the Prompt Engineering Contract after objective, authority, Projection,
+    output, and capability resolution; do not stack techniques by default.
+13. Define phased slices, stop conditions, validation commands, and completion
     criteria.
-13. Create or update the draft plan under the repository-selected plan
+14. Create or update the draft plan under the repository-selected plan
     location.
-14. Run the available document-level validation and record its refs.
-15. Hand off the materialized plan ref, document role, source evidence refs,
+15. Run the available document-level validation and record its refs.
+16. Hand off the materialized plan ref, document role, source evidence refs,
     validation refs, and prior review ref to the Plan Readiness Review Hook.
-16. Run the readiness analyzer for every generated plan. Use the fast review
+17. Run the readiness analyzer for every generated plan. Use the fast review
     for small, low-cost, single-owner work and the full review for multi-phase,
     cross-boundary, parallel, tool-dependent, validation-heavy,
     baseline-uncertain, or repeatedly revised work.
-17. Apply the readiness decision:
+18. Apply the readiness decision:
     - `ready`: reference the review artifact and activate the accepted slice;
     - `ready_with_warnings`: record owners and containment, reference the review
       artifact, and activate the accepted slice;
     - `rescope`: revise the plan, rerun document validation and readiness, and
       do not activate execution;
     - `blocked`: stop and record the condition required for another review.
-18. Treat the plan as executable only after the latest accepted readiness
+19. Treat the plan as executable only after the latest accepted readiness
     artifact is linked from the plan or active work-order record.
 
 ## Scripts And Hooks
@@ -105,6 +113,9 @@ Generate planning documents that can guide repeated implementation loops, not on
   [Model Cost Routing Governance](../../core/model-cost-routing-governance.md)
   and the [Model Execution Cost Policy Contract](../../package/model-execution-cost-policy-contract.md)
   for model-backed phases.
+- Use the
+  [Prompt Engineering Contract](../../package/prompt-engineering-contract/README.md)
+  for material reusable, loop-generated, or dynamic-agent instructions.
 - Use
   [Execution Provenance Governance](../../core/execution-provenance-governance.md)
   when a plan needs Codex subagents, Orca orchestration, dispatch waves,

@@ -266,6 +266,25 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-012',
+    label: 'prompt engineering contract example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/examples/prompt-engineering-contract.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-013',
+    label: 'prompt engineering contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/test_check_prompt_engineering_contract.py',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

@@ -30,10 +30,11 @@ tool mutation.
 
 ## AI Systems
 
-| Knowledge ID                                  | Type     | Status  | Tags                                              | Page                                                                   |
-| --------------------------------------------- | -------- | ------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `knowledge:ai:llm-application-engineering`    | `system` | current | LLM, structured-output, tools, evaluation, safety | [LLM application engineering](ai/llm-application-engineering.md)       |
-| `knowledge:ai:rag-knowledge-system-lifecycle` | `system` | current | RAG, retrieval, provenance, evaluation, lifecycle | [RAG knowledge system lifecycle](ai/rag-knowledge-system-lifecycle.md) |
+| Knowledge ID                                     | Type     | Status  | Tags                                                      | Page                                                                                 |
+| ------------------------------------------------ | -------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `knowledge:ai:llm-application-engineering`       | `system` | current | LLM, structured-output, tools, evaluation, safety         | [LLM application engineering](ai/llm-application-engineering.md)                     |
+| `knowledge:ai:prompt-design-quality-engineering` | `system` | current | prompt, instruction, reasoning, tools, evaluation, agents | [Prompt design and quality engineering](ai/prompt-design-and-quality-engineering.md) |
+| `knowledge:ai:rag-knowledge-system-lifecycle`    | `system` | current | RAG, retrieval, provenance, evaluation, lifecycle         | [RAG knowledge system lifecycle](ai/rag-knowledge-system-lifecycle.md)               |
 
 ## Architecture And Domain
 
