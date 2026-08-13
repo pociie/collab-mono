@@ -214,6 +214,14 @@ export function servicePorts(service) {
   return [...new Set(ports)];
 }
 
+export function serviceProcessEnv(runtimeEnv, service) {
+  if (typeof service.portEnv !== 'string' || service.portEnv.length === 0) return runtimeEnv;
+  return {
+    ...runtimeEnv,
+    [service.portEnv]: String(service.port),
+  };
+}
+
 export function portOwners(port) {
   const result = spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN'], {
     encoding: 'utf8',
