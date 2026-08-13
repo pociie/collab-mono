@@ -175,11 +175,18 @@ for (const service of target.services) {
     isString(service.healthUrl),
     `Service ${service.id} healthUrl must be a non-empty string.`,
   );
+  if (service.portEnv !== undefined) {
+    assert(
+      typeof service.portEnv === 'string' && /^[A-Z][A-Z0-9_]*$/.test(service.portEnv),
+      `Service ${service.id} portEnv must be an uppercase environment variable name when provided.`,
+    );
+  }
   assert(
     isHealthProtocol(service.healthProtocol),
     `Service ${service.id} healthProtocol must be "http" or "grpc" when provided.`,
   );
-  const healthProtocol = service.healthProtocol ?? (service.healthUrl.startsWith('grpc://') ? 'grpc' : 'http');
+  const healthProtocol =
+    service.healthProtocol ?? (service.healthUrl.startsWith('grpc://') ? 'grpc' : 'http');
   if (healthProtocol === 'grpc') {
     assert(
       service.healthUrl.startsWith('grpc://') || isString(service.grpcAddress),
@@ -362,7 +369,9 @@ function makeTargetExists(targetName) {
   if (!targetName) return false;
   const makefilePath = path.resolve(process.cwd(), 'Makefile');
   if (!existsSync(makefilePath)) return false;
-  return new RegExp(`^${escapeRegExp(targetName)}\\s*:`, 'm').test(readFileSync(makefilePath, 'utf8'));
+  return new RegExp(`^${escapeRegExp(targetName)}\\s*:`, 'm').test(
+    readFileSync(makefilePath, 'utf8'),
+  );
 }
 
 function escapeRegExp(value) {

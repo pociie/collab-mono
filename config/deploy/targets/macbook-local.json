@@ -50,6 +50,7 @@
       "package": "@collab/app-chat-gateway",
       "command": ["npm", "run", "serve:chat"],
       "port": 3301,
+      "portEnv": "CHAT_PORT",
       "url": "http://127.0.0.1:3301",
       "healthUrl": "http://127.0.0.1:3301/health",
       "expectedStatus": 200

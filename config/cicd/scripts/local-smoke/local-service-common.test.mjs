@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { withLocalSmokeServiceIdentities } from './local-service-common.mjs';
+import { serviceProcessEnv, withLocalSmokeServiceIdentities } from './local-service-common.mjs';
+
+test('projects the deployment target port into a service port environment variable', () => {
+  const runtimeEnv = { CHAT_PORT: '3001', OTHER: 'preserved' };
+  assert.deepEqual(serviceProcessEnv(runtimeEnv, { port: 3301, portEnv: 'CHAT_PORT' }), {
+    CHAT_PORT: '3301',
+    OTHER: 'preserved',
+  });
+  assert.equal(runtimeEnv.CHAT_PORT, '3001');
+});
+
+test('preserves the runtime environment when a service has no port environment variable', () => {
+  const runtimeEnv = { OTHER: 'preserved' };
+  assert.equal(serviceProcessEnv(runtimeEnv, { port: 5173 }), runtimeEnv);
+});
 
 test('provisions matching least-privilege identities for profiles containing chat', () => {
   const tokens = ['a'.repeat(43), 'b'.repeat(43)];
