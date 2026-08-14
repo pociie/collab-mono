@@ -32,10 +32,14 @@ dynamic-agent-composition-contract/
 3. Inherit one framework responsibility class and authority ceiling.
 4. Narrow effective decision, tool, write, delegation, commit, and integration
    boundaries.
-5. Bind persona, instruction source chain, accepted Projection, decision policy,
-   capabilities, output, validator, acceptance owner, and expiry.
-6. Validate the exact blueprint and materialize a private runtime assignment.
-7. Expire, revise, quarantine, or propose promotion after evidence is captured.
+5. Bind persona, accepted Projection, decision policy, capabilities, output,
+   validator, acceptance owner, and expiry.
+6. For material model instructions, validate one
+   `prompt-engineering-contract/v1` whose consumer ref resolves to the
+   blueprint and whose layers cannot widen it.
+7. Validate the exact blueprint and materialize instructions only in a private
+   runtime assignment.
+8. Expire, revise, quarantine, or propose promotion after evidence is captured.
 
 The source-managed contract and sanitized fixtures live here. Run-specific
 blueprints, assignments, claim leases, model choices, and observations belong
@@ -50,6 +54,8 @@ under `.collab/memory/**`.
 - The author and independent validator are distinct.
 - Persona explicitly disclaims permission, expertise, truth, and acceptance.
 - Instruction layers are ordered and reference source revisions or digests.
+- Material instruction design binds the Prompt Engineering Contract by ref;
+  the blueprint remains the authority, capability, output, and lifecycle owner.
 - Required/protected claim roles are allowed, and selected claim refs exist.
 - Authority and material conflict are non-compensatory decision gates.
 - Lifecycle mode is `ephemeral` and automatic promotion is false.
@@ -75,6 +81,7 @@ quality, or runtime policy enforcement.
 - [Agent Composition Binding Contract](../agent-composition-binding-contract.md)
 - [Agent Role Profile Contract](../agent-role-profile-contract.md)
 - [Knowledge Context Contract](../knowledge-context-contract/README.md)
+- [Prompt Engineering Contract](../prompt-engineering-contract/README.md)
 
 ## Adoption
 

@@ -1,10 +1,10 @@
 # GitHub Collaboration And Integration Flow Roadmap
 
 - Plan ID: `github-collaboration-and-integration-flow`
-- Plan status: `active`
+- Plan status: `completed`
 - Owner: `repository-and-organization-administrator`
 - Selected base: `95c0e126daa4ee0b33f963dd215676db9a0c30bb`
-- Selected phase: `phase-4-main-acceptance-and-integration-activation`
+- Selected phase: `none`
 - Canonical state namespace:
   `.collab/memory/github-collaboration-operations/`
 

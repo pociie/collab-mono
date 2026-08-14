@@ -42,6 +42,47 @@ Do not use a single issue both as a multi-phase roadmap and as the current
 writer assignment. The issue body may remain stable while progress comments
 append immutable receipts and successor links.
 
+## Domain, Category, And Role Dimensions
+
+Keep durable ownership, lifecycle classification, and exact accountability
+independent:
+
+| Dimension           | Question                                                            | Durable projection                                       | Must not imply                                          |
+| ------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
+| primary domain team | Which bounded context or platform capability owns the outcome?      | visible GitHub team, Project `Domain Team`, CODEOWNERS   | work assignment or product authority                    |
+| work category       | What dominant engineering lifecycle outcome is this item producing? | Project `Work Category` and issue contract               | workflow status or contributor skill                    |
+| role assignment     | Who is accountable for this exact item?                             | assignee, author, reviewer, role fields and issue record | repository/runtime/effect access not separately granted |
+
+Use these canonical work categories: `discover_and_frame`,
+`model_and_decide`, `plan_and_coordinate`, `implement_and_migrate`,
+`validate_and_review`, `integrate_and_deliver`, `operate_and_observe`, and
+`recover_and_learn`. One item names one primary domain and category; affected
+domains remain explicit. Split independently deliverable outcomes instead of
+using co-primary ownership.
+
+Organizational roles are Domain Steward, Delivery DRI, Contributor, Review
+Partner, Integration Owner, Product Decision Owner, and conditional Effect
+Owner. They supplement the execution `owners` fields; they do not replace Orca
+coordinator/writer/validator claims or Git integration facts. The category and
+role readiness policy belongs to the selected project's domain-team operating
+model. At minimum:
+
+- every executable v2 item names a Domain Steward, primary Delivery DRI, and
+  contributor;
+- model/implementation/validation/integration/operation/recovery categories
+  name a non-author Review Partner;
+- discovery/model decisions name a Product Decision Owner;
+- source-control delivery names an Integration Owner;
+- proposed or stronger non-source provider/runtime/schema/Gateway/public/external
+  work names an Effect Owner, and approved/performed work retains the existing
+  gate requirement;
+- `exception` readiness names its approved, scoped, expiring exception.
+
+GitHub team maintenance, issue assignment, PR authorship/review request,
+repository permission, and Project access are projections only. In particular,
+a review request does not prove a current non-author review and one person
+holding several roles does not manufacture independence.
+
 ## Planning And Reference Handoff
 
 Use the project
@@ -75,6 +116,10 @@ reasoning, unredacted tool output, personal data, or replayable authority.
 Before a slice becomes executable, its issue or linked packet records:
 
 - parent and dependency issue references;
+- one primary domain team, affected domains, and one work category;
+- role readiness plus Domain Steward, primary Delivery DRI, contributors,
+  Review Partner, Integration Owner, Product Decision Owner, conditional Effect
+  Owner, and any exception reference;
 - exact purpose, scope, non-scope, and definition of done;
 - immutable base commit/tree or a typed reason why no base exists yet;
 - coordinator, writer, independent validator, and integration owner roles;
@@ -88,8 +133,9 @@ Before a slice becomes executable, its issue or linked packet records:
   receiving session.
 
 An issue may be created with `Status: Blocked` before these Fields are settled.
-It must not become `Ready` or `In progress` while a required owner,
-predecessor, governing-contract digest, or HITL receipt is missing.
+It must not become `Ready` or `In progress` while a required domain, category,
+role, predecessor, governing-contract digest, or HITL receipt is missing. A
+Project iteration or target date does not override readiness.
 
 ## Reconciliation
 

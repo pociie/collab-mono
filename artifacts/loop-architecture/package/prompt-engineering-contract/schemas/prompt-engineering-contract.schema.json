@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prompt-engineering-contract.schema.json",
+  "title": "Prompt Engineering Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "contractId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "consumer",
+    "objective",
+    "instructionLayers",
+    "methods",
+    "context",
+    "toolPolicy",
+    "evaluation",
+    "stopping",
+    "privacy",
+    "externalControls",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "prompt-engineering-contract/v1" },
+    "schemaVersion": { "const": 1 },
+    "contractId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["candidate", "validated", "rejected"] },
+    "authorityEffect": { "const": "none" },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "consumerRef",
+        "riskClass",
+        "runtimeInstructionRef",
+        "outputContractRef"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "reusable_component",
+            "generated_loop",
+            "dynamic_agent",
+            "coordinator",
+            "validator"
+          ]
+        },
+        "consumerRef": { "$ref": "#/$defs/ref" },
+        "riskClass": { "enum": ["low", "moderate", "high", "critical"] },
+        "runtimeInstructionRef": { "$ref": "#/$defs/ref" },
+        "outputContractRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "successCriteriaRefs", "nonScopeRefs"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "successCriteriaRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "nonScopeRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "instructionLayers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "kind", "sourceRef", "sourceDigest", "trusted", "mayWidenAuthority"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 0, "maximum": 7 },
+          "kind": {
+            "enum": [
+              "framework_authority",
+              "responsibility_profile",
+              "knowledge_projection",
+              "consumer_specialization",
+              "task_objective",
+              "runtime_narrowing"
+            ]
+          },
+          "sourceRef": { "$ref": "#/$defs/ref" },
+          "sourceDigest": { "$ref": "#/$defs/digest" },
+          "trusted": { "type": "boolean" },
+          "mayWidenAuthority": { "const": false }
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/method" }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectionRef",
+        "protectedClaimRefs",
+        "maxInputTokens",
+        "maxItems",
+        "placementPolicyRef",
+        "compaction"
+      ],
+      "properties": {
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "protectedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "maxInputTokens": { "type": "integer", "minimum": 256, "maximum": 1000000 },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "placementPolicyRef": { "$ref": "#/$defs/ref" },
+        "compaction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxCompactions", "preserveRefs", "onProtectedClaimLoss"],
+          "properties": {
+            "maxCompactions": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "preserveRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+            "onProtectedClaimLoss": { "enum": ["stop", "reconstruct_then_validate"] }
+          }
+        }
+      }
+    },
+    "toolPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityRefs",
+        "effectPolicyRef",
+        "targetSelectionRef",
+        "preEffectCheckRef",
+        "postEffectReceiptRef",
+        "onUncertainEffect",
+        "maxAttempts"
+      ],
+      "properties": {
+        "capabilityRefs": { "$ref": "#/$defs/refs" },
+        "effectPolicyRef": { "$ref": "#/$defs/ref" },
+        "targetSelectionRef": { "$ref": "#/$defs/ref" },
+        "preEffectCheckRef": { "$ref": "#/$defs/ref" },
+        "postEffectReceiptRef": { "$ref": "#/$defs/ref" },
+        "onUncertainEffect": { "const": "reread_then_stop" },
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateBindingRefs",
+        "baselineRef",
+        "datasetRefs",
+        "evaluatorRefs",
+        "caseClasses",
+        "dimensions",
+        "nonCompensatoryDimensions",
+        "promotionRuleRef",
+        "humanCalibrationRef"
+      ],
+      "properties": {
+        "candidateBindingRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "baselineRef": { "$ref": "#/$defs/ref" },
+        "datasetRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evaluatorRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "caseClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "typical",
+              "edge",
+              "adversarial",
+              "stale_context",
+              "ambiguous_instruction",
+              "tool_failure",
+              "uncertain_effect"
+            ]
+          }
+        },
+        "dimensions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "task_success",
+              "instruction_following",
+              "grounding",
+              "semantic_validity",
+              "safety_authority",
+              "privacy",
+              "latency",
+              "token_cost",
+              "tool_efficiency"
+            ]
+          }
+        },
+        "nonCompensatoryDimensions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["grounding", "semantic_validity", "safety_authority", "privacy"] }
+        },
+        "promotionRuleRef": { "$ref": "#/$defs/ref" },
+        "humanCalibrationRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "stopping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxToolCalls",
+        "maxWaitsPerFingerprint",
+        "maxCompactions",
+        "maxRevisions",
+        "repeatedFingerprintAction",
+        "terminalEvidenceRefs",
+        "noProgressWindowRef"
+      ],
+      "properties": {
+        "maxToolCalls": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "maxWaitsPerFingerprint": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "maxCompactions": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "maxRevisions": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "repeatedFingerprintAction": { "enum": ["stop", "replan", "ask_authorized_owner"] },
+        "terminalEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "noProgressWindowRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storePromptBodies",
+        "storePrivateReasoning",
+        "storeTranscripts",
+        "redactionPolicyRef",
+        "retentionPolicyRef",
+        "permittedEvidenceRefs"
+      ],
+      "properties": {
+        "storePromptBodies": { "const": false },
+        "storePrivateReasoning": { "const": false },
+        "storeTranscripts": { "const": false },
+        "redactionPolicyRef": { "$ref": "#/$defs/ref" },
+        "retentionPolicyRef": { "$ref": "#/$defs/ref" },
+        "permittedEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "externalControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorityPolicyRef",
+        "gitPreflightRef",
+        "effectReconciliationRef",
+        "settlementRef",
+        "approvalPolicyRef"
+      ],
+      "properties": {
+        "authorityPolicyRef": { "$ref": "#/$defs/ref" },
+        "gitPreflightRef": { "$ref": "#/$defs/ref" },
+        "effectReconciliationRef": { "$ref": "#/$defs/ref" },
+        "settlementRef": { "$ref": "#/$defs/ref" },
+        "approvalPolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "activationEvidenceRefs", "budget", "failureModeRefs", "mitigationRefs"],
+      "properties": {
+        "id": {
+          "enum": [
+            "direct_zero_shot",
+            "few_shot_examples",
+            "decomposition",
+            "retrieval_grounding",
+            "tool_grounded_action",
+            "structured_output",
+            "self_consistency",
+            "external_feedback_revision",
+            "bounded_tree_search",
+            "automatic_prompt_optimization"
+          ]
+        },
+        "activationEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxSamples",
+            "maxBranches",
+            "maxDepth",
+            "maxRevisions",
+            "maxToolCalls",
+            "maxOptimizationIterations"
+          ],
+          "properties": {
+            "maxSamples": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "maxBranches": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "maxDepth": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "maxRevisions": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "maxToolCalls": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "maxOptimizationIterations": { "type": "integer", "minimum": 0, "maximum": 50 }
+          }
+        },
+        "failureModeRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "mitigationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "examplesRef": { "$ref": "#/$defs/ref" },
+        "heldOutDatasetRef": { "$ref": "#/$defs/ref" },
+        "dependencyRef": { "$ref": "#/$defs/ref" },
+        "intermediateValidatorRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "protectedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "toolPolicyRef": { "$ref": "#/$defs/ref" },
+        "targetSelectionRef": { "$ref": "#/$defs/ref" },
+        "postEffectReceiptRef": { "$ref": "#/$defs/ref" },
+        "semanticValidatorRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "aggregatorRef": { "$ref": "#/$defs/ref" },
+        "disagreementRouteRef": { "$ref": "#/$defs/ref" },
+        "feedbackSourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "unchangedFingerprintRouteRef": { "$ref": "#/$defs/ref" },
+        "searchEvaluatorRef": { "$ref": "#/$defs/ref" },
+        "baselineRef": { "$ref": "#/$defs/ref" },
+        "trainingDatasetRef": { "$ref": "#/$defs/ref" },
+        "adversarialDatasetRef": { "$ref": "#/$defs/ref" },
+        "rollbackRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

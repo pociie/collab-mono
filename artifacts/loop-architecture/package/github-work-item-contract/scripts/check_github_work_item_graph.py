@@ -13,6 +13,14 @@ from typing import Any
 
 ISSUE_REF = re.compile(r"^#[1-9][0-9]*$")
 ACTIVE_STATES = {"ready", "active", "validating"}
+ROLE_EXECUTABLE_STATES = {
+    "ready",
+    "active",
+    "validating",
+    "candidate_accepted",
+    "integration_ready",
+    "integrated",
+}
 TERMINAL_STATES = {"completed", "rejected", "superseded"}
 SLICE_KINDS = {"slice", "external_effect"}
 EFFECTFUL_STATES = {"approved", "performed"}
@@ -24,6 +32,26 @@ EFFECT_KEYS = {
     "publicContract",
     "provider",
     "external",
+}
+NON_SOURCE_EFFECT_KEYS = EFFECT_KEYS - {"sourceControl"}
+WORK_CATEGORIES = {
+    "discover_and_frame",
+    "model_and_decide",
+    "plan_and_coordinate",
+    "implement_and_migrate",
+    "validate_and_review",
+    "integrate_and_deliver",
+    "operate_and_observe",
+    "recover_and_learn",
+}
+ROLE_READINESS_VALUES = {"unassigned", "partial", "ready", "exception", "settled"}
+REVIEW_REQUIRED_CATEGORIES = {
+    "model_and_decide",
+    "implement_and_migrate",
+    "validate_and_review",
+    "integrate_and_deliver",
+    "operate_and_observe",
+    "recover_and_learn",
 }
 WORK_STATES = {
     "backlog",
@@ -78,8 +106,9 @@ def load_packet(path: Path) -> dict[str, Any]:
 
 def validate(packet: dict[str, Any]) -> list[Finding]:
     findings: list[Finding] = []
-    if packet.get("schemaVersion") != 1:
-        findings.append(Finding("issue", "graph", "schema_version", "schemaVersion must be 1"))
+    schema_version = packet.get("schemaVersion")
+    if schema_version not in {1, 2}:
+        findings.append(Finding("issue", "graph", "schema_version", "schemaVersion must be 1 or 2"))
 
     root = packet.get("rootIssue")
     if not isinstance(root, str) or not ISSUE_REF.fullmatch(root):
@@ -108,7 +137,7 @@ def validate(packet: dict[str, Any]) -> list[Finding]:
         findings.append(Finding("issue", "graph", "root_missing", f"root issue {root} is not present"))
 
     for ref, item in items.items():
-        findings.extend(validate_item(ref, item, items, root))
+        findings.extend(validate_item(ref, item, items, root, schema_version))
 
     findings.extend(validate_cycles(items, "parent"))
     findings.extend(validate_cycles(items, "dependsOn"))
@@ -120,6 +149,7 @@ def validate_item(
     item: dict[str, Any],
     items: dict[str, dict[str, Any]],
     root: Any,
+    schema_version: Any,
 ) -> list[Finding]:
     findings: list[Finding] = []
     work_state = item.get("workState")
@@ -176,7 +206,7 @@ def validate_item(
         if contribution_state not in {"candidate_accepted", "integration_ready", "integrated"}:
             findings.append(Finding("issue", ref, "integration_without_candidate", "integration state requires an accepted candidate"))
         if not owners.get("integrationOwner"):
-            findings.append(Finding("issue", ref, "integration_owner_missing", "integration state requires an integration owner"))
+            findings.append(Finding("issue", ref, "integration_owner_missing", "integration state requires a runtime integration owner"))
     if work_state == "integrated" and not item.get("integrationEvidenceRef"):
         findings.append(Finding("issue", ref, "integration_evidence_missing", "integrated item requires integrationEvidenceRef"))
 
@@ -196,6 +226,7 @@ def validate_item(
     performed = False
     if not isinstance(effects, dict) or set(effects) != EFFECT_KEYS:
         findings.append(Finding("issue", ref, "effects_shape", "effects must contain the exact effect keys"))
+        effects = {}
     else:
         effectful = any(state in EFFECTFUL_STATES for state in effects.values())
         performed = any(state == "performed" for state in effects.values())
@@ -208,6 +239,94 @@ def validate_item(
             findings.append(Finding("issue", ref, "activation_without_gate", "activated authority requires an approved gate"))
         if not performed:
             findings.append(Finding("issue", ref, "activation_without_effect", "activated authority requires a performed effect"))
+
+    if schema_version == 2:
+        findings.extend(validate_domain_roles(ref, item, work_state, kind, effects))
+    return findings
+
+
+def validate_domain_roles(
+    ref: str,
+    item: dict[str, Any],
+    work_state: Any,
+    kind: Any,
+    effects: dict[str, Any],
+) -> list[Finding]:
+    findings: list[Finding] = []
+    domain = item.get("domain")
+    if not isinstance(domain, dict):
+        findings.append(Finding("issue", ref, "domain_shape", "v2 item requires a domain object"))
+    else:
+        primary_team = domain.get("primaryTeam")
+        affected_teams = domain.get("affectedTeams")
+        if not isinstance(primary_team, str) or not primary_team:
+            findings.append(Finding("issue", ref, "primary_domain_missing", "v2 item requires one primary domain team"))
+        if not isinstance(affected_teams, list):
+            findings.append(Finding("issue", ref, "affected_domains_shape", "affectedTeams must be an array"))
+        elif primary_team in affected_teams:
+            findings.append(Finding("warning", ref, "primary_domain_repeated", "primaryTeam should not be repeated in affectedTeams"))
+
+    category = item.get("workCategory")
+    if category not in WORK_CATEGORIES:
+        findings.append(Finding("issue", ref, "work_category", "v2 item requires one known workCategory"))
+
+    readiness = item.get("roleReadiness")
+    if readiness not in ROLE_READINESS_VALUES:
+        findings.append(Finding("issue", ref, "role_readiness", "v2 item requires a known roleReadiness"))
+
+    roles = item.get("roleAssignments")
+    if not isinstance(roles, dict):
+        findings.append(Finding("issue", ref, "role_assignments_shape", "v2 item requires roleAssignments"))
+        return findings
+
+    contributors = roles.get("contributors")
+    if not isinstance(contributors, list):
+        findings.append(Finding("issue", ref, "contributors_shape", "contributors must be an array"))
+        contributors = []
+
+    if readiness == "exception" and not roles.get("exceptionRef"):
+        findings.append(Finding("issue", ref, "role_exception_missing", "exception readiness requires exceptionRef"))
+
+    if work_state in ROLE_EXECUTABLE_STATES:
+        allowed_readiness = {"ready", "exception"}
+        if work_state == "integrated":
+            allowed_readiness.add("settled")
+        if readiness not in allowed_readiness:
+            findings.append(Finding("issue", ref, "roles_not_ready", "executable work requires ready or exception role readiness"))
+
+        required_scalar_roles = {"domainSteward", "deliveryDri"}
+        if category in REVIEW_REQUIRED_CATEGORIES:
+            required_scalar_roles.add("reviewPartner")
+        if category in {"discover_and_frame", "model_and_decide"} or kind == "decision":
+            required_scalar_roles.add("productDecisionOwner")
+        if category == "integrate_and_deliver" or effects.get("sourceControl") in {
+            "proposed",
+            "approved",
+            "performed",
+        }:
+            required_scalar_roles.add("integrationOwner")
+        non_source_effect = any(
+            effects.get(key) in {"proposed", "approved", "performed"}
+            for key in NON_SOURCE_EFFECT_KEYS
+        )
+        if category == "operate_and_observe" or non_source_effect:
+            required_scalar_roles.add("effectOwner")
+
+        for role in sorted(required_scalar_roles):
+            if not roles.get(role):
+                findings.append(Finding("issue", ref, "role_missing", f"{category} work is missing {role}"))
+        if not contributors:
+            findings.append(Finding("issue", ref, "contributors_missing", f"{category} work requires at least one contributor"))
+
+    review_partner = roles.get("reviewPartner")
+    if review_partner:
+        if review_partner in contributors:
+            findings.append(Finding("issue", ref, "review_partner_not_independent", "reviewPartner must not be a candidate contributor"))
+        if review_partner == roles.get("deliveryDri"):
+            findings.append(Finding("issue", ref, "review_partner_is_dri", "reviewPartner must differ from the primary Delivery DRI"))
+
+    if work_state == "completed" and readiness != "settled":
+        findings.append(Finding("warning", ref, "terminal_roles_unsettled", "completed work should settle role obligations"))
     return findings
 
 

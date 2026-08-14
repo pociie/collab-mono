@@ -4,7 +4,16 @@
   "revision": 1,
   "status": "report_only",
   "provider": { "id": "orca", "bindingLayer": "composition" },
-  "capabilities": ["orchestration_read", "message_deliver", "message_acknowledge"],
+  "capabilities": [
+    "orchestration_read",
+    "message_deliver",
+    "message_acknowledge",
+    "task_instruction_ack_observe",
+    "worker_completion_observe",
+    "dispatch_terminal_observe",
+    "terminal_disposition_observe",
+    "resource_release_observe"
+  ],
   "inputSchemaRefs": ["schema:work-objective-change/v1"],
   "outputSchemaRefs": ["schema:normalized-delivery-receipt/v1"],
   "authority": { "effectClass": "read_only", "requiredGateRefs": [], "canWidenAssignment": false },
@@ -30,7 +39,10 @@
     "retry_exhausted",
     "invalid_input",
     "invalid_output",
-    "external_outcome_unknown"
+    "external_outcome_unknown",
+    "lifecycle_rejected",
+    "release_rejected",
+    "capability_unproven"
   ],
   "compatibility": {
     "adapterVersion": "1",

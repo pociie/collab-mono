@@ -34,6 +34,7 @@ artifacts/agents/agent-operation/
     context-engineering/
     planning-and-task-breakdown/
     incremental-implementation/
+    task-assignment/
 ```
 
 ## Context Boundary
@@ -118,6 +119,9 @@ When this package is used:
     coverage is explicitly insufficient. Bind `knowledge-role-validator` to
     the exact immutable blueprint before dispatch. Author, validator, and
     acceptance owner remain distinct.
+13. Load `task-assignment` only from an exact explicit `/task-assignment` or
+    `$task-assignment` invocation. Use its deterministic admission contract;
+    keep ordinary requests requester-owned and provider/runtime effects manual.
 
 ## Guardrails
 
@@ -141,12 +145,14 @@ Local skills guaranteed by this package:
 - [context-engineering](./skill/context-engineering/SKILL.md)
 - [planning-and-task-breakdown](./skill/planning-and-task-breakdown/SKILL.md)
 - [incremental-implementation](./skill/incremental-implementation/SKILL.md)
+- [task-assignment](./skill/task-assignment/SKILL.md)
 
 Skill-local operational references:
 
 - [Collaboration Communication Protocol](./skill/context-engineering/references/collaboration-communication-protocol.md)
 - [Plan Writing Protocol](./skill/planning-and-task-breakdown/references/plan-writing-protocol.md)
 - [Feature Implementation Workflow](./skill/incremental-implementation/references/feature-implementation-workflow.md)
+- [Task Assignment Operation Protocol](./skill/task-assignment/references/operation-protocol.md)
 
 Common loop architecture references:
 
@@ -158,6 +164,7 @@ Common loop architecture references:
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
 - [Post-Completion Reconciliation](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
+- [Team Work Admission Contract](../../loop-architecture/package/team-work-admission-contract/README.md)
 
 ## Discovered Source Evidence
 

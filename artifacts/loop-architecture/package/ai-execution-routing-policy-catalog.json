@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "status": "report_only",
+  "contractRef": "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
+  "authorityEffect": "none",
+  "sourceCatalogRefs": {
+    "modes": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+    "operations": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+    "patterns": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json"
+  },
+  "routingDimensions": [
+    {
+      "id": "work_purpose",
+      "values": [
+        "explain",
+        "research",
+        "diagnose",
+        "plan",
+        "design",
+        "implement",
+        "refactor",
+        "validate",
+        "integrate",
+        "monitor",
+        "recover",
+        "deliver"
+      ],
+      "required": true
+    },
+    {
+      "id": "effect_intent",
+      "values": [
+        "none",
+        "read_only",
+        "local_mutation",
+        "external_mutation",
+        "session_mutation",
+        "mixed"
+      ],
+      "required": true
+    },
+    {
+      "id": "output_shape",
+      "values": [
+        "response",
+        "finding",
+        "decision",
+        "plan",
+        "artifact",
+        "change_set",
+        "validated_candidate",
+        "aggregate",
+        "control_receipt"
+      ],
+      "required": true
+    },
+    {
+      "id": "temporal_shape",
+      "values": [
+        "immediate",
+        "single_boundary",
+        "iterative",
+        "multi_phase",
+        "continuous",
+        "recovery"
+      ],
+      "required": true
+    },
+    {
+      "id": "contribution_shape",
+      "values": [
+        "one_owner",
+        "multiple_independent",
+        "multiple_dependent",
+        "dynamic",
+        "multi_level"
+      ],
+      "required": true
+    },
+    { "id": "uncertainty", "values": ["low", "medium", "high"], "required": true },
+    { "id": "novelty", "values": ["known", "adjacent", "novel"], "required": true },
+    { "id": "risk", "values": ["low", "medium", "high", "critical"], "required": true },
+    {
+      "id": "reversibility",
+      "values": ["reversible", "partially_reversible", "irreversible"],
+      "required": true
+    },
+    {
+      "id": "evidence_diversity",
+      "values": ["single_source", "multi_source", "cross_domain", "adversarial"],
+      "required": false
+    },
+    {
+      "id": "source_conflict",
+      "values": ["none", "known", "resolved", "unresolved"],
+      "required": false
+    },
+    {
+      "id": "validation_separability",
+      "values": ["none", "same_owner", "independent"],
+      "required": true
+    },
+    { "id": "context_partitionability", "values": ["low", "medium", "high"], "required": true },
+    {
+      "id": "capability_readiness",
+      "values": ["verified", "degraded", "unknown"],
+      "required": true
+    },
+    {
+      "id": "lifecycle_readiness",
+      "values": ["verified", "degraded", "unknown"],
+      "required": true
+    },
+    { "id": "urgency", "values": ["normal", "time_sensitive", "incident"], "required": false },
+    { "id": "cost_sensitivity", "values": ["normal", "constrained"], "required": false }
+  ],
+  "workPurposeProfiles": [
+    {
+      "id": "explain",
+      "eligibleModeIds": ["communication", "investigation"],
+      "routingConcern": "current-state or source-backed claims promote a direct explanation to investigation"
+    },
+    {
+      "id": "research",
+      "eligibleModeIds": ["investigation", "loop", "orchestration"],
+      "routingConcern": "source breadth, contradiction, iteration, and independent evidence lanes determine the operating shape"
+    },
+    {
+      "id": "diagnose",
+      "eligibleModeIds": ["investigation", "single_task", "loop", "orchestration"],
+      "routingConcern": "diagnosis remains read-only until a bounded repair output is explicitly requested"
+    },
+    {
+      "id": "plan",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "one plan artifact differs from executing a multi-phase plan or aggregating multiple planning contributions"
+    },
+    {
+      "id": "design",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "design breadth, review independence, prototype iteration, and decision ownership determine escalation"
+    },
+    {
+      "id": "implement",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "write scope, phase count, dependency shape, validation, and integration ownership determine escalation"
+    },
+    {
+      "id": "refactor",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "behavior preservation, migration steps, semantic conflicts, and cross-module fan-in determine escalation"
+    },
+    {
+      "id": "validate",
+      "eligibleModeIds": ["investigation", "single_task", "loop", "orchestration"],
+      "routingConcern": "read-only evaluation, repair ownership, repeated revision, and independent criteria remain distinct"
+    },
+    {
+      "id": "integrate",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "contribution count, dependency order, semantic conflict, and target authority determine escalation"
+    },
+    {
+      "id": "monitor",
+      "eligibleModeIds": ["investigation", "loop", "orchestration", "session_control"],
+      "routingConcern": "one observation differs from recurring checkpoints, multi-resource aggregation, or control of a selected session"
+    },
+    {
+      "id": "recover",
+      "eligibleModeIds": ["loop", "orchestration", "session_control"],
+      "routingConcern": "checkpoint scope, affected resource count, dependency impact, and selected session identity determine the branch"
+    },
+    {
+      "id": "deliver",
+      "eligibleModeIds": ["single_task", "loop", "orchestration"],
+      "routingConcern": "one bounded delivery differs from phased promotion or aggregation of several accepted contributions"
+    }
+  ],
+  "modeRoutingProfiles": [
+    {
+      "id": "communication",
+      "requiredDimensionPredicates": [
+        "effect_intent=none",
+        "output_shape=response",
+        "temporal_shape=immediate",
+        "contribution_shape=one_owner"
+      ],
+      "disqualifiers": [
+        "current_state_evidence_required",
+        "workspace_or_session_observation_required",
+        "durable_effect_required"
+      ],
+      "escalationTargets": ["investigation", "single_task"]
+    },
+    {
+      "id": "investigation",
+      "requiredDimensionPredicates": [
+        "effect_intent=read_only",
+        "output_shape=finding|decision",
+        "temporal_shape=single_boundary|continuous"
+      ],
+      "disqualifiers": [
+        "mutation_required",
+        "unbounded_source_scope",
+        "unresolved_material_authority"
+      ],
+      "escalationTargets": ["single_task", "loop", "orchestration", "session_control"]
+    },
+    {
+      "id": "single_task",
+      "requiredDimensionPredicates": [
+        "output_shape=plan|artifact|change_set|validated_candidate",
+        "temporal_shape=single_boundary",
+        "contribution_shape=one_owner"
+      ],
+      "disqualifiers": [
+        "unbounded_iteration",
+        "multiple_material_contributions",
+        "missing_output_or_validation_contract"
+      ],
+      "escalationTargets": ["loop", "orchestration", "session_control"]
+    },
+    {
+      "id": "loop",
+      "requiredDimensionPredicates": [
+        "temporal_shape=iterative|multi_phase|recovery",
+        "contribution_shape=one_owner",
+        "bounded_iteration_and_stop_condition=true"
+      ],
+      "disqualifiers": [
+        "missing_checkpoint",
+        "missing_phase_contract",
+        "multiple_material_contributions_require_fan_in"
+      ],
+      "escalationTargets": ["orchestration", "session_control"]
+    },
+    {
+      "id": "orchestration",
+      "requiredDimensionPredicates": [
+        "contribution_shape=multiple_independent|multiple_dependent|dynamic|multi_level",
+        "output_shape=aggregate|validated_candidate",
+        "dependency_and_aggregation_contract=true"
+      ],
+      "disqualifiers": [
+        "missing_aggregation_owner",
+        "capability_readiness=unknown",
+        "lifecycle_readiness=unknown"
+      ],
+      "escalationTargets": ["session_control"]
+    },
+    {
+      "id": "session_control",
+      "requiredDimensionPredicates": [
+        "effect_intent=read_only|session_mutation",
+        "output_shape=control_receipt|finding",
+        "explicit_session_and_revision=true"
+      ],
+      "disqualifiers": [
+        "ambiguous_session",
+        "stale_expected_revision",
+        "source_or_external_authority_inferred_from_session"
+      ],
+      "escalationTargets": ["investigation", "single_task", "loop", "orchestration"]
+    }
+  ],
+  "architectureRoutingProfiles": [
+    {
+      "id": "pipeline",
+      "compatibleModeIds": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "positiveSignals": [
+        "ordered_dependency",
+        "low_context_partitionability",
+        "single_integration_owner"
+      ],
+      "minimumActivationEvidence": ["two_ordered_stages", "explicit_output_to_input_edge"],
+      "disqualifiers": ["independent_lanes_serialized_without_reason"]
+    },
+    {
+      "id": "fan_out_fan_in",
+      "compatibleModeIds": ["investigation", "orchestration"],
+      "positiveSignals": [
+        "multiple_independent",
+        "context_partitionability=high",
+        "evidence_diversity=cross_domain|adversarial"
+      ],
+      "minimumActivationEvidence": ["two_independent_lanes", "shared_input", "aggregation_rule"],
+      "disqualifiers": [
+        "semantic_write_conflict",
+        "missing_fan_in_owner",
+        "coordination_overhead_exceeds_expected_benefit",
+        "completion_capability_unverified"
+      ]
+    },
+    {
+      "id": "expert_pool",
+      "compatibleModeIds": [
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "positiveSignals": [
+        "capability_specific_branching",
+        "novelty=adjacent|novel",
+        "specialist_route_needed"
+      ],
+      "minimumActivationEvidence": [
+        "two_candidate_capabilities",
+        "selected_route_reason",
+        "rejected_route_reasons"
+      ],
+      "disqualifiers": [
+        "specialist_label_without_capability_difference",
+        "equivalent_parallel_work"
+      ]
+    },
+    {
+      "id": "generator_validator",
+      "compatibleModeIds": ["single_task", "loop", "orchestration", "session_control"],
+      "positiveSignals": [
+        "validation_separability=independent",
+        "bounded_revision_available",
+        "exact_criteria_available"
+      ],
+      "minimumActivationEvidence": [
+        "separate_generator",
+        "separate_validator",
+        "criteria",
+        "revision_limit",
+        "stop_policy"
+      ],
+      "disqualifiers": [
+        "validator_is_material_author",
+        "criteria_change_inside_revision",
+        "unbounded_revision"
+      ]
+    },
+    {
+      "id": "supervisor",
+      "compatibleModeIds": ["orchestration"],
+      "positiveSignals": [
+        "contribution_shape=dynamic",
+        "runtime_discovery_required",
+        "adaptive_assignment_required"
+      ],
+      "minimumActivationEvidence": [
+        "dynamic_assignment_rule",
+        "worker_cap",
+        "interruption_policy",
+        "aggregation_owner"
+      ],
+      "disqualifiers": [
+        "static_known_lanes",
+        "unbounded_worker_creation",
+        "lifecycle_readiness!=verified"
+      ]
+    },
+    {
+      "id": "hierarchical_delegation",
+      "compatibleModeIds": ["orchestration"],
+      "positiveSignals": [
+        "contribution_shape=multi_level",
+        "local_synthesis_required",
+        "single_coordinator_context_overflow"
+      ],
+      "minimumActivationEvidence": [
+        "two_ownership_levels",
+        "non_overlapping_subareas",
+        "local_synthesis",
+        "global_fan_in"
+      ],
+      "disqualifiers": [
+        "lineage_only_hierarchy",
+        "missing_escalation_rule",
+        "unbounded_nested_fan_out"
+      ]
+    }
+  ],
+  "decisionIndicators": [
+    {
+      "id": "mode_evidence_coverage",
+      "perspective": "selection_quality",
+      "observations": [
+        "required_fact_count",
+        "present_fact_count",
+        "contradiction_count",
+        "unknown_count"
+      ],
+      "interpretation": "low coverage or any material contradiction requires context or reassessment rather than a lower-mode guess"
+    },
+    {
+      "id": "mode_escalation_pressure",
+      "perspective": "scope_complexity",
+      "observations": [
+        "effect_changes",
+        "iteration_signals",
+        "contribution_count",
+        "dependency_edges",
+        "session_actions"
+      ],
+      "interpretation": "identifies which adjacent mode boundary is under pressure without granting promotion"
+    },
+    {
+      "id": "context_sufficiency",
+      "perspective": "context_quality",
+      "observations": [
+        "owner_source_coverage",
+        "freshness_unknowns",
+        "material_exclusions",
+        "budget_omissions"
+      ],
+      "interpretation": "separates small sufficient context from incomplete or indiscriminate context"
+    },
+    {
+      "id": "parallelization_readiness",
+      "perspective": "execution_efficiency",
+      "observations": [
+        "lane_independence",
+        "context_partitionability",
+        "aggregation_readiness",
+        "write_conflict_count",
+        "lifecycle_readiness"
+      ],
+      "interpretation": "parallel work is eligible only when independence and aggregation exceed coordination and settlement risk"
+    },
+    {
+      "id": "coordination_overhead",
+      "perspective": "execution_efficiency",
+      "observations": [
+        "handoff_count",
+        "fan_in_count",
+        "context_duplication",
+        "wait_time",
+        "settlement_actions"
+      ],
+      "interpretation": "supports collapsing agent inflation or selecting a simpler pattern"
+    },
+    {
+      "id": "evidence_independence",
+      "perspective": "evidence_quality",
+      "observations": [
+        "source_family_count",
+        "framing_diversity",
+        "prior_output_exposure",
+        "tool_or_model_diversity"
+      ],
+      "interpretation": "agent count is not independent evidence when source and framing remain correlated"
+    },
+    {
+      "id": "validation_independence",
+      "perspective": "quality_assurance",
+      "observations": [
+        "author_validator_separation",
+        "criteria_revision_binding",
+        "exact_candidate_binding",
+        "negative_case_coverage"
+      ],
+      "interpretation": "distinguishes self-checking from an independently bounded generator-validator pattern"
+    },
+    {
+      "id": "lifecycle_convergence_risk",
+      "perspective": "operational_safety",
+      "observations": [
+        "task_dispatch_divergence",
+        "completion_delivery_gap",
+        "terminal_release_gap",
+        "retained_resource_count",
+        "unknown_external_effects"
+      ],
+      "interpretation": "nonzero unresolved lifecycle axes fence completion and pattern reuse"
+    },
+    {
+      "id": "recovery_complexity",
+      "perspective": "operational_safety",
+      "observations": [
+        "affected_path_count",
+        "checkpoint_age",
+        "dependency_fan_out",
+        "irreversible_effect_count",
+        "owner_unknowns"
+      ],
+      "interpretation": "supports recovery isolation and HITL without treating rollback as history deletion"
+    },
+    {
+      "id": "routing_stability",
+      "perspective": "adaptation_quality",
+      "observations": [
+        "mode_reclassification_count",
+        "pattern_reselection_count",
+        "objective_revision_count",
+        "unchanged_blocker_count"
+      ],
+      "interpretation": "frequent churn indicates missing intake facts, unstable plans, or adapter mismatch"
+    },
+    {
+      "id": "routing_outcome_quality",
+      "perspective": "feedback_quality",
+      "observations": [
+        "accepted_outcome",
+        "false_positive_route",
+        "false_negative_route",
+        "rework_count",
+        "residual_risk"
+      ],
+      "interpretation": "calibrates future routing while preserving each component and its uncertainty"
+    }
+  ],
+  "decisionPolicy": {
+    "workPurposeAloneNeverSelectsMode": true,
+    "modeBeforeArchitecture": true,
+    "simplestViableArchitecture": true,
+    "compositeScoreCannotOverrideBlocker": true,
+    "nonCompensatoryBlockers": [
+      "authority_unknown",
+      "owner_unknown",
+      "unresolved_material_source_conflict",
+      "capability_unknown_for_effect",
+      "lifecycle_unknown_for_worker_pattern",
+      "destructive_or_irreversible_effect_unapproved",
+      "privacy_or_security_boundary_unresolved"
+    ],
+    "tieBreakOrder": [
+      "complete_structural_evidence",
+      "lower_authority_and_effect_surface",
+      "lower_coordination_overhead",
+      "stronger_validation_and_recovery_evidence",
+      "require_context"
+    ],
+    "reassessmentTriggers": [
+      "objective_or_acceptance_change",
+      "effect_intent_change",
+      "iteration_or_phase_change",
+      "contribution_or_dependency_change",
+      "capability_or_lifecycle_readiness_change",
+      "material_source_conflict",
+      "session_action_change"
+    ]
+  }
+}

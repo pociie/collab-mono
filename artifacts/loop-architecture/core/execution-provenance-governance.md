@@ -66,6 +66,24 @@ provider-attested event. Apply a bounded first-ack timeout and heartbeat policy.
 On timeout, recover or replace only that dispatch; do not reset the Run or infer
 that the task failed.
 
+The acknowledgement must bind the exact Task, Dispatch, worker/process
+incarnation, and instruction revision or digest. A default prompt, unrelated
+terminal input, or acknowledgement of another revision is not Task
+acknowledgement.
+
+Preserve the completion and settlement edges separately:
+
+```text
+output delivery -> worker_done acceptance -> Dispatch terminal
+  -> terminal disposition -> resource release, retention, or transfer
+```
+
+`worker-stop` is containment, not completion or release. Terminal absence does
+not create a release receipt. When release is rejected after a Dispatch becomes
+inactive, preserve the rejection code and classify lifecycle divergence until a
+provider/runtime owner reconciles the remaining row or proves a terminal
+disposition with owner and wake evidence.
+
 ## Independent Outcome Axes
 
 Record these axes separately:

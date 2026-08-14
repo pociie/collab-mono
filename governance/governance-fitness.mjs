@@ -197,6 +197,27 @@ const checks = [
     command: ['node', 'governance/documentation/artifact-knowledge-fitness.mjs'],
   },
   {
+    id: 'GOV-GITHUB-001',
+    label: 'GitHub UI projection contract',
+    mode: 'strict',
+    command: ['node', 'governance/github/github-ui-fitness.mjs'],
+  },
+  {
+    id: 'GOV-GITHUB-002',
+    label: 'human resources and project management contract',
+    mode: 'strict',
+    command: ['node', 'governance/github/human-resources-project-management-fitness.mjs'],
+  },
+  {
+    id: 'GOV-GITHUB-003',
+    label: 'team work admission contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/team-work-admission-contract/tests/test_team_work_admission.py',
+    ],
+  },
+  {
     id: 'GOV-DOC-006',
     label: 'knowledge context contract tests',
     mode: 'strict',
@@ -263,6 +284,25 @@ const checks = [
       'node',
       '--test',
       'artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-012',
+    label: 'prompt engineering contract example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/examples/prompt-engineering-contract.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-013',
+    label: 'prompt engineering contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/test_check_prompt_engineering_contract.py',
     ],
   },
   {

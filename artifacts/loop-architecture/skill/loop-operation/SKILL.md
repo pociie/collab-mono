@@ -31,6 +31,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
 - For model-backed work, resolve model quality class, reasoning effort, service
   class, price snapshot, and cost envelope as an independent policy decision.
   Mode and role are inputs, not fixed model assignments or spending authority.
+- For material reusable, generated-loop, or dynamic-agent instructions,
+  validate `prompt-engineering-contract/v1` before runtime materialization.
+  Prompt methods, personas, and reasoning effort cannot widen authority.
 - Ignore diagrams such as `.svg` unless the user explicitly asks to use or update them.
 
 ## Workflow
@@ -54,28 +57,31 @@ Operate a documented work loop from current markdown evidence so repeated iterat
     [Model Cost Selection Hook](../../hooks/model-cost-selection.md) once for the
     accepted slice. Ask the user directly when required facts or an approved
     cost envelope are missing; do not start another discovery/readiness loop.
-11. Choose or update one slice that moves the loop toward its stated goal.
-12. For code work, implement only the smallest safe slice and keep compatibility
+11. When instructions are materially generated or specialized, resolve the
+    prompt contract after objective, authority, Projection, output, and tool
+    policy; stop on missing method prerequisites or unbounded retries.
+12. Choose or update one slice that moves the loop toward its stated goal.
+13. For code work, implement only the smallest safe slice and keep compatibility
     wrappers when behavior preservation requires them.
-13. Materialize subagent, worker, or coordinator findings into the required
+14. Materialize subagent, worker, or coordinator findings into the required
     evidence artifacts before fan-in uses them as completion evidence.
-14. After dispatch, apply the
+15. After dispatch, apply the
     [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
     at rolling waits and completion boundaries. Prefer event waits to
     sleep/poll loops, and reuse, retain, or release each completed worker before
     waiting again.
-15. Persist usage and cost observations at existing session checkpoints; allow
+16. Persist usage and cost observations at existing session checkpoints; allow
     at most one bounded escalation for the same failure fingerprint.
-16. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
-17. Before a completion claim, normalize public worktree, Run, session,
+17. Update the appropriate loop document: operating/current/next/checklist/work-order/roadmap/proposal.
+18. Before a completion claim, normalize public worktree, Run, session,
     worker, gate, projection, delivery and activation reads with the Runtime
     Operation Convergence Contract. Keep findings report-only unless the rule
     has completed lifecycle hardening.
-18. When work integrates several commits or worktrees, resolves conflicts, or
+19. When work integrates several commits or worktrees, resolves conflicts, or
     claims an older contribution is already present in stronger form, follow
     [references/semantic-integration-protocol.md](references/semantic-integration-protocol.md)
     and retain invariant-to-target evidence before delivery.
-19. Run validation when code changed; for documentation-only work, state that code tests were not run.
+20. Run validation when code changed; for documentation-only work, state that code tests were not run.
 
 ## Scripts And Hooks
 
@@ -90,6 +96,9 @@ Operate a documented work loop from current markdown evidence so repeated iterat
   before role-based execution or when a user selects a concrete agent runtime.
 - Use [AI Execution Governance](../../core/ai-execution-governance.md) before
   mode, capability, evidence, or session-control decisions.
+- Use the
+  [Prompt Engineering Contract](../../package/prompt-engineering-contract/README.md)
+  before material instruction generation or dynamic specialization.
 - Use the
   [Session Execution Supervision Hook](../../hooks/session-execution-supervision.md)
   after dispatch to classify productive work, declared waits, settlement,

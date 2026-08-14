@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "github-project-ui/v1",
+  "target": {
+    "organization": "pociie",
+    "repository": "pociie/collab-mono",
+    "projectNumber": 1,
+    "projectId": "PVT_kwDOEZdlMc4BgKVz",
+    "title": "collab-mono Engineering Work"
+  },
+  "authority": {
+    "semanticOwner": "docs/architecture/domain-team-operating-model.md",
+    "operatorGuide": "docs/reference/operations/github-ui/README.md",
+    "surfaceMap": "docs/reference/operations/github-ui/surface-map.md",
+    "providerDesiredStateOnly": true,
+    "authorityEffect": "none"
+  },
+  "organizationTeams": [
+    {
+      "surfaceId": "GH-ORG-TEAM-01",
+      "slug": "domain-agent-runtime",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-02",
+      "slug": "domain-conversation",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-03",
+      "slug": "domain-team-collaboration",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-04",
+      "slug": "domain-workspace",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-05",
+      "slug": "domain-evidence",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-06",
+      "slug": "platform-extensions",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-07",
+      "slug": "product-experience",
+      "parent": "Collab",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainers": ["judangs"]
+    },
+    {
+      "surfaceId": "GH-ORG-TEAM-08",
+      "slug": "platform-engineering",
+      "parent": "Collab",
+      "repositoryRole": "maintain",
+      "projectAccess": "admin",
+      "bootstrapMaintainers": ["judangs"]
+    }
+  ],
+  "repositorySurfaces": [
+    {
+      "surfaceId": "GH-REPO-OWNERSHIP-01",
+      "name": "CODEOWNERS",
+      "source": ".github/CODEOWNERS",
+      "purpose": "path-to-domain review routing"
+    },
+    {
+      "surfaceId": "GH-REPO-ISSUE-01",
+      "name": "Issue forms",
+      "source": ".github/ISSUE_TEMPLATE",
+      "purpose": "durable work-item contract"
+    },
+    {
+      "surfaceId": "GH-REPO-PR-01",
+      "name": "Pull request template",
+      "source": ".github/pull_request_template.md",
+      "purpose": "candidate, role, validation, and integration evidence"
+    }
+  ],
+  "project": {
+    "surfaceId": "GH-PROJECT-HEADER-01",
+    "shortDescription": "Domain-owned engineering portfolio with explicit assignment admission, accountable roles, capacity, and schedule health.",
+    "readme": "# Collab Engineering Work\n\nThis Project is the operational portfolio for `pociie/collab-mono`. Durable ownership is shown by **Domain Team**, lifecycle intent by **Work Category**, assignment completeness by **Role Readiness**, and local execution admission by **Assignment Mode** and **Admission Decision**.\n\n## Start here\n\n- [Human resources and team knowledge](https://github.com/pociie/collab-mono/blob/integration/docs/human-resources/README.md)\n- [Project management](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/README.md)\n- [Task assignment and local execution](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/task-assignment-and-local-execution.md)\n- [Capacity and scheduling](https://github.com/pociie/collab-mono/blob/integration/docs/project-management/capacity-and-scheduling.md)\n- [Domain team operating model](https://github.com/pociie/collab-mono/blob/integration/docs/architecture/domain-team-operating-model.md)\n- [GitHub UI operator guide](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/README.md)\n- [Project field dictionary](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-fields.md)\n- [Saved views and workflows](https://github.com/pociie/collab-mono/blob/integration/docs/reference/operations/github-ui/project-views-and-workflows.md)\n\n## Operating rules\n\n1. One item has one primary Domain Team and one primary Work Category.\n2. The primary issue assignee is the Delivery DRI. Team membership does not assign work.\n3. Only exact explicit `/task-assignment` or `$task-assignment` invocation enables automatic routing; every other request stays requester-owned in the requester team.\n4. `Create gap issue` yields a local draft for manual review; `Execute now` yields a manually started local handoff. Neither result creates a webhook or provider/runtime effect.\n5. Ready, In progress, and In review require category-appropriate roles or an explicit, expiring exception.\n6. Only Ready or Exception items enter an Iteration. Target Date is a forecast, not acceptance. Capacity and Schedule Health are team-level planning signals only.\n7. Cross-team translation is proposed from current team knowledge with sources, alternatives, loss, unknowns, confidence, and human confirmation; no fixed team-pair matrix or AI inference grants authority.\n8. Review requests route attention; only exact-current-candidate review evidence counts.\n9. GitHub UI is a provider projection. Repository documents and accepted decisions own semantics.\n\nChange this Project through `config/github/project-ui.json`, review the diff, apply through the reconciliation procedure, and retain the canonical read-back receipt."
+  },
+  "requiredFields": [
+    { "surfaceId": "GH-PROJECT-FIELD-01", "name": "Domain Team", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-02", "name": "Work Category", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-03", "name": "Role Readiness", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-04", "name": "Domain Steward", "dataType": "TEXT" },
+    { "surfaceId": "GH-PROJECT-FIELD-05", "name": "Review Partner", "dataType": "TEXT" },
+    { "surfaceId": "GH-PROJECT-FIELD-06", "name": "Integration Owner", "dataType": "TEXT" },
+    { "surfaceId": "GH-PROJECT-FIELD-07", "name": "Product Decision Owner", "dataType": "TEXT" },
+    {
+      "surfaceId": "GH-PROJECT-FIELD-08",
+      "name": "Effect Owner",
+      "dataType": "TEXT",
+      "createIfMissing": true
+    },
+    { "surfaceId": "GH-PROJECT-FIELD-09", "name": "Iteration", "dataType": "ITERATION" },
+    { "surfaceId": "GH-PROJECT-FIELD-10", "name": "Target Date", "dataType": "DATE" },
+    { "surfaceId": "GH-PROJECT-FIELD-11", "name": "Estimate", "dataType": "NUMBER" },
+    { "surfaceId": "GH-PROJECT-FIELD-12", "name": "Assignment Mode", "dataType": "SINGLE_SELECT" },
+    {
+      "surfaceId": "GH-PROJECT-FIELD-13",
+      "name": "Admission Decision",
+      "dataType": "SINGLE_SELECT"
+    },
+    { "surfaceId": "GH-PROJECT-FIELD-14", "name": "Capacity State", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-15", "name": "Schedule Health", "dataType": "SINGLE_SELECT" },
+    { "surfaceId": "GH-PROJECT-FIELD-16", "name": "Missing Requirement", "dataType": "TEXT" },
+    { "surfaceId": "GH-PROJECT-FIELD-17", "name": "Execution Ref", "dataType": "TEXT" }
+  ],
+  "existingFieldDependencies": [
+    { "name": "Title", "dataType": "TITLE" },
+    { "name": "Assignees", "dataType": "ASSIGNEES" },
+    { "name": "Status", "dataType": "SINGLE_SELECT" },
+    { "name": "Priority", "dataType": "SINGLE_SELECT" },
+    { "name": "Updated", "dataType": "UPDATED" },
+    { "name": "Linked pull requests", "dataType": "LINKED_PULL_REQUESTS" },
+    { "name": "Sub-issues progress", "dataType": "SUB_ISSUES_PROGRESS" },
+    { "name": "Contribution State", "dataType": "SINGLE_SELECT" },
+    { "name": "Authority State", "dataType": "SINGLE_SELECT" },
+    { "name": "Promotion Boundary", "dataType": "SINGLE_SELECT" },
+    { "name": "Plan / Phase Ref", "dataType": "TEXT" },
+    { "name": "Last Reconciled", "dataType": "DATE" },
+    { "name": "Disposition", "dataType": "SINGLE_SELECT" }
+  ],
+  "views": [
+    {
+      "surfaceId": "GH-PROJECT-VIEW-01",
+      "name": "01 Portfolio",
+      "adoptViewNumber": 1,
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Capacity State",
+        "Assignees",
+        "Priority",
+        "Iteration",
+        "Target Date",
+        "Estimate"
+      ],
+      "uiOnly": { "groupBy": "Domain Team", "sortBy": ["Priority", "Target Date"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-02",
+      "name": "02 Intake & Ownership",
+      "layout": "TABLE_LAYOUT",
+      "filter": "status:Inbox,\"Needs refinement\",\"Needs reconciliation\"",
+      "visibleFields": [
+        "Title",
+        "Status",
+        "Domain Team",
+        "Work Category",
+        "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Missing Requirement",
+        "Assignees",
+        "Domain Steward",
+        "Product Decision Owner",
+        "Plan / Phase Ref",
+        "Last Reconciled"
+      ],
+      "uiOnly": { "groupBy": "Role Readiness", "sortBy": ["Updated"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-03",
+      "name": "03 Delivery Board",
+      "layout": "BOARD_LAYOUT",
+      "filter": "status:Ready,\"In progress\",\"In review\",Blocked",
+      "visibleFields": [
+        "Title",
+        "Assignees",
+        "Domain Team",
+        "Work Category",
+        "Role Readiness",
+        "Admission Decision",
+        "Capacity State",
+        "Schedule Health",
+        "Priority",
+        "Iteration",
+        "Estimate"
+      ],
+      "uiOnly": {
+        "columnBy": "Status",
+        "sliceBy": "Domain Team",
+        "sum": "Estimate",
+        "wipPolicy": "documented-not-enforced"
+      }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-04",
+      "name": "04 Schedule",
+      "layout": "ROADMAP_LAYOUT",
+      "filter": "-status:Done role-readiness:Ready,Exception",
+      "visibleFields": [
+        "Title",
+        "Assignees",
+        "Status",
+        "Linked pull requests",
+        "Sub-issues progress"
+      ],
+      "uiOnly": {
+        "groupBy": "Domain Team",
+        "dateFields": ["Iteration", "Target Date"],
+        "displayFields": [
+          "Title",
+          "Domain Team",
+          "Status",
+          "Role Readiness",
+          "Admission Decision",
+          "Capacity State",
+          "Schedule Health",
+          "Assignees",
+          "Iteration",
+          "Target Date",
+          "Estimate"
+        ]
+      }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-05",
+      "name": "05 Review & Integration",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done work-category:\"Validate and review\",\"Integrate and deliver\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Role Readiness",
+        "Assignees",
+        "Review Partner",
+        "Integration Owner",
+        "Linked pull requests",
+        "Contribution State",
+        "Promotion Boundary",
+        "Authority State"
+      ],
+      "uiOnly": { "groupBy": "Work Category", "sortBy": ["Updated"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-06",
+      "name": "06 Operations & Recovery",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done work-category:\"Operate and observe\",\"Recover and learn\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Role Readiness",
+        "Assignees",
+        "Effect Owner",
+        "Authority State",
+        "Last Reconciled",
+        "Target Date"
+      ],
+      "uiOnly": { "groupBy": "Work Category", "sortBy": ["Target Date"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-07",
+      "name": "07 My Work",
+      "layout": "TABLE_LAYOUT",
+      "filter": "assignee:@me -status:Done",
+      "visibleFields": [
+        "Title",
+        "Status",
+        "Domain Team",
+        "Work Category",
+        "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Schedule Health",
+        "Priority",
+        "Iteration",
+        "Target Date"
+      ],
+      "uiOnly": { "groupBy": "Status", "sortBy": ["Priority", "Target Date"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-08",
+      "name": "08 Reconciliation",
+      "layout": "TABLE_LAYOUT",
+      "filter": "status:\"Needs reconciliation\",Blocked",
+      "visibleFields": [
+        "Title",
+        "Status",
+        "Domain Team",
+        "Work Category",
+        "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Capacity State",
+        "Schedule Health",
+        "Missing Requirement",
+        "Execution Ref",
+        "Assignees",
+        "Domain Steward",
+        "Review Partner",
+        "Integration Owner",
+        "Effect Owner",
+        "Contribution State",
+        "Authority State",
+        "Promotion Boundary",
+        "Disposition",
+        "Last Reconciled"
+      ],
+      "uiOnly": { "groupBy": "Status", "sortBy": ["Last Reconciled"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-09",
+      "name": "09 Staffing & Capacity Gaps",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done admission-decision:\"Create gap issue\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Assignment Mode",
+        "Admission Decision",
+        "Role Readiness",
+        "Capacity State",
+        "Missing Requirement",
+        "Assignees",
+        "Iteration",
+        "Target Date",
+        "Schedule Health"
+      ],
+      "uiOnly": { "groupBy": "Missing Requirement", "sortBy": ["Target Date", "Updated"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-10",
+      "name": "10 Local Execution Queue",
+      "layout": "TABLE_LAYOUT",
+      "filter": "-status:Done admission-decision:\"Execute now\"",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Assignment Mode",
+        "Admission Decision",
+        "Role Readiness",
+        "Capacity State",
+        "Schedule Health",
+        "Assignees",
+        "Iteration",
+        "Target Date",
+        "Estimate",
+        "Execution Ref"
+      ],
+      "uiOnly": { "groupBy": "Domain Team", "sortBy": ["Priority", "Target Date"] }
+    },
+    {
+      "surfaceId": "GH-PROJECT-VIEW-99",
+      "name": "99 History",
+      "layout": "TABLE_LAYOUT",
+      "filter": "status:Done",
+      "visibleFields": [
+        "Title",
+        "Domain Team",
+        "Work Category",
+        "Status",
+        "Role Readiness",
+        "Assignment Mode",
+        "Admission Decision",
+        "Schedule Health",
+        "Assignees",
+        "Disposition",
+        "Contribution State",
+        "Promotion Boundary",
+        "Last Reconciled"
+      ],
+      "uiOnly": { "groupBy": "Domain Team", "sortBy": ["Updated"] }
+    }
+  ],
+  "workflows": [
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-01",
+      "name": "Auto-add sub-issues to project",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-02",
+      "name": "Auto-close issue",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-03",
+      "name": "Item added to project",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-04",
+      "name": "Item closed",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-05",
+      "name": "Pull request linked to issue",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-06",
+      "name": "Pull request merged",
+      "enabled": true,
+      "mutationMode": "read-back-only"
+    },
+    {
+      "surfaceId": "GH-PROJECT-WORKFLOW-07",
+      "name": "Auto-add repository issues",
+      "enabled": false,
+      "mutationMode": "manual-ui-pending",
+      "filter": "repo:pociie/collab-mono is:issue"
+    }
+  ],
+  "limitations": [
+    "Public ProjectV2 mutations do not expose saved-view grouping, sorting, slicing, board WIP, or workflow creation/update.",
+    "The adapter never deletes fields, views, workflows, teams, or project items.",
+    "Role values and Role Readiness are human decisions; the adapter only exposes and checks their fields.",
+    "Historical item backfill is a separate migration and is not implied by auto-add.",
+    "Task assignment is a manually invoked local operation; no GitHub Issue webhook listener or automatic Orca dispatch is installed."
+  ]
+}
