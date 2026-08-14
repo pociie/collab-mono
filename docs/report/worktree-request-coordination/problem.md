@@ -1,0 +1,252 @@
+# 동일 워크트리 다중 세션 요청 조정 문제
+
+## 메타데이터
+
+- 상태: `confirmed`
+- 관측 기준: `2026-08-14`의 Git/Orca 메타데이터 snapshot
+- 범위: 동일 워크트리의 여러 사용자 세션, 병렬 요청, 전용 에이전트 루프의
+  목표 변경, 계획·소유권·실행 전달
+- 소유자: agent-operation 및 loop-architecture 운영 소유자
+- 실행 계획:
+  [Worktree Request Coordination Execution Plan](../../plan/agent-operation/worktree-request-coordination/worktree-request-coordination-plan.md)
+- 완료된 선택 계획:
+  [Graph Coordination Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/graph-coordination-operating-model-plan.md)
+- 선택된 POC roadmap:
+  [Work Coordination Graph POC Roadmap](../../plan/agent-operation/worktree-request-coordination/graph-poc-roadmap.md)
+- 완료된 도구 경계 POC roadmap:
+  [Tool Boundary POC Roadmap](../../plan/agent-operation/worktree-request-coordination/tool-boundary-poc-roadmap.md)
+- 선택된 promotion readiness roadmap:
+  [Work Coordination Promotion Readiness Roadmap](../../plan/agent-operation/worktree-request-coordination/work-coordination-promotion-readiness-roadmap.md)
+- 완료된 선행 계획:
+  [Network Control-Plane Coordination Model Plan](../../plan/agent-operation/worktree-request-coordination/network-control-plane-coordination-model-plan.md)
+- 폐기된 선행 계획:
+  [Same-Worktree Parallel Writer Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/same-worktree-parallel-writer-model-plan.md)
+- 비권위 경계: 원본 프롬프트, 터미널 transcript, runtime-private handle과
+  credential은 조사·보고 대상에서 제외했다.
+
+## 요약과 기대 상태
+
+현재 저장소에는 다중 세션 상태, 세션 handoff, 공유 워크트리 사전점검,
+교차 워크트리 충돌, active-work 영향 검토, 목표 변경 전파, 실행 입장과
+프롬프트 품질 계약이 순차적으로 추가되어 있다. 그러나 새 사용자 요청이
+들어오는 한 지점에서 이 증거들을 합쳐 “계속·후속 계획·격리·재계획·목표
+결정·중지” 중 하나로 닫는 ingress 판정은 없다.
+
+정상 상태에서는 터미널 수가 아니라 canonical session/assignment와 exact
+claims로 현재 writer를 식별하고, 새 요청을 목표·계획 revision에 바인딩하며,
+충돌 시 기존 기여를 보존한 채 checkpoint와 재배치를 요청해야 한다.
+
+## 조사 방법과 증거 경계
+
+- Git history에서 관련 계약이 추가된 순서와 변경 주제를 확인했다.
+- 현재 Orca worktree/terminal/agent projection과 실제 Git HEAD/dirty 상태를
+  교차 확인했다.
+- 공유 워크트리, active-work 영향, 목표 변경, 실행 입장, prompt engineering
+  계약을 비교했다.
+- 공식 IETF OSPF/BGP/NETCONF/NMDA RFC, OpenConfig gNMI, Cisco NSO와 Junos
+  운영 문서를 외부 설계 입력으로 확인했다. 상용 coding-agent 문서는 격리와
+  UI 관측의 보조 증거로만 유지한다.
+
+Orca 카드·터미널 상태는 control-plane 관측이며 소유권이나 완료를 증명하지
+않는다. Git commit도 세션 완료나 prompt 전달 수렴을 증명하지 않는다.
+
+## 관측된 진화 순서
+
+| 날짜          | 저장소 변화                                                         | 해석                            |
+| ------------- | ------------------------------------------------------------------- | ------------------------------- |
+| 2026-08-06    | canonical multi-session runtime state                               | 세션 다중성을 저장할 기반       |
+| 2026-08-10    | session handoff, shared-worktree preflight, cross-worktree conflict | 소유권 이전과 쓰기 격리         |
+| 2026-08-10    | active-work change impact review                                    | 작업 중 새 요구사항의 영향/HITL |
+| 2026-08-11~12 | lifecycle·issue orchestration·event supervision                     | 작업과 외부 전달 상태 분리      |
+| 2026-08-13~14 | execution mode/admission, prompt governance, workspace memory       | 실행 선택·입장·지식/기억 경계   |
+
+현재 snapshot에는 여러 과거·진행 worktree와 terminal projection이 남아
+있었지만, 현재 checkout의 실제 active writer는 하나였다. 이는 “보이는
+세션 수”와 “현재 쓰기 권한”을 별도 축으로 다뤄야 한다는 대표 사례다.
+Orca runtime은 `files.mutation-ownership.v1` capability를 광고했지만 public CLI
+guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 없었다.
+따라서 capability 이름은 발견 증거일 뿐 parallel-write authority가 아니다.
+
+## 문제 목록
+
+### P-WRC-001 — 화면의 세션/터미널 수가 작업 소유권처럼 보임
+
+- 발생 조건: 한 worktree에서 둘 이상의 chat/terminal이 보이는 경우
+- 증거: 현재 snapshot에서도 두 terminal 중 하나만 agent writer였음
+- 영향: 사용자는 병렬 진행으로 인식하지만 실제 claim·checkpoint·완료를
+  추적하기 어렵고, 새 세션이 dirty checkout을 다시 수정할 수 있음
+- 원인 가설: UI projection과 authority ledger의 축이 분리되어 있지 않음
+- 검증: terminal count를 바꿔도 session-set digest/owner decision이 변하지
+  않는지 검사
+- disposition: `mitigation-selected`
+
+### P-WRC-002 — 충돌 판정이 여러 계약에 분산됨
+
+- 발생 조건: 새 요청이 path는 다르지만 schema, registry, plan, generated
+  output 또는 외부 mutable resource를 공유하는 경우
+- 영향: exact path만 보고 병렬 실행한 뒤 fan-in에서 충돌하거나 재작업함
+- 원인 가설: 공유-worktree와 active-work 계약 사이에 request-ingress fan-in이
+  없음
+- 검증: 물리·의미·resource 충돌 fixture가 모두 닫힌 재계획 결정을 내리는지
+  검사
+- disposition: `implementation-selected`
+
+### P-WRC-003 — 전용 루프의 최종 목표 영향이 prompt dispatch보다 늦게 검토됨
+
+- 발생 조건: 새 요청이 현재 scope, dependency, acceptance 또는 objective를
+  바꾸는 경우
+- 영향: 기존 plan/Task가 살아 있는 채 새 목표가 대화 문맥으로만 주입됨
+- 원인 가설: objective change contract는 승인 후 전파를 다루지만 승인 전
+  ingress 분류가 명시적으로 결합되지 않음
+- 검증: unknown/material impact가 fresh HITL receipt 없이 실행 허용되지 않는지
+  검사
+- disposition: `implementation-selected`
+
+### P-WRC-004 — 충돌 뒤 계획 수정과 재분배가 하나의 종료 가능한 결정이 아님
+
+- 발생 조건: 현재 writer와 새 writer의 claim이 겹치거나 같은 worktree에서
+  disjoint write를 동시에 시도하는 경우
+- 영향: terminal별 지시가 이어지지만 checkpoint, successor, isolated child,
+  owner transfer의 순서가 닫히지 않음
+- 원인 가설: detector 결과가 per-session disposition과 후속 권한 소유자를
+  반환하지 않음
+- 검증: 모든 non-allow 결과가 conflict session과 next action을 반환하는지
+  검사
+- disposition: `implementation-selected`
+
+### P-WRC-005 — 상용 병렬 세션 기능을 동일 checkout 쓰기 안전성으로 오해할 수 있음
+
+- 발생 조건: worktree/branch/VM 격리를 쓰는 제품 사례나 동일 workspace의
+  여러 chat UI를 그대로 same-worktree writer 허용 근거로 사용하는 경우
+- 영향: 제품의 세션 기능과 프로젝트의 배타적 파일·resource 소유권 보장을
+  혼동해 충돌을 fan-in 시점까지 늦춤
+- 근거: coding-agent 제품 문서는 주로 세션/checkout 격리와 UI 기능을
+  설명하며, 동일 물리 checkout의 충돌 탐지·전파·수렴 프로토콜을 보장하지
+  않음
+- 해결 방향: capability와 guarantee를 구분한 source-analysis를 만들고,
+  별도 enforcement 증거 없이는 positive parallel decision을 금지
+- disposition: `implementation-selected`
+
+### P-WRC-006 — 기존 shared-writer cohort 해법은 잘못된 안전 경계를 선택함
+
+- 발생 조건: 두 세션에 disjoint path lease를 주고 같은 물리 checkout을 직접
+  수정하게 하는 경우
+- 영향: write/write 충돌은 일부 줄어도 read/write dependency, stale base,
+  propagation loop, 대체·철회, partial application과 intended/operational drift를
+  놓침
+- 원인: Kubernetes Lease와 파일 claim을 작업 전파 및 구성 트랜잭션 모델로
+  과도하게 확장하고, candidate/running 상태와 수렴을 분리하지 않았음
+- 해결 방향: 기존 `shared_claimed_writers`를 폐기하고 private candidate 또는
+  enforced write broker만 허용한다. 물리 running checkout은 한 integration
+  writer가 원자적으로 승격한다.
+- disposition: `corrected-and-superseded`
+
+### P-WRC-007 — 요청 전파와 최종 상태 수렴을 설명하는 제어 평면이 없음
+
+- 발생 조건: 새 사용자 요청이 여러 session/coordinator를 거쳐 기존 할당을
+  대체하거나 철회하고, 준비된 작업을 현재 목표에 합성해야 하는 경우
+- 영향: 최신 chat을 selected intent로 오인하고 stale 작업을 계속 실행하거나,
+  worker 완료를 전체 workflow 완료로 오인함
+- 원인: received/selected/outbound intent와 candidate/intended/running/operational
+  상태가 하나의 대화·파일 상태로 섞여 있음
+- 해결 방향: BGP/OSPF의 freshness·propagation·state separation과
+  NETCONF/NMDA/gNMI/NSO/Junos의 candidate·transaction·reconciliation 모델을
+  결합한 intent control plane을 선택함
+- disposition: `implementation-selected`
+
+### P-WRC-008 — 충돌·의존성·전파 그래프의 의미와 알고리즘 경계가 없음
+
+- 발생 조건: 직접 충돌만 검사하거나 dependency, conflict, propagation,
+  capability와 provenance edge를 하나의 일반 그래프로 합쳐 scheduling하는 경우
+- 영향: 간접적으로 연결된 충돌 작업이 재계획에서 빠지고, cycle/empty frontier를
+  완료로 오인하거나 coloring/matching 결과가 실행 권한처럼 사용될 수 있음
+- 원인: graph snapshot, edge type, algorithm revision, authority boundary와
+  invalidation 규칙이 계약화되지 않음
+- 해결 방향: typed revision-bound graph projection contract를 추가하고, SCC,
+  topological frontier, reachability, connected component, coloring, matching,
+  causal snapshot/termination의 적용 범위를 분리한다. 첫 구현은 conflict edge,
+  component와 advisory candidate wave만 evaluator에 추가한다.
+- disposition: `implementation-selected`
+
+### P-WRC-009 — 그래프 설계의 코드 수준 반증·shadow 평가 경로가 없음
+
+- 발생 조건: 문서상의 SCC, reachability, conflict component, candidate wave와
+  convergence 규칙을 runtime 또는 enforcement로 승격하려는 경우
+- 영향: 작은 예제 성공을 production edge completeness로 오인하거나, stale
+  snapshot·cycle·overflow·false completion을 잡지 못한 채 자동 실행할 수 있음
+- 원인: closed graph snapshot, pure algorithm kernel, exhaustive/property oracle,
+  sanitized replay와 관점별 promotion gate가 하나의 실행 계획으로 묶이지 않음
+- 해결 방향: report-only POC schema/kernel/shadow suite를 operation package에
+  추가하고, hard safety invariant와 advisory quality를 분리해 평가한다.
+- disposition: `implementation-selected`
+
+### P-WRC-010 — 외부 도구의 관측·전송 책임이 그래프 정책과 섞임
+
+- 발생 조건: 그래프 analyzer가 파일/CLI/provider 출력과 정책을 한 모듈에서
+  처리하거나 Git·Orca·Codex·GitHub의 성공 상태를 readiness/completion으로 해석함
+- 영향: provider 버전·장애·출력 형식·fallback에 따라 동일 semantic snapshot의
+  결과가 달라지고, 불완전한 관측이 edge 누락 또는 false completion으로 이어짐
+- 원인: 도메인 커널, observation admission, provider adapter, composition,
+  effect owner의 책임과 semantic/evidence digest가 분리되지 않음
+- 해결 방향: 순수 graph kernel과 file CLI adapter를 분리하고, required fact의
+  currentness·digest·closed schema를 검사하는 provider-neutral observation port를
+  추가한다. provider 치환은 graph 결과가 아니라 tool evidence만 바꿔야 한다.
+- disposition: `resolved-for-poc-scope`
+
+### P-WRC-011 — Promotion 필수 증거가 하나의 실행 gate로 묶이지 않음
+
+- 발생 조건: report-only graph/tool POC를 더 강한 control strength로 승격하려는
+  경우
+- 영향: 불완전한 edge collection이 빈 집합으로 해석되거나, overflow 뒤에도
+  wave가 생성되고, synthetic shadow 성공·구현자 테스트·일반 승인이 실제 독립
+  검토와 governance acceptance처럼 사용될 수 있음
+- 원인: canonical snapshot adapter, collection completeness, overflow, recovery,
+  shadow label, exact-candidate review와 governance strength가 서로 다른 문서상
+  요구사항으로만 남아 있었음
+- 해결 방향: closed collector manifest/source bundle/promotion-review packet,
+  pure adapter/checker, executable component recovery drill, recovery runbook,
+  독립 review protocol과 단계별 계획을 하나의 report-only evidence route로
+  구성한다.
+- disposition: `implementation-candidate-awaiting-independent-validation`
+
+## 영향과 우선순위
+
+정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
+integration writer만 수정한다. 동일한 논리 worktree를 대상으로 한 병렬 작업은
+최대 두 private candidate부터 학습하되 correctness 한계가 아니라 integration
+backpressure 한계로 관리한다. private overlay, read-set 관측과 reconciliation은
+복잡성과 latency를 늘리므로 짧은 작업은 직렬화가 더 경제적일 수 있다. HITL
+목표 결정은 지연을 늘리지만 현재 목표를 대화 문맥이 암묵적으로 덮어쓰는
+위험을 낮춘다.
+
+## 불확실성과 비범위
+
+- Orca 또는 Codex 제품 UI가 이 저장소의 report-only packet을 직접 소비할지는
+  미정이다.
+- runtime canonical session ledger의 모든 환경 배포 여부는 확인하지 않았다.
+- 실제 worker pause, Task 재배치, worktree 생성, prompt 전달은 이번 범위가
+  아니다.
+- `apps/components/core-domain/agent-runtime`의 claim enforcement 구현과 제품
+  UI 구현은 이번 범위가 아니다.
+
+## 수용 기준
+
+P-WRC-001은 UI/지식 계약과 session-set 검증, P-WRC-002~004는 결정적 checker
+fixture와 계약, P-WRC-005는 보조 source-analysis의 범위 교정, P-WRC-006은
+direct shared checkout 거부와 private candidate fixture, P-WRC-007은 stale
+sequence·propagation loop·withdrawal·read/write conflict·convergence 계약이
+통과해야 한다. P-WRC-008은 공식 graph source-analysis, typed projection contract,
+typed-edge/component/conflict-free-wave fixtures가 통과하면
+`resolved-for-consumer-scope`가 된다. P-WRC-009는 deterministic schema/kernel,
+small-graph oracle, sanitized shadow replay, stale/cycle/overflow/convergence
+fixture와 관점별 review ledger가 통과해야 한다. 외부 runtime이 자동 집행하기
+전까지 전체 운영 상태는 `pending-runtime-adoption`으로 유지한다. P-WRC-010은
+pure import boundary, provider substitution/permutation, unavailable/digest/raw
+field fail-closed와 tool-success/graph-rejection 분리 테스트가 통과해야 하며,
+production adapter contract와 independent review 전에는 report-only다.
+P-WRC-011은 required collection의 단일 manifest owner, complete-or-unknown과
+모든 overflow 차원을 검증하고, shadow hard false negative/false completion,
+recovery scenario coverage, distinct exact-candidate safety/architecture review와
+governance strength를 닫힌 packet으로 평가해야 한다. 구현자 fixture와 component
+drill 통과는 implementation candidate만 만들며, exact committed candidate의
+독립 검토와 명시적 acceptance 전에는 resolved 또는 activated로 분류하지 않는다.

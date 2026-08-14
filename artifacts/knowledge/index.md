@@ -29,12 +29,20 @@ tool mutation.
 | `knowledge:operation:ai-execution-routing-decision-intelligence`   | `procedure`        | current | execution-mode, routing, decision-intelligence, metrics, lifecycle    | [AI execution routing decision intelligence](operations/ai-execution-routing-decision-intelligence.md)                     |
 | `knowledge:operation:agentic-workspace-runtime-memory`             | `procedure`        | current | memory, worktree, Orca, Codex, checkpoint, recovery, privacy          | [Agentic workspace runtime memory](operations/agentic-workspace-runtime-memory.md)                                         |
 | `knowledge:operation:runtime-generated-loop-agent-artifacts`       | `procedure`        | current | dynamic-loop, dynamic-agent, runtime-artifact, worktree, promotion    | [Runtime-generated loop and agent artifacts](operations/runtime-generated-loop-agent-artifacts.md)                         |
+| `knowledge:operation:worktree-multi-session-request-coordination`  | `procedure`        | current | worktree, multi-session, prompt-ingress, conflict, replan, objective  | [Worktree multi-session request coordination](operations/worktree-multi-session-request-coordination.md)                   |
+| `knowledge:operation:work-coordination-graph-poc-evaluation`       | `procedure`        | current | graph, POC, shadow-replay, conflict, convergence, promotion           | [Work coordination graph POC evaluation](operations/work-coordination-graph-poc-evaluation.md)                             |
+| `knowledge:operation:tool-neutral-work-coordination`               | `procedure`        | current | external-tool, graph, observation-port, provider-invariance, worktree | [Tool-neutral work coordination operation](operations/tool-neutral-work-coordination-operation.md)                         |
+| `knowledge:operation:work-coordination-promotion-readiness`        | `procedure`        | current | snapshot, completeness, overflow, recovery, shadow, review            | [Work coordination promotion readiness](operations/work-coordination-promotion-readiness.md)                               |
 
 ## Source Analysis
 
-| Knowledge ID                                     | Type              | Status  | Tags                                                           | Page                                                                      |
-| ------------------------------------------------ | ----------------- | ------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `knowledge:source:harness-lifecycle-hook-models` | `source-analysis` | current | harness, hook, prehook, posthook, lifecycle, middleware, agent | [Harness lifecycle hook models](sources/harness-lifecycle-hook-models.md) |
+| Knowledge ID                                                                | Type              | Status  | Tags                                                                  | Page                                                                                                                                |
+| --------------------------------------------------------------------------- | ----------------- | ------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `knowledge:source:harness-lifecycle-hook-models`                            | `source-analysis` | current | harness, hook, prehook, posthook, lifecycle, middleware, agent        | [Harness lifecycle hook models](sources/harness-lifecycle-hook-models.md)                                                           |
+| `knowledge:source:commercial-parallel-agent-workspace-models`               | `source-analysis` | current | agent, worktree, parallel-session, isolation, lease, locking, UI      | [Commercial parallel agent workspace models](sources/commercial-parallel-agent-workspace-models.md)                                 |
+| `knowledge:source:network-control-plane-conflict-propagation-models`        | `source-analysis` | current | network, control-plane, conflict, propagation, candidate, convergence | [Network control-plane conflict and propagation models](sources/network-control-plane-conflict-propagation-models.md)               |
+| `knowledge:source:work-coordination-graph-algorithms`                       | `source-analysis` | current | graph, DAG, conflict, scheduling, causality, provenance, convergence  | [Work coordination graph algorithms](sources/work-coordination-graph-algorithms.md)                                                 |
+| `knowledge:source:responsibility-domain-tool-boundary-algorithm-evaluation` | `source-analysis` | current | RDD, DDD, anti-corruption, tool-boundary, determinism, evaluation     | [Responsibility, domain boundary and algorithm evaluation](sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md) |
 
 ## AI Systems
 
@@ -79,3 +87,24 @@ tool mutation.
 - For lifecycle-hook work, compose the portable source analysis with current
   project owner documents; never treat similar provider event names as wire or
   authority compatibility.
+- For parallel agent/workspace work, distinguish product session capability
+  from enforced writer ownership; compose the commercial source analysis with
+  current shared-worktree and request-coordination contracts.
+- For same-worktree request propagation and conflict/replan work, use the
+  network control-plane analysis as the primary operational analogy and the
+  commercial agent page only as isolation/UI evidence.
+- For dependency, conflict-component, candidate-wave, causal completion or
+  graph UI work, compose the graph-algorithm analysis with the current
+  request/plan/convergence owner contracts. Never mix edge semantics or turn a
+  coloring, matching, critical-path or cache result into authority.
+- For graph implementation or promotion work, use the POC evaluation procedure
+  to separate hard safety invariants from advisory quality and retain report-only
+  authority until independent acceptance.
+- For tool-fed graph work, compose the responsibility/domain source analysis
+  with the tool-neutral operation. Keep semantic and tool-evidence digests
+  separate; provider success, identity or outage must not alter graph policy.
+- For stronger-than-report-only graph proposals, use the promotion-readiness
+  procedure. Treat synthetic fixtures as checker evidence only, represent
+  incomplete collection as unknown rather than empty edges, and require an
+  exact committed candidate, recovery drills, independent safety/architecture
+  review and explicit governance acceptance before any activation plan.

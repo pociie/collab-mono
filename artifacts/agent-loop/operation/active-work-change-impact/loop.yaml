@@ -57,6 +57,62 @@ governance:
         sources,
         history,
       ]
+  requestCoordination:
+    contract: artifacts/loop-architecture/package/worktree-request-coordination-contract.md
+    graphContract: artifacts/loop-architecture/package/work-coordination-graph-contract.md
+    schema: artifacts/agent-loop/operation/active-work-change-impact/schemas/worktree-request-coordination.schema.json
+    authority: report_only
+    graphPoc:
+      schema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-graph-poc.schema.json
+      kernel: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_graph.py
+      analyzer: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_graph_cli.py
+      shadowReplay: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_shadow_replay.py
+      fixtureSuite: artifacts/agent-loop/operation/active-work-change-impact/fixtures/work-coordination-graph/shadow-suite.json
+      authority: report_only
+      toolObservationBoundary:
+        contract: artifacts/loop-architecture/package/work-coordination-tool-boundary-contract.md
+        schema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-tool-observation.schema.json
+        evaluator: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_tool_boundary.py
+        inboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_tool_boundary_cli.py
+        authority: report_only
+      promotionReadiness:
+        contract: artifacts/loop-architecture/package/work-coordination-promotion-readiness-contract.md
+        collectorManifestSchema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-collector-manifest-set.schema.json
+        collectorManifestEvaluator: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest.py
+        collectorManifestInboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest_cli.py
+        sourceBundleSchema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-canonical-source-bundle.schema.json
+        reviewSchema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-promotion-review.schema.json
+        snapshotAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_snapshot_adapter.py
+        snapshotInboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_snapshot_adapter_cli.py
+        reviewEvaluator: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review.py
+        reviewInboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review_cli.py
+        recoveryRunbook: artifacts/agent-loop/operation/active-work-change-impact/references/work-coordination-recovery-runbook.md
+        recoveryDrill: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill.py
+        recoveryDrillInboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill_cli.py
+        reviewProtocol: artifacts/agent-loop/operation/active-work-change-impact/references/work-coordination-promotion-review-protocol.md
+        authority: report_only
+    decisions:
+      - allow_read_only
+      - allow_serialized_execution
+      - allow_shared_candidate_preparation
+      - record_intent_withdrawal
+      - append_successor_plan
+      - hold_current_plan
+      - require_plan_binding
+      - require_isolated_child
+      - require_candidate_capability
+      - require_candidate_refresh
+      - require_candidate_isolation
+      - require_rebase_or_replan
+      - reject_stale_intent
+      - block_propagation_loop
+      - require_backpressure
+      - block_unattributed_mutation
+      - require_replan_and_redistribution
+      - require_goal_decision
+      - require_owner_resolution
+      - require_revalidation
+      - block_safety
 
 agentComposition:
   frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
@@ -111,6 +167,11 @@ agentComposition:
 
 outputs:
   expected:
+    - optional digest-bound worktree request coordination packet and per-session dispositions
+    - derived typed conflict edges, connected components, and advisory candidate waves
+    - optional deterministic graph POC analysis and sanitized shadow-replay receipt
+    - optional canonical snapshot-adapter and promotion-readiness review reports
+    - optional collector-manifest and deterministic recovery-drill reports
     - immutable request and active-work baseline
     - current-owner impact acknowledgements
     - one digest-bound fan-in packet
@@ -122,4 +183,18 @@ outputs:
 toolBindings:
   reportOnly:
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/worktree_request_coordination.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_graph.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_graph_cli.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_tool_boundary.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_tool_boundary_cli.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_shadow_replay.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_snapshot_adapter.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_snapshot_adapter_cli.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review_cli.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest_cli.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill.py
+    - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill_cli.py
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/render_active_work_change_impact_human_view.py

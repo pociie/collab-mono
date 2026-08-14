@@ -14,13 +14,15 @@ It does not grant source, orchestration, commit, merge, or completion authority.
 
 ## Operating Invariant
 
-One Task Root Worktree has one mutable repository writer at a time. Coordinator,
-researchers, validator, and integration owner use separate dispatches in that
-same root; readers may run concurrently, the validator begins only after the
-writer releases a checkpoint/claim and remains read-only, and integration
-mutates only after acceptance. Delegated children are exception-only and never
-follow merely from a role, model, review, research, ordinary commit, or
-cross-module scope.
+One Task Root Worktree has one physical running-checkout writer: the integration
+owner. Coordinator, researchers and candidate writers use separate dispatches;
+readers may run concurrently, candidate writers mutate only private overlays or
+an enforced write-broker view, the validator remains read-only, and integration
+mutates only after acceptance. `shared_candidate_writers` initially permits at
+most two private candidates for one logical worktree. Delegated children are
+otherwise exception-only and never follow
+merely from a role, model, review, research, ordinary commit, or cross-module
+scope.
 
 Record each exception child with task-root/direct-parent ids, depth, closed
 reason, parent checkpoint ref/HEAD/digest, selected base ref/full commit,
@@ -40,24 +42,32 @@ Use the
 [Worktree Lifecycle And Recovery Contract](./worktree-lifecycle-recovery-contract.md)
 to decide whether an observed checkout remains eligible for its current writer
 and to settle interruption, abandonment, or retirement. Different chat
-sessions may observe one checkout, but they do not use
-`shared_disjoint_writers`; a new chat remains read-only until the prior writer
-checkpoints and transfers or releases its claims. The exceptional
-`shared_disjoint_writers` mode is limited to coordinator-owned mechanical work
-whose mutation surfaces are enforced independently of chat-session intent.
+sessions may observe one logical worktree. They do not use the legacy
+`shared_disjoint_writers` mechanical mode. A new chat remains read-only against
+the physical checkout unless the request coordinator gives it a private
+candidate or enforced broker view through `shared_candidate_writers`. Chat
+intent, prompt text, lease metadata and post-hoc filesystem observation are
+insufficient.
 
 ## Collaboration Modes
 
-| Mode                      |       Writers | Required conditions                                                                          | Intended use                         |
-| ------------------------- | ------------: | -------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `isolated_child_required` | one per child | dedicated branch and worktree, exact write set, bounded handoff                              | default for source changes           |
-| `shared_read_only`        |          zero | immutable baseline identity and no source mutation                                           | investigation and independent review |
-| `shared_single_writer`    |           one | explicit integration owner, exact staged paths, no unrelated mutation during the slice       | small coordinator-owned repair       |
-| `shared_disjoint_writers` |   at most two | clean baseline, non-overlapping exact write sets, short bounded tasks, one integration owner | exceptional mechanical work only     |
-| `scoped_integration`      |           one | accepted commit, exact target paths, current target drift and dirty-overlap checks           | commit-preserving target integration |
+| Mode                       |               Writers | Required conditions                                                                                         | Intended use                         |
+| -------------------------- | --------------------: | ----------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `isolated_child_required`  |         one per child | dedicated branch and worktree, exact write set, bounded handoff                                             | default for source changes           |
+| `shared_read_only`         |                  zero | immutable baseline identity and no source mutation                                                          | investigation and independent review |
+| `shared_single_writer`     |                   one | explicit integration owner, exact staged paths, no unrelated mutation during the slice                      | small coordinator-owned repair       |
+| `shared_disjoint_writers`  |           at most two | clean baseline, non-overlapping exact write sets, short bounded tasks, one integration owner                | exceptional mechanical work only     |
+| `shared_candidate_writers` | at most two initially | current selected base, private overlay or enforced broker, read/write conflict graph, one integration owner | bounded logical-worktree candidates  |
+| `scoped_integration`       |                   one | accepted commit, exact target paths, current target drift and dirty-overlap checks                          | commit-preserving target integration |
 
 `shared_disjoint_writers` is denied when path ownership is expressed only as a
 broad directory or glob that can intersect another assignment.
+
+`shared_candidate_writers` is denied for `direct_shared_checkout`. Each writer
+needs a current selected intent/base, monotonic sequence, loop-free propagation
+path, private candidate or enforced broker capability, declared read/write
+paths and domains, contained generated effects and no unresolved conflict edge.
+Candidate writers cannot stage, change refs or promote the running checkout.
 
 `scoped_integration` additionally requires one locally resolvable, non-merge
 commit whose parent is the expected integration-target HEAD and whose changed
@@ -69,7 +79,8 @@ must retain both source and destination for Git rename and copy records.
 
 Select `isolated_child_required` when any of these conditions is true:
 
-- the current checkout already contains unrelated dirty paths;
+- the current checkout already contains unrelated or unattributed dirty paths;
+- candidate tooling cannot isolate the writer from the physical checkout;
 - another active writer can modify the same path, generated output, registry,
   boundary map, package manifest, schema, public contract, or shared plan;
 - the assignment crosses module boundaries or needs a wide validation gate;
@@ -86,18 +97,23 @@ the accepted commit denies integration.
 
 Before selecting a mode, run Worktree Settlement against the observed HEAD,
 raw dirty-manifest digest, dirty ownership, session/lifecycle state, external
-effects, and active writer inventory. A known disjoint second writer routes to
-an isolated child. An unknown or untracked writer stops mutation for ownership
-resolution; isolation must not hide the unresolved claim.
+effects, and active writer inventory. A known second writer routes to an
+isolated child unless every `shared_candidate_writers` condition is current.
+Disjoint write paths are insufficient when read sets overlap. An unknown or
+untracked writer stops mutation for ownership resolution; isolation must not
+hide the unresolved claim.
 
 ## Required Dispatch Record
 
 Before a worker starts, persist:
 
 - run, task, assignment, dispatch, coordinator, and integration-owner ids;
+- originator, intent id/sequence, selected revision, propagation path and replay
+  cursor;
 - parent and child worktree identity, branch, baseline commit, and dirty-state
   digest;
-- exact write paths, read paths, excluded paths, and generated-output policy;
+- candidate mode/base/delta digest, exact write paths, read paths, read/write
+  semantic domains, excluded paths, and generated-output policy;
 - for each filesystem-producing command, its source HEAD, generated output
   roots, ignore/tracking rule, reproducibility, settlement policy, and evidence
   refs, including outputs that `git status` will hide;
@@ -139,6 +155,14 @@ the later writer or fence its successor gates.
 Examples of semantic conflict domains include a database schema, migration
 sequence, public API, package manifest, boundary map, generated registry,
 shared plan, and validation fixture family.
+
+Conflict decisions derive a typed, revision-bound graph under the
+[Work Coordination Graph Contract](work-coordination-graph-contract.md).
+Retain shared resource/domain causes as hyperedges and use the pairwise graph
+only for connected-component and advisory wave analysis. A connected component
+identifies the full coordination/replan group; it does not authorize rollback
+or source mutation. Coloring, matching and critical-path output never replace
+this contract's exact ownership, target, candidate and integration checks.
 
 ## Contribution State And Contract Drift
 
