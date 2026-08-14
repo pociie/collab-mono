@@ -8,7 +8,8 @@ session control, model strength, or delivery authority. It complements
 [AI Execution Governance](./ai-execution-governance.md), the
 [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md),
 and the machine-readable
-[operation catalog](../package/ai-execution-mode-operation-catalog.json).
+[operation catalog](../package/ai-execution-mode-operation-catalog.json) and
+[routing policy catalog](../package/ai-execution-routing-policy-catalog.json).
 
 The profiles and checks begin `report_only`. They describe evidence needed to
 operate a mode consistently; they do not prove that a runtime implements the
@@ -33,6 +34,46 @@ Branch names, commit counts, role names, terminal counts, model strength, and
 words such as “loop” or “orchestrate” are signals only. They do not satisfy the
 structural predicates.
 
+## Multi-Dimensional Routing Policy
+
+Work purpose never selects a mode by itself. Explanation, research, diagnosis,
+planning, design, implementation, refactoring, validation, integration,
+monitoring, recovery, and delivery are intake profiles that expose different
+questions; each may map to several modes.
+
+Before selection, normalize at least:
+
+- work purpose, effect intent, output shape, and temporal shape;
+- contribution and dependency shape;
+- uncertainty, novelty, risk, and reversibility;
+- validation separability and context partitionability;
+- capability and lifecycle readiness;
+- evidence diversity, source conflict, urgency, and cost sensitivity when they
+  can alter the route.
+
+Preserve the source, revision, uncertainty, and conflict for each fact. Unknown
+authority, owner, material source conflict, required capability or lifecycle
+behavior, irreversible-effect approval, or privacy/security boundary is a
+non-compensatory blocker. No weighted or composite score may offset it.
+
+Mode and architecture are two decisions:
+
+1. choose the smallest complete structural mode in the fixed precedence order;
+2. after that mode is bound, choose the simplest compatible architecture whose
+   minimum activation evidence and runtime behavior are available.
+
+Record eligible, selected, incomplete, and rejected candidates with reason
+codes. If a higher-precedence shape is signaled but incomplete, return
+`require_context`. If two complete candidates remain, prefer complete evidence,
+the smaller authority/effect surface, lower coordination overhead, and stronger
+validation/recovery evidence, in that order; otherwise require context.
+
+The routing catalog's indicators are diagnostic. They may explain evidence
+coverage, escalation pressure, context sufficiency, parallelization readiness,
+coordination overhead, evidence/validation independence, lifecycle convergence,
+recovery complexity, routing stability, and outcome quality. They cannot grant
+permission, prove activation, advance a phase, or override an exact blocker.
+
 ## Minimum Operation Envelope
 
 Every non-communication execution records or references:
@@ -49,6 +90,55 @@ The record may be a runtime task context, Knowledge Projection, execution
 context, selected plan, or bounded generated artifact. It need not become a
 new durable wiki page. `communication` is the exception because a direct
 answer may intentionally have no workspace or execution context.
+
+## Instruction Execution Admission
+
+Mode selection is not execution admission. Before a material execution or
+after a completion claim, a consumer may supply an
+`instruction-execution-admission/v1` packet to the report-only
+[Instruction Execution Admission Contract](../package/instruction-execution-admission-contract/README.md).
+The packet keeps structural validity separate from operational verification
+and binds:
+
+- sanitized instruction identity, content digest, and revision;
+- one selected mode and the exact operation-catalog digest;
+- `pre_execution`, `post_execution`, or `phase_transition` evaluation stage;
+- requested versus observed Task Root/worktree/HEAD/tree;
+- capability and separately owned effect-authority evidence;
+- an independently evidenced `issue-execution-intake/v2` `execute_now`
+  decision for mutating modes, without treating readiness as effect authority;
+- separately bound roadmap plan revision, source-phase projection, canonical
+  phase projection and revision, checkpoint, predecessor disposition, and
+  stage-appropriate contiguous transition evidence without treating a
+  projection as authority;
+- assignment acknowledgement, output and validation, completion signal,
+  Dispatch completion, release disposition, and per-resource settlement;
+- a unique evidence index that resolves the exact digest, fresh origin, and
+  role-appropriate evidence for each owner, plan, checkpoint, transition,
+  snapshot, completion, and settlement ref;
+- deterministic integrity without raw prompts, transcripts, credentials,
+  private reasoning, or runtime-private locators.
+
+The report kind is `instruction-execution-admission-report/v1`, with decision
+`report_only_candidate`, `require_context`, `not_admitted`, or
+`legacy_unverified`. Every result remains `report_only`, has
+`authorityEffect: none`, and sets `acceptedAsEvidence: false`. Self-report,
+mode selection, or a report-only recommendation cannot create effect authority,
+accept output, advance a phase, or settle a resource. Legacy evidence that does
+not opt into v1 remains backward compatible and unverified.
+
+`loop` and `orchestration` inherit every `single_task` exact-target,
+single-writer, bounded workspace, and effect-authority requirement. In
+pre-execution, current resources cannot already be completed, released, or
+retained. A distinguishable `pre_existing` retained resource is compatible
+only when it names a separately evidenced retention owner, sanitized reason,
+wake condition, and settlement receipt; every other pre-existing settlement
+state is fenced.
+Transition evidence is non-empty for `phase_transition` or a changed
+source-phase/canonical-phase ID, state, revision, or digest, and its endpoints
+bind those projections. An empty chain is valid only for same-projection
+`pre_execution` with an explicit not-applicable predecessor. Roadmap plan
+revision is not a phase-projection comparison field.
 
 ## Mode Profiles
 
@@ -130,11 +220,14 @@ bounded production/review is `generator_validator`; runtime-discovered work is
 `hierarchical_delegation`. Task parentage, Orca lineage, or a coordinator label
 does not establish those patterns.
 
-Smoke-test worker placement, input acceptance, result delivery, and completion
-capability before a material fan-out. If the completion capability fails, do
-not create an equivalent wave. Collapse to `local_coordinator_only` only when
-one owner can preserve the accepted scope and output contract; otherwise stop
-for context or an alternate adapter.
+Smoke-test worker placement, input transport acceptance, worker-side Task and
+instruction-revision acknowledgement, result delivery, `worker_done`
+acceptance, Dispatch closure, terminal disposition, and resource disposition
+before a material fan-out. Transport acceptance alone is not activation. If any
+completion or settlement capability fails, do not create an equivalent wave.
+Collapse to `local_coordinator_only` only before activation and only when one
+owner can preserve the accepted scope, independence, and output contracts;
+otherwise stop for context, replan, or select an alternate adapter.
 
 Completion requires fan-in classification of every required output, exact
 validator evidence, scoped integration, delivery acknowledgement, and
@@ -172,6 +265,30 @@ selected runtime can activate it.
 Record pattern `selected`, `activated`, `completed`, `accepted`, and
 `converged` separately. A selected pattern may validly fall back before
 activation.
+
+### Architecture Routing Facts
+
+Do not select a pattern from role names or a desire for parallelism. Compare
+ordered dependencies, lane independence, context partitionability, evidence
+diversity, validation separability, aggregation readiness, dynamic discovery,
+ownership levels, expected coordination cost, and verified capability/lifecycle
+behavior.
+
+- `pipeline` needs at least two ordered stages and an output-to-input edge.
+- `fan_out_fan_in` needs at least two independent lanes, bounded shared input,
+  and one aggregation owner; conflicting writes or missing lifecycle completion
+  disqualify it.
+- `expert_pool` needs materially different candidate capabilities, a selected
+  route reason, and rejected route reasons.
+- `generator_validator` needs separate authorship and validation, exact
+  criteria, bounded revision, and a stop policy.
+- `supervisor` needs runtime discovery, adaptive assignment, a worker cap,
+  interruption policy, aggregation owner, and verified lifecycle readiness.
+- `hierarchical_delegation` needs at least two non-overlapping ownership levels,
+  local synthesis, escalation, and global fan-in.
+
+When the expected benefit does not exceed context duplication, handoff, fan-in,
+wait, and settlement cost, use a simpler compatible pattern.
 
 ## Tool And Command Responsibility
 

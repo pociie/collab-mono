@@ -3,6 +3,7 @@
   "catalogVersion": 1,
   "status": "report_only",
   "contractRef": "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
+  "routingPolicyRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
   "authorityEffect": "none",
   "sourceCatalogRefs": {
     "modes": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",

@@ -90,6 +90,7 @@ artifacts/loop-architecture/
     context-documentation-governance.md
     github-work-item-contract/
     knowledge-context-contract/
+    instruction-execution-admission-contract/
     work-objective-change-contract/
     tool-adapter-contract/
     operational-observability-contract/
@@ -173,6 +174,10 @@ For ordinary loop operation:
    [AI Execution Mode Operation Governance](./core/ai-execution-mode-operation-governance.md)
    when the selected mode needs an operational context, plan policy, command
    capability families, architecture bindings, reassessment, or recovery.
+   Use the
+   [AI Execution Routing Policy Catalog](./package/ai-execution-routing-policy-catalog.json)
+   to normalize broad-work dimensions, compare mode and architecture
+   candidates, preserve blockers, and select non-authoritative indicators.
 9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
    when a selected architecture pattern must be proven through execution surface,
    worker or subagent provenance, dispatch waves, fan-in matrices, and
@@ -274,7 +279,9 @@ For creating or reviewing a context-specific loop package:
     phase needs versioned selection, pricing, usage, and outcome fields.
 12. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
-    must agree before completion.
+    must agree before completion. Use v2 when transport acceptance, worker-side
+    Task acknowledgement, `worker_done`, Dispatch closure, terminal state, and
+    release/disposition must be proven independently.
 13. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
@@ -313,6 +320,13 @@ For creating or reviewing a context-specific loop package:
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.
+24. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
+    when an instruction must be cross-checked against its exact mode catalog,
+    intake decision, Task Root/worktree/Git observation, phase state, authority,
+    completion, retained-resource scope, and settlement evidence without
+    creating runtime authority. Version 2 composes the exact orchestration
+    capability probe and runtime-convergence report; it does not duplicate or
+    mutate their lifecycle facts.
 
 For managing loop packages over time:
 

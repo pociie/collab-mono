@@ -8,9 +8,9 @@
 - Scope: `Collab engineering work across local coordinator, Codex, Orca, Git branches, and managed worktrees`
 - Owners: `agent-operation coordinator, architecture owner, and integration owner`
 - Tags: `execution-mode, communication, investigation, single-task, loop, orchestration, session-control, Orca, Codex`
-- Last reviewed: `2026-08-13`
+- Last reviewed: `2026-08-14`
 - Review cadence: `30 days or on AGENTS.md, mode policy, Orca, Codex, or worktree-governance change`
-- Content revision: `ai-execution-mode-runtime/v1 at repository baseline 95c0e126`
+- Content revision: `ai-execution-mode-runtime/v3 with routing decision intelligence`
 - Projection profile ref: `knowledge:operation:ai-execution-mode-runtime`
 
 ## Summary
@@ -63,49 +63,56 @@ mutable session/worktree handles. E2E work still follows `e2e/AGENTS.md`.
 
 ## Knowledge Claims
 
-| Claim ID                              | Origin                 | Epistemic kind | Project roles                 | Source authority    | Normativity | Lifecycle/freshness     | Overrideability | Statement                                                                                                                                                                                 | Confidence | Source/input refs                                                      |
-| ------------------------------------- | ---------------------- | -------------- | ----------------------------- | ------------------- | ----------- | ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
-| `claim:project-mode:selection`        | source runtime/common  | fact           | classifier, coordinator       | owner source        | normative   | current                 | prohibited      | The source operating-shape selector uses session, contribution/aggregation/dependency, iteration, bounded-task, inspection, and direct-response facts in fixed precedence.                | high       | `source:runtime:shape`, `source:common:mode-operation`                 |
-| `claim:project-mode:context`          | project composition    | procedure      | all non-communication workers | project governance  | normative   | current                 | owner-only      | Non-communication work binds project sources, selected reusable knowledge, target revision, output, validation, uncertainty, capability, and stop evidence before execution.              | high       | `source:project:agent-workflow`, `source:common:mode-operation`        |
-| `claim:project-mode:plan`             | project composition    | procedure      | planner, coordinator          | project governance  | normative   | current                 | owner-only      | Selected multi-phase work gives every executable phase a plan document and keeps mutable phase state outside docs/plan.                                                                   | high       | `source:project:agent-workflow`, `source:project:plan`                 |
-| `claim:project-mode:runtime-gap`      | source observation     | fact           | runtime adapter, coordinator  | owner source        | informative | current source revision | allowed         | Legacy profiles set worker budgets to zero for investigation/single-task and one without dispatch for loop; catalog pattern compatibility therefore does not prove activation.            | high       | `source:runtime:mode-policy`, `source:common:mode-operation`           |
-| `claim:project-mode:history-fit`      | sanitized local audit  | inference      | planner, evaluator            | runtime observation | advisory    | observed 2026-08-13     | allowed         | Local history contains credible single-task, loop, orchestration, and session-control shapes, while communication intentionally lacks durable Git/Orca evidence.                          | medium     | `source:observation:local-history`, `source:git:history`               |
-| `claim:project-mode:completion-gap`   | supervised smoke/audit | observation    | coordinator, adapter owner    | runtime observation | advisory    | observed 2026-08-13     | allowed         | Worker start or Task/PR completion can diverge from structured result delivery and terminal/resource settlement; completion needs separate convergence evidence.                          | high       | `source:observation:local-history`, `source:knowledge:post-completion` |
-| `claim:project-mode:change-procedure` | project composition    | procedure      | loop/orchestration owner      | owner source        | normative   | current                 | owner-only      | A material new instruction freezes affected mutation, maps dependency impact, checkpoints, publishes one successor revision, rebinds work, and fences stale fan-in.                       | high       | `source:common:objective-change`, `source:common:mode-operation`       |
-| `claim:project-mode:recovery`         | project composition    | procedure      | recovery owner                | owner source        | normative   | current                 | owner-only      | Recovery uses an explicit digest-bound checkpoint and safety checkpoint, preserves canonical history, and resumes only after source, ownership, validation, and lifecycle reconciliation. | high       | `source:common:recovery`, `source:project:agent-workflow`              |
+| Claim ID                              | Origin                 | Epistemic kind | Project roles                    | Source authority    | Normativity | Lifecycle/freshness     | Overrideability | Statement                                                                                                                                                                                       | Confidence | Source/input refs                                                      |
+| ------------------------------------- | ---------------------- | -------------- | -------------------------------- | ------------------- | ----------- | ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
+| `claim:project-mode:selection`        | source runtime/common  | fact           | classifier, coordinator          | owner source        | normative   | current                 | prohibited      | The source operating-shape selector uses session, contribution/aggregation/dependency, iteration, bounded-task, inspection, and direct-response facts in fixed precedence.                      | high       | `source:runtime:shape`, `source:common:mode-operation`                 |
+| `claim:project-mode:context`          | project composition    | procedure      | all non-communication workers    | project governance  | normative   | current                 | owner-only      | Non-communication work binds project sources, selected reusable knowledge, target revision, output, validation, uncertainty, capability, and stop evidence before execution.                    | high       | `source:project:agent-workflow`, `source:common:mode-operation`        |
+| `claim:project-mode:plan`             | project composition    | procedure      | planner, coordinator             | project governance  | normative   | current                 | owner-only      | Selected multi-phase work gives every executable phase a plan document and keeps mutable phase state outside docs/plan.                                                                         | high       | `source:project:agent-workflow`, `source:project:plan`                 |
+| `claim:project-mode:runtime-gap`      | source observation     | fact           | runtime adapter, coordinator     | owner source        | informative | current source revision | allowed         | Legacy profiles set worker budgets to zero for investigation/single-task and one without dispatch for loop; catalog pattern compatibility therefore does not prove activation.                  | high       | `source:runtime:mode-policy`, `source:common:mode-operation`           |
+| `claim:project-mode:history-fit`      | sanitized local audit  | inference      | planner, evaluator               | runtime observation | advisory    | observed 2026-08-13     | allowed         | Local history contains credible single-task, loop, orchestration, and session-control shapes, while communication intentionally lacks durable Git/Orca evidence.                                | medium     | `source:observation:local-history`, `source:git:history`               |
+| `claim:project-mode:completion-gap`   | supervised smoke/audit | observation    | coordinator, adapter owner       | runtime observation | advisory    | observed 2026-08-13     | allowed         | Worker start or Task/PR completion can diverge from structured result delivery and terminal/resource settlement; completion needs separate convergence evidence.                                | high       | `source:observation:local-history`, `source:knowledge:post-completion` |
+| `claim:project-mode:change-procedure` | project composition    | procedure      | loop/orchestration owner         | owner source        | normative   | current                 | owner-only      | A material new instruction freezes affected mutation, maps dependency impact, checkpoints, publishes one successor revision, rebinds work, and fences stale fan-in.                             | high       | `source:common:objective-change`, `source:common:mode-operation`       |
+| `claim:project-mode:recovery`         | project composition    | procedure      | recovery owner                   | owner source        | normative   | current                 | owner-only      | Recovery uses an explicit digest-bound checkpoint and safety checkpoint, preserves canonical history, and resumes only after source, ownership, validation, and lifecycle reconciliation.       | high       | `source:common:recovery`, `source:project:agent-workflow`              |
+| `claim:project-mode:admission`        | project composition    | procedure      | writer, coordinator, validator   | project governance  | normative   | current                 | owner-only      | Before material execution or transition, bind the instruction to exact catalog, worktree/Git, phase, authority, completion, and settlement evidence; a report-only candidate is not permission. | high       | `source:common:instruction-admission`, `source:project:agent-workflow` |
+| `claim:project-mode:routing`          | project composition    | procedure      | classifier, planner, coordinator | project governance  | normative   | current                 | owner-only      | Classify broad work from multiple structural and readiness facts, select mode before architecture, and never let purpose or a composite indicator override a blocker.                           | high       | `source:common:routing-policy`, `source:knowledge:routing`             |
 
 ## Sources And Provenance
 
-| Source ID                          | Authority           | Locator                                                                                                                                      | Revision or observation                           | Supports                                         | Limitations                                                                |
-| ---------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| `source:project:agent-workflow`    | owner-document      | [Agent workflow](../../operations/agent-workflow.md)                                                                                         | current branch revision                           | context, plans, worktree, validation, delivery   | requires fresh live state                                                  |
-| `source:project:engineering-model` | owner-document      | [Engineering operating model](../../architecture/engineering-operating-model.md)                                                             | current branch revision                           | tradeoff and evidence expectations               | decision support, not runtime authority                                    |
-| `source:common:mode-operation`     | owner-document      | [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)                | operation catalog v1                              | selection, context, tools, transitions, recovery | report-only                                                                |
-| `source:common:pre-route`          | owner-document      | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                  | current branch revision                           | agent architecture evidence                      | selection does not prove activation                                        |
-| `source:common:objective-change`   | owner-document      | [Work objective change contract](../../../artifacts/loop-architecture/package/work-objective-change-contract/README.md)                      | current branch revision                           | revision delivery, acknowledgement, convergence  | requires accepted successor authority                                      |
-| `source:common:recovery`           | owner-document      | [Work history, checkpoint, and recovery contract](../../../artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md) | current branch revision                           | checkpoint and non-destructive recovery          | live recovery mutation remains separately authorized                       |
-| `source:runtime:shape`             | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-routing/operating-shape-selection-policy.ts`                                     | repository baseline 95c0e126                      | structural precedence and missing context        | source behavior, not proof of deployed runtime                             |
-| `source:runtime:mode-policy`       | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts`                                                     | repository baseline 95c0e126                      | legacy budgets and capabilities                  | explicitly compatibility policy                                            |
-| `source:knowledge:mode-operation`  | owner-document      | [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)                               | ai-execution-mode-operation/v1                    | portable procedure                               | must be composed with project sources                                      |
-| `source:knowledge:codex`           | runtime-observation | [Codex CLI capability profile](../../../artifacts/knowledge/tools/codex-cli-capability-profile.md)                                           | Codex CLI 0.147.0 observation                     | Codex commands, freshness, session boundary      | local version observation                                                  |
-| `source:knowledge:orca`            | runtime-observation | [Orca CLI capability profile](../../../artifacts/knowledge/tools/orca-cli-capability-profile.md)                                             | Orca 1.4.180 observation                          | Orca worktree, terminal, orchestration surface   | environment capability can differ                                          |
-| `source:knowledge:post-completion` | owner-document      | [Post-completion reconciliation](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                  | current content revision                          | independent completion axes                      | portable procedure                                                         |
-| `source:project:plan`              | work-item           | [Selected AI execution mode operation plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)                                  | selected plan commit 32148a6                      | this change's active phases and fallback         | planning context, not reusable runtime authority                           |
-| `source:observation:local-history` | runtime-observation | sanitized metadata-only Orca/Codex/Git/worktree inventory                                                                                    | observed 2026-08-13                               | population and failure examples                  | counts are a dated snapshot; no content bodies or mutable handles retained |
-| `source:git:history`               | runtime-observation | repository commit summaries and branch/worktree topology                                                                                     | observed at baseline 95c0e126 plus all local refs | example work shapes                              | commit messages are signals, not sufficient mode or acceptance evidence    |
+| Source ID                             | Authority           | Locator                                                                                                                                                | Revision or observation                           | Supports                                           | Limitations                                                                |
+| ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- |
+| `source:project:agent-workflow`       | owner-document      | [Agent workflow](../../operations/agent-workflow.md)                                                                                                   | current branch revision                           | context, plans, worktree, validation, delivery     | requires fresh live state                                                  |
+| `source:project:engineering-model`    | owner-document      | [Engineering operating model](../../architecture/engineering-operating-model.md)                                                                       | current branch revision                           | tradeoff and evidence expectations                 | decision support, not runtime authority                                    |
+| `source:common:mode-operation`        | owner-document      | [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)                          | operation catalog v1                              | selection, context, tools, transitions, recovery   | report-only                                                                |
+| `source:common:routing-policy`        | owner-document      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)                           | routing catalog v1                                | routing dimensions, profiles, blockers, indicators | report-only; no authority or runtime activation                            |
+| `source:common:pre-route`             | owner-document      | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                            | current branch revision                           | agent architecture evidence                        | selection does not prove activation                                        |
+| `source:common:objective-change`      | owner-document      | [Work objective change contract](../../../artifacts/loop-architecture/package/work-objective-change-contract/README.md)                                | current branch revision                           | revision delivery, acknowledgement, convergence    | requires accepted successor authority                                      |
+| `source:common:recovery`              | owner-document      | [Work history, checkpoint, and recovery contract](../../../artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md)           | current branch revision                           | checkpoint and non-destructive recovery            | live recovery mutation remains separately authorized                       |
+| `source:common:instruction-admission` | owner-document      | [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)            | v1 report-only contract                           | instruction/worktree/phase/completion cross-check  | cannot grant authority, accept output, or enforce execution                |
+| `source:runtime:shape`                | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-routing/operating-shape-selection-policy.ts`                                               | repository baseline 95c0e126                      | structural precedence and missing context          | source behavior, not proof of deployed runtime                             |
+| `source:runtime:mode-policy`          | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts`                                                               | repository baseline 95c0e126                      | legacy budgets and capabilities                    | explicitly compatibility policy                                            |
+| `source:knowledge:mode-operation`     | owner-document      | [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)                                         | ai-execution-mode-operation/v2                    | portable procedure                                 | must be composed with project sources                                      |
+| `source:knowledge:routing`            | owner-document      | [AI execution routing decision intelligence](../../../artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md)                    | routing-decision-intelligence/v1                  | multi-dimensional routing and evaluation           | project thresholds and live readiness remain separate                      |
+| `source:knowledge:codex`              | runtime-observation | [Codex CLI capability profile](../../../artifacts/knowledge/tools/codex-cli-capability-profile.md)                                                     | Codex CLI 0.147.0 observation                     | Codex commands, freshness, session boundary        | local version observation                                                  |
+| `source:knowledge:orca`               | runtime-observation | [Orca CLI capability profile](../../../artifacts/knowledge/tools/orca-cli-capability-profile.md)                                                       | Orca 1.4.180 observation                          | Orca worktree, terminal, orchestration surface     | environment capability can differ                                          |
+| `source:knowledge:post-completion`    | owner-document      | [Post-completion reconciliation](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                            | current content revision                          | independent completion axes                        | portable procedure                                                         |
+| `source:project:plan`                 | work-item           | [Selected six-mode engineering operation roadmap](../../plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md) | roadmap revision 4                                | active phase order and execution-contract routing  | planning context, not reusable runtime authority                           |
+| `source:project:historical-plan`      | historical input    | [Historical AI execution mode operation plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)                                          | historical plan commit 32148a6                    | predecessor context only                           | not the selected plan or execution authority                               |
+| `source:observation:local-history`    | runtime-observation | sanitized metadata-only Orca/Codex/Git/worktree inventory                                                                                              | observed 2026-08-13                               | population and failure examples                    | counts are a dated snapshot; no content bodies or mutable handles retained |
+| `source:git:history`                  | runtime-observation | repository commit summaries and branch/worktree topology                                                                                               | observed at baseline 95c0e126 plus all local refs | example work shapes                                | commit messages are signals, not sufficient mode or acceptance evidence    |
 
 ## Reusable Knowledge Inputs
 
-| Stable ID                                                         | Revision                         | Selected claims/use                                      | Applicability                                                   |
-| ----------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
-| `knowledge:operation:ai-execution-mode-operation`                 | `ai-execution-mode-operation/v1` | structural selection, context, pattern, change, recovery | selected as portable procedure                                  |
-| `knowledge:operation:agent-workflow-pattern-selection-evaluation` | current                          | distinct activation evidence and five outcome states     | selected for architecture choice                                |
-| `knowledge:operation:task-context-knowledge-reuse`                | current                          | bounded, claim-level context composition                 | selected for non-communication context                          |
-| `knowledge:operation:event-driven-orchestration`                  | current                          | event wait, progress, fallback                           | selected for orchestration supervision                          |
-| `knowledge:operation:post-completion-reconciliation`              | current                          | independent completion axes                              | selected for fan-in and close                                   |
-| `knowledge:tool:orca-cli`                                         | observed Orca 1.4.180            | worktree, terminal, and orchestration families           | selected only when Orca is the actual execution surface         |
-| `knowledge:tool:codex-cli`                                        | observed Codex CLI 0.147.0       | exec, JSONL, workspace, and resume families              | selected only when Codex is the actual execution surface        |
-| `knowledge:tool:git`                                              | observed Git 2.39.3              | history, worktree, diff, commit, and recovery boundary   | selected for repository state; delivery needs provider evidence |
+| Stable ID                                                         | Revision                         | Selected claims/use                                                 | Applicability                                                   |
+| ----------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `knowledge:operation:ai-execution-mode-operation`                 | `ai-execution-mode-operation/v2` | structural selection, admission, context, pattern, change, recovery | selected as portable procedure                                  |
+| `knowledge:operation:ai-execution-routing-decision-intelligence`  | `v1`                             | routing dimensions, blockers, agent-pattern criteria, indicators    | selected for broad work and architecture routing                |
+| `knowledge:operation:agent-workflow-pattern-selection-evaluation` | current                          | distinct activation evidence and five outcome states                | selected for architecture choice                                |
+| `knowledge:operation:task-context-knowledge-reuse`                | current                          | bounded, claim-level context composition                            | selected for non-communication context                          |
+| `knowledge:operation:event-driven-orchestration`                  | current                          | event wait, progress, fallback                                      | selected for orchestration supervision                          |
+| `knowledge:operation:post-completion-reconciliation`              | current                          | independent completion axes                                         | selected for fan-in and close                                   |
+| `knowledge:tool:orca-cli`                                         | observed Orca 1.4.180            | worktree, terminal, and orchestration families                      | selected only when Orca is the actual execution surface         |
+| `knowledge:tool:codex-cli`                                        | observed Codex CLI 0.147.0       | exec, JSONL, workspace, and resume families                         | selected only when Codex is the actual execution surface        |
+| `knowledge:tool:git`                                              | observed Git 2.39.3              | history, worktree, diff, commit, and recovery boundary              | selected for repository state; delivery needs provider evidence |
 
 Excluded by default: full knowledge stores, stale plans, unselected work-item
 research, unrestricted session records, and tool output unrelated to the
@@ -156,6 +163,27 @@ context instead of silently falling through.
 Do not use branch names, commit counts, role labels, terminal counts, model
 strength, or the words “loop” and “orchestrate” as sufficient evidence.
 
+## Broad Work Routing View
+
+Work purpose is a retrieval and intake cue, not a sufficient mode decision.
+Normalize effect, output, time, contribution/dependency, uncertainty, novelty,
+risk, reversibility, validation independence, context partitionability, and
+capability/lifecycle readiness before applying the structural table above.
+
+| Work category      | Project routing questions                                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| explain/research   | Does the answer need current evidence, several source families, contradiction review, or independent synthesis?                  |
+| diagnose/validate  | Is the boundary read-only, is repair requested, can validation be independent, and is bounded revision required?                 |
+| plan/design        | Is one artifact sufficient, or do review lanes, prototypes, phases, or multiple decision owners need aggregation?                |
+| implement/refactor | How many write owners and semantic domains exist, what behavior is invariant, and is work iterative or dependency-ordered?       |
+| integrate/deliver  | How many accepted contributions and external effects exist, who owns the target, and what reconciliation proves delivery?        |
+| monitor/recover    | Is this one observation, a bounded recurring loop, several resources, or mutation of one explicitly selected session/checkpoint? |
+
+Unknown authority/owner, unresolved material source conflict, unverified
+required capability/lifecycle behavior, unapproved irreversible effect, or an
+unresolved privacy/security boundary stops routing. No total score offsets
+these conditions.
+
 ## Required Context, Plans, And Architecture By Mode
 
 | Mode              | Required project material                                                                                                                                      | Compatible architecture and current consequence                                                                                     | Exit evidence                                                                                                                   |
@@ -190,6 +218,38 @@ to prove the pattern rather than infer it from role names:
 Record `selected`, `activated`, `completed`, `accepted`, and `converged`
 separately. An Orca parent/child relation, Codex session, role name, or several
 terminals does not prove a pattern.
+
+Choose architecture after the mode. Compare dependency order, lane
+independence, context partitionability, evidence diversity, validation
+separability, aggregation readiness, dynamic discovery, ownership levels,
+coordination overhead, and live capability/lifecycle readiness. Use the
+simplest compatible candidate and record why other candidates were rejected.
+
+For Collab, material `fan_out_fan_in`, `supervisor`, or hierarchical execution
+operates as orchestration even when the underlying work purpose is research,
+validation, implementation, or recovery. A current adapter smoke must prove
+placement, acknowledgement, output delivery, structured completion, Dispatch
+closure, terminal disposition, and resource settlement before activation.
+
+## Routing Indicators And Optimization
+
+Preserve component observations for mode evidence coverage, escalation
+pressure, context sufficiency, parallelization readiness, coordination
+overhead, evidence/validation independence, lifecycle convergence risk,
+recovery complexity, routing stability, and outcome quality. These indicators
+support three practical views:
+
+- a candidate matrix that explains eligible, incomplete, selected, and rejected
+  modes/patterns;
+- a benefit/cost view that compares critical-path savings against duplicated
+  context, handoffs, fan-in, waits, and settlement;
+- a feedback view that joins the original decision revision to acceptance,
+  rework, false routing, and residual risk.
+
+Gather discriminating owner evidence first, package shared immutable context
+once, parallelize only independent lanes with a named fan-in owner, and rerun
+only invalidated checks after a bounded revision. Repeated unchanged blockers
+close equivalent dispatches and route to replan, adapter change, or a decision.
 
 ## Mode-Specific Command Capability Recipes
 
@@ -292,6 +352,59 @@ discovery boundary. Sending input, interrupting, retrying, stopping, releasing,
 or recovering is a mutation and requires the current expected revision and
 owner policy.
 
+## Project Instruction Admission Procedure
+
+Use the report-only admission contract before a material source edit, writer
+wave, or phase transition, and again after execution when completion or
+settlement is claimed.
+
+1. Create the packet only in an approved runtime-local evidence boundary. Bind
+   a sanitized instruction digest/revision and the current operation-catalog
+   digest; do not copy the raw prompt or transcript. For mutating work, compose
+   an independently evidenced `issue-execution-intake/v2` record with an
+   `execute_now` decision. The admission checker validates that supplied
+   binding; it does not derive readiness or grant effect authority.
+2. Record requested and observed Task Root/worktree/HEAD/tree separately. Any
+   mismatch fences execution.
+3. Bind current owner-source capability and effect-authority evidence. A
+   report-only packet or self-report cannot be the authority source.
+4. For loop/orchestration, bind roadmap source plan/revision separately from
+   source-phase and canonical-phase projections, then bind the checkpoint,
+   predecessor disposition, and stage-appropriate contiguous transition chain
+   with non-reused snapshots and phase/revision/state endpoints. Require a
+   non-empty chain for `phase_transition` or a changed source-phase/canonical-
+   phase ID, state, revision, or digest; allow an empty chain only for
+   same-projection `pre_execution` with an explicit not-applicable predecessor.
+   Compare the phase projections, not the roadmap record, for change; roadmap
+   and phase revision numbers need not be equal, and each matches its own owner.
+5. Resolve every owner, capability, plan, checkpoint, transition, snapshot,
+   validation, completion, and settlement reference through a unique, fresh,
+   role-appropriate evidence-index entry, including exact digest equality when
+   the referencing record supplies a digest.
+6. Preserve assignment acknowledgement, output delivery, validation,
+   `worker_done` or other completion signal, Dispatch completion, release, and
+   every resource settlement as separate axes.
+7. Apply the same exact-target, single-writer, bounded workspace, and effect-
+   authority rules to `single_task`, `loop`, and `orchestration`. Pre-execution
+   forbids current completed, released, or retained resources. It permits a
+   distinguishable `pre_existing` retained resource only when an independently
+   evidenced retention owner, sanitized reason, wake condition, and settlement
+   receipt all resolve; every other pre-existing settlement state is fenced.
+8. Run:
+
+   ```sh
+   node artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
+   ```
+
+9. Treat `report_only_candidate` as input to the owning runtime decision,
+   `require_context` as a closed pre-execution boundary, `not_admitted` as a
+   fence, and `legacy_unverified` as backward-compatible evidence without v1
+   verification. None authorizes an effect or phase transition.
+
+Re-run after worktree, HEAD/tree, catalog, phase, authority, assignment,
+completion, or resource state changes. The tracked example uses only synthetic
+opaque refs; exact mutable selectors stay in runtime memory.
+
 ## Reassessment And New Instructions
 
 The primary promotion ladder is:
@@ -357,6 +470,9 @@ and resource state agree.
 | communication intentionally leaves little durable state                                          | local history undercounts the mode                            | evaluate communication at request/response time; do not infer it from artifact absence                               |
 | session metadata can expose task-sensitive context                                               | privacy leak and oversized context                            | whitelist minimal metadata, aggregate, sanitize, and keep content access in a separately authorized investigation    |
 | equivalent retries after an unchanged blocker create more Tasks and retained workers             | resource growth without progress                              | fingerprint the blocker; after repeated no-progress checkpoints, replan, change adapter, ask for a decision, or stop |
+| report-only admission is mistaken for runtime permission                                         | unauthorized effect or false phase advance                    | keep `authorityEffect: none`, source authority separately, and require the owning runtime decision                   |
+| work purpose or one score is treated as the mode decision                                        | broad categories collapse into an unsafe or inefficient route | preserve routing dimensions and non-compensatory blockers; select the structural mode before architecture            |
+| parallelism is selected without independence or lifecycle evidence                               | duplicate work, write conflicts, or unsettled resources       | compare partitionability, aggregation, coordination cost, and completion-capability smoke before activation          |
 
 The 2026-08-13 supervised smoke reproduced a concrete completion-capability
 gap: worker placement succeeded, structured completion did not arrive within
@@ -399,11 +515,16 @@ not be persisted here.
 
 - [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)
 - [AI execution mode operation catalog](../../../artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json)
+- [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)
+- [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
 - [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
 - [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)
+- [AI execution routing decision intelligence](../../../artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md)
 - [Project knowledge context operation](../systems/project-knowledge-context-operation.md)
 - [Runtime context admission and lifecycle convergence](runtime-context-admission-and-lifecycle-convergence.md)
-- [Selected implementation plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)
+- [Selected six-mode engineering operation roadmap](../../plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md)
+- [Selected Phase 1 execution contract](../../plan/agent-operation/six-mode-engineering-operation/phases/phase-1-contract-and-artifact-responsibility-hardening.md)
+- [Historical predecessor plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)
 
 ## Retrieval Cues
 
@@ -411,6 +532,12 @@ not be persisted here.
 `orchestration`, `session_control`, `Orca worktree`, `Codex resume`, `모드 선택
 기준`, `에이전트 아키텍처`, `새 지시`, `계획 변경`, `checkpoint`, `rollback`,
 `worker_done`, `retained resource`, `wrong Git base`.
+`instruction execution admission`, `report_only_candidate`, `require_context`,
+`not_admitted`, `legacy_unverified`, `catalog digest`, `worktree mismatch`,
+`Dispatch completion`, `resource settlement`.
+`broad work category`, `routing dimension`, `mode evidence coverage`,
+`parallelization readiness`, `coordination overhead`, `routing stability`,
+`recovery complexity`, `agent architecture routing`.
 
 ## Unknowns And Conflicts
 
@@ -430,10 +557,12 @@ never to rank agents or claim full coverage.
 
 Refresh after changes to `AGENTS.md`, selected project/module operating models,
 execution mode/operation catalogs, source runtime mode policies, pre-route
-patterns, knowledge contracts, checkpoint/objective-change contracts, Orca or
+patterns, routing-policy catalog, knowledge contracts,
+checkpoint/objective-change contracts, Orca or
 Codex versions, worktree/branch governance, or repeated selection/completion
-incidents. Re-observe exact CLI help and live runtime state before a material
-mutation.
+incidents. Refresh this page when the admission schema, checker semantics,
+target identity, completion-signal, or settlement model changes. Re-observe
+exact CLI help and live runtime state before a material mutation.
 
 ## Non-Authority Boundary
 
@@ -444,6 +573,12 @@ perform destructive recovery, or mark a task complete.
 
 ## Change History
 
+- 2026-08-14: Revision v3 added broad-work routing dimensions,
+  non-compensatory blockers, mode-before-architecture selection, component
+  indicators, and optimization/feedback views.
+- 2026-08-13: Revision v2 added the project instruction-admission procedure,
+  decision/authority limitations, relationships, retrieval cues, and refresh
+  triggers.
 - 2026-08-13: Composed the six-mode operation model with project sources,
   source-runtime compatibility, local Orca/Codex/Git/worktree calibration,
   command capability recipes, mid-work replan, and checkpoint recovery.

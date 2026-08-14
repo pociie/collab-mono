@@ -9,7 +9,33 @@ import re
 from pathlib import Path
 from typing import Any
 
-CAPABILITIES = {"work_item_read", "work_item_write", "orchestration_read", "orchestration_mutate", "message_deliver", "message_acknowledge", "source_read", "source_write", "source_publish", "validation_execute", "artifact_read", "artifact_publish", "runtime_observe", "runtime_mutate", "human_decision_request"}
+CAPABILITIES = {
+    "work_item_read",
+    "work_item_write",
+    "orchestration_read",
+    "orchestration_mutate",
+    "message_deliver",
+    "message_acknowledge",
+    "worker_place",
+    "task_instruction_submit",
+    "task_instruction_ack_observe",
+    "worker_completion_observe",
+    "completion_signal_send",
+    "dispatch_terminal_observe",
+    "terminal_disposition_observe",
+    "terminal_disposition_mutate",
+    "resource_release",
+    "resource_release_observe",
+    "source_read",
+    "source_write",
+    "source_publish",
+    "validation_execute",
+    "artifact_read",
+    "artifact_publish",
+    "runtime_observe",
+    "runtime_mutate",
+    "human_decision_request",
+}
 FORBIDDEN_KEYS = {"command", "shell", "script", "eval", "credential", "credentials", "token", "secret", "rawprompt", "chainofthought"}
 
 
