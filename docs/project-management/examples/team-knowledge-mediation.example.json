@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "team-knowledge-mediation/v1",
+  "recordState": "non-executable-example",
+  "workItem": {
+    "ref": "example:organization-work-routing",
+    "goal": "Expose current domain responsibility and work routing through repository documents and GitHub work-item UI.",
+    "terminalOutcome": "A reviewer can identify the responsible team, accountable human, selected knowledge, and unresolved cross-domain decision."
+  },
+  "selectedKnowledge": [
+    {
+      "team": "domain-team-collaboration",
+      "home": "docs/human-resources/teams/domain-team-collaboration.md",
+      "reason": "Owns team, membership, role, and collaboration meaning.",
+      "revision": "candidate-tree-required-on-real-work"
+    },
+    {
+      "team": "platform-engineering",
+      "home": "docs/human-resources/teams/platform-engineering.md",
+      "reason": "Owns repository governance and GitHub provider projection.",
+      "revision": "candidate-tree-required-on-real-work"
+    }
+  ],
+  "inferenceProposal": {
+    "primaryTeam": "domain-team-collaboration",
+    "affectedTeams": ["platform-engineering"],
+    "termsAndInvariants": [
+      "team responsibility is durable but issue assignment is mutable",
+      "provider membership does not grant delivery or effect authority"
+    ],
+    "alternatives": [
+      {
+        "pattern": "Published Language",
+        "contactPoint": "config/github/team-responsibility-registry.json",
+        "tradeoff": "Stable UI values, but not sufficient for current assignment."
+      },
+      {
+        "pattern": "translation adapter",
+        "contactPoint": "GitHub Issue and pull request templates",
+        "tradeoff": "Captures current work context, but requires human upkeep."
+      }
+    ],
+    "preferred": "Use the registry as published responsibility language and Issue/PR sections as the current-work translation record.",
+    "semanticLoss": "GitHub single-select fields cannot carry evidence, ambiguity, or confidence; keep those in the work-item body.",
+    "unknowns": ["Independent Review Partner is unavailable during the one-member bootstrap."],
+    "confidence": "medium",
+    "humanConfirmation": {
+      "decisionOwner": "judangs",
+      "state": "required-on-real-work"
+    },
+    "invalidationTriggers": [
+      "team boundary or source responsibility changes",
+      "GitHub field or permission model changes",
+      "another eligible reviewer joins"
+    ]
+  },
+  "authority": {
+    "automaticAssignment": false,
+    "automaticProviderEffect": false,
+    "automaticKnowledgePublication": false
+  }
+}

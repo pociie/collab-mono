@@ -134,6 +134,14 @@ to another role. Worker prose must not silently open the gate. The coordinator
 must verify the task, dispatch, revision, verdict, and evidence refs before
 resolving it.
 
+Candidate acceptance and successor activation remain separate. A valid output
+may receive a revision-bound acceptance decision while runtime settlement is
+pending, but the successor gate stays closed until every current-execution
+Dispatch, terminal, claim, and resource has a compatible terminal disposition
+or the phase records a typed `blocked_external`/`replan_required` transition.
+`worker-stop`, terminal absence, or a rejected release never satisfies this
+settlement boundary.
+
 ## Recovery From A Stale DAG
 
 When a DAG already treats a rejected validator as completed:

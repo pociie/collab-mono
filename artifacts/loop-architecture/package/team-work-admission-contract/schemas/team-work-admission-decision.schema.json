@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/team-work-admission-decision.schema.json",
+  "title": "Team Work Admission Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "inputDigest",
+    "registryDigest",
+    "workItemId",
+    "assignmentMode",
+    "decision",
+    "primaryTeam",
+    "workCategory",
+    "routing",
+    "roleAssignments",
+    "missingRequirements",
+    "capacity",
+    "schedule",
+    "authority",
+    "nextActions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "team-work-admission-decision/v1" },
+    "inputDigest": { "$ref": "#/$defs/digest" },
+    "registryDigest": { "$ref": "#/$defs/digest" },
+    "workItemId": { "type": "string", "minLength": 1 },
+    "assignmentMode": { "enum": ["automatic_routing", "requester_owned"] },
+    "decision": { "enum": ["requester_owned", "execute_now", "create_gap_issue", "ask_human"] },
+    "primaryTeam": { "type": ["string", "null"] },
+    "workCategory": { "type": "string", "minLength": 1 },
+    "routing": { "type": "object" },
+    "roleAssignments": { "type": "array", "items": { "type": "object" } },
+    "missingRequirements": { "type": "array", "items": { "type": "string" } },
+    "capacity": { "type": "object" },
+    "schedule": { "type": "object" },
+    "issueDraft": { "type": "object" },
+    "executionHandoff": { "type": "object" },
+    "authority": { "type": "object" },
+    "nextActions": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

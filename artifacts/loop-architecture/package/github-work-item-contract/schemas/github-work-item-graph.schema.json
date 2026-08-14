@@ -6,19 +6,37 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "repository", "observedAt", "rootIssue", "items"],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "enum": [1, 2] },
     "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
     "observedAt": { "type": "string", "format": "date-time" },
     "rootIssue": { "$ref": "#/$defs/issueRef" },
     "items": {
       "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/item" }
+      "minItems": 1
     }
   },
+  "allOf": [
+    {
+      "if": { "properties": { "schemaVersion": { "const": 1 } } },
+      "then": {
+        "properties": {
+          "items": { "items": { "$ref": "#/$defs/item" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "schemaVersion": { "const": 2 } } },
+      "then": {
+        "properties": {
+          "items": { "items": { "$ref": "#/$defs/itemV2" } }
+        }
+      }
+    }
+  ],
   "$defs": {
     "issueRef": { "type": "string", "pattern": "^#[1-9][0-9]*$" },
     "opaqueRef": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "identity": { "type": "string", "minLength": 1, "maxLength": 256 },
     "owners": {
       "type": "object",
       "additionalProperties": false,
@@ -28,6 +46,76 @@
         "writer": { "type": ["string", "null"] },
         "validator": { "type": ["string", "null"] },
         "integrationOwner": { "type": ["string", "null"] }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryTeam", "affectedTeams"],
+      "properties": {
+        "primaryTeam": { "$ref": "#/$defs/identity" },
+        "affectedTeams": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identity" }
+        }
+      }
+    },
+    "workCategory": {
+      "enum": [
+        "discover_and_frame",
+        "model_and_decide",
+        "plan_and_coordinate",
+        "implement_and_migrate",
+        "validate_and_review",
+        "integrate_and_deliver",
+        "operate_and_observe",
+        "recover_and_learn"
+      ]
+    },
+    "roleReadiness": {
+      "enum": ["unassigned", "partial", "ready", "exception", "settled"]
+    },
+    "roleAssignments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainSteward",
+        "deliveryDri",
+        "contributors",
+        "reviewPartner",
+        "integrationOwner",
+        "productDecisionOwner",
+        "effectOwner",
+        "exceptionRef"
+      ],
+      "properties": {
+        "domainSteward": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "deliveryDri": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "contributors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identity" }
+        },
+        "reviewPartner": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "integrationOwner": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "productDecisionOwner": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "effectOwner": {
+          "anyOf": [{ "$ref": "#/$defs/identity" }, { "type": "null" }]
+        },
+        "exceptionRef": {
+          "anyOf": [{ "$ref": "#/$defs/opaqueRef" }, { "type": "null" }]
+        }
       }
     },
     "gate": {
@@ -139,6 +227,10 @@
           "items": { "$ref": "#/$defs/issueRef" }
         },
         "executionLane": { "type": "string", "minLength": 1 },
+        "domain": { "$ref": "#/$defs/domain" },
+        "workCategory": { "$ref": "#/$defs/workCategory" },
+        "roleReadiness": { "$ref": "#/$defs/roleReadiness" },
+        "roleAssignments": { "$ref": "#/$defs/roleAssignments" },
         "owners": { "$ref": "#/$defs/owners" },
         "writePaths": {
           "type": "array",
@@ -169,6 +261,14 @@
         },
         "effects": { "$ref": "#/$defs/effects" }
       }
+    },
+    "itemV2": {
+      "allOf": [
+        { "$ref": "#/$defs/item" },
+        {
+          "required": ["domain", "workCategory", "roleReadiness", "roleAssignments"]
+        }
+      ]
     }
   }
 }

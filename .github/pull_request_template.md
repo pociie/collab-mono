@@ -2,8 +2,34 @@
 
 - Category label: `Feature | Task | Docs | Bug`
 - Owning issue relationship: `Closes | Part of | Relates to | Supersedes` #
+- Primary Domain Team:
+- Affected Domain Teams:
+- Work Category: `Discover and frame | Model and decide | Plan and coordinate | Implement and migrate | Validate and review | Integrate and deliver | Operate and observe | Recover and learn`
+- Role Readiness: `Unassigned | Partial | Ready | Exception | Settled`
 - Plan / phase ref:
 - Selected slice and outcome:
+
+## Domain Role Assignments
+
+- Domain Steward:
+- Primary Delivery DRI:
+- Contributors:
+- Review Partner:
+- Integration Owner:
+- Product Decision Owner:
+- Effect Owner:
+- Role exception / expiry:
+
+## Team Knowledge And Mediation
+
+- Selected team knowledge homes / revisions:
+- Primary / affected team evidence:
+- Terms and invariants needing translation:
+- Candidate patterns / contact points:
+- Preferred mapping / semantic loss:
+- Alternatives / unknowns / confidence:
+- Human confirmation / unresolved decision:
+- Refresh / invalidation triggers:
 
 ## Git And Contribution
 

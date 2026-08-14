@@ -1,0 +1,95 @@
+name: Role or capacity gap
+description: Record a team role or bounded-capacity gap that blocks admitted work.
+title: '[Capacity Gap]: '
+type: Task
+labels: ['Task']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is the provider counterpart of a reviewed local `/task-assignment` gap draft. Creating it does not dispatch work, install a webhook, or grant an exception.
+  - type: input
+    id: blocked-work
+    attributes:
+      label: Blocked work
+      description: Link the Issue, local work ID, or selected plan/phase that cannot be admitted.
+    validations:
+      required: true
+  - type: dropdown
+    id: primary-domain
+    attributes:
+      label: Primary Domain Team
+      options:
+        - Agent Runtime
+        - Conversation
+        - Team Collaboration
+        - Workspace
+        - Evidence
+        - Extensions
+        - Product Experience
+        - Platform Engineering
+    validations:
+      required: true
+  - type: dropdown
+    id: missing-kind
+    attributes:
+      label: Missing requirement kind
+      options:
+        - Domain Steward
+        - Delivery DRI
+        - Contributor
+        - Review Partner
+        - Integration Owner
+        - Product Decision Owner
+        - Effect Owner
+        - Worker capacity
+        - Review capacity
+        - Integration capacity
+        - Iteration capacity
+    validations:
+      required: true
+  - type: textarea
+    id: current-evidence
+    attributes:
+      label: Current evidence and candidates
+      placeholder: |
+        Admission decision ref/digest:
+        Required role/capacity:
+        Current candidates and availability:
+        Why no candidate is eligible:
+    validations:
+      required: true
+  - type: textarea
+    id: schedule-window
+    attributes:
+      label: Schedule window and impact
+      placeholder: |
+        Iteration:
+        Target date:
+        Estimate / remaining capacity:
+        Schedule health:
+        Blocked dependency or outcome:
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion and reassessment
+      placeholder: |
+        Eligible member/capacity required:
+        Decision owner:
+        Rerun trigger:
+        Duplicate/search references:
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I reviewed a current local admission decision and searched for an equivalent open gap.
+          required: true
+        - label: This Issue does not assign an unavailable person or waive independent review.
+          required: true
+        - label: This Issue will be operated manually; webhook execution and automatic dispatch remain disabled.
+          required: true

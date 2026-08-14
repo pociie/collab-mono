@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "phase-runtime-observation/v2",
+  "capturedAt": "2026-08-14T00:00:00Z",
+  "sourceRef": "observation:synthetic-release-rejection",
+  "sourceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "phase": {
+    "phaseId": "phase-lifecycle-hardening",
+    "phaseRevision": 2
+  },
+  "tasks": [
+    {
+      "taskId": "task:synthetic-probe",
+      "attemptId": "attempt:synthetic-probe-1",
+      "phaseId": "phase-lifecycle-hardening",
+      "phaseRevision": 2,
+      "fingerprint": "transport-accepted-without-worker-done-and-release-rejected",
+      "status": "failed"
+    }
+  ],
+  "workers": [
+    {
+      "resourceId": "resource:synthetic-worker",
+      "taskId": "task:synthetic-probe",
+      "dispatchState": "inactive",
+      "ownershipState": "owned",
+      "terminalPresence": "absent",
+      "releaseState": "not_requested",
+      "releaseAttempted": true,
+      "releaseOutcome": "rejected",
+      "releaseRejectionCode": "dispatch_inactive",
+      "dispatchTerminalReason": "coordinator_containment",
+      "terminalPresenceEvidenceRef": "evidence:terminal-absent",
+      "resourceOwnerRef": "owner:runtime-lifecycle",
+      "reconciliationDisposition": "unresolved",
+      "wakeConditionRef": "wake:runtime-reconciliation-capability"
+    }
+  ]
+}

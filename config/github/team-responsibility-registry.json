@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "github-team-responsibility-registry/v1",
+  "target": {
+    "organization": "pociie",
+    "repository": "pociie/collab-mono",
+    "projectNumber": 1,
+    "bootstrapGitHubLogin": "judangs",
+    "displayName": "judang",
+    "distinctAccountWarning": "GitHub login judang is a different account and is not an organization member."
+  },
+  "authority": {
+    "teamAndPeopleOwner": "docs/human-resources/team-responsibility-registry.md",
+    "workOperationOwner": "docs/project-management/work-routing-and-role-assignment.md",
+    "workAdmissionOwner": "docs/project-management/task-assignment-and-local-execution.md",
+    "knowledgeMediationOwner": "docs/project-management/team-knowledge-mediation.md",
+    "providerProjection": "config/github/project-ui.json",
+    "moduleBoundary": "config/project-structure/module-boundary-map.mjs",
+    "mutableAssignment": "GitHub Issue and Project item",
+    "runtimeExecution": "Orca assignment, worktree, and terminal state",
+    "sourceContribution": "Git commit, tree, branch, and pull request"
+  },
+  "bootstrapRoleCandidates": {
+    "domainSteward": "judangs",
+    "deliveryDri": "judangs",
+    "contributorAccountableHuman": "judangs",
+    "integrationOwner": "judangs",
+    "productDecisionOwner": "judangs",
+    "effectOwner": "judangs",
+    "reviewPartner": null,
+    "reviewPartnerState": "vacant-independent-review-unavailable",
+    "executorNote": "Codex or another agent is runtime execution evidence, not a GitHub organization member or accountable role owner."
+  },
+  "teams": [
+    {
+      "slug": "domain-agent-runtime",
+      "displayName": "Domain Agent Runtime",
+      "projectValue": "Agent Runtime",
+      "topology": "stream-aligned-core-domain",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Agent selection, execution policy, workflow, session, and runtime contracts.",
+      "sourceResponsibilities": ["apps/components/core-domain/agent-runtime/README.md"],
+      "knowledgeHome": "docs/human-resources/teams/domain-agent-runtime.md",
+      "routingCues": [
+        "agent execution",
+        "execution policy",
+        "workflow",
+        "work session",
+        "runtime contract"
+      ]
+    },
+    {
+      "slug": "domain-conversation",
+      "displayName": "Domain Conversation",
+      "projectValue": "Conversation",
+      "topology": "stream-aligned-core-domain",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Conversation language, instruction routing, coordination flow, and chat contracts.",
+      "sourceResponsibilities": [
+        "apps/components/core-domain/conversation/README.md",
+        "apps/components/generic-sub-domain/chat-gateway/README.md"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/domain-conversation.md",
+      "routingCues": ["conversation", "instruction", "purpose", "coordination", "chat contract"]
+    },
+    {
+      "slug": "domain-team-collaboration",
+      "displayName": "Domain Team Collaboration",
+      "projectValue": "Team Collaboration",
+      "topology": "stream-aligned-core-domain",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Team, membership, role, collaboration policy, and coordination language.",
+      "sourceResponsibilities": [
+        "apps/components/core-domain/team-collaboration/README.md",
+        "apps/components/generic-sub-domain/admin/README.md"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/domain-team-collaboration.md",
+      "routingCues": ["team", "membership", "role", "responsibility", "collaboration policy"]
+    },
+    {
+      "slug": "domain-workspace",
+      "displayName": "Domain Workspace",
+      "projectValue": "Workspace",
+      "topology": "stream-aligned-core-domain",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Workspace, board, work-area, and project-space behavior.",
+      "sourceResponsibilities": [
+        "apps/components/core-domain/workspace/README.md",
+        "apps/components/generic-sub-domain/board/README.md"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/domain-workspace.md",
+      "routingCues": ["workspace", "board", "work area", "project space", "document mission"]
+    },
+    {
+      "slug": "domain-evidence",
+      "displayName": "Domain Evidence",
+      "projectValue": "Evidence",
+      "topology": "complicated-subsystem",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Provenance, reporting, work history, and trustworthy observation contracts.",
+      "sourceResponsibilities": [
+        "apps/components/generic-sub-domain/reporting/README.md",
+        "apps/components/generic-sub-domain/provenance/README.md"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/domain-evidence.md",
+      "routingCues": [
+        "provenance",
+        "evidence",
+        "receipt",
+        "report",
+        "observation",
+        "reconciliation"
+      ]
+    },
+    {
+      "slug": "platform-extensions",
+      "displayName": "Platform Extensions",
+      "projectValue": "Extensions",
+      "topology": "platform",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Plugin and tool catalogs, extension runtime, and agent/design tool integration contracts.",
+      "sourceResponsibilities": [
+        "apps/components/generic-sub-domain/plugin-catalog/README.md",
+        "apps/components/supporting-domain/tool-runtime/README.md",
+        "apps/agent/collab-agent-mcp/README.md"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/platform-extensions.md",
+      "routingCues": ["plugin", "tool", "MCP", "capability", "catalog", "extension runtime"]
+    },
+    {
+      "slug": "product-experience",
+      "displayName": "Product Experience",
+      "projectValue": "Product Experience",
+      "topology": "stream-aligned-experience",
+      "repositoryRole": "write",
+      "projectAccess": "write",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Administration, web, display, preview, and cross-screen user interaction.",
+      "sourceResponsibilities": [
+        "apps/components/generic-sub-domain/admin/README.md",
+        "apps/components/supporting-domain/design-preview/README.md",
+        "apps/components/supporting-domain/display-system/README.md",
+        "apps/web/react/package.json"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/product-experience.md",
+      "routingCues": ["user experience", "web", "admin", "display", "preview", "interaction"]
+    },
+    {
+      "slug": "platform-engineering",
+      "displayName": "Platform Engineering",
+      "projectValue": "Platform Engineering",
+      "topology": "platform",
+      "repositoryRole": "maintain",
+      "projectAccess": "admin",
+      "bootstrapMaintainer": "judangs",
+      "domainSteward": "judangs",
+      "ownedOutcome": "Repository, configuration, shared engine, infrastructure, CI/CD, governance, and integration.",
+      "sourceResponsibilities": [
+        "docs/architecture/project-structure.md",
+        "docs/operations/agent-workflow.md",
+        "config/project-structure/module-boundary-map.mjs",
+        "governance/governance-fitness.mjs"
+      ],
+      "knowledgeHome": "docs/human-resources/teams/platform-engineering.md",
+      "routingCues": [
+        "repository",
+        "Git",
+        "worktree",
+        "CI/CD",
+        "governance",
+        "infrastructure",
+        "integration"
+      ]
+    }
+  ],
+  "assignmentAdmissionPolicy": {
+    "explicitCommandAliases": ["/task-assignment", "$task-assignment"],
+    "automaticRoutingOnlyWhenExplicit": true,
+    "requesterOwnedDefault": true,
+    "requesterOwnsCompatibleRoles": true,
+    "reviewPartnerMustBeIndependent": true,
+    "missingRequirementOutcome": "local-staffing-gap-issue-draft",
+    "readyOutcome": "execute_now-local-manual-start",
+    "automaticGitHubIssueCreation": false,
+    "automaticOrcaDispatch": false,
+    "webhookExecution": false,
+    "providerEffectRequiresHumanConfirmation": true
+  },
+  "knowledgeInferencePolicy": {
+    "fixedProviderConsumerMatrix": false,
+    "selectSmallestCurrentContext": true,
+    "requiredInputs": [
+      "work goal and terminal outcome",
+      "primary and candidate affected team knowledge homes",
+      "current source responsibility and public contract refs",
+      "knowledge catalog/content digests and refresh triggers",
+      "authority, effect, review, and integration boundaries"
+    ],
+    "requiredOutput": [
+      "primary team and affected team candidates with evidence",
+      "term/invariant overlap and conflict",
+      "translation or mediation alternatives",
+      "loss, ambiguity, unknowns, and confidence",
+      "human decision owner and required Review Partner",
+      "selected adapter/contact point and invalidation triggers"
+    ],
+    "humanConfirmationRequired": true,
+    "noAutomaticEffects": true
+  },
+  "legacyTeams": [
+    {
+      "slug": "engineering-contributors",
+      "state": "deprecated-function-pool",
+      "repositoryAccess": "none"
+    },
+    {
+      "slug": "engineering-maintainers",
+      "state": "deprecated-function-pool",
+      "repositoryAccess": "none"
+    },
+    {
+      "slug": "engineering-reviewers",
+      "state": "deprecated-function-pool",
+      "repositoryAccess": "none"
+    }
+  ]
+}

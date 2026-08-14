@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "team-work-admission-input/v1",
+  "invocation": { "command": "/task-assignment", "explicit": true },
+  "workItem": {
+    "id": "local:independent-review-gap-pilot",
+    "title": "Implement a team collaboration contract",
+    "objective": "Implement and independently review a team collaboration contract",
+    "requester": "judangs",
+    "requesterTeam": "domain-team-collaboration",
+    "requestedTeam": "domain-team-collaboration",
+    "workCategory": "implement_and_migrate",
+    "sourceDelivery": false,
+    "materialTradeoff": false,
+    "effectful": false
+  },
+  "availability": {
+    "unavailablePeople": [],
+    "unavailableRoles": [],
+    "roleCandidates": {}
+  },
+  "capacity": { "workerSlots": 1, "reviewSlots": 0, "integrationSlots": 1 },
+  "schedule": {
+    "iteration": "2026-08-B",
+    "targetDate": "2026-08-27",
+    "estimate": 3,
+    "iterationCapacity": 8,
+    "committedEstimate": 3
+  }
+}
