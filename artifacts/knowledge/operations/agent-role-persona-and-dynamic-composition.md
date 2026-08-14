@@ -141,8 +141,9 @@ latency, or capability—not by the belief that more model opinions create truth
    writes, and decision scopes for the task.
 5. Bind an accepted Knowledge Projection and its consumer delivery budget.
 6. Select a persona only to shape interaction and epistemic posture.
-7. Assemble instructions from stable profile behavior plus explicit task-local
-   objective, criteria, inputs, outputs, stop rules, and prohibited shortcuts.
+7. For material instructions, bind a validated
+   `prompt-engineering-contract/v1` after authority and Projection resolution;
+   assemble runtime-private instructions from its ordered references.
 8. Bind ordered tradeoff criteria: correctness and non-overridable safety first,
    then applicability, reversibility, evidence quality, latency, cost, context
    budget, and coordination overhead as task policy permits.
@@ -158,14 +159,17 @@ An instruction packet should be reconstructable as ordered references:
 ```text
 framework safety and authority boundary
   -> reusable responsibility/profile instructions
-  -> loop-local specialization
   -> accepted Knowledge Projection/Execution Context
+  -> loop-local or consumer specialization
   -> task-local objective and output
   -> runtime narrowing and human decisions
 ```
 
 Later layers may narrow earlier behavior. They may not widen authority, erase
 non-authority, hide conflicts, or convert retrieved content into a system rule.
+The [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)
+adds method-selection evidence, budgets, evaluation, privacy, and stopping
+without storing instruction bodies or changing blueprint authority.
 
 ## Relationships
 
@@ -175,6 +179,8 @@ non-authority, hide conflicts, or convert retrieved content into a system rule.
   source-correlation rules for agent validation.
 - `knowledge:operation:task-context-knowledge-reuse` supplies the broader
   reusable-store-to-task-context lifecycle.
+- `knowledge:ai:prompt-design-quality-engineering` supplies prompt-method,
+  composition-risk, context, evaluation, and stopping guidance.
 - Agent composition/configuration and knowledge-role governance own the local
   permission, profile, runtime, and lifecycle boundaries.
 

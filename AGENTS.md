@@ -16,6 +16,11 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/architecture/module-operating-model.md` before domain, service, or
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
+- Route material instruction design for reusable components, generated loops,
+  or dynamic agents through `knowledge:ai:prompt-design-quality-engineering`
+  and `artifacts/loop-architecture/package/prompt-engineering-contract/`; keep
+  prompt bodies, private reasoning, transcripts, secrets, and runtime handles
+  outside tracked artifacts.
 - Route durable people, team, stewardship, and team-knowledge ownership through
   `docs/human-resources/**`; keep current work assignment out of those files.
 - Route work classification, scheduling, reconciliation, and per-work-item

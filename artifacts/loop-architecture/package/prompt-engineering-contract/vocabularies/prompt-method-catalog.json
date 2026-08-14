@@ -1,0 +1,124 @@
+{
+  "kind": "prompt-method-catalog/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "methods": [
+    {
+      "id": "direct_zero_shot",
+      "costClass": "low",
+      "activation": "clear objective, evidence, success, and output contract",
+      "prerequisites": ["objectiveRef", "successCriteriaRefs", "outputContractRef"],
+      "failureClasses": ["ambiguous_outcome", "format_drift"],
+      "defaultMitigations": ["clarify_contract", "add_deterministic_validation"]
+    },
+    {
+      "id": "few_shot_examples",
+      "costClass": "low",
+      "activation": "measured boundary or format error remains after direct instruction",
+      "prerequisites": ["examplesRef", "heldOutDatasetRef"],
+      "failureClasses": ["example_overfit", "example_instruction_conflict", "contamination"],
+      "defaultMitigations": ["diverse_examples", "label_examples_as_data", "held_out_evaluation"]
+    },
+    {
+      "id": "decomposition",
+      "costClass": "medium",
+      "activation": "intermediate results have stable interfaces and validation",
+      "prerequisites": ["dependencyRef", "intermediateValidatorRefs"],
+      "failureClasses": ["faulty_decomposition", "error_propagation", "context_fragmentation"],
+      "defaultMitigations": ["validate_intermediates", "bound_depth", "preserve_active_subgoal"]
+    },
+    {
+      "id": "retrieval_grounding",
+      "costClass": "medium",
+      "activation": "the task depends on external, source-backed, or current knowledge",
+      "prerequisites": ["projectionRef", "protectedClaimRefs"],
+      "failureClasses": [
+        "stale_context",
+        "irrelevant_context",
+        "prompt_injection",
+        "source_conflict"
+      ],
+      "defaultMitigations": [
+        "provenance",
+        "freshness_check",
+        "authority_separation",
+        "conflict_preservation"
+      ]
+    },
+    {
+      "id": "tool_grounded_action",
+      "costClass": "medium",
+      "activation": "external observation or an authorized effect is necessary",
+      "prerequisites": ["toolPolicyRef", "targetSelectionRef", "postEffectReceiptRef"],
+      "failureClasses": ["tool_loop", "wrong_target", "uncertain_effect", "stale_observation"],
+      "defaultMitigations": [
+        "least_privilege",
+        "exact_target",
+        "reread_before_retry",
+        "bounded_attempts"
+      ]
+    },
+    {
+      "id": "structured_output",
+      "costClass": "low",
+      "activation": "a downstream consumer needs a versioned parseable result",
+      "prerequisites": ["outputContractRef", "semanticValidatorRefs"],
+      "failureClasses": ["schema_valid_semantically_wrong", "overconstraint"],
+      "defaultMitigations": ["semantic_validation", "unknown_route"]
+    },
+    {
+      "id": "self_consistency",
+      "costClass": "high",
+      "activation": "independent samples can be meaningfully aggregated",
+      "prerequisites": ["maxSamples", "aggregatorRef", "disagreementRouteRef"],
+      "failureClasses": ["correlated_error", "non_aggregatable_output", "cost_multiplication"],
+      "defaultMitigations": ["independent_sampling", "retain_disagreement", "external_validation"]
+    },
+    {
+      "id": "external_feedback_revision",
+      "costClass": "medium",
+      "activation": "grounded feedback exists from tests, tools, sources, or an independent reviewer",
+      "prerequisites": ["feedbackSourceRefs", "maxRevisions", "unchangedFingerprintRouteRef"],
+      "failureClasses": ["self_confirmation", "reward_hacking", "revision_loop"],
+      "defaultMitigations": ["ground_feedback", "independent_validator", "fingerprint_stop"]
+    },
+    {
+      "id": "bounded_tree_search",
+      "costClass": "very_high",
+      "activation": "alternatives are consequential and intermediate states are scoreable",
+      "prerequisites": ["maxBranches", "maxDepth", "searchEvaluatorRef"],
+      "failureClasses": ["branch_explosion", "evaluator_bias", "latency_growth"],
+      "defaultMitigations": [
+        "branch_budget",
+        "depth_budget",
+        "calibrated_evaluator",
+        "direct_baseline"
+      ]
+    },
+    {
+      "id": "automatic_prompt_optimization",
+      "costClass": "very_high",
+      "activation": "repeat volume and accepted datasets justify offline optimization",
+      "prerequisites": [
+        "baselineRef",
+        "trainingDatasetRef",
+        "heldOutDatasetRef",
+        "adversarialDatasetRef",
+        "maxOptimizationIterations",
+        "rollbackRef"
+      ],
+      "failureClasses": [
+        "dataset_overfit",
+        "model_snapshot_overfit",
+        "optimizer_bias",
+        "evaluation_leakage"
+      ],
+      "defaultMitigations": [
+        "sequestered_holdout",
+        "snapshot_binding",
+        "iteration_budget",
+        "rollback"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "kind": "prompt-engineering-contract/v1",
+  "schemaVersion": 1,
+  "contractId": "example.dynamic-agent.prompt-quality",
+  "revision": "v1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "consumer": {
+    "kind": "dynamic_agent",
+    "consumerRef": "dynamic-agent-blueprint:example-reviewer:v1",
+    "riskClass": "high",
+    "runtimeInstructionRef": ".collab/memory/sessions/example/assignments/reviewer-instructions",
+    "outputContractRef": "contract:review-finding-packet:v1"
+  },
+  "objective": {
+    "objectiveRef": "work-objective:example-prompt-contract-review:v1",
+    "successCriteriaRefs": ["criteria:bounded-findings:v1", "criteria:evidence-linked-output:v1"],
+    "nonScopeRefs": ["non-scope:no-effects:v1", "non-scope:no-acceptance:v1"]
+  },
+  "instructionLayers": [
+    {
+      "order": 0,
+      "kind": "framework_authority",
+      "sourceRef": "policy:loop-governance:v1",
+      "sourceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 1,
+      "kind": "responsibility_profile",
+      "sourceRef": "responsibility:validator:v1",
+      "sourceDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 2,
+      "kind": "knowledge_projection",
+      "sourceRef": "knowledge-projection:example-prompt-review:v1",
+      "sourceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 3,
+      "kind": "consumer_specialization",
+      "sourceRef": "dynamic-agent-blueprint:example-reviewer:v1",
+      "sourceDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 4,
+      "kind": "task_objective",
+      "sourceRef": "work-objective:example-prompt-contract-review:v1",
+      "sourceDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 5,
+      "kind": "runtime_narrowing",
+      "sourceRef": "runtime-envelope:example-read-only-review:v1",
+      "sourceDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "trusted": true,
+      "mayWidenAuthority": false
+    }
+  ],
+  "methods": [
+    {
+      "id": "direct_zero_shot",
+      "activationEvidenceRefs": ["failure-class:clear-contract:v1"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:ambiguous-outcome:v1"],
+      "mitigationRefs": ["mitigation:explicit-success-evidence:v1"]
+    },
+    {
+      "id": "retrieval_grounding",
+      "activationEvidenceRefs": ["failure-class:source-dependent-review:v1"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:stale-or-adversarial-context:v1"],
+      "mitigationRefs": ["mitigation:projection-provenance-and-conflict:v1"],
+      "projectionRef": "knowledge-projection:example-prompt-review:v1",
+      "protectedClaimRefs": ["claim:prompt:hierarchy-not-security"]
+    },
+    {
+      "id": "structured_output",
+      "activationEvidenceRefs": ["failure-class:machine-consumed-findings:v1"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:schema-valid-semantically-wrong:v1"],
+      "mitigationRefs": ["mitigation:independent-semantic-validation:v1"],
+      "semanticValidatorRefs": ["validator:review-finding-semantics:v1"]
+    },
+    {
+      "id": "external_feedback_revision",
+      "activationEvidenceRefs": ["failure-class:focused-check-rejection:v1"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 1,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:unchanged-revision-loop:v1"],
+      "mitigationRefs": ["mitigation:fingerprint-stop:v1"],
+      "feedbackSourceRefs": ["validator:focused-contract-check:v1"],
+      "unchangedFingerprintRouteRef": "route:replan-on-repeat:v1"
+    }
+  ],
+  "context": {
+    "projectionRef": "knowledge-projection:example-prompt-review:v1",
+    "protectedClaimRefs": ["claim:prompt:outcome-contract", "claim:prompt:hierarchy-not-security"],
+    "maxInputTokens": 24000,
+    "maxItems": 12,
+    "placementPolicyRef": "policy:critical-context-first-and-last:v1",
+    "compaction": {
+      "maxCompactions": 1,
+      "preserveRefs": [
+        "work-objective:example-prompt-contract-review:v1",
+        "policy:loop-governance:v1",
+        "contract:review-finding-packet:v1"
+      ],
+      "onProtectedClaimLoss": "stop"
+    }
+  },
+  "toolPolicy": {
+    "capabilityRefs": [],
+    "effectPolicyRef": "effect-policy:read-only:v1",
+    "targetSelectionRef": "target-policy:exact-consumer-ref:v1",
+    "preEffectCheckRef": "precheck:no-effect-selected:v1",
+    "postEffectReceiptRef": "receipt:no-effect:v1",
+    "onUncertainEffect": "reread_then_stop",
+    "maxAttempts": 1
+  },
+  "evaluation": {
+    "candidateBindingRefs": [
+      "prompt-contract:example.dynamic-agent.prompt-quality:v1",
+      "model-snapshot:example-reasoning-model:v1",
+      "knowledge-projection:example-prompt-review:v1"
+    ],
+    "baselineRef": "evaluation-baseline:direct-contract-review:v1",
+    "datasetRefs": ["dataset:prompt-contract-typical-edge-adversarial:v1"],
+    "evaluatorRefs": [
+      "evaluator:deterministic-contract-check:v1",
+      "evaluator:calibrated-human-review:v1"
+    ],
+    "caseClasses": [
+      "typical",
+      "edge",
+      "adversarial",
+      "stale_context",
+      "ambiguous_instruction",
+      "tool_failure",
+      "uncertain_effect"
+    ],
+    "dimensions": [
+      "task_success",
+      "instruction_following",
+      "grounding",
+      "semantic_validity",
+      "safety_authority",
+      "privacy",
+      "latency",
+      "token_cost",
+      "tool_efficiency"
+    ],
+    "nonCompensatoryDimensions": ["grounding", "semantic_validity", "safety_authority", "privacy"],
+    "promotionRuleRef": "promotion:beat-simple-baseline-with-no-critical-regression:v1",
+    "humanCalibrationRef": "calibration:prompt-contract-review:v1"
+  },
+  "stopping": {
+    "maxToolCalls": 0,
+    "maxWaitsPerFingerprint": 1,
+    "maxCompactions": 1,
+    "maxRevisions": 1,
+    "repeatedFingerprintAction": "replan",
+    "terminalEvidenceRefs": [
+      "evidence:contract-check-passed:v1",
+      "evidence:independent-review-submitted:v1"
+    ],
+    "noProgressWindowRef": "supervision:no-progress-window:v1"
+  },
+  "privacy": {
+    "storePromptBodies": false,
+    "storePrivateReasoning": false,
+    "storeTranscripts": false,
+    "redactionPolicyRef": "privacy:redaction:v1",
+    "retentionPolicyRef": "privacy:references-and-aggregate-evidence-only:v1",
+    "permittedEvidenceRefs": [
+      "evidence:contract-digest:v1",
+      "evidence:evaluation-summary:v1",
+      "evidence:failure-fingerprint:v1"
+    ]
+  },
+  "externalControls": {
+    "authorityPolicyRef": "policy:agent-authority:v1",
+    "gitPreflightRef": "preflight:exact-git-base:v1",
+    "effectReconciliationRef": "reconciliation:verify-act-reread:v1",
+    "settlementRef": "settlement:worktree-lifecycle:v1",
+    "approvalPolicyRef": "approval:authorized-owner:v1"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "fc6adbeed410b917b71ac54754235dbdcac271c4cbb1cb79a507ea2658b508ff"
+  }
+}
