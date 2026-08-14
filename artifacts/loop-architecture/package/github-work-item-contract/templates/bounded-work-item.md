@@ -4,6 +4,9 @@
 
 - category label: `Feature` | `Task` | `Docs` | `Bug`
 - matching GitHub Issue Type:
+- Primary Domain Team:
+- Affected Domains:
+- Work Category: `Discover and frame` | `Model and decide` | `Plan and coordinate` | `Implement and migrate` | `Validate and review` | `Integrate and deliver` | `Operate and observe` | `Recover and learn`
 - Project / phase binding:
 - Field read-back receipt:
 
@@ -12,6 +15,12 @@
 - Status: `Inbox` | `Needs refinement` | `Needs reconciliation` | `Blocked` | `Ready` | `In progress` | `In review` | `Done`
 - Priority: `P0` | `P1` | `P2` | `P3`
 - Work Item: `Epic` | `Delivery` | `Slice` | `Decision`
+- Role Readiness: `Unassigned` | `Partial` | `Ready` | `Exception` | `Settled`
+- Domain Steward:
+- Review Partner:
+- Integration Owner:
+- Product Decision Owner:
+- Iteration / Target Date / Estimate:
 - Lane:
 - Contribution State: `None` | `Working` | `Candidate accepted` | `Integration ready` | `Integrated` | `Superseded`
 - Authority State: `Bookkeeping only` | `Report only` | `HITL required` | `Bounded approval` | `Activated`
@@ -79,7 +88,15 @@
 - coordinator:
 - writer:
 - independent validator:
-- integration owner:
+- runtime integration owner:
+- Domain Steward:
+- primary Delivery DRI:
+- Contributors:
+- Review Partner:
+- organizational Integration Owner:
+- Product Decision Owner:
+- Effect Owner:
+- role exception / expiry:
 - exact write paths:
 - semantic conflict domains:
 

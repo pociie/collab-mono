@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "team-work-admission-input/v1",
+  "invocation": { "command": "ordinary-request", "explicit": false },
+  "workItem": {
+    "id": "local:ordinary-request",
+    "title": "Clarify a workspace document",
+    "objective": "Clarify workspace document ownership",
+    "requester": "judangs",
+    "requesterTeam": "domain-workspace",
+    "workCategory": "discover_and_frame",
+    "sourceDelivery": false,
+    "materialTradeoff": false,
+    "effectful": false
+  },
+  "availability": {
+    "unavailablePeople": [],
+    "unavailableRoles": [],
+    "roleCandidates": {}
+  },
+  "capacity": { "workerSlots": 1, "reviewSlots": 0, "integrationSlots": 1 },
+  "schedule": {
+    "iteration": null,
+    "targetDate": null,
+    "estimate": null,
+    "iterationCapacity": null,
+    "committedEstimate": 0
+  }
+}

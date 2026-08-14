@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "team-work-admission-input/v1",
+  "invocation": { "command": "/task-assignment", "explicit": true },
+  "workItem": {
+    "id": "local:task-assignment-pilot",
+    "title": "Pilot explicit task assignment",
+    "objective": "Document repository governance and integration workflow",
+    "requester": "judangs",
+    "requesterTeam": "platform-engineering",
+    "requestedTeam": "platform-engineering",
+    "workCategory": "plan_and_coordinate",
+    "sourceDelivery": false,
+    "materialTradeoff": false,
+    "effectful": false
+  },
+  "availability": {
+    "unavailablePeople": [],
+    "unavailableRoles": [],
+    "roleCandidates": {}
+  },
+  "capacity": { "workerSlots": 1, "reviewSlots": 0, "integrationSlots": 1 },
+  "schedule": {
+    "iteration": "2026-08-B",
+    "targetDate": "2026-08-27",
+    "estimate": 3,
+    "iterationCapacity": 8,
+    "committedEstimate": 3
+  }
+}

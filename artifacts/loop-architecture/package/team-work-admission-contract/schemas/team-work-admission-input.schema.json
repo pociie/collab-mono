@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/team-work-admission-input.schema.json",
+  "title": "Team Work Admission Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "invocation", "workItem", "availability", "capacity", "schedule"],
+  "properties": {
+    "schemaVersion": { "const": "team-work-admission-input/v1" },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "explicit"],
+      "properties": {
+        "command": { "type": "string" },
+        "explicit": { "type": "boolean" }
+      }
+    },
+    "workItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "objective", "requester", "requesterTeam", "workCategory"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "requester": { "type": "string", "minLength": 1 },
+        "requesterTeam": { "$ref": "#/$defs/slug" },
+        "requestedTeam": { "$ref": "#/$defs/slug" },
+        "workCategory": { "$ref": "#/$defs/category" },
+        "sourceDelivery": { "type": "boolean", "default": false },
+        "materialTradeoff": { "type": "boolean", "default": false },
+        "effectful": { "type": "boolean", "default": false }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unavailablePeople", "unavailableRoles", "roleCandidates"],
+      "properties": {
+        "unavailablePeople": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "unavailableRoles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/role" }
+        },
+        "roleCandidates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["login", "teams", "available"],
+              "properties": {
+                "login": { "type": "string", "minLength": 1 },
+                "teams": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/slug" }
+                },
+                "available": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workerSlots", "reviewSlots", "integrationSlots"],
+      "properties": {
+        "workerSlots": { "type": "integer", "minimum": 0 },
+        "reviewSlots": { "type": "integer", "minimum": 0 },
+        "integrationSlots": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iteration", "targetDate", "estimate", "iterationCapacity", "committedEstimate"],
+      "properties": {
+        "iteration": { "type": ["string", "null"] },
+        "targetDate": { "type": ["string", "null"], "format": "date" },
+        "estimate": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "iterationCapacity": { "type": ["number", "null"], "minimum": 0 },
+        "committedEstimate": { "type": "number", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "category": {
+      "enum": [
+        "discover_and_frame",
+        "model_and_decide",
+        "plan_and_coordinate",
+        "implement_and_migrate",
+        "validate_and_review",
+        "integrate_and_deliver",
+        "operate_and_observe",
+        "recover_and_learn"
+      ]
+    },
+    "role": {
+      "enum": [
+        "Domain Steward",
+        "Delivery DRI",
+        "Contributor",
+        "Review Partner",
+        "Integration Owner",
+        "Product Decision Owner",
+        "Effect Owner"
+      ]
+    }
+  }
+}

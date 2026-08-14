@@ -17,7 +17,7 @@ The inventory is not a second catalog. The catalog remains the machine-readable
 source for rule metadata. This document is the review surface that explains how
 the rules are grouped by constraint type, source of truth, and promotion state.
 
-Catalog rule count: `56`
+Catalog rule count: `58`
 
 ## Source Evidence
 
@@ -99,6 +99,8 @@ Generated evidence:
 | GOV-DOCS-003                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/github-issue-operations-fitness.mjs                   |
 | GOV-DOCS-004                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/reference-knowledge-fitness.mjs                       |
 | GOV-DOCS-005                         | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/documentation/artifact-knowledge-fitness.mjs                        |
+| GOV-GITHUB-001                       | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/github/github-ui-fitness.mjs                                        |
+| GOV-GITHUB-002                       | documentation          | policy-decision  | node               | strict      | strict           | team      | governance/github/human-resources-project-management-fitness.mjs               |
 | GOV-REFACTOR-001                     | refactor-coupling      | policy-decision  | node               | report-only | report-only      | team      | governance/refactor-coupling/refactor-coupling-fitness.mjs                     |
 | GOV-REFACTOR-002                     | refactor-coupling      | policy-decision  | node               | report-only | report-only      | team      | governance/refactor-coupling/refactor-coupling-report.mjs                      |
 | GOV-CATALOG-001                      | governance-process     | policy-decision  | node               | report-only | report-only      | framework | governance/catalog/governance-rule-catalog-fitness.mjs                         |

@@ -25,6 +25,10 @@ github-work-item-contract/
 
 The graph separates:
 
+- `domain`: one durable primary owning team and affected teams;
+- `workCategory`: the dominant engineering lifecycle capability;
+- `roleReadiness` and `roleAssignments`: accountable organizational roles for
+  this exact work item;
 - `githubState`: whether the durable conversation is open or closed;
 - `workState`: backlog, blocked, ready, active, validating, accepted,
   integration-ready, integrated, completed, rejected, or superseded;
@@ -45,12 +49,36 @@ These values are intentionally not derived from GitHub labels or checkboxes.
 4. `ready`, `active`, or `validating` items have no unresolved blocker.
 5. Bounded slices name a coordinator, writer, validator, and integration owner.
 6. Writer and validator identities differ for independently validated source.
-7. An integration-ready item has an accepted candidate and integration owner.
-8. `integrated` names an integration evidence reference.
-9. `activated` names an approved gate and an effect receipt.
-10. A closed issue cannot describe active work.
-11. An effect marked `approved` or `performed` has a current approved gate.
-12. `candidate_accepted` never implies `integrated` or `activated`.
+7. V2 executable items name one primary domain team, one work category, a
+   Domain Steward, a primary Delivery DRI, and at least one contributor.
+8. V2 category-required and conditional roles are present before role readiness
+   becomes `ready`; an exception names an explicit reference.
+9. Review Partners differ from the primary DRI and every exact-candidate
+   contributor.
+10. Source-control delivery names an organizational Integration Owner;
+    non-source provider/runtime/schema/public/external work names an Effect
+    Owner.
+11. An integration-ready item has an accepted candidate and runtime integration
+    owner.
+12. `integrated` names an integration evidence reference.
+13. `activated` names an approved gate and an effect receipt.
+14. A closed issue cannot describe active work.
+15. An effect marked `approved` or `performed` has a current approved gate.
+16. `candidate_accepted` never implies `integrated` or `activated`.
+
+## Versioning
+
+- `schemaVersion: 1` remains readable for existing snapshots and retains its
+  original execution-owner checks.
+- `schemaVersion: 2` adds `domain`, `workCategory`, `roleReadiness`, and
+  `roleAssignments` to every item. Organizational roles supplement rather than
+  replace `owners`, which continues to describe coordinator/writer/validator
+  and runtime integration responsibility.
+
+Use v2 for new work and migrate a v1 item only after current provider/source
+evidence identifies its domain, category, and roles. Missing people remain
+null with `unassigned` or `partial`; never fabricate an identity to satisfy the
+contract.
 
 ## Checker
 

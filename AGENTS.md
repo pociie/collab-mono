@@ -16,6 +16,13 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/architecture/module-operating-model.md` before domain, service, or
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
+- Route durable people, team, stewardship, and team-knowledge ownership through
+  `docs/human-resources/**`; keep current work assignment out of those files.
+- Route work classification, scheduling, reconciliation, and per-work-item
+  cross-team translation/mediation through `docs/project-management/**`.
+- Only exact explicit `/task-assignment` or `$task-assignment` invocation may
+  automate team routing. Otherwise keep compatible work with the requester in
+  the requester's team; never start Issue webhook execution implicitly.
 - Route GitHub follow-up creation and backlog reclassification through
   `artifacts/agent-loop/operation/github-issue-planning/`; use
   `docs/reference/**` as the project knowledge wiki, compose it through the
