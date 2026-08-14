@@ -2,33 +2,34 @@
 
 ## Purpose
 
-This reusable loop turns a normalized, prioritized work-item graph into bounded
-parallel assignments in isolated worktrees, one validated pull request, and a
-post-completion reconciliation through target verification, knowledge,
-work-item, resource and session-close lanes. It also coordinates mid-flight
-objective revisions across affected assignments without making a message,
-worker, provider, or declarative catalog the source of authority.
+This reusable loop turns one sanitized instruction into a validated execution
+binding, then transfers execution and Draft PR delivery to one worktree-local
+loop owner. A deterministic event router projects canonical lifecycle and
+provider events back to the originating chat only for material HITL,
+review-ready, completed, or stopped outcomes.
 
-Every issue execution starts with a serial pre-route intake lane. The lane
-discovers reusable knowledge and capability packages, materializes one active
-phase plan, admits a digest-bound progressive execution context, verifies exact
-placement and completion delivery, derives a bounded component lane plan, and
-freezes the completion-signal policy before any writer dispatch.
+The intake Orchestrator is intentionally short-lived. It discovers reusable
+knowledge, loops, and agents; validates a dynamic blueprint only for an
+explicit coverage gap; binds the active phase, exact worktree, delivery owner,
+and callback policy; and stops normal participation after the worktree owner
+acknowledges the binding. It does not edit, validate, commit, push, operate a
+PR, poll a terminal, synthesize progress, or close the session.
 
 ## Role Separation
 
-| Component                      | Responsibility                                                                   |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| work-orchestration coordinator | snapshot, priority, plan revision, bounded dispatch, A2A convergence, fan-in     |
-| Knowledge Projection curator   | phase-aware claim-role, protected-claim, conflict, unknown, and budget binding   |
-| dynamic composition designer   | coverage-gap evidence and narrowed ephemeral blueprint recommendation            |
-| knowledge-role validator       | independent blueprint, Projection-use, authority, instruction, and expiry review |
-| lane owner                     | exact assignment output, checkpoint, impact acknowledgement                      |
-| bottleneck inspector           | one read-only repeated-fingerprint or lifecycle-anomaly report                   |
-| semantic-integration reviewer  | intent/invariant comparison and disposition recommendation                       |
-| independent validator          | accepted candidate validation without source repair                              |
-| integration owner              | clean target branch, commit, push, PR update                                     |
-| human owner                    | material intent, external-effect, and merge decisions                            |
+| Component                      | Responsibility                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| work-orchestration coordinator | instruction normalization, reuse-first composition, execution binding, material-event route |
+| Knowledge Projection curator   | phase-aware claim-role, protected-claim, conflict, unknown, and budget binding              |
+| dynamic composition designer   | coverage-gap evidence and narrowed ephemeral blueprint recommendation                       |
+| knowledge-role validator       | independent blueprint, Projection-use, authority, instruction, and expiry review            |
+| worktree loop owner            | local planning, implementation, focused validation, checkpoints, review response            |
+| bottleneck inspector           | one read-only repeated-fingerprint or lifecycle-anomaly report                              |
+| semantic-integration reviewer  | intent/invariant comparison and disposition recommendation                                  |
+| independent validator          | accepted candidate validation without source repair                                         |
+| worktree delivery owner        | accepted commit set, branch push, one Draft PR, local settlement                            |
+| deterministic event router     | event projection, deduplication, notification policy, callback receipt                      |
+| human owner                    | material intent, external-effect, and merge decisions                                       |
 
 Project profiles are spawn candidates, not live workers. The runtime must bind a
 selected profile to the current objective, plan revision, assignment, worktree,
@@ -46,6 +47,7 @@ authority, adapters, model-cost envelope, and stop conditions.
 - `artifacts/loop-architecture/core/agent-loop-extraction-governance.md`
 - `artifacts/loop-architecture/core/agent-knowledge-role-governance.md`
 - `artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md`
+- `artifacts/loop-architecture/package/work-execution-binding-contract/README.md`
 - `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`
 
 ## Discovered Evidence
@@ -75,7 +77,10 @@ unknown state. The report-only loop does not activate runtime mutation.
    Execution Envelope, progressive-disclosure decision, exact pre-start
    placement receipt, and completion-delivery receipt. Only `execute_now` opens
    a writer lane; `ask_human` publishes one consolidated HITL packet and
-   `blocked` records the condition that must change.
+   `blocked` records the condition that must change. Create one sanitized
+   `work-execution-binding/v1` that links the opaque origin session and turn,
+   instruction digest, work revision, selected loop/agent, assignment,
+   worktree/branch/base, delivery target, and callback policy.
 2. Before assembling instructions for a material knowledge-consuming agent,
    bind one phase-aware Projection through `knowledge-projection-curator`. Check
    registered profiles first. Only an explicit outcome, evidence, isolation,
@@ -83,54 +88,55 @@ unknown state. The report-only loop does not activate runtime mutation.
    `dynamic-agent-composition-designer`; its exact blueprint then requires
    `knowledge-role-validator` acceptance before a private ephemeral assignment.
    Persona, retrieved claims, and the blueprint have no authority effect.
-3. Reconcile GitHub work items into a provider-neutral graph. Rank only ready
-   items and preserve why each item is ready, blocked, or deferred.
-4. Inventory components from the module boundary map and active phase. Record
-   owner, paths, semantic domains, mutable resources, output contract,
-   validation, shared contracts, dependencies, and context estimate. Freeze
-   shared-contract decisions before dependent writer dispatch.
-5. Run the deterministic bounded lane planner. Set parallelism to the smallest
-   of worker, writer, isolated-worktree, validator, integration/review, context,
-   and total-lane capacity. A missing component, unresolved contract, budget
-   breach, or unverified completion capability fails closed.
-6. Create exact assignments and run shared-worktree preflight. One writer owns
-   one path; semantic conflict domains add coordination beyond path ownership.
-7. Dispatch through a resolved orchestration adapter. Read-only lanes use the
-   task root. Concurrent source writers use isolated child worktrees; a serial
-   writer may use the clean task root after preflight. Every Task has explicit
-   dependencies and reports immutable contribution refs.
-8. On a material goal or plan change, run impact review, publish the next
+3. Bind one `worktree-loop-delivery-owner` to a top-level Task Root. After that
+   owner acknowledges the exact binding and completion capability, the intake
+   Orchestrator exits normal execution. The deterministic event router retains
+   only the four callback categories declared by the binding.
+4. Inside the Task Root, the loop owner derives any component plan, conflict
+   graph, capacity wave, child isolation, and focused validation ladder needed
+   for the bound objective. A delegated child produces an immutable
+   contribution for its direct parent and cannot push or operate an external
+   PR.
+5. On a material goal or plan change, run impact review, publish the next
    objective revision, deliver change envelopes, and hold dependent fan-in until
    all required acknowledgement and lifecycle receipts converge.
-9. Review related worktrees and commits by intent and invariants. Preserve every
+6. Review related worktrees and commits by intent and invariants. Preserve every
    source contribution with a terminal or explicitly owned non-terminal
    disposition; “skip” is never a terminal semantic explanation.
-10. Build one clean integration candidate, validate in proportion to blast
-    radius, publish one branch, and update one PR against the declared target.
-11. On every completion or delivery event, apply the post-completion router.
-    Keep Dispatch settlement, candidate acceptance, PR review/merge, target
-    verification, knowledge publication, work-item reconciliation, resource
-    settlement and canonical session close as separate axes.
-12. After merge and target verification, run knowledge, work-item and resource
+7. The worktree delivery owner builds one clean integration candidate,
+   validates in proportion to blast radius, publishes one branch, and creates
+   or updates one PR against the declared target. Ordinary work targets
+   `integration`; promotion and hotfix work require an explicit `main` target.
+8. On every canonical lifecycle or provider event, the deterministic router
+   deduplicates by instruction digest, work revision, event type, and event
+   revision. It suppresses normal progress and sends the origin callback only
+   for `hitl_required`, `review_ready`, `completed`, or `stopped`.
+9. Apply the post-completion router without collapsing completion axes.
+   Keep Dispatch settlement, candidate acceptance, PR review/merge, target
+   verification, knowledge publication, work-item reconciliation, resource
+   settlement and canonical session close as separate axes.
+10. After merge and target verification, run knowledge, work-item and resource
     follow-up lanes in bounded parallel with distinct owners, then serialize
     the close convergence fan-in. Unknown or blocked axes keep close fenced.
-13. Publish a report-only operational observation snapshot for the declared
+11. Publish a report-only operational observation snapshot for the declared
     population and window. Review flow with quality, coordination, recovery,
     delivery, and data-quality guards before proposing a capacity or process
     change.
 
 ## Progress And Completion Policy
 
-The coordinator consumes canonical orchestration messages. It waits for
-`worker_done`, `escalation`, or `question` with a bounded event wait, processes
-the complete delivery, and acknowledges the delivery before the next wait. A
-timeout is a supervision checkpoint, not a failure.
+The deterministic event router consumes canonical orchestration, lifecycle,
+CI, and pull-request events. It is an application service, not an AI agent. It
+acknowledges events idempotently, projects mutable state under
+`.collab/memory/**`, and writes sanitized immutable receipts under tracked
+`.collab/artifacts/**`. A timeout is a checkpoint, not a failure, and does not
+wake the originating chat.
 
-At a checkpoint, the coordinator records `lastMeaningfulProgressAt` separately
+At a checkpoint, the event projection records `lastMeaningfulProgressAt` separately
 from `lastLivenessAt`. One timeout does not activate an inspector. After the
 same stable no-progress fingerprint reaches the configured inspection
-threshold, the coordinator may dispatch exactly one read-only inspector for
-the Run. An existing inspector, productive bounded activity, or a valid
+threshold, the worktree loop owner may request exactly one read-only inspector
+for the Run. An existing inspector, productive bounded activity, or a valid
 declared wait suppresses another dispatch. Reaching the attempt limit, or an
 inspector failure without an environment change, routes to replan or HITL.
 
@@ -151,8 +157,14 @@ to replan or HITL instead of another equivalent Task.
 the Task. Before the first real wave, one bounded smoke Dispatch must prove the
 exact worktree placement, visible Task instruction, and accepted completion
 capability. A mismatch uses a stable placement, input-delivery, or completion
-fingerprint. The coordinator stops equivalent Dispatch creation and applies the
-declared coordinator-only, alternate-adapter, or HITL fallback.
+fingerprint. The current capability owner stops equivalent Dispatch creation
+and applies the declared local-owner, alternate-adapter, or HITL fallback.
+
+`worker_done` settles one Dispatch attempt only. It is suppressed from the
+originating chat until independent acceptance and the selected delivery state
+produce `review_ready`, `completed`, or `stopped`. A material worker question
+that cannot be resolved from the current binding becomes one consolidated,
+digest-bound HITL packet; chat text alone is not the durable decision.
 
 Code records rationale through types, reason codes, tests, and stable invariant
 identifiers. Add a short code comment only where a non-obvious safety or

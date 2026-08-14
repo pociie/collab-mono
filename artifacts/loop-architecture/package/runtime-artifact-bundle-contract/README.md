@@ -17,7 +17,9 @@ assignments, claims, approvals, worker identity, recovery, and current phase
 state remain in memory. Reusable loops, agents, skills, and knowledge remain in
 tracked `artifacts/**` packages. The bundle holds content-addressed blueprints,
 selection results, sanitized outputs, validation, settlement, and improvement
-reviews.
+reviews. Validated bundles are tracked in Git; removing the broad `.collab/`
+ignore rule does not make memory, session, runtime, cache, or unreviewed archive
+content publishable.
 
 ## Required Boundary
 
@@ -55,6 +57,8 @@ The manifest records independently:
 - authority effect (`none` for the manifest);
 - Git/worktree source snapshot refs;
 - an explicit workflow revision and branch/worktree topology;
+- one sanitized work-execution binding from opaque origin instruction/session
+  refs to the worktree-local loop and delivery callback policy;
 - assignment links from loop and reusable/dynamic agent identities to mutable
   `.collab/memory` state and produced artifact paths;
 - workflow-activity links for non-agent orchestration outputs;
@@ -131,3 +135,4 @@ external delivery.
 - [Dynamic Agent Composition Contract](../dynamic-agent-composition-contract/README.md)
 - [Workspace Memory Operation Governance](../../core/workspace-memory-operation-governance.md)
 - [Composition Improvement Review Hook](../../hooks/composition-improvement-review.md)
+- [Work Execution Binding Contract](../work-execution-binding-contract/README.md)

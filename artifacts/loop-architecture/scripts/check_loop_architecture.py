@@ -176,6 +176,13 @@ REQUIRED_CONTENT = {
         "automaticPromotion",
         "report-only",
     ),
+    "package/work-execution-binding-contract/README.md": (
+        "work-execution-binding/v1",
+        "intake Orchestrator",
+        "worktree loop owner",
+        "deterministic event router",
+        "review_ready",
+    ),
     "core/ai-execution-governance.md": (
         "AI Execution Modes",
         "communication",

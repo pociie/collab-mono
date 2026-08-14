@@ -36,7 +36,6 @@ e2e/.artifacts/
 
 # ── Local runtime config ──────────────────────────────────────────────────────
 .collab-storage.json
-.collab/
 
 # ── Claude Code ───────────────────────────────────────────────────────────────
 .claude/
@@ -97,8 +96,12 @@ artifacts/runlogs/
 governance/toolchain/*/bin/*
 !governance/toolchain/*/bin/.gitkeep
 
-# ── Collab local session store (node:sqlite, 로컬 agent 소유) ──────────────────
+# ── Collab runtime-private state; sanitized .collab/artifacts is tracked ───────
 .collab/memory/
+.collab/session/
+.collab/runtime/
+.collab/cache/
+.collab/archive/
 
 # Turborepo
 .turbo

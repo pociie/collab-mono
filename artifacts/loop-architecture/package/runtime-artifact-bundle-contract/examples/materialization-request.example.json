@@ -17,7 +17,7 @@
       "reusableSourceRoots": ["artifacts/agent-loop", "artifacts/agents"],
       "mutableStateRoot": ".collab/memory/runtime-loop-agent-artifacts/example-run",
       "generatedArtifactRoot": ".collab/artifacts/runtime-loop-agent-artifacts/example-run",
-      "ignoredByGit": true,
+      "ignoredByGit": false,
       "sanitized": true,
       "containsRawPrompt": false,
       "containsTranscript": false,
@@ -58,6 +58,7 @@
       ]
     },
     "executionTrace": {
+      "workExecutionBindingRef": ".collab/artifacts/runtime-loop-agent-artifacts/example-run/provenance/work-execution-binding.json",
       "workflow": {
         "id": "workflow:runtime-loop-agent-artifacts",
         "ref": "docs/plan/artifacts/runtime-loop-agent-artifacts-plan.md",
@@ -98,6 +99,14 @@
         }
       ],
       "activities": [
+        {
+          "activityRef": "activity:execution-binding",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "status": "completed",
+          "artifactPaths": ["provenance/work-execution-binding.json"]
+        },
         {
           "activityRef": "activity:reuse-resolution",
           "loopId": "runtime-loop-agent-artifacts-loop",
@@ -165,6 +174,15 @@
     }
   },
   "documents": [
+    {
+      "path": "provenance/work-execution-binding.json",
+      "role": "execution_binding",
+      "producerKind": "workflow_activity",
+      "producerRef": "activity:execution-binding",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payloadRef": "artifacts/loop-architecture/package/work-execution-binding-contract/examples/work-execution-binding.example.json"
+    },
     {
       "path": "loops/runtime-loop-agent-artifacts/blueprint.json",
       "role": "loop_blueprint",

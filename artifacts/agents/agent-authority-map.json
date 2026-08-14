@@ -120,7 +120,14 @@
       "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
       "responsibilityClass": "orchestrator",
       "authorityMode": "coordination_only",
-      "defaultOutputContract": "work-orchestration-fan-in-report"
+      "defaultOutputContract": "work-execution-binding/v1"
+    },
+    {
+      "agentId": "worktree-loop-delivery-owner",
+      "profileRef": "artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "worktree-loop-delivery-report"
     },
     {
       "agentId": "execution-bottleneck-inspector",

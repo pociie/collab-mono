@@ -16,9 +16,9 @@ reusable components.
 | Identity                            | Canonical location                                 | Lifecycle                                          | Authority effect                      |
 | ----------------------------------- | -------------------------------------------------- | -------------------------------------------------- | ------------------------------------- |
 | reusable loop/agent/skill/knowledge | `artifacts/**`                                     | versioned source lifecycle                         | none until selected and bound         |
-| task-specific dynamic blueprint     | `.collab/artifacts/<work>/<run>/{loops,agents}/**` | ephemeral, validated, expired/revised/quarantined  | none                                  |
+| task-specific dynamic blueprint     | `.collab/artifacts/<work>/<run>/{loops,agents}/**` | tracked, validated, expired/revised/quarantined    | none                                  |
 | mutable runtime assignment/state    | `.collab/memory/**`                                | active, resumable, settled, archived               | only through owning runtime contracts |
-| generated execution evidence        | `.collab/artifacts/<work>/<run>/**`                | materialized, validated, settled, retained/expired | none                                  |
+| generated execution evidence        | `.collab/artifacts/<work>/<run>/**`                | tracked, materialized, validated, settled/retained | none                                  |
 
 `.collab/archive/**` remains namespaced preservation rather than active state or
 a run artifact bundle. Legacy `.collab.artifact/**` remains a compatibility
@@ -47,6 +47,12 @@ worktree/branch pair, one mutable-state reference, and its artifact paths.
 Non-agent orchestration outputs bind to named workflow activities. Artifact
 paths, branch names, card state, or Orca lineage never substitute for these
 links, and live worker/session handles remain only in `.collab/memory`.
+
+The trace also binds one `work-execution-binding/v1`: an opaque originating
+session/turn and instruction digest, the reuse-first loop/agent decision, exact
+assignment and execution surface, delivery owner and target, and the callback
+policy. Callback resolution remains runtime-private; only its opaque ref and
+sanitized delivery receipt may enter the tracked bundle.
 
 ## Orthogonal Views
 
@@ -89,11 +95,16 @@ digest; it does not silently rewrite accepted evidence.
 
 ## Privacy And Instruction Boundary
 
-Bundles must not contain raw prompt bodies, transcripts, private reasoning,
+Tracked bundles must not contain raw prompt bodies, transcripts, private reasoning,
 credentials, replayable approvals, mutable provider handles, personal data, or
 absolute user paths. Material model instructions remain runtime-private and are
 reconstructable only from source refs/digests governed by the
 Prompt Engineering Contract.
+
+Removing the broad `.collab/` Git ignore rule does not make mutable runtime
+state publishable. `.collab/memory/**`, `.collab/session/**`, runtime/cache
+roots, and unreviewed archives remain ignored. Only a newly materialized,
+validated artifact bundle is eligible for version control.
 
 Sanitization is a declared and validated constraint, not proof that arbitrary
 content is safe to publish. Public publication requires its own owner,

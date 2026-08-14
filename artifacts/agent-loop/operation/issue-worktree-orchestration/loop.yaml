@@ -1,6 +1,6 @@
 schema: harness-loop/v1
 id: issue-worktree-orchestration
-version: 5
+version: 6
 status: report_only
 extractionStatus: report_only_candidate
 
@@ -25,6 +25,7 @@ governance:
   preRouteWorkflowRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
   planReadinessHook: artifacts/loop-architecture/hooks/plan-readiness-review.md
   executionSupervisionHook: artifacts/loop-architecture/hooks/session-execution-supervision.md
+  workExecutionBindingContract: artifacts/loop-architecture/package/work-execution-binding-contract/README.md
   worktreePreflightHook: artifacts/loop-architecture/hooks/shared-worktree-preflight.md
   objectiveChangeContract: artifacts/loop-architecture/package/work-objective-change-contract/README.md
   toolAdapterContract: artifacts/loop-architecture/package/tool-adapter-contract/README.md
@@ -54,23 +55,31 @@ agentComposition:
       activation: dynamic
       authorityMode: coordination_only
       outcomeContract: reviewable-work-item-delivery
-      outputContract: work-orchestration-fan-in-report
+      outputContract: work-execution-binding/v1
       decisionScopes:
         [
           pre_route_intake,
           knowledge_context_selection,
           reusable_capability_resolution,
-          priority_snapshot,
-          plan_slicing,
-          component_inventory,
-          lane_conflict_mapping,
-          capacity_wave_planning,
-          dispatch_coordination,
-          objective_change_fan_in,
-          integration_readiness,
+          dynamic_composition_gap_resolution,
+          execution_binding,
+          callback_policy,
+          material_event_routing,
         ]
-      nonAuthority: [human_approval, peer_source_write, runtime_activation, pr_merge]
-      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 8, selfClaim: forbidden }
+      nonAuthority:
+        [
+          human_approval,
+          source_write,
+          validation_acceptance,
+          commit,
+          push,
+          pr_create_or_update,
+          pr_merge,
+          worker_control,
+          terminal_polling,
+          session_close,
+        ]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 1, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers:
         [
@@ -226,21 +235,49 @@ agentComposition:
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [validation_failure, unreviewed_scope, target_drift]
-    - agentId: bounded-integration-owner
+    - agentId: worktree-loop-delivery-owner
       responsibilityClass: integration_owner
       sourceLayer: project_profile
-      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      profileRef: artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml
       activation: conditional
       authorityMode: subtree_integration
-      outcomeContract: accepted-candidate-published
-      outputContract: bounded-source-integration-report
+      outcomeContract: worktree-owned-reviewable-delivery
+      outputContract: worktree-loop-delivery-report
       parentAgentId: work-orchestration-coordinator
-      decisionScopes: [accepted_contribution_integration, commit_set, branch_and_pr_delivery]
-      nonAuthority: [product_direction, external_effect_activation, pr_merge]
-      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      decisionScopes:
+        [
+          worktree_local_loop_execution,
+          accepted_contribution_integration,
+          focused_validation,
+          commit_set,
+          branch_push,
+          draft_pr_delivery,
+          review_response,
+          local_settlement,
+        ]
+      nonAuthority:
+        [product_direction, external_effect_activation, self_approval, pr_merge, production_release]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: forbidden }
       commitBoundary: integration
-      escalationTriggers: [unaccepted_contribution, target_drift, provider_delivery_block]
-  humanGates: [product_direction, public_contract_break, production_release]
+      escalationTriggers:
+        [
+          binding_drift,
+          unaccepted_contribution,
+          target_drift,
+          provider_delivery_block,
+          material_hitl,
+        ]
+  humanGates:
+    [
+      unresolved_user_intent,
+      authority_expansion,
+      destructive_operation,
+      public_contract_break,
+      pr_merge,
+      production_release,
+      canonical_lifecycle_divergence,
+      repeated_no_progress_limit,
+    ]
 
 preRouteLane:
   mode: always
@@ -257,8 +294,8 @@ preRouteLane:
     - plan-readiness-review
     - worktree-and-tool-preflight
     - progressive-context-and-local-execution-admission
-    - component-inventory-and-bounded-lane-plan
-    - execution-and-supervision-policy
+    - work-execution-binding
+    - deterministic-event-router-capability
   conditionalProfiles:
     [
       context-curator,
@@ -270,6 +307,24 @@ preRouteLane:
     ]
   activationDecision: [execute_now, ask_human, blocked]
   writerFence: execute_now_only
+  orchestratorExit:
+    condition: accepted_binding_and_delivery_acknowledgement
+    handoffOwner: worktree-loop-delivery-owner
+    retainedResponsibilities:
+      [material_hitl_routing, review_ready_routing, completed_routing, stopped_routing]
+    runtimeMechanism: deterministic_event_router
+    prohibit:
+      [
+        source_write,
+        terminal_polling,
+        progress_synthesis,
+        worker_control,
+        validation,
+        commit,
+        push,
+        pr_delivery,
+      ]
+    authorityEffect: none
   contextAdmissionPolicy:
     mode: required_for_new_material_dispatch
     referenceRef: docs/reference/operations/runtime-context-admission-and-lifecycle-convergence.md
@@ -337,7 +392,7 @@ preRouteLane:
         ]
       authorityEffect: none
   lanePlanning:
-    mode: required_before_dispatch
+    mode: worktree_owner_after_binding
     inputSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-input.schema.json
     decisionSchemaRef: artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/bounded-lane-plan-decision.schema.json
     plannerRef: artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py
@@ -350,15 +405,39 @@ preRouteLane:
       readOnly: task_root
       serialWriter: task_root_after_preflight
       concurrentWriter: isolated_child
-    fanIn: [all_component_lanes, independent_validator, single_integration_owner]
+    fanIn: [all_component_lanes, independent_validator, single_worktree_delivery_owner]
     authorityEffect: none
   completionPolicy:
-    signal: orchestration_events
-    eventTypes: [worker_done, escalation, question]
+    signal: canonical_lifecycle_and_provider_events
+    consumer: deterministic_event_router
+    eventTypes:
+      [
+        worker_done,
+        escalation,
+        question,
+        hitl_required,
+        pr_review_ready,
+        completion_converged,
+        stopped,
+      ]
     acknowledgeDeliveries: true
     timeoutDisposition: checkpoint
     terminalStateRole: liveness_only
     prohibitSleepPolling: true
+    notifyOriginOn: [hitl_required, review_ready, completed, stopped]
+    suppressOriginOn:
+      [
+        started,
+        progress,
+        heartbeat,
+        retry_within_budget,
+        validation_running,
+        ci_pending,
+        worker_done_unaccepted,
+      ]
+    dedupeBy: [instruction_digest, work_revision, event_type, event_revision]
+    callbackResolutionRoot: .collab/memory
+    trackedReceiptRoot: .collab/artifacts
   inspectorPolicy:
     mode: conditional_report_only
     profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
@@ -406,37 +485,27 @@ preRouteLane:
     prohibitCompletionCollapse: true
 
 phases:
-  - id: pre-route-intake
+  - id: pre-route-and-bind
     parallelism: serial_single_owner
-    outputs: [issue-execution-intake-record]
-  - id: snapshot-and-prioritize
-    parallelism: serial
-    outputs: [normalized-work-item-graph, priority-reasons, concurrency-budget]
-  - id: derive-bounded-lane-plan
-    parallelism: serial_single_owner
-    outputs: [component-inventory, conflict-graph, capacity-waves, worktree-placement, hitl-needs]
-  - id: slice-and-isolate
-    parallelism: serial
-    outputs: [revision-bound-plan, assignments, worktree-and-claim-map]
-  - id: execute-and-coordinate
-    parallelism: bounded_parallel
-    outputs: [contributions, objective-change-receipts, checkpoints, bottleneck-inspection-reports]
-  - id: semantic-fan-in
+    owner: work-orchestration-coordinator
+    outputs: [issue-execution-intake-record, work-execution-binding, dispatch-or-handoff-receipt]
+  - id: worktree-owned-execution
+    parallelism: worktree_local_bounded
+    owner: worktree-loop-delivery-owner
+    outputs: [component-plan, contributions, validation-candidates, checkpoints]
+  - id: independent-validation
     parallelism: read_only_parallel_then_single_owner
-    outputs: [semantic-reconciliation, clean-integration-candidate]
-  - id: validate-and-publish
-    parallelism: bounded_validation
-    outputs: [validation-receipts, branch-and-pr-evidence, work-item-reconciliation]
-  - id: reconcile-and-close
+    owner: quality-reviewer
+    outputs: [semantic-reconciliation, validation-receipts, accepted-integration-candidate]
+  - id: worktree-local-delivery
+    parallelism: serial_single_owner
+    owner: worktree-loop-delivery-owner
+    outputs: [commit-set, branch-push-receipt, pull-request-ref, review-ready-event]
+  - id: event-driven-outcome-routing
     parallelism: bounded_parallel_distinct_owners_then_serial_close
+    owner: deterministic-event-router
     outputs:
-      [
-        post-merge-verification,
-        knowledge-publication,
-        work-item-reconciliation,
-        resource-settlement,
-        close-readiness,
-      ]
+      [hitl-notification, review-ready-notification, completion-notification, stop-notification]
 
 toolBindings:
   requiredCapabilities:

@@ -40,6 +40,16 @@ function withTemporaryRepository(callback) {
     );
     fs.mkdirSync(path.dirname(localBlueprint), { recursive: true });
     fs.copyFileSync(sourceBlueprint, localBlueprint);
+    const sourceBinding = path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/work-execution-binding-contract/examples/work-execution-binding.example.json',
+    );
+    const localBinding = path.join(
+      temporaryRoot,
+      'artifacts/loop-architecture/package/work-execution-binding-contract/examples/work-execution-binding.example.json',
+    );
+    fs.mkdirSync(path.dirname(localBinding), { recursive: true });
+    fs.copyFileSync(sourceBinding, localBinding);
     return callback(temporaryRoot, request);
   } finally {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
@@ -55,7 +65,7 @@ test('example request materializes an accepted bundle', () => {
     const manifest = materializeRequest(request, output, temporaryRoot);
     assert.deepEqual(checkManifest(manifest), []);
     assert.equal(fs.existsSync(path.join(output, 'manifest.json')), true);
-    assert.equal(manifest.artifacts.length, 5);
+    assert.equal(manifest.artifacts.length, 6);
   });
 });
 
@@ -91,7 +101,8 @@ test('dynamic component cannot point at reusable source', () => {
 
 test('materializer rejects prohibited sensitive keys', () => {
   withTemporaryRepository((temporaryRoot, request) => {
-    request.documents[1].payload.rawPrompt = 'do not retain';
+    const selection = request.documents.find(document => document.role === 'composition_selection');
+    selection.payload.rawPrompt = 'do not retain';
     const output = path.join(
       temporaryRoot,
       '.collab/artifacts/runtime-loop-agent-artifacts/example-run',

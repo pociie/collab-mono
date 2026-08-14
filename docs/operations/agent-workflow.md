@@ -292,6 +292,34 @@ acceptance, default-branch verification, independent review, settlement, and
 
 ## Implementation Gate
 
+### Minimal Orchestrator and worktree-local delivery
+
+For a chat-originated engineering request, create one sanitized
+`work-execution-binding/v1` before writer activation. Bind the opaque origin
+session/turn and request digest to the selected reusable or validated dynamic
+loop, agent, exact worktree/branch/base, delivery owner, and callback policy.
+Keep the raw prompt and callback/provider locator mapping under runtime-private
+state.
+
+After the worktree owner acknowledges the binding and completion capability,
+the intake Orchestrator exits normal execution. The worktree loop owner plans,
+implements, validates, commits, pushes, and creates or updates the Draft PR in
+the top-level Task Root. Delegated children return contribution receipts to
+their parent and never operate an external PR.
+
+A deterministic event router consumes canonical lifecycle, CI, and provider
+events. Suppress start, progress, heartbeat, bounded retry,
+validation-running, CI-pending, and unaccepted `worker_done` events from the
+originating chat. Deliver only `hitl_required`, `review_ready`, `completed`, or
+`stopped`, deduplicated by instruction digest, work revision, event type, and
+event revision. A chat reply is evidence until the owning gate records a fresh
+digest-bound human decision packet.
+
+Store mutable callback mappings and active state under ignored
+`.collab/memory/**`. Store only sanitized immutable execution bindings,
+delivery/notification receipts, and bundle manifests under tracked
+`.collab/artifacts/**` as generated evidence.
+
 During implementation:
 
 - keep edits bounded to the selected owner module and its direct consumers;

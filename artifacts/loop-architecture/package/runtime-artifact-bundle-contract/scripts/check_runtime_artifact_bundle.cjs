@@ -133,6 +133,16 @@ function semanticFindings(manifest) {
   const loopIds = new Set((manifest.composition?.loopEntries || []).map(entry => entry?.id));
   const agentIds = new Set((manifest.composition?.agentEntries || []).map(entry => entry?.id));
   const trace = manifest.executionTrace || {};
+  const executionBinding = artifactByFullRef.get(trace.workExecutionBindingRef);
+  if (!executionBinding || executionBinding.role !== 'execution_binding') {
+    findings.push(
+      issue(
+        'work_execution_binding_missing',
+        'execution trace must resolve one execution_binding artifact in this bundle',
+        '$.executionTrace.workExecutionBindingRef',
+      ),
+    );
+  }
   if (!loopIds.has(trace.workflow?.rootLoopId)) {
     findings.push(
       issue(
@@ -324,7 +334,7 @@ function semanticFindings(manifest) {
   const state = manifest.lifecycle?.state;
   const roles = new Set(artifacts.map(entry => entry?.role));
   if (CLOSED_STATES.has(state)) {
-    for (const role of ['validation', 'settlement', 'improvement_review']) {
+    for (const role of ['execution_binding', 'validation', 'settlement', 'improvement_review']) {
       if (!roles.has(role)) {
         findings.push(
           issue(

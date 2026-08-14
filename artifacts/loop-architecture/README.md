@@ -276,6 +276,11 @@ For creating or reviewing a context-specific loop package:
    evidence through the
    [Runtime Artifact Bundle Contract](./package/runtime-artifact-bundle-contract/README.md),
    while keeping mutable assignments and claims under `.collab/memory`.
+   Use the
+   [Work Execution Binding Contract](./package/work-execution-binding-contract/README.md)
+   to trace a sanitized origin instruction/session through minimal
+   orchestration to a worktree-local loop, delivery owner, PR topology, and
+   terminal-only callback policy.
 7. [Source-Managed Agent Capability Package Contract](./package/agent-capability-package/README.md)
    when reusable project profiles need runtime-loadable instructions, skills,
    MCP adapter refs, or initialization assets without storing personal state.

@@ -92,6 +92,12 @@ Task-specific, sanitized agent blueprints and outputs live in a digest-bound
 `.collab/artifacts/**` bundle, while live assignments, claims, worker handles,
 and recovery state remain under `.collab/memory/**`.
 
+Chat-originated engineering work binds the minimized
+`work-orchestration-coordinator` to a separate
+`worktree-loop-delivery-owner`. The former emits
+`work-execution-binding/v1`; the latter owns one top-level Task Root through
+Draft PR delivery. Delegated children remain contribution-only.
+
 ## Guardrails
 
 - Do not duplicate a project profile inside a loop unless the loop-local role

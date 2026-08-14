@@ -46,6 +46,7 @@ assignment ledger, authority grant, provider adapter, or promotion decision.
 | `claim:runtime-artifact:explicit-provenance`    | project decision | interface, procedure  | A generated result is traceable only when the bundle explicitly joins workflow revision, branch, worktree topology, loop, agent assignment or workflow activity, mutable-state ref, and artifact digest; path or status inference is insufficient. | high       | `source:local:runtime-memory`, `source:local:worktree-governance`, `source:local:post-completion` |
 | `claim:runtime-artifact:completion-feedback`    | inference        | procedure, evidence   | A settled run should emit a reuse/improvement disposition even when no promotion candidate exists, so task-specific success and reusable learning are both observable.                                                                             | high       | `source:local:extraction`, `source:local:post-completion`                                         |
 | `claim:runtime-artifact:canonical-agent-source` | project decision | constraint, interface | Repository-owned agent profiles, skills, and provider metadata remain canonical under `artifacts/agents/**`; this project does not keep a tracked `.agents/**` discovery copy.                                                                     | high       | `source:openai:agents-md`, `source:local:task-assignment`                                         |
+| `claim:runtime-artifact:minimal-orchestrator`   | project decision | rule, interface       | A chat-originated task uses an immutable execution binding; the intake Orchestrator exits after acknowledgement, the Task Root owner delivers the PR, and a deterministic router returns only HITL, review-ready, completed, or stopped outcomes.  | high       | `source:local:runtime-memory`, `source:local:worktree-governance`, `source:local:post-completion` |
 
 ## Sources And Provenance
 
@@ -91,13 +92,14 @@ another.
   loops/<loop-id>/blueprint.json
   agents/<agent-id>/blueprint.json
   composition/selection.json
+  provenance/work-execution-binding.json
   outputs/<assignment-id>/<output>.json
   validation/<validation-id>.json
   settlement/<settlement-id>.json
   improvement/composition-review.json
 ```
 
-The bundle is ignored, sanitized, content-addressed evidence. Mutable phase
+The bundle is tracked, sanitized, content-addressed evidence. Mutable phase
 state, worker IDs, claim leases, model choices, approvals, and recovery state
 stay under the corresponding `.collab/memory/<work-id>/...` boundary. A bundle
 may contain opaque references to those facts but never becomes their fallback
@@ -115,9 +117,13 @@ ledger.
    dispatch only through the selected runtime adapter and preflight. Bind the
    workflow revision, branch, worktree topology, loop, agent, assignment, and
    intended artifact paths explicitly.
-6. Store sanitized blueprints, selections, execution trace, outputs,
+6. Bind the sanitized origin instruction/session/turn, callback policy,
+   worktree-local owner, and delivery target through
+   `work-execution-binding/v1`. Stop normal Orchestrator participation after
+   the owner acknowledges the binding.
+7. Store sanitized blueprints, selections, execution trace, outputs,
    validation, and settlement in one immutable bundle.
-7. At completion, compare observed behavior with existing loops, agents, and
+8. At completion, compare observed behavior with existing loops, agents, and
    skills. Record one disposition per candidate and never auto-promote.
 
 ## Failure Modes
@@ -166,9 +172,9 @@ blueprint`, `runtime artifact bundle`, `.agents cleanup`.
 The source and checker cannot prove that a runtime provider dispatched the
 declared assignment, that an output is semantically correct, or that retained
 Orca terminals and worktrees are safe to retire. Those remain current runtime,
-validation, acceptance, and settlement-owner decisions. A tracked artifact
-bundle is intentionally unavailable because `.collab/artifacts/**` is ignored
-and local to its workspace.
+validation, acceptance, and settlement-owner decisions. Tracked bundles expose
+only sanitized evidence; provider callback resolution and active state remain
+unavailable outside ignored runtime memory.
 
 ## Invalidation And Refresh
 
@@ -189,3 +195,6 @@ publication, reusable promotion, or runtime activation.
   mutable-state/generated-artifact seam, explicit execution provenance,
   settlement, and post-completion improvement dispositions; retired the
   duplicate `.agents/**` discovery root.
+- 2026-08-14: Added minimal-Orchestrator execution binding, worktree-local PR
+  ownership, terminal-only origin notifications, and tracked sanitized
+  `.collab/artifacts/**` evidence.

@@ -41,9 +41,11 @@ instructions, skills, MCP adapter refs, and initialization assets are stable
 inputs only when they live in a validated package under `artifacts/agents/**`.
 Mutable agent settings and assignments belong under `.collab/memory/**`.
 Sanitized immutable dynamic blueprints, execution outputs, validation,
-settlement, and composition-improvement evidence belong under ignored
-`.collab/artifacts/<work>/<run>/**`; they are not source or an alternate active
-runtime root.
+settlement, and composition-improvement evidence belong under tracked
+`.collab/artifacts/<work>/<run>/**`; these generated artifacts are repository-visible execution
+evidence, not reusable source or an alternate active runtime root. Mutable
+callback mappings, assignments, claims, provider locators, and retry state stay
+under ignored `.collab/memory/**`.
 Legacy `.collab.artifact/**` output may be cited as historical evidence but
 must not be treated as an agent configuration source.
 

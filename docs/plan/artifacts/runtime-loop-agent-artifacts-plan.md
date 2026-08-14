@@ -21,7 +21,7 @@ Define and exercise a provider-neutral path that:
 2. represents a proven task-specific workflow gap as a validated dynamic loop
    blueprint and a proven responsibility gap as an existing
    `dynamic-agent-blueprint/v1`;
-3. materializes sanitized, immutable run artifacts under
+3. materializes sanitized, immutable, repository-tracked run artifacts under
    `.collab/artifacts/<work-id>/<run-id>/` while keeping mutable state under
    `.collab/memory/**`;
 4. records worktree, authority, topology, evidence, sensitivity, lifecycle,
@@ -45,7 +45,7 @@ Define and exercise a provider-neutral path that:
 | `artifacts/{agent-loop,agents}/README.md` | Clarify reusable, loop-local, dynamic, assignment, and generated-artifact boundaries.                          |
 | `docs/{architecture,operations}/**`       | Route future runs to the new boundary without expanding `AGENTS.md`.                                           |
 | `governance/**`                           | Treat `.collab/artifacts/**` as generated output and prevent source imports or reusable-agent ownership there. |
-| `.collab/artifacts/**`                    | Materialize one ignored, sanitized bundle for this task after tracked contracts validate.                      |
+| `.collab/artifacts/**`                    | Materialize one tracked, sanitized bundle for this task after contracts validate.                              |
 
 No application module, workspace manifest, TypeScript project reference,
 public package export, Git ref, provider Issue, or Orca Task is changed.
@@ -118,6 +118,6 @@ npm run fitness
   provider effects not selected here.
 - Roll back by removing the new report-only packages and their links together;
   never leave a manifest format advertised without its validator.
-- The ignored `.collab/artifacts` bundle may be retained with a settlement
-  checkpoint or removed as reproducible local evidence. It is never restored
-  into `.collab/memory` and never committed as reusable source.
+- The tracked `.collab/artifacts` bundle may be retained as immutable execution
+  evidence or superseded by a successor bundle. It is never restored into
+  `.collab/memory` and never treated as reusable source.
