@@ -39,6 +39,12 @@ When Orca orchestration is the execution surface:
   rejected report;
 - keep later phase gates unresolved even when their task definitions already
   exist.
+- keep the direct successor closed while a current-execution Dispatch,
+  terminal, claim, release, or resource disposition is pending, unknown,
+  rejected without reconciliation, or incompatible with canonical state;
+- allow output acceptance to remain recorded while routing unresolved runtime
+  settlement to `blocked_external` or `replan_required` rather than rewriting
+  the validator verdict.
 
 ## Report
 

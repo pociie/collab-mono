@@ -16,6 +16,13 @@ DISPATCH_STATES = {"active", "settled", "inactive", "unknown"}
 OWNERSHIP_STATES = {"owned", "external", "unknown"}
 TERMINAL_PRESENCE = {"present", "absent", "unknown"}
 RELEASE_STATES = {"not_requested", "pending", "unknown", "completed", "retained"}
+RELEASE_OUTCOMES = {"not_attempted", "pending", "accepted", "rejected", "unknown"}
+RECONCILIATION_DISPOSITIONS = {
+    "unresolved",
+    "classified_stale_metadata",
+    "released",
+    "retained",
+}
 WORKER_CLASSES = (
     "currentActiveOwned",
     "currentSettledReleasable",
@@ -24,6 +31,7 @@ WORKER_CLASSES = (
     "currentStaleRetentionMetadata",
     "currentReleasePending",
     "currentReleaseUnknown",
+    "currentReleaseRejectedSettled",
     "currentTerminalPresenceUnknown",
     "otherPhase",
     "unboundStaleRetentionMetadata",
@@ -52,8 +60,11 @@ def load_document(source: str) -> dict[str, Any]:
 
 def validate(document: dict[str, Any]) -> list[str]:
     errors: list[str] = []
-    if document.get("schemaVersion") != "phase-runtime-observation/v1":
-        errors.append("schemaVersion must be phase-runtime-observation/v1")
+    if document.get("schemaVersion") not in {
+        "phase-runtime-observation/v1",
+        "phase-runtime-observation/v2",
+    }:
+        errors.append("schemaVersion must be phase-runtime-observation/v1 or v2")
     for key in ("capturedAt", "sourceRef", "sourceDigest", "phase", "tasks", "workers"):
         if key not in document:
             errors.append(f"{key} is required")
@@ -103,6 +114,46 @@ def validate(document: dict[str, Any]) -> list[str]:
             errors.append(f"workers[{index}].terminalPresence is unknown")
         if worker.get("releaseState") not in RELEASE_STATES:
             errors.append(f"workers[{index}].releaseState is unknown")
+        if document.get("schemaVersion") == "phase-runtime-observation/v2":
+            for key in (
+                "releaseAttempted",
+                "releaseOutcome",
+                "terminalPresenceEvidenceRef",
+                "resourceOwnerRef",
+                "reconciliationDisposition",
+            ):
+                if key not in worker:
+                    errors.append(f"workers[{index}].{key} is required by v2")
+            if worker.get("releaseOutcome") not in RELEASE_OUTCOMES:
+                errors.append(f"workers[{index}].releaseOutcome is unknown")
+            if (
+                worker.get("releaseOutcome") == "not_attempted"
+                and worker.get("releaseAttempted") is not False
+            ) or (
+                worker.get("releaseOutcome") in {"pending", "accepted", "rejected"}
+                and worker.get("releaseAttempted") is not True
+            ):
+                errors.append(
+                    f"workers[{index}].releaseAttempted does not match releaseOutcome"
+                )
+            if worker.get("reconciliationDisposition") not in RECONCILIATION_DISPOSITIONS:
+                errors.append(f"workers[{index}].reconciliationDisposition is unknown")
+            if worker.get("releaseOutcome") == "rejected" and not worker.get(
+                "releaseRejectionCode"
+            ):
+                errors.append(
+                    f"workers[{index}].releaseRejectionCode is required for rejected release"
+                )
+            if worker.get("reconciliationDisposition") == "classified_stale_metadata":
+                if worker.get("releaseOutcome") != "rejected":
+                    errors.append(
+                        f"workers[{index}].classified_stale_metadata requires rejected release"
+                    )
+                for key in ("reconciliationRef", "wakeConditionRef"):
+                    if not worker.get(key):
+                        errors.append(
+                            f"workers[{index}].{key} is required for stale metadata reconciliation"
+                        )
         if isinstance(worker.get("resourceId"), str):
             resource_ids.append(worker["resourceId"])
     if len(resource_ids) != len(set(resource_ids)):
@@ -115,6 +166,7 @@ def classify_worker(
 ) -> str:
     dispatch_state = worker.get("dispatchState")
     terminal_presence = worker.get("terminalPresence")
+    release_outcome = worker.get("releaseOutcome")
 
     if task is None:
         if worker.get("releaseState") == "pending":
@@ -132,9 +184,23 @@ def classify_worker(
         return "currentExternalTerminal"
     if terminal_presence == "unknown" or worker.get("ownershipState") == "unknown":
         return "currentTerminalPresenceUnknown"
-    if worker.get("releaseState") == "pending":
+    if release_outcome == "pending" or worker.get("releaseState") == "pending":
         return "currentReleasePending"
-    if worker.get("releaseState") == "unknown":
+    if release_outcome == "unknown" or worker.get("releaseState") == "unknown":
+        return "currentReleaseUnknown"
+    if release_outcome == "rejected":
+        if (
+            worker.get("reconciliationDisposition") == "classified_stale_metadata"
+            and worker.get("reconciliationRef")
+            and worker.get("wakeConditionRef")
+            and dispatch_state in {"settled", "inactive"}
+            and terminal_presence == "absent"
+        ):
+            return "currentStaleRetentionMetadata"
+        if dispatch_state in {"settled", "inactive"} and terminal_presence == "absent":
+            return "currentReleaseRejectedSettled"
+        return "currentReleaseUnknown"
+    if release_outcome == "accepted" and terminal_presence != "absent":
         return "currentReleaseUnknown"
     if worker.get("releaseState") == "completed" and terminal_presence != "absent":
         return "currentReleaseUnknown"
@@ -193,7 +259,11 @@ def project(document: dict[str, Any]) -> dict[str, Any]:
         )
 
     return {
-        "schemaVersion": "phase-runtime-projection/v1",
+        "schemaVersion": (
+            "phase-runtime-projection/v2"
+            if document.get("schemaVersion") == "phase-runtime-observation/v2"
+            else "phase-runtime-projection/v1"
+        ),
         "status": "report_only",
         "phaseId": phase_id,
         "phaseRevision": phase_revision,

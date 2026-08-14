@@ -3,6 +3,7 @@
   "catalogVersion": 1,
   "status": "report_only",
   "contractRef": "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
+  "operationCatalogRef": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
   "authorityEffect": "none",
   "workPurposes": [
     "explain",

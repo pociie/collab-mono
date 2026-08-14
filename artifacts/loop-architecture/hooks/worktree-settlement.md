@@ -76,6 +76,14 @@ For a proposed writer:
    canonical facts diverge.
 8. Resume only after checkpoint freshness, claims, lifecycle, and external
    effects agree.
+9. Treat `worker-stop`, terminal absence, and worker release as three separate
+   observations. Preserve the exact release attempt and typed rejection.
+10. When release is rejected after Dispatch stop, return
+    `require_lifecycle_reconciliation`; do not mark the resource released or
+    stale solely from terminal absence.
+11. Permit stale-metadata classification only after a separate owner-bound
+    reconciliation proves no live process/claim and names the provider
+    limitation plus wake condition.
 
 ## Retire Or Preserve
 

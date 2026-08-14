@@ -52,6 +52,14 @@ Mode selection does not determine model strength, provider, workspace
 authority, tool access, commit authority, or release permission. Those remain
 separate policy decisions.
 
+Use [AI Execution Mode Operation Governance](./ai-execution-mode-operation-governance.md)
+and its
+[operation catalog](../package/ai-execution-mode-operation-catalog.json) after
+classification to bind objective selection facts, context and plan policies,
+mode-specific command capability families, architecture compatibility,
+mid-work reassessment, and checkpoint recovery. The operation profiles remain
+report-only and do not widen the authority defined here.
+
 Resolve model strength, reasoning, service tier, estimates, and escalation
 through [Model Cost Routing Governance](model-cost-routing-governance.md).
 Mode and role may supply workload evidence but never a fixed effective model.

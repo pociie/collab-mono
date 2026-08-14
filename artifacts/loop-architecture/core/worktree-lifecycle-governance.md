@@ -246,6 +246,25 @@ A worktree is retirement-ready only when:
 Terminal release, claim release, contribution retention, and worktree removal
 are four separate operations. Record each one.
 
+Use the following provider-resource combinations without collapsing their
+axes:
+
+| Dispatch            | Terminal | Release outcome           | Classification             |
+| ------------------- | -------- | ------------------------- | -------------------------- |
+| active              | present  | not attempted             | active owned resource      |
+| terminal            | present  | pending or unknown        | settlement blocking        |
+| terminal            | absent   | accepted                  | released only with receipt |
+| stopped or inactive | absent   | rejected                  | lifecycle divergence       |
+| terminal            | absent   | explicit retained receipt | intentional retention      |
+
+`worker-stop` is containment and terminal closure is a liveness observation;
+neither creates completion, release, or claim-settlement evidence. A release
+rejected because its Dispatch is inactive remains divergence even when the
+terminal is absent. Reclassify it as stale provider metadata only after an
+owner-bound reconciliation proves no live process or claim, preserves the
+rejection receipt, and names a wake condition. Unknown release or terminal
+state always blocks retirement.
+
 `abandon_preserving_evidence` is a terminal contribution disposition, not
 permission to delete dirty state. Preserve an approved checkpoint, retained
 ref, or classified artifact before lifecycle closure.

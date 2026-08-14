@@ -28,6 +28,12 @@ Raw `retained`, `active`, or Task-status counts are observations, not decisions.
 Capture each worker resource with its Task binding, dispatch state, ownership,
 terminal presence, release state, and explicit retention reason.
 
+Version 2 additionally captures whether release was attempted, its accepted,
+rejected, pending, or unknown outcome, a typed rejection code, terminal-presence
+evidence, resource owner, reconciliation disposition, and wake condition. It
+exists because `worker-stop`, terminal absence, and a retained provider row can
+otherwise be incorrectly collapsed into successful release.
+
 The projection assigns exactly one class:
 
 | Class                            | Meaning                                                         | Blocks current phase settlement |
@@ -39,6 +45,7 @@ The projection assigns exactly one class:
 | `currentStaleRetentionMetadata`  | current-phase retained row points to an absent settled terminal | no                              |
 | `currentReleasePending`          | release is pending, including for an unbound row                | yes                             |
 | `currentReleaseUnknown`          | release outcome is unknown, including for an unbound row        | yes                             |
+| `currentReleaseRejectedSettled`  | Dispatch and terminal settled but release was rejected          | yes, until owner reconciliation |
 | `currentTerminalPresenceUnknown` | terminal liveness or ownership cannot be established            | yes                             |
 | `otherPhase`                     | Task is bound to another phase or revision                      | no; use predecessor policy      |
 | `unboundStaleRetentionMetadata`  | unbound settled row has an absent terminal and resolved release | no                              |
@@ -48,6 +55,13 @@ An explicit retained disposition is not the same as a forgotten releasable
 worker. An external terminal is not coordinator-owned cleanup. A disconnected,
 non-writable terminal can support stale-metadata classification when the
 dispatch is already settled. Missing terminal evidence remains unknown.
+
+Release rejection is stronger than stale-row inference. A stopped/inactive
+Dispatch with an absent terminal and a rejected release remains
+`currentReleaseRejectedSettled`. It becomes `currentStaleRetentionMetadata`
+only after a separate reconciliation record binds the runtime owner, rejection
+evidence, absence of live process/claim, and wake condition. Neither class may
+be reported as successfully released.
 
 ## Adapter Mapping
 
@@ -87,5 +101,6 @@ phase snapshot. The snapshot and projection source digests must be retained in
 the transition evidence.
 
 Sanitized regression observations live in `examples/`. They represent stale
-retention metadata, mixed phase ownership, and an unknown release outcome; they
-do not encode current Run state.
+retention metadata, mixed phase ownership, an unknown release outcome, and a
+release rejected after coordinator containment; they do not encode current Run
+state or provider-private identifiers.
