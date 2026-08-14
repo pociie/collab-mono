@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const shouldWrite = args.includes('--apply');
 const hasConfirmation = args.includes('--confirm-source-approval-update');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const proposalPath = path.join(runDir, 'source-approval-update-proposal.json');
 const reportPath = path.join(runDir, 'source-approval-update-apply-report.json');
 

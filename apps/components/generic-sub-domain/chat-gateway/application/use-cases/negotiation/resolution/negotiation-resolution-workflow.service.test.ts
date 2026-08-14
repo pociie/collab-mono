@@ -221,7 +221,7 @@ describe('NegotiationResolutionWorkflowService', () => {
               id: 'response-1',
               responderId: 'user-1',
               response: {
-                direction: 'resources/plan 과 metrix-observer public report를 근거로 사용해줘.',
+                direction: 'docs/plan 과 metrix-observer public report를 근거로 사용해줘.',
               },
               createdAt: 2500,
             },

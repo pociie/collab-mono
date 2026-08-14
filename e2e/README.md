@@ -42,7 +42,7 @@ npm run test:chat-runtime --workspace @collab/e2e
 ```
 
 The live chat scenarios live in `resources/chat-runtime-quality-scenarios.json` and intentionally reference
-`resources/plan/` documents so the tests stay close to real planning and routing work.
+`docs/plan/` documents so the tests stay close to real planning and routing work.
 
 By default the live chat runtime check writes reproducible local artifacts under
 `.tmp/e2e/chat-runtime-quality`. CI smoke profiles set

@@ -46,7 +46,7 @@ describe('runtime filesystem sandbox', () => {
     const sandbox = RuntimeFilesystemSandbox.resolve(
       {
         workspaceRoot: '/workspace/project',
-        artifactRoot: '/workspace/project/.collab.artifact',
+        artifactRoot: '/workspace/project/.collab/artifacts',
         toolPolicy: {
           workspaceEdit: 'allowed',
           approvedRoots: ['/workspace/project'],
@@ -175,9 +175,9 @@ describe('runtime filesystem sandbox', () => {
     const sandbox = resolveRuntimeFilesystemSandboxPolicy(
       {
         workspaceRoot: '/workspace/project',
-        artifactRoot: '/workspace/project/.collab.artifact',
+        artifactRoot: '/workspace/project/.collab/artifacts',
         sessionRoot: '/workspace/project/.collab/memory',
-        tempRoot: '/workspace/project/.collab.artifact/tmp',
+        tempRoot: '/workspace/project/.collab/runtime/tmp',
         toolPolicy: {
           workspaceEdit: 'allowed',
           approvedRoots: ['/workspace/project'],
@@ -199,7 +199,7 @@ describe('runtime filesystem sandbox', () => {
         expect.objectContaining({
           kind: 'artifact',
           access: 'read_only',
-          root: '/workspace/project/.collab.artifact',
+          root: '/workspace/project/.collab/artifacts',
         }),
         expect.objectContaining({
           kind: 'session',
@@ -209,11 +209,11 @@ describe('runtime filesystem sandbox', () => {
         expect.objectContaining({
           kind: 'temp',
           access: 'ephemeral_write',
-          root: '/workspace/project/.collab.artifact/tmp',
+          root: '/workspace/project/.collab/runtime/tmp',
         }),
       ]),
     );
-    expect(sandbox.readRoots).toContain('/workspace/project/.collab.artifact/tmp');
+    expect(sandbox.readRoots).toContain('/workspace/project/.collab/runtime/tmp');
     expect(sandbox.writeRoots).toEqual(['/workspace/project']);
     expect(
       runtimeFilesystemMountForPath(sandbox, '/workspace/project/.collab/memory/handoff.json'),
@@ -226,7 +226,7 @@ describe('runtime filesystem sandbox', () => {
     const sandbox = resolveRuntimeFilesystemSandboxPolicy(
       {
         workspaceRoot: '/workspace/project',
-        artifactRoot: '/workspace/project/.collab.artifact',
+        artifactRoot: '/workspace/project/.collab/artifacts',
         sessionRoot: '/workspace/project/.collab/memory',
         toolPolicy: {
           approvedRoots: ['/workspace/project'],
@@ -253,7 +253,7 @@ describe('runtime filesystem sandbox', () => {
     const sandbox = resolveRuntimeFilesystemSandboxPolicy(
       {
         workspaceRoot: '/workspace/project',
-        artifactRoot: '/workspace/project/.collab.artifact',
+        artifactRoot: '/workspace/project/.collab/artifacts',
         toolPolicy: {
           approvedRoots: ['/workspace/project'],
         },
@@ -274,7 +274,7 @@ describe('runtime filesystem sandbox', () => {
     expect(inventory.mounts()).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
+        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab/artifacts' }),
       ]),
     );
     expect(inventory.mounts()).not.toEqual(
@@ -283,7 +283,7 @@ describe('runtime filesystem sandbox', () => {
     expect(JSON.parse(inventory.environmentValue())).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab.artifact' }),
+        expect.objectContaining({ kind: 'artifact', root: '/workspace/project/.collab/artifacts' }),
       ]),
     );
   });

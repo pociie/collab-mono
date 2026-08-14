@@ -7,10 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const reportPath = 'resources/fixtures/metrics/refactor-coupling-report.json';
-const markdownPath = 'resources/fixtures/metrics/refactor-coupling-report.md';
-const governanceReportPath = '.tmp/governance/refactor-coupling/report.json';
-const governanceMarkdownPath = '.tmp/governance/refactor-coupling/report.md';
+const reportPath = '.tmp/governance/refactor-coupling/report.json';
+const markdownPath = '.tmp/governance/refactor-coupling/report.md';
 const observerPublicJson = 'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json';
 const failOnError = process.argv.includes('--fail-on-error');
 
@@ -80,13 +78,10 @@ function main() {
 
   writeFileSync(absolute(reportPath), `${JSON.stringify(merged, null, 2)}\n`);
   writeFileSync(absolute(markdownPath), markdownFor(merged));
-  ensureDirectory(dirname(absolute(governanceReportPath)));
-  writeFileSync(absolute(governanceReportPath), `${JSON.stringify(merged, null, 2)}\n`);
-  writeFileSync(absolute(governanceMarkdownPath), markdownFor(merged));
   ensureDirectory(dirname(absolute(observerPublicJson)));
   writeFileSync(absolute(observerPublicJson), `${JSON.stringify(merged, null, 2)}\n`);
   console.log(`Refactor fitness results merged: ${reportPath}`);
-  console.log(`Governance refactor fitness results merged: ${governanceReportPath}`);
+  console.log(`Governance refactor fitness results merged: ${reportPath}`);
 
   if (failOnError && fitness.some(result => result.status === 'fail')) {
     process.exitCode = 1;

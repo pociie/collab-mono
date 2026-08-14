@@ -7,7 +7,7 @@ const repoRoot = path.resolve(scriptDir, '../../../..');
 const args = process.argv.slice(2);
 const runId =
   args.find(arg => !arg.startsWith('--')) || '2026-07-11-figma-settings-evidence-discovery';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'design-settings-label-leak-audit.json');
 const markdownPath = path.join(runDir, 'design-settings-label-leak-audit.md');
 

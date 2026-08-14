@@ -13,7 +13,7 @@ const shouldRevert = args.includes('--revert');
 const hasApplyConfirmation = args.includes('--confirm-source-apply-work');
 const hasRevertConfirmation = args.includes('--confirm-source-revert-work');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const packetsPath = path.join(runDir, 'source-apply-work-packets.json');
 const approvalPath = path.join(runDir, 'source-apply-approval.json');
 const previousApplyReportPath = path.join(runDir, 'source-apply-work-report.json');

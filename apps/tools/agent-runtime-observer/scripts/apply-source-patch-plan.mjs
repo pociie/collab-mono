@@ -11,7 +11,7 @@ const shouldRevert = args.includes('--revert');
 const hasApplyConfirmation = args.includes('--confirm-source-apply');
 const hasRevertConfirmation = args.includes('--confirm-source-revert');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const planPath = path.join(runDir, 'source-patch-plan.json');
 const applyReportPath = path.join(runDir, 'source-apply-report.json');
 const approvalPath = path.join(runDir, 'source-apply-approval.json');

@@ -96,7 +96,7 @@ const parentImageConcepts = Array.from({ length: 10 }, (_, index) => ({
   title: `기존 상관관계 참고 시안 ${index + 1}`,
   rationale: `기존 방향의 구조적 표현 ${index + 1}을 비교하기 위한 provider 참고 이미지입니다.`,
   altDescription: `상관관계 그래프 참고 시안 ${index + 1}`,
-  artifactRef: `resources/artifacts/design-editor/smoke/parent-image-${index + 1}.png`,
+  artifactRef: `.collab/runtime/design-editor/smoke/parent-image-${index + 1}.png`,
   mimeType: 'image/png',
   width: 1440,
   height: 900,
@@ -197,7 +197,7 @@ const toolSettings = {
 };
 editorUrl.searchParams.set('toolSettings', encodeURIComponent(JSON.stringify(toolSettings)));
 
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-variant-placement-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-variant-placement-smoke.png');
 const qualityScreenshotPath = path.join(
@@ -479,7 +479,7 @@ function createFollowUpChildSet(body) {
     title: `선택 방향 후속 시안 ${index + 1}`,
     rationale: `선택된 provider 이미지의 의미 계보를 유지하면서 구조와 강조를 달리한 후속 시안 ${index + 1}입니다.`,
     altDescription: `선택 방향에서 파생된 상관관계 그래프 후속 시안 ${index + 1}`,
-    artifactRef: `resources/artifacts/design-editor/smoke/child-image-${index + 1}.png`,
+    artifactRef: `.collab/runtime/design-editor/smoke/child-image-${index + 1}.png`,
     mimeType: 'image/png',
     width: 1440,
     height: 900,

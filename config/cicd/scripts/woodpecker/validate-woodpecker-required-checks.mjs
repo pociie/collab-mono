@@ -138,6 +138,7 @@ if (manifest) {
   );
 
   const expectedPrSteps = [
+    'branch-policy',
     'loop-architecture',
     'quality',
     'fitness',
@@ -145,6 +146,7 @@ if (manifest) {
     'test',
     'coverage',
     'build',
+    'governance-policy',
   ];
   const prSteps = new Set(
     allEntries.filter(entry => entry.group === 'pullRequestMerge').map(entry => entry.step),

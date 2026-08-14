@@ -3,7 +3,7 @@
 // tsc 단독 빌드는 .sql 파일을 dist로 복사하지 않으므로, 런타임에서 안정적으로 적용되도록
 // DDL을 TS 상수로 인라인한다. 이 문자열이 스키마의 단일 원천이다.
 //
-// 설계 문서: resources/plan/context-engineering-session-store.md §3
+// 설계 문서: docs/plan/context-engineering-session-store.md §3
 
 export const CHAT_SESSION_SCHEMA_V3_DDL = `
 CREATE TABLE IF NOT EXISTS runtime_schema_version (

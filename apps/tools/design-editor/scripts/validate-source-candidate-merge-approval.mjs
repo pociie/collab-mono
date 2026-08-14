@@ -17,7 +17,7 @@ const runId =
   args.find(arg => !arg.startsWith('--')) || '2026-07-09-module-priority-preview-scaffold';
 const artifactRoot =
   args.find(arg => arg.startsWith('--artifact-root='))?.slice('--artifact-root='.length) ??
-  '.collab.artifact/tools/design-editor/runs';
+  '.collab/runtime/design-editor/runs';
 const runDir = path.resolve(repoRoot, artifactRoot, runId);
 const reportPath = path.join(runDir, 'source-candidate-merge-approval-validation-report.json');
 const markdownPath = path.join(runDir, 'source-candidate-merge-approval-validation-report.md');

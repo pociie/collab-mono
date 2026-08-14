@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
-const artifactRoot = 'resources/artifacts/design-editor';
+const artifactRoot = '.collab/runtime/design-editor';
 const runsRoot = path.join(repoRoot, artifactRoot, 'runs');
 const activeRunId = process.argv[2] || '2026-07-09-module-priority-preview-scaffold';
 const outputPath = path.join(repoRoot, artifactRoot, 'run-index.json');
@@ -126,7 +126,7 @@ async function summarizeRun(runId, manifest) {
         ? 'reviewable-pending-source-approval'
         : 'reviewable-source-approval-updated',
     app: 'apps/tools/agent-runtime-observer/',
-    pilot: 'resources/plan/design/pilots/agent-runtime-observer/',
+    pilot: 'docs/plan/design/pilots/agent-runtime-observer/',
     counts: {
       requests: manifest.counts.requests,
       tasks: manifest.counts.tasks,
@@ -365,22 +365,22 @@ const index = {
   planReferences: [
     {
       id: 'frontend-design-loop-editor-development-plan',
-      path: 'resources/plan/design/frontend-design-loop-editor-development-plan.md',
+      path: 'docs/plan/design/frontend-design-loop-editor-development-plan.md',
       role: 'primary design editor loop plan',
     },
     {
       id: 'design-loop-responsibility-extension-reference',
-      path: 'resources/plan/design/design-loop-responsibility-extension-reference.md',
+      path: 'docs/plan/design/design-loop-responsibility-extension-reference.md',
       role: 'capability gap and loop responsibility decision reference',
     },
     {
       id: 'design-planning-index',
-      path: 'resources/plan/design/README.md',
+      path: 'docs/plan/design/README.md',
       role: 'source-managed document and artifact navigation index',
     },
     {
       id: 'pilot-agent-runtime-observer',
-      path: 'resources/plan/design/pilots/agent-runtime-observer/README.md',
+      path: 'docs/plan/design/pilots/agent-runtime-observer/README.md',
       role: 'pilot app scope, component priority, and exit criteria',
     },
   ],

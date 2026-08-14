@@ -68,7 +68,7 @@ function session(
       dissentCount: 0,
       unresolvedRisks: [],
       decision: 'request_context',
-      recommendations: ['resources/plan 을 context evidence로 추가하세요.'],
+      recommendations: ['docs/plan 을 context evidence로 추가하세요.'],
     },
     createdAt: 1000,
     updatedAt: 1000,
@@ -244,7 +244,7 @@ describe('CoordinationWorkflowService', () => {
     setup.service.submitResponse(c, {
       sessionId: 'coordination-1',
       responderId: 'user-1',
-      response: { direction: 'resources/plan 을 기준으로 진행해줘.' },
+      response: { direction: 'docs/plan 을 기준으로 진행해줘.' },
     });
 
     expect(setup.clock.now).toHaveBeenCalledOnce();

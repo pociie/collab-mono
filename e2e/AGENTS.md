@@ -17,4 +17,4 @@ This package owns Collab user-level and cross-module end-to-end contract tests.
 - Live model or WebSocket prompt flows must be isolated from default contract tests.
 - Scenario resources should make coverage visible and should not overfit to workspace edit only.
 - Live LightRAG/chat-runtime tests are opt-in through `COLLAB_E2E_LIVE`, `COLLAB_E2E_LIVE_RAG`, or `COLLAB_E2E_LIVE_CHAT`.
-- Plan-backed scenarios should reference concrete files under `resources/plan/` through `planRefs`.
+- Plan-backed scenarios should reference concrete files under `docs/plan/` through `planRefs`.

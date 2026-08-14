@@ -121,7 +121,7 @@ async function main() {
       '현재 상관관계 데이터와 레이블을 유지하면서 분포와 이상치를 더 명확하게 비교할 수 있는 이미지 시안을 만들어줘.',
     'prompt',
   );
-  const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+  const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
   const reportPath = path.join(runDir, 'paid-image-provider-e2e.json');
   const screenshotPath = path.join(runDir, 'paid-image-provider-e2e.png');
   await mkdir(runDir, { recursive: true });

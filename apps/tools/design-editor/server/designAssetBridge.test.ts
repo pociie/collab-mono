@@ -99,7 +99,7 @@ async function temporaryRepo() {
 }
 
 async function writeImageFixture(repoRoot: string, runId: string, appId: string) {
-  const runRoot = join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+  const runRoot = join(repoRoot, '.collab/runtime/design-editor/runs', runId);
   const imageRoot = join(runRoot, 'image-concepts');
   await mkdir(imageRoot, { recursive: true });
   const bytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);

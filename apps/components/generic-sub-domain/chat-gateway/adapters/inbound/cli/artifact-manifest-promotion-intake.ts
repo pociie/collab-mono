@@ -94,7 +94,11 @@ export async function createArtifactManifestPromotionIntakeReport(
   };
 
   if (config.outputPath) {
-    await writeFile(resolve(config.outputPath), `${JSON.stringify(report.promotionIntakeDraft, null, 2)}\n`, 'utf8');
+    await writeFile(
+      resolve(config.outputPath),
+      `${JSON.stringify(report.promotionIntakeDraft, null, 2)}\n`,
+      'utf8',
+    );
   }
   return report;
 }
@@ -129,8 +133,9 @@ function observeMaterial(
     const contextPolicyKeys = stringArray(artifactPolicySummary?.['contextPolicyKeys']);
     const toolPolicyKeys = stringArray(artifactPolicySummary?.['toolPolicyKeys']);
     const handoffPolicyKeys = stringArray(artifactPolicySummary?.['handoffPolicyKeys']);
-    const observed = Boolean(artifactPolicySummary)
-      && (contextPolicyKeys.length + toolPolicyKeys.length + handoffPolicyKeys.length > 0);
+    const observed =
+      Boolean(artifactPolicySummary) &&
+      contextPolicyKeys.length + toolPolicyKeys.length + handoffPolicyKeys.length > 0;
     return {
       material,
       observed,
@@ -195,7 +200,9 @@ function observeGrantSourceBoundary(
       requiredApprovalCount: numberValue(summary['requiredApprovalCount']),
       toolGrantPolicyDecision: stringValue(summary['toolGrantPolicyDecision']) ?? 'not_recorded',
     },
-    missingReason: selectedAgentBoundaryObserved ? undefined : 'selected_agent_grant_boundary_not_observed',
+    missingReason: selectedAgentBoundaryObserved
+      ? undefined
+      : 'selected_agent_grant_boundary_not_observed',
   };
 }
 
@@ -220,7 +227,8 @@ function draftForObservation(
       promotionDecision: 'reject_or_defer',
       decisionClassification,
       selectedArchitecturePattern: 'generator_validator',
-      architectureRationale: 'generator_validator fits because the TypeScript runner checks whether the selected artifact material is present in CLI evidence before any behavior work is selected.',
+      architectureRationale:
+        'generator_validator fits because the TypeScript runner checks whether the selected artifact material is present in CLI evidence before any behavior work is selected.',
       ownerModule: 'harness-plan-workflow',
       changedArtifact: `${observation.material} evidence selection`,
       acceptanceScenario: `CLI runtime manifest evidence does not show ${observation.material}; behavior promotion is deferred.`,
@@ -235,8 +243,10 @@ function draftForObservation(
         'synthesis_reviewer defers artifact behavior promotion until material evidence appears.',
       ],
       typescriptHandoffTarget: 'not_applicable_support_only',
-      moduleExecutionFlowBinding: 'runtime preparation -> manifest diagnostic -> CLI patch evidence summary',
-      typescriptTestScope: 'no product test; selected artifact material was not observed in evidence',
+      moduleExecutionFlowBinding:
+        'runtime preparation -> manifest diagnostic -> CLI patch evidence summary',
+      typescriptTestScope:
+        'no product test; selected artifact material was not observed in evidence',
       localEvidenceRefs: [
         cliEvidencePath,
         'docs/plan/harness/artifact-component-promotion-follow-up.md',
@@ -250,7 +260,8 @@ function draftForObservation(
       runtimeImpact: 'none',
       publicSurfaceImpact: 'none',
       patchEvidencePlan: 'not_required until named artifact material appears',
-      testJustification: 'No product test is justified because no behavior change or proven regression is selected.',
+      testJustification:
+        'No product test is justified because no behavior change or proven regression is selected.',
       validationCommands: [validationCommand],
       nonOwnerRules: nonOwnerRules(),
       nextPacket: 'reject or defer artifact promotion until named material evidence appears',
@@ -262,7 +273,8 @@ function draftForObservation(
     promotionDecision: 'ask_user_for_decision',
     decisionClassification,
     selectedArchitecturePattern: 'generator_validator',
-    architectureRationale: 'generator_validator fits because the TypeScript runner found named artifact material, but a human/project decision is still required before report-only material can change runtime behavior.',
+    architectureRationale:
+      'generator_validator fits because the TypeScript runner found named artifact material, but a human/project decision is still required before report-only material can change runtime behavior.',
     ownerModule: 'harness-plan-workflow',
     changedArtifact: `${observation.material} behavior target selection`,
     acceptanceScenario: `CLI runtime manifest evidence shows ${observation.material}; select the behavior target before opening a module feature slice.`,
@@ -287,8 +299,10 @@ function draftForObservation(
       'synthesis_reviewer asks for target owner, execution flow, consumer-chain proof, acceptance scenario, and runtime impact.',
     ],
     typescriptHandoffTarget: 'agent-runtime',
-    moduleExecutionFlowBinding: 'runtime preparation -> manifest diagnostic -> artifact behavior target decision',
-    typescriptTestScope: 'targeted question: choose focused agent-runtime or chat-gateway behavior test after selecting behavior target',
+    moduleExecutionFlowBinding:
+      'runtime preparation -> manifest diagnostic -> artifact behavior target decision',
+    typescriptTestScope:
+      'targeted question: choose focused agent-runtime or chat-gateway behavior test after selecting behavior target',
     localEvidenceRefs: [
       cliEvidencePath,
       'docs/plan/harness/artifact-component-promotion-follow-up.md',
@@ -303,7 +317,8 @@ function draftForObservation(
     runtimeImpact: 'report_only',
     publicSurfaceImpact: 'none',
     patchEvidencePlan: 'not_required until behavior target selects patch or feature work',
-    testJustification: 'No product test is justified until the behavior target and changed TypeScript artifact are selected.',
+    testJustification:
+      'No product test is justified until the behavior target and changed TypeScript artifact are selected.',
     validationCommands: [validationCommand],
     nonOwnerRules: nonOwnerRules(),
     nextPacket: 'targeted question for artifact component promotion behavior target',
@@ -328,12 +343,12 @@ function runtimeGrantSourceObservationSignal(
 function decisionClassificationForObservation(
   observation: ArtifactManifestPromotionMaterialObservation,
 ): ArtifactManifestPromotionDecisionClassification {
-  return observation.observed
-    ? 'behavior_target_decision_required'
-    : 'material_absent';
+  return observation.observed ? 'behavior_target_decision_required' : 'material_absent';
 }
 
-function evidenceSummary(evidence: Record<string, number | string | boolean | readonly string[]>): string {
+function evidenceSummary(
+  evidence: Record<string, number | string | boolean | readonly string[]>,
+): string {
   const entries = Object.entries(evidence).sort(([left], [right]) => left.localeCompare(right));
   if (!entries.length) return 'none';
   return entries.map(([key, value]) => `${key}:${evidenceValueSummary(value)}`).join(',');
@@ -349,13 +364,13 @@ function nonOwnerRules(): readonly string[] {
     'conversation must not load artifact packages or select runtime skills/tools.',
     'chat-gateway must not turn artifact package refs into runtime policy or public socket payloads.',
     'agent-runtime must not enforce report-only artifact diagnostics without an accepted policy slice.',
-    'resources/artifacts must remain package material until a TypeScript owner accepts behavior.',
+    'artifacts packages must remain package material until a TypeScript owner accepts behavior.',
   ];
 }
 
 function objectValue(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : undefined;
 }
 
@@ -399,7 +414,9 @@ export function parseArtifactManifestPromotionIntakeArgs(
   const material = options['--material'];
   if (!cliEvidencePath) throw new Error('--cli-evidence is required.');
   if (!isArtifactPromotionMaterial(material)) {
-    throw new Error('--material must be one of artifact_policies, skill_packages, assistant_hooks, mcp_capability_snapshots.');
+    throw new Error(
+      '--material must be one of artifact_policies, skill_packages, assistant_hooks, mcp_capability_snapshots.',
+    );
   }
   return {
     cliEvidencePath,
@@ -408,11 +425,15 @@ export function parseArtifactManifestPromotionIntakeArgs(
   };
 }
 
-function isArtifactPromotionMaterial(value: string | undefined): value is ArtifactPromotionMaterial {
-  return value === 'artifact_policies'
-    || value === 'skill_packages'
-    || value === 'assistant_hooks'
-    || value === 'mcp_capability_snapshots';
+function isArtifactPromotionMaterial(
+  value: string | undefined,
+): value is ArtifactPromotionMaterial {
+  return (
+    value === 'artifact_policies' ||
+    value === 'skill_packages' ||
+    value === 'assistant_hooks' ||
+    value === 'mcp_capability_snapshots'
+  );
 }
 
 export const ARTIFACT_MANIFEST_PROMOTION_INTAKE_USAGE = `Usage:

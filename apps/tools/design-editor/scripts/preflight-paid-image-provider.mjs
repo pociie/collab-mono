@@ -125,7 +125,7 @@ async function main() {
     policy,
     generatedAt: new Date().toISOString(),
   });
-  const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+  const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
   const reportPath = path.join(runDir, 'paid-image-provider-preflight.json');
   await mkdir(runDir, { recursive: true });
   await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');

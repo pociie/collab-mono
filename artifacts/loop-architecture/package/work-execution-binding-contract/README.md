@@ -73,7 +73,8 @@ digests.
 
 - Reusable contracts and profiles live under `artifacts/**`.
 - Mutable callback mappings, live claims, provider locators, and retry state
-  live under ignored `.collab/memory/**`.
+  live under private-by-default `.collab/memory/**` and never enter the tracked
+  `shared/**` projection.
 - Sanitized immutable receipts and execution artifacts live under tracked
   `.collab/artifacts/<work>/<run>/**`.
 - Public PR text may carry opaque `instructionRef`, `workRef`, and `bindingId`,

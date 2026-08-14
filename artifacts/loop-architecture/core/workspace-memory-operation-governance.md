@@ -17,15 +17,21 @@ Use exactly two distinct local roles:
 - `<task-root>/.collab/archive/worktree-memory/<capture-id>` is an ignored,
   local, non-authoritative preservation root.
 
+One repository-visible projection role is also available:
+
+- `<worktree>/.collab/memory/shared/<source-namespace>/**` is a tracked,
+  sanitized, portable, non-authoritative publication projection.
+
 The preservation root is never searched as a runtime fallback. A collector
 must reject a destination equal to, inside, or resolving through the active
 `.collab/memory` root. A runtime must not discover, import, mirror, or select an
 archive as a second source of truth.
 
-Tracked reports and knowledge contain only sanitized metadata and reusable
-claims. Raw classified evidence belongs in an approved content store or a
-reviewed local archive, never `artifacts/knowledge/**`, `docs/**`, or another
-tracked path.
+Tracked reports, knowledge, and `memory/shared/**` projections contain only
+sanitized metadata and reusable claims. Raw classified evidence belongs in an
+approved content store or a reviewed local archive, never
+`artifacts/knowledge/**`, `docs/**`, `memory/shared/**`, or another tracked
+path.
 
 ## Separate State Axes
 
@@ -156,6 +162,13 @@ applicability, limitations, retrieval cues, refresh triggers, and
 non-authority scope. Do not publish raw prompts, transcripts, private
 reasoning, secret candidates, full environment dumps, machine-specific paths,
 or provider handles that are not necessary to understand the claim.
+
+Repository-local workspace memory publication uses only
+`.collab/memory/shared/<source-namespace>/**`. It requires metadata-only
+inventory, stable source digests, no restricted candidate, explicit source
+namespace preservation, and repository fitness. Publication never copies a
+peer root into the active runtime namespace and never grants assignment,
+approval, recovery, completion, or runtime authority.
 
 ## Retirement
 

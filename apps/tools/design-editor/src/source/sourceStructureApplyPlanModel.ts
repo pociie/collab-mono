@@ -89,9 +89,9 @@ export function sourceStructureApplyPlanFromPatchDecision(
           `source-structure revert ${proposal.id} --write-source`,
         ],
         requiredApprovalEvidence: [
-          `resources/artifacts/design-editor/runs/${patchProposal.runId}/source-structure-patch-decision-packet.json`,
-          `resources/artifacts/design-editor/runs/${patchProposal.runId}/source-structure-patch-proposal.json`,
-          `resources/artifacts/design-editor/runs/${patchProposal.runId}/source-structure-artifacts-schema-validation-report.json`,
+          `.collab/runtime/design-editor/runs/${patchProposal.runId}/source-structure-patch-decision-packet.json`,
+          `.collab/runtime/design-editor/runs/${patchProposal.runId}/source-structure-patch-proposal.json`,
+          `.collab/runtime/design-editor/runs/${patchProposal.runId}/source-structure-artifacts-schema-validation-report.json`,
         ],
         runtimeExpressionAcknowledgementRequired: proposal.requiresDynamicDataAcknowledgement,
         dynamicDataPolicy: 'preserve-runtime-values-outside-selected-target' as const,

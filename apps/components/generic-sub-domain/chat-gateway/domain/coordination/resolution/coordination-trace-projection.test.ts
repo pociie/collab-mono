@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CoordinationOutcome,
-} from '../outcome/coordination-outcome.js';
-import {
-  CoordinationTraceProjectionPlan,
-} from './coordination-trace-projection.js';
+import { CoordinationOutcome } from '../outcome/coordination-outcome.js';
+import { CoordinationTraceProjectionPlan } from './coordination-trace-projection.js';
 
 const session = {
   id: 'nego-1',
@@ -12,9 +8,11 @@ const session = {
   orchestratorRunId: 'orch-1',
   title: '추가 컨텍스트 필요',
   summary: '대상 문서가 필요합니다.',
-  responses: [{
-    response: { direction: 'resources/plan 내용을 근거로 사용해줘.' },
-  }],
+  responses: [
+    {
+      response: { direction: 'docs/plan 내용을 근거로 사용해줘.' },
+    },
+  ],
 };
 
 describe('CoordinationTraceProjectionPlan', () => {

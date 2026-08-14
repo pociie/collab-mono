@@ -23,27 +23,34 @@ describe('CoordinationOutcome', () => {
   });
 
   it('uses the latest coordination response as continuation evidence', () => {
-    const outcome = CoordinationOutcome.from({
-      ...session,
-      responses: [{
-        response: {
-          direction: 'resources/plan 내용을 근거로 사용해줘.',
-        },
-      }],
-    }, 'request_context');
+    const outcome = CoordinationOutcome.from(
+      {
+        ...session,
+        responses: [
+          {
+            response: {
+              direction: 'docs/plan 내용을 근거로 사용해줘.',
+            },
+          },
+        ],
+      },
+      'request_context',
+    );
 
     expect(outcome.finalAnswer()).toContain('조정 응답을 보완 컨텍스트로 반영');
-    expect(outcome.latestResponse()).toBe('resources/plan 내용을 근거로 사용해줘.');
+    expect(outcome.latestResponse()).toBe('docs/plan 내용을 근거로 사용해줘.');
     expect(outcome.continuationCommand({ primaryRunId: 'sub-1' })).toMatchObject({
       kind: 'resume_with_context_evidence',
       requestRefId: 'req-1',
       orchestratorRunId: 'orch-1',
       subAgentRunId: 'sub-1',
       coordinationId: 'nego-1',
-      loadedContext: [{
-        kind: 'coordination_response',
-        excerpt: 'resources/plan 내용을 근거로 사용해줘.',
-      }],
+      loadedContext: [
+        {
+          kind: 'coordination_response',
+          excerpt: 'docs/plan 내용을 근거로 사용해줘.',
+        },
+      ],
     });
   });
 
@@ -53,7 +60,8 @@ describe('CoordinationOutcome', () => {
     expect(outcome.primaryRunOutput()).toEqual({
       kind: 'text',
       summary: '대상 문서가 필요합니다.',
-      content: '조정 결과에 따라 작업 범위 수정을 수락했습니다. 후속 요청에서 수정된 범위를 기준으로 이어갈 수 있습니다.',
+      content:
+        '조정 결과에 따라 작업 범위 수정을 수락했습니다. 후속 요청에서 수정된 범위를 기준으로 이어갈 수 있습니다.',
       data: {
         coordinationId: 'nego-1',
         negotiationSessionId: 'nego-1',

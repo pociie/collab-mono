@@ -1,6 +1,6 @@
 // Context Inspection use-case — 결정론적 규칙으로 context 품질을 1차 판단한다.
 //
-// 설계 문서: resources/plan/context-engineering-context-inspection.md §4
+// 설계 문서: docs/plan/context-engineering-context-inspection.md §4
 
 import type {
   ContextInspectionReport,
@@ -13,24 +13,18 @@ import {
 } from '../../domain/context-package/index.js';
 
 export interface RuntimeContextInspectionReportAssembly {
-  assemble(input: {
-    readonly outcome: RuntimeContextInspectionOutcome;
-  }): ContextInspectionReport;
+  assemble(input: { readonly outcome: RuntimeContextInspectionOutcome }): ContextInspectionReport;
 }
 
-export class DefaultRuntimeContextInspectionReportAssembler
-implements RuntimeContextInspectionReportAssembly {
-  assemble(input: {
-    readonly outcome: RuntimeContextInspectionOutcome;
-  }): ContextInspectionReport {
+export class DefaultRuntimeContextInspectionReportAssembler implements RuntimeContextInspectionReportAssembly {
+  assemble(input: { readonly outcome: RuntimeContextInspectionOutcome }): ContextInspectionReport {
     return input.outcome.toReport();
   }
 }
 
 export class RuntimeContextInspectionRunner {
   constructor(
-    private readonly reportAssembler: RuntimeContextInspectionReportAssembly =
-      new DefaultRuntimeContextInspectionReportAssembler(),
+    private readonly reportAssembler: RuntimeContextInspectionReportAssembly = new DefaultRuntimeContextInspectionReportAssembler(),
   ) {}
 
   conduct(input: InspectContextInput): ContextInspectionReport {
@@ -41,9 +35,11 @@ export class RuntimeContextInspectionRunner {
   }
 }
 
-export function createInspectContextUseCase(dependencies: {
-  readonly reportAssembler?: RuntimeContextInspectionReportAssembly;
-} = {}): InspectContext {
+export function createInspectContextUseCase(
+  dependencies: {
+    readonly reportAssembler?: RuntimeContextInspectionReportAssembly;
+  } = {},
+): InspectContext {
   const runner = new RuntimeContextInspectionRunner(dependencies.reportAssembler);
 
   return {

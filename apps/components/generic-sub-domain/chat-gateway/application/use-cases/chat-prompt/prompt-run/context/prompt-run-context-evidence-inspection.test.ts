@@ -8,9 +8,7 @@ import type {
   RunTraceEvent,
   SubAgentRun,
 } from '../../../../../domain/prompt-run/index.js';
-import type {
-  RuntimeManifestSnapshot,
-} from '../../../../../domain/prompt-run/index.js';
+import type { RuntimeManifestSnapshot } from '../../../../../domain/prompt-run/index.js';
 import type { RunStatusSnapshot } from '../../../../../domain/prompt-run/index.js';
 import { inspectPromptRunContextEvidence } from './prompt-run-context-evidence-inspection.js';
 
@@ -66,7 +64,9 @@ function manifest(overrides: Partial<RuntimeManifestSnapshot> = {}): RuntimeMani
   };
 }
 
-function negotiation(overrides: Partial<CoordinationNegotiationSessionRecord> = {}): CoordinationNegotiationSessionRecord {
+function negotiation(
+  overrides: Partial<CoordinationNegotiationSessionRecord> = {},
+): CoordinationNegotiationSessionRecord {
   return {
     id: 'nego-1',
     requestRefId: 'req-1',
@@ -147,16 +147,20 @@ describe('prompt run context evidence inspection', () => {
       },
     });
 
-    const projection = inspectPromptRunContextEvidence(snapshot({
-      activeOrchestratorRuns: [orchestrator()],
-      activeSubAgentRuns: [subAgent()],
-      tracesByRunId: { 'orch-1': [routeTrace] },
-      manifestsById: {
-        'manifest-1': manifest({
-          loadedContext: [{ kind: 'workspace_directory', label: 'Frontend workspace', path: 'apps/web' }],
-        }),
-      },
-    }));
+    const projection = inspectPromptRunContextEvidence(
+      snapshot({
+        activeOrchestratorRuns: [orchestrator()],
+        activeSubAgentRuns: [subAgent()],
+        tracesByRunId: { 'orch-1': [routeTrace] },
+        manifestsById: {
+          'manifest-1': manifest({
+            loadedContext: [
+              { kind: 'workspace_directory', label: 'Frontend workspace', path: 'apps/web' },
+            ],
+          }),
+        },
+      }),
+    );
 
     expect(projection.summary).toMatchObject({
       requirementCount: 3,
@@ -168,7 +172,9 @@ describe('prompt run context evidence inspection', () => {
       ['workspace_directory', 'satisfied'],
       ['test', 'missing'],
     ]);
-    expect(projection.candidates.some(item => item.requirementId === 'requirement-plan')).toBe(true);
+    expect(projection.candidates.some(item => item.requirementId === 'requirement-plan')).toBe(
+      true,
+    );
     expect(projection.actions.map(item => item.id)).toContain('context-plan');
   });
 
@@ -177,34 +183,42 @@ describe('prompt run context evidence inspection', () => {
       status: 'resolved',
       updatedAt: 3000,
       resolvedAt: 3000,
-      responses: [{
-        id: 'response-1',
-        responderId: 'user-1',
-        response: { direction: 'resources/plan 과 metrix-observer public report를 참고해줘.' },
-        createdAt: 2500,
-      }],
+      responses: [
+        {
+          id: 'response-1',
+          responderId: 'user-1',
+          response: { direction: 'docs/plan 과 metrix-observer public report를 참고해줘.' },
+          createdAt: 2500,
+        },
+      ],
     });
 
-    const projection = inspectPromptRunContextEvidence(snapshot({
-      recentCompletedOrchestratorRuns: [orchestrator({
-        status: 'completed',
-        completedAt: 3100,
-        finalAnswer: '필수 컨텍스트가 부족합니다: plan, front, test.',
-      })],
-      recentCompletedSubAgentRuns: [subAgent({ status: 'completed', completedAt: 3100 })],
-      tracesByRunId: {
-        'sub-1': [trace({
-          id: 'trace-guardrail',
-          runId: 'sub-1',
-          runKind: 'sub_agent',
-          ts: 3200,
-          type: 'guardrail',
-          summary: 'Coordination resolved: request_context',
-        })],
-      },
-      recentResolvedNegotiationSessions: [session],
-      recentResolvedCoordinations: [coordinationFrom(session)],
-    }));
+    const projection = inspectPromptRunContextEvidence(
+      snapshot({
+        recentCompletedOrchestratorRuns: [
+          orchestrator({
+            status: 'completed',
+            completedAt: 3100,
+            finalAnswer: '필수 컨텍스트가 부족합니다: plan, front, test.',
+          }),
+        ],
+        recentCompletedSubAgentRuns: [subAgent({ status: 'completed', completedAt: 3100 })],
+        tracesByRunId: {
+          'sub-1': [
+            trace({
+              id: 'trace-guardrail',
+              runId: 'sub-1',
+              runKind: 'sub_agent',
+              ts: 3200,
+              type: 'guardrail',
+              summary: 'Coordination resolved: request_context',
+            }),
+          ],
+        },
+        recentResolvedNegotiationSessions: [session],
+        recentResolvedCoordinations: [coordinationFrom(session)],
+      }),
+    );
 
     expect(projection.coordinations).toEqual([
       expect.objectContaining({
@@ -235,26 +249,30 @@ describe('prompt run context evidence inspection', () => {
           },
         },
         contextEvidenceSettings: {
-          plan: [{
-            kind: 'workspace_file',
-            path: 'resources/plan/observer/context-evidence-metrix-observer-plan.md',
-            label: 'Observer context evidence plan',
-            confidence: 0.95,
-          }],
+          plan: [
+            {
+              kind: 'workspace_file',
+              path: 'docs/plan/observer/context-evidence-metrix-observer-plan.md',
+              label: 'Observer context evidence plan',
+              confidence: 0.95,
+            },
+          ],
         },
       },
     });
 
-    const projection = inspectPromptRunContextEvidence(snapshot({
-      tracesByRunId: { 'orch-1': [routeTrace] },
-    }));
+    const projection = inspectPromptRunContextEvidence(
+      snapshot({
+        tracesByRunId: { 'orch-1': [routeTrace] },
+      }),
+    );
 
     expect(projection.candidates).toEqual([
       expect.objectContaining({
         requirementId: 'requirement-plan',
         kind: 'workspace_file',
         label: 'Observer context evidence plan',
-        path: 'resources/plan/observer/context-evidence-metrix-observer-plan.md',
+        path: 'docs/plan/observer/context-evidence-metrix-observer-plan.md',
         confidence: 0.95,
       }),
     ]);
@@ -265,35 +283,43 @@ describe('prompt run context evidence inspection', () => {
       status: 'resolved',
       updatedAt: 3000,
       resolvedAt: 3000,
-      responses: [{
-        id: 'response-1',
-        responderId: 'user-1',
-        response: { direction: '계획 문서를 근거로 이어가줘.' },
-        createdAt: 2500,
-      }],
+      responses: [
+        {
+          id: 'response-1',
+          responderId: 'user-1',
+          response: { direction: '계획 문서를 근거로 이어가줘.' },
+          createdAt: 2500,
+        },
+      ],
     });
 
-    const projection = inspectPromptRunContextEvidence(snapshot({
-      recentCompletedOrchestratorRuns: [orchestrator({
-        status: 'completed',
-        completedAt: 3300,
-        finalAnswer: '조정 응답을 보완 컨텍스트로 반영했습니다.',
-      })],
-      recentCompletedSubAgentRuns: [subAgent({ status: 'completed', completedAt: 3300 })],
-      tracesByRunId: {
-        'sub-1': [trace({
-          id: 'trace-continuation',
-          runId: 'sub-1',
-          runKind: 'sub_agent',
-          ts: 3200,
-          type: 'continuation_loaded',
-          status: 'success',
-          summary: 'Coordination response loaded as continuation evidence: nego-1',
-        })],
-      },
-      recentResolvedNegotiationSessions: [session],
-      recentResolvedCoordinations: [coordinationFrom(session)],
-    }));
+    const projection = inspectPromptRunContextEvidence(
+      snapshot({
+        recentCompletedOrchestratorRuns: [
+          orchestrator({
+            status: 'completed',
+            completedAt: 3300,
+            finalAnswer: '조정 응답을 보완 컨텍스트로 반영했습니다.',
+          }),
+        ],
+        recentCompletedSubAgentRuns: [subAgent({ status: 'completed', completedAt: 3300 })],
+        tracesByRunId: {
+          'sub-1': [
+            trace({
+              id: 'trace-continuation',
+              runId: 'sub-1',
+              runKind: 'sub_agent',
+              ts: 3200,
+              type: 'continuation_loaded',
+              status: 'success',
+              summary: 'Coordination response loaded as continuation evidence: nego-1',
+            }),
+          ],
+        },
+        recentResolvedNegotiationSessions: [session],
+        recentResolvedCoordinations: [coordinationFrom(session)],
+      }),
+    );
 
     expect(projection.coordinations).toEqual([
       expect.objectContaining({
@@ -324,11 +350,13 @@ describe('prompt run context evidence inspection', () => {
           },
         },
         contextEvidenceSettings: {
-          plan: [{
-            kind: 'workspace_file',
-            path: 'resources/plan/observer/context-evidence-metrix-observer-plan.md',
-            label: 'Observer context evidence plan',
-          }],
+          plan: [
+            {
+              kind: 'workspace_file',
+              path: 'docs/plan/observer/context-evidence-metrix-observer-plan.md',
+              label: 'Observer context evidence plan',
+            },
+          ],
         },
       },
     });
@@ -340,19 +368,23 @@ describe('prompt run context evidence inspection', () => {
       summary: 'context evidence materialized 1/1 candidates',
       detail: {
         kind: 'context_evidence_materialized',
-        decisions: [{
-          requirementKind: 'plan',
-          sourceKind: 'workspace_file',
-          label: 'Observer context evidence plan',
-          status: 'loaded',
-          path: 'resources/plan/observer/context-evidence-metrix-observer-plan.md',
-        }],
+        decisions: [
+          {
+            requirementKind: 'plan',
+            sourceKind: 'workspace_file',
+            label: 'Observer context evidence plan',
+            status: 'loaded',
+            path: 'docs/plan/observer/context-evidence-metrix-observer-plan.md',
+          },
+        ],
       },
     });
 
-    const projection = inspectPromptRunContextEvidence(snapshot({
-      tracesByRunId: { 'orch-1': [routeTrace, materializedTrace] },
-    }));
+    const projection = inspectPromptRunContextEvidence(
+      snapshot({
+        tracesByRunId: { 'orch-1': [routeTrace, materializedTrace] },
+      }),
+    );
 
     expect(projection.requirements).toEqual([
       expect.objectContaining({

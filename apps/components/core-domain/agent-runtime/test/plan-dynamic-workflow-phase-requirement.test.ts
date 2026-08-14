@@ -94,16 +94,16 @@ describe('dynamic workflow phase requirement planning evidence', () => {
             skillRefs: [
               {
                 name: 'loop-plan-generation',
-                descriptorPath:
-                  'resources/artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md',
+                descriptorPath: 'artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md',
               },
               {
                 name: 'design-review',
-                descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
+                descriptorPath:
+                  'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
               },
               {
                 name: 'skill-extraction',
-                packageRef: 'resources/artifacts/loop-architecture/skill/skill-extraction',
+                packageRef: 'artifacts/loop-architecture/skill/skill-extraction',
               },
             ],
           },

@@ -12,7 +12,7 @@ const baseUrl =
   args.find(arg => arg.startsWith('http')) ||
   process.env.DESIGN_EDITOR_TOOL_URL ||
   'http://127.0.0.1:5180/';
-const runsRoot = path.join(repoRoot, 'resources/artifacts/design-editor/runs');
+const runsRoot = path.join(repoRoot, '.collab/runtime/design-editor/runs');
 const sourceRunDir = path.join(runsRoot, sourceRunId);
 const runDir = path.join(runsRoot, runId);
 const reportPath = path.join(runDir, 'tools-design-editor-mcp-write-flow-smoke.json');

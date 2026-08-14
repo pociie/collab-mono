@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId = process.argv[2] || '2026-07-09-module-priority-preview-scaffold';
-const runDir = `resources/artifacts/design-editor/runs/${runId}`;
-const schemaRoot = 'resources/plan/design/editor-model';
+const runDir = `.collab/runtime/design-editor/runs/${runId}`;
+const schemaRoot = 'docs/plan/design/editor-model';
 const outputJsonPath = `${runDir}/schema-validation-report.json`;
 const outputMdPath = `${runDir}/schema-validation-report.md`;
 
@@ -361,13 +361,13 @@ const validations = [
   ],
   [
     'run-index',
-    'resources/artifacts/design-editor/run-index.json',
+    '.collab/runtime/design-editor/run-index.json',
     `${schemaRoot}/design-editor-run-index.schema.json`,
     'document',
   ],
   [
     'run-comparison-report',
-    'resources/artifacts/design-editor/run-comparison-report.json',
+    '.collab/runtime/design-editor/run-comparison-report.json',
     `${schemaRoot}/design-editor-run-comparison-report.schema.json`,
     'document',
   ],

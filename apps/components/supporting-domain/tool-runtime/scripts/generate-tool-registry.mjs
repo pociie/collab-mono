@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 const currentFile = fileURLToPath(import.meta.url);
 const packageRoot = path.resolve(path.dirname(currentFile), '..');
 const workspaceRoot = path.resolve(packageRoot, '../../..');
-const artifactRoot = path.join(workspaceRoot, '.collab.artifact/tools');
-const rootManifestPath = path.join(artifactRoot, 'manifest.json');
+const manifestRoot = path.join(packageRoot, 'adapters/outbound/static-registry/manifests');
+const rootManifestPath = path.join(manifestRoot, 'manifest.json');
 const outputPath = path.join(packageRoot, 'generated/tool-registry.generated.ts');
 
 async function readJson(filePath) {
@@ -24,15 +24,21 @@ async function readSettings(settingsDir) {
 
 async function main() {
   const root = await readJson(rootManifestPath);
-  const tools = await Promise.all(root.tools.map(relativePath => readJson(path.join(artifactRoot, relativePath))));
-  const surfaces = await Promise.all(root.surfaces.map(relativePath => readJson(path.join(artifactRoot, relativePath))));
-  const bindings = root.bindings ? await readJson(path.join(artifactRoot, root.bindings)) : undefined;
-  const settings = await readSettings(path.join(artifactRoot, root.settings ?? 'settings'));
+  const tools = await Promise.all(
+    root.tools.map(relativePath => readJson(path.join(manifestRoot, relativePath))),
+  );
+  const surfaces = await Promise.all(
+    root.surfaces.map(relativePath => readJson(path.join(manifestRoot, relativePath))),
+  );
+  const bindings = root.bindings
+    ? await readJson(path.join(manifestRoot, root.bindings))
+    : { bindings: [] };
+  const settings = root.settings ? await readSettings(path.join(manifestRoot, root.settings)) : [];
   const bundle = {
     schemaVersion: root.schemaVersion,
     tools,
     surfaces,
-    ...(bindings ? { bindings } : {}),
+    bindings,
     ...(settings.length > 0 ? { settings: { settings } } : {}),
   };
 

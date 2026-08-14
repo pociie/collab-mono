@@ -6,10 +6,10 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv.find((arg, index) => index > 1 && !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const editableModelPath = 'apps/tools/agent-runtime-observer/src/contracts/editableDesignModel.ts';
 const contractSetPath =
-  'resources/plan/design/frontend-design-source-loop/contracts/agent-runtime-observer-option-e-component-contracts.json';
+  'docs/plan/design/frontend-design-source-loop/contracts/agent-runtime-observer-option-e-component-contracts.json';
 
 function assert(condition, message) {
   if (!condition) {
@@ -113,7 +113,7 @@ const nodes = parseEditableNodes(editableSource).map(node => {
 const model = {
   schemaVersion: 'editable-design-model/v1',
   surfaceId: 'agent-runtime-observer',
-  sourcePlan: 'resources/plan/design/frontend-design-loop-editor-development-plan.md',
+  sourcePlan: 'docs/plan/design/frontend-design-loop-editor-development-plan.md',
   nodes,
 };
 

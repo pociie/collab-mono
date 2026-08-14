@@ -4,7 +4,7 @@
 // 향후 transport 경계 승격에 대비한다. node:sqlite를 쓸 수 없는 런타임에서는
 // no-op 저장소로 폴백한다(recall은 빈 결과를 반환하고, gateway는 hot cache로 동작).
 //
-// 설계 문서: resources/plan/context-engineering-session-store.md
+// 설계 문서: docs/plan/context-engineering-session-store.md
 
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';

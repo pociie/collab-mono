@@ -102,9 +102,12 @@ reconstructable only from source refs/digests governed by the
 Prompt Engineering Contract.
 
 Removing the broad `.collab/` Git ignore rule does not make mutable runtime
-state publishable. `.collab/memory/**`, `.collab/session/**`, runtime/cache
-roots, and unreviewed archives remain ignored. Only a newly materialized,
-validated artifact bundle is eligible for version control.
+state publishable. `.collab/memory/**` remains private by default through its
+nested allowlist; only a reviewed, sanitized, source-namespaced
+`.collab/memory/shared/**` projection is eligible for version control.
+`.collab/session/**`, runtime/cache roots, and unreviewed archives remain
+ignored. A shared projection remains non-authoritative and is distinct from a
+validated artifact bundle.
 
 Sanitization is a declared and validated constraint, not proof that arbitrary
 content is safe to publish. Public publication requires its own owner,

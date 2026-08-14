@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PromptRunContextAssemblySettlement,
-} from '../index.js';
+import { PromptRunContextAssemblySettlement } from '../index.js';
 
 describe('PromptRunContextAssemblySettlement', () => {
   it('settles route missing context requirements into requested refs and trace input', () => {
@@ -15,19 +13,23 @@ describe('PromptRunContextAssemblySettlement', () => {
         },
       },
       sourcesByRequirement: {
-        plan: [{
-          kind: 'workspace_directory',
-          path: 'resources/plan',
-          label: 'Planning documents',
-        }],
+        plan: [
+          {
+            kind: 'workspace_directory',
+            path: 'docs/plan',
+            label: 'Planning documents',
+          },
+        ],
       },
-      existingRefs: [{
-        kind: 'chat_message',
-        id: 'msg-1',
-        label: 'Original request',
-        excerpt: 'Need refactor',
-        content: 'Need refactor',
-      }],
+      existingRefs: [
+        {
+          kind: 'chat_message',
+          id: 'msg-1',
+          label: 'Original request',
+          excerpt: 'Need refactor',
+          content: 'Need refactor',
+        },
+      ],
     });
 
     expect(settlement.requestedContextRefs()).toEqual([
@@ -40,7 +42,7 @@ describe('PromptRunContextAssemblySettlement', () => {
       },
       {
         kind: 'workspace_directory',
-        path: 'resources/plan',
+        path: 'docs/plan',
         name: 'Planning documents',
         role: 'context',
       },
@@ -51,12 +53,14 @@ describe('PromptRunContextAssemblySettlement', () => {
         requiredKinds: ['plan'],
         missingKinds: ['plan'],
       },
-      refs: [{
-        kind: 'workspace_directory',
-        path: 'resources/plan',
-        name: 'Planning documents',
-        role: 'context',
-      }],
+      refs: [
+        {
+          kind: 'workspace_directory',
+          path: 'docs/plan',
+          name: 'Planning documents',
+          role: 'context',
+        },
+      ],
       decisions: [
         expect.objectContaining({
           requirementKind: 'plan',
@@ -78,11 +82,13 @@ describe('PromptRunContextAssemblySettlement', () => {
         },
       },
       sourcesByRequirement: {
-        plan: [{
-          kind: 'workspace_directory',
-          path: 'resources/plan',
-          label: 'Planning documents',
-        }],
+        plan: [
+          {
+            kind: 'workspace_directory',
+            path: 'docs/plan',
+            label: 'Planning documents',
+          },
+        ],
       },
     });
 
