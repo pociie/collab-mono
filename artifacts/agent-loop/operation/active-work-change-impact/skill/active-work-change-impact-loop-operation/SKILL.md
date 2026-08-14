@@ -129,7 +129,7 @@ governance strength and the retained `authorityEffect: none`.
 
 If requested, also return the deterministic bilingual projection on stdout for
 the run owner to place under
-`.collab.artifact/active-work-change-impact/<digest>/human-view.md`. Do not
+`.collab/artifacts/active-work-change-impact/<digest>/human-view.md`. Do not
 commit that generated output.
 
 Read [Impact Review Protocol](references/impact-review-protocol.md) for packet

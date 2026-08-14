@@ -45,7 +45,7 @@ governance:
     schema: artifacts/agent-loop/operation/active-work-change-impact/schemas/active-work-change-impact-human-view.schema.json
     renderer: artifacts/agent-loop/operation/active-work-change-impact/scripts/render_active_work_change_impact_human_view.py
     authority: derived_report_only
-    generatedOutput: .collab.artifact/active-work-change-impact/<digest>/human-view.md
+    generatedOutput: .collab/artifacts/active-work-change-impact/<digest>/human-view.md
     sectionOrder:
       [
         current_state,
