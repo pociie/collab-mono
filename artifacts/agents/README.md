@@ -11,13 +11,14 @@ specialization, concrete provider selection, or live assignment state.
 
 ## Responsibility Boundary
 
-| Component                      | Responsibility                                                          |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| `artifacts/loop-architecture/` | framework responsibility classes, authority modes and binding contract  |
-| `artifacts/agents/`            | reusable project profiles, project skills and default authority mapping |
-| `artifacts/agent-loop/`        | context loop composition, local profiles and project-profile selection  |
-| `.collab/memory`               | resolved runtime assignments, claims, decisions, outputs and validation |
-| user agent settings            | concrete runtime agent choice and narrower preferences                  |
+| Component                      | Responsibility                                                            |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `artifacts/loop-architecture/` | framework responsibility classes, authority modes and binding contract    |
+| `artifacts/agents/`            | reusable project profiles, project skills and default authority mapping   |
+| `artifacts/agent-loop/`        | context loop composition, local profiles and project-profile selection    |
+| `.collab/memory`               | resolved runtime assignments, claims, decisions, outputs and validation   |
+| `.collab/artifacts`            | sanitized immutable task blueprints, outputs, settlement and reuse review |
+| user agent settings            | concrete runtime agent choice and narrower preferences                    |
 
 Use [Agent Configuration Governance](../loop-architecture/core/agent-configuration-governance.md)
 and [Agent Composition Binding Contract](../loop-architecture/package/agent-composition-binding-contract.md)
@@ -60,6 +61,13 @@ Project profiles are reusable configuration, not proof of execution. After
 readiness, materialize the selected binding as an explicit `.collab/memory`
 assignment before dispatch.
 
+If registered profiles do not cover one responsibility, validate an ephemeral
+dynamic-agent blueprint and store its sanitized form in the current
+`.collab/artifacts/**` bundle. The live assignment remains in memory. After the
+bundle settles, record whether to reuse or improve an existing profile, retain
+the blueprint as task-specific evidence, or propose a report-only promotion
+candidate.
+
 A project profile may advertise bounded capabilities and the evidence output it
 can produce for an accepted binding. It must not select the request's AI
 execution mode, evidence tier, coordinator mode, architecture pattern, or
@@ -77,6 +85,18 @@ Mutable settings projections belong under `.collab/memory/configuration/`.
 Reusable instructions, skills, MCP adapter refs, and initialization assets
 belong in a validated source-managed package under this directory; do not
 regenerate them into `.collab.artifact/agents`.
+
+Do not create tracked `.agents/**` discovery copies. Repository-owned reusable
+profiles, skills, and provider metadata live under `artifacts/agents/**`.
+Task-specific, sanitized agent blueprints and outputs live in a digest-bound
+`.collab/artifacts/**` bundle, while live assignments, claims, worker handles,
+and recovery state remain under `.collab/memory/**`.
+
+Chat-originated engineering work binds the minimized
+`work-orchestration-coordinator` to a separate
+`worktree-loop-delivery-owner`. The former emits
+`work-execution-binding/v1`; the latter owns one top-level Task Root through
+Draft PR delivery. Delegated children remain contribution-only.
 
 ## Guardrails
 

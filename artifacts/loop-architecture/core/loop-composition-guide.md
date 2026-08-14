@@ -73,18 +73,26 @@ review execution readiness, then compose evidence:
    capability-specific branching, produce/validate/revise, dynamic worker
    assignment, or multi-level ownership.
 6. Select the smallest architecture pattern that fits the evidence.
-7. Bind roles only when each role has a distinct output contract and can use a
+7. Compare the required topology with registered loops. Reuse full coverage;
+   compose distinct partial coverage; create a dynamic-loop blueprint only for
+   a named remaining gap.
+8. Bind roles only when each role has a distinct output contract and can use a
    bounded context capsule.
-8. Resolve the selected roles through
+9. Resolve the selected roles through
    [Agent Configuration Governance](agent-configuration-governance.md). Freeze
    project and loop-local profile sources, coordinator mode, authority,
    delegation, validators, integration owner, user-selection narrowing and
    human gates.
-9. Define communication, fan-in, validation, stop conditions, and report-only
-   findings before implementation.
-10. Bind the selected or inferred pattern stack through
-   [Slice Delivery And Observability Governance](slice-delivery-observability-governance.md)
-   before commit or completion claims.
+10. Define communication, fan-in, validation, stop conditions, and report-only
+    findings before implementation.
+11. Bind the selected or inferred pattern stack through
+    [Slice Delivery And Observability Governance](slice-delivery-observability-governance.md)
+    before commit or completion claims.
+12. Materialize sanitized dynamic blueprints and execution evidence through
+    [Runtime Artifact Governance](runtime-artifact-governance.md), while keeping
+    mutable assignments and claims in runtime memory.
+13. After settlement, apply the Composition Improvement Review and record
+    separate loop, agent, and skill dispositions.
 
 The composition report should state how the selected architecture improves the
 current work. Use concrete dimensions such as root-cause discovery, token use,
@@ -116,5 +124,9 @@ When a composed loop is used, report:
   part of the plan;
 - which agent composition, bindings, coordinator mode and integration owner
   resolved the selected roles;
+- which reusable loops were reused, which coverage gap justified a dynamic
+  loop or agent, and where its validated blueprint was materialized;
+- which post-completion reuse, improvement, task-specific retention, or
+  promotion disposition was recorded for loops, agents, and skills;
 - which token, speed, quality, or root-cause improvement was targeted;
 - which rule decided the next action.

@@ -18,6 +18,7 @@ An agent name alone is not a composition and does not grant runtime authority.
 | Loop-local profile     | `artifacts/agent-loop/<context>/agents/`                          | context-specific specialization, local output, communication and stop rules                   | authority wider than framework or project policy                     |
 | User runtime selection | personal settings projected under `.collab/memory/configuration/` | concrete agent/provider choice and narrower tool or autonomy preference                       | reusable instructions, widening project authority or bypassing gates |
 | Runtime assignment     | `.collab/memory`                                                  | one execution identity, objective, claims, dependencies, output, validation and handoff facts | reusable configuration or implicit peer ownership                    |
+| Generated run artifact | `.collab/artifacts/<work>/<run>/`                                 | sanitized immutable blueprints, outputs, validation, settlement and improvement review        | active state, reusable source, credentials, prompts or authority     |
 
 Resolve a composition in that order. Each later layer may select, specialize,
 or narrow an earlier contract. It must not silently widen decision, write,
@@ -96,8 +97,14 @@ distinct output, keep the binding `composition_unresolved` and do not dispatch.
 
 If no registered profile covers the outcome, use
 [Agent Knowledge-role Governance](agent-knowledge-role-governance.md) and the
-`dynamic-agent-composition-contract` once implemented.
+[Dynamic Agent Composition Contract](../package/dynamic-agent-composition-contract/README.md).
 An ad hoc prompt is not a resolved configuration.
+
+If reusable loops or their bounded composition do not cover the required phase
+topology, use the
+[Dynamic Loop Composition Contract](../package/dynamic-loop-composition-contract/README.md).
+Store the validated blueprint in the current runtime artifact bundle; keep its
+live assignment and worker identity in runtime memory.
 
 Reusable instructions, skill refs, MCP adapter refs and initialization assets
 follow the

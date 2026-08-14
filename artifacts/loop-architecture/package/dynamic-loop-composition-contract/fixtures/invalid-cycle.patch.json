@@ -1,0 +1,7 @@
+{
+  "set": {
+    "path": "phases.0.dependsOn",
+    "value": ["settlement"]
+  },
+  "expectedFinding": "phase_dependency_cycle"
+}

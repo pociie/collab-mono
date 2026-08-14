@@ -55,6 +55,12 @@ authority without the corresponding receipts.
 8. Version breaking changes; preserve aliases and migration notes for existing
    loop bindings.
 
+Every completed or settled runtime artifact bundle applies the
+[Composition Improvement Review Hook](../hooks/composition-improvement-review.md).
+The hook may return `no_candidate`; it must still make the reuse decision
+observable. A promotion candidate is a report-only handoff into this flow, not
+an automatic source mutation.
+
 ## Spawn Contract
 
 A reusable profile never spawns itself. A coordinator resolves the profile,
@@ -66,6 +72,10 @@ The spawn receipt binds the profile version and digest, loop version and digest,
 objective and plan revision, assignment authority, worktree base, write and
 semantic claims, evidence tier, adapters, model-cost envelope, revocation state,
 and Dispatch ref. A provider worker id alone is not a spawn receipt.
+
+When a task uses a dynamic loop or agent, the spawn receipt also binds the
+validated blueprint and runtime artifact bundle digests. The blueprint remains
+non-authoritative and the live assignment remains under `.collab/memory/**`.
 
 Spawn is forbidden when required evidence or output is missing, the role would
 duplicate an active owner, no isolated writer surface exists, the integration

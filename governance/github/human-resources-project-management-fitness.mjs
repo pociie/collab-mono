@@ -157,10 +157,14 @@ const requiredDocuments = [
   'artifacts/loop-architecture/package/team-work-admission-contract/README.md',
   'artifacts/loop-architecture/package/team-work-admission-contract/scripts/team_work_admission.py',
   'artifacts/agents/agent-operation/skill/task-assignment/SKILL.md',
-  '.agents/skills/task-assignment/SKILL.md',
+  'artifacts/agents/agent-operation/skill/task-assignment/agents/openai.yaml',
   '.github/ISSUE_TEMPLATE/role-capacity-gap.yml',
 ];
 for (const document of requiredDocuments) assert(exists(document), `missing contract: ${document}`);
+assert(
+  !exists('.agents'),
+  'tracked .agents discovery copies are retired; canonical agent source belongs under artifacts/agents',
+);
 
 const agentRouting = read('AGENTS.md');
 assert(
@@ -248,16 +252,13 @@ assert(
 );
 
 const canonicalSkill = read('artifacts/agents/agent-operation/skill/task-assignment/SKILL.md');
-const discoverySkill = read('.agents/skills/task-assignment/SKILL.md');
 const skillMetadata = read(
   'artifacts/agents/agent-operation/skill/task-assignment/agents/openai.yaml',
 );
-for (const content of [canonicalSkill, discoverySkill]) {
-  assert(
-    content.includes('/task-assignment') && content.includes('$task-assignment'),
-    'task-assignment skill surfaces must name both explicit aliases',
-  );
-}
+assert(
+  canonicalSkill.includes('/task-assignment') && canonicalSkill.includes('$task-assignment'),
+  'canonical task-assignment skill must name both explicit aliases',
+);
 assert(
   skillMetadata.includes('allow_implicit_invocation: false'),
   'task-assignment skill must prohibit implicit invocation',

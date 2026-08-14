@@ -92,6 +92,10 @@
     "destructive_operation",
     "credential_or_secret_access",
     "public_contract_break",
+    "unresolved_user_intent",
+    "authority_expansion",
+    "pr_merge",
+    "repeated_no_progress_limit",
     "production_release",
     "canonical_lifecycle_divergence"
   ],

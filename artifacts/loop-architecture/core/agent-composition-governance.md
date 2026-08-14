@@ -53,8 +53,10 @@ output contract. The output should record:
 - residual risk.
 
 Plans may list candidate roles before execution, but completion claims must
-reference the actual run artifacts. If those artifacts are missing, report the
-role as `declared_not_executed` or keep the phase incomplete.
+reference the actual run artifacts. Sanitized immutable run artifacts belong in
+the current `.collab/artifacts/**` bundle; mutable assignment and claim facts
+remain in `.collab/memory/**`. If required output artifacts are missing, report
+the role as `declared_not_executed` or keep the phase incomplete.
 
 ## Role Execution Provenance
 
@@ -95,6 +97,9 @@ Before adding or using a role profile:
    a rollback path.
 6. Before inventing a task-specific role, record which registered profiles were
    considered and the precise output, evidence, capability, or independence gap.
+7. Before inventing a task-specific workflow, record which registered loops and
+   bounded compositions were considered and the precise topology, evidence,
+   validation, recovery, or settlement gap.
 
 When a fan-out/fan-in workflow is selected, also name the shared evidence packet,
 the required finding packets, and the fan-in report before implementation
@@ -138,6 +143,12 @@ skill or reference document instead.
 A task-specific dynamic agent remains ephemeral and inherits one reusable
 responsibility archetype. Its persona does not create a distinct responsibility,
 and its task prompt does not create authority.
+
+A task-specific dynamic loop remains ephemeral and composes registered loop and
+agent semantics wherever they fit. It must have a finite dependency graph,
+independent validation, worktree and settlement policy, and bounded termination.
+Use the Dynamic Loop Composition Contract instead of storing one task's
+topology as a reusable `loop.yaml`.
 
 ## Common Role Profile Fields
 

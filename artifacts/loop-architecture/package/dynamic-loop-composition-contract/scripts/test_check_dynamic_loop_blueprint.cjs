@@ -1,0 +1,52 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const { checkBlueprint, computedDigest } = require('./check_dynamic_loop_blueprint.cjs');
+
+const PACKAGE = path.resolve(__dirname, '..');
+const EXAMPLE = path.join(PACKAGE, 'examples/dynamic-loop-blueprint.example.json');
+
+function loadJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function setPath(target, dottedPath, value) {
+  const parts = dottedPath.split('.');
+  let cursor = target;
+  for (const part of parts.slice(0, -1)) cursor = cursor[part];
+  cursor[parts.at(-1)] = value;
+}
+
+function redigest(blueprint) {
+  blueprint.integrity.blueprintDigest = computedDigest(blueprint);
+  return blueprint;
+}
+
+test('valid example is accepted', () => {
+  assert.deepEqual(checkBlueprint(loadJson(EXAMPLE)), []);
+});
+
+for (const fixtureName of ['invalid-covered-loop.patch.json', 'invalid-cycle.patch.json']) {
+  test(`negative mutation reports ${fixtureName}`, () => {
+    const fixture = loadJson(path.join(PACKAGE, 'fixtures', fixtureName));
+    const blueprint = clone(loadJson(EXAMPLE));
+    setPath(blueprint, fixture.set.path, fixture.set.value);
+    redigest(blueprint);
+    const ids = checkBlueprint(blueprint).map(finding => finding.id);
+    assert.ok(ids.includes(fixture.expectedFinding), JSON.stringify(ids));
+  });
+}
+
+test('digest is deterministic across object key order', () => {
+  const blueprint = loadJson(EXAMPLE);
+  const reordered = Object.fromEntries(Object.entries(blueprint).reverse());
+  assert.equal(computedDigest(blueprint), computedDigest(reordered));
+});

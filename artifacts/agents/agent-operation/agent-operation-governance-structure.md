@@ -24,12 +24,15 @@ artifacts/agents/agent-operation/
     context-curator.yaml
     knowledge-projection-curator.yaml
     dynamic-agent-composition-designer.yaml
+    dynamic-loop-composition-designer.yaml
+    dynamic-loop-composition-validator.yaml
     knowledge-role-validator.yaml
     document-integration-owner.yaml
     execution-bottleneck-inspector.yaml
     plan-slicer.yaml
     skill-router.yaml
     work-orchestration-coordinator.yaml
+    worktree-loop-delivery-owner.yaml
   skill/
     context-engineering/
     planning-and-task-breakdown/
@@ -100,18 +103,20 @@ When this package is used:
 7. Bind `document-integration-owner` only after a draft handoff is accepted and
    the loop can enforce the exact target claim, expected base digest,
    no-content-edit boundary, validation, and commit policy.
-8. Bind `work-orchestration-coordinator` for issue execution only through an
-   always-on pre-route intake that resolves knowledge, reusable capabilities,
-   one active phase, readiness, worktree/tool preflight, and event-driven
-   supervision before writer dispatch.
+8. Bind `work-orchestration-coordinator` only for pre-route intake, reusable or
+   dynamic composition, exact execution/delivery binding, and material-event
+   routing. Its normal responsibility ends after the worktree owner accepts a
+   valid `work-execution-binding/v1`; a deterministic event router, not a live
+   AI coordinator, applies the callback policy.
 9. Bind `execution-bottleneck-inspector` only after a stable repeated
    no-progress fingerprint or lifecycle-divergence checkpoint. It remains a
    read-only validator, one per Run, and returns one recommendation to the
    coordinator without controlling workers, Git, tasks, messages, or gates.
-10. Reuse `work-orchestration-coordinator` for post-completion lane routing.
-    Compose independent validation, source delivery and document publication
-    owners around it; do not create a second completion orchestrator or let the
-    coordinator acquire acceptance, merge, issue, knowledge or close authority.
+10. Bind `worktree-loop-delivery-owner` to one top-level Task Root when that
+    agent owns implementation through Draft PR delivery. Delegated children
+    emit contribution receipts only; they never push or operate external PRs.
+    Post-completion routing is a deterministic policy projection and its named
+    capability owners perform any effects.
 11. Bind `knowledge-projection-curator` before instructions are assembled for a
     material knowledge-consuming agent. It produces a bounded binding report;
     it does not accept the Projection or grant authority.
@@ -119,7 +124,11 @@ When this package is used:
     coverage is explicitly insufficient. Bind `knowledge-role-validator` to
     the exact immutable blueprint before dispatch. Author, validator, and
     acceptance owner remain distinct.
-13. Load `task-assignment` only from an exact explicit `/task-assignment` or
+13. Bind `dynamic-loop-composition-designer` only after registered-loop and
+    bounded-composition coverage is explicitly insufficient. Bind
+    `dynamic-loop-composition-validator` to the exact immutable loop blueprint;
+    neither role dispatches, accepts, completes, or promotes the workflow.
+14. Load `task-assignment` only from an exact explicit `/task-assignment` or
     `$task-assignment` invocation. Use its deterministic admission contract;
     keep ordinary requests requester-owned and provider/runtime effects manual.
 
@@ -135,6 +144,10 @@ When this package is used:
   duration, terminal output, heartbeat freshness, or a single wait timeout.
 - Do not add a post-completion role when existing coordinator, validator and
   integration profiles already provide the distinct output contracts.
+- Do not keep an AI Orchestrator live to poll progress, acknowledge ordinary
+  lifecycle events, synthesize worker output, or perform Git/provider delivery.
+- Do not publish provider session ids in a PR or tracked artifact; use opaque
+  instruction/work/binding refs and keep callback resolution in `.collab/memory`.
 - Do not synthesize a dynamic agent from a role label or persona alone, create a
   new authority mode, or promote an ephemeral blueprint automatically.
 
@@ -160,6 +173,7 @@ Common loop architecture references:
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
 - [Agent Knowledge-role Governance](../../loop-architecture/core/agent-knowledge-role-governance.md)
 - [Dynamic Agent Composition Contract](../../loop-architecture/package/dynamic-agent-composition-contract/README.md)
+- [Dynamic Loop Composition Contract](../../loop-architecture/package/dynamic-loop-composition-contract/README.md)
 - [Knowledge-role Agent Instructions](./references/knowledge-role-agent-instructions.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)

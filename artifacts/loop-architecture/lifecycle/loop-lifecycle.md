@@ -193,3 +193,27 @@ explicit transition back to an operating or review state. Use the
 [Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md)
 to report inconsistent views before close; the report does not perform the
 transition itself.
+
+## Task-Specific Composition Lifecycle
+
+Reusable packages follow the source lifecycle above. A dynamic loop or agent
+uses a shorter run-scoped lifecycle:
+
+```text
+reuse inventory
+  -> coverage gap
+  -> candidate blueprint
+  -> independent validation
+  -> validated blueprint
+  -> runtime assignment in .collab/memory
+  -> sanitized bundle materialization in .collab/artifacts
+  -> output validation
+  -> resource settlement
+  -> composition improvement review
+  -> expired | revised | quarantined | report-only promotion candidate
+```
+
+The blueprint never becomes reusable by remaining on disk. Promotion requires
+the extraction evidence threshold, owner and independent acceptance, versioned
+source placement, migration and rollback. A task-specific bundle remains
+evidence even when its candidate is rejected or retained without promotion.

@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dynamic-loop-blueprint.schema.json",
+  "title": "Dynamic Loop Blueprint v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "blueprintId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "taskSemantic",
+    "reuseResolution",
+    "patternStack",
+    "phases",
+    "composition",
+    "authority",
+    "worktreePolicy",
+    "instructions",
+    "validation",
+    "termination",
+    "lifecycle",
+    "provenance",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "dynamic-loop-blueprint/v1" },
+    "schemaVersion": { "const": 1 },
+    "blueprintId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["candidate", "validated", "rejected"] },
+    "authorityEffect": { "const": "none" },
+    "taskSemantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objective", "workKinds", "phase", "riskClass", "outputClass", "modelBacked"],
+      "properties": {
+        "objective": { "$ref": "#/$defs/text" },
+        "workKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "research",
+              "planning",
+              "design",
+              "implementation",
+              "debugging",
+              "review",
+              "testing",
+              "migration",
+              "operation",
+              "documentation",
+              "decision_support"
+            ]
+          }
+        },
+        "phase": { "enum": ["planning", "execution", "validation", "reconciliation"] },
+        "riskClass": { "enum": ["low", "moderate", "high", "critical"] },
+        "outputClass": { "$ref": "#/$defs/id" },
+        "modelBacked": { "type": "boolean" }
+      }
+    },
+    "reuseResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gapType", "requiredOutcome", "consideredLoops", "justification"],
+      "properties": {
+        "gapType": {
+          "enum": [
+            "phase_topology",
+            "output_contract",
+            "evidence_flow",
+            "capability_isolation",
+            "validation_flow",
+            "recovery_settlement",
+            "cross_loop_composition"
+          ]
+        },
+        "requiredOutcome": { "$ref": "#/$defs/text" },
+        "consideredLoops": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["loopRef", "disposition", "reason"],
+            "properties": {
+              "loopRef": { "$ref": "#/$defs/ref" },
+              "disposition": { "enum": ["not_covered", "partially_covered", "covered"] },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "justification": { "$ref": "#/$defs/text" }
+      }
+    },
+    "patternStack": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "deterministic_sequence",
+          "parallel_fanout_fanin",
+          "manager_workers",
+          "bounded_handoff",
+          "evaluator_optimizer",
+          "bounded_orchestrator_workers"
+        ]
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reusableLoopRefs",
+        "reusableAgentRefs",
+        "dynamicAgentBlueprintRefs",
+        "knowledgeProjectionRefs"
+      ],
+      "properties": {
+        "reusableLoopRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reusableAgentRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "dynamicAgentBlueprintRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "knowledgeProjectionRefs": { "$ref": "#/$defs/uniqueRefs" }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinatorMode",
+        "decisionScopes",
+        "nonAuthority",
+        "tools",
+        "writePaths",
+        "delegation",
+        "commitBoundary",
+        "integrationAllowed",
+        "authoritySourceRefs"
+      ],
+      "properties": {
+        "coordinatorMode": { "enum": ["advisory", "coordination_only", "bounded_owner"] },
+        "decisionScopes": { "$ref": "#/$defs/uniqueIds" },
+        "nonAuthority": { "$ref": "#/$defs/nonEmptyIds" },
+        "tools": { "$ref": "#/$defs/uniqueRefs" },
+        "writePaths": { "$ref": "#/$defs/uniqueRefs" },
+        "delegation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed", "maxDepth", "maxChildren"],
+          "properties": {
+            "allowed": { "type": "boolean" },
+            "maxDepth": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "maxChildren": { "type": "integer", "minimum": 0, "maximum": 3 }
+          }
+        },
+        "commitBoundary": { "enum": ["none", "assignment", "subtree", "integration"] },
+        "integrationAllowed": { "type": "boolean" },
+        "authoritySourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "worktreePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultPlacement",
+        "maxParallelWriters",
+        "isolationTriggers",
+        "preflightRef",
+        "settlementRef"
+      ],
+      "properties": {
+        "defaultPlacement": {
+          "enum": ["current_worktree", "isolated_worker", "isolated_worktree", "read_only_review"]
+        },
+        "maxParallelWriters": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "isolationTriggers": { "$ref": "#/$defs/nonEmptyIds" },
+        "preflightRef": { "$ref": "#/$defs/ref" },
+        "settlementRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "instructions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceChain", "promptEngineeringContractRefs", "rawPromptRetained"],
+      "properties": {
+        "sourceChain": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["layer", "ref", "revisionOrDigest"],
+            "properties": {
+              "layer": {
+                "enum": [
+                  "framework_boundary",
+                  "reusable_loop",
+                  "agent_composition",
+                  "knowledge_projection",
+                  "task_objective",
+                  "runtime_narrowing"
+                ]
+              },
+              "ref": { "$ref": "#/$defs/ref" },
+              "revisionOrDigest": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "promptEngineeringContractRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "rawPromptRetained": { "const": false }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent",
+        "authorAgentId",
+        "validatorAgentId",
+        "acceptanceOwnerRef",
+        "outputContract",
+        "evidenceRequired"
+      ],
+      "properties": {
+        "independent": { "const": true },
+        "authorAgentId": { "$ref": "#/$defs/id" },
+        "validatorAgentId": { "$ref": "#/$defs/id" },
+        "acceptanceOwnerRef": { "$ref": "#/$defs/ref" },
+        "outputContract": { "$ref": "#/$defs/id" },
+        "evidenceRequired": { "$ref": "#/$defs/nonEmptyTexts" }
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxPhases",
+        "maxTotalAttempts",
+        "repeatedFingerprintLimit",
+        "totalRejectionLimit",
+        "wallClockPolicyRef",
+        "externalBlockerPolicy",
+        "successCondition",
+        "stopConditions"
+      ],
+      "properties": {
+        "maxPhases": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "maxTotalAttempts": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "repeatedFingerprintLimit": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "totalRejectionLimit": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "wallClockPolicyRef": { "$ref": "#/$defs/ref" },
+        "externalBlockerPolicy": { "enum": ["stop_unchanged", "reassess_changed_digest"] },
+        "successCondition": { "$ref": "#/$defs/text" },
+        "stopConditions": { "$ref": "#/$defs/nonEmptyTexts" }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "expiresOn", "terminalDisposition", "promotion"],
+      "properties": {
+        "mode": { "const": "ephemeral" },
+        "expiresOn": { "$ref": "#/$defs/text" },
+        "terminalDisposition": {
+          "enum": ["expired", "revised", "promotion_candidate", "quarantined"]
+        },
+        "promotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["automatic", "status", "evidenceRefs"],
+          "properties": {
+            "automatic": { "const": false },
+            "status": { "enum": ["not_eligible", "report_only_candidate"] },
+            "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createdAt", "governingRefs"],
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "governingRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "blueprintDigest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "blueprintDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "taskSemantic": { "properties": { "modelBacked": { "const": true } } } }
+      },
+      "then": {
+        "properties": {
+          "instructions": {
+            "properties": { "promptEngineeringContractRefs": { "minItems": 1 } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "uniqueRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "uniqueIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "nonEmptyTexts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "responsibilityRef",
+        "ownerBindingRef",
+        "dependsOn",
+        "outputContract",
+        "checkpointRefs",
+        "gateRefs",
+        "maxAttempts",
+        "executionSurface"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "responsibilityRef": { "$ref": "#/$defs/ref" },
+        "ownerBindingRef": { "$ref": "#/$defs/ref" },
+        "dependsOn": { "$ref": "#/$defs/uniqueIds" },
+        "outputContract": { "$ref": "#/$defs/id" },
+        "checkpointRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "gateRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "executionSurface": {
+          "enum": ["coordinator_local", "isolated_worker", "isolated_worktree", "read_only_review"]
+        }
+      }
+    }
+  }
+}
