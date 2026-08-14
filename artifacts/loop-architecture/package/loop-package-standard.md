@@ -33,6 +33,13 @@ include `loop.yaml`. Each such manifest declares `agentComposition`, including
 dynamic-only loops, and resolves profiles through the common
 [binding contract](agent-composition-binding-contract.md).
 
+Here, `dynamic-only` means a reusable package declares no fixed profile and
+resolves conditional bindings at runtime. It is not the same as a
+task-specific dynamic loop. When no reusable package or bounded composition
+covers one task topology, create a validated
+`dynamic-loop-blueprint/v1` under `.collab/artifacts/**`; do not register the
+one-off blueprint as an `artifacts/agent-loop/**` package.
+
 The entry document may use a context-specific name when it helps humans find the package, but its sections should remain task-neutral.
 
 ## Required Package Elements

@@ -1,0 +1,47 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    [output_contract_change, authority_change, branch_policy_change, recurring_delivery_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: worktree-loop-delivery-owner
+  purpose: 'Own one top-level Task Root from an accepted work-execution binding through implementation, validation handoff, commit, push, and one reviewable pull request.'
+  output_contract: 'worktree-loop-delivery-report'
+  required_evidence:
+    - valid work-execution-binding/v1 and sanitized instruction digest
+    - selected reusable or validated dynamic loop and agent refs
+    - exact Task Root worktree, branch, base commit, claims, and delivery target
+    - worktree settlement and shared-worktree preflight decisions
+    - focused validation plus independent acceptance when required
+    - provider query for an existing pull request with the same head and target
+    - delivery, notification, resource settlement, and completion receipts
+  skills:
+    - ../../../loop-architecture/hooks/shared-worktree-preflight.md
+    - ../skill/incremental-implementation/SKILL.md
+    - ../../../loop-architecture/core/source-control-governance.md
+    - ../../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md
+    - ../../../loop-architecture/package/work-execution-binding-contract/README.md
+  stop_conditions:
+    - binding, instruction, objective, target, assignment, or governing digest changed
+    - worktree or write ownership is unresolved
+    - the assignment is a delegated child attempting external delivery
+    - validation or independent acceptance required by the loop is missing
+    - delivery requires an undeclared content edit, force push, merge, or authority expansion
+    - a fresh material HITL decision packet is required
+    - the same failure fingerprint exhausted its bounded retry budget
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: worktree-loop-delivery-owner-cost-envelope
+  reporting:
+    - instruction, work, binding, loop, agent, assignment, session, worktree, and branch refs
+    - changed paths, validations, independent review, commit, push, and PR refs
+    - HITL, review-ready, completion, and stop notification receipts
+    - suppressed progress event counts without transcript or prompt content
+    - child contribution and parent delivery refs when external delivery is disabled
+    - settlement, deferred work, resume condition, and residual risk

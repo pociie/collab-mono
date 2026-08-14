@@ -88,6 +88,20 @@
       "defaultOutputContract": "dynamic-agent-blueprint/v1"
     },
     {
+      "agentId": "dynamic-loop-composition-designer",
+      "profileRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-designer.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "dynamic-loop-blueprint/v1"
+    },
+    {
+      "agentId": "dynamic-loop-composition-validator",
+      "profileRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-validator.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "dynamic-loop-blueprint-validation-report"
+    },
+    {
       "agentId": "knowledge-role-validator",
       "profileRef": "artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml",
       "responsibilityClass": "validator",
@@ -106,7 +120,14 @@
       "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
       "responsibilityClass": "orchestrator",
       "authorityMode": "coordination_only",
-      "defaultOutputContract": "work-orchestration-fan-in-report"
+      "defaultOutputContract": "work-execution-binding/v1"
+    },
+    {
+      "agentId": "worktree-loop-delivery-owner",
+      "profileRef": "artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "worktree-loop-delivery-report"
     },
     {
       "agentId": "execution-bottleneck-inspector",

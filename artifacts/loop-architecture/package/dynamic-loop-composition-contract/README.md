@@ -1,0 +1,65 @@
+# Dynamic Loop Composition Contract
+
+## Purpose
+
+This report-only package defines `dynamic-loop-blueprint/v1`, the
+provider-neutral record used when no registered loop, or bounded composition of
+registered loops, covers one task workflow.
+
+The blueprint is not a reusable loop package, runtime assignment, Dispatch, or
+authority grant. It records reuse resolution, a finite phase DAG, selected
+reusable agents and optional dynamic-agent blueprints, narrowed authority,
+worktree placement, material instruction contracts, independent validation,
+termination bounds, expiry, and promotion disposition.
+
+## Lifecycle
+
+1. Resolve the active objective, phase, risk, outputs, authority, and current
+   reusable loop/agent catalogs.
+2. Reuse a covered loop. Compose partial coverage when outputs and ownership
+   stay distinct.
+3. Create a blueprint only for the remaining named workflow gap.
+4. Bind a finite phase DAG, pattern stack, agent composition, worktree policy,
+   prompt-engineering contract refs, independent validator, and stop bounds.
+5. Validate the exact blueprint before materializing any assignment.
+6. Store the sanitized blueprint in a `.collab/artifacts/**` bundle and mutable
+   assignment/claim state in `.collab/memory/**`.
+7. Expire it after the task and evaluate promotion separately through the
+   composition improvement review.
+
+## Required Invariants
+
+- `authorityEffect` is `none`.
+- No considered loop is `covered`; covered loops must be reused.
+- Phase IDs are unique, every dependency resolves, and the graph is acyclic.
+- Phase and total-attempt bounds are finite and internally consistent.
+- At least one reusable or dynamic agent binding is selected.
+- Raw prompts are never retained; model-backed work binds at least one
+  `prompt-engineering-contract/v1` reference.
+- Validator and author identities are distinct and validation is independent.
+- Dynamic agent refs cannot masquerade as reusable project profile paths.
+- Lifecycle mode is `ephemeral` and promotion is never automatic.
+- Integrity uses canonical SHA-256 with `blueprintDigest` omitted.
+
+## Usage
+
+```sh
+node artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/check_dynamic_loop_blueprint.cjs \
+  --pretty artifacts/loop-architecture/package/dynamic-loop-composition-contract/examples/dynamic-loop-blueprint.example.json
+
+node --test \
+  artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/test_check_dynamic_loop_blueprint.cjs
+```
+
+The checker proves schema and deterministic local invariants only. It does not
+prove that the gap is real, a model is competent, a worktree is available, an
+assignment was dispatched, output is correct, or promotion is accepted.
+
+## Related Governance
+
+- [Loop Composition Guide](../../core/loop-composition-guide.md)
+- [Agent Composition Governance](../../core/agent-composition-governance.md)
+- [Runtime Artifact Governance](../../core/runtime-artifact-governance.md)
+- [Dynamic Agent Composition Contract](../dynamic-agent-composition-contract/README.md)
+- [Prompt Engineering Contract](../prompt-engineering-contract/README.md)
+- [Runtime Artifact Bundle Contract](../runtime-artifact-bundle-contract/README.md)

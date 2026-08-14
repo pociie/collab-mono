@@ -24,9 +24,9 @@ request
 The planner lives in the
 [Team Work Admission Contract](../../artifacts/loop-architecture/package/team-work-admission-contract/README.md).
 The canonical agent procedure is
-[`task-assignment`](../../artifacts/agents/agent-operation/skill/task-assignment/SKILL.md),
-exposed to Codex through `.agents/skills/task-assignment/` with implicit
-invocation disabled.
+[`task-assignment`](../../artifacts/agents/agent-operation/skill/task-assignment/SKILL.md).
+Project instruction routing resolves the exact explicit alias to that source;
+there is no tracked `.agents/**` discovery copy.
 
 ## Input Contract
 

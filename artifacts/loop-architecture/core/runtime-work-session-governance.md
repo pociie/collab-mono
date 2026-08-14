@@ -24,6 +24,13 @@ root.
   tokens, invitation codes, complete environment dumps, or unredacted tool
   output there.
 
+`.collab/artifacts/**` is a sibling generated-evidence boundary, not a runtime
+root. A session may publish sanitized, immutable, digest-bound dynamic
+blueprints, outputs, validation, settlement, and improvement reviews there
+through [Runtime Artifact Governance](runtime-artifact-governance.md). It must
+not read the bundle as current state, restore claims from it, or mutate facts by
+editing its manifest.
+
 ## Runtime Hierarchy
 
 One workspace may contain several work sessions. Each work session may contain

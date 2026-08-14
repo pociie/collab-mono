@@ -28,6 +28,7 @@ tool mutation.
 | `knowledge:operation:ai-execution-mode-operation`                  | `procedure`        | current | execution-mode, agent-architecture, context, replan, checkpoint       | [AI execution mode operation](operations/ai-execution-mode-operation.md)                                                   |
 | `knowledge:operation:ai-execution-routing-decision-intelligence`   | `procedure`        | current | execution-mode, routing, decision-intelligence, metrics, lifecycle    | [AI execution routing decision intelligence](operations/ai-execution-routing-decision-intelligence.md)                     |
 | `knowledge:operation:agentic-workspace-runtime-memory`             | `procedure`        | current | memory, worktree, Orca, Codex, checkpoint, recovery, privacy          | [Agentic workspace runtime memory](operations/agentic-workspace-runtime-memory.md)                                         |
+| `knowledge:operation:runtime-generated-loop-agent-artifacts`       | `procedure`        | current | dynamic-loop, dynamic-agent, runtime-artifact, worktree, promotion    | [Runtime-generated loop and agent artifacts](operations/runtime-generated-loop-agent-artifacts.md)                         |
 
 ## Source Analysis
 

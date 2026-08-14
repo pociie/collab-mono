@@ -79,8 +79,12 @@ Use this order unless the latest user request narrows the work:
 25. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
 26. [Lifecycle Transition](./lifecycle-transition.md)
-27. [Skill Improvement](./skill-improvement.md)
-28. [Operational Observability Review](./operational-observability-review.md)
+27. [Composition Improvement Review](./composition-improvement-review.md)
+    after validated output and resource settlement, so loop, agent, and skill
+    reuse/improvement/promotion dispositions become explicit.
+28. [Skill Improvement](./skill-improvement.md) when the composition review or
+    repeated evidence selects an existing skill improvement.
+29. [Operational Observability Review](./operational-observability-review.md)
     at Run, fan-in, integration, recovery, and periodic improvement boundaries
     when source facts must become a catalog-aligned metric snapshot and bounded
     recommendation without acquiring decision authority.

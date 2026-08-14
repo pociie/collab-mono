@@ -19,7 +19,8 @@ provider, or store live worker state.
 | `artifacts/agents/`            | reusable project profiles, project skills and authority map                        |
 | loop-local `agents/`           | context-specific profiles needed only by that loop                                 |
 | loop `loop.yaml`               | selected sources, bindings, coordinator mode, human gates and unresolved policy    |
-| `.collab/memory`               | resolved assignments, concrete worker refs, claims, outputs and lifecycle evidence |
+| `.collab/memory`               | mutable assignments, concrete worker refs, claims, approvals and lifecycle state   |
+| `.collab/artifacts`            | sanitized immutable dynamic blueprints, outputs, validation, settlement and review |
 
 ## Composition Rule
 
@@ -30,13 +31,21 @@ Resolve configuration as:
 framework responsibility
   -> reusable project profile when selected
   -> loop-local specialization when selected
+  -> validated dynamic agent only for a registered-profile coverage gap
   -> user runtime selection that may only narrow
   -> explicit .collab/memory assignment
+  -> sanitized .collab/artifacts evidence bundle
 ```
 
 `fixedAgents` remains a compatibility index. A fixed id must have a fixed
 binding. Conditional and dynamic profiles are selected during pre-route and
 readiness from the loop's declared `projectSources` and local profiles.
+
+When no registered loop or bounded loop composition covers the required phase
+topology, use `dynamic-loop-blueprint/v1`. The task-specific blueprint belongs
+in `.collab/artifacts/**`, not as a new reusable package. A completed bundle
+must record the loop/agent/skill improvement disposition; promotion remains a
+separate report-only lifecycle decision.
 
 ## Execution Policy Candidate
 
