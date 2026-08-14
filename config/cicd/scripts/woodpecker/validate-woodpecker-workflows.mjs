@@ -7,12 +7,18 @@ const TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND = `node ${cicdScripts.remoteCache.
 const GITHUB_WOODPECKER_STATUS_COMMAND = `node ${cicdScripts.woodpecker.verifyGithubStatus} --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000`;
 const GOVERNANCE_POLICY_WORKFLOW_COMMAND =
   'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
+const BRANCH_POLICY_WORKFLOW_COMMAND = `node ${cicdScripts.woodpecker.validateBranchFlowPolicy}`;
 const CATEGORY_WORKFLOW_CONDITION = `when:
   - event: pull_request
     branch: [integration, main]
   - event: push
     branch: main
   - event: manual`;
+const BRANCH_POLICY_WORKFLOW_CONDITION = `when:
+  - event: pull_request
+    branch: [integration, main]
+  - event: push
+    branch: [integration, main]`;
 const MAIN_WORKFLOW_CONDITION = `when:
   - event: push
     branch: main
@@ -201,6 +207,9 @@ for (const workflow of CATEGORY_WORKFLOWS) {
   assertIncludes(text, CATEGORY_WORKFLOW_CONDITION, workflow.file, failures);
   assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
   assertIncludes(text, 'lfs: false', workflow.file, failures);
+  assertIncludes(text, 'merge-pull-request: true', workflow.file, failures);
+  assertIncludes(text, 'git-user-name: woodpecker-ci', workflow.file, failures);
+  assertIncludes(text, 'git-user-email: woodpecker-ci@localhost', workflow.file, failures);
   assertIncludes(text, 'backend: docker', workflow.file, failures);
   assertStepIncludes(text, workflow.step, `image: ${workflow.image}`, workflow.file, failures);
   assertStepIncludes(text, workflow.step, workflow.command, workflow.file, failures);
@@ -218,6 +227,70 @@ for (const workflow of CATEGORY_WORKFLOWS) {
   }
   lintWithWoodpeckerCli(workflow.file, failures, warnings, requireCliLint);
 }
+
+const branchPolicyWorkflowPath = '.woodpecker/ci-branch-policy.yml';
+const branchPolicyWorkflow = await readWorkflow(branchPolicyWorkflowPath);
+assertIncludes(
+  branchPolicyWorkflow,
+  BRANCH_POLICY_WORKFLOW_CONDITION,
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertIncludes(
+  branchPolicyWorkflow,
+  'image: woodpeckerci/plugin-git',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertIncludes(branchPolicyWorkflow, 'lfs: false', branchPolicyWorkflowPath, failures);
+assertIncludes(
+  branchPolicyWorkflow,
+  'merge-pull-request: true',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertIncludes(
+  branchPolicyWorkflow,
+  'git-user-name: woodpecker-ci',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertIncludes(
+  branchPolicyWorkflow,
+  'git-user-email: woodpecker-ci@localhost',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertIncludes(branchPolicyWorkflow, 'backend: docker', branchPolicyWorkflowPath, failures);
+assertStepIncludes(
+  branchPolicyWorkflow,
+  'branch-policy',
+  'image: node:22',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertStepIncludes(
+  branchPolicyWorkflow,
+  'branch-policy',
+  'GITHUB_AUTH_TOKEN:',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertStepIncludes(
+  branchPolicyWorkflow,
+  'branch-policy',
+  'from_secret: github_token',
+  branchPolicyWorkflowPath,
+  failures,
+);
+assertStepIncludes(
+  branchPolicyWorkflow,
+  'branch-policy',
+  BRANCH_POLICY_WORKFLOW_COMMAND,
+  branchPolicyWorkflowPath,
+  failures,
+);
+lintWithWoodpeckerCli(branchPolicyWorkflowPath, failures, warnings, requireCliLint);
 
 const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);

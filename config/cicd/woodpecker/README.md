@@ -187,6 +187,40 @@ using `matchPatterns`. Use patterns such as `woodpecker` plus the step name so
 the repository can tolerate provider-specific status context prefixes while
 still proving that the intended checks are required.
 
+## GitHub Free Branch Policy
+
+This private repository uses GitHub Free, so provider branch protection and
+rulesets are unavailable. `.woodpecker/ci-branch-policy.yml` provides a
+fail-closed compensating status check:
+
+- ordinary `agent/`, `docs/`, `infra/`, and `fix/` PRs target `integration`;
+- only `integration` promotion or `hotfix/` PRs target `main`;
+- `main` and `integration` pushes must match the exact merge commit of an
+  accepted source/target PR, except exact `main` reconciliation to
+  `integration`;
+- the push check reads commit-to-PR evidence using the Woodpecker
+  `github_token` secret and retries bounded provider lag;
+- missing, stale, unmerged, or ambiguous provider evidence fails the status.
+
+All category workflows set `merge-pull-request: true`, so PR validation runs on
+the target-merged candidate. Use merge commit or squash merge. Do not use rebase
+merge because the resulting protected-branch commits do not satisfy the exact
+`merge_commit_sha` provenance contract.
+
+The required PR status group contains branch-policy, loop architecture,
+quality, fitness, typecheck, test, coverage, build, and governance policy.
+Remote-cache verification is advisory because it depends on an external cache
+provider. `main-local-smoke` waits for the required PR status group before the
+repository-owned local deployment path runs.
+
+This does not reject a direct push before GitHub accepts it. It records a failed
+status after the push and fences the declared deployment path. Keep write access
+narrow, treat the failure as an incident, and restore the branch through a new
+reviewed revert/reconciliation PR rather than rewriting history. If the plan or
+repository visibility later enables provider rules, bind the same status names
+from `required-checks.json` as required checks and keep this workflow as defense
+in depth.
+
 After GitHub OAuth login and repository activation, verify Woodpecker can see
 the active repository. A local CLI verification requires a Woodpecker user
 token, not a GitHub token:
