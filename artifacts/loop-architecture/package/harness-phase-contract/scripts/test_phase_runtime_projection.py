@@ -3,9 +3,14 @@
 
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
 from phase_runtime_projection import project
+
+
+PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 
 
 def task(task_id: str, phase_id: str, revision: int, status: str = "completed") -> dict:
@@ -51,7 +56,37 @@ def observation() -> dict:
     }
 
 
+def v2_worker(resource_id: str, task_id: str) -> dict:
+    value = worker(resource_id, task_id)
+    value.update(
+        {
+            "releaseAttempted": True,
+            "releaseOutcome": "rejected",
+            "releaseRejectionCode": "dispatch_inactive",
+            "dispatchTerminalReason": "coordinator_containment",
+            "terminalPresenceEvidenceRef": "evidence:terminal-absent",
+            "resourceOwnerRef": "owner:runtime",
+            "reconciliationDisposition": "unresolved",
+            "wakeConditionRef": "wake:provider-reconciliation",
+        }
+    )
+    return value
+
+
 class PhaseRuntimeProjectionTest(unittest.TestCase):
+    def test_release_rejected_after_stop_fixture_stays_blocking(self) -> None:
+        fixture = json.loads(
+            (
+                PACKAGE_ROOT
+                / "examples/phase-runtime-release-rejected-after-stop-observation.json"
+            ).read_text(encoding="utf-8")
+        )
+        result = project(fixture)
+        self.assertEqual(result["status"], "report_only")
+        self.assertEqual(
+            result["workerProjection"]["classes"]["currentReleaseRejectedSettled"], 1
+        )
+
     def test_disconnected_retained_rows_are_stale_metadata_not_unreleased_workers(self) -> None:
         data = observation()
         data["workers"] = [worker(f"resource-{index}", f"old-task-{index}") for index in range(7)]
@@ -216,6 +251,67 @@ class PhaseRuntimeProjectionTest(unittest.TestCase):
         ]
         self.assertEqual(
             project(data)["workerProjection"]["classes"]["currentReleaseUnknown"], 1
+        )
+
+    def test_v2_release_rejection_after_stop_is_not_stale_metadata(self) -> None:
+        data = observation()
+        data["schemaVersion"] = "phase-runtime-observation/v2"
+        data["tasks"] = [task("probe", "phase-2", 1, "failed")]
+        data["workers"] = [v2_worker("resource-probe", "probe")]
+
+        result = project(data)
+        self.assertEqual(result["schemaVersion"], "phase-runtime-projection/v2")
+        self.assertEqual(
+            result["workerProjection"]["classes"]["currentReleaseRejectedSettled"], 1
+        )
+        self.assertEqual(
+            result["workerProjection"]["classes"]["currentStaleRetentionMetadata"], 0
+        )
+
+    def test_v2_owner_bound_reconciliation_can_classify_stale_metadata(self) -> None:
+        data = observation()
+        data["schemaVersion"] = "phase-runtime-observation/v2"
+        data["tasks"] = [task("probe", "phase-2", 1, "failed")]
+        resource = v2_worker("resource-probe", "probe")
+        resource.update(
+            {
+                "reconciliationDisposition": "classified_stale_metadata",
+                "reconciliationRef": "decision:stale-metadata",
+            }
+        )
+        data["workers"] = [resource]
+
+        classes = project(data)["workerProjection"]["classes"]
+        self.assertEqual(classes["currentStaleRetentionMetadata"], 1)
+        self.assertEqual(classes["currentReleaseRejectedSettled"], 0)
+
+    def test_v2_rejected_release_requires_rejection_code(self) -> None:
+        data = observation()
+        data["schemaVersion"] = "phase-runtime-observation/v2"
+        data["tasks"] = [task("probe", "phase-2", 1, "failed")]
+        resource = v2_worker("resource-probe", "probe")
+        resource.pop("releaseRejectionCode")
+        data["workers"] = [resource]
+
+        result = project(data)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn(
+            "workers[0].releaseRejectionCode is required for rejected release",
+            result["errors"],
+        )
+
+    def test_v2_release_attempt_and_outcome_must_agree(self) -> None:
+        data = observation()
+        data["schemaVersion"] = "phase-runtime-observation/v2"
+        data["tasks"] = [task("probe", "phase-2", 1, "failed")]
+        resource = v2_worker("resource-probe", "probe")
+        resource["releaseAttempted"] = False
+        data["workers"] = [resource]
+
+        result = project(data)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn(
+            "workers[0].releaseAttempted does not match releaseOutcome", result["errors"]
         )
 
 

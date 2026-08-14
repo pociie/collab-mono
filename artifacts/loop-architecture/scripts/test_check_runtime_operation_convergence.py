@@ -46,6 +46,42 @@ def codes(snapshot: dict[str, object]) -> set[str]:
     return {finding.message.split("]", 1)[0].removeprefix("[") for finding in check_snapshot(snapshot)}
 
 
+def v2_worker() -> dict[str, object]:
+    return {
+        "ref": "worker:1",
+        "state": "stopped",
+        "assignmentRef": "assignment:1",
+        "taskRef": "task:1",
+        "dispatchRef": "dispatch:1",
+        "startupStage": "settled",
+        "startupAgeSeconds": 10,
+        "firstAcknowledgedAt": "2026-08-10T12:00:01Z",
+        "instruction": {
+            "expectedDigest": "sha256:instruction",
+            "acknowledgedDigest": "sha256:instruction",
+            "transportReceiptRef": "receipt:transport",
+            "acknowledgementReceiptRef": "receipt:task-ack",
+        },
+        "completion": {
+            "outputDelivered": True,
+            "workerDoneState": "accepted",
+            "workerDoneReceiptRef": "receipt:worker-done",
+        },
+        "dispatch": {"state": "succeeded", "terminalReceiptRef": "receipt:dispatch"},
+        "terminal": {"presence": "absent", "disposition": "closed"},
+        "resource": {
+            "releaseAttempted": True,
+            "releaseOutcome": "accepted",
+            "releaseReceiptRef": "receipt:release",
+            "releaseRejectionCode": None,
+            "finalDisposition": "released",
+            "ownerRef": "owner:runtime",
+            "wakeConditionRef": None,
+            "reconciliationRef": None,
+        },
+    }
+
+
 class RuntimeOperationConvergenceTest(unittest.TestCase):
     def test_accepts_converged_completion(self) -> None:
         self.assertEqual(check_snapshot(completed_snapshot()), [])
@@ -215,6 +251,101 @@ class RuntimeOperationConvergenceTest(unittest.TestCase):
         self.assertIn("worker.first_ack_timeout", found)
         self.assertIn("decision.projection_mismatch", found)
         self.assertIn("activation.authority_order", found)
+
+    def test_v2_accepts_complete_worker_lifecycle(self) -> None:
+        snapshot = completed_snapshot()
+        snapshot["kind"] = "runtime-operation-convergence/v2"
+        snapshot["workers"] = [v2_worker()]
+
+        self.assertEqual(check_snapshot(snapshot), [])
+
+    def test_v2_rejects_transport_acceptance_without_task_ack(self) -> None:
+        snapshot = completed_snapshot()
+        snapshot["kind"] = "runtime-operation-convergence/v2"
+        snapshot["worktree"] = {"ref": "worktree:test", "workspaceStatus": "in-progress"}
+        session = snapshot["session"]
+        assert isinstance(session, dict)
+        session["state"] = "active"
+        worker = v2_worker()
+        worker["state"] = "ready"
+        worker["startupStage"] = "input_accepted"
+        instruction = worker["instruction"]
+        assert isinstance(instruction, dict)
+        instruction["acknowledgementReceiptRef"] = None
+        worker["completion"] = {
+            "outputDelivered": False,
+            "workerDoneState": "none",
+            "workerDoneReceiptRef": None,
+        }
+        worker["dispatch"] = {"state": "active", "terminalReceiptRef": None}
+        worker["terminal"] = {"presence": "present", "disposition": "active"}
+        worker["resource"] = {
+            "releaseAttempted": False,
+            "releaseOutcome": "not_attempted",
+            "releaseReceiptRef": None,
+            "releaseRejectionCode": None,
+            "finalDisposition": "unresolved",
+            "ownerRef": "owner:runtime",
+            "wakeConditionRef": None,
+            "reconciliationRef": None,
+        }
+        snapshot["workers"] = [worker]
+
+        found = codes(snapshot)
+        self.assertIn("worker.input_transport_without_task_ack", found)
+        self.assertIn("operation.lifecycle_not_converged", found)
+
+    def test_v2_keeps_release_rejection_distinct_from_terminal_close(self) -> None:
+        snapshot = completed_snapshot()
+        snapshot["kind"] = "runtime-operation-convergence/v2"
+        worker = v2_worker()
+        worker["completion"] = {
+            "outputDelivered": False,
+            "workerDoneState": "none",
+            "workerDoneReceiptRef": None,
+        }
+        worker["dispatch"] = {"state": "stopped", "terminalReceiptRef": "receipt:stop"}
+        worker["resource"] = {
+            "releaseAttempted": True,
+            "releaseOutcome": "rejected",
+            "releaseReceiptRef": "receipt:release-rejected",
+            "releaseRejectionCode": "dispatch_inactive",
+            "finalDisposition": "unresolved",
+            "ownerRef": "owner:runtime",
+            "wakeConditionRef": "wake:runtime-reconciliation",
+            "reconciliationRef": None,
+        }
+        snapshot["workers"] = [worker]
+
+        found = codes(snapshot)
+        self.assertTrue(
+            {
+                "dispatch.terminal_without_worker_completion",
+                "resource.release_rejected_after_stop",
+                "resource.terminal_absent_but_row_retained",
+                "operation.lifecycle_not_converged",
+            }.issubset(found)
+        )
+
+    def test_v2_accepts_owner_bound_stale_metadata_reconciliation(self) -> None:
+        snapshot = completed_snapshot()
+        snapshot["kind"] = "runtime-operation-convergence/v2"
+        worker = v2_worker()
+        resource = worker["resource"]
+        assert isinstance(resource, dict)
+        resource.update(
+            {
+                "releaseOutcome": "rejected",
+                "releaseReceiptRef": "receipt:release-rejected",
+                "releaseRejectionCode": "dispatch_inactive",
+                "finalDisposition": "stale_metadata",
+                "wakeConditionRef": "wake:provider-fix",
+                "reconciliationRef": "decision:stale-metadata",
+            }
+        )
+        snapshot["workers"] = [worker]
+
+        self.assertNotIn("resource.release_rejected_after_stop", codes(snapshot))
 
 
 if __name__ == "__main__":

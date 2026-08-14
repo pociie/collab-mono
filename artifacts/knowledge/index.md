@@ -21,6 +21,8 @@ tool mutation.
 | `knowledge:operation:external-tool-consumer-adoption-levels`       | `decision-context` | current | external-tool, adoption, automation, hard-gate, receipt, atomicity   | [External tool consumer adoption levels](operations/external-tool-consumer-adoption-levels.md)                             |
 | `knowledge:operation:github-organization-repository-collaboration` | `procedure`        | current | GitHub, organization, team, repository-role, CODEOWNERS, review      | [GitHub organization and repository collaboration](operations/github-organization-and-repository-collaboration.md)         |
 | `knowledge:operation:git-branching-promotion-strategies`           | `decision-context` | current | Git, branch, GitHub Flow, Gitflow, integration, promotion, CI        | [Git branching and promotion strategies](operations/git-branching-and-promotion-strategies.md)                             |
+| `knowledge:operation:ai-execution-mode-operation`                  | `procedure`        | current | execution-mode, agent-architecture, context, replan, checkpoint      | [AI execution mode operation](operations/ai-execution-mode-operation.md)                                                   |
+| `knowledge:operation:ai-execution-routing-decision-intelligence`   | `procedure`        | current | execution-mode, routing, decision-intelligence, metrics, lifecycle   | [AI execution routing decision intelligence](operations/ai-execution-routing-decision-intelligence.md)                     |
 
 ## Source Analysis
 
@@ -50,6 +52,7 @@ tool mutation.
 | -------------------------------------------- | -------- | ------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `knowledge:tool:docker-buildkit-buildx-bake` | `system` | current | Docker, BuildKit, Buildx, Bake, OCI, linux/amd64, GHCR, SBOM, provenance | [Docker BuildKit, Buildx, and Bake capability profile](tools/docker-buildkit-buildx-bake-capability-profile.md) |
 | `knowledge:tool:orca-cli`                    | `system` | current | Orca, worktree, terminal, orchestration, automation, browser             | [Orca CLI capability profile](tools/orca-cli-capability-profile.md)                                             |
+| `knowledge:tool:codex-cli`                   | `system` | current | Codex, CLI, exec, session, resume, workspace, agent                      | [Codex CLI capability profile](tools/codex-cli-capability-profile.md)                                           |
 | `knowledge:tool:git`                         | `system` | current | Git, commit, branch, worktree, remote, delivery                          | [Git capability profile](tools/git-capability-profile.md)                                                       |
 | `knowledge:tool:github`                      | `system` | current | GitHub, CLI, MCP, issue, pull-request, review, Actions, provider         | [GitHub provider, CLI, and MCP capability profile](tools/github-provider-cli-mcp-capability-profile.md)         |
 

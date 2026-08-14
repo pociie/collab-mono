@@ -14,7 +14,9 @@
     "workers"
   ],
   "properties": {
-    "schemaVersion": { "const": "phase-runtime-observation/v1" },
+    "schemaVersion": {
+      "enum": ["phase-runtime-observation/v1", "phase-runtime-observation/v2"]
+    },
     "capturedAt": { "type": "string", "format": "date-time" },
     "sourceRef": { "$ref": "#/$defs/nonEmpty" },
     "sourceDigest": { "$ref": "#/$defs/digest" },
@@ -80,7 +82,20 @@
         "releaseState": {
           "enum": ["not_requested", "pending", "unknown", "completed", "retained"]
         },
-        "retainedReason": { "$ref": "#/$defs/nonEmpty" }
+        "retainedReason": { "$ref": "#/$defs/nonEmpty" },
+        "releaseAttempted": { "type": "boolean" },
+        "releaseOutcome": {
+          "enum": ["not_attempted", "pending", "accepted", "rejected", "unknown"]
+        },
+        "releaseRejectionCode": { "$ref": "#/$defs/nonEmpty" },
+        "dispatchTerminalReason": { "$ref": "#/$defs/nonEmpty" },
+        "terminalPresenceEvidenceRef": { "$ref": "#/$defs/nonEmpty" },
+        "resourceOwnerRef": { "$ref": "#/$defs/nonEmpty" },
+        "reconciliationRef": { "$ref": "#/$defs/nonEmpty" },
+        "reconciliationDisposition": {
+          "enum": ["unresolved", "classified_stale_metadata", "released", "retained"]
+        },
+        "wakeConditionRef": { "$ref": "#/$defs/nonEmpty" }
       }
     }
   }
