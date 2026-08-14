@@ -1,0 +1,103 @@
+{
+  "kind": "workspace-memory-manifest/v1",
+  "capture": {
+    "captureId": "example-2026-08-14",
+    "capturedAt": "2026-08-14T00:00:00Z",
+    "collectorVersion": "workspace-memory-collector/v1",
+    "mode": "metadata_only",
+    "materializationState": "metadata_only",
+    "destinationClass": "none"
+  },
+  "repository": {
+    "repositoryId": "example/collab-mono",
+    "taskRootHead": "bee98fbc6f4e6cb5d85251fd39bc52cec37b0e37"
+  },
+  "sources": [
+    {
+      "sourceId": "worktree-001",
+      "worktree": {
+        "pathClass": "task_root",
+        "pathRef": "<task-root>",
+        "head": "bee98fbc6f4e6cb5d85251fd39bc52cec37b0e37",
+        "branch": "refs/heads/agent/example",
+        "isTaskRoot": true
+      },
+      "memory": {
+        "present": true,
+        "rootClass": "canonical_active",
+        "files": [
+          {
+            "relativePath": "sessions/example/current.json",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sizeBytes": 128,
+            "mediaKind": "json",
+            "stability": "stable",
+            "sensitivityFindings": [],
+            "materialization": { "status": "not_requested" }
+          }
+        ]
+      }
+    },
+    {
+      "sourceId": "worktree-002",
+      "worktree": {
+        "pathClass": "external_worktree",
+        "pathRef": "<external-worktree-002>",
+        "head": "1111111111111111111111111111111111111111",
+        "branch": "refs/heads/agent/other",
+        "isTaskRoot": false
+      },
+      "memory": {
+        "present": true,
+        "rootClass": "canonical_active",
+        "files": [
+          {
+            "relativePath": "sessions/example/current.json",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "sizeBytes": 144,
+            "mediaKind": "json",
+            "stability": "stable",
+            "sensitivityFindings": ["sensitive_marker"],
+            "materialization": { "status": "not_requested" }
+          }
+        ]
+      }
+    }
+  ],
+  "collisions": [
+    {
+      "relativePath": "sessions/example/current.json",
+      "classification": "divergent_digest",
+      "variants": [
+        {
+          "sourceId": "worktree-001",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "sourceId": "worktree-002",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "code": "divergent_relative_path",
+      "severity": "warning",
+      "relativePath": "sessions/example/current.json",
+      "message": "Same relative path has multiple digests; preserve every source variant."
+    }
+  ],
+  "summary": {
+    "worktreeCount": 2,
+    "memoryRootCount": 2,
+    "fileCount": 2,
+    "byteCount": 272,
+    "collisionCount": 1,
+    "divergentCollisionCount": 1,
+    "sensitiveMarkerCount": 1,
+    "restrictedCandidateCount": 0,
+    "stableFileCount": 2,
+    "volatileFileCount": 0
+  }
+}

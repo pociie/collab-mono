@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.example/schemas/workspace-memory-manifest.schema.json",
+  "title": "Workspace Memory Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "capture", "repository", "sources", "collisions", "findings", "summary"],
+  "properties": {
+    "kind": { "const": "workspace-memory-manifest/v1" },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captureId",
+        "capturedAt",
+        "collectorVersion",
+        "mode",
+        "materializationState",
+        "destinationClass"
+      ],
+      "properties": {
+        "captureId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "collectorVersion": { "const": "workspace-memory-collector/v1" },
+        "mode": { "enum": ["metadata_only", "materialize"] },
+        "materializationState": {
+          "enum": ["metadata_only", "materialized", "blocked_sensitive", "failed"]
+        },
+        "destinationClass": { "enum": ["none", "local_ignored_archive"] },
+        "destinationRelativePath": { "type": "string" }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repositoryId", "taskRootHead"],
+      "properties": {
+        "repositoryId": { "type": "string", "minLength": 1 },
+        "taskRootHead": { "$ref": "#/$defs/gitSha" }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "collisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/collision" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worktreeCount",
+        "memoryRootCount",
+        "fileCount",
+        "byteCount",
+        "collisionCount",
+        "divergentCollisionCount",
+        "sensitiveMarkerCount",
+        "restrictedCandidateCount",
+        "stableFileCount",
+        "volatileFileCount"
+      ],
+      "properties": {
+        "worktreeCount": { "type": "integer", "minimum": 0 },
+        "memoryRootCount": { "type": "integer", "minimum": 0 },
+        "fileCount": { "type": "integer", "minimum": 0 },
+        "byteCount": { "type": "integer", "minimum": 0 },
+        "collisionCount": { "type": "integer", "minimum": 0 },
+        "divergentCollisionCount": { "type": "integer", "minimum": 0 },
+        "sensitiveMarkerCount": { "type": "integer", "minimum": 0 },
+        "restrictedCandidateCount": { "type": "integer", "minimum": 0 },
+        "stableFileCount": { "type": "integer", "minimum": 0 },
+        "volatileFileCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "gitSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaKind",
+        "stability",
+        "sensitivityFindings",
+        "materialization"
+      ],
+      "properties": {
+        "relativePath": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sizeBytes": { "type": "integer", "minimum": 0 },
+        "mediaKind": { "enum": ["json", "markdown", "text", "binary", "database"] },
+        "stability": { "enum": ["stable", "volatile", "unreadable"] },
+        "sensitivityFindings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "sensitive_marker",
+              "restricted_secret_candidate",
+              "raw_transcript_candidate",
+              "private_reasoning_candidate"
+            ]
+          }
+        },
+        "materialization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["not_requested", "copied", "blocked", "failed"] },
+            "destinationRelativePath": { "type": "string" },
+            "copiedSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "worktree", "memory"],
+      "properties": {
+        "sourceId": { "type": "string", "pattern": "^worktree-[0-9]{3,}$" },
+        "worktree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pathClass", "head", "branch", "isTaskRoot"],
+          "properties": {
+            "pathClass": { "enum": ["task_root", "repository_checkout", "external_worktree"] },
+            "pathRef": { "type": "string" },
+            "head": { "$ref": "#/$defs/gitSha" },
+            "branch": { "type": ["string", "null"] },
+            "isTaskRoot": { "type": "boolean" }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "rootClass", "files"],
+          "properties": {
+            "present": { "type": "boolean" },
+            "rootClass": { "const": "canonical_active" },
+            "files": { "type": "array", "items": { "$ref": "#/$defs/file" } }
+          }
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "sha256"],
+      "properties": {
+        "sourceId": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "collision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relativePath", "classification", "variants"],
+      "properties": {
+        "relativePath": { "type": "string", "minLength": 1 },
+        "classification": { "enum": ["duplicate_digest", "divergent_digest"] },
+        "variants": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/variant" } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[a-z0-9._-]+$" },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "sourceId": { "type": "string" },
+        "relativePath": { "type": "string" },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

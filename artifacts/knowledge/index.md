@@ -27,6 +27,7 @@ tool mutation.
 | `knowledge:operation:git-branching-promotion-strategies`           | `decision-context` | current | Git, branch, GitHub Flow, Gitflow, integration, promotion, CI         | [Git branching and promotion strategies](operations/git-branching-and-promotion-strategies.md)                             |
 | `knowledge:operation:ai-execution-mode-operation`                  | `procedure`        | current | execution-mode, agent-architecture, context, replan, checkpoint       | [AI execution mode operation](operations/ai-execution-mode-operation.md)                                                   |
 | `knowledge:operation:ai-execution-routing-decision-intelligence`   | `procedure`        | current | execution-mode, routing, decision-intelligence, metrics, lifecycle    | [AI execution routing decision intelligence](operations/ai-execution-routing-decision-intelligence.md)                     |
+| `knowledge:operation:agentic-workspace-runtime-memory`             | `procedure`        | current | memory, worktree, Orca, Codex, checkpoint, recovery, privacy          | [Agentic workspace runtime memory](operations/agentic-workspace-runtime-memory.md)                                         |
 
 ## Source Analysis
 
