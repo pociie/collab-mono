@@ -52,6 +52,7 @@ artifacts/loop-architecture/
     model-cost-routing-governance.md
     execution-provenance-governance.md
     runtime-work-session-governance.md
+    runtime-artifact-governance.md
     worktree-lifecycle-governance.md
     slice-delivery-observability-governance.md
     shared-document-publication-governance.md
@@ -78,6 +79,8 @@ artifacts/loop-architecture/
     agent-capability-package/
     agent-composition-binding-contract.md
     dynamic-agent-composition-contract/
+    dynamic-loop-composition-contract/
+    runtime-artifact-bundle-contract/
     agent-responsibility-catalog.json
     ai-execution-envelope-contract.md
     ai-execution-mode-catalog.json
@@ -125,6 +128,7 @@ artifacts/loop-architecture/
     validation.md
     lifecycle-transition.md
     skill-improvement.md
+    composition-improvement-review.md
   scripts/
     README.md
     check_loop_architecture.py
@@ -189,59 +193,63 @@ For ordinary loop operation:
     when execution needs multiple resumable sessions, parallel agent assignment,
     ownership isolation, durable observations, recovery, or pause and stop
     decisions under `.collab/memory`.
-12. [Worktree Lifecycle Governance](./core/worktree-lifecycle-governance.md)
+12. [Runtime Artifact Governance](./core/runtime-artifact-governance.md) when
+    validated task-specific loop/agent blueprints and sanitized outputs must be
+    materialized under `.collab/artifacts` without becoming mutable state or
+    reusable source.
+13. [Worktree Lifecycle Governance](./core/worktree-lifecycle-governance.md)
     when the loop must decide whether work may continue in the current checkout,
     move to a child, recover an interrupted chat, or retire a worktree.
-13. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+14. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when worktree snapshots, writer eligibility, interruption dispositions,
     improvement fingerprints, or retirement evidence must be machine-readable.
-14. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
+15. [Slice Delivery And Observability Governance](./core/slice-delivery-observability-governance.md)
     when any selected or inferred agent architecture must turn accepted outputs
     into commits, slice summaries, checkpoints, and final metrics without losing
     pattern-local evidence or authority.
-15. [Operational Observability And Improvement Governance](./core/operational-observability-governance.md)
+16. [Operational Observability And Improvement Governance](./core/operational-observability-governance.md)
     when Run, Task, worker, worktree, validation, delivery, cost, and recovery
     facts must become comparable metrics and bounded improvement signals.
-16. [Source Control Governance](./core/source-control-governance.md) when the
+17. [Source Control Governance](./core/source-control-governance.md) when the
     loop will edit files, create commits, push a branch, or open a pull request.
-17. [Semantic Contribution Integration Governance](./core/semantic-contribution-integration-governance.md)
+18. [Semantic Contribution Integration Governance](./core/semantic-contribution-integration-governance.md)
     when commits, worktrees, or patches must be compared by accepted intent and
     invariants rather than clean application or patch identity alone.
-18. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
+19. [GitHub Work Item Governance](./core/github-work-item-governance.md) when
     durable issues must coordinate multi-phase scope, dependencies, Orca
     execution, immutable contributions, HITL decisions, and final delivery.
-19. [Knowledge Governance](./core/knowledge-governance.md) when a loop must
+20. [Knowledge Governance](./core/knowledge-governance.md) when a loop must
     discover, retrieve, compose, add, update, supersede, or archive durable
     knowledge across sessions, worktrees, and provider-specific stores.
-20. [Distributed Work Coordination Governance](./core/distributed-work-coordination-governance.md)
+21. [Distributed Work Coordination Governance](./core/distributed-work-coordination-governance.md)
     when prioritized work items become parallel isolated assignments or a
     material objective revision must reach affected lanes through A2A.
-21. [Engineering Ubiquitous Language Governance](./core/ubiquitous-language-governance.md)
+22. [Engineering Ubiquitous Language Governance](./core/ubiquitous-language-governance.md)
     when common loop, runtime, provider, worktree, agent, task, and evidence
     terms must be defined or mapped consistently.
-22. [Tool Integration Governance](./core/tool-integration-governance.md) when an
+23. [Tool Integration Governance](./core/tool-integration-governance.md) when an
     external tool adapter or necessary procedural extension must be selected
     without coupling common policy to a provider.
-23. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
+24. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
     when repeated Run and worktree evidence may justify a reusable profile,
     loop, or skill.
-24. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
+25. [Shared Document Publication Governance](./core/shared-document-publication-governance.md)
     when agents draft privately and a single integration owner must publish an
     accepted revision into a shared source-controlled document.
-25. [Branch Operation Governance](./core/branch-operation-governance.md) when
+26. [Branch Operation Governance](./core/branch-operation-governance.md) when
     the loop needs a branch naming strategy, pull request readiness rules,
     published-branch update policy, or post-merge delivery evidence.
-26. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+27. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     when execution needs a detailed causal timeline, recovery anchors,
     rollback planning, checkpoint forks, or resumable recovery.
-27. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+28. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when the current session must seal and offer a Resume Capsule that a
     distinct new session explicitly accepts before ownership transfer and
     retry-safe resume.
-28. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
+29. [Lifecycle Ledger Reconciliation Contract](./package/lifecycle-ledger-reconciliation-contract.md)
     when an external task or worker reports completion but the canonical
     lifecycle ledger lacks delivery, ownership, release, or projection facts.
-29. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
+30. [Session Execution Supervision Hook](./hooks/session-execution-supervision.md)
     when long-running or multi-agent execution must distinguish meaningful
     progress, declared waits, settlement, stalls, and orphaned state.
 
@@ -261,6 +269,13 @@ For creating or reviewing a context-specific loop package:
    [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
    when registered profiles do not cover one bounded responsibility and the
    loop must produce a validated ephemeral blueprint.
+   Use the
+   [Dynamic Loop Composition Contract](./package/dynamic-loop-composition-contract/README.md)
+   when registered loops or their bounded composition do not cover one finite
+   workflow topology. Materialize sanitized dynamic blueprints and execution
+   evidence through the
+   [Runtime Artifact Bundle Contract](./package/runtime-artifact-bundle-contract/README.md),
+   while keeping mutable assignments and claims under `.collab/memory`.
 7. [Source-Managed Agent Capability Package Contract](./package/agent-capability-package/README.md)
    when reusable project profiles need runtime-loadable instructions, skills,
    MCP adapter refs, or initialization assets without storing personal state.
@@ -458,6 +473,12 @@ workspace-wide ownership claims, durable facts and projections, explicit
 handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
 handoff, fan-in, validation, pause, recovery, and close boundaries.
+
+Use [Runtime Artifact Governance](./core/runtime-artifact-governance.md) after
+reuse/gap resolution and throughout closure. It keeps reusable source, dynamic
+blueprints, mutable assignments, and generated evidence distinct, and requires
+the [Composition Improvement Review Hook](./hooks/composition-improvement-review.md)
+after validation and settlement.
 
 Use [Worktree Lifecycle Governance](./core/worktree-lifecycle-governance.md)
 and [Worktree Settlement](./hooks/worktree-settlement.md) before selecting the

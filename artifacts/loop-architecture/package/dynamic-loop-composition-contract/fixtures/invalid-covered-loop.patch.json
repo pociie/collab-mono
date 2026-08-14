@@ -1,0 +1,7 @@
+{
+  "set": {
+    "path": "reuseResolution.consideredLoops.0.disposition",
+    "value": "covered"
+  },
+  "expectedFinding": "covered_loop_must_be_reused"
+}

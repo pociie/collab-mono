@@ -1,0 +1,133 @@
+# Runtime Artifact Bundle Contract
+
+## Purpose
+
+This report-only package defines `runtime-artifact-bundle/v1`, the manifest for
+sanitized, immutable artifacts generated while one task-specific loop and agent
+composition runs.
+
+The canonical generated root is:
+
+```text
+.collab/artifacts/<work-id>/<run-id>/
+```
+
+It complements, but never replaces, `.collab/memory/**`. Mutable sessions,
+assignments, claims, approvals, worker identity, recovery, and current phase
+state remain in memory. Reusable loops, agents, skills, and knowledge remain in
+tracked `artifacts/**` packages. The bundle holds content-addressed blueprints,
+selection results, sanitized outputs, validation, settlement, and improvement
+reviews.
+
+## Required Boundary
+
+| Root                   | State class             | Mutation rule                                                 |
+| ---------------------- | ----------------------- | ------------------------------------------------------------- |
+| `artifacts/**`         | reusable source         | changed only through source review and lifecycle governance   |
+| `.collab/memory/**`    | mutable runtime state   | changed by accepted runtime/session owners                    |
+| `.collab/artifacts/**` | generated evidence      | append/materialize, validate, settle, then treat as immutable |
+| `.collab/archive/**`   | namespaced preservation | evidence-only archive; never an active root                   |
+| `.collab.artifact/**`  | legacy compatibility    | no new loop/agent composition output                          |
+
+## Bundle Layout
+
+```text
+manifest.json
+loops/<loop-id>/blueprint.json
+agents/<agent-id>/blueprint.json
+composition/selection.json
+outputs/<assignment-id>/<output>.json
+validation/<validation-id>.json
+settlement/<settlement-id>.json
+improvement/composition-review.json
+```
+
+The exact set is task-dependent. A settled bundle must include validation,
+settlement, and improvement-review roles even when there is no promotion
+candidate.
+
+## Multi-Perspective Manifest
+
+The manifest records independently:
+
+- reusable, loop-local, or dynamic origin;
+- loop and agent component digests;
+- authority effect (`none` for the manifest);
+- Git/worktree source snapshot refs;
+- an explicit workflow revision and branch/worktree topology;
+- assignment links from loop and reusable/dynamic agent identities to mutable
+  `.collab/memory` state and produced artifact paths;
+- workflow-activity links for non-agent orchestration outputs;
+- mutable-state and generated-artifact roots;
+- sanitized privacy flags;
+- artifact evidence roles and retention classes;
+- lifecycle, completion, resource settlement, and retention;
+- loop, agent, and skill reuse/improvement/promotion dispositions.
+
+No name, role, card state, terminal state, commit, or artifact alone supplies
+another view.
+
+Every artifact has exactly one traced producer. Agent work uses an
+`assignment` producer and resolves through
+`workflow -> loop -> agent -> assignment -> branch/worktree -> artifact`.
+Non-agent orchestration uses a bounded `workflow_activity` producer. The
+checker rejects missing producers, duplicate output ownership, unresolved
+components, branch/worktree mismatch, worktree cycles, and assignment state
+outside the declared `.collab/memory` root.
+
+## Materialization
+
+The materializer accepts a sanitized
+`runtime-artifact-materialization-request/v1`, refuses overwrite, rejects
+absolute paths and prohibited sensitive keys, writes JSON payloads through a
+temporary directory, computes content digests, builds the manifest, validates
+it, and atomically renames the new bundle root.
+
+```sh
+node artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/materialize_runtime_artifact_bundle.cjs \
+  --input <request.json> \
+  --output-root .collab/artifacts/<work-id>/<run-id>
+
+node artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/check_runtime_artifact_bundle.cjs \
+  --pretty .collab/artifacts/<work-id>/<run-id>/manifest.json
+```
+
+Materialization is a filesystem effect, not runtime activation, dispatch,
+acceptance, publication, or promotion.
+
+## Closure And Promotion
+
+A completed or settled bundle must bind one composition improvement review.
+Each loop, agent, or skill candidate receives one of:
+
+- `reuse_existing`;
+- `improve_existing`;
+- `promotion_candidate`;
+- `retain_task_specific`;
+- `no_candidate`.
+
+`promotion_candidate` requires evidence refs and a promotion-review artifact.
+Every entry declares `automaticPromotion: false`. The evidence thresholds and
+acceptance owner remain in
+[Agent And Loop Extraction Governance](../../core/agent-loop-extraction-governance.md).
+
+## Validation
+
+```sh
+node --test \
+  artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/test_runtime_artifact_bundle.cjs
+```
+
+The checker validates declared shape, digest, path, origin, privacy,
+settlement, and improvement invariants. It does not verify referenced runtime
+facts, semantic correctness, worktree cleanliness, independent acceptance, or
+external delivery.
+
+## Related Governance
+
+- [Runtime Artifact Governance](../../core/runtime-artifact-governance.md)
+- [Runtime Work Session Governance](../../core/runtime-work-session-governance.md)
+- [Dynamic Loop Composition Contract](../dynamic-loop-composition-contract/README.md)
+- [Dynamic Agent Composition Contract](../dynamic-agent-composition-contract/README.md)
+- [Workspace Memory Operation Governance](../../core/workspace-memory-operation-governance.md)
+- [Composition Improvement Review Hook](../../hooks/composition-improvement-review.md)

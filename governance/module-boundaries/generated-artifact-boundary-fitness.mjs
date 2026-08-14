@@ -23,7 +23,14 @@ const generatedPathSegments = new Set([
   'dist',
   'node_modules',
 ]);
-const generatedReferenceTokens = ['.collab.artifact/', '.tmp/', '.turbo/', 'coverage/', 'dist/'];
+const generatedReferenceTokens = [
+  '.collab.artifact/',
+  '.collab/artifacts/',
+  '.tmp/',
+  '.turbo/',
+  'coverage/',
+  'dist/',
+];
 const importPattern =
   /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
@@ -128,10 +135,12 @@ function assertLegacyPersonalAgentArtifactsAreRetired() {
     const source = readFileSync(file, 'utf8');
     if (
       source.includes('.collab.artifact/agents') ||
-      /['"]\.collab\.artifact['"]\s*,\s*['"]agents['"]/.test(source)
+      /['"]\.collab\.artifact['"]\s*,\s*['"]agents['"]/.test(source) ||
+      source.includes('.collab/artifacts/agents') ||
+      /['"]\.collab['"]\s*,\s*['"]artifacts['"]\s*,\s*['"]agents['"]/.test(source)
     ) {
       failures.push(
-        `${relativeToRoot(file)}: source must not read or write reusable agents under .collab.artifact`,
+        `${relativeToRoot(file)}: source must not read or write reusable agents under generated .collab roots`,
       );
     }
   }
@@ -165,7 +174,15 @@ function isAllowedGeneratedDocReference(line) {
 }
 
 function hasGeneratedSegment(path) {
-  return path
+  const normalized = path.replaceAll('\\', '/').replace(/^\.\//, '');
+  if (
+    normalized === '.collab/artifacts' ||
+    normalized.startsWith('.collab/artifacts/') ||
+    normalized.includes('/.collab/artifacts/')
+  ) {
+    return true;
+  }
+  return normalized
     .split(/[\\/]+/)
     .filter(Boolean)
     .some(segment => generatedPathSegments.has(segment));

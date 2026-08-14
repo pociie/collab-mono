@@ -1,6 +1,0 @@
-interface:
-  display_name: 'Task Assignment'
-  short_description: 'Route explicit team work with reviewed local execution'
-  default_prompt: 'Use $task-assignment to classify this work, check staffing and schedule capacity, and prepare the next local action.'
-policy:
-  allow_implicit_invocation: false

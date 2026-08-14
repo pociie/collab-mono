@@ -88,6 +88,20 @@
       "defaultOutputContract": "dynamic-agent-blueprint/v1"
     },
     {
+      "agentId": "dynamic-loop-composition-designer",
+      "profileRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-designer.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "dynamic-loop-blueprint/v1"
+    },
+    {
+      "agentId": "dynamic-loop-composition-validator",
+      "profileRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-validator.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "dynamic-loop-blueprint-validation-report"
+    },
+    {
       "agentId": "knowledge-role-validator",
       "profileRef": "artifacts/agents/agent-operation/agents/knowledge-role-validator.yaml",
       "responsibilityClass": "validator",

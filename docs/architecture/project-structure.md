@@ -40,6 +40,10 @@ Generated or run-managed outputs are not source roots. Reusable agent
 instructions, skills, MCP adapter refs, and initialization assets are stable
 inputs only when they live in a validated package under `artifacts/agents/**`.
 Mutable agent settings and assignments belong under `.collab/memory/**`.
+Sanitized immutable dynamic blueprints, execution outputs, validation,
+settlement, and composition-improvement evidence belong under ignored
+`.collab/artifacts/<work>/<run>/**`; they are not source or an alternate active
+runtime root.
 Legacy `.collab.artifact/**` output may be cited as historical evidence but
 must not be treated as an agent configuration source.
 
@@ -158,7 +162,8 @@ plan/document drift, not as permission for broad cleanup.
   `resources/artifacts/**` while newer source-managed plans live under
   `docs/plan/**`. Durable loop and agent capability packages belong under
   `artifacts/**`; current runtime assignment and configuration projections
-  belong under `.collab/memory/**`. Other legacy generated `.collab.artifact/**`
+  belong under `.collab/memory/**`; sanitized immutable per-run composition
+  evidence belongs under `.collab/artifacts/**`. Other legacy generated `.collab.artifact/**`
   producers are migration surfaces and must not receive new personal-agent
   sources.
 

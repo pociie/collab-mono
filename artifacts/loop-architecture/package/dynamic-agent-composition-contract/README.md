@@ -37,13 +37,16 @@ dynamic-agent-composition-contract/
 6. For material model instructions, validate one
    `prompt-engineering-contract/v1` whose consumer ref resolves to the
    blueprint and whose layers cannot widen it.
-7. Validate the exact blueprint and materialize instructions only in a private
-   runtime assignment.
-8. Expire, revise, quarantine, or propose promotion after evidence is captured.
+7. Validate the exact blueprint, store its sanitized immutable representation
+   in the current `.collab/artifacts/**` bundle, and materialize instructions
+   only in a private runtime assignment under `.collab/memory/**`.
+8. Expire, revise, quarantine, or propose promotion after evidence is captured
+   through the composition improvement review.
 
 The source-managed contract and sanitized fixtures live here. Run-specific
-blueprints, assignments, claim leases, model choices, and observations belong
-under `.collab/memory/**`.
+sanitized blueprints and validation artifacts belong under
+`.collab/artifacts/**`; mutable assignments, claim leases, model choices,
+approvals, and recovery state belong under `.collab/memory/**`.
 
 ## Required Invariants
 
@@ -82,6 +85,7 @@ quality, or runtime policy enforcement.
 - [Agent Role Profile Contract](../agent-role-profile-contract.md)
 - [Knowledge Context Contract](../knowledge-context-contract/README.md)
 - [Prompt Engineering Contract](../prompt-engineering-contract/README.md)
+- [Runtime Artifact Bundle Contract](../runtime-artifact-bundle-contract/README.md)
 
 ## Adoption
 

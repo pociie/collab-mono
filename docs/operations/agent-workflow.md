@@ -18,6 +18,13 @@ branch.
 7. For material engineering tradeoffs, use the decision order and evidence route
    in [Engineering Operating Model](../architecture/engineering-operating-model.md#eom-decision-protocol);
    route live Run/Task/Dispatch/worktree state to loop-operation governance.
+8. For loop/agent work, inventory reusable `artifacts/agent-loop/**` and
+   `artifacts/agents/**` first. A proven workflow or responsibility gap may use
+   a validated dynamic blueprint; keep mutable state in `.collab/memory/**` and
+   sanitized immutable generated run artifacts in `.collab/artifacts/**`.
+   Bind workflow revision, branch, worktree topology, loop, agent assignment or
+   workflow activity, and artifact paths explicitly; never infer provenance
+   from a path, card, terminal, branch, or worktree name.
 
 Do not start by reading every plan file. Use `docs/plan/**` only when the task
 or an active index selects a specific plan.
@@ -314,6 +321,11 @@ Before finishing, report:
 - validation commands run;
 - failed or skipped validation with reason;
 - remaining drift or follow-up risk.
+
+For a completed loop/agent composition, also record the bundle digest and
+separate loop, agent, and skill dispositions from the Composition Improvement
+Review. `promotion_candidate` is report-only and never an automatic source
+change.
 
 For architecture work, `npm run fitness` is the preferred final gate. If it is
 too broad for the current slice, run the targeted governance script and explain

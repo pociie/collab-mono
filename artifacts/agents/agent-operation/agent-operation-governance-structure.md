@@ -24,6 +24,8 @@ artifacts/agents/agent-operation/
     context-curator.yaml
     knowledge-projection-curator.yaml
     dynamic-agent-composition-designer.yaml
+    dynamic-loop-composition-designer.yaml
+    dynamic-loop-composition-validator.yaml
     knowledge-role-validator.yaml
     document-integration-owner.yaml
     execution-bottleneck-inspector.yaml
@@ -119,7 +121,11 @@ When this package is used:
     coverage is explicitly insufficient. Bind `knowledge-role-validator` to
     the exact immutable blueprint before dispatch. Author, validator, and
     acceptance owner remain distinct.
-13. Load `task-assignment` only from an exact explicit `/task-assignment` or
+13. Bind `dynamic-loop-composition-designer` only after registered-loop and
+    bounded-composition coverage is explicitly insufficient. Bind
+    `dynamic-loop-composition-validator` to the exact immutable loop blueprint;
+    neither role dispatches, accepts, completes, or promotes the workflow.
+14. Load `task-assignment` only from an exact explicit `/task-assignment` or
     `$task-assignment` invocation. Use its deterministic admission contract;
     keep ordinary requests requester-owned and provider/runtime effects manual.
 
@@ -160,6 +166,7 @@ Common loop architecture references:
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
 - [Agent Knowledge-role Governance](../../loop-architecture/core/agent-knowledge-role-governance.md)
 - [Dynamic Agent Composition Contract](../../loop-architecture/package/dynamic-agent-composition-contract/README.md)
+- [Dynamic Loop Composition Contract](../../loop-architecture/package/dynamic-loop-composition-contract/README.md)
 - [Knowledge-role Agent Instructions](./references/knowledge-role-agent-instructions.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
