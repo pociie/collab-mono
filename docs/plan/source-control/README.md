@@ -20,5 +20,8 @@ workflow와 PR 규칙으로 수행해야 하는지를 계획한다.
 
 - [GitHub Collaboration And Integration Flow Roadmap](./github-collaboration-and-integration-flow/github-collaboration-and-integration-flow-roadmap.md)
   is the selected operating-model plan.
+- [GitHub Free Branch-policy Enforcement Plan](./github-free-branch-policy-enforcement-plan.md)
+  is the selected single-phase implementation plan for the Free-plan
+  policy-as-code and CI enforcement slice.
 - [Branch Operation Governance Plan](./branch-operation-governance-plan.md) is
   retained as the earlier GitHub Flow planning baseline.

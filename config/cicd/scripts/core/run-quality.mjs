@@ -15,3 +15,4 @@ if (hasParentCommit) {
 
 run('node', ['config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs']);
 run('node', ['config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs']);
+run('node', ['--test', 'config/cicd/scripts/woodpecker/validate-branch-flow-policy.test.mjs']);

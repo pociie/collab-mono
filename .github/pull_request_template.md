@@ -54,7 +54,8 @@
 ## CI
 
 - Woodpecker statuses:
-- Event/target matrix: `PR to integration | PR to main | main push`
+- Branch-policy status / exact candidate:
+- Event/target matrix: `PR to integration | integration push | PR to main | main push`
 - Fitness:
 
 ## Compatibility And Risk
@@ -66,6 +67,7 @@
 ## Effect Boundary
 
 - Allowed source-control/provider/schema/runtime/external effects:
+- GitHub Free limitation: provider branch rules are unavailable; record CI policy evidence and any operator bypass explicitly
 - Effects still prohibited or requiring HITL:
 
 ## Review And Authorization

@@ -48,7 +48,8 @@ Run report-only inspection:
 ```sh
 git status --short --branch
 git worktree list
-python3 artifacts/loop-architecture/scripts/check_git_operation.py --base origin/main --format markdown
+python3 artifacts/loop-architecture/scripts/check_git_operation.py \
+  --base <base-remote>/<base-branch> --format markdown
 ```
 
 For delivery, pass the frozen contract explicitly:
@@ -90,10 +91,16 @@ destructive Git operation would be required.
 For a fresh slice:
 
 ```sh
-git fetch origin main
-git worktree add ../<repo>-<task-slug> -b agent/<task-slug> origin/main
+git fetch <base-remote> <base-branch>
+git worktree add ../<repo>-<task-slug> \
+  -b agent/<task-slug> <base-remote>/<base-branch>
 cd ../<repo>-<task-slug>
 ```
+
+Select `<base-branch>` from the repository-specific operating model. For
+example, ordinary work in a repository with an activated integration flow uses
+`integration`; promotion or hotfix work may use `main`. A remote name or default
+branch alone is not delivery authority.
 
 When a workspace manager creates the child, record its full parent worktree id
 separately from the selected Git base and verify the child's actual full HEAD.

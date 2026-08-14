@@ -42,6 +42,7 @@ export const cicdScripts = {
     validateLocalDeployReport: deployScript('validate-local-deploy-report.mjs'),
   },
   woodpecker: {
+    validateBranchFlowPolicy: cicdFamilyScript('woodpecker', 'validate-branch-flow-policy.mjs'),
     validateWorkflows: cicdFamilyScript('woodpecker', 'validate-woodpecker-workflows.mjs'),
     validateRequiredChecks: cicdFamilyScript(
       'woodpecker',

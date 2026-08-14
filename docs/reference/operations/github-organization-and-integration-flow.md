@@ -8,7 +8,7 @@
 - Scope: `pociie/collab-mono organization, team, repository, review, Git branch, Orca worktree, and Woodpecker operating model`
 - Owners: `organization owner, repository administrator, integration owner, and deployment verifier`
 - Tags: `GitHub, organization, team, role, integration, main, worktree, Woodpecker, promotion`
-- Last reviewed: `2026-08-13`
+- Last reviewed: `2026-08-14`
 - Review cadence: `30 days or on membership, plan, branch, CI/CD, repository permission, or workflow change`
 - Content revision: `github-organization-integration-flow/v1`
 - Projection profile ref: `projection-profile:collab-mono:github-organization-integration-flow/v1`
@@ -76,7 +76,8 @@ GitHub issue planning, or a current human identity decision.
 | `REPO-1`   | Enable automatic deletion of merged short-lived branches and update-branch support.                | 49 merged remote refs remain                             | repository settings reread                           |
 | `REVIEW-1` | Route ownership through CODEOWNERS and require exact evidence; do not call self-merge an approval. | no eligible non-author exists                            | PR template/CODEOWNERS and limitation are visible    |
 | `BR-1`     | Use `integration` for ordinary work and reserve `main` for promotion or hotfix.                    | main push incurs production smoke/deploy                 | branch policy, CI matrix, and remote refs agree      |
-| `CI-1`     | Run category CI for PRs to `integration` or `main`, main pushes, and explicit manual validation.   | avoid feature/integration push duplication               | workflow lint and repository validator pass          |
+| `BR-2`     | Validate PR targets and protected-branch merge provenance through Woodpecker policy-as-code.       | private Free cannot enforce provider branch rules        | branch-policy status and deterministic tests pass    |
+| `CI-1`     | Run category CI for PRs to `integration` or `main`, main pushes, and explicit manual validation.   | avoid category duplication on integration push           | workflow lint and repository validator pass          |
 | `CI-2`     | Run main-local-smoke only for `main` push or explicit main manual execution.                       | deployment authority remains main                        | event/branch conditions and live post-merge evidence |
 | `LIFE-1`   | Settle branch, worktree, terminal, provider effect, and contribution axes separately.              | Orca/GitHub projection drift observed                    | post-completion receipts, not a card status alone    |
 
@@ -109,7 +110,7 @@ origin/main (production authority)
            ├── infra/<slug> ────────── PR → integration
            └── fix/<slug> ──────────── PR → integration
 
-origin/integration ── promotion/<date-or-slice> PR ──→ main
+origin/integration ───────── promotion PR ──────────→ main
 ```
 
 | Branch pattern  | Base after activation | PR target     | Lifetime/authority                                         |
@@ -126,20 +127,27 @@ Promotion cadence is bounded by either one coherent release slice or a named
 time window. Do not wait for a roadmap-sized batch. A failed promotion keeps
 `main` unchanged and routes correction back through `integration`.
 
+Every PR category workflow must check out Woodpecker's target-merged candidate
+(`merge-pull-request: true`). Merge commits and squash merges are supported
+because GitHub records the accepted commit as the PR's exact
+`merge_commit_sha`. Rebase merge is not selected because it does not preserve
+that exact provenance contract.
+
 ## CI Event Matrix
 
-| Event                            | Category validation | Main local smoke/deploy               | Purpose                                    |
-| -------------------------------- | ------------------- | ------------------------------------- | ------------------------------------------ |
-| PR to `integration`              | run                 | do not run                            | validate one bounded work contribution     |
-| merge/push to `integration`      | do not duplicate    | do not run                            | accepted aggregation only                  |
-| promotion or hotfix PR to `main` | run                 | do not run                            | validate exact future production candidate |
-| merge/push to `main`             | run                 | run                                   | target verification and local deployment   |
-| explicit manual validation       | run                 | only when explicitly scoped to `main` | recovery or operator verification          |
+| Event                            | Category validation | Branch-policy validation | Main local smoke/deploy               | Purpose                                    |
+| -------------------------------- | ------------------- | ------------------------ | ------------------------------------- | ------------------------------------------ |
+| PR to `integration`              | run                 | run                      | do not run                            | validate one bounded work contribution     |
+| merge/push to `integration`      | do not duplicate    | run                      | do not run                            | verify accepted aggregation provenance     |
+| promotion or hotfix PR to `main` | run                 | run                      | do not run                            | validate exact future production candidate |
+| merge/push to `main`             | run                 | run                      | run after required PR statuses pass   | verify provenance, target, and deployment  |
+| explicit manual validation       | run                 | not applicable           | only when explicitly scoped to `main` | recovery or operator verification          |
 
-This matrix assumes pull-request validation observes the exact merge candidate
-and promotion PR revalidation remains mandatory. If merge concurrency grows or
-the forge changes candidate semantics, re-enable integration push validation
-or adopt a supported merge queue.
+Category validation observes the exact merge candidate and promotion PR
+revalidation remains mandatory. Integration pushes run only the lightweight
+branch-policy check, not the category suite. If merge concurrency grows or the
+forge changes candidate semantics, add a supported merge queue or re-enable
+post-integration category validation.
 
 ## Git And Worktree Operation
 
@@ -185,18 +193,18 @@ until reconciliation passes.
 
 ## Organization And Repository Target State
 
-| Surface                         | Target state                                             | Enforcement/limitation                                  |
-| ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| organization base permission    | `read`                                                   | currently supported                                     |
-| member repository creation      | disabled                                                 | owners retain creation capability                       |
-| organization 2FA                | required                                                 | preflight confirms no impacted identities               |
-| maintainer team                 | maintain; current owner is team maintainer               | repository operations, not review independence          |
-| contributor team                | write; no initial members                                | add identities only by explicit decision                |
-| reviewer team                   | write; no initial members                                | CODEOWNERS-ready but cannot review until populated      |
-| merged branch deletion          | enabled                                                  | applies to short-lived PR branches                      |
-| branch update support           | enabled                                                  | convenience only; does not grant merge authority        |
-| `main`/`integration` protection | policy-required but provider-unavailable on private Free | upgrade or visibility change required for enforcement   |
-| merge queue                     | not selected                                             | private availability and current concurrency do not fit |
+| Surface                         | Target state                               | Enforcement/limitation                                   |
+| ------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
+| organization base permission    | `read`                                     | currently supported                                      |
+| member repository creation      | disabled                                   | owners retain creation capability                        |
+| organization 2FA                | required                                   | preflight confirms no impacted identities                |
+| maintainer team                 | maintain; current owner is team maintainer | repository operations, not review independence           |
+| contributor team                | write; no initial members                  | add identities only by explicit decision                 |
+| reviewer team                   | write; no initial members                  | CODEOWNERS-ready but cannot review until populated       |
+| merged branch deletion          | enabled                                    | applies to short-lived PR branches                       |
+| branch update support           | enabled                                    | convenience only; does not grant merge authority         |
+| `main`/`integration` protection | provider-unavailable on private Free       | Woodpecker policy status, narrow write access, and audit |
+| merge queue                     | not selected                               | private availability and current concurrency do not fit  |
 
 ## Applied Provider State
 
@@ -227,6 +235,36 @@ Woodpecker main-push statuses, including `main-local-smoke`, succeeded. Remote
 base ref was changed to `origin/integration`. GitHub's default branch remains
 `main`.
 
+## GitHub Free Enforcement Boundary
+
+The private Free plan cannot enforce branch protection or repository rulesets.
+The repository therefore uses `.woodpecker/ci-branch-policy.yml` as a
+fail-closed compensating control:
+
+- PRs to `integration` accept only `agent/`, `docs/`, `infra/`, or `fix/`
+  lowercase kebab-case sources, plus `main` reconciliation;
+- PRs to `main` accept only `integration` promotion or `hotfix/` sources;
+- pushes to `main` and `integration` query GitHub's commit-to-PR association and
+  require an exact merged PR whose source and target match the policy;
+- exact `main` to `integration` reconciliation is accepted when both refs point
+  to the same commit;
+- the GitHub token is read from the Woodpecker `github_token` repository secret
+  and is never printed; missing or ambiguous provider evidence fails closed;
+- provider observation is retried for a bounded interval to tolerate the delay
+  between a merge webhook and commit-to-PR API visibility.
+
+This is detective enforcement after a protected-branch push, not a server-side
+push rejection. An unauthorized direct push remains in Git history until a new
+revert PR is accepted. The failed branch-policy status makes the violation
+visible, and `main-local-smoke` waits for the declared PR merge status group, so
+the repository-owned deployment path does not proceed. Keep write access narrow
+and do not connect another deployment path that ignores this status contract.
+
+The required status manifest includes branch-policy, loop architecture,
+quality, fitness, typecheck, test, coverage, build, and governance policy.
+Turborepo remote-cache verification remains advisory because it depends on
+external provider availability; its workflow still runs and reports status.
+
 ## Review And Merge Boundary
 
 - Every material PR requires exact candidate/tree evidence, local validation,
@@ -239,6 +277,9 @@ base ref was changed to `origin/integration`. GitHub's default branch remains
   unresolved conversations, explicit self-review limitation, exact base/head,
   and recorded local validation. This is not an approval.
 - Failed, missing, pending, stale, or ambiguous checks are never bypassed.
+- On GitHub Free, the PR must explicitly record that server-side branch rules
+  are unavailable and cite the successful branch-policy status. An operator
+  bypass remains an execution record, not independent approval.
 
 ## Execution-context Boundary
 
@@ -278,12 +319,14 @@ approval token, or reusable external-effect authority.
 
 `pociie`, `collab-mono`, `GitHub team`, `engineering maintainers`, `reviewer`,
 `integration branch`, `main promotion`, `main CI slow`, `Woodpecker event`,
-`branch cleanup`, `Orca worktree drift`, `hotfix sync`, `operator review bypass`.
+`branch policy`, `GitHub Free`, `branch cleanup`, `Orca worktree drift`,
+`hotfix sync`, `operator review bypass`.
 
 ## Unknowns And Conflicts
 
 There is no eligible non-author reviewer today. Private GitHub Free does not
-enforce the desired branch rules. Organization 2FA still requires an
+enforce the desired branch rules; Woodpecker detects policy violations only
+after GitHub accepts a push. Organization 2FA still requires an
 authenticated Settings UI operation. The observed seven-minute main pipeline
 is one current sample, and batching may increase promotion blast radius if the
 window grows. Orca terminal/card rows are projections and cannot be bulk
@@ -319,3 +362,6 @@ paid-plan purchase, or runtime settlement.
   successful `main` push checks including local smoke, created `integration`
   at the accepted main commit, and set Orca's future base ref to
   `origin/integration`.
+- 2026-08-14: Added the selected GitHub Free policy-as-code boundary, exact
+  merge-candidate checkout, protected-branch provenance checks, required status
+  reconciliation, and explicit detective-enforcement limitation.

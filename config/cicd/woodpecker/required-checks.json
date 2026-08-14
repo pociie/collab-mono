@@ -4,6 +4,12 @@
   "branch": "main",
   "pullRequestMerge": [
     {
+      "id": "woodpecker-branch-policy",
+      "workflow": ".woodpecker/ci-branch-policy.yml",
+      "step": "branch-policy",
+      "matchPatterns": ["woodpecker", "ci-branch-policy"]
+    },
+    {
       "id": "woodpecker-loop-architecture",
       "workflow": ".woodpecker/ci-loop-architecture.yml",
       "step": "loop-architecture",
@@ -44,6 +50,12 @@
       "workflow": ".woodpecker/ci-build.yml",
       "step": "build",
       "matchPatterns": ["woodpecker", "ci-build"]
+    },
+    {
+      "id": "woodpecker-governance-policy",
+      "workflow": ".woodpecker/ci-governance-policy.yml",
+      "step": "governance-policy",
+      "matchPatterns": ["woodpecker", "ci-governance-policy"]
     }
   ],
   "mainPushSmoke": [
