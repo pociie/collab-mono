@@ -60,24 +60,27 @@ Use this order unless the latest user request narrows the work:
     dispatch.
 17. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-18. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+18. [Workspace Memory Operation](./workspace-memory-operation.md) before
+    discovering, collecting, comparing, archiving, selecting, resuming from,
+    publishing, or retiring `.collab/memory` across worktrees.
+19. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
     when an external task, worker, terminal, or commit reports completion but
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
-19. [Slice Execution](./slice-execution.md)
-20. [Validation](./validation.md)
-21. [Knowledge Change Publication](./knowledge-change-publication.md) when an
+20. [Slice Execution](./slice-execution.md)
+21. [Validation](./validation.md)
+22. [Knowledge Change Publication](./knowledge-change-publication.md) when an
     accepted durable finding should be added, updated, superseded, or archived.
-22. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
+23. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
     when several commits, worktrees, or structurally conflicting implementations
     must be proven against the current integration target.
-23. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+24. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-24. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+25. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-25. [Lifecycle Transition](./lifecycle-transition.md)
-26. [Skill Improvement](./skill-improvement.md)
-27. [Operational Observability Review](./operational-observability-review.md)
+26. [Lifecycle Transition](./lifecycle-transition.md)
+27. [Skill Improvement](./skill-improvement.md)
+28. [Operational Observability Review](./operational-observability-review.md)
     at Run, fan-in, integration, recovery, and periodic improvement boundaries
     when source facts must become a catalog-aligned metric snapshot and bounded
     recommendation without acquiring decision authority.

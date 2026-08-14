@@ -37,6 +37,10 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   use isolated child worktrees when the integration checkout is dirty.
 - Before reusing, recovering, integrating, abandoning, or retiring a worktree, run the
   worktree settlement check; unresolved ownership permits read-only review only.
+- Before discovering, collecting, comparing, archiving, selecting, or resuming
+  `.collab/memory` across worktrees, use the workspace-memory operation
+  contract; preserve source namespaces and never merge peer memory into the
+  active runtime root or infer completion from Orca, Git, or file state.
 - A selected multi-phase plan must give every executable phase its own plan
   document; the roadmap is ordering context, not an execution contract.
 - Keep mutable phase state outside `docs/plan/**`. Advance a phase only from a
