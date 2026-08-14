@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const evidenceRunId = '2026-07-11-figma-settings-evidence-discovery';
-const evidenceRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', evidenceRunId);
+const evidenceRunDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', evidenceRunId);
 const patchProposalPath = path.join(evidenceRunDir, 'source-structure-patch-proposal.json');
 const reportPath = path.join(evidenceRunDir, 'source-structure-patch-decision-packet.json');
 const selectedDetailFile =
@@ -71,9 +71,9 @@ const runtimeExpressionImpactRequiresAcknowledgement = patchProposal.proposals.s
   proposal => proposal.requiresDynamicDataAcknowledgement,
 );
 const reviewArtifacts = [
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-patch-proposal.json`,
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-work-packets.json`,
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-operation-plan.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-patch-proposal.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-work-packets.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-operation-plan.json`,
 ];
 
 const availableDecisions = [

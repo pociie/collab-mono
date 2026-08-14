@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const evidenceRunId = '2026-07-11-figma-settings-evidence-discovery';
-const evidenceRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', evidenceRunId);
+const evidenceRunDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', evidenceRunId);
 const patchDecisionPath = path.join(evidenceRunDir, 'source-structure-patch-decision-packet.json');
 const patchProposalPath = path.join(evidenceRunDir, 'source-structure-patch-proposal.json');
 const reportPath = path.join(evidenceRunDir, 'source-structure-apply-plan.json');
@@ -73,9 +73,9 @@ const plannedActions = canPlan
         `source-structure revert ${proposal.id} --write-source`,
       ],
       requiredApprovalEvidence: [
-        `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-patch-decision-packet.json`,
-        `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-patch-proposal.json`,
-        `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-artifacts-schema-validation-report.json`,
+        `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-patch-decision-packet.json`,
+        `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-patch-proposal.json`,
+        `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-artifacts-schema-validation-report.json`,
       ],
       runtimeExpressionAcknowledgementRequired: proposal.requiresDynamicDataAcknowledgement,
       dynamicDataPolicy: 'preserve-runtime-values-outside-selected-target',

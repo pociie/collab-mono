@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId = process.argv[2] || '2026-07-09-module-priority-preview-scaffold';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const stylesPath = 'apps/tools/agent-runtime-observer/src/styles.css';
 const stylesContent = await readFile(path.join(repoRoot, stylesPath), 'utf8');
 

@@ -6,9 +6,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv[2] || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const responsibilityReferencePath =
-  'resources/plan/design/design-loop-responsibility-extension-reference.md';
+  'docs/plan/design/design-loop-responsibility-extension-reference.md';
 
 const gapRules = {
   'design-contract-gap': {
@@ -177,16 +177,16 @@ const records = allRequests.flatMap(request =>
       firstMissingLifecycleStep: rule.step,
       responsibleLayer: rule.owner,
       changedContracts: [
-        'resources/plan/design/frontend-design-source-loop/contracts/agent-runtime-observer-option-e-component-contracts.json',
-        'resources/plan/design/editor-model/agent-runtime-observer-editable-map.md',
+        'docs/plan/design/frontend-design-source-loop/contracts/agent-runtime-observer-option-e-component-contracts.json',
+        'docs/plan/design/editor-model/agent-runtime-observer-editable-map.md',
       ],
       changedTooling: [
         'apps/tools/agent-runtime-observer/src/components/design-editor/',
         'apps/tools/agent-runtime-observer/scripts/',
       ],
       changedValidation: [
-        'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
-        'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/component-contract-promotion-audit.json',
+        '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
+        '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/component-contract-promotion-audit.json',
       ],
       writeScope,
       previewSupport:
@@ -198,9 +198,9 @@ const records = allRequests.flatMap(request =>
       validationResult: validation.status,
       followUp: rule.followUp,
       evidence: [
-        'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-requests.json',
-        'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/live-queue-snapshot.json',
-        'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
+        '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-requests.json',
+        '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/live-queue-snapshot.json',
+        '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
       ],
     };
   }),
@@ -213,10 +213,10 @@ const report = {
   generatedAt: new Date().toISOString(),
   responsibilityReferencePath,
   sourceArtifacts: [
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-requests.json',
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/live-queue-snapshot.json',
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-tasks.json',
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-requests.json',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/live-queue-snapshot.json',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/edit-tasks.json',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/validation-result.json',
   ],
   recordCount: records.length,
   gapTypeCounts: countBy(records.map(record => record.gapType)),

@@ -49,7 +49,7 @@ describe('agent runtime observer recipe source candidate export', () => {
     const workspaceRoot = await mkdtemp(join(tmpdir(), 'recipe-source-candidate-'));
     roots.push(workspaceRoot);
     const runId = 'recipe-source-run';
-    await mkdir(join(workspaceRoot, 'resources/artifacts/design-editor/runs', runId), {
+    await mkdir(join(workspaceRoot, '.collab/runtime/design-editor/runs', runId), {
       recursive: true,
     });
     const candidate = recipeCandidate();
@@ -71,7 +71,7 @@ describe('agent runtime observer recipe source candidate export', () => {
         candidates: [candidate],
       },
     );
-    const runDir = join(workspaceRoot, 'resources/artifacts/design-editor/runs', runId);
+    const runDir = join(workspaceRoot, '.collab/runtime/design-editor/runs', runId);
     await writeFile(
       join(runDir, 'source-apply-approval.json'),
       JSON.stringify({
@@ -118,7 +118,7 @@ describe('agent runtime observer recipe source candidate export', () => {
       await readFile(
         join(
           workspaceRoot,
-          'resources/artifacts/design-editor/runs',
+          '.collab/runtime/design-editor/runs',
           runId,
           'source-candidate-plan.json',
         ),
@@ -136,7 +136,7 @@ describe('agent runtime observer recipe source candidate export', () => {
     const workspaceRoot = await mkdtemp(join(tmpdir(), 'recipe-source-candidate-invalid-'));
     roots.push(workspaceRoot);
     const runId = 'recipe-source-invalid';
-    await mkdir(join(workspaceRoot, 'resources/artifacts/design-editor/runs', runId), {
+    await mkdir(join(workspaceRoot, '.collab/runtime/design-editor/runs', runId), {
       recursive: true,
     });
     const candidate = recipeCandidate();
@@ -172,7 +172,7 @@ describe('agent runtime observer recipe source candidate export', () => {
     const workspaceRoot = await mkdtemp(join(tmpdir(), 'recipe-source-plan-tamper-'));
     roots.push(workspaceRoot);
     const runId = 'recipe-source-plan-tamper';
-    const runDir = join(workspaceRoot, 'resources/artifacts/design-editor/runs', runId);
+    const runDir = join(workspaceRoot, '.collab/runtime/design-editor/runs', runId);
     await mkdir(runDir, { recursive: true });
     const candidate = recipeCandidate();
     const context = {

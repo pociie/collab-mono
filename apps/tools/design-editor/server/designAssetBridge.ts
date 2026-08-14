@@ -60,9 +60,9 @@ export function createDesignAssetBridgeMiddleware(input: {
         input.sessionRegistry && sessionId
           ? input.sessionRegistry.resolveScope(sessionId, { runId }, { allowRunBinding: false })
           : undefined;
-      const runRoot = resolve(input.repoRoot, 'resources/artifacts/design-editor/runs', runId);
+      const runRoot = resolve(input.repoRoot, '.collab/runtime/design-editor/runs', runId);
       const artifactPath = resolve(runRoot, 'design-concept-sets.json');
-      assertContained(resolve(input.repoRoot, 'resources/artifacts/design-editor/runs'), runRoot);
+      assertContained(resolve(input.repoRoot, '.collab/runtime/design-editor/runs'), runRoot);
       const artifact = JSON.parse(await readFile(artifactPath, 'utf8')) as ConceptArtifact;
       if (
         sessionScope &&

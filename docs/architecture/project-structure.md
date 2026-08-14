@@ -31,7 +31,6 @@ e2e/                      end-to-end and cross-module contract tests
 governance/               architecture fitness functions
 shared/                   `@collab/engine` shared core package
 artifacts/                durable loop architecture and agent packages
-resources/                reusable skills, fixtures, and legacy artifact inputs
 ```
 
 The main active source consolidation is under `apps/components`.
@@ -40,14 +39,18 @@ Generated or run-managed outputs are not source roots. Reusable agent
 instructions, skills, MCP adapter refs, and initialization assets are stable
 inputs only when they live in a validated package under `artifacts/agents/**`.
 Mutable agent settings and assignments belong under `.collab/memory/**`.
+Only sanitized, portable, non-authoritative projections under tracked
+`.collab/memory/shared/**` are eligible for Git publication.
 Sanitized immutable dynamic blueprints, execution outputs, validation,
 settlement, and composition-improvement evidence belong under tracked
 `.collab/artifacts/<work>/<run>/**`; these generated artifacts are repository-visible execution
 evidence, not reusable source or an alternate active runtime root. Mutable
 callback mappings, assignments, claims, provider locators, and retry state stay
-under ignored `.collab/memory/**`.
-Legacy `.collab.artifact/**` output may be cited as historical evidence but
-must not be treated as an agent configuration source.
+under the private-by-default `.collab/memory/**` allowlist and must not enter
+`shared/**`.
+The retired generated-root names `resources/**` and `.collab.artifact/**` may
+appear in planning history or generated search corpora only. Active source,
+tooling, and runtime code must not read from or write to either root.
 
 ## Component Domain Layout
 
@@ -160,14 +163,16 @@ plan/document drift, not as permission for broad cleanup.
   `apps/components/...` structure.
 - Root `package.json` workspaces, root `tsconfig.json` references, and package
   `tsconfig.json` aliases are guarded by governance fitness.
-- Some plan documents still mention `resources/plan/**` or
-  `resources/artifacts/**` while newer source-managed plans live under
-  `docs/plan/**`. Durable loop and agent capability packages belong under
-  `artifacts/**`; current runtime assignment and configuration projections
-  belong under `.collab/memory/**`; sanitized immutable per-run composition
-  evidence belongs under `.collab/artifacts/**`. Other legacy generated `.collab.artifact/**`
-  producers are migration surfaces and must not receive new personal-agent
-  sources.
+- Historical generated routing corpora may still mention `resources/plan/**`
+  and `resources/artifacts/**`.
+- The retired generated root `.collab.artifact/**` may appear in planning
+  history only.
+- New source-managed plans belong under `docs/plan/**`; durable loop and agent
+  capability packages belong under `artifacts/**`.
+- Current runtime assignment and configuration projections belong under
+  `.collab/memory/**`; mutable tool runs belong under `.collab/runtime/**`.
+- Generated evidence under `.collab/artifacts/**` must be sanitized, immutable,
+  and scoped to a run.
 
 Only align these drift points in a bounded structure slice with validation.
 

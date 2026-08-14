@@ -70,9 +70,9 @@ values above only into the MCP child for that session. Do not serialize
 tool-settings URL, browser storage, an artifact, diagnostics, or a development
 webhook.
 
-The executable owner is `apps/tools/design-editor/`.
-`.collab.artifact/tools/design-editor/` contains generated run evidence and is
-not a launch-configuration source.
+The executable owner is `apps/tools/design-editor/`. Mutable local run data is
+stored under ignored `.collab/runtime/design-editor/`; sanitized immutable
+execution evidence is materialized separately under `.collab/artifacts/**`.
 
 The current subprocess transport deliberately uses a per-session child
 environment rather than command-line arguments. Non-secret values could be

@@ -8,7 +8,7 @@ const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const args = process.argv.slice(2);
 const shouldExecute = args.includes('--execute');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 
 function assert(condition, message) {
   if (!condition) {

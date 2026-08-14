@@ -11,7 +11,7 @@ describe('projectAgentRuntimePhaseArtifactIntegrationSnapshot', () => {
         artifactId: 'loop-package-standard',
         artifactKind: 'loop_package',
         source: 'resources_artifacts',
-        path: 'resources/artifacts/loop-architecture/package/loop-package-standard.md',
+        path: 'artifacts/loop-architecture/package/loop-package-standard.md',
         purpose: 'Provide reusable package structure criteria.',
         fitnessEvidence: {
           status: 'accepted',
@@ -56,11 +56,13 @@ describe('projectAgentRuntimePhaseArtifactIntegrationSnapshot', () => {
   });
 
   it('keeps advisory findings separate from package fitness status', () => {
-    expect(projectAgentRuntimePhaseArtifactIntegrationSnapshot({
-      phaseId: 'agent-runtime-preparation',
-      artifactBindings: [],
-      findings: ['missing_artifact_bindings'],
-    })).toMatchObject({
+    expect(
+      projectAgentRuntimePhaseArtifactIntegrationSnapshot({
+        phaseId: 'agent-runtime-preparation',
+        artifactBindings: [],
+        findings: ['missing_artifact_bindings'],
+      }),
+    ).toMatchObject({
       phaseId: 'agent-runtime-preparation',
       acceptedArtifactCount: 0,
       advisoryArtifactCount: 0,

@@ -8,7 +8,7 @@ const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const args = process.argv.slice(2);
 const shouldResetBaseline = args.includes('--reset-baseline');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const summaryPath = path.join(runDir, 'score-delta-summary.json');
 const baselinePath = path.join(runDir, 'score-delta-baseline.json');
 const comparisonPath = path.join(runDir, 'score-delta-comparison.json');

@@ -76,8 +76,8 @@ const artifactBundle: RuntimeArtifactBundle = {
   skillPackages: [
     {
       name: 'loop-operation',
-      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
-      descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
+      packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+      descriptorPath: 'artifacts/loop-architecture/skill/loop-operation/SKILL.md',
     },
   ],
   mcpServers: [

@@ -7,16 +7,21 @@ describe('LightRagRoutingKnowledgeRetriever', () => {
   });
 
   it('normalizes LightRAG query contexts into routing knowledge evidence', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
-      contexts: [
-        {
-          sourcePath: 'resources/plan/conversation/subagent-coordination-control-plane.md',
-          title: 'Subagent Coordination & Permission Negotiation Plan',
-          content: 'subagent permission_gate approval 수락 거절 coordination policy',
-          score: 0.91,
-        },
-      ],
-    }), { status: 200 }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          contexts: [
+            {
+              sourcePath: 'docs/plan/conversation/subagent-coordination-control-plane.md',
+              title: 'Subagent Coordination & Permission Negotiation Plan',
+              content: 'subagent permission_gate approval 수락 거절 coordination policy',
+              score: 0.91,
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
     const retriever = createLightRagRoutingKnowledgeRetriever({
       baseUrl: 'http://127.0.0.1:9621',
       mode: 'mix',
@@ -32,16 +37,26 @@ describe('LightRagRoutingKnowledgeRetriever', () => {
       expect.objectContaining({ method: 'POST' }),
     );
     expect(result.provider).toBe('lightrag');
-    expect(result.documents[0]?.sourcePath).toBe('resources/plan/conversation/subagent-coordination-control-plane.md');
-    expect(result.policyHints).toContain('subagent_permission_decision_should_create_coordination_surface');
+    expect(result.documents[0]?.sourcePath).toBe(
+      'docs/plan/conversation/subagent-coordination-control-plane.md',
+    );
+    expect(result.policyHints).toContain(
+      'subagent_permission_decision_should_create_coordination_surface',
+    );
   });
 
   it('falls back to the Ollama-compatible generate endpoint when /query is unavailable', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch')
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response('not found', { status: 404 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        response: 'workspace write approval permission_gate 문서 작성',
-      }), { status: 200 }));
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            response: 'workspace write approval permission_gate 문서 작성',
+          }),
+          { status: 200 },
+        ),
+      );
     const retriever = createLightRagRoutingKnowledgeRetriever({
       baseUrl: 'http://127.0.0.1:9621/',
       mode: 'mix',

@@ -6,9 +6,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv[2] || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const referencePath =
-  'resources/plan/design/design-loop-responsibility-extension-reference.md#minimum-lifecycle-states-for-tool-support';
+  'docs/plan/design/design-loop-responsibility-extension-reference.md#minimum-lifecycle-states-for-tool-support';
 const lifecycleStates = [
   'declared',
   'selectable',

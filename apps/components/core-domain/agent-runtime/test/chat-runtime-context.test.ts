@@ -10,16 +10,12 @@ import {
   confidenceTransitionSummary,
   inferChatRuntimeTaskClass,
 } from '../application/chat-runtime-confidence.js';
-import {
-  contextAssemblyManifestProjection,
-} from '../application/chat-runtime-assembly.js';
+import { contextAssemblyManifestProjection } from '../application/chat-runtime-assembly.js';
 import {
   createContextAssemblyPlan,
   materializeHandoffContextPackage,
 } from '../composition/context-assembly.js';
-import {
-  createChatRuntimeManifestSnapshot,
-} from '../application/chat-runtime-manifest.js';
+import { createChatRuntimeManifestSnapshot } from '../application/chat-runtime-manifest.js';
 import {
   ChatRuntimeRouteCapabilityRequirementSource,
   RuntimeCapabilityLoadPlanner,
@@ -28,9 +24,7 @@ import {
   type RuntimeCapabilityProvisioningInputAssembly,
   type RuntimeCapabilityRouteRequirementSource,
 } from '../application/runtime-capability-load-planning.js';
-import {
-  ChatRuntimeRouteRequirement,
-} from '../application/chat-runtime-policy.js';
+import { ChatRuntimeRouteRequirement } from '../application/chat-runtime-policy.js';
 import {
   ChatRuntimeRouteWorkspaceRootRequirement,
   RuntimeContextLoadPlanner,
@@ -45,9 +39,7 @@ import {
   runBeforeToolUseHooks,
   validateBeforeSubagentStart,
 } from '../application/runtime-policy-hooks.js';
-import {
-  DynamicWorkflowEdgePolicy,
-} from '../domain/workflow-declaration/index.js';
+import { DynamicWorkflowEdgePolicy } from '../domain/workflow-declaration/index.js';
 import {
   DefaultToolGuardPolicy,
   McpDescriptorPinPolicy,
@@ -55,42 +47,24 @@ import {
   ToolCapabilityProvisioning,
   ToolCapabilityProvisioningOutcome,
 } from '../domain/tooling/index.js';
-import {
-  DefaultSecretBearingMaterialPolicy,
-} from '../domain/tooling/secret-bearing-material-policy.js';
-import {
-  withLocalToolContext,
-} from '../adapters/outbound/model-execution/local-tool-context.js';
-import {
-  HandoffPackagePlanBuilder,
-} from '../application/handoff-package-planning.js';
-import {
-  ConfidenceDimensionEvaluationSet,
-} from '../application/execution-confidence-evaluation.js';
+import { DefaultSecretBearingMaterialPolicy } from '../domain/tooling/secret-bearing-material-policy.js';
+import { withLocalToolContext } from '../adapters/outbound/model-execution/local-tool-context.js';
+import { HandoffPackagePlanBuilder } from '../application/handoff-package-planning.js';
+import { ConfidenceDimensionEvaluationSet } from '../application/execution-confidence-evaluation.js';
 import {
   DefaultRuntimeTaskProfileDeriver,
   createRuntimeTaskProfileDeriver,
   type RuntimeTaskProfileDerivationInputAssembly,
 } from '../application/runtime-task-profile-deriver.js';
-import {
-  agentCapabilityCardsFromCandidates,
-} from '../application/use-cases/materialize-dynamic-workflow-use-case.js';
-import {
-  materializeDynamicWorkflowPlanUseCase,
-} from '../composition/dynamic-workflow-materialization.js';
-import {
-  buildHandoffContextPackageUseCase,
-} from '../composition/handoff-context-package.js';
+import { agentCapabilityCardsFromCandidates } from '../application/use-cases/materialize-dynamic-workflow-use-case.js';
+import { materializeDynamicWorkflowPlanUseCase } from '../composition/dynamic-workflow-materialization.js';
+import { buildHandoffContextPackageUseCase } from '../composition/handoff-context-package.js';
 import {
   evaluateHandoffEvidenceGateUseCase,
   handoffEvidenceGateEvaluator,
 } from '../composition/handoff-evidence-gate.js';
-import {
-  createEvaluateExecutionConfidenceUseCase,
-} from '../application/use-cases/evaluate-execution-confidence-use-case.js';
-import {
-  createMergeDynamicWorkflowConsensusUseCase,
-} from '../application/use-cases/merge-dynamic-workflow-consensus-use-case.js';
+import { createEvaluateExecutionConfidenceUseCase } from '../application/use-cases/evaluate-execution-confidence-use-case.js';
+import { createMergeDynamicWorkflowConsensusUseCase } from '../application/use-cases/merge-dynamic-workflow-consensus-use-case.js';
 import {
   DefaultDynamicWorkflowCollaborationPlanningInputAssembler,
   DefaultDynamicWorkflowPlanDraftInputAssembler,
@@ -103,25 +77,15 @@ import {
   dynamicWorkflowPlanningSession,
   planDynamicWorkflowUseCase,
 } from '../composition/dynamic-workflow-planning.js';
-import {
-  createPrepareCompanionAgentTurnUseCase,
-} from '../application/use-cases/prepare-companion-agent-turn-use-case.js';
-import {
-  createPrepareDynamicWorkflowExecutionUseCase,
-} from '../application/use-cases/prepare-dynamic-workflow-execution-use-case.js';
-import {
-  createPrepareRuntimeExecutionUseCase,
-} from '../application/use-cases/prepare-runtime-execution-use-case.js';
+import { createPrepareCompanionAgentTurnUseCase } from '../application/use-cases/prepare-companion-agent-turn-use-case.js';
+import { createPrepareDynamicWorkflowExecutionUseCase } from '../application/use-cases/prepare-dynamic-workflow-execution-use-case.js';
+import { createPrepareRuntimeExecutionUseCase } from '../application/use-cases/prepare-runtime-execution-use-case.js';
 import {
   createDefaultPrepareRuntimeExecutionDependencies,
   runtimeExecutionPreparationUseCases,
 } from '../composition/runtime-execution-preparation.js';
-import {
-  createProjectAgentConsensusOutputsUseCase,
-} from '../application/use-cases/project-agent-consensus-outputs-use-case.js';
-import {
-  createRunNegotiationSessionUseCase,
-} from '../application/use-cases/run-negotiation-session-use-case.js';
+import { createProjectAgentConsensusOutputsUseCase } from '../application/use-cases/project-agent-consensus-outputs-use-case.js';
+import { createRunNegotiationSessionUseCase } from '../application/use-cases/run-negotiation-session-use-case.js';
 import {
   createAgentToolPlanner,
   planAgentTools,
@@ -131,9 +95,7 @@ import {
   HandoffContextRefCollection,
   HandoffContinuationState,
 } from '../domain/handoff/handoff-continuation.js';
-import {
-  RuntimeNegotiationResolutionPolicy,
-} from '../domain/runtime-session/index.js';
+import { RuntimeNegotiationResolutionPolicy } from '../domain/runtime-session/index.js';
 import { DEFAULT_HARNESS_METRICS } from '../domain/preset/harness-metric-config.js';
 import type { WorkflowObservation } from '../domain/quality/workflow-observation.js';
 import {
@@ -208,22 +170,33 @@ describe('chat runtime context', () => {
         title: 'Previous frontend work',
         summary: 'Button work was paused.',
         changedFiles: [],
-        decisions: [{ id: 'decision-1', summary: 'Use existing button styles.', evidenceRefs: [], madeAt: now }],
+        decisions: [
+          {
+            id: 'decision-1',
+            summary: 'Use existing button styles.',
+            evidenceRefs: [],
+            madeAt: now,
+          },
+        ],
         rejectedApproaches: [],
         blockers: [],
-        nextActions: [{ summary: 'Continue button edit.', requiredContextKinds: ['workspace_file'] }],
+        nextActions: [
+          { summary: 'Continue button edit.', requiredContextKinds: ['workspace_file'] },
+        ],
         reusableContextRefs: [],
         staleContextRefs: [],
         lastHandoffPackageIds: [],
         revision: createInitialHandoffRevision(now),
         updatedAt: now,
       },
-      contextRefs: [{
-        kind: 'workspace_file',
-        path: 'src/App.tsx',
-        name: 'App.tsx',
-        content: 'export function App() {\n  return null;\n}',
-      }],
+      contextRefs: [
+        {
+          kind: 'workspace_file',
+          path: 'src/App.tsx',
+          name: 'App.tsx',
+          content: 'export function App() {\n  return null;\n}',
+        },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
     });
 
@@ -283,11 +256,13 @@ describe('chat runtime context', () => {
         return {
           workspacePath: '/workspace/from-context-material',
           requiresWorkspaceRoot: input.requiresWorkspaceRoot,
-          evidenceRefs: [{
-            kind: 'workspace_file',
-            path: '/workspace/from-context-material/README.md',
-            name: 'README.md',
-          }],
+          evidenceRefs: [
+            {
+              kind: 'workspace_file',
+              path: '/workspace/from-context-material/README.md',
+              name: 'README.md',
+            },
+          ],
         };
       },
     };
@@ -307,20 +282,24 @@ describe('chat runtime context', () => {
       agentSource: 'dynamic-fallback',
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      input: expect.objectContaining({ id: 'context-material-assembly' }),
-      requiresWorkspaceRoot: true,
-    })]);
-    expect(loads).toEqual(expect.arrayContaining([
+    expect(received).toEqual([
       expect.objectContaining({
-        kind: 'workspace_root',
-        path: '/workspace/from-context-material',
+        input: expect.objectContaining({ id: 'context-material-assembly' }),
+        requiresWorkspaceRoot: true,
       }),
-      expect.objectContaining({
-        kind: 'workspace_file',
-        path: '/workspace/from-context-material/README.md',
-      }),
-    ]));
+    ]);
+    expect(loads).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'workspace_root',
+          path: '/workspace/from-context-material',
+        }),
+        expect.objectContaining({
+          kind: 'workspace_file',
+          path: '/workspace/from-context-material/README.md',
+        }),
+      ]),
+    );
   });
 
   it('uses an injected context load plan assembler when planning context loads', () => {
@@ -328,17 +307,19 @@ describe('chat runtime context', () => {
     const loadPlanAssembler: RuntimeContextLoadPlanAssembly = {
       assemble(input) {
         received.push(input.material);
-        return [{
-          id: 'context-output-assembler-load',
-          kind: 'workspace_file',
-          label: 'README.md',
-          source: 'hydrator',
-          path: '/workspace/output/README.md',
-          required: true,
-          reason: 'Assembled by injected context load plan assembler.',
-          status: 'planned',
-          propagateTo: 'orchestrator',
-        }];
+        return [
+          {
+            id: 'context-output-assembler-load',
+            kind: 'workspace_file',
+            label: 'README.md',
+            source: 'hydrator',
+            path: '/workspace/output/README.md',
+            required: true,
+            reason: 'Assembled by injected context load plan assembler.',
+            status: 'planned',
+            propagateTo: 'orchestrator',
+          },
+        ];
       },
     };
     const loads = new RuntimeContextLoadPlanner(
@@ -364,15 +345,19 @@ describe('chat runtime context', () => {
       toolPolicy: {},
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      workspacePath: '/workspace/output',
-      requiresWorkspaceRoot: true,
-    })]);
-    expect(loads).toEqual([expect.objectContaining({
-      id: 'context-output-assembler-load',
-      path: '/workspace/output/README.md',
-      reason: 'Assembled by injected context load plan assembler.',
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        workspacePath: '/workspace/output',
+        requiresWorkspaceRoot: true,
+      }),
+    ]);
+    expect(loads).toEqual([
+      expect.objectContaining({
+        id: 'context-output-assembler-load',
+        path: '/workspace/output/README.md',
+        reason: 'Assembled by injected context load plan assembler.',
+      }),
+    ]);
   });
 
   it('keeps route-based workspace-root requirement as the default collaborator', () => {
@@ -402,62 +387,75 @@ describe('chat runtime context', () => {
         name: 'Frontend Agent',
         tier: 'team',
         scope: ['frontend'],
-        skillRefs: [{
-          name: 'react',
-          packageRef: 'file://.collab.artifact/skills/react',
-          descriptorPath: 'SKILL.md',
-          loadMode: 'progressive',
-        }],
-        mcpRefs: [{
-          name: 'remote-data',
-          transport: 'stdio',
-          command: 'node',
-          capabilitySnapshot: {
-            tools: ['read'],
-            resources: [],
-            prompts: [],
-            requiresConsent: true,
-            descriptorHash: 'new-hash',
-            approvedDescriptorHash: 'old-hash',
+        skillRefs: [
+          {
+            name: 'react',
+            packageRef:
+              'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+            descriptorPath: 'SKILL.md',
+            loadMode: 'progressive',
           },
-        }],
-        assistantHookRefs: [{
-          name: 'script-helper',
-          path: 'hooks/script.mjs',
-          loadMode: 'script',
-        }],
+        ],
+        mcpRefs: [
+          {
+            name: 'remote-data',
+            transport: 'stdio',
+            command: 'node',
+            capabilitySnapshot: {
+              tools: ['read'],
+              resources: [],
+              prompts: [],
+              requiresConsent: true,
+              descriptorHash: 'new-hash',
+              approvedDescriptorHash: 'old-hash',
+            },
+          },
+        ],
+        assistantHookRefs: [
+          {
+            name: 'script-helper',
+            path: 'hooks/script.mjs',
+            loadMode: 'script',
+          },
+        ],
       },
       agentSource: 'compiled-artifact',
     });
 
-    expect(loads.toolLoads.map(load => load.capability)).toEqual(expect.arrayContaining([
-      'web.fetch',
-      'browser.fetch',
-      'workspace.edit',
-    ]));
-    expect(loads.skillLoads).toEqual([expect.objectContaining({
-      name: 'react',
-      source: 'compiled-artifact',
-      loadMode: 'progressive',
-    })]);
-    expect(loads.mcpLoads).toEqual([expect.objectContaining({
-      name: 'remote-data',
-      status: 'requires_approval',
-      reason: expect.stringContaining('descriptorHash'),
-      requiresApproval: true,
-    })]);
-    expect(loads.assistantHookLoads).toEqual([expect.objectContaining({
-      name: 'script-helper',
-      status: 'requires_approval',
-      loadMode: 'descriptor',
-    })]);
-    expect(loads.runtimePolicyHookLoads.map(load => load.name)).toEqual(expect.arrayContaining([
-      'validateHandoffPackage',
-      'validateToolInput',
-      'validateToolResult',
-      'validateWorkspaceEditApproval',
-      'validateOutputContract',
-    ]));
+    expect(loads.toolLoads.map(load => load.capability)).toEqual(
+      expect.arrayContaining(['web.fetch', 'browser.fetch', 'workspace.edit']),
+    );
+    expect(loads.skillLoads).toEqual([
+      expect.objectContaining({
+        name: 'react',
+        source: 'compiled-artifact',
+        loadMode: 'progressive',
+      }),
+    ]);
+    expect(loads.mcpLoads).toEqual([
+      expect.objectContaining({
+        name: 'remote-data',
+        status: 'requires_approval',
+        reason: expect.stringContaining('descriptorHash'),
+        requiresApproval: true,
+      }),
+    ]);
+    expect(loads.assistantHookLoads).toEqual([
+      expect.objectContaining({
+        name: 'script-helper',
+        status: 'requires_approval',
+        loadMode: 'descriptor',
+      }),
+    ]);
+    expect(loads.runtimePolicyHookLoads.map(load => load.name)).toEqual(
+      expect.arrayContaining([
+        'validateHandoffPackage',
+        'validateToolInput',
+        'validateToolResult',
+        'validateWorkspaceEditApproval',
+        'validateOutputContract',
+      ]),
+    );
     expect(RuntimeSelectedCapabilities.fromLoads(loads).toHandoffSelection()).toMatchObject({
       skills: ['react'],
       mcps: ['remote-data'],
@@ -502,7 +500,8 @@ describe('chat runtime context', () => {
             workspaceEdit: 'proposalOnly',
           },
           routePolicy: {
-            requiresWorkspaceEditApprovalHook: input.routeRequirement.requiresWorkspaceEditApprovalHook(),
+            requiresWorkspaceEditApprovalHook:
+              input.routeRequirement.requiresWorkspaceEditApprovalHook(),
           },
         };
       },
@@ -512,14 +511,16 @@ describe('chat runtime context', () => {
         provision(input) {
           expect(input.toolPolicy.workspaceEdit).toBe('proposalOnly');
           return ToolCapabilityProvisioningOutcome.from({
-            toolLoads: [{
-              id: 'workspace_edit',
-              capability: 'workspace.edit',
-              name: 'workspace_edit',
-              status: 'requires_approval',
-              source: 'runtime-builtin',
-              reason: 'Workspace edit requires approval.',
-            }],
+            toolLoads: [
+              {
+                id: 'workspace_edit',
+                capability: 'workspace.edit',
+                name: 'workspace_edit',
+                status: 'requires_approval',
+                source: 'runtime-builtin',
+                reason: 'Workspace edit requires approval.',
+              },
+            ],
             skillLoads: [],
             mcpLoads: [],
             assistantHookLoads: [],
@@ -546,14 +547,18 @@ describe('chat runtime context', () => {
       toolPolicy: {},
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      input: expect.objectContaining({ route: 'status_query' }),
-      routeRequirement: expect.any(ChatRuntimeRouteRequirement),
-    })]);
-    expect(loads.toolLoads).toEqual([expect.objectContaining({
-      capability: 'workspace.edit',
-      status: 'requires_approval',
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        input: expect.objectContaining({ route: 'status_query' }),
+        routeRequirement: expect.any(ChatRuntimeRouteRequirement),
+      }),
+    ]);
+    expect(loads.toolLoads).toEqual([
+      expect.objectContaining({
+        capability: 'workspace.edit',
+        status: 'requires_approval',
+      }),
+    ]);
   });
 
   it('uses an injected load plan assembler when planning capability loads', () => {
@@ -562,14 +567,16 @@ describe('chat runtime context', () => {
       assemble(input) {
         received.push(input.outcome.snapshot());
         return {
-          toolLoads: [{
-            id: 'assembled-tool-load',
-            capability: 'workspace.edit',
-            name: 'workspace.edit',
-            status: 'requires_approval',
-            source: 'runtime-builtin',
-            reason: 'Assembled by injected load plan assembler.',
-          }],
+          toolLoads: [
+            {
+              id: 'assembled-tool-load',
+              capability: 'workspace.edit',
+              name: 'workspace.edit',
+              status: 'requires_approval',
+              source: 'runtime-builtin',
+              reason: 'Assembled by injected load plan assembler.',
+            },
+          ],
           skillLoads: [],
           mcpLoads: [],
           assistantHookLoads: [],
@@ -581,14 +588,16 @@ describe('chat runtime context', () => {
       {
         provision() {
           return ToolCapabilityProvisioningOutcome.from({
-            toolLoads: [{
-              id: 'provisioned-tool-load',
-              capability: 'web.fetch',
-              name: 'web.fetch',
-              status: 'selected',
-              source: 'runtime-builtin',
-              reason: 'Provisioned before assembly.',
-            }],
+            toolLoads: [
+              {
+                id: 'provisioned-tool-load',
+                capability: 'web.fetch',
+                name: 'web.fetch',
+                status: 'selected',
+                source: 'runtime-builtin',
+                reason: 'Provisioned before assembly.',
+              },
+            ],
             skillLoads: [],
             mcpLoads: [],
             assistantHookLoads: [],
@@ -625,22 +634,32 @@ describe('chat runtime context', () => {
       toolPolicy: {},
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      toolLoads: [expect.objectContaining({
-        capability: 'web.fetch',
-      })],
-    })]);
-    expect(loads.toolLoads).toEqual([expect.objectContaining({
-      capability: 'workspace.edit',
-      reason: 'Assembled by injected load plan assembler.',
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        toolLoads: [
+          expect.objectContaining({
+            capability: 'web.fetch',
+          }),
+        ],
+      }),
+    ]);
+    expect(loads.toolLoads).toEqual([
+      expect.objectContaining({
+        capability: 'workspace.edit',
+        reason: 'Assembled by injected load plan assembler.',
+      }),
+    ]);
   });
 
   it('keeps route-based capability requirement as the default collaborator', () => {
     const source = new ChatRuntimeRouteCapabilityRequirementSource();
 
-    expect(source.requirementFor({ route: 'workspace_edit_plan' }).requiresWorkspaceEditApprovalHook()).toBe(true);
-    expect(source.requirementFor({ route: 'status_query' }).requiresWorkspaceEditApprovalHook()).toBe(false);
+    expect(
+      source.requirementFor({ route: 'workspace_edit_plan' }).requiresWorkspaceEditApprovalHook(),
+    ).toBe(true);
+    expect(
+      source.requirementFor({ route: 'status_query' }).requiresWorkspaceEditApprovalHook(),
+    ).toBe(false);
   });
 
   it('uses workflow spec and routing objects for declaration policy decisions', () => {
@@ -664,9 +683,7 @@ describe('chat runtime context', () => {
       'implementer',
       'reviewer',
       handoff,
-      WorkflowSpecModel.default()
-        .merge({ trigger: 'always' })
-        .toSnapshot(),
+      WorkflowSpecModel.default().merge({ trigger: 'always' }).toSnapshot(),
     );
 
     expect(requiresApproval(declaration)).toBe(true);
@@ -674,11 +691,36 @@ describe('chat runtime context', () => {
     const dynamicRouting = WorkflowRoutingPolicy.from([dynamicDeclaration]).decision();
     expect(dynamicRouting.strategy()).toBe('dynamic');
     expect(dynamicRouting.usesDynamicRouting()).toBe(true);
-    expect(WorkflowRoutingPolicy.from([declaration, dynamicDeclaration]).strategy()).toBe('dynamic');
-    const plannerRouting = WorkflowRoutingPolicy.from([declaration], [
-      { id: 'planner', tier: 'team', name: 'Planner', role: 'plan', scope: [], instructions: '', skills: [], mcps: [], initScript: '' },
-      { id: 'implementer', tier: 'team', name: 'Implementer', role: 'build', scope: [], instructions: '', skills: [], mcps: [], initScript: '' },
-    ]).decision();
+    expect(WorkflowRoutingPolicy.from([declaration, dynamicDeclaration]).strategy()).toBe(
+      'dynamic',
+    );
+    const plannerRouting = WorkflowRoutingPolicy.from(
+      [declaration],
+      [
+        {
+          id: 'planner',
+          tier: 'team',
+          name: 'Planner',
+          role: 'plan',
+          scope: [],
+          instructions: '',
+          skills: [],
+          mcps: [],
+          initScript: '',
+        },
+        {
+          id: 'implementer',
+          tier: 'team',
+          name: 'Implementer',
+          role: 'build',
+          scope: [],
+          instructions: '',
+          skills: [],
+          mcps: [],
+          initScript: '',
+        },
+      ],
+    ).decision();
     expect(plannerRouting.entryAgentId()).toBe('planner');
     expect(plannerRouting.snapshot()).toEqual({
       strategy: 'sequential',
@@ -694,36 +736,44 @@ describe('chat runtime context', () => {
       title: 'Continue workspace work',
       summary: 'Frontend handoff is ready to continue.',
       changedFiles: [],
-      decisions: [{
-        id: 'decision-1',
-        summary: 'Keep runtime projection as the source of truth.',
-        evidenceRefs: ['ctx-fresh'],
-        madeAt: '2026-06-29T00:00:00.000Z',
-      }],
+      decisions: [
+        {
+          id: 'decision-1',
+          summary: 'Keep runtime projection as the source of truth.',
+          evidenceRefs: ['ctx-fresh'],
+          madeAt: '2026-06-29T00:00:00.000Z',
+        },
+      ],
       rejectedApproaches: [],
       blockers: [],
-      nextActions: [{
-        summary: 'Continue implementation.',
-        requiredContextKinds: ['handoff_document'],
-      }],
-      reusableContextRefs: [{
-        id: 'ctx-fresh',
-        kind: 'handoff_document',
-        label: 'Fresh handoff',
-        source: 'session_store',
-        freshness: 'fresh',
-        propagation: 'reusable',
-        reason: 'Latest handoff state.',
-      }],
-      staleContextRefs: [{
-        id: 'ctx-stale',
-        kind: 'runtime_trace',
-        label: 'Old trace',
-        source: 'runtime_trace',
-        freshness: 'stale',
-        propagation: 'reusable',
-        reason: 'Superseded trace.',
-      }],
+      nextActions: [
+        {
+          summary: 'Continue implementation.',
+          requiredContextKinds: ['handoff_document'],
+        },
+      ],
+      reusableContextRefs: [
+        {
+          id: 'ctx-fresh',
+          kind: 'handoff_document',
+          label: 'Fresh handoff',
+          source: 'session_store',
+          freshness: 'fresh',
+          propagation: 'reusable',
+          reason: 'Latest handoff state.',
+        },
+      ],
+      staleContextRefs: [
+        {
+          id: 'ctx-stale',
+          kind: 'runtime_trace',
+          label: 'Old trace',
+          source: 'runtime_trace',
+          freshness: 'stale',
+          propagation: 'reusable',
+          reason: 'Superseded trace.',
+        },
+      ],
       lastHandoffPackageIds: [],
       revision: createInitialHandoffRevision('2026-06-29T00:00:00.000Z'),
       updatedAt: '2026-06-29T00:00:00.000Z',
@@ -731,10 +781,12 @@ describe('chat runtime context', () => {
 
     expect(state.isActionable()).toBe(true);
     expect(state.reuseReview().status).toBe('stale');
-    expect(state.contextRefs()).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: 'continuation-cont-object-1', propagation: 'reusable' }),
-      expect.objectContaining({ id: 'ctx-stale', propagation: 'never' }),
-    ]));
+    expect(state.contextRefs()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'continuation-cont-object-1', propagation: 'reusable' }),
+        expect.objectContaining({ id: 'ctx-stale', propagation: 'never' }),
+      ]),
+    );
 
     const buckets = HandoffContextRefCollection.from(state.contextRefs()).bucket();
     expect(buckets.reusable.map(ref => ref.id)).toContain('continuation-cont-object-1');
@@ -752,7 +804,9 @@ describe('chat runtime context', () => {
         workAreaIds: ['frontend'],
         boundFlowIds: ['front-review'],
         primaryFlowId: 'front-review',
-        contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+        contextRefs: [
+          { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+        ],
         toolPolicy: { workspaceEdit: 'proposalOnly' },
         handoffFlow: {
           id: 'front-review',
@@ -768,44 +822,49 @@ describe('chat runtime context', () => {
           requiresOperatorReview: false,
         },
       },
-      contextLoads: [{
-        id: 'workspace-root',
-        kind: 'workspace_root',
-        source: 'hydrator',
-        label: '/workspace',
-        reason: 'workspace root',
-        required: true,
-        propagateTo: 'orchestrator',
-        status: 'loaded',
-      }, {
-        id: 'file-app',
-        kind: 'workspace_file',
-        source: 'hydrator',
-        label: 'App.tsx',
-        path: 'src/App.tsx',
-        reason: 'mentioned file',
-        required: true,
-        propagateTo: 'claimed_subagent',
-        status: 'loaded',
-      }, {
-        id: 'tool-result-1',
-        kind: 'tool_result',
-        source: 'tool_runtime',
-        label: 'Tool Result',
-        reason: 'included by reload',
-        required: false,
-        propagateTo: 'claimed_subagent',
-        status: 'loaded',
-      }, {
-        id: 'stale-doc',
-        kind: 'handoff',
-        source: 'session_store',
-        label: 'Old handoff',
-        reason: 'stale handoff',
-        required: false,
-        propagateTo: 'claimed_subagent',
-        status: 'loaded',
-      }],
+      contextLoads: [
+        {
+          id: 'workspace-root',
+          kind: 'workspace_root',
+          source: 'hydrator',
+          label: '/workspace',
+          reason: 'workspace root',
+          required: true,
+          propagateTo: 'orchestrator',
+          status: 'loaded',
+        },
+        {
+          id: 'file-app',
+          kind: 'workspace_file',
+          source: 'hydrator',
+          label: 'App.tsx',
+          path: 'src/App.tsx',
+          reason: 'mentioned file',
+          required: true,
+          propagateTo: 'claimed_subagent',
+          status: 'loaded',
+        },
+        {
+          id: 'tool-result-1',
+          kind: 'tool_result',
+          source: 'tool_runtime',
+          label: 'Tool Result',
+          reason: 'included by reload',
+          required: false,
+          propagateTo: 'claimed_subagent',
+          status: 'loaded',
+        },
+        {
+          id: 'stale-doc',
+          kind: 'handoff',
+          source: 'session_store',
+          label: 'Old handoff',
+          reason: 'stale handoff',
+          required: false,
+          propagateTo: 'claimed_subagent',
+          status: 'loaded',
+        },
+      ],
       outputContract: { kind: 'workspace_edit_plan', schemaName: 'WORKSPACE_EDIT_PLAN_SCHEMA' },
       selectedCapabilities: {
         skills: [],
@@ -816,10 +875,9 @@ describe('chat runtime context', () => {
       },
     });
 
-    expect(plan.plan?.initialLoad.map(item => item.id)).toEqual(expect.arrayContaining([
-      'file-app',
-      'tool-result-1',
-    ]));
+    expect(plan.plan?.initialLoad.map(item => item.id)).toEqual(
+      expect.arrayContaining(['file-app', 'tool-result-1']),
+    );
     expect(plan.plan?.context?.reusable.map(ref => ref.id)).toContain('tool-result-1');
     expect(plan.plan?.context?.neverPropagate.map(ref => ref.id)).toContain('stale-doc');
     expect(plan.sufficiency).toMatchObject({
@@ -828,20 +886,24 @@ describe('chat runtime context', () => {
         'reload request에 필요한 context kind가 부족합니다: workspace_diff',
       ]),
     });
-    expect(plan.plan?.summary.decisions).toEqual(expect.arrayContaining([
-      'reloadRequest=reload-builder-1',
-      'output=workspace_edit_plan:WORKSPACE_EDIT_PLAN_SCHEMA',
-    ]));
+    expect(plan.plan?.summary.decisions).toEqual(
+      expect.arrayContaining([
+        'reloadRequest=reload-builder-1',
+        'output=workspace_edit_plan:WORKSPACE_EDIT_PLAN_SCHEMA',
+      ]),
+    );
   });
 
   it('compacts oversized runtime context refs without dropping the ref identity', () => {
     const content = 'a'.repeat(50_000);
-    const result = compactChatRuntimeContextRefs([{
-      kind: 'workspace_file',
-      path: 'src/App.tsx',
-      name: 'App.tsx',
-      content,
-    }]);
+    const result = compactChatRuntimeContextRefs([
+      {
+        kind: 'workspace_file',
+        path: 'src/App.tsx',
+        name: 'App.tsx',
+        content,
+      },
+    ]);
 
     expect(result.compactedKinds).toEqual(['explicitFileRefs']);
     expect(result.refs[0]).toMatchObject({
@@ -853,23 +915,27 @@ describe('chat runtime context', () => {
   });
 
   it('creates budget usage and loaded-context summaries from runtime refs', () => {
-    const refs = [{
-      kind: 'mission_doc' as const,
-      id: 'mission-1',
-      label: 'Mission',
-      body: 'mission body',
-      excerpt: 'mission',
-    }];
+    const refs = [
+      {
+        kind: 'mission_doc' as const,
+        id: 'mission-1',
+        label: 'Mission',
+        body: 'mission body',
+        excerpt: 'mission',
+      },
+    ];
 
     expect(budgetItemsFromRuntimeContext(refs, 'agent instructions')).toEqual([
       { kind: 'agentInstructions', chars: 18 },
       { kind: 'explicitFileRefs', chars: 12 },
     ]);
-    expect(loadedContextItemsFromRuntimeContext({
-      workspacePath: '/workspace',
-      agent: { id: 'planner', name: 'Planner', instructions: 'Plan carefully.' },
-      contextRefs: refs,
-    })).toMatchObject([
+    expect(
+      loadedContextItemsFromRuntimeContext({
+        workspacePath: '/workspace',
+        agent: { id: 'planner', name: 'Planner', instructions: 'Plan carefully.' },
+        contextRefs: refs,
+      }),
+    ).toMatchObject([
       { kind: 'workspace_root', label: '연결된 워크스페이스 루트', path: '/workspace' },
       { kind: 'agent_instruction', label: 'Planner 지침' },
       { kind: 'mission_doc', label: 'Mission', excerpt: 'mission' },
@@ -877,13 +943,15 @@ describe('chat runtime context', () => {
   });
 
   it('describes runtime context budget material as a reusable domain value object', () => {
-    const refs = [{
-      kind: 'mission_doc' as const,
-      id: 'mission-1',
-      label: 'Mission',
-      body: 'mission body',
-      excerpt: 'mission',
-    }];
+    const refs = [
+      {
+        kind: 'mission_doc' as const,
+        id: 'mission-1',
+        label: 'Mission',
+        body: 'mission body',
+        excerpt: 'mission',
+      },
+    ];
     const material = RuntimeContextBudgetMaterial.fromRuntimeContext({
       contextRefs: refs,
       agentInstructions: 'agent instructions',
@@ -910,31 +978,37 @@ describe('chat runtime context', () => {
 
 describe('chat runtime confidence', () => {
   it('infers task class and transition summary from execution context', () => {
-    expect(inferChatRuntimeTaskClass({
-      intent: 'model_response',
-      agentScope: ['design'],
-    })).toBe('ui_design');
+    expect(
+      inferChatRuntimeTaskClass({
+        intent: 'model_response',
+        agentScope: ['design'],
+      }),
+    ).toBe('ui_design');
 
-    expect(confidenceTransitionSummary({
-      score: 0.42,
-      threshold: 0.7,
-      decision: 'request_context',
-      action: 'request_context',
-      recommendedAgents: ['reviewer'],
-    })).toBe('신뢰도 42%가 기준 70%보다 낮아 추가 컨텍스트 요청로 전환합니다. · 후보 reviewer');
+    expect(
+      confidenceTransitionSummary({
+        score: 0.42,
+        threshold: 0.7,
+        decision: 'request_context',
+        action: 'request_context',
+        recommendedAgents: ['reviewer'],
+      }),
+    ).toBe('신뢰도 42%가 기준 70%보다 낮아 추가 컨텍스트 요청로 전환합니다. · 후보 reviewer');
   });
 
   it('evaluates confidence through injectable dimension evaluators', () => {
     const report = createEvaluateExecutionConfidenceUseCase({
-      dimensionSet: new ConfidenceDimensionEvaluationSet([{
-        id: 'risk',
-        evaluate: () => ({
+      dimensionSet: new ConfidenceDimensionEvaluationSet([
+        {
           id: 'risk',
-          score: 0.2,
-          weight: 0.2,
-          reasons: ['custom risk evaluator'],
-        }),
-      }]),
+          evaluate: () => ({
+            id: 'risk',
+            score: 0.2,
+            weight: 0.2,
+            reasons: ['custom risk evaluator'],
+          }),
+        },
+      ]),
     }).conduct({
       requestRef: 'confidence-di',
       userInstruction: '진행해줘',
@@ -967,9 +1041,7 @@ describe('chat runtime confidence', () => {
     }).conduct({
       requestRef: 'confidence-recommendation-di',
       userInstruction: '검토와 함께 진행해줘',
-      agentCandidates: [
-        { id: 'default-reviewer', role: 'review', scope: ['review'] },
-      ],
+      agentCandidates: [{ id: 'default-reviewer', role: 'review', scope: ['review'] }],
       task: {
         taskClass: 'code_change',
         threshold: 0.75,
@@ -1000,43 +1072,57 @@ describe('chat runtime manifest', () => {
         skills: ['react'],
         mcps: ['filesystem'],
         assistantHooks: ['front-workflow-helper'],
-        skillRefs: [{
-          name: 'react',
-          packageRef: 'file://.collab.artifact/skills/react',
-          descriptorPath: 'SKILL.md',
-          loadMode: 'progressive',
-        }],
-        mcpRefs: [{
-          name: 'filesystem',
-          transport: 'stdio',
-          command: 'node',
-          capabilitySnapshot: {
-            tools: ['workspace_read'],
-            resources: [],
-            prompts: [],
-            requiresConsent: true,
+        skillRefs: [
+          {
+            name: 'react',
+            packageRef:
+              'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+            descriptorPath: 'SKILL.md',
+            loadMode: 'progressive',
           },
-        }],
-        assistantHookRefs: [{
-          name: 'front-workflow-helper',
-          path: 'assistant-hooks/front-workflow-helper.md',
-          trigger: 'workflow_event',
-          loadMode: 'descriptor',
-        }, {
-          name: 'front-script-helper',
-          path: 'assistant-hooks/front-script-helper.mjs',
-          trigger: 'workflow_event',
-          loadMode: 'script',
-        }],
+        ],
+        mcpRefs: [
+          {
+            name: 'filesystem',
+            transport: 'stdio',
+            command: 'node',
+            capabilitySnapshot: {
+              tools: ['workspace_read'],
+              resources: [],
+              prompts: [],
+              requiresConsent: true,
+            },
+          },
+        ],
+        assistantHookRefs: [
+          {
+            name: 'front-workflow-helper',
+            path: 'assistant-hooks/front-workflow-helper.md',
+            trigger: 'workflow_event',
+            loadMode: 'descriptor',
+          },
+          {
+            name: 'front-script-helper',
+            path: 'assistant-hooks/front-script-helper.mjs',
+            trigger: 'workflow_event',
+            loadMode: 'script',
+          },
+        ],
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { webSearch: 'allowed', workspaceEdit: 'proposalOnly' },
       handoffFlow: {
         id: 'front-review',
         fromAgentId: 'frontend',
         toAgentId: 'review',
         spec: { trigger: 'upstream_complete', context: 'full_mission' },
-        confidencePolicy: { threshold: 0.7, spawnBudgetHint: 1, lowConfidenceAction: 'add_review_agent' },
+        confidencePolicy: {
+          threshold: 0.7,
+          spawnBudgetHint: 1,
+          lowConfidenceAction: 'add_review_agent',
+        },
       },
     });
 
@@ -1078,7 +1164,9 @@ describe('chat runtime manifest', () => {
     });
     expect(plan.handoff?.summary.status).toBe('ready');
     expect(plan.handoff?.contextStrategy).toBe('mission_curated_context');
-    expect(plan.handoff?.summary.decisions).toContain('contextStrategy=full_mission->mission_curated_context');
+    expect(plan.handoff?.summary.decisions).toContain(
+      'contextStrategy=full_mission->mission_curated_context',
+    );
     expect(plan.handoff).toMatchObject({
       task: {
         requestRefId: 'req-1',
@@ -1096,7 +1184,8 @@ describe('chat runtime manifest', () => {
     });
     expect(plan.skillLoads[0]).toMatchObject({
       name: 'react',
-      packageRef: 'file://.collab.artifact/skills/react',
+      packageRef:
+        'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
       descriptorPath: 'SKILL.md',
       loadMode: 'progressive',
     });
@@ -1141,26 +1230,37 @@ describe('chat runtime manifest', () => {
       contextStrategy: 'mission_curated_context',
       neverPropagate: expect.arrayContaining(['primary_agent_reasoning', 'full_chat_history']),
     });
-    expect(handoffPackage?.initialContextRefs).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        digest: expect.stringMatching(/^ctx-[0-9a-f]{8}-\d+$/),
-        range: expect.objectContaining({ startLine: 1, endLine: 1 }),
-      }),
-    ]));
-    expect(validateBeforeSubagentStart({ requiresHandoff: true, handoffPackage })).toMatchObject([{
-      hookName: 'validateHandoffPackage',
-      event: 'before_subagent_start',
-      decision: 'allow',
-    }]);
+    expect(handoffPackage?.initialContextRefs).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          digest: expect.stringMatching(/^ctx-[0-9a-f]{8}-\d+$/),
+          range: expect.objectContaining({ startLine: 1, endLine: 1 }),
+        }),
+      ]),
+    );
+    expect(validateBeforeSubagentStart({ requiresHandoff: true, handoffPackage })).toMatchObject([
+      {
+        hookName: 'validateHandoffPackage',
+        event: 'before_subagent_start',
+        decision: 'allow',
+      },
+    ]);
     expect(contextAssemblyManifestProjection(plan)).toMatchObject({
       planId: 'assembly-1',
       selectedSkillNames: ['react'],
       selectedMcpNames: ['filesystem'],
       selectedAssistantHookNames: ['front-workflow-helper', 'front-script-helper'],
-      selectedRuntimePolicyHookNames: expect.arrayContaining(['validateToolInput', 'validateOutputContract']),
+      selectedRuntimePolicyHookNames: expect.arrayContaining([
+        'validateToolInput',
+        'validateOutputContract',
+      ]),
       handoffPackageId: 'front-review',
       handoffStatus: 'ready',
-      requiredApprovals: expect.arrayContaining(['workspace.edit', 'mcp:filesystem', 'assistant_hook:front-script-helper']),
+      requiredApprovals: expect.arrayContaining([
+        'workspace.edit',
+        'mcp:filesystem',
+        'assistant_hook:front-script-helper',
+      ]),
     });
   });
 
@@ -1177,7 +1277,9 @@ describe('chat runtime manifest', () => {
         workAreaIds: ['front'],
         boundFlowIds: ['front-review'],
         primaryFlowId: 'front-review',
-        contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+        contextRefs: [
+          { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+        ],
         toolPolicy: { webSearch: 'disabled', workspaceEdit: 'proposalOnly' },
         handoffFlow: {
           id: 'front-review',
@@ -1192,43 +1294,60 @@ describe('chat runtime manifest', () => {
           title: 'Previous handoff work',
           summary: 'handoff trace integration was in progress',
           changedFiles: [],
-          decisions: [{ id: 'decision-1', summary: 'trace events should be first-class', evidenceRefs: [], madeAt: now }],
-          rejectedApproaches: [{ summary: 'raw chat history forwarding', reason: 'too broad', evidenceRefs: [] }],
+          decisions: [
+            {
+              id: 'decision-1',
+              summary: 'trace events should be first-class',
+              evidenceRefs: [],
+              madeAt: now,
+            },
+          ],
+          rejectedApproaches: [
+            { summary: 'raw chat history forwarding', reason: 'too broad', evidenceRefs: [] },
+          ],
           blockers: [],
-          nextActions: [{ summary: 'wire observer metric projection', requiredContextKinds: ['runtime_trace'] }],
-          reusableContextRefs: [{
-            id: 'ctx-good',
-            kind: 'runtime_trace',
-            label: 'latest trace fixture',
-            source: 'runtime_trace',
-            freshness: 'fresh',
-            propagation: 'reusable',
-            reason: 'validated runtime trace fixture',
-          }],
-          staleContextRefs: [{
-            id: 'ctx-stale',
-            kind: 'handoff_document',
-            label: 'old package shape',
-            source: 'session_store',
-            freshness: 'stale',
-            propagation: 'never',
-            reason: 'superseded by new package schema',
-          }],
+          nextActions: [
+            { summary: 'wire observer metric projection', requiredContextKinds: ['runtime_trace'] },
+          ],
+          reusableContextRefs: [
+            {
+              id: 'ctx-good',
+              kind: 'runtime_trace',
+              label: 'latest trace fixture',
+              source: 'runtime_trace',
+              freshness: 'fresh',
+              propagation: 'reusable',
+              reason: 'validated runtime trace fixture',
+            },
+          ],
+          staleContextRefs: [
+            {
+              id: 'ctx-stale',
+              kind: 'handoff_document',
+              label: 'old package shape',
+              source: 'session_store',
+              freshness: 'stale',
+              propagation: 'never',
+              reason: 'superseded by new package schema',
+            },
+          ],
           lastHandoffPackageIds: [],
           revision: createInitialHandoffRevision(now),
           updatedAt: now,
         },
       },
-      contextLoads: [{
-        id: 'context-agent-review',
-        kind: 'agent_instruction',
-        source: 'workflow',
-        label: 'Review agent instruction',
-        reason: 'selected review agent instruction',
-        required: true,
-        propagateTo: 'claimed_subagent',
-        status: 'planned',
-      }],
+      contextLoads: [
+        {
+          id: 'context-agent-review',
+          kind: 'agent_instruction',
+          source: 'workflow',
+          label: 'Review agent instruction',
+          reason: 'selected review agent instruction',
+          required: true,
+          propagateTo: 'claimed_subagent',
+          status: 'planned',
+        },
+      ],
       outputContract: { kind: 'workspace_edit_plan', schemaName: 'WORKSPACE_EDIT_PLAN_SCHEMA' },
       selectedCapabilities: {
         skills: [],
@@ -1279,7 +1398,9 @@ describe('chat runtime manifest', () => {
         tier: 'team',
         scope: ['front'],
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
       handoffFlow: {
         id: 'front-review',
@@ -1299,15 +1420,17 @@ describe('chat runtime manifest', () => {
         blockers: [],
         nextActions: [],
         reusableContextRefs: [],
-        staleContextRefs: [{
-          id: 'ctx-stale-reload',
-          kind: 'handoff_document',
-          label: 'outdated handoff',
-          source: 'session_store',
-          freshness: 'stale',
-          propagation: 'never',
-          reason: 'older than latest trace',
-        }],
+        staleContextRefs: [
+          {
+            id: 'ctx-stale-reload',
+            kind: 'handoff_document',
+            label: 'outdated handoff',
+            source: 'session_store',
+            freshness: 'stale',
+            propagation: 'never',
+            reason: 'older than latest trace',
+          },
+        ],
         lastHandoffPackageIds: [],
         revision: createInitialHandoffRevision('2026-06-28T00:00:00.000Z'),
         updatedAt: '2026-06-28T00:00:00.000Z',
@@ -1327,22 +1450,24 @@ describe('chat runtime manifest', () => {
 
     expect(report.status).toBe('warning');
     expect(report.recommendedAction).toBe('reload_context');
-    expect(report.reloadRequests).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        reason: 'filtered_context_unexplained',
-        severity: 'warning',
-        reloadPlan: expect.objectContaining({
-          excludeRefs: expect.arrayContaining(['ctx-stale-reload']),
-          preferLatestHandoff: true,
+    expect(report.reloadRequests).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reason: 'filtered_context_unexplained',
+          severity: 'warning',
+          reloadPlan: expect.objectContaining({
+            excludeRefs: expect.arrayContaining(['ctx-stale-reload']),
+            preferLatestHandoff: true,
+          }),
         }),
-      }),
-      expect.objectContaining({
-        reason: 'verification_missing',
-        reloadPlan: expect.objectContaining({
-          requiredContextKinds: expect.arrayContaining(['workspace_diff', 'runtime_trace']),
+        expect.objectContaining({
+          reason: 'verification_missing',
+          reloadPlan: expect.objectContaining({
+            requiredContextKinds: expect.arrayContaining(['workspace_diff', 'runtime_trace']),
+          }),
         }),
-      }),
-    ]));
+      ]),
+    );
   });
 
   it('evaluates handoff evidence through explicit gate rules', () => {
@@ -1355,7 +1480,9 @@ describe('chat runtime manifest', () => {
       workAreaIds: ['frontend'],
       boundFlowIds: ['front-review'],
       primaryFlowId: 'front-review',
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
       handoffFlow: {
         id: 'front-review',
@@ -1375,15 +1502,17 @@ describe('chat runtime manifest', () => {
         blockers: [],
         nextActions: [],
         reusableContextRefs: [],
-        staleContextRefs: [{
-          id: 'ctx-rule-stale',
-          kind: 'handoff_document',
-          label: 'outdated rule handoff',
-          source: 'session_store',
-          freshness: 'stale',
-          propagation: 'never',
-          reason: 'older than latest rule trace',
-        }],
+        staleContextRefs: [
+          {
+            id: 'ctx-rule-stale',
+            kind: 'handoff_document',
+            label: 'outdated rule handoff',
+            source: 'session_store',
+            freshness: 'stale',
+            propagation: 'never',
+            reason: 'older than latest rule trace',
+          },
+        ],
         lastHandoffPackageIds: [],
         revision: createInitialHandoffRevision('2026-06-28T00:00:00.000Z'),
         updatedAt: '2026-06-28T00:00:00.000Z',
@@ -1401,22 +1530,24 @@ describe('chat runtime manifest', () => {
       now: '2026-06-28T00:00:00.000Z',
     });
 
-    expect(report.reloadRequests).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        reason: 'stale_context_loaded',
-        severity: 'info',
-        reloadPlan: expect.objectContaining({
-          excludeRefs: expect.arrayContaining(['ctx-rule-stale']),
+    expect(report.reloadRequests).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reason: 'stale_context_loaded',
+          severity: 'info',
+          reloadPlan: expect.objectContaining({
+            excludeRefs: expect.arrayContaining(['ctx-rule-stale']),
+          }),
         }),
-      }),
-      expect.objectContaining({
-        reason: 'verification_missing',
-        severity: 'warning',
-        reloadPlan: expect.objectContaining({
-          includeRefs: expect.arrayContaining(['src/App.tsx']),
+        expect.objectContaining({
+          reason: 'verification_missing',
+          severity: 'warning',
+          reloadPlan: expect.objectContaining({
+            includeRefs: expect.arrayContaining(['src/App.tsx']),
+          }),
         }),
-      }),
-    ]));
+      ]),
+    );
     expect(report.missingEvidence).toEqual(['verification trace']);
     expect(report.recommendedAction).toBe('reload_context');
   });
@@ -1437,7 +1568,9 @@ describe('chat runtime manifest', () => {
         tier: 'team',
         scope: ['front'],
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
       handoffFlow: {
         id: 'front-review',
@@ -1459,10 +1592,14 @@ describe('chat runtime manifest', () => {
       summary: {
         status: 'needs_approval',
         decisions: expect.arrayContaining(['reloadRequest=reload-1']),
-        blockers: expect.arrayContaining(['handoff reload request가 operator review를 요구합니다.']),
+        blockers: expect.arrayContaining([
+          'handoff reload request가 operator review를 요구합니다.',
+        ]),
       },
       context: {
-        neverPropagate: expect.arrayContaining([expect.objectContaining({ label: 'stale-handoff' })]),
+        neverPropagate: expect.arrayContaining([
+          expect.objectContaining({ label: 'stale-handoff' }),
+        ]),
       },
       reloadPlan: expect.objectContaining({
         requestIds: ['reload-1'],
@@ -1500,7 +1637,9 @@ describe('chat runtime manifest', () => {
         scope: ['front'],
       },
       agentSource: 'team-settings',
-      contextRefs: [{ kind: 'orchestrator_run', runId: 'trace-1', label: 'Trace', excerpt: 'pending reload' }],
+      contextRefs: [
+        { kind: 'orchestrator_run', runId: 'trace-1', label: 'Trace', excerpt: 'pending reload' },
+      ],
       toolPolicy: { workspaceEdit: 'disabled' },
       handoffReloadPlan: {
         requestIds: ['reload-deferred-1'],
@@ -1513,39 +1652,49 @@ describe('chat runtime manifest', () => {
 
     expect(preparation.handoffPackage).toBeUndefined();
     expect(preparation.handoffReloadPlan?.requestIds).toEqual(['reload-deferred-1']);
-    expect(preparation.traceProjection.items).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        kind: 'handoff_reload_deferred',
-        status: 'running',
-        detail: expect.objectContaining({
-          type: 'handoff_reload_deferred',
-          requestIds: ['reload-deferred-1'],
+    expect(preparation.traceProjection.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'handoff_reload_deferred',
+          status: 'running',
+          detail: expect.objectContaining({
+            type: 'handoff_reload_deferred',
+            requestIds: ['reload-deferred-1'],
+          }),
         }),
-      }),
-    ]));
-    expect(preparation.traceProjection.items.some(item => item.kind === 'handoff_reload_loaded')).toBe(false);
+      ]),
+    );
+    expect(
+      preparation.traceProjection.items.some(item => item.kind === 'handoff_reload_loaded'),
+    ).toBe(false);
   });
 
   it('blocks subagent start when a required handoff package is missing', () => {
-    expect(validateBeforeSubagentStart({ requiresHandoff: true })).toMatchObject([{
-      hookName: 'validateHandoffPackage',
-      event: 'before_subagent_start',
-      decision: 'block',
-    }]);
+    expect(validateBeforeSubagentStart({ requiresHandoff: true })).toMatchObject([
+      {
+        hookName: 'validateHandoffPackage',
+        event: 'before_subagent_start',
+        decision: 'block',
+      },
+    ]);
 
-    expect(dispatchRuntimePolicyHooks({
-      event: 'before_subagent_start',
-      requiresHandoff: true,
-    })).toMatchObject({
+    expect(
+      dispatchRuntimePolicyHooks({
+        event: 'before_subagent_start',
+        requiresHandoff: true,
+      }),
+    ).toMatchObject({
       allowed: false,
       summary: {
         event: 'before_subagent_start',
         blocked: 1,
       },
-      hookResults: [{
-        decision: 'block',
-        traceLabels: ['handoff:missing', 'context:required'],
-      }],
+      hookResults: [
+        {
+          decision: 'block',
+          traceLabels: ['handoff:missing', 'context:required'],
+        },
+      ],
     });
   });
 
@@ -1562,22 +1711,24 @@ describe('chat runtime manifest', () => {
         id: 'data-agent',
         tier: 'team',
         scope: ['data'],
-        mcpRefs: [{
-          name: 'remote-data',
-          transport: 'http',
-          serverName: 'remote-data',
-          capabilitySnapshot: {
-            tools: ['dataset.search'],
-            resources: [],
-            prompts: [],
-            descriptorHash: 'sha256:new',
-            approvedDescriptorHash: 'sha256:old',
-            source: 'https://mcp.example.com',
-            approvedSource: 'https://mcp.example.com',
-            version: '2.0.0',
-            approvedVersion: '1.0.0',
+        mcpRefs: [
+          {
+            name: 'remote-data',
+            transport: 'http',
+            serverName: 'remote-data',
+            capabilitySnapshot: {
+              tools: ['dataset.search'],
+              resources: [],
+              prompts: [],
+              descriptorHash: 'sha256:new',
+              approvedDescriptorHash: 'sha256:old',
+              source: 'https://mcp.example.com',
+              approvedSource: 'https://mcp.example.com',
+              version: '2.0.0',
+              approvedVersion: '1.0.0',
+            },
           },
-        }],
+        ],
       },
       toolPolicy: {},
     });
@@ -1622,14 +1773,20 @@ describe('chat runtime manifest', () => {
           },
         },
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       handoffFlow: {
         id: 'front-review',
         fromAgentId: 'frontend',
         toAgentId: 'review',
         spec: { trigger: 'review', context: 'diff' },
         policy: { maxSessionWait: 'PT5M', maxCoordination: 2 },
-        confidencePolicy: { threshold: 0.7, spawnBudgetHint: 1, lowConfidenceAction: 'add_review_agent' },
+        confidencePolicy: {
+          threshold: 0.7,
+          spawnBudgetHint: 1,
+          lowConfidenceAction: 'add_review_agent',
+        },
       },
       agentRuntimeProfile: {
         kind: 'collab-agent-runtime-profile',
@@ -1670,35 +1827,43 @@ describe('chat runtime tool guard', () => {
   const syntheticAssignment = 'password=SYNTHETIC_TEST_ONLY_NOT_A_CREDENTIAL_789';
 
   it('exposes builtin runtime policy hooks by lifecycle event', () => {
-    expect(builtinRuntimePolicyHookRefs('before_tool_use')).toMatchObject([{
-      name: 'validateToolInput',
-      event: 'before_tool_use',
-      execution: 'pure_validator',
-      defaultDecision: 'block',
-    }]);
-    expect(builtinRuntimePolicyHookRefs('after_tool_result')).toMatchObject([{
-      name: 'validateToolResult',
-      event: 'after_tool_result',
-      defaultDecision: 'modify',
-    }]);
+    expect(builtinRuntimePolicyHookRefs('before_tool_use')).toMatchObject([
+      {
+        name: 'validateToolInput',
+        event: 'before_tool_use',
+        execution: 'pure_validator',
+        defaultDecision: 'block',
+      },
+    ]);
+    expect(builtinRuntimePolicyHookRefs('after_tool_result')).toMatchObject([
+      {
+        name: 'validateToolResult',
+        event: 'after_tool_result',
+        defaultDecision: 'modify',
+      },
+    ]);
   });
 
   it('blocks private URL tool input before execution', () => {
-    expect(runBeforeToolUseHooks({
-      capability: 'web.fetch',
-      target: 'http://127.0.0.1:3000/admin',
-      reason: 'user requested url',
-    })).toMatchObject({
+    expect(
+      runBeforeToolUseHooks({
+        capability: 'web.fetch',
+        target: 'http://127.0.0.1:3000/admin',
+        reason: 'user requested url',
+      }),
+    ).toMatchObject({
       allowed: false,
       summary: {
         event: 'before_tool_use',
         hookCount: 1,
         blocked: 1,
       },
-      hookResults: [{
-        decision: 'block',
-        traceLabels: expect.arrayContaining(['tool_input:private_network']),
-      }],
+      hookResults: [
+        {
+          decision: 'block',
+          traceLabels: expect.arrayContaining(['tool_input:private_network']),
+        },
+      ],
     });
   });
 
@@ -1718,9 +1883,11 @@ describe('chat runtime tool guard', () => {
         hookCount: 1,
         modified: 1,
       },
-      hookResults: [{
-        decision: 'modify',
-      }],
+      hookResults: [
+        {
+          decision: 'modify',
+        },
+      ],
       result: {
         status: 'partial',
         content: undefined,
@@ -1770,9 +1937,7 @@ describe('chat runtime tool guard', () => {
       expect(guarded.hookResults[0]).toMatchObject({
         decision: 'modify',
         reason: 'secret_bearing_material_removed',
-        traceLabels: expect.arrayContaining([
-          `secret_material:field:tool_result_${fixture.field}`,
-        ]),
+        traceLabels: expect.arrayContaining([`secret_material:field:tool_result_${fixture.field}`]),
       });
       expect(guarded.result).toMatchObject({
         summary: 'Guardrail이 secret-bearing tool result material을 제거했습니다.',
@@ -1886,7 +2051,15 @@ describe('chat runtime tool guard', () => {
   });
 
   it('contains hostile tool-result getters and non-string runtime fields without reading values', () => {
-    const keys = ['toolName', 'capability', 'status', 'target', 'summary', 'content', 'error'] as const;
+    const keys = [
+      'toolName',
+      'capability',
+      'status',
+      'target',
+      'summary',
+      'content',
+      'error',
+    ] as const;
     for (const key of keys) {
       let getterCalls = 0;
       const hostile = {
@@ -1931,11 +2104,14 @@ describe('chat runtime tool guard', () => {
   });
 
   it('contains uninspectable tool-result proxies behind stable failure evidence', () => {
-    const hostile = new Proxy({}, {
-      ownKeys() {
-        throw new Error(syntheticApiToken);
+    const hostile = new Proxy(
+      {},
+      {
+        ownKeys() {
+          throw new Error(syntheticApiToken);
+        },
       },
-    });
+    );
     const guarded = new DefaultToolGuardPolicy().validateResult(hostile as never);
 
     expect(guarded).toMatchObject({
@@ -1953,28 +2129,34 @@ describe('chat runtime tool guard', () => {
     const localInput = {
       messages: [{ role: 'user', content: 'https://example.invalid 페이지를 확인해줘.' }],
       toolPolicy: { webSearch: 'allowed', browserFetch: 'allowed' },
-      recommendations: [{
-        capability: 'browser.fetch',
-        target: 'https://example.invalid',
-        source: 'tool_descriptor',
-        confidence: 1,
-        reason: 'Synthetic browser test.',
-      }],
+      recommendations: [
+        {
+          capability: 'browser.fetch',
+          target: 'https://example.invalid',
+          source: 'tool_descriptor',
+          confidence: 1,
+          reason: 'Synthetic browser test.',
+        },
+      ],
     } as Parameters<typeof withLocalToolContext>[0] & {
-      readonly recommendations: readonly [{
-        readonly capability: 'browser.fetch';
-        readonly target: string;
-        readonly source: 'tool_descriptor';
-        readonly confidence: number;
-        readonly reason: string;
-      }];
+      readonly recommendations: readonly [
+        {
+          readonly capability: 'browser.fetch';
+          readonly target: string;
+          readonly source: 'tool_descriptor';
+          readonly confidence: number;
+          readonly reason: string;
+        },
+      ];
     };
     const withContext = await withLocalToolContext(localInput, {
-      discoverTools: async () => [{
-        name: 'curl',
-        executablePath: '/synthetic/bin/curl',
-        capabilities: ['web.fetch'],
-      }],
+      discoverTools: async () => [
+        {
+          name: 'curl',
+          executablePath: '/synthetic/bin/curl',
+          capabilities: ['web.fetch'],
+        },
+      ],
       runner: {
         async run() {
           throw new Error(`curl failed: ${syntheticApiToken}`);
@@ -2043,58 +2225,71 @@ describe('chat runtime tool guard', () => {
         warnings: 0,
         modified: 0,
       },
-      hookResults: [{
-        hookName: 'validateToolInput',
-        decision: 'allow',
-      }],
+      hookResults: [
+        {
+          hookName: 'validateToolInput',
+          decision: 'allow',
+        },
+      ],
     });
     expect(dispatched.summary.durationMs).toBeGreaterThanOrEqual(0);
   });
 
   it('measures runtime policy hook dispatch duration through the injected runtime clock', () => {
     const observedTimes = [1_000, 1_075];
-    const dispatched = dispatchRuntimePolicyHooks({
-      event: 'before_tool_use',
-      toolPlanItem: {
-        capability: 'web.fetch',
-        target: 'https://example.com',
-        reason: 'public url check',
+    const dispatched = dispatchRuntimePolicyHooks(
+      {
+        event: 'before_tool_use',
+        toolPlanItem: {
+          capability: 'web.fetch',
+          target: 'https://example.com',
+          reason: 'public url check',
+        },
       },
-    }, {
-      clock: {
-        now: () => new Date('2026-06-30T00:00:00.000Z'),
-        nowMs: () => observedTimes.shift() ?? 1_075,
+      {
+        clock: {
+          now: () => new Date('2026-06-30T00:00:00.000Z'),
+          nowMs: () => observedTimes.shift() ?? 1_075,
+        },
       },
-    });
+    );
 
     expect(dispatched.summary.durationMs).toBe(75);
   });
 
   it('plans web tools from explicit URL evidence and browser tools from capability evidence', () => {
     const webOnly = planAgentTools({
-      messages: [{ role: 'user', content: 'https://example.com 페이지를 브라우저 렌더링으로 확인해줘.' }],
+      messages: [
+        { role: 'user', content: 'https://example.com 페이지를 브라우저 렌더링으로 확인해줘.' },
+      ],
       toolPolicy: { webSearch: 'allowed', browserFetch: 'allowed' },
     });
-    expect(webOnly.items).toEqual([expect.objectContaining({
-      capability: 'web.fetch',
-      target: 'https://example.com',
-    })]);
+    expect(webOnly.items).toEqual([
+      expect.objectContaining({
+        capability: 'web.fetch',
+        target: 'https://example.com',
+      }),
+    ]);
 
     const withRecommendation = planAgentTools({
       messages: [{ role: 'user', content: 'https://example.com 페이지를 확인해줘.' }],
       toolPolicy: { webSearch: 'allowed', browserFetch: 'allowed' },
-      recommendations: [{
-        capability: 'browser.fetch',
-        target: 'https://example.com',
-        source: 'lightrag',
-        confidence: 0.82,
-        reason: 'routing knowledge recommends a browser-capable fetch for this page.',
-      }],
+      recommendations: [
+        {
+          capability: 'browser.fetch',
+          target: 'https://example.com',
+          source: 'lightrag',
+          confidence: 0.82,
+          reason: 'routing knowledge recommends a browser-capable fetch for this page.',
+        },
+      ],
     });
-    expect(withRecommendation.items).toEqual(expect.arrayContaining([
-      expect.objectContaining({ capability: 'web.fetch', target: 'https://example.com' }),
-      expect.objectContaining({ capability: 'browser.fetch', target: 'https://example.com' }),
-    ]));
+    expect(withRecommendation.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ capability: 'web.fetch', target: 'https://example.com' }),
+        expect.objectContaining({ capability: 'browser.fetch', target: 'https://example.com' }),
+      ]),
+    );
   });
 
   it('plans tools through injectable policy resolver contract', () => {
@@ -2116,32 +2311,40 @@ describe('chat runtime tool guard', () => {
 
     const plan = planner.plan({
       messages: [{ role: 'user', content: 'https://example.com 확인해줘.' }],
-      recommendations: [{
-        capability: 'browser.fetch',
-        target: 'https://example.com',
-        source: 'tool_descriptor',
-        confidence: 0.9,
-        reason: 'descriptor requires rendered-page snapshot.',
-      }],
+      recommendations: [
+        {
+          capability: 'browser.fetch',
+          target: 'https://example.com',
+          source: 'tool_descriptor',
+          confidence: 0.9,
+          reason: 'descriptor requires rendered-page snapshot.',
+        },
+      ],
     });
 
-    expect(plan.items).toEqual([expect.objectContaining({
-      capability: 'browser.fetch',
-      target: 'https://example.com',
-    })]);
+    expect(plan.items).toEqual([
+      expect.objectContaining({
+        capability: 'browser.fetch',
+        target: 'https://example.com',
+      }),
+    ]);
   });
 
   it('plans tools through injectable recommendation evidence sources', () => {
     const planner = createAgentToolPlanner({
-      evidenceSources: [{
-        recommend: () => [{
-          capability: 'browser.fetch',
-          target: 'https://docs.example.com/page',
-          source: 'routing_knowledge',
-          confidence: 0.91,
-          reason: 'routing knowledge selected a rendered-page fetch.',
-        }],
-      }],
+      evidenceSources: [
+        {
+          recommend: () => [
+            {
+              capability: 'browser.fetch',
+              target: 'https://docs.example.com/page',
+              source: 'routing_knowledge',
+              confidence: 0.91,
+              reason: 'routing knowledge selected a rendered-page fetch.',
+            },
+          ],
+        },
+      ],
     });
 
     const plan = planner.plan({
@@ -2149,11 +2352,13 @@ describe('chat runtime tool guard', () => {
       toolPolicy: { browserFetch: 'allowed', webSearch: 'allowed' },
     });
 
-    expect(plan.items).toEqual([expect.objectContaining({
-      capability: 'browser.fetch',
-      target: 'https://docs.example.com/page',
-      reason: 'routing knowledge selected a rendered-page fetch.',
-    })]);
+    expect(plan.items).toEqual([
+      expect.objectContaining({
+        capability: 'browser.fetch',
+        target: 'https://docs.example.com/page',
+        reason: 'routing knowledge selected a rendered-page fetch.',
+      }),
+    ]);
   });
 });
 
@@ -2169,10 +2374,21 @@ describe('dynamic workflow planning', () => {
       boundFlowIds: ['front-review'],
       primaryFlowId: 'front-review',
       agent: { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
     });
-    const dimension = (id: 'ambiguity' | 'domainComplexity' | 'risk' | 'contextSufficiency' | 'executionReadiness' | 'verifiability', score: number) => ({
+    const dimension = (
+      id:
+        | 'ambiguity'
+        | 'domainComplexity'
+        | 'risk'
+        | 'contextSufficiency'
+        | 'executionReadiness'
+        | 'verifiability',
+      score: number,
+    ) => ({
       id,
       score,
       weight: 0.1,
@@ -2180,41 +2396,48 @@ describe('dynamic workflow planning', () => {
     });
     const session = dynamicWorkflowPlanningSession({
       evidenceCompiler: {
-        compile: () => [{
-          role: 'risk_reviewer',
-          reason: 'risk evidence',
-          evidenceIds: ['risk'],
-          expectedOutput: 'risk_review',
-          requiredCapabilities: ['risk.review'],
-          requiredContextKinds: ['workspace_file'],
-          priority: 'required',
-        }, {
-          role: 'test_planner',
-          reason: 'test evidence',
-          evidenceIds: ['test'],
-          expectedOutput: 'test_plan',
-          requiredCapabilities: ['test.plan'],
-          requiredContextKinds: ['workspace_file'],
-          priority: 'required',
-        }],
+        compile: () => [
+          {
+            role: 'risk_reviewer',
+            reason: 'risk evidence',
+            evidenceIds: ['risk'],
+            expectedOutput: 'risk_review',
+            requiredCapabilities: ['risk.review'],
+            requiredContextKinds: ['workspace_file'],
+            priority: 'required',
+          },
+          {
+            role: 'test_planner',
+            reason: 'test evidence',
+            evidenceIds: ['test'],
+            expectedOutput: 'test_plan',
+            requiredCapabilities: ['test.plan'],
+            requiredContextKinds: ['workspace_file'],
+            priority: 'required',
+          },
+        ],
       },
       capabilityMatcher: {
         match({ need, agents }) {
-          const candidate = agents.find(agent => agent.id === 'risk-reviewer' && need.role === 'risk_reviewer');
+          const candidate = agents.find(
+            agent => agent.id === 'risk-reviewer' && need.role === 'risk_reviewer',
+          );
           return {
             requiredCapabilities: need.requiredCapabilities,
             coveredCapabilities: candidate ? need.requiredCapabilities : [],
             missingCapabilities: candidate ? [] : need.requiredCapabilities,
             coverageRatio: candidate ? 0.9 : 0,
             candidateScores: candidate
-              ? [{
-                  agentId: candidate.id,
-                  score: 0.9,
-                  matchedCapabilities: need.requiredCapabilities,
-                  matchedOutputKinds: [],
-                  matchedContextKinds: [],
-                  reasons: ['test double'],
-                }]
+              ? [
+                  {
+                    agentId: candidate.id,
+                    score: 0.9,
+                    matchedCapabilities: need.requiredCapabilities,
+                    matchedOutputKinds: [],
+                    matchedContextKinds: [],
+                    reasons: ['test double'],
+                  },
+                ]
               : [],
           };
         },
@@ -2247,21 +2470,35 @@ describe('dynamic workflow planning', () => {
       availableAgents: [
         { id: 'risk-reviewer', name: 'Risk Reviewer', tier: 'team', scope: ['risk', 'review'] },
       ],
-      primaryAgent: { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
+      primaryAgent: {
+        id: 'front-code',
+        name: 'Front Code Agent',
+        tier: 'team',
+        scope: ['front', 'code'],
+      },
       spawnBudget: 2,
     });
 
-    expect(plan.nodes).toEqual(expect.arrayContaining([
-      expect.objectContaining({ nodeId: 'node-primary', agentId: 'front-code' }),
-      expect.objectContaining({ nodeId: 'node-risk_reviewer', agentId: 'risk-reviewer' }),
-    ]));
-    expect(plan.rejectedOptions).toEqual([{
-      role: 'test_planner',
-      reason: 'spawn budget 2을 초과합니다.',
-    }]);
-    expect(plan.edges).toEqual(expect.arrayContaining([
-      expect.objectContaining({ toNodeId: 'node-risk_reviewer', handoffStrategy: 'output_summary' }),
-    ]));
+    expect(plan.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ nodeId: 'node-primary', agentId: 'front-code' }),
+        expect.objectContaining({ nodeId: 'node-risk_reviewer', agentId: 'risk-reviewer' }),
+      ]),
+    );
+    expect(plan.rejectedOptions).toEqual([
+      {
+        role: 'test_planner',
+        reason: 'spawn budget 2을 초과합니다.',
+      },
+    ]);
+    expect(plan.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          toNodeId: 'node-risk_reviewer',
+          handoffStrategy: 'output_summary',
+        }),
+      ]),
+    );
     expect(plan.decision).toBe('use_registered_agents');
   });
 
@@ -2305,34 +2542,38 @@ describe('dynamic workflow planning', () => {
 
   it('merges dynamic workflow consensus into final response decisions', () => {
     const merger = createMergeDynamicWorkflowConsensusUseCase();
-    expect(merger.conduct({
-      route: 'model_response',
-      baseAnswer: '기본 답변',
-      consensus: {
-        agreementScore: 0.9,
-        quorumStatus: 'met',
-        dissentCount: 0,
-        unresolvedRisks: [],
-        decision: 'proceed',
-        recommendations: [],
-      },
-    })).toMatchObject({
+    expect(
+      merger.conduct({
+        route: 'model_response',
+        baseAnswer: '기본 답변',
+        consensus: {
+          agreementScore: 0.9,
+          quorumStatus: 'met',
+          dissentCount: 0,
+          unresolvedRisks: [],
+          decision: 'proceed',
+          recommendations: [],
+        },
+      }),
+    ).toMatchObject({
       action: 'proceed',
       finalAnswer: expect.stringContaining('기본 답변'),
     });
 
-    expect(merger.conduct({
-      route: 'model_response',
-      baseAnswer: '기본 답변',
-      consensus: {
-        agreementScore: 0.2,
-        quorumStatus: 'met',
-        dissentCount: 2,
-        unresolvedRisks: ['충돌'],
-        decision: 'request_context',
-        recommendations: ['성공 기준이 필요합니다.'],
-      },
-    })).toMatchObject({
+    expect(
+      merger.conduct({
+        route: 'model_response',
+        baseAnswer: '기본 답변',
+        consensus: {
+          agreementScore: 0.2,
+          quorumStatus: 'met',
+          dissentCount: 2,
+          unresolvedRisks: ['충돌'],
+          decision: 'request_context',
+          recommendations: ['성공 기준이 필요합니다.'],
+        },
+      }),
+    ).toMatchObject({
       action: 'request_context',
       shouldRequestContext: true,
       finalAnswer: expect.stringContaining('추가로 제공'),
@@ -2407,14 +2648,16 @@ describe('dynamic workflow planning', () => {
       id: 'nego-context',
       requestRefId: 'req-2',
       orchestratorRunId: 'orch-2',
-      subAgentRuns: [{
-        id: 'sub-context',
-        label: 'Context Reviewer',
-        output: {
-          kind: 'text',
-          summary: '컨텍스트가 부족합니다.',
+      subAgentRuns: [
+        {
+          id: 'sub-context',
+          label: 'Context Reviewer',
+          output: {
+            kind: 'text',
+            summary: '컨텍스트가 부족합니다.',
+          },
         },
-      }],
+      ],
       trigger: {
         kind: 'context_request',
         title: '추가 컨텍스트 필요',
@@ -2445,17 +2688,21 @@ describe('dynamic workflow planning', () => {
       id: 'nego-evidence-context',
       requestRefId: 'req-evidence-context',
       orchestratorRunId: 'orch-evidence-context',
-      subAgentRuns: [{
-        id: 'sub-evidence-context',
-        label: 'Reviewer',
-        output: { kind: 'text', summary: '준비가 끝났습니다.' },
-        evidence: [{
-          kind: 'missing_context',
-          source: 'sub_agent_output',
-          severity: 'warning',
-          summary: 'target file reference is absent',
-        }],
-      }],
+      subAgentRuns: [
+        {
+          id: 'sub-evidence-context',
+          label: 'Reviewer',
+          output: { kind: 'text', summary: '준비가 끝났습니다.' },
+          evidence: [
+            {
+              kind: 'missing_context',
+              source: 'sub_agent_output',
+              severity: 'warning',
+              summary: 'target file reference is absent',
+            },
+          ],
+        },
+      ],
       trigger: {
         kind: 'agent_disagreement',
         title: 'Agent evidence review',
@@ -2472,11 +2719,13 @@ describe('dynamic workflow planning', () => {
       id: 'nego-summary-only',
       requestRefId: 'req-summary-only',
       orchestratorRunId: 'orch-summary-only',
-      subAgentRuns: [{
-        id: 'sub-summary-only',
-        label: 'Reviewer',
-        output: { kind: 'text', summary: '컨텍스트가 부족합니다.' },
-      }],
+      subAgentRuns: [
+        {
+          id: 'sub-summary-only',
+          label: 'Reviewer',
+          output: { kind: 'text', summary: '컨텍스트가 부족합니다.' },
+        },
+      ],
       trigger: {
         kind: 'handoff_review',
         title: 'Phrase-only review',
@@ -2500,7 +2749,12 @@ describe('dynamic workflow planning', () => {
         expectedOutput: 'risk_review',
       },
       context: [
-        { kind: 'workspace_file', label: 'App.tsx', path: 'src/App.tsx', content: 'export const App = () => null;' },
+        {
+          kind: 'workspace_file',
+          label: 'App.tsx',
+          path: 'src/App.tsx',
+          content: 'export const App = () => null;',
+        },
       ],
       model: 'gpt-test',
       toolPolicy: { workspaceEdit: 'proposalOnly' },
@@ -2547,7 +2801,11 @@ describe('dynamic workflow planning', () => {
 
     expect(outputs).toEqual([
       expect.objectContaining({ agentId: 'review-run', content: 'risk checked and acceptable' }),
-      expect.objectContaining({ agentId: 'approval-run', content: 'edit requires approval', requiresApproval: true }),
+      expect.objectContaining({
+        agentId: 'approval-run',
+        content: 'edit requires approval',
+        requiresApproval: true,
+      }),
     ]);
   });
 
@@ -2576,27 +2834,40 @@ describe('dynamic workflow planning', () => {
       agentCandidates: [
         { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['code'] },
         { id: 'risk-reviewer', name: 'Risk Reviewer', tier: 'team', scope: ['risk', 'review'] },
-        { id: 'design-reviewer', name: 'Design Reviewer', tier: 'team', scope: ['design', 'review'] },
+        {
+          id: 'design-reviewer',
+          name: 'Design Reviewer',
+          tier: 'team',
+          scope: ['design', 'review'],
+        },
       ],
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
-      runtimeKnowledgeEvidence: [{
-        id: 'lightrag-design-failure',
-        source: 'lightrag',
-        supportsRoleNeeds: ['design_reviewer', 'test_planner'],
-        supportsCapabilities: ['design.review', 'test.plan'],
-        requiredContextKinds: ['mission_doc'],
-        riskSignals: [],
-        verificationSignals: ['known_failure_regression'],
-        confidence: 0.86,
-        summary: 'Retrieved design artifact regression guidance.',
-      }],
+      runtimeKnowledgeEvidence: [
+        {
+          id: 'lightrag-design-failure',
+          source: 'lightrag',
+          supportsRoleNeeds: ['design_reviewer', 'test_planner'],
+          supportsCapabilities: ['design.review', 'test.plan'],
+          requiredContextKinds: ['mission_doc'],
+          riskSignals: [],
+          verificationSignals: ['known_failure_regression'],
+          confidence: 0.86,
+          summary: 'Retrieved design artifact regression guidance.',
+        },
+      ],
       handoffFlow: {
         id: 'front-review',
         fromAgentId: 'front-code',
         toAgentId: 'risk-reviewer',
         spec: { trigger: 'upstream_complete', context: 'recent_outputs' },
-        confidencePolicy: { threshold: 0.95, spawnBudgetHint: 7, lowConfidenceAction: 'add_review_agent' },
+        confidencePolicy: {
+          threshold: 0.95,
+          spawnBudgetHint: 7,
+          lowConfidenceAction: 'add_review_agent',
+        },
       },
       continuationState: {
         id: 'cont-runtime-1',
@@ -2605,20 +2876,37 @@ describe('dynamic workflow planning', () => {
         title: 'Runtime continuation',
         summary: 'previous runtime preparation reached handoff trace work',
         changedFiles: [],
-        decisions: [{ id: 'decision-runtime-1', summary: 'emit first-class handoff trace items', evidenceRefs: [], madeAt: '2026-06-28T00:00:00.000Z' }],
-        rejectedApproaches: [{ summary: 'only context_assembly detail', reason: 'not observable enough', evidenceRefs: [] }],
+        decisions: [
+          {
+            id: 'decision-runtime-1',
+            summary: 'emit first-class handoff trace items',
+            evidenceRefs: [],
+            madeAt: '2026-06-28T00:00:00.000Z',
+          },
+        ],
+        rejectedApproaches: [
+          {
+            summary: 'only context_assembly detail',
+            reason: 'not observable enough',
+            evidenceRefs: [],
+          },
+        ],
         blockers: [],
-        nextActions: [{ summary: 'verify observer metric projection', requiredContextKinds: ['runtime_trace'] }],
+        nextActions: [
+          { summary: 'verify observer metric projection', requiredContextKinds: ['runtime_trace'] },
+        ],
         reusableContextRefs: [],
-        staleContextRefs: [{
-          id: 'stale-runtime-1',
-          kind: 'handoff_document',
-          label: 'old trace detail',
-          source: 'session_store',
-          freshness: 'stale',
-          propagation: 'never',
-          reason: 'superseded by typed trace event',
-        }],
+        staleContextRefs: [
+          {
+            id: 'stale-runtime-1',
+            kind: 'handoff_document',
+            label: 'old trace detail',
+            source: 'session_store',
+            freshness: 'stale',
+            propagation: 'never',
+            reason: 'superseded by typed trace event',
+          },
+        ],
         lastHandoffPackageIds: [],
         revision: createInitialHandoffRevision('2026-06-28T00:00:00.000Z'),
         updatedAt: '2026-06-28T00:00:00.000Z',
@@ -2635,68 +2923,82 @@ describe('dynamic workflow planning', () => {
         planId: 'rtprep-1-assembly',
       }),
     });
-    expect(preparation.assemblyPlan.contextLoads.map(item => item.kind)).toContain('workspace_file');
+    expect(preparation.assemblyPlan.contextLoads.map(item => item.kind)).toContain(
+      'workspace_file',
+    );
     expect(['sufficient', 'warning', 'insufficient']).toContain(preparation.inspection.status);
     expect(preparation.confidence.score).toBeLessThan(preparation.confidence.threshold);
     expect(preparation.dynamicWorkflowPlan).toMatchObject({
       id: 'rtprep-1-dynwf',
       status: 'planned',
     });
-    expect(preparation.runtimeKnowledgeEvidence).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: 'lightrag-design-failure', source: 'lightrag' }),
-    ]));
-    expect(preparation.dynamicWorkflowPlan?.nodes.map(node => node.role)).toEqual(expect.arrayContaining([
-      'design_reviewer',
-      'test_planner',
-    ]));
+    expect(preparation.runtimeKnowledgeEvidence).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'lightrag-design-failure', source: 'lightrag' }),
+      ]),
+    );
+    expect(preparation.dynamicWorkflowPlan?.nodes.map(node => node.role)).toEqual(
+      expect.arrayContaining(['design_reviewer', 'test_planner']),
+    );
     expect(preparation.dynamicWorkflow).toMatchObject({
       id: 'rtprep-1-dynwfmat',
       status: 'materialized',
     });
-    expect(preparation.hookDispatchSummaries).toEqual(expect.arrayContaining([
-      expect.objectContaining({ event: 'before_subagent_start', hookCount: 1 }),
-    ]));
-    expect(preparation.traceProjection.items).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: 'context_assembly', status: 'success' }),
-      expect.objectContaining({ kind: 'continuation_loaded', status: 'success' }),
-      expect.objectContaining({ kind: 'handoff_package_created', status: 'success' }),
-      expect.objectContaining({ kind: 'handoff_context_filtered', status: 'running' }),
-      expect.objectContaining({ kind: 'handoff_revision_recorded', status: 'success' }),
-      expect.objectContaining({ kind: 'guardrail', summary: expect.stringContaining('before_subagent_start dispatch') }),
-      expect.objectContaining({ kind: 'confidence' }),
-      expect.objectContaining({ kind: 'dynamic_workflow_plan' }),
-    ]));
+    expect(preparation.hookDispatchSummaries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ event: 'before_subagent_start', hookCount: 1 }),
+      ]),
+    );
+    expect(preparation.traceProjection.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'context_assembly', status: 'success' }),
+        expect.objectContaining({ kind: 'continuation_loaded', status: 'success' }),
+        expect.objectContaining({ kind: 'handoff_package_created', status: 'success' }),
+        expect.objectContaining({ kind: 'handoff_context_filtered', status: 'running' }),
+        expect.objectContaining({ kind: 'handoff_revision_recorded', status: 'success' }),
+        expect.objectContaining({
+          kind: 'guardrail',
+          summary: expect.stringContaining('before_subagent_start dispatch'),
+        }),
+        expect.objectContaining({ kind: 'confidence' }),
+        expect.objectContaining({ kind: 'dynamic_workflow_plan' }),
+      ]),
+    );
   });
 
   it('prepares runtime execution through injectable collaborators', () => {
     const defaults = createDefaultPrepareRuntimeExecutionDependencies();
     const inspectedRequestRefs: string[] = [];
     const preparedAssemblyIds: string[] = [];
-    const useCase = createPrepareRuntimeExecutionUseCase(createDefaultPrepareRuntimeExecutionDependencies({
-      assemblyPreparer: {
-        prepare(input) {
-          const assembly = defaults.assemblyPreparer.prepare(input);
-          preparedAssemblyIds.push(assembly.assemblyPlan.id);
-          return assembly;
+    const useCase = createPrepareRuntimeExecutionUseCase(
+      createDefaultPrepareRuntimeExecutionDependencies({
+        assemblyPreparer: {
+          prepare(input) {
+            const assembly = defaults.assemblyPreparer.prepare(input);
+            preparedAssemblyIds.push(assembly.assemblyPlan.id);
+            return assembly;
+          },
         },
-      },
-      contextInspector: {
-        conduct(input) {
-          inspectedRequestRefs.push(input.requestRefId);
-          return defaults.contextInspector.conduct(input);
+        contextInspector: {
+          conduct(input) {
+            inspectedRequestRefs.push(input.requestRefId);
+            return defaults.contextInspector.conduct(input);
+          },
         },
-      },
-      traceProjector: {
-        project(input) {
-          return [{
-            kind: 'confidence',
-            status: 'success',
-            summary: `custom trace for ${input.id}`,
-            detail: { confidence: input.confidence.score },
-          }];
+        traceProjector: {
+          project(input) {
+            return [
+              {
+                kind: 'confidence',
+                status: 'success',
+                summary: `custom trace for ${input.id}`,
+                detail: { confidence: input.confidence.score },
+              },
+            ];
+          },
         },
-      },
-    }));
+      }),
+    );
 
     const preparation = useCase.conduct({
       id: 'rtprep-di',
@@ -2725,12 +3027,14 @@ describe('dynamic workflow planning', () => {
 
     expect(preparedAssemblyIds).toEqual(['rtprep-di-assembly']);
     expect(inspectedRequestRefs).toEqual(['req-di']);
-    expect(preparation.traceProjection.items).toEqual([{
-      kind: 'confidence',
-      status: 'success',
-      summary: 'custom trace for rtprep-di',
-      detail: { confidence: preparation.confidence.score },
-    }]);
+    expect(preparation.traceProjection.items).toEqual([
+      {
+        kind: 'confidence',
+        status: 'success',
+        summary: 'custom trace for rtprep-di',
+        detail: { confidence: preparation.confidence.score },
+      },
+    ]);
   });
 
   it('prefers registered agents and creates dynamic nodes for missing roles', () => {
@@ -2749,10 +3053,21 @@ describe('dynamic workflow planning', () => {
         tier: 'team',
         scope: ['front', 'code'],
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
     });
-    const dimension = (id: 'ambiguity' | 'domainComplexity' | 'risk' | 'contextSufficiency' | 'executionReadiness' | 'verifiability', score: number) => ({
+    const dimension = (
+      id:
+        | 'ambiguity'
+        | 'domainComplexity'
+        | 'risk'
+        | 'contextSufficiency'
+        | 'executionReadiness'
+        | 'verifiability',
+      score: number,
+    ) => ({
       id,
       score,
       weight: 0.1,
@@ -2786,7 +3101,12 @@ describe('dynamic workflow planning', () => {
         { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
         { id: 'risk-reviewer', name: 'Risk Reviewer', tier: 'team', scope: ['risk', 'review'] },
       ],
-      primaryAgent: { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
+      primaryAgent: {
+        id: 'front-code',
+        name: 'Front Code Agent',
+        tier: 'team',
+        scope: ['front', 'code'],
+      },
       spawnBudget: 3,
     });
 
@@ -2796,7 +3116,11 @@ describe('dynamic workflow planning', () => {
       trigger: 'low_confidence',
       decision: 'create_dynamic_agents',
       nodes: expect.arrayContaining([
-        expect.objectContaining({ agentId: 'risk-reviewer', source: 'registered-agent', role: 'risk_reviewer' }),
+        expect.objectContaining({
+          agentId: 'risk-reviewer',
+          source: 'registered-agent',
+          role: 'risk_reviewer',
+        }),
         expect.objectContaining({ tier: 'dynamic', source: 'ai-generated', role: 'test_planner' }),
       ]),
     });
@@ -2821,7 +3145,11 @@ describe('dynamic workflow planning', () => {
         status: 'valid',
       },
       nodes: expect.arrayContaining([
-        expect.objectContaining({ agentId: 'risk-reviewer', source: 'registered-agent', role: 'risk_reviewer' }),
+        expect.objectContaining({
+          agentId: 'risk-reviewer',
+          source: 'registered-agent',
+          role: 'risk_reviewer',
+        }),
         expect.objectContaining({
           tier: 'dynamic',
           source: 'ai-generated',
@@ -2829,7 +3157,11 @@ describe('dynamic workflow planning', () => {
           dynamicAgent: expect.objectContaining({
             ttl: 'run',
             outputContract: 'test_plan',
-            deniedCapabilities: expect.arrayContaining(['workspace.edit', 'shell.command', 'mcp.write']),
+            deniedCapabilities: expect.arrayContaining([
+              'workspace.edit',
+              'shell.command',
+              'mcp.write',
+            ]),
           }),
         }),
       ]),
@@ -2871,7 +3203,10 @@ describe('dynamic workflow planning', () => {
                 route: 'workspace_edit_plan',
                 outputKind: 'workspace_edit_plan',
               }),
-              neverPropagate: expect.arrayContaining(['full_chat_history', 'private_primary_reasoning']),
+              neverPropagate: expect.arrayContaining([
+                'full_chat_history',
+                'private_primary_reasoning',
+              ]),
             }),
           }),
           preparedOutput: expect.objectContaining({
@@ -2904,7 +3239,16 @@ describe('dynamic workflow planning', () => {
       contextRefs: [],
       toolPolicy: { workspaceEdit: 'disabled' },
     });
-    const dimension = (id: 'ambiguity' | 'domainComplexity' | 'risk' | 'contextSufficiency' | 'executionReadiness' | 'verifiability', score: number) => ({
+    const dimension = (
+      id:
+        | 'ambiguity'
+        | 'domainComplexity'
+        | 'risk'
+        | 'contextSufficiency'
+        | 'executionReadiness'
+        | 'verifiability',
+      score: number,
+    ) => ({
       id,
       score,
       weight: 0.1,
@@ -2943,15 +3287,17 @@ describe('dynamic workflow planning', () => {
     };
     const planner = planDynamicWorkflowUseCase({
       evidenceCompiler: {
-        compile: () => [{
-          role: 'context_scout',
-          reason: 'test collaborator requested context scout.',
-          evidenceIds: ['test.context_scout'],
-          expectedOutput: 'context_request',
-          requiredCapabilities: ['context.retrieve'],
-          requiredContextKinds: ['workspace_directory'],
-          priority: 'required',
-        }],
+        compile: () => [
+          {
+            role: 'context_scout',
+            reason: 'test collaborator requested context scout.',
+            evidenceIds: ['test.context_scout'],
+            expectedOutput: 'context_request',
+            requiredCapabilities: ['context.retrieve'],
+            requiredContextKinds: ['workspace_directory'],
+            priority: 'required',
+          },
+        ],
       },
       capabilityMatcher: {
         match({ agents }) {
@@ -2962,14 +3308,16 @@ describe('dynamic workflow planning', () => {
             missingCapabilities: candidate ? [] : ['context.retrieve'],
             coverageRatio: candidate ? 0.9 : 0,
             candidateScores: candidate
-              ? [{
-                  agentId: candidate.id,
-                  score: 0.9,
-                  matchedCapabilities: ['context.retrieve'],
-                  matchedOutputKinds: [],
-                  matchedContextKinds: [],
-                  reasons: ['test double'],
-                }]
+              ? [
+                  {
+                    agentId: candidate.id,
+                    score: 0.9,
+                    matchedCapabilities: ['context.retrieve'],
+                    matchedOutputKinds: [],
+                    matchedContextKinds: [],
+                    reasons: ['test double'],
+                  },
+                ]
               : [],
           };
         },
@@ -3014,30 +3362,42 @@ describe('dynamic workflow planning', () => {
       spawnBudget: 2,
     });
 
-    expect(plan.nodes).toEqual(expect.arrayContaining([
-      expect.objectContaining({ agentId: 'context-agent', role: 'context_scout', source: 'registered-agent' }),
-    ]));
+    expect(plan.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          agentId: 'context-agent',
+          role: 'context_scout',
+          source: 'registered-agent',
+        }),
+      ]),
+    );
     expect(plan.rejectedOptions).toEqual([]);
-    expect(receivedPlanningMaterials).toEqual([expect.objectContaining({
-      request: expect.objectContaining({ id: 'dynwf-di' }),
-      evidenceCompiler: expect.any(Object),
-    })]);
-    expect(receivedCollaborationPlanningInputs).toEqual([expect.objectContaining({
-      requestId: 'dynwf-di',
-      roleNeeds: [expect.objectContaining({ role: 'context_scout' })],
-      collaborationId: 'dynwf-di',
-      policy: expect.objectContaining({
-        primaryCoverageThreshold: expect.any(Number),
-        registeredCoverageThreshold: expect.any(Number),
+    expect(receivedPlanningMaterials).toEqual([
+      expect.objectContaining({
+        request: expect.objectContaining({ id: 'dynwf-di' }),
+        evidenceCompiler: expect.any(Object),
       }),
-    })]);
-    expect(receivedPlanDraftInputs).toEqual([expect.objectContaining({
-      id: 'dynwf-di',
-      trigger: expect.any(String),
-      decision: 'use_registered_agents',
-      nodeCount: expect.any(Number),
-      spawnBudget: 2,
-    })]);
+    ]);
+    expect(receivedCollaborationPlanningInputs).toEqual([
+      expect.objectContaining({
+        requestId: 'dynwf-di',
+        roleNeeds: [expect.objectContaining({ role: 'context_scout' })],
+        collaborationId: 'dynwf-di',
+        policy: expect.objectContaining({
+          primaryCoverageThreshold: expect.any(Number),
+          registeredCoverageThreshold: expect.any(Number),
+        }),
+      }),
+    ]);
+    expect(receivedPlanDraftInputs).toEqual([
+      expect.objectContaining({
+        id: 'dynwf-di',
+        trigger: expect.any(String),
+        decision: 'use_registered_agents',
+        nodeCount: expect.any(Number),
+        spawnBudget: 2,
+      }),
+    ]);
   });
 
   it('plans dynamic workflow roles from confidence evidence without task wording keywords', () => {
@@ -3056,14 +3416,25 @@ describe('dynamic workflow planning', () => {
         tier: 'team',
         scope: ['front', 'code'],
       },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'proposalOnly' },
     });
     const runtimeTaskProfile = createRuntimeTaskProfileDeriver().derive({
       assemblyPlan,
       verificationSignals: { hasDiff: true, hasReviewCriteria: false },
     });
-    const dimension = (id: 'ambiguity' | 'domainComplexity' | 'risk' | 'contextSufficiency' | 'executionReadiness' | 'verifiability', score: number) => ({
+    const dimension = (
+      id:
+        | 'ambiguity'
+        | 'domainComplexity'
+        | 'risk'
+        | 'contextSufficiency'
+        | 'executionReadiness'
+        | 'verifiability',
+      score: number,
+    ) => ({
       id,
       score,
       weight: 0.1,
@@ -3097,17 +3468,28 @@ describe('dynamic workflow planning', () => {
         { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
         { id: 'risk-reviewer', name: 'Risk Reviewer', tier: 'team', scope: ['risk', 'review'] },
       ],
-      primaryAgent: { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
+      primaryAgent: {
+        id: 'front-code',
+        name: 'Front Code Agent',
+        tier: 'team',
+        scope: ['front', 'code'],
+      },
       spawnBudget: 3,
     });
 
-    expect(plan.nodes).toEqual(expect.arrayContaining([
-      expect.objectContaining({ agentId: 'risk-reviewer', source: 'registered-agent', role: 'risk_reviewer' }),
-      expect.objectContaining({ tier: 'dynamic', source: 'ai-generated', role: 'test_planner' }),
-    ]));
-    expect(plan.rejectedOptions).not.toEqual(expect.arrayContaining([
-      expect.objectContaining({ role: 'risk_reviewer' }),
-    ]));
+    expect(plan.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          agentId: 'risk-reviewer',
+          source: 'registered-agent',
+          role: 'risk_reviewer',
+        }),
+        expect.objectContaining({ tier: 'dynamic', source: 'ai-generated', role: 'test_planner' }),
+      ]),
+    );
+    expect(plan.rejectedOptions).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ role: 'risk_reviewer' })]),
+    );
   });
 
   it('derives runtime task context risk from context inspection outcome counts', () => {
@@ -3125,12 +3507,8 @@ describe('dynamic workflow planning', () => {
     const inspection = {
       status: 'insufficient' as const,
       budget: { usedByKind: {}, exceededKinds: [] },
-      missingContext: [
-        { code: 'missing_workspace_file', message: 'workspace file is missing' },
-      ],
-      riskyContext: [
-        { code: 'sensitive_ref', message: 'sensitive ref' },
-      ],
+      missingContext: [{ code: 'missing_workspace_file', message: 'workspace file is missing' }],
+      riskyContext: [{ code: 'sensitive_ref', message: 'sensitive ref' }],
       misplacedContext: [
         { code: 'subagent_carries_conversation', message: 'conversation carried' },
       ],
@@ -3200,14 +3578,18 @@ describe('dynamic workflow planning', () => {
           },
           routeRequiredCapabilities: ['workspace.edit.proposal'],
           toolPolicy: { workspaceEdit: 'proposalOnly' },
-          toolLoads: [{
-            capability: 'workspace.edit',
-            status: 'requires_approval',
-          }],
-          contextLoads: [{
-            kind: 'workspace_root',
-            required: true,
-          }],
+          toolLoads: [
+            {
+              capability: 'workspace.edit',
+              status: 'requires_approval',
+            },
+          ],
+          contextLoads: [
+            {
+              kind: 'workspace_root',
+              required: true,
+            },
+          ],
         };
       },
     };
@@ -3224,12 +3606,16 @@ describe('dynamic workflow planning', () => {
       }),
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      assemblyPlan: expect.objectContaining({ id: 'assembly-task-profile-assembler' }),
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        assemblyPlan: expect.objectContaining({ id: 'assembly-task-profile-assembler' }),
+      }),
+    ]);
     expect(profile.routeKind).toBe('workspace_edit_plan');
     expect(profile.outputKind).toBe('workspace_edit_plan');
-    expect(profile.requiredCapabilities).toEqual(expect.arrayContaining(['workspace.edit.proposal']));
+    expect(profile.requiredCapabilities).toEqual(
+      expect.arrayContaining(['workspace.edit.proposal']),
+    );
   });
 
   it('evaluates execution confidence from runtime task evidence without risk keywords', () => {
@@ -3243,7 +3629,9 @@ describe('dynamic workflow planning', () => {
       boundFlowIds: ['front-review'],
       primaryFlowId: 'front-review',
       agent: { id: 'front-code', name: 'Front Code Agent', tier: 'team', scope: ['front', 'code'] },
-      contextRefs: [{ kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' }],
+      contextRefs: [
+        { kind: 'workspace_file', path: 'src/App.tsx', name: 'App.tsx', content: 'content' },
+      ],
       toolPolicy: { workspaceEdit: 'allowed', shellCommand: 'allowed' },
     });
     const runtimeTaskProfile = createRuntimeTaskProfileDeriver().derive({
@@ -3264,7 +3652,9 @@ describe('dynamic workflow planning', () => {
       runtimeTaskProfile,
     });
 
-    expect(report.requiredApprovals).toEqual(expect.arrayContaining(['workspace_edit', 'shell_command']));
+    expect(report.requiredApprovals).toEqual(
+      expect.arrayContaining(['workspace_edit', 'shell_command']),
+    );
     expect(report.dimensions.risk.score).toBeLessThan(0.7);
     expect(report.dimensions.verifiability.score).toBeLessThan(0.62);
   });
@@ -3315,22 +3705,50 @@ describe('dynamic workflow planning', () => {
     const profile: WorkflowQualityProfile = {
       id: 'quality-flow-quality',
       declarationId: 'flow-quality',
-      observations: [observation('run-1'), observation('run-2'), observation('run-3'), observation('run-4')],
+      observations: [
+        observation('run-1'),
+        observation('run-2'),
+        observation('run-3'),
+        observation('run-4'),
+      ],
       signals: [],
       gates: [],
       proposals: [],
     };
 
     const assessed = assessQuality(profile, DEFAULT_HARNESS_METRICS);
-    expect(assessed.signals).toEqual(expect.arrayContaining([
-      expect.objectContaining({ metricId: 'workflow.handoff_package_gap_ratio', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.runtime_hook_block_rate', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.runtime_hook_avg_duration_ms', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.approval_gate_ratio', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.context_budget_warning_rate', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.unresolved_skill_ref_count', status: expect.not.stringMatching(/^pass$/) }),
-      expect.objectContaining({ metricId: 'workflow.risky_mcp_approval_ratio', status: expect.not.stringMatching(/^pass$/) }),
-    ]));
+    expect(assessed.signals).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          metricId: 'workflow.handoff_package_gap_ratio',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.runtime_hook_block_rate',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.runtime_hook_avg_duration_ms',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.approval_gate_ratio',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.context_budget_warning_rate',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.unresolved_skill_ref_count',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+        expect.objectContaining({
+          metricId: 'workflow.risky_mcp_approval_ratio',
+          status: expect.not.stringMatching(/^pass$/),
+        }),
+      ]),
+    );
 
     const declared = flowDeclared('flow-quality', 'planner', 'implementer', {
       trigger: 'on primary output',
@@ -3339,31 +3757,33 @@ describe('dynamic workflow planning', () => {
       conflictRule: 'request_context_on_conflict',
     });
     const improved = proposeImprovements(assessed, declared);
-    expect(improved.proposals).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.handoff_package_gap_ratio']),
-        target: expect.objectContaining({ kind: 'workflow_spec', field: 'context' }),
-      }),
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.runtime_hook_block_rate']),
-        target: expect.objectContaining({ kind: 'agent_instruction' }),
-      }),
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.runtime_hook_avg_duration_ms']),
-        target: expect.objectContaining({ kind: 'execution_policy', field: 'maxCoordination' }),
-      }),
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.approval_gate_ratio']),
-        target: expect.objectContaining({ kind: 'execution_policy', field: 'maxCoordination' }),
-      }),
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.unresolved_skill_ref_count']),
-        target: expect.objectContaining({ kind: 'agent_instruction' }),
-      }),
-      expect.objectContaining({
-        signalIds: expect.arrayContaining(['workflow.risky_mcp_approval_ratio']),
-        target: expect.objectContaining({ kind: 'workflow_spec', field: 'trigger' }),
-      }),
-    ]));
+    expect(improved.proposals).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.handoff_package_gap_ratio']),
+          target: expect.objectContaining({ kind: 'workflow_spec', field: 'context' }),
+        }),
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.runtime_hook_block_rate']),
+          target: expect.objectContaining({ kind: 'agent_instruction' }),
+        }),
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.runtime_hook_avg_duration_ms']),
+          target: expect.objectContaining({ kind: 'execution_policy', field: 'maxCoordination' }),
+        }),
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.approval_gate_ratio']),
+          target: expect.objectContaining({ kind: 'execution_policy', field: 'maxCoordination' }),
+        }),
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.unresolved_skill_ref_count']),
+          target: expect.objectContaining({ kind: 'agent_instruction' }),
+        }),
+        expect.objectContaining({
+          signalIds: expect.arrayContaining(['workflow.risky_mcp_approval_ratio']),
+          target: expect.objectContaining({ kind: 'workflow_spec', field: 'trigger' }),
+        }),
+      ]),
+    );
   });
 });

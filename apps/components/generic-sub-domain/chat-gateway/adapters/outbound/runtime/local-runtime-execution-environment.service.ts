@@ -63,13 +63,14 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
     const workspaceRoot = request.workspacePath ? resolve(request.workspacePath) : undefined;
     const collabRoot =
       this.config.collabRoot?.() ?? process.env.COLLAB_ROOT ?? this.config.cwd?.() ?? process.cwd();
-    const artifactRoot = resolve(collabRoot, '.collab.artifact');
+    const artifactRoot = resolve(collabRoot, '.collab', 'artifacts');
+    const runtimeRoot = workspaceRoot
+      ? resolve(workspaceRoot, '.collab', 'runtime')
+      : resolve(collabRoot, '.collab', 'runtime');
     const sessionRoot = workspaceRoot
       ? resolve(workspaceRoot, '.collab', 'memory')
       : resolve(collabRoot, '.collab', 'memory');
-    const tempRoot = workspaceRoot
-      ? resolve(workspaceRoot, '.collab.artifact', 'tmp')
-      : resolve(artifactRoot, 'tmp');
+    const tempRoot = resolve(runtimeRoot, 'tmp');
     const approvedRoots = [
       ...new Set(
         (request.toolPolicy.approvedRoots ?? [])
@@ -90,10 +91,10 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
           ];
     const writeRoots =
       request.toolPolicy.workspaceEdit === 'allowed'
-        ? [workspaceRoot, artifactRoot, sessionRoot, tempRoot].filter((root): root is string =>
+        ? [workspaceRoot, sessionRoot, runtimeRoot, tempRoot].filter((root): root is string =>
             Boolean(root),
           )
-        : [artifactRoot, sessionRoot, tempRoot];
+        : [sessionRoot, runtimeRoot, tempRoot];
 
     return {
       kind: 'runtime-filesystem-sandbox',

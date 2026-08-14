@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const evidenceRunId = '2026-07-11-figma-settings-evidence-discovery';
-const evidenceRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', evidenceRunId);
+const evidenceRunDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', evidenceRunId);
 const sourceStructurePacketPath = path.join(evidenceRunDir, 'source-structure-packet.json');
 const reportPath = path.join(evidenceRunDir, 'source-structure-decision-packet.json');
 
@@ -70,9 +70,9 @@ const sourceStructureEvidencePassed =
   sourceStructurePacket.assertions.noSourceOperationsExposed === true &&
   sourceStructurePacket.assertions.sourceApplyRemainsApprovalGated === true;
 const reviewArtifacts = [
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-packet.json`,
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/source-structure-map.json`,
-  `resources/artifacts/design-editor/runs/${evidenceRunId}/structural-proposal-review-smoke.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-packet.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/source-structure-map.json`,
+  `.collab/runtime/design-editor/runs/${evidenceRunId}/structural-proposal-review-smoke.json`,
 ];
 const availableDecisions = [
   decision(

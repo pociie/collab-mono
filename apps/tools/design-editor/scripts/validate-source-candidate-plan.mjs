@@ -8,7 +8,7 @@ const repoRoot = path.resolve(scriptDir, '../../../..');
 const args = process.argv.slice(2);
 const runId =
   args.find(arg => !arg.startsWith('--')) || '2026-07-09-module-priority-preview-scaffold';
-const runDir = path.join(repoRoot, '.collab.artifact/tools/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const artifactPath = path.join(runDir, 'source-candidate-plan.json');
 const schemaPath = path.join(
   repoRoot,

@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId = process.argv[2] || '2026-07-11-figma-settings-evidence-discovery';
-const runDir = `resources/artifacts/design-editor/runs/${runId}`;
-const planPath = 'resources/plan/design/design-editor-figma-settings-redesign-plan.md';
+const runDir = `.collab/runtime/design-editor/runs/${runId}`;
+const planPath = 'docs/plan/design/design-editor-figma-settings-redesign-plan.md';
 const outputJsonPath = `${runDir}/post-apply-visual-validation-readiness.json`;
 const outputMdPath = `${runDir}/post-apply-visual-validation-readiness.md`;
 

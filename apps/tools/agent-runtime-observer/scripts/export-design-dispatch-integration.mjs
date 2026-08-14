@@ -6,9 +6,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv.find((arg, index) => index > 1 && !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const dispatchQueuePath =
-  'resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-dispatch-queue.json';
+  'docs/plan/observer/visual-design-loop/07-browser-review/component-comparison/component-dispatch-queue.json';
 
 function assert(condition, message) {
   if (!condition) {

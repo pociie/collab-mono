@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId = process.argv[2] || '2026-07-09-module-priority-preview-scaffold';
-const artifactRoot = 'resources/artifacts/design-editor';
+const artifactRoot = '.collab/runtime/design-editor';
 const runDir = `${artifactRoot}/runs/${runId}`;
-const planPath = 'resources/plan/design/frontend-design-loop-editor-development-plan.md';
+const planPath = 'docs/plan/design/frontend-design-loop-editor-development-plan.md';
 const outputJsonPath = `${runDir}/plan-completion-audit.json`;
 const outputMdPath = `${runDir}/plan-completion-audit.md`;
 
@@ -138,9 +138,9 @@ const [
 ]);
 
 const sourceLoopExists =
-  (await exists('resources/plan/design/frontend-design-source-loop/design-source-loop.yaml')) &&
-  (await exists('resources/plan/design/frontend-design-source-loop/active-contract-index.md')) &&
-  (await exists('resources/plan/design/frontend-design-source-loop/migration-map.md'));
+  (await exists('docs/plan/design/frontend-design-source-loop/design-source-loop.yaml')) &&
+  (await exists('docs/plan/design/frontend-design-source-loop/active-contract-index.md')) &&
+  (await exists('docs/plan/design/frontend-design-source-loop/migration-map.md'));
 const destructiveWritesBlocked =
   manifest.sourceApproval.status === 'pending' &&
   manifest.sourceApplyGuardReport.status === 'pass' &&
@@ -176,15 +176,15 @@ const criteria = [
       visualLoopMigrationAudit.summary.archive > 0,
     [
       artifact('visual-loop-migration-audit.json'),
-      'resources/plan/design/frontend-design-source-loop/migration-map.md',
+      'docs/plan/design/frontend-design-source-loop/migration-map.md',
     ],
     `${visualLoopMigrationAudit.summary.active} active, ${visualLoopMigrationAudit.summary.reference} reference, ${visualLoopMigrationAudit.summary.archive} archive files are classified.`,
   ),
   criterion(
     'compressed-design-source-loop',
-    'A compressed design source loop exists under `resources/plan/design/`.',
+    'A compressed design source loop exists under `docs/plan/design/`.',
     sourceLoopExists,
-    ['resources/plan/design/frontend-design-source-loop/'],
+    ['docs/plan/design/frontend-design-source-loop/'],
     sourceLoopExists
       ? 'Source loop profile, active contract index, and migration map exist.'
       : 'Source loop scaffold is incomplete.',

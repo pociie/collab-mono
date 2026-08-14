@@ -55,8 +55,14 @@ describe('CoordinationResolution', () => {
       finalAnswer: '조정 결과에 따라 작업을 중단했습니다.',
     });
     expect(conclusion.subAgentCancellations).toEqual([
-      { runId: 'sub-1', output: { kind: 'error', summary: '조정 결과에 따라 작업을 중단했습니다.' } },
-      { runId: 'sub-2', output: { kind: 'error', summary: '조정 결과에 따라 작업을 중단했습니다.' } },
+      {
+        runId: 'sub-1',
+        output: { kind: 'error', summary: '조정 결과에 따라 작업을 중단했습니다.' },
+      },
+      {
+        runId: 'sub-2',
+        output: { kind: 'error', summary: '조정 결과에 따라 작업을 중단했습니다.' },
+      },
     ]);
     expect(conclusion.reply).toMatchObject({
       kind: 'error',
@@ -65,12 +71,19 @@ describe('CoordinationResolution', () => {
   });
 
   it('expresses user context response as a continuation request', () => {
-    const conclusion = CoordinationResolution.from(CoordinationOutcome.from({
-      ...session,
-      responses: [{
-        response: { direction: 'resources/plan 내용을 근거로 사용해줘.' },
-      }],
-    }, 'request_context')).concludeForExecution({
+    const conclusion = CoordinationResolution.from(
+      CoordinationOutcome.from(
+        {
+          ...session,
+          responses: [
+            {
+              response: { direction: 'docs/plan 내용을 근거로 사용해줘.' },
+            },
+          ],
+        },
+        'request_context',
+      ),
+    ).concludeForExecution({
       primaryRunId: 'sub-1',
       subAgentRunIds: ['sub-1'],
     });
@@ -88,7 +101,9 @@ describe('CoordinationResolution', () => {
         status: 'ready',
       },
     });
-    expect(conclusion.orchestratorCompletion?.finalAnswer).toContain('조정 응답을 보완 컨텍스트로 반영했습니다.');
+    expect(conclusion.orchestratorCompletion?.finalAnswer).toContain(
+      '조정 응답을 보완 컨텍스트로 반영했습니다.',
+    );
     expect(conclusion.reply).toMatchObject({
       kind: 'completed',
       requestRef: { id: 'req-1', label: '추가 컨텍스트 요청' },

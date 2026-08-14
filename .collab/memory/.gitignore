@@ -1,0 +1,7 @@
+# Runtime-owned memory is private by default. Only the reviewed shared
+# projection and the policy files in this directory may enter Git.
+*
+!.gitignore
+!README.md
+!shared/
+!shared/**

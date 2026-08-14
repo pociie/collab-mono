@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
-const artifactRoot = 'resources/artifacts/design-editor';
+const artifactRoot = '.collab/runtime/design-editor';
 const runIndexPath = `${artifactRoot}/run-index.json`;
 const outputJsonPath = `${artifactRoot}/run-comparison-report.json`;
 const outputMdPath = `${artifactRoot}/run-comparison-report.md`;

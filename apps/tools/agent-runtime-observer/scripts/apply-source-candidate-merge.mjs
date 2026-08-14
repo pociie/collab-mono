@@ -5,10 +5,7 @@ import {
   assertCandidateMergeIntegrity,
   registeredSourceMergeProvenance,
 } from './source-candidate-merge-integrity.mjs';
-import {
-  sameSourceOperation,
-  upsertSourceOperation,
-} from './source-candidate-operation-merge.mjs';
+import { sameSourceOperation, upsertSourceOperation } from './source-candidate-operation-merge.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
@@ -17,7 +14,7 @@ const args = process.argv.slice(2);
 const shouldWrite = args.includes('--apply');
 const hasMergeConfirmation = args.includes('--confirm-source-candidate-merge');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'source-candidate-merge-apply-report.json');
 
 function assert(condition, message) {
@@ -223,7 +220,7 @@ const report = {
   sourceCandidateWorkPacketsId: proposal.sourceCandidateWorkPacketsId,
   sourceApplyWorkPacketsId: sourceApplyWorkPackets.id,
   sourceApprovalId: proposal.sourceApprovalId,
-  writeTarget: `resources/artifacts/design-editor/runs/${runId}/source-apply-work-packets.json`,
+  writeTarget: `.collab/runtime/design-editor/runs/${runId}/source-apply-work-packets.json`,
   sourceApplyAllowed: false,
   writesSource: false,
   wouldMutateSourceApplyWorkPackets,

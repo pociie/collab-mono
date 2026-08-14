@@ -8,25 +8,19 @@
       "artifactId": "loop-package-standard",
       "artifactKind": "loop_package",
       "source": "resources_artifacts",
-      "path": "resources/artifacts/loop-architecture/package/loop-package-standard.md",
+      "path": "artifacts/loop-architecture/package/loop-package-standard.md",
       "purpose": "Provide reusable package structure criteria for phase evidence.",
       "fitnessEvidence": {
         "status": "accepted",
-        "evidenceRefs": [
-          "loop_package_check",
-          "loop_link_check"
-        ],
-        "checkedBy": [
-          "check_loop_package.py",
-          "check_loop_links.py"
-        ]
+        "evidenceRefs": ["loop_package_check", "loop_link_check"],
+        "checkedBy": ["check_loop_package.py", "check_loop_links.py"]
       }
     },
     {
       "artifactId": "loop-fitness-checks",
       "artifactKind": "fitness_script",
       "source": "resources_artifacts",
-      "path": "resources/artifacts/loop-architecture/package/loop-fitness-checks.md",
+      "path": "artifacts/loop-architecture/package/loop-fitness-checks.md",
       "purpose": "Describe report-only package fitness evidence before hardening.",
       "fitnessEvidence": {
         "status": "accepted",
@@ -46,34 +40,24 @@
       "artifactId": "domain-collaboration-refactor",
       "artifactKind": "local_skill",
       "source": "resources_artifacts",
-      "path": "resources/artifacts/agents/refactor/skill/domain-collaboration-refactor/SKILL.md",
+      "path": "artifacts/agents/refactor/skill/domain-collaboration-refactor/SKILL.md",
       "purpose": "Keep ownership boundaries explicit while adding phase read-model material.",
       "fitnessEvidence": {
         "status": "accepted",
-        "evidenceRefs": [
-          "skill_binding_policy",
-          "module_ownership_map"
-        ],
-        "checkedBy": [
-          "phase_agent_capability_report.py"
-        ]
+        "evidenceRefs": ["skill_binding_policy", "module_ownership_map"],
+        "checkedBy": ["phase_agent_capability_report.py"]
       }
     },
     {
       "artifactId": "hexagonal-project-structure",
       "artifactKind": "local_skill",
       "source": "resources_artifacts",
-      "path": "resources/artifacts/agents/refactor/skill/hexagonal-project-structure/SKILL.md",
+      "path": "artifacts/agents/refactor/skill/hexagonal-project-structure/SKILL.md",
       "purpose": "Preserve public facade and adapter boundary rules for module feature additions.",
       "fitnessEvidence": {
         "status": "accepted",
-        "evidenceRefs": [
-          "public_facade_review",
-          "deep_import_risk_review"
-        ],
-        "checkedBy": [
-          "phase_agent_capability_report.py"
-        ]
+        "evidenceRefs": ["public_facade_review", "deep_import_risk_review"],
+        "checkedBy": ["phase_agent_capability_report.py"]
       }
     }
   ]

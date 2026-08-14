@@ -19,8 +19,8 @@ const rawUrl =
   process.env.DESIGN_EDITOR_TOOL_URL ||
   'http://127.0.0.1:5180/';
 const url = withSearchParam(withSearchParam(rawUrl, 'diagnostics', '1'), 'runId', runId);
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', reportRunId);
-const artifactRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', reportRunId);
+const artifactRunDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-edit-mode-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-edit-mode-smoke.png');
 

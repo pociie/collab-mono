@@ -37,7 +37,7 @@ describe('parseChatPromptCliRequest', () => {
         '--file',
         'memo.md',
         '--target-dir',
-        'resources/plan',
+        'docs/plan',
         '--attach',
         'package.json',
         '--history',
@@ -80,7 +80,7 @@ describe('parseChatPromptCliRequest', () => {
       },
       {
         kind: 'workspace_directory',
-        path: '/repo/resources/plan',
+        path: '/repo/docs/plan',
         name: 'plan',
         role: 'target',
       },
@@ -125,7 +125,7 @@ describe('parseChatPromptCliRequest', () => {
         '--workspace',
         '.',
         '--file',
-        'resources/plan/workspace-ui-design.md',
+        'docs/plan/workspace-ui-design.md',
         '--target-dir',
         'docs/plan/harness/harness-develop-loop/patch/work/2026-07-08-workspace-ui-design',
       ],
@@ -139,7 +139,7 @@ describe('parseChatPromptCliRequest', () => {
     expect(config.request.contextRefs).toEqual([
       {
         kind: 'workspace_file',
-        path: '/repo/resources/plan/workspace-ui-design.md',
+        path: '/repo/docs/plan/workspace-ui-design.md',
         name: 'workspace-ui-design.md',
       },
       {
@@ -159,7 +159,7 @@ describe('parseChatPromptCliRequest', () => {
         '--workspace',
         '.',
         '--file',
-        'resources/plan/workspace-ui-design.md',
+        'docs/plan/workspace-ui-design.md',
         '--evidence-json',
         'tmp/evidence.json',
         '--patch-run-id',
@@ -167,7 +167,7 @@ describe('parseChatPromptCliRequest', () => {
         '--scenario',
         'workspace_ui_plan',
         '--plan',
-        'resources/plan/workspace-ui-design.md',
+        'docs/plan/workspace-ui-design.md',
       ],
       cwd: '/repo',
       env: {},
@@ -177,12 +177,12 @@ describe('parseChatPromptCliRequest', () => {
       outputPath: '/repo/tmp/evidence.json',
       runId: 'run-1',
       scenarioId: 'workspace_ui_plan',
-      plan: 'resources/plan/workspace-ui-design.md',
+      plan: 'docs/plan/workspace-ui-design.md',
     });
     expect(config.request.contextRefs).toEqual([
       {
         kind: 'workspace_file',
-        path: '/repo/resources/plan/workspace-ui-design.md',
+        path: '/repo/docs/plan/workspace-ui-design.md',
         name: 'workspace-ui-design.md',
       },
     ]);

@@ -4,7 +4,7 @@
 // 알지 않고 이 포트로만 append/recall을 요청한다. 모든 메서드는 향후 서버/로컬 분리 시
 // transport 경계로 승격될 수 있도록 비동기(Promise) 시그니처를 유지한다.
 //
-// 설계 문서: resources/plan/context-engineering-session-store.md
+// 설계 문서: docs/plan/context-engineering-session-store.md
 
 import type {
   RuntimeSessionAgentBindingSnapshot,

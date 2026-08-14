@@ -9,10 +9,10 @@ const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const args = process.argv.slice(2);
 const shouldRunAudit = args.includes('--run');
 const runId = args.find(arg => !arg.startsWith('--')) || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const comparisonRoot = path.join(
   repoRoot,
-  'resources/plan/observer/visual-design-loop/07-browser-review/component-comparison',
+  'docs/plan/observer/visual-design-loop/07-browser-review/component-comparison',
 );
 const scorecardPath = path.join(comparisonRoot, 'component-scorecard.json');
 const preflightPath = path.join(comparisonRoot, 'preflight-report.json');
@@ -94,8 +94,8 @@ const summary = {
   reviewArtifacts: [
     path.relative(repoRoot, scorecardPath),
     path.relative(repoRoot, preflightPath),
-    'resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/',
-    'resources/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/',
+    'docs/plan/observer/visual-design-loop/07-browser-review/component-comparison/current/',
+    'docs/plan/observer/visual-design-loop/07-browser-review/component-comparison/target-masked/',
   ],
   notes: [
     shouldRunAudit

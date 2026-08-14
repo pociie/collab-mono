@@ -1,5 +1,5 @@
-import { access, readFile, writeFile } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import type { RuntimeContext } from '../context/runtime-context.js';
 import type {
   DesignConceptCommandResult,
@@ -82,8 +82,8 @@ export type {
   RecoverDesignConversationTurnInput,
 } from './design-conversation-contracts.js';
 
-export const DEFAULT_DESIGN_EDITOR_RUN_ID = '2026-07-09-module-priority-preview-scaffold';
-export const DESIGN_EDITOR_ARTIFACT_ROOT = 'resources/artifacts/design-editor';
+export const DEFAULT_DESIGN_EDITOR_RUN_ID = 'local-default';
+export const DESIGN_EDITOR_ARTIFACT_ROOT = '.collab/runtime/design-editor';
 
 export type DesignEditorCapability =
   | 'editable-model'
@@ -1119,10 +1119,24 @@ export async function resolveDesignEditorWorkspaceRoot(
     if (await exists(resolve(resolved, DESIGN_EDITOR_ARTIFACT_ROOT))) {
       return resolved;
     }
+
+    let current = resolved;
+    while (true) {
+      if (
+        (await exists(resolve(current, 'package.json'))) &&
+        (await exists(resolve(current, 'config/project-structure/module-boundary-map.mjs')))
+      ) {
+        return current;
+      }
+
+      const parent = dirname(current);
+      if (parent === current) break;
+      current = parent;
+    }
   }
 
   throw new Error(
-    `design editor artifact root을 찾을 수 없습니다. workspaceRoot 또는 COLLAB_WORKSPACE_ROOTS에 ${DESIGN_EDITOR_ARTIFACT_ROOT}가 포함된 저장소를 지정하세요.`,
+    'design editor workspace root을 찾을 수 없습니다. 저장소 루트 또는 기존 design-editor runtime root를 workspaceRoot/COLLAB_WORKSPACE_ROOTS로 지정하세요.',
   );
 }
 
@@ -1155,8 +1169,7 @@ export async function writeDesignEditorArtifact(
   filename: string,
   value: unknown,
 ): Promise<void> {
-  await writeFile(
-    resolveDesignEditorRunArtifact(workspaceRoot, runId, filename),
-    `${JSON.stringify(value, null, 2)}\n`,
-  );
+  const target = resolveDesignEditorRunArtifact(workspaceRoot, runId, filename);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, `${JSON.stringify(value, null, 2)}\n`);
 }

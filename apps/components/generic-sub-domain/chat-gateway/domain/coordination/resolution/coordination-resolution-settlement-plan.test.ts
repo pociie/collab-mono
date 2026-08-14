@@ -14,21 +14,23 @@ const session = {
   orchestratorRunId: 'orch-1',
   title: '추가 컨텍스트 필요',
   summary: '대상 문서가 필요합니다.',
-  responses: [{
-    response: { direction: 'resources/plan 내용을 근거로 사용해줘.' },
-  }],
+  responses: [
+    {
+      response: { direction: 'docs/plan 내용을 근거로 사용해줘.' },
+    },
+  ],
   consensus: {
     recommendations: ['docs 디렉터리를 @ 컨텍스트로 추가하세요.'],
   },
 };
 
 function settlement(action: CoordinationDecisionAction) {
-  const conclusion = CoordinationResolution
-    .from(CoordinationOutcome.from(session, action))
-    .concludeForExecution({
-      primaryRunId: 'sub-1',
-      subAgentRunIds: ['sub-1', 'sub-2'],
-    });
+  const conclusion = CoordinationResolution.from(
+    CoordinationOutcome.from(session, action),
+  ).concludeForExecution({
+    primaryRunId: 'sub-1',
+    subAgentRunIds: ['sub-1', 'sub-2'],
+  });
   return CoordinationResolutionSettlementPlan.from(conclusion);
 }
 
@@ -44,7 +46,11 @@ describe('CoordinationResolutionSettlementPlan', () => {
       }),
       expect.objectContaining({
         kind: 'emit',
-        transition: expect.objectContaining({ target: 'orchestrator', runId: 'orch-1', cancel: false }),
+        transition: expect.objectContaining({
+          target: 'orchestrator',
+          runId: 'orch-1',
+          cancel: false,
+        }),
       }),
       {
         kind: 'skip',
@@ -71,10 +77,12 @@ describe('CoordinationResolutionSettlementPlan', () => {
     ]);
     expect(plan.runApplications({ completedAt: 1234 })).toEqual({
       cancelledRunIds: [],
-      subAgentPatches: [{
-        runId: 'sub-1',
-        patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
-      }],
+      subAgentPatches: [
+        {
+          runId: 'sub-1',
+          patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
+        },
+      ],
       orchestratorApplication: {
         kind: 'patch',
         patch: {
@@ -83,13 +91,14 @@ describe('CoordinationResolutionSettlementPlan', () => {
         },
       },
     });
-    expect(CoordinationRunApplicationPlan
-      .from(plan.runApplications({ completedAt: 1234 }))
-      .orchestratorPatch())
-      .toEqual({
-        runId: 'orch-1',
-        patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
-      });
+    expect(
+      CoordinationRunApplicationPlan.from(
+        plan.runApplications({ completedAt: 1234 }),
+      ).orchestratorPatch(),
+    ).toEqual({
+      runId: 'orch-1',
+      patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
+    });
     expect(plan.reply()).toMatchObject({
       kind: 'completed',
       requestRef: { id: 'req-1', label: '추가 컨텍스트 요청' },
@@ -103,18 +112,17 @@ describe('CoordinationResolutionSettlementPlan', () => {
     });
     expect(plan.replyDelivery({ completedAt: 1234 })).toEqual({
       kind: 'completion',
-      content: expect.stringContaining('resources/plan 내용을 근거로 사용해줘.'),
+      content: expect.stringContaining('docs/plan 내용을 근거로 사용해줘.'),
       completedAt: 1234,
       requestRef: { id: 'req-1', label: '추가 컨텍스트 요청', excerpt: '대상 문서가 필요합니다.' },
     });
-    expect(CoordinationReplyPublication
-      .from(plan.replyDelivery({ completedAt: 1234 }))
-      .completion())
-      .toEqual({
-        content: expect.stringContaining('resources/plan 내용을 근거로 사용해줘.'),
-        completedAt: 1234,
-        requestRef: { id: 'req-1', label: '추가 컨텍스트 요청', excerpt: '대상 문서가 필요합니다.' },
-      });
+    expect(
+      CoordinationReplyPublication.from(plan.replyDelivery({ completedAt: 1234 })).completion(),
+    ).toEqual({
+      content: expect.stringContaining('docs/plan 내용을 근거로 사용해줘.'),
+      completedAt: 1234,
+      requestRef: { id: 'req-1', label: '추가 컨텍스트 요청', excerpt: '대상 문서가 필요합니다.' },
+    });
     expect(plan.result().continuationCommand).toMatchObject({
       kind: 'resume_with_context_evidence',
       subAgentRunId: 'sub-1',
@@ -126,10 +134,12 @@ describe('CoordinationResolutionSettlementPlan', () => {
       ],
       runApplications: {
         cancelledRunIds: [],
-        subAgentPatches: [{
-          runId: 'sub-1',
-          patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
-        }],
+        subAgentPatches: [
+          {
+            runId: 'sub-1',
+            patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
+          },
+        ],
         orchestratorApplication: {
           kind: 'patch',
           patch: {
@@ -140,9 +150,13 @@ describe('CoordinationResolutionSettlementPlan', () => {
       },
       replyDelivery: {
         kind: 'completion',
-        content: expect.stringContaining('resources/plan 내용을 근거로 사용해줘.'),
+        content: expect.stringContaining('docs/plan 내용을 근거로 사용해줘.'),
         completedAt: 1234,
-        requestRef: { id: 'req-1', label: '추가 컨텍스트 요청', excerpt: '대상 문서가 필요합니다.' },
+        requestRef: {
+          id: 'req-1',
+          label: '추가 컨텍스트 요청',
+          excerpt: '대상 문서가 필요합니다.',
+        },
       },
       result: {
         continuationCommand: expect.objectContaining({
@@ -168,7 +182,11 @@ describe('CoordinationResolutionSettlementPlan', () => {
       },
       expect.objectContaining({
         kind: 'emit',
-        transition: expect.objectContaining({ target: 'orchestrator', runId: 'orch-1', cancel: true }),
+        transition: expect.objectContaining({
+          target: 'orchestrator',
+          runId: 'orch-1',
+          cancel: true,
+        }),
       }),
       expect.objectContaining({
         kind: 'emit',
@@ -228,42 +246,43 @@ describe('CoordinationResolutionSettlementPlan', () => {
       message: '조정 결과에 따라 작업을 중단했습니다.',
       requestRef: { id: 'req-1', label: '조정 결과', excerpt: '대상 문서가 필요합니다.' },
     });
-    expect(CoordinationReplyPublication
-      .from(plan.replyDelivery({ completedAt: 1234 }))
-      .error())
-      .toEqual({
-        message: '조정 결과에 따라 작업을 중단했습니다.',
-        requestRef: { id: 'req-1', label: '조정 결과', excerpt: '대상 문서가 필요합니다.' },
-      });
+    expect(
+      CoordinationReplyPublication.from(plan.replyDelivery({ completedAt: 1234 })).error(),
+    ).toEqual({
+      message: '조정 결과에 따라 작업을 중단했습니다.',
+      requestRef: { id: 'req-1', label: '조정 결과', excerpt: '대상 문서가 필요합니다.' },
+    });
     expect(plan.result()).toEqual({});
-    expect(plan.resolutionImpact({ completedAt: 1234 })).toEqual(expect.objectContaining({
-      runApplications: {
-        cancelledRunIds: ['orch-1', 'sub-1', 'sub-2'],
-        subAgentPatches: [
-          {
-            runId: 'sub-1',
-            patch: expect.objectContaining({ status: 'cancelled' }),
-          },
-          {
-            runId: 'sub-2',
-            patch: expect.objectContaining({ status: 'cancelled' }),
-          },
-        ],
-        orchestratorApplication: {
-          kind: 'patch',
-          patch: {
-            runId: 'orch-1',
-            patch: expect.objectContaining({ status: 'cancelled' }),
+    expect(plan.resolutionImpact({ completedAt: 1234 })).toEqual(
+      expect.objectContaining({
+        runApplications: {
+          cancelledRunIds: ['orch-1', 'sub-1', 'sub-2'],
+          subAgentPatches: [
+            {
+              runId: 'sub-1',
+              patch: expect.objectContaining({ status: 'cancelled' }),
+            },
+            {
+              runId: 'sub-2',
+              patch: expect.objectContaining({ status: 'cancelled' }),
+            },
+          ],
+          orchestratorApplication: {
+            kind: 'patch',
+            patch: {
+              runId: 'orch-1',
+              patch: expect.objectContaining({ status: 'cancelled' }),
+            },
           },
         },
-      },
-      replyDelivery: {
-        kind: 'error',
-        message: '조정 결과에 따라 작업을 중단했습니다.',
-        requestRef: { id: 'req-1', label: '조정 결과', excerpt: '대상 문서가 필요합니다.' },
-      },
-      result: {},
-    }));
+        replyDelivery: {
+          kind: 'error',
+          message: '조정 결과에 따라 작업을 중단했습니다.',
+          requestRef: { id: 'req-1', label: '조정 결과', excerpt: '대상 문서가 필요합니다.' },
+        },
+        result: {},
+      }),
+    );
   });
 
   it('projects approval-gate settlement without reply delivery', () => {
@@ -274,17 +293,17 @@ describe('CoordinationResolutionSettlementPlan', () => {
       subAgentPatches: [],
       orchestratorApplication: { kind: 'none' },
     });
-    expect(CoordinationRunApplicationPlan
-      .from(plan.runApplications({ completedAt: 1234 }))
-      .orchestratorPatch())
-      .toBeUndefined();
+    expect(
+      CoordinationRunApplicationPlan.from(
+        plan.runApplications({ completedAt: 1234 }),
+      ).orchestratorPatch(),
+    ).toBeUndefined();
     expect(plan.reply()).toBeUndefined();
     expect(plan.replyStep()).toEqual({ kind: 'none' });
     expect(plan.replyDelivery({ completedAt: 1234 })).toEqual({ kind: 'none' });
-    expect(CoordinationReplyPublication
-      .from(plan.replyDelivery({ completedAt: 1234 }))
-      .completion())
-      .toBeUndefined();
+    expect(
+      CoordinationReplyPublication.from(plan.replyDelivery({ completedAt: 1234 })).completion(),
+    ).toBeUndefined();
     expect(plan.resolutionImpact({ completedAt: 1234 })).toEqual({
       runTraceIntents: [
         expect.objectContaining({
@@ -308,10 +327,12 @@ describe('CoordinationResolutionSettlementPlan', () => {
 
     expect(plan.runApplications({ completedAt: 1234 })).toMatchObject({
       cancelledRunIds: [],
-      subAgentPatches: [{
-        runId: 'sub-1',
-        patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
-      }],
+      subAgentPatches: [
+        {
+          runId: 'sub-1',
+          patch: expect.objectContaining({ status: 'completed', completedAt: 1234 }),
+        },
+      ],
       orchestratorApplication: { kind: 'none' },
     });
     expect(plan.reply()).toMatchObject({

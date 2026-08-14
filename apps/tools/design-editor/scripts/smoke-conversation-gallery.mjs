@@ -15,7 +15,7 @@ const baseUrl =
   'http://127.0.0.1:5180/';
 const url = new URL(baseUrl);
 url.searchParams.set('galleryFixture', '1');
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-conversation-gallery-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-conversation-gallery-smoke.png');
 const mobileScreenshotPath = path.join(
@@ -156,9 +156,7 @@ try {
       function luminance([red, green, blue]) {
         const linear = [red, green, blue].map(channel => {
           const normalized = channel / 255;
-          return normalized <= 0.04045
-            ? normalized / 12.92
-            : ((normalized + 0.055) / 1.055) ** 2.4;
+          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
         });
         return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
       }
@@ -170,9 +168,7 @@ try {
         const composedBackground =
           backgroundColor[3] < 1 ? composite(backgroundColor, surface) : backgroundColor;
         const composedForeground =
-          foregroundColor[3] < 1
-            ? composite(foregroundColor, composedBackground)
-            : foregroundColor;
+          foregroundColor[3] < 1 ? composite(foregroundColor, composedBackground) : foregroundColor;
         const first = luminance(composedForeground);
         const second = luminance(composedBackground);
         return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
@@ -192,9 +188,7 @@ try {
           root.dataset.theme = theme;
           root.dataset.colorTheme = colorTheme;
           root.dataset.fontScale = fontScale;
-          await new Promise(resolve =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          );
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const ratios = tokenPairs.map(([name, foreground, background, threshold]) => ({
             name,
             foreground,

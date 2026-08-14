@@ -96,8 +96,8 @@ artifacts/runlogs/
 governance/toolchain/*/bin/*
 !governance/toolchain/*/bin/.gitkeep
 
-# ── Collab runtime-private state; sanitized .collab/artifacts is tracked ───────
-.collab/memory/
+# ── Collab runtime state; memory has its own publication allowlist ───────
+.collab.artifact/
 .collab/session/
 .collab/runtime/
 .collab/cache/

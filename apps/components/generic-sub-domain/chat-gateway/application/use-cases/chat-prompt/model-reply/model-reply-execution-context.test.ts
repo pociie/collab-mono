@@ -1,14 +1,7 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it } from 'vitest';
-import type {
-  OrchestratorRun,
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-import {
-  ModelReplyExecutionContext,
-} from './model-reply-execution-context.js';
+import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
+import { ModelReplyExecutionContext } from './model-reply-execution-context.js';
 
 const requestRef: PromptRunRequestRef = {
   id: 'req-1',
@@ -47,7 +40,7 @@ describe('ModelReplyExecutionContext', () => {
       primaryFlowId: 'flow-1',
       content: 'hello',
       history: [{ role: 'user', content: 'previous' }],
-      contextRefs: [{ kind: 'workspace_file', path: 'resources/plan', name: 'Plan' }],
+      contextRefs: [{ kind: 'workspace_file', path: 'docs/plan', name: 'Plan' }],
       workspacePath: '/workspace',
       providerId: 'openai',
       model: 'gpt-5',
@@ -104,7 +97,9 @@ describe('ModelReplyExecutionContext', () => {
       userRequest: 'hello',
       workspacePath: '/workspace',
     });
-    expect(context.preExecutionInterruptionInput(subAgentRun, { reason: 'approval' } as never)).toMatchObject({
+    expect(
+      context.preExecutionInterruptionInput(subAgentRun, { reason: 'approval' } as never),
+    ).toMatchObject({
       requestRef,
       orchestratorRun,
       subAgentRun,

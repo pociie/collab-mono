@@ -2,10 +2,8 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import {
-  createToolSettingsSnapshot,
-  type ToolSettingsSnapshot,
-} from '@collab/app-tool-runtime';
+import { createToolSettingsSnapshot, type ToolSettingsSnapshot } from '@collab/app-tool-runtime';
+import { GENERATED_TOOL_MANIFEST_BUNDLE } from '@collab/app-tool-runtime/generated';
 import type { RuntimeContext } from '../context/runtime-context.js';
 import { summarizeError, toolError, toolResult } from './tool-result.js';
 
@@ -55,28 +53,33 @@ const toolIdentitySchema = {
   surfaceId: z.string().optional().default('agent-runtime-observer'),
 };
 
-const launchSchema = z.object({
-  toolBaseUrl: z.string().nullable().optional(),
-  previewUrl: z.string().nullable().optional(),
-  workspaceRoot: z.string().nullable().optional(),
-  runId: z.string().nullable().optional(),
-  diagnostics: z.boolean().nullable().optional(),
-}).partial();
+const launchSchema = z
+  .object({
+    toolBaseUrl: z.string().nullable().optional(),
+    previewUrl: z.string().nullable().optional(),
+    workspaceRoot: z.string().nullable().optional(),
+    runId: z.string().nullable().optional(),
+    diagnostics: z.boolean().nullable().optional(),
+  })
+  .partial();
 
-const designEditorSchema = z.object({
-  selectedNodeId: z.string().nullable().optional(),
-  selectedTargetId: z.string().nullable().optional(),
-  selectedSelector: z.string().nullable().optional(),
-  viewportId: z.string().nullable().optional(),
-  interactionMode: z.enum(['select', 'use-product']).nullable().optional(),
-}).partial();
+const designEditorSchema = z
+  .object({
+    selectedNodeId: z.string().nullable().optional(),
+    selectedTargetId: z.string().nullable().optional(),
+    selectedSelector: z.string().nullable().optional(),
+    viewportId: z.string().nullable().optional(),
+    interactionMode: z.enum(['select', 'use-product']).nullable().optional(),
+  })
+  .partial();
 
 export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContext) {
   server.registerTool(
     'designTooling.list',
     {
       title: 'List design tools',
-      description: 'Lists tools, surfaces, bindings, and stored settings from .collab.artifact/tools.',
+      description:
+        'Lists package-owned tools and surfaces with workspace-local bindings and settings.',
       inputSchema: { workspaceRoot: z.string().optional() },
     },
     async input => {
@@ -94,7 +97,12 @@ export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContex
             bindings,
             settings,
           },
-          nextActions: ['designTooling.install', 'designTooling.configure', 'designTooling.disable', 'designTooling.remove'],
+          nextActions: [
+            'designTooling.install',
+            'designTooling.configure',
+            'designTooling.disable',
+            'designTooling.remove',
+          ],
         });
       } catch (error) {
         return toolError(summarizeError(error));
@@ -106,15 +114,17 @@ export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContex
     'designTooling.install',
     {
       title: 'Install design tool',
-      description: 'Installs a design tool for a surface by writing .collab.artifact/tools binding and settings files.',
+      description:
+        'Installs a design tool for a surface by writing workspace-local binding and settings state.',
       inputSchema: toolIdentitySchema,
     },
     async input => {
       try {
         const store = await readArtifactStore(ctx, input.workspaceRoot);
         const { tool, surface } = store.resolve(input.toolId, input.surfaceId);
-        const settings = await store.readSettings(tool.id, surface.id)
-          ?? createSnapshotWithDefaults(tool, surface);
+        const settings =
+          (await store.readSettings(tool.id, surface.id)) ??
+          createSnapshotWithDefaults(tool, surface);
         await store.saveBinding({
           id: bindingId(tool.id, surface.id),
           toolId: tool.id,
@@ -142,7 +152,8 @@ export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContex
     'designTooling.configure',
     {
       title: 'Configure design tool',
-      description: 'Updates the shared ToolSettingsSnapshot for a design tool and surface. Use this from chat prompts to set launch URLs and design-editor defaults.',
+      description:
+        'Updates the shared ToolSettingsSnapshot for a design tool and surface. Use this from chat prompts to set launch URLs and design-editor defaults.',
       inputSchema: {
         ...toolIdentitySchema,
         launch: launchSchema.optional(),
@@ -153,8 +164,9 @@ export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContex
       try {
         const store = await readArtifactStore(ctx, input.workspaceRoot);
         const { tool, surface } = store.resolve(input.toolId, input.surfaceId);
-        const current = await store.readSettings(tool.id, surface.id)
-          ?? createSnapshotWithDefaults(tool, surface);
+        const current =
+          (await store.readSettings(tool.id, surface.id)) ??
+          createSnapshotWithDefaults(tool, surface);
         const settings: ToolSettingsSnapshot = {
           ...current,
           updatedAt: new Date().toISOString(),
@@ -235,17 +247,14 @@ export function registerDesignToolingTools(server: McpServer, ctx: RuntimeContex
 
 async function readArtifactStore(ctx: RuntimeContext, requestedRoot?: string) {
   const workspaceRoot = requestedRoot ?? ctx.env.workspaceRoots[0] ?? process.cwd();
-  const artifactRoot = path.join(workspaceRoot, '.collab.artifact/tools');
-  const root = await readJson<{ tools: string[]; surfaces: string[]; bindings?: string }>(
-    path.join(artifactRoot, 'manifest.json'),
-  );
-  const tools = await Promise.all(root.tools.map(entry => readJson<ToolManifest>(path.join(artifactRoot, entry))));
-  const surfaces = await Promise.all(root.surfaces.map(entry => readJson<SurfaceManifest>(path.join(artifactRoot, entry))));
-  const bindingsPath = path.join(artifactRoot, root.bindings ?? 'bindings/local-bindings.json');
-  const settingsDir = path.join(artifactRoot, 'settings');
+  const stateRoot = path.join(workspaceRoot, '.collab/memory/tool-runtime');
+  const tools = GENERATED_TOOL_MANIFEST_BUNDLE.tools as ToolManifest[];
+  const surfaces = GENERATED_TOOL_MANIFEST_BUNDLE.surfaces as SurfaceManifest[];
+  const bindingsPath = path.join(stateRoot, 'bindings.json');
+  const settingsDir = path.join(stateRoot, 'settings');
 
   return {
-    artifactRoot,
+    artifactRoot: stateRoot,
     tools,
     surfaces,
     resolve(toolId: string, surfaceId?: string) {
@@ -261,60 +270,81 @@ async function readArtifactStore(ctx: RuntimeContext, requestedRoot?: string) {
     async saveBinding(binding: BindingManifest['bindings'][number]) {
       const current = await this.readBindings();
       await mkdir(path.dirname(bindingsPath), { recursive: true });
-      await writeFile(bindingsPath, JSON.stringify({
-        bindings: [
-          ...current.bindings.filter(item => item.id !== binding.id),
-          binding,
-        ],
-      }, null, 2), 'utf8');
+      await writeFile(
+        bindingsPath,
+        JSON.stringify(
+          {
+            bindings: [...current.bindings.filter(item => item.id !== binding.id), binding],
+          },
+          null,
+          2,
+        ),
+        'utf8',
+      );
     },
     async setBindingEnabled(toolId: string, surfaceId: string, enabled: boolean) {
       const current = await this.readBindings();
-      const next = current.bindings.map(binding => (
+      const next = current.bindings.map(binding =>
         binding.toolId === toolId && binding.surfaceId === surfaceId
           ? { ...binding, enabled }
-          : binding
-      ));
+          : binding,
+      );
       await mkdir(path.dirname(bindingsPath), { recursive: true });
       await writeFile(bindingsPath, JSON.stringify({ bindings: next }, null, 2), 'utf8');
     },
     async remove(toolId: string, surfaceId: string) {
       const current = await this.readBindings();
       await mkdir(path.dirname(bindingsPath), { recursive: true });
-      await writeFile(bindingsPath, JSON.stringify({
-        bindings: current.bindings.filter(binding => (
-          binding.toolId !== toolId || binding.surfaceId !== surfaceId
-        )),
-      }, null, 2), 'utf8');
+      await writeFile(
+        bindingsPath,
+        JSON.stringify(
+          {
+            bindings: current.bindings.filter(
+              binding => binding.toolId !== toolId || binding.surfaceId !== surfaceId,
+            ),
+          },
+          null,
+          2,
+        ),
+        'utf8',
+      );
       await unlink(settingsPath(settingsDir, toolId, surfaceId)).catch(() => undefined);
     },
     async readSettings(toolId: string, surfaceId: string) {
-      return readJson<ToolSettingsSnapshot>(settingsPath(settingsDir, toolId, surfaceId)).catch(() => null);
+      return readJson<ToolSettingsSnapshot>(settingsPath(settingsDir, toolId, surfaceId)).catch(
+        () => null,
+      );
     },
     async readAllSettings(bindings: BindingManifest) {
-      return Promise.all(bindings.bindings.map(async binding => ({
-        bindingId: binding.id,
-        settings: await this.readSettings(binding.toolId, binding.surfaceId),
-      })));
+      return Promise.all(
+        bindings.bindings.map(async binding => ({
+          bindingId: binding.id,
+          settings: await this.readSettings(binding.toolId, binding.surfaceId),
+        })),
+      );
     },
     async saveSettings(settings: ToolSettingsSnapshot) {
       if (!settings.surfaceId) throw new Error('surfaceId is required to save tool settings.');
       await mkdir(settingsDir, { recursive: true });
-      await writeFile(settingsPath(settingsDir, settings.toolId, settings.surfaceId), JSON.stringify(settings, null, 2), 'utf8');
+      await writeFile(
+        settingsPath(settingsDir, settings.toolId, settings.surfaceId),
+        JSON.stringify(settings, null, 2),
+        'utf8',
+      );
     },
   };
 }
 
-function createSnapshotWithDefaults(tool: ToolManifest, surface: SurfaceManifest): ToolSettingsSnapshot {
+function createSnapshotWithDefaults(
+  tool: ToolManifest,
+  surface: SurfaceManifest,
+): ToolSettingsSnapshot {
   let snapshot = createToolSettingsSnapshot({
     toolId: tool.id,
     surfaceId: surface.id,
     appId: surface.appId,
   });
-  for (const field of [
-    ...settingsFields(tool.settings),
-    ...settingsFields(surface.settings),
-  ]) {
+  for (const field of [...settingsFields(tool.settings), ...settingsFields(surface.settings)]) {
     if (field.defaultValue === undefined || !field.mapsTo) continue;
     snapshot = applyDefault(snapshot, field.mapsTo, field.defaultValue);
   }
@@ -325,20 +355,27 @@ function settingsFields(settings: SettingsFormManifest | undefined) {
   return settings?.sections?.flatMap(section => section.fields ?? []) ?? [];
 }
 
-function applyDefault(snapshot: ToolSettingsSnapshot, mapsTo: string, value: string | number | boolean | null) {
+function applyDefault(
+  snapshot: ToolSettingsSnapshot,
+  mapsTo: string,
+  value: string | number | boolean | null,
+) {
   const next: ToolSettingsSnapshot = {
     ...snapshot,
     launch: { ...snapshot.launch },
     designEditor: { ...snapshot.designEditor },
   };
-  if (mapsTo === 'launch.toolBaseUrl') next.launch.toolBaseUrl = value == null ? null : String(value);
+  if (mapsTo === 'launch.toolBaseUrl')
+    next.launch.toolBaseUrl = value == null ? null : String(value);
   if (mapsTo === 'launch.previewUrl') next.launch.previewUrl = value == null ? null : String(value);
-  if (mapsTo === 'launch.workspaceRoot') next.launch.workspaceRoot = value == null ? null : String(value);
+  if (mapsTo === 'launch.workspaceRoot')
+    next.launch.workspaceRoot = value == null ? null : String(value);
   if (mapsTo === 'launch.runId') next.launch.runId = value == null ? null : String(value);
   if (mapsTo === 'launch.diagnostics') next.launch.diagnostics = Boolean(value);
   const designEditor = next.designEditor ?? {};
   next.designEditor = designEditor;
-  if (mapsTo === 'designEditor.viewportId') designEditor.viewportId = value == null ? null : String(value);
+  if (mapsTo === 'designEditor.viewportId')
+    designEditor.viewportId = value == null ? null : String(value);
   if (mapsTo === 'designEditor.interactionMode') {
     designEditor.interactionMode = value === 'use-product' ? 'use-product' : 'select';
   }

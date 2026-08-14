@@ -47,7 +47,7 @@ function parseArgs(argv) {
 }
 
 const { decisionId, runId } = parseArgs(args);
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);

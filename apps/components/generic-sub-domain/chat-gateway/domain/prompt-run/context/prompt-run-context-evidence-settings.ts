@@ -7,7 +7,7 @@ import type {
 
 export const fallbackEvidenceSources: PromptRunContextEvidenceSettings = {
   plan: [
-    { kind: 'workspace_directory', label: 'Planning documents', path: 'resources/plan' },
+    { kind: 'workspace_directory', label: 'Planning documents', path: 'docs/plan' },
     { kind: 'routing_knowledge', label: 'Plan routing knowledge', sourceRef: 'collab-plan-corpus' },
   ],
   front: [

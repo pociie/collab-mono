@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId = process.argv[2] || '2026-07-09-module-priority-preview-scaffold';
-const artifactRoot = 'resources/artifacts/design-editor';
+const artifactRoot = '.collab/runtime/design-editor';
 const runDir = `${artifactRoot}/runs/${runId}`;
 const outputJsonPath = `${runDir}/post-approval-execution-plan.json`;
 const outputMdPath = `${runDir}/post-approval-execution-plan.md`;

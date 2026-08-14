@@ -14,16 +14,12 @@ const baseUrl =
 const bridgeUrl = new URL('/api/design-editor', baseUrl).toString();
 const operationId = `image-operation-cancel-smoke-${Date.now().toString(36)}`;
 const runId = `image-cancel-bridge-smoke-${Date.now().toString(36)}`;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
-const evidenceDir = path.join(
-  repoRoot,
-  'resources/artifacts/design-editor/runs',
-  evidenceRunId,
-);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
+const evidenceDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', evidenceRunId);
 const reportPath = path.join(evidenceDir, 'tools-design-editor-image-cancel-bridge-smoke.json');
 const sourceModel = path.join(
   repoRoot,
-  '.collab.artifact/tools/design-editor/runs/2026-07-09-module-priority-preview-scaffold/editable-design-model.json',
+  '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/editable-design-model.json',
 );
 
 function assert(condition, message) {
