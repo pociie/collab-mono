@@ -1,0 +1,26 @@
+when:
+  - event: pull_request
+    branch: [integration, main]
+  - event: push
+    branch: [integration, main]
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      lfs: false
+      merge-pull-request: true
+      git-user-name: woodpecker-ci
+      git-user-email: woodpecker-ci@localhost
+
+labels:
+  backend: docker
+
+steps:
+  - name: branch-policy
+    image: node:22
+    environment:
+      GITHUB_AUTH_TOKEN:
+        from_secret: github_token
+    commands:
+      - node config/cicd/scripts/woodpecker/validate-branch-flow-policy.mjs

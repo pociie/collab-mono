@@ -10,6 +10,9 @@ clone:
     image: woodpeckerci/plugin-git
     settings:
       lfs: false
+      merge-pull-request: true
+      git-user-name: woodpecker-ci
+      git-user-email: woodpecker-ci@localhost
 
 labels:
   backend: docker
