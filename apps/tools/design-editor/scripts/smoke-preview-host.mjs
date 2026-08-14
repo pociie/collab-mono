@@ -13,7 +13,7 @@ const url =
   args.find(arg => arg.startsWith('http')) ||
   process.env.DESIGN_EDITOR_TOOL_URL ||
   'http://127.0.0.1:5180/';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-preview-host-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-preview-host-smoke.png');
 
@@ -252,9 +252,7 @@ try {
     if (element instanceof HTMLDetailsElement) element.open = true;
   });
   await movePointerOver(
-    observerFrame.locator(
-      '.advanced-control-drawer .workspace-settings .control-button.primary',
-    ),
+    observerFrame.locator('.advanced-control-drawer .workspace-settings .control-button.primary'),
   );
   await observerFrame
     .locator('[data-design-preview-hover-overlay]')
@@ -274,9 +272,7 @@ try {
       );
     });
   await selectPreviewTarget(
-    observerFrame.locator(
-      '.advanced-control-drawer .workspace-settings .control-button.primary',
-    ),
+    observerFrame.locator('.advanced-control-drawer .workspace-settings .control-button.primary'),
   );
   await page.waitForFunction(
     () =>
@@ -413,9 +409,7 @@ try {
   await observerFrame
     .locator("[data-component='runtime-static-correlation']")
     .scrollIntoViewIfNeeded();
-  await selectPreviewTarget(
-    observerFrame.locator("[data-component='runtime-static-correlation']"),
-  );
+  await selectPreviewTarget(observerFrame.locator("[data-component='runtime-static-correlation']"));
   await waitForDesignSurface(page, {
     labels: [
       /Runtime and Static Correlation/,
@@ -530,9 +524,7 @@ try {
   await observerFrame
     .locator("[data-component='runtime-static-correlation']")
     .scrollIntoViewIfNeeded();
-  await selectPreviewTarget(
-    observerFrame.locator("[data-component='runtime-static-correlation']"),
-  );
+  await selectPreviewTarget(observerFrame.locator("[data-component='runtime-static-correlation']"));
   await waitForDesignSurface(page, {
     labels: [
       /Runtime and Static Correlation/,

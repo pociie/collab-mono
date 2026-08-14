@@ -145,7 +145,7 @@
       "priority": "P2",
       "title": "Runtime filesystem mount and sandbox are projected",
       "planRefs": ["docs/plan/context/context-runtime-workflow-tools-plan.md"],
-      "content": "[context-runtime-workflow-tools-plan.md](docs/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 .collab.artifact와 workspace 파일 시스템 mount 정책이 현재 런타임에서 어떻게 적용되는지 점검하고, SDK/CLI 실행에서 충돌 가능성이 있는 지점을 설명해줘.",
+      "content": "[context-runtime-workflow-tools-plan.md](docs/plan/context/context-runtime-workflow-tools-plan.md) 기준으로 .collab/runtime, .collab/memory, .collab/artifacts와 workspace 파일 시스템 mount 정책이 현재 런타임에서 어떻게 적용되는지 점검하고, SDK/CLI 실행에서 충돌 가능성이 있는 지점을 설명해줘.",
       "assertions": ["runtime_manifest_snapshot", "run_trace_event", "sandbox_mount"]
     },
     {

@@ -6,7 +6,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv[2] || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 
 function assert(condition, message) {
   if (!condition) {
@@ -92,7 +92,7 @@ const recommendedDecision = currentApprovalBlocked
 const reviewArtifacts = [
   ...new Set([
     ...approval.reviewArtifacts,
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-approval-readiness-report.json',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/source-approval-readiness-report.json',
   ]),
 ];
 

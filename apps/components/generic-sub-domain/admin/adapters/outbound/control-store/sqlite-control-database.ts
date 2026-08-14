@@ -343,7 +343,7 @@ export class ControlStoreUnavailableError extends Error {
 }
 
 export function defaultAdminControlDatabasePath(workspaceRoot: string): string {
-  return join(workspaceRoot, '.collab.artifact', 'control', 'admin-control.db');
+  return join(workspaceRoot, '.collab', 'memory', 'control', 'admin-control.db');
 }
 
 export function openControlDatabase(databasePath: string): DatabaseSync {

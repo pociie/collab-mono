@@ -45,7 +45,7 @@ async function fileExists(filePath) {
 }
 
 const runId = readPositionals()[0] || defaultRunId;
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const externalSmokeUrl = readOption('--with-smoke');
 const postApplyMode = args.includes('--post-apply');
 const visualAuditScript = args.includes('--run-visual-audit')

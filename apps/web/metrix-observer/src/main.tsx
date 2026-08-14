@@ -1153,7 +1153,7 @@ function App() {
               </label>
               <label>
                 <span>Workspace path</span>
-                <input value={evidenceDraft.path} onChange={event => setEvidenceDraft(previous => ({ ...previous, path: event.target.value }))} placeholder="resources/plan or apps/web/..." />
+                <input value={evidenceDraft.path} onChange={event => setEvidenceDraft(previous => ({ ...previous, path: event.target.value }))} placeholder="docs/plan or apps/web/..." />
               </label>
             </div>
             <div className="buttonRow">

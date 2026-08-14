@@ -38,11 +38,14 @@ The contract:
   destinations, and restricted secret candidates;
 - emits no matched secret value, raw transcript, private reasoning, or file
   content in the manifest.
+- permits repository publication only as a separately reviewed, sanitized,
+  source-namespaced projection under `.collab/memory/shared/**`.
 
 It does not read or mutate `session.db` through a runtime API, change a
 projection, select a session, import an archive, resume work, transfer
 ownership, mutate Git/Orca state, clean a worktree, publish a branch, or decide
-completion.
+completion. The collector does not create the tracked shared projection; that
+is an explicit publication effect validated by repository fitness.
 
 ## Manifest Roles
 

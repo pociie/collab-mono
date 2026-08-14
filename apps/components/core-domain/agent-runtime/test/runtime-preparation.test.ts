@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ExecutionConfidenceGateMaterial,
-} from '../domain/confidence/index.js';
-import {
-  GateGuardrailMaterial,
-} from '../domain/decision-gate/index.js';
+import { ExecutionConfidenceGateMaterial } from '../domain/confidence/index.js';
+import { GateGuardrailMaterial } from '../domain/decision-gate/index.js';
 import {
   DefaultPreparationCompletenessPolicy,
   DefaultPreparationPackagePolicy,
@@ -77,8 +73,9 @@ describe('RuntimePreparation', () => {
       issues: [],
     });
 
-    expect(() => preparation.attachConfiguration(refSource('configuration-1')))
-      .toThrow('must admit a plan');
+    expect(() => preparation.attachConfiguration(refSource('configuration-1'))).toThrow(
+      'must admit a plan',
+    );
   });
 
   it('requires configuration before a runtime package can be prepared', () => {
@@ -128,9 +125,7 @@ describe('RuntimePreparation', () => {
     });
 
     preparation.attachConfiguration(refSource('configuration-1'));
-    preparation.recordIssues([
-      PreparationIssue.failedGate('Review gate failed.'),
-    ]);
+    preparation.recordIssues([PreparationIssue.failedGate('Review gate failed.')]);
 
     expect(preparation.canPrepareRuntimePackage()).toBe(false);
     expect(preparation.snapshot().state).toEqual({
@@ -185,8 +180,9 @@ describe('RuntimePreparation', () => {
 
     preparation.attachConfiguration(refSource('configuration-1'));
 
-    expect(() => preparation.attachConfiguration(refSource('configuration-2')))
-      .toThrow('configuration reference cannot be replaced');
+    expect(() => preparation.attachConfiguration(refSource('configuration-2'))).toThrow(
+      'configuration reference cannot be replaced',
+    );
   });
 
   it('keeps snapshots isolated from internal collections', () => {
@@ -307,10 +303,7 @@ describe('RuntimePreparation', () => {
     ]);
     expect(review.snapshot()).toEqual({
       blockingIssuePresent: true,
-      issueSummaries: [
-        'Optional material is missing.',
-        'Review gate failed.',
-      ],
+      issueSummaries: ['Optional material is missing.', 'Review gate failed.'],
       stateAllowsPackagePreparation: false,
       stateRejectionReason: 'Runtime preparation is blocked.',
       requiredConfigurationPresent: false,
@@ -385,9 +378,7 @@ describe('RuntimePreparation', () => {
     });
 
     preparation.applyGate(refSource('gate-1'));
-    preparation.recordIssues([
-      PreparationIssue.failedGate('Review gate failed.'),
-    ]);
+    preparation.recordIssues([PreparationIssue.failedGate('Review gate failed.')]);
 
     const review = preparation.preparationReview(['plan', 'configuration', 'gate', 'clearance']);
     const snapshot = review.snapshot() as RuntimePreparationReviewMutableSnapshot;
@@ -464,7 +455,9 @@ describe('RuntimePreparation', () => {
     expect(material.clearance().ref().snapshot()).toEqual({ id: 'clearance-1' });
     expect(material.clearanceOutcome().canProceed()).toBe(false);
     expect(material.clearanceOutcome().interrupted()).toBe(true);
-    expect(material.clearanceOutcome().interruptionReason()).toBe('Runtime gate blocked preparation.');
+    expect(material.clearanceOutcome().interruptionReason()).toBe(
+      'Runtime gate blocked preparation.',
+    );
     expect(material.clearanceOutcome().snapshot()).toEqual({
       canProceed: false,
       interrupted: true,
@@ -477,7 +470,9 @@ describe('RuntimePreparation', () => {
 
     const snapshot = material.snapshot() as RuntimePreparationMutableMaterialPlanSource;
     snapshot.clearance.canProceed = true;
-    const clearanceSnapshot = material.clearanceOutcome().snapshot() as RuntimePreparationMutableClearanceSnapshot;
+    const clearanceSnapshot = material
+      .clearanceOutcome()
+      .snapshot() as RuntimePreparationMutableClearanceSnapshot;
     clearanceSnapshot.canProceed = true;
     clearanceSnapshot.interruptionReason = 'mutated snapshot';
 
@@ -551,10 +546,12 @@ describe('RuntimePreparation', () => {
     expect(sourceBased.required()).toBe(true);
     expect(sourceBased.capabilityCount()).toBe(2);
 
-    expect(() => RuntimePreparationCapabilityManifestMaterial.from({
-      preparationId: 'prep-material',
-      capabilityCount: -1,
-    })).toThrow('Capability count must be a finite non-negative number.');
+    expect(() =>
+      RuntimePreparationCapabilityManifestMaterial.from({
+        preparationId: 'prep-material',
+        capabilityCount: -1,
+      }),
+    ).toThrow('Capability count must be a finite non-negative number.');
   });
 
   it('normalizes capability manifest material inside the material plan', () => {
@@ -752,10 +749,13 @@ describe('RuntimePreparation', () => {
     });
 
     preparation.attachConfiguration(refSource('configuration-1'));
-    preparation.applyClearance(refSource('clearance-1'), RuntimePreparationClearance.from({
-      canProceed: false,
-      interruptionReason: 'Gate evidence requires revision.',
-    }));
+    preparation.applyClearance(
+      refSource('clearance-1'),
+      RuntimePreparationClearance.from({
+        canProceed: false,
+        interruptionReason: 'Gate evidence requires revision.',
+      }),
+    );
 
     expect(preparation.runtimePackageReadiness().snapshot()).toEqual({
       kind: 'not_ready',
@@ -795,8 +795,9 @@ describe('RuntimePreparation', () => {
       },
     });
 
-    expect(() => preparation.acceptMaterialPlan(material))
-      .toThrow('material plan targets a different plan');
+    expect(() => preparation.acceptMaterialPlan(material)).toThrow(
+      'material plan targets a different plan',
+    );
   });
 
   it('rejects a material plan for a different preparation root', () => {
@@ -816,8 +817,9 @@ describe('RuntimePreparation', () => {
       },
     });
 
-    expect(() => preparation.acceptMaterialPlan(material))
-      .toThrow('material plan targets a different preparation');
+    expect(() => preparation.acceptMaterialPlan(material)).toThrow(
+      'material plan targets a different preparation',
+    );
   });
 
   it('returns runtime package readiness as a domain value object', () => {
@@ -845,7 +847,7 @@ describe('RuntimePreparation', () => {
 
     preparation.recordReadinessConditions([
       RuntimePreparationReadinessCondition.skillPackage({
-        packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
         name: 'loop-operation',
         required: true,
       }),
@@ -858,7 +860,7 @@ describe('RuntimePreparation', () => {
       conditions: [
         {
           kind: 'skill_package',
-          packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+          packageRef: 'artifacts/loop-architecture/skill/loop-operation',
           name: 'loop-operation',
           status: 'required',
           summary: 'Skill package loop-operation is required for runtime preparation.',
@@ -868,7 +870,7 @@ describe('RuntimePreparation', () => {
     expect(preparation.snapshot().readinessConditions).toEqual([
       {
         kind: 'skill_package',
-        packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
         name: 'loop-operation',
         status: 'required',
         summary: 'Skill package loop-operation is required for runtime preparation.',
@@ -879,7 +881,7 @@ describe('RuntimePreparation', () => {
   it('requires review for selected skill package policy input', () => {
     const packagePolicy = new DefaultPreparationPackagePolicy();
     const policyInput = RuntimePreparationPolicyInput.skillPackage({
-      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+      packageRef: 'artifacts/loop-architecture/skill/loop-operation',
       name: 'loop-operation',
     });
     const decision = packagePolicy.accept({
@@ -901,7 +903,7 @@ describe('RuntimePreparation', () => {
       policyInputs: [
         {
           kind: 'skill_package',
-          packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
+          packageRef: 'artifacts/loop-architecture/skill/loop-operation',
           name: 'loop-operation',
           policy: 'readiness_review_required',
           summary: 'Skill package loop-operation requires runtime preparation readiness review.',
@@ -954,10 +956,7 @@ describe('RuntimePreparation', () => {
     expect(review.hasBlockingIssue()).toBe(true);
     expect(review.issueCount()).toBe(2);
     expect(review.blockingIssueCount()).toBe(1);
-    expect(review.summaries()).toEqual([
-      'Review gate failed.',
-      'Optional context is missing.',
-    ]);
+    expect(review.summaries()).toEqual(['Review gate failed.', 'Optional context is missing.']);
     expect(review.blockingSummaries()).toEqual(['Review gate failed.']);
     expect(review.primaryBlockingSummary()).toBe('Review gate failed.');
 
@@ -1005,15 +1004,17 @@ describe('RuntimePreparation', () => {
       },
     };
     const configurationPreparer: RuntimeConfigurationPreparer = {
-      prepare: () => ({
-        ref: () => RuntimePreparationRef.of('configuration-1'),
-      }) as never,
+      prepare: () =>
+        ({
+          ref: () => RuntimePreparationRef.of('configuration-1'),
+        }) as never,
     };
     const gatePreparer: RuntimeGatePreparer = {
-      prepare: () => ({
-        ref: () => RuntimePreparationRef.of('gate-1'),
-        clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
-      }) as never,
+      prepare: () =>
+        ({
+          ref: () => RuntimePreparationRef.of('gate-1'),
+          clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
+        }) as never,
     };
     const lifecycle = new DefaultRuntimePreparationLifecyclePreparer(
       new DefaultRuntimePreparationFactory(),
@@ -1075,15 +1076,17 @@ describe('RuntimePreparation', () => {
     const lifecycle = new DefaultRuntimePreparationLifecyclePreparer(
       new DefaultRuntimePreparationFactory(),
       {
-        prepare: () => ({
-          ref: () => RuntimePreparationRef.of('configuration-from-assembler'),
-        }) as never,
+        prepare: () =>
+          ({
+            ref: () => RuntimePreparationRef.of('configuration-from-assembler'),
+          }) as never,
       },
       {
-        prepare: () => ({
-          ref: () => RuntimePreparationRef.of('gate-from-assembler'),
-          clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
-        }) as never,
+        prepare: () =>
+          ({
+            ref: () => RuntimePreparationRef.of('gate-from-assembler'),
+            clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
+          }) as never,
       },
       new DefaultRuntimePreparationMaterialPreparation(),
       materialPlanInputAssembler,
@@ -1110,11 +1113,13 @@ describe('RuntimePreparation', () => {
       },
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      request: expect.objectContaining({ id: 'prep-from-assembler' }),
-      configuration: expect.objectContaining({ ref: expect.any(Function) }),
-      gate: expect.objectContaining({ clearanceReview: expect.any(Function) }),
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        request: expect.objectContaining({ id: 'prep-from-assembler' }),
+        configuration: expect.objectContaining({ ref: expect.any(Function) }),
+        gate: expect.objectContaining({ clearanceReview: expect.any(Function) }),
+      }),
+    ]);
     expect(preparation.snapshot().material).toMatchObject({
       plan: { id: 'plan-from-assembler' },
       contextPackage: { id: 'context-from-assembler' },
@@ -1141,23 +1146,26 @@ describe('RuntimePreparation', () => {
     };
     const preparer = new DefaultRuntimeConfigurationPreparer(
       {
-        create: (input) => ({
-          ref: () => RuntimePreparationRef.of(input.id),
-          snapshot: () => input,
-        }) as never,
+        create: input =>
+          ({
+            ref: () => RuntimePreparationRef.of(input.id),
+            snapshot: () => input,
+          }) as never,
         rehydrate: () => {
           throw new Error('Unexpected configuration rehydrate call.');
         },
       },
       {
-        prepare: (source) => source as never,
+        prepare: source => source as never,
       },
       {
-        prepare: () => [{
-          kind: 'tool',
-          name: 'read_file',
-          status: 'available',
-        }],
+        prepare: () => [
+          {
+            kind: 'tool',
+            name: 'read_file',
+            status: 'available',
+          },
+        ],
       },
       materialInputAssembler,
     );
@@ -1172,10 +1180,12 @@ describe('RuntimePreparation', () => {
       } as never,
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      assembly: expect.objectContaining({ assemblyPlan: expect.any(Object) }),
-      grants: [expect.objectContaining({ name: 'read_file' })],
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        assembly: expect.objectContaining({ assemblyPlan: expect.any(Object) }),
+        grants: [expect.objectContaining({ name: 'read_file' })],
+      }),
+    ]);
     expect(configuration.ref().toString()).toBe('configuration-from-input-assembler');
   });
 
@@ -1211,18 +1221,20 @@ describe('RuntimePreparation', () => {
     };
     const preparer = new DefaultRuntimeGatePreparer(
       {
-        create: (input) => ({
-          ref: () => RuntimePreparationRef.of(input.id),
-          clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
-        }) as never,
+        create: input =>
+          ({
+            ref: () => RuntimePreparationRef.of(input.id),
+            clearanceReview: () => RuntimePreparationClearance.from({ canProceed: true }),
+          }) as never,
         rehydrate: () => {
           throw new Error('Unexpected gate rehydrate call.');
         },
       },
       {
-        prepare: (source) => ({
-          id: source.runtimePreparationId,
-        }) as never,
+        prepare: source =>
+          ({
+            id: source.runtimePreparationId,
+          }) as never,
       },
       materialInputAssembler,
     );
@@ -1241,11 +1253,13 @@ describe('RuntimePreparation', () => {
       } as never,
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      request: expect.objectContaining({ id: 'gate-prep-from-assembler' }),
-      guardrails: expect.any(Object),
-      confidence: expect.any(Object),
-    })]);
+    expect(received).toEqual([
+      expect.objectContaining({
+        request: expect.objectContaining({ id: 'gate-prep-from-assembler' }),
+        guardrails: expect.any(Object),
+        confidence: expect.any(Object),
+      }),
+    ]);
     expect(gate.ref().toString()).toBe('gate-prep-from-assembler');
   });
 
@@ -1254,53 +1268,65 @@ describe('RuntimePreparation', () => {
     const grantSourceAssembler: RuntimeGrantSourceAssembly = {
       assemble(input) {
         received.push(input);
-        return [{
-          kind: 'skill',
-          name: 'assembled.skill',
-          status: 'available',
-        }];
+        return [
+          {
+            kind: 'skill',
+            name: 'assembled.skill',
+            status: 'available',
+          },
+        ];
       },
     };
 
     const sources = new DefaultRuntimeGrantSourcePreparer(grantSourceAssembler).prepare({
       assembly: {
         assemblyPlan: {
-          skillLoads: [{
-            name: 'ignored.skill',
-            status: 'selected',
-          }],
+          skillLoads: [
+            {
+              name: 'ignored.skill',
+              status: 'selected',
+            },
+          ],
         },
       } as never,
     });
 
-    expect(received).toEqual([expect.objectContaining({
-      assembly: expect.objectContaining({
-        assemblyPlan: expect.objectContaining({
-          skillLoads: [expect.objectContaining({ name: 'ignored.skill' })],
+    expect(received).toEqual([
+      expect.objectContaining({
+        assembly: expect.objectContaining({
+          assemblyPlan: expect.objectContaining({
+            skillLoads: [expect.objectContaining({ name: 'ignored.skill' })],
+          }),
         }),
       }),
-    })]);
-    expect(sources).toEqual([expect.objectContaining({
-      kind: 'skill',
-      name: 'assembled.skill',
-    })]);
+    ]);
+    expect(sources).toEqual([
+      expect.objectContaining({
+        kind: 'skill',
+        name: 'assembled.skill',
+      }),
+    ]);
   });
 
   it('keeps runtime grant source preparation as application DTO adaptation', () => {
     const sources = new DefaultRuntimeGrantSourcePreparer().prepare({
       assembly: {
         assemblyPlan: {
-          toolLoads: [{
-            name: 'workspace_edit',
-            status: 'requires_approval',
-            capability: 'workspace.edit',
-          }],
+          toolLoads: [
+            {
+              name: 'workspace_edit',
+              status: 'requires_approval',
+              capability: 'workspace.edit',
+            },
+          ],
           skillLoads: [],
-          mcpLoads: [{
-            name: 'filesystem',
-            status: 'requires_approval',
-            requiresApproval: false,
-          }],
+          mcpLoads: [
+            {
+              name: 'filesystem',
+              status: 'requires_approval',
+              requiresApproval: false,
+            },
+          ],
           assistantHookLoads: [],
           runtimePolicyHookLoads: [],
         },
@@ -1328,12 +1354,18 @@ type RuntimePreparationMutableSnapshot = RuntimePreparationSnapshot & {
   issues: PreparationIssueSnapshot[];
 };
 
-type PreparationPackageAcceptanceMutableReviewSnapshot = ReturnType<PreparationPackageAcceptanceReview['snapshot']> & {
+type PreparationPackageAcceptanceMutableReviewSnapshot = ReturnType<
+  PreparationPackageAcceptanceReview['snapshot']
+> & {
   issueSummaries: string[];
 };
 
-type PreparationPackageDecisionMutableSnapshot = ReturnType<ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']> & {
-  policyInputs: NonNullable<ReturnType<ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']>['policyInputs']> extends readonly (infer T)[]
+type PreparationPackageDecisionMutableSnapshot = ReturnType<
+  ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']
+> & {
+  policyInputs: NonNullable<
+    ReturnType<ReturnType<DefaultPreparationPackagePolicy['accept']>['snapshot']>['policyInputs']
+  > extends readonly (infer T)[]
     ? T[]
     : never;
 };
@@ -1343,7 +1375,9 @@ type PreparationIssueReviewMutableSnapshot = ReturnType<PreparationIssueReview['
   blockingSummaries: string[];
 };
 
-type RuntimePreparationIssuesMutableSnapshot = ReturnType<RuntimePreparation['issueReview']>['snapshot'] extends () => infer T
+type RuntimePreparationIssuesMutableSnapshot = ReturnType<
+  RuntimePreparation['issueReview']
+>['snapshot'] extends () => infer T
   ? T & { issues: PreparationIssueSnapshot[] }
   : never;
 
@@ -1360,20 +1394,40 @@ type RuntimePreparationMutableClearanceSnapshot = {
   interruptionReason?: string;
 };
 
-type RuntimePreparationReviewMutableSnapshot = ReturnType<ReturnType<RuntimePreparation['preparationReview']>['snapshot']> & {
-  materialPresence: ReturnType<ReturnType<RuntimePreparation['preparationReview']>['snapshot']>['materialPresence'] & {
-    missing: Array<'plan' | 'capabilityManifest' | 'contextPackage' | 'handoffPackage' | 'configuration' | 'gate' | 'clearance'>;
+type RuntimePreparationReviewMutableSnapshot = ReturnType<
+  ReturnType<RuntimePreparation['preparationReview']>['snapshot']
+> & {
+  materialPresence: ReturnType<
+    ReturnType<RuntimePreparation['preparationReview']>['snapshot']
+  >['materialPresence'] & {
+    missing: Array<
+      | 'plan'
+      | 'capabilityManifest'
+      | 'contextPackage'
+      | 'handoffPackage'
+      | 'configuration'
+      | 'gate'
+      | 'clearance'
+    >;
   };
   issues: ReturnType<ReturnType<RuntimePreparation['issueReview']>['snapshot']> & {
     issues: PreparationIssueSnapshot[];
   };
-  runtimePackageReadiness: ReturnType<ReturnType<RuntimePreparation['runtimePackageReadiness']>['snapshot']> & {
+  runtimePackageReadiness: ReturnType<
+    ReturnType<RuntimePreparation['runtimePackageReadiness']>['snapshot']
+  > & {
     reasons: string[];
   };
 };
 
 const confidenceDimension = (
-  id: 'ambiguity' | 'domainComplexity' | 'risk' | 'contextSufficiency' | 'executionReadiness' | 'verifiability',
+  id:
+    | 'ambiguity'
+    | 'domainComplexity'
+    | 'risk'
+    | 'contextSufficiency'
+    | 'executionReadiness'
+    | 'verifiability',
 ) => ({
   id,
   score: 0.9,

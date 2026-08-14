@@ -102,7 +102,7 @@ describe('PromptRunRoutingContextProjection', () => {
         mode: 'hybrid',
         documents: [
           {
-            sourcePath: 'resources/plan.md',
+            sourcePath: 'docs/plan.md',
             kind: 'plan',
             title: 'Plan',
             score: 0.9,

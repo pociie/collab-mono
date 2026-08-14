@@ -7,11 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { moduleBoundaries } from '../module-boundaries/module-boundary-map.mjs';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const outputJson = 'resources/fixtures/metrics/refactor-coupling-report.json';
-const outputMarkdown = 'resources/fixtures/metrics/refactor-coupling-report.md';
-const governanceOutputJson = '.tmp/governance/refactor-coupling/report.json';
-const governanceOutputMarkdown = '.tmp/governance/refactor-coupling/report.md';
-const baselinePath = 'resources/fixtures/metrics/refactor-coupling-baseline.json';
+const outputJson = '.tmp/governance/refactor-coupling/report.json';
+const outputMarkdown = '.tmp/governance/refactor-coupling/report.md';
+const baselinePath = 'governance/refactor-coupling/fixtures/refactor-coupling-baseline.json';
 const observerPublicJson = 'apps/web/metrix-observer/public/metrics/refactor-coupling-report.json';
 const scope = optionValue('--scope') ?? 'all';
 
@@ -152,14 +150,11 @@ function main() {
   ensureDirectory(dirname(absolute(outputJson)));
   writeFileSync(absolute(outputJson), `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(absolute(outputMarkdown), markdownFor(report));
-  ensureDirectory(dirname(absolute(governanceOutputJson)));
-  writeFileSync(absolute(governanceOutputJson), `${JSON.stringify(report, null, 2)}\n`);
-  writeFileSync(absolute(governanceOutputMarkdown), markdownFor(report));
   ensureDirectory(dirname(absolute(observerPublicJson)));
   writeFileSync(absolute(observerPublicJson), `${JSON.stringify(report, null, 2)}\n`);
   console.log(`Refactor coupling report written: ${outputJson}`);
   console.log(`Refactor coupling summary written: ${outputMarkdown}`);
-  console.log(`Governance refactor coupling report written: ${governanceOutputJson}`);
+  console.log(`Governance refactor coupling report written: ${outputJson}`);
   console.log(`Metrix observer public report written: ${observerPublicJson}`);
 }
 

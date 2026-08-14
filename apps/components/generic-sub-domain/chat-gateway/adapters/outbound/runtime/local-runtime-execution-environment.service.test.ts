@@ -55,9 +55,9 @@ describe('LocalRuntimeExecutionEnvironmentService', () => {
     expect(sandbox.mounts).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ kind: 'workspace', root: '/workspace/project' }),
-        expect.objectContaining({ kind: 'artifact', root: '/collab/root/.collab.artifact' }),
+        expect.objectContaining({ kind: 'artifact', root: '/collab/root/.collab/artifacts' }),
         expect.objectContaining({ kind: 'session', root: '/workspace/project/.collab/memory' }),
-        expect.objectContaining({ kind: 'temp', root: '/workspace/project/.collab.artifact/tmp' }),
+        expect.objectContaining({ kind: 'temp', root: '/workspace/project/.collab/runtime/tmp' }),
       ]),
     );
   });

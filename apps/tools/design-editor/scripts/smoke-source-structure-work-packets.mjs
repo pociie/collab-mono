@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const evidenceRunId = '2026-07-11-figma-settings-evidence-discovery';
-const evidenceRunDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', evidenceRunId);
+const evidenceRunDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', evidenceRunId);
 const operationPlanPath = path.join(evidenceRunDir, 'source-structure-operation-plan.json');
 const reportPath = path.join(evidenceRunDir, 'source-structure-work-packets.json');
 const selectedDetailFile =

@@ -21,7 +21,7 @@ const DEFAULT_MAX_DESCRIPTORS = 512;
 const EXCLUDED_DIRECTORIES = new Set([
   '.git',
   '.turbo',
-  '.collab.artifact',
+  '.collab',
   'node_modules',
   'dist',
   'build',

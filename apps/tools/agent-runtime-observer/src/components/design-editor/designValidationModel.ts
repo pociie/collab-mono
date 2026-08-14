@@ -48,8 +48,7 @@ export const CURRENT_DESIGN_VALIDATION_RESULT: DesignValidationResult = {
     {
       id: 'design-plan-json-schemas',
       status: 'pass',
-      evidence:
-        'JSON.parse over 79 resources/plan/design and resources/artifacts/design-editor JSON files',
+      evidence: 'JSON.parse over 79 docs/plan/design and .collab/runtime/design-editor JSON files',
     },
     {
       id: 'design-editor-artifact-schema-validation',
@@ -215,7 +214,7 @@ export const CURRENT_DESIGN_VALIDATION_RESULT: DesignValidationResult = {
     },
   ],
   scoreDeltaPath:
-    'resources/artifacts/design-editor/runs/2026-07-09-module-priority-preview-scaffold/score-delta.md',
+    '.collab/runtime/design-editor/runs/2026-07-09-module-priority-preview-scaffold/score-delta.md',
 };
 
 export function summarizeValidationResult(result: DesignValidationResult): DesignValidationSummary {

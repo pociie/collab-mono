@@ -31,11 +31,13 @@ describe('DynamicWorkflowReviewEscalationPolicy', () => {
       shouldPlanReview: true,
       reason: 'review_agent_requested',
     });
-    expect(policy.shouldPlanReview({
-      guardrail: { hasBlockingGuardrail: false },
-      confidence: { score: 0.62, threshold: 0.8 },
-      lowConfidenceAction: 'add_review_agent',
-    })).toBe(decision.shouldPlanReview());
+    expect(
+      policy.shouldPlanReview({
+        guardrail: { hasBlockingGuardrail: false },
+        confidence: { score: 0.62, threshold: 0.8 },
+        lowConfidenceAction: 'add_review_agent',
+      }),
+    ).toBe(decision.shouldPlanReview());
   });
 
   it('does not plan a review workflow when confidence is sufficient', () => {
@@ -47,11 +49,13 @@ describe('DynamicWorkflowReviewEscalationPolicy', () => {
 
     expect(decision.shouldPlanReview()).toBe(false);
     expect(decision.reason()).toBe('confidence_sufficient');
-    expect(policy.shouldPlanReview({
-      guardrail: { hasBlockingGuardrail: false },
-      confidence: { score: 0.8, threshold: 0.8 },
-      lowConfidenceAction: 'add_review_agent',
-    })).toBe(false);
+    expect(
+      policy.shouldPlanReview({
+        guardrail: { hasBlockingGuardrail: false },
+        confidence: { score: 0.8, threshold: 0.8 },
+        lowConfidenceAction: 'add_review_agent',
+      }),
+    ).toBe(false);
   });
 
   it('uses confidence posture behavior instead of requiring raw score fields', () => {
@@ -120,16 +124,18 @@ describe('DynamicWorkflowReviewEscalationPolicy', () => {
   });
 
   it('selects collaboration outcome by escalation reason without exposing boolean branching', () => {
-    const selected = policy.decisionFor({
-      guardrail: { hasBlockingGuardrail: false },
-      confidence: { score: 0.2, threshold: 0.8 },
-      lowConfidenceAction: 'add_review_agent',
-    }).selectOutcome({
-      reviewAgentRequested: () => 'plan-review-workflow',
-      blockedByGuardrail: () => 'guardrail-blocked',
-      confidenceSufficient: () => 'capability-only',
-      differentLowConfidenceAction: () => 'different-action',
-    });
+    const selected = policy
+      .decisionFor({
+        guardrail: { hasBlockingGuardrail: false },
+        confidence: { score: 0.2, threshold: 0.8 },
+        lowConfidenceAction: 'add_review_agent',
+      })
+      .selectOutcome({
+        reviewAgentRequested: () => 'plan-review-workflow',
+        blockedByGuardrail: () => 'guardrail-blocked',
+        confidenceSufficient: () => 'capability-only',
+        differentLowConfidenceAction: () => 'different-action',
+      });
 
     expect(selected).toBe('plan-review-workflow');
   });
@@ -139,33 +145,41 @@ describe('DynamicWorkflowTriggerPolicy', () => {
   const policy = new DynamicWorkflowTriggerPolicy();
 
   it('uses confidence posture behavior when selecting low-confidence and risk triggers', () => {
-    expect(policy.triggerFor({
-      confidence: {
-        belowThreshold: () => true,
-        hasRisks: () => false,
-      },
-      assemblyPlan: { outputContract: {} },
-    })).toBe('low_confidence');
+    expect(
+      policy.triggerFor({
+        confidence: {
+          belowThreshold: () => true,
+          hasRisks: () => false,
+        },
+        assemblyPlan: { outputContract: {} },
+      }),
+    ).toBe('low_confidence');
 
-    expect(policy.triggerFor({
-      confidence: {
-        belowThreshold: () => false,
-        hasRisks: () => true,
-      },
-      assemblyPlan: { outputContract: {} },
-    })).toBe('risk');
+    expect(
+      policy.triggerFor({
+        confidence: {
+          belowThreshold: () => false,
+          hasRisks: () => true,
+        },
+        assemblyPlan: { outputContract: {} },
+      }),
+    ).toBe('risk');
   });
 
   it('keeps raw confidence source compatibility for output-contract and complex triggers', () => {
-    expect(policy.triggerFor({
-      confidence: { score: 0.9, threshold: 0.8, risks: [] },
-      assemblyPlan: { outputContract: { requiresVerification: true } },
-    })).toBe('output_contract');
+    expect(
+      policy.triggerFor({
+        confidence: { score: 0.9, threshold: 0.8, risks: [] },
+        assemblyPlan: { outputContract: { requiresVerification: true } },
+      }),
+    ).toBe('output_contract');
 
-    expect(policy.triggerFor({
-      confidence: { score: 0.9, threshold: 0.8, risks: [] },
-      assemblyPlan: { outputContract: {} },
-    })).toBe('complex_task');
+    expect(
+      policy.triggerFor({
+        confidence: { score: 0.9, threshold: 0.8, risks: [] },
+        assemblyPlan: { outputContract: {} },
+      }),
+    ).toBe('complex_task');
   });
 });
 
@@ -209,9 +223,11 @@ describe('DynamicWorkflowPlanningPolicyMaterial', () => {
       registeredCoverageThreshold: 0.7,
     });
 
-    expect(DynamicWorkflowPlanningPolicyMaterial.from({
-      registeredCoverageThreshold: 0.85,
-    }).snapshot()).toEqual({
+    expect(
+      DynamicWorkflowPlanningPolicyMaterial.from({
+        registeredCoverageThreshold: 0.85,
+      }).snapshot(),
+    ).toEqual({
       primaryCoverageThreshold: 0.7,
       registeredCoverageThreshold: 0.85,
     });
@@ -267,21 +283,23 @@ describe('DynamicWorkflowPlanExecutionPolicy', () => {
 describe('DynamicWorkflowArchitectureSelection', () => {
   it('projects phase requirement material into workflow architecture evidence', () => {
     const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
-      phaseRequirements: [{
-        phaseId: 'agent-runtime-preparation',
-        phaseName: 'Agent Runtime Preparation',
-        primaryPattern: 'fan_out_fan_in',
-        nestedPatterns: ['generator_validator'],
-        decision: 'review_required',
-        agentRoleCount: 3,
-        artifactBindingCount: 1,
-        configurationDecisionCount: 1,
-        interruptionCount: 0,
-        validationRefCount: 2,
-        observationCategoryCount: 1,
-        findingCount: 1,
-        source: 'report_only',
-      }],
+      phaseRequirements: [
+        {
+          phaseId: 'agent-runtime-preparation',
+          phaseName: 'Agent Runtime Preparation',
+          primaryPattern: 'fan_out_fan_in',
+          nestedPatterns: ['generator_validator'],
+          decision: 'review_required',
+          agentRoleCount: 3,
+          artifactBindingCount: 1,
+          configurationDecisionCount: 1,
+          interruptionCount: 0,
+          validationRefCount: 2,
+          observationCategoryCount: 1,
+          findingCount: 1,
+          source: 'report_only',
+        },
+      ],
       spawnBudget: DynamicWorkflowSpawnBudget.from({
         spawnBudget: 2,
         confidence: {},
@@ -299,10 +317,12 @@ describe('DynamicWorkflowArchitectureSelection', () => {
       },
       tokenBudgetClass: 'medium',
       parallelismLimit: 2,
-      aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+      aggregationRule:
+        'synthesize independent reviewer outputs through one owner before workflow acceptance',
       conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
       synthesisOwner: 'phase_synthesis_owner',
-      workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+      workflowGenerationDecision:
+        'generate bounded parallel reviewer steps followed by one synthesis step',
       runtimeBehaviorBoundary: 'planning_output_only',
       antiPatternGuardrails: [
         'evidence_laundering_guardrail',
@@ -316,20 +336,22 @@ describe('DynamicWorkflowArchitectureSelection', () => {
 
   it('keeps supervisor architecture planning-only until lifecycle hardening exists', () => {
     const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
-      phaseRequirements: [{
-        phaseId: 'a2a-runtime-policy',
-        primaryPattern: 'supervisor',
-        nestedPatterns: [],
-        decision: 'interruption_required',
-        agentRoleCount: 4,
-        artifactBindingCount: 0,
-        configurationDecisionCount: 1,
-        interruptionCount: 1,
-        validationRefCount: 1,
-        observationCategoryCount: 1,
-        findingCount: 1,
-        source: 'report_only',
-      }],
+      phaseRequirements: [
+        {
+          phaseId: 'a2a-runtime-policy',
+          primaryPattern: 'supervisor',
+          nestedPatterns: [],
+          decision: 'interruption_required',
+          agentRoleCount: 4,
+          artifactBindingCount: 0,
+          configurationDecisionCount: 1,
+          interruptionCount: 1,
+          validationRefCount: 1,
+          observationCategoryCount: 1,
+          findingCount: 1,
+          source: 'report_only',
+        },
+      ],
       spawnBudget: DynamicWorkflowSpawnBudget.from({
         spawnBudget: 3,
         confidence: {},
@@ -340,10 +362,13 @@ describe('DynamicWorkflowArchitectureSelection', () => {
       primaryPattern: 'supervisor',
       parallelismLimit: 3,
       tokenBudgetClass: 'high',
-      aggregationRule: 'supervisor synthesis is planning-only unless lifecycle hardening is accepted',
-      conflictRule: 'supervisor conflicts stay planning-only until lifecycle hardening accepts runtime delegation',
+      aggregationRule:
+        'supervisor synthesis is planning-only unless lifecycle hardening is accepted',
+      conflictRule:
+        'supervisor conflicts stay planning-only until lifecycle hardening accepts runtime delegation',
       synthesisOwner: 'supervisor_planning_owner',
-      workflowGenerationDecision: 'generate planning-only delegated worker topology with lifecycle gate closed',
+      workflowGenerationDecision:
+        'generate planning-only delegated worker topology with lifecycle gate closed',
       runtimeBehaviorBoundary: 'planning_output_only',
       antiPatternGuardrails: expect.arrayContaining([
         'lifecycle_hardening_required_before_runtime_supervision',
@@ -353,33 +378,36 @@ describe('DynamicWorkflowArchitectureSelection', () => {
 
   it('selects architecture from aggregated phase evidence instead of only the first phase', () => {
     const selection = DynamicWorkflowArchitectureSelection.fromPhaseRequirements({
-      phaseRequirements: [{
-        phaseId: 'conversation-route-contract',
-        primaryPattern: 'pipeline',
-        nestedPatterns: [],
-        decision: 'ready',
-        agentRoleCount: 1,
-        artifactBindingCount: 0,
-        configurationDecisionCount: 0,
-        interruptionCount: 0,
-        validationRefCount: 1,
-        observationCategoryCount: 0,
-        findingCount: 0,
-        source: 'report_only',
-      }, {
-        phaseId: 'gateway-runtime-review',
-        primaryPattern: 'fan_out_fan_in',
-        nestedPatterns: ['generator_validator'],
-        decision: 'review_required',
-        agentRoleCount: 4,
-        artifactBindingCount: 1,
-        configurationDecisionCount: 1,
-        interruptionCount: 1,
-        validationRefCount: 2,
-        observationCategoryCount: 2,
-        findingCount: 2,
-        source: 'report_only',
-      }],
+      phaseRequirements: [
+        {
+          phaseId: 'conversation-route-contract',
+          primaryPattern: 'pipeline',
+          nestedPatterns: [],
+          decision: 'ready',
+          agentRoleCount: 1,
+          artifactBindingCount: 0,
+          configurationDecisionCount: 0,
+          interruptionCount: 0,
+          validationRefCount: 1,
+          observationCategoryCount: 0,
+          findingCount: 0,
+          source: 'report_only',
+        },
+        {
+          phaseId: 'gateway-runtime-review',
+          primaryPattern: 'fan_out_fan_in',
+          nestedPatterns: ['generator_validator'],
+          decision: 'review_required',
+          agentRoleCount: 4,
+          artifactBindingCount: 1,
+          configurationDecisionCount: 1,
+          interruptionCount: 1,
+          validationRefCount: 2,
+          observationCategoryCount: 2,
+          findingCount: 2,
+          source: 'report_only',
+        },
+      ],
       spawnBudget: DynamicWorkflowSpawnBudget.from({
         spawnBudget: 3,
         confidence: {},
@@ -398,25 +426,32 @@ describe('DynamicWorkflowArchitectureSelection', () => {
 
 describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
   it('promotes only loop architecture skill package refs into planning decision evidence', () => {
-    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([{
-      name: 'loop-operation',
-      descriptorPath: 'resources/artifacts/loop-architecture/skill/loop-operation/SKILL.md',
-    }, {
-      name: 'design-review',
-      descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
-    }, {
-      name: 'loop-skill-improvement',
-      packageRef: 'resources/artifacts/loop-architecture/skill/loop-skill-improvement',
-    }, {
-      name: 'loop-operation',
-      packageRef: 'resources/artifacts/loop-architecture/skill/loop-operation',
-    }]);
+    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([
+      {
+        name: 'loop-operation',
+        descriptorPath: 'artifacts/loop-architecture/skill/loop-operation/SKILL.md',
+      },
+      {
+        name: 'design-review',
+        descriptorPath:
+          'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
+      },
+      {
+        name: 'loop-skill-improvement',
+        packageRef: 'artifacts/loop-architecture/skill/loop-skill-improvement',
+      },
+      {
+        name: 'loop-operation',
+        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+      },
+    ]);
 
     expect(decision?.snapshot()).toEqual({
       selectedSkillIds: ['loop-operation', 'loop-skill-improvement'],
       selectedSkillCount: 2,
       planningRoleHints: ['loop_operation', 'loop_skill_improvement'],
-      workflowPlanningDecision: 'use loop architecture skill package roles as workflow planning hints',
+      workflowPlanningDecision:
+        'use loop architecture skill package roles as workflow planning hints',
       validationDepth: 'expanded',
       permissionBoundary: 'planning_only_no_runtime_permission',
       source: 'loop_architecture_skill_package',
@@ -424,10 +459,12 @@ describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
   });
 
   it('does not create a planning decision for non-framework skill refs', () => {
-    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([{
-      name: 'typescript',
-      descriptorPath: '.collab.artifact/skills/typescript/SKILL.md',
-    }]);
+    const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([
+      {
+        name: 'typescript',
+        descriptorPath: 'artifacts/agents/engineering/skill/code-review-and-quality/SKILL.md',
+      },
+    ]);
 
     expect(decision).toBeUndefined();
   });
@@ -442,34 +479,41 @@ describe('DynamicWorkflowPlanDraft', () => {
       workflowNodes: {
         count: () => 2,
       },
-      nodes: [{
-        nodeId: 'node-primary',
-        agentId: 'primary-agent',
-        tier: 'team',
-        role: 'primary',
-        purpose: 'Own the request.',
-        source: 'registered-agent',
-        requiredContextKinds: ['workspace_root'],
-        expectedOutput: 'workspace_edit_plan',
-      }, {
-        nodeId: 'node-review',
-        tier: 'dynamic',
-        role: 'risk_reviewer',
-        purpose: 'Review risk.',
-        source: 'ai-generated',
-        requiredContextKinds: ['git_diff'],
-        expectedOutput: 'risk_review',
-      }],
-      edges: [{
-        fromNodeId: 'node-primary',
-        toNodeId: 'node-review',
-        handoffStrategy: 'output_summary',
-        reason: 'Review primary output.',
-      }],
-      rejectedOptions: [{
-        role: 'test_planner',
-        reason: 'spawn budget 2을 초과합니다.',
-      }],
+      nodes: [
+        {
+          nodeId: 'node-primary',
+          agentId: 'primary-agent',
+          tier: 'team',
+          role: 'primary',
+          purpose: 'Own the request.',
+          source: 'registered-agent',
+          requiredContextKinds: ['workspace_root'],
+          expectedOutput: 'workspace_edit_plan',
+        },
+        {
+          nodeId: 'node-review',
+          tier: 'dynamic',
+          role: 'risk_reviewer',
+          purpose: 'Review risk.',
+          source: 'ai-generated',
+          requiredContextKinds: ['git_diff'],
+          expectedOutput: 'risk_review',
+        },
+      ],
+      edges: [
+        {
+          fromNodeId: 'node-primary',
+          toNodeId: 'node-review',
+          handoffStrategy: 'output_summary',
+          reason: 'Review primary output.',
+        },
+      ],
+      rejectedOptions: [
+        {
+          role: 'test_planner',
+          reason: 'spawn budget 2을 초과합니다.',
+        },
+      ],
       spawnBudget: DynamicWorkflowSpawnBudget.from({
         spawnBudget: 3,
         confidence: {},
@@ -488,10 +532,12 @@ describe('DynamicWorkflowPlanDraft', () => {
         },
         tokenBudgetClass: 'medium',
         parallelismLimit: 2,
-        aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+        aggregationRule:
+          'synthesize independent reviewer outputs through one owner before workflow acceptance',
         conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
         synthesisOwner: 'phase_synthesis_owner',
-        workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+        workflowGenerationDecision:
+          'generate bounded parallel reviewer steps followed by one synthesis step',
         runtimeBehaviorBoundary: 'planning_output_only',
         antiPatternGuardrails: ['parallelism_cap_required'],
         source: 'phase_requirement',
@@ -515,42 +561,51 @@ describe('DynamicWorkflowPlanDraft', () => {
         },
         tokenBudgetClass: 'medium',
         parallelismLimit: 2,
-        aggregationRule: 'synthesize independent reviewer outputs through one owner before workflow acceptance',
+        aggregationRule:
+          'synthesize independent reviewer outputs through one owner before workflow acceptance',
         conflictRule: 'synthesis owner resolves reviewer disagreements before workflow acceptance',
         synthesisOwner: 'phase_synthesis_owner',
-        workflowGenerationDecision: 'generate bounded parallel reviewer steps followed by one synthesis step',
+        workflowGenerationDecision:
+          'generate bounded parallel reviewer steps followed by one synthesis step',
         runtimeBehaviorBoundary: 'planning_output_only',
         antiPatternGuardrails: ['parallelism_cap_required'],
         source: 'phase_requirement',
       },
-      nodes: [{
-        nodeId: 'node-primary',
-        agentId: 'primary-agent',
-        tier: 'team',
-        role: 'primary',
-        purpose: 'Own the request.',
-        source: 'registered-agent',
-        requiredContextKinds: ['workspace_root'],
-        expectedOutput: 'workspace_edit_plan',
-      }, {
-        nodeId: 'node-review',
-        tier: 'dynamic',
-        role: 'risk_reviewer',
-        purpose: 'Review risk.',
-        source: 'ai-generated',
-        requiredContextKinds: ['git_diff'],
-        expectedOutput: 'risk_review',
-      }],
-      edges: [{
-        fromNodeId: 'node-primary',
-        toNodeId: 'node-review',
-        handoffStrategy: 'output_summary',
-        reason: 'Review primary output.',
-      }],
-      rejectedOptions: [{
-        role: 'test_planner',
-        reason: 'spawn budget 2을 초과합니다.',
-      }],
+      nodes: [
+        {
+          nodeId: 'node-primary',
+          agentId: 'primary-agent',
+          tier: 'team',
+          role: 'primary',
+          purpose: 'Own the request.',
+          source: 'registered-agent',
+          requiredContextKinds: ['workspace_root'],
+          expectedOutput: 'workspace_edit_plan',
+        },
+        {
+          nodeId: 'node-review',
+          tier: 'dynamic',
+          role: 'risk_reviewer',
+          purpose: 'Review risk.',
+          source: 'ai-generated',
+          requiredContextKinds: ['git_diff'],
+          expectedOutput: 'risk_review',
+        },
+      ],
+      edges: [
+        {
+          fromNodeId: 'node-primary',
+          toNodeId: 'node-review',
+          handoffStrategy: 'output_summary',
+          reason: 'Review primary output.',
+        },
+      ],
+      rejectedOptions: [
+        {
+          role: 'test_planner',
+          reason: 'spawn budget 2을 초과합니다.',
+        },
+      ],
       policy: {
         spawnBudget: 3,
         requiresApproval: true,
@@ -567,16 +622,18 @@ describe('DynamicWorkflowPlanDraft', () => {
       workflowNodes: {
         count: () => 1,
       },
-      nodes: [{
-        nodeId: 'node-primary',
-        agentId: 'primary-agent',
-        tier: 'team',
-        role: 'primary',
-        purpose: 'Own the request.',
-        source: 'registered-agent',
-        requiredContextKinds: ['workspace_root'],
-        expectedOutput: 'final_answer',
-      }],
+      nodes: [
+        {
+          nodeId: 'node-primary',
+          agentId: 'primary-agent',
+          tier: 'team',
+          role: 'primary',
+          purpose: 'Own the request.',
+          source: 'registered-agent',
+          requiredContextKinds: ['workspace_root'],
+          expectedOutput: 'final_answer',
+        },
+      ],
       edges: [],
       rejectedOptions: [],
       spawnBudget: DynamicWorkflowSpawnBudget.from({
@@ -630,8 +687,9 @@ describe('DynamicWorkflowPlanningRationale', () => {
     expect(multiple.nodeCount()).toBe(3);
     expect(multiple.text()).toBe('3개 workflow node가 현재 작업 맥락에 필요합니다.');
 
-    expect(() => DynamicWorkflowPlanningRationale.fromNodeCount(-1))
-      .toThrow('Workflow node count must be a finite non-negative number.');
+    expect(() => DynamicWorkflowPlanningRationale.fromNodeCount(-1)).toThrow(
+      'Workflow node count must be a finite non-negative number.',
+    );
   });
 });
 
@@ -640,10 +698,7 @@ describe('DynamicWorkflowDecisionPolicy', () => {
 
   it('describes dynamic workflow planning choices as reusable value objects', () => {
     const choice = policy.choiceFor({
-      nodes: [
-        { tier: 'team' },
-        { tier: 'dynamic' },
-      ],
+      nodes: [{ tier: 'team' }, { tier: 'dynamic' }],
       rejected: [],
       confidenceDecision: 'execute_with_review',
     });
@@ -660,14 +715,13 @@ describe('DynamicWorkflowDecisionPolicy', () => {
       nodeCount: 2,
       rejectedOptionCount: 0,
     });
-    expect(policy.decide({
-      nodes: [
-        { tier: 'team' },
-        { tier: 'dynamic' },
-      ],
-      rejected: [],
-      confidenceDecision: 'execute_with_review',
-    })).toBe(choice.decision());
+    expect(
+      policy.decide({
+        nodes: [{ tier: 'team' }, { tier: 'dynamic' }],
+        rejected: [],
+        confidenceDecision: 'execute_with_review',
+      }),
+    ).toBe(choice.decision());
   });
 
   it('chooses from collaboration read sources instead of requiring raw arrays', () => {
@@ -712,11 +766,15 @@ describe('DynamicWorkflowDecisionPolicy', () => {
   });
 
   it('keeps confidence stop and approval waits explicit', () => {
-    expect(policy.choiceFor({
-      nodes: [],
-      rejected: [],
-      confidenceDecision: 'stop',
-    }).snapshot()).toEqual({
+    expect(
+      policy
+        .choiceFor({
+          nodes: [],
+          rejected: [],
+          confidenceDecision: 'stop',
+        })
+        .snapshot(),
+    ).toEqual({
       decision: 'stop',
       reason: 'confidence_stop',
       nodeCount: 0,
@@ -732,8 +790,12 @@ describe('DynamicWorkflowDecisionPolicy', () => {
     expect(approvalChoice.decision()).toBe('request_approval');
     expect(approvalChoice.reason()).toBe('approval_requested_without_nodes');
     expect(approvalChoice.requestsApproval()).toBe(true);
-    expect(DynamicWorkflowPlanningConfidenceDecision.from('request_approval').requestsApproval()).toBe(true);
-    expect(DynamicWorkflowPlanningConfidenceDecision.from('single_agent').requestsApproval()).toBe(false);
+    expect(
+      DynamicWorkflowPlanningConfidenceDecision.from('request_approval').requestsApproval(),
+    ).toBe(true);
+    expect(DynamicWorkflowPlanningConfidenceDecision.from('single_agent').requestsApproval()).toBe(
+      false,
+    );
   });
 
   it('uses confidence decision behavior instead of requiring a raw decision string', () => {

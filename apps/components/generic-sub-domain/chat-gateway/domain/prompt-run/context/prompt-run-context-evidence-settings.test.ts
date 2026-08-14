@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  PromptRunContextEvidenceInspectionTrace,
-} from './prompt-run-context-evidence-inspection-types.js';
+import type { PromptRunContextEvidenceInspectionTrace } from './prompt-run-context-evidence-inspection-types.js';
 import {
   contextEvidenceSettingsFromTraces,
   fallbackEvidenceSources,
@@ -35,30 +33,34 @@ describe('context evidence settings', () => {
       }),
       trace({
         contextEvidenceSettings: {
-          plan: [{
-            kind: 'workspace_file',
-            label: 'Current plan',
-            path: 'resources/plan/current.md',
-            confidence: 0.93,
-            policyStatus: 'allowed',
-            budgetStatus: 'within_budget',
-          }],
+          plan: [
+            {
+              kind: 'workspace_file',
+              label: 'Current plan',
+              path: 'docs/plan/current.md',
+              confidence: 0.93,
+              policyStatus: 'allowed',
+              budgetStatus: 'within_budget',
+            },
+          ],
           invalid: [{ kind: 'unknown', label: 'ignore me' }],
         },
       }),
     ]);
 
     expect(settings).toEqual({
-      plan: [{
-        kind: 'workspace_file',
-        label: 'Current plan',
-        path: 'resources/plan/current.md',
-        sourceRef: undefined,
-        collection: undefined,
-        confidence: 0.93,
-        policyStatus: 'allowed',
-        budgetStatus: 'within_budget',
-      }],
+      plan: [
+        {
+          kind: 'workspace_file',
+          label: 'Current plan',
+          path: 'docs/plan/current.md',
+          sourceRef: undefined,
+          collection: undefined,
+          confidence: 0.93,
+          policyStatus: 'allowed',
+          budgetStatus: 'within_budget',
+        },
+      ],
     });
   });
 

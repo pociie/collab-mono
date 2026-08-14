@@ -80,10 +80,7 @@ export interface DynamicWorkflowArchitectureTradeoffSnapshot {
   readonly token: string;
 }
 
-export type DynamicWorkflowArchitectureTokenBudgetClass =
-  | 'low'
-  | 'medium'
-  | 'high';
+export type DynamicWorkflowArchitectureTokenBudgetClass = 'low' | 'medium' | 'high';
 
 export interface DynamicWorkflowArchitectureSelectionSnapshot {
   readonly phaseRequirementIds: readonly string[];
@@ -107,9 +104,7 @@ export type DynamicWorkflowSkillPackagePlanningRole =
   | 'loop_skill_improvement'
   | 'skill_extraction';
 
-export type DynamicWorkflowSkillPackageValidationDepth =
-  | 'standard'
-  | 'expanded';
+export type DynamicWorkflowSkillPackageValidationDepth = 'standard' | 'expanded';
 
 export interface DynamicWorkflowSkillPackagePlanningDecisionSnapshot {
   readonly selectedSkillIds: readonly string[];
@@ -154,7 +149,9 @@ export class DynamicWorkflowPlanDraft {
 
   static from(input: DynamicWorkflowPlanDraftInput): DynamicWorkflowPlanDraft {
     const planningDecision = DynamicWorkflowPlanningConfidenceDecision.from(input.decision);
-    const planningRationale = DynamicWorkflowPlanningRationale.fromWorkflowNodes(input.workflowNodes);
+    const planningRationale = DynamicWorkflowPlanningRationale.fromWorkflowNodes(
+      input.workflowNodes,
+    );
     const executionPolicy = DynamicWorkflowPlanExecutionPolicy.fromWorkflowNodes({
       workflowNodes: input.workflowNodes,
       spawnBudget: input.spawnBudget,
@@ -203,7 +200,9 @@ export class DynamicWorkflowPlanDraft {
 }
 
 export class DynamicWorkflowSkillPackagePlanningDecision {
-  private constructor(private readonly value: DynamicWorkflowSkillPackagePlanningDecisionSnapshot) {}
+  private constructor(
+    private readonly value: DynamicWorkflowSkillPackagePlanningDecisionSnapshot,
+  ) {}
 
   static fromSkillRefs(
     skillRefs?: readonly DynamicWorkflowArtifactSkillRef[],
@@ -217,7 +216,8 @@ export class DynamicWorkflowSkillPackagePlanningDecision {
       selectedSkillIds,
       selectedSkillCount: selectedSkillIds.length,
       planningRoleHints,
-      workflowPlanningDecision: 'use loop architecture skill package roles as workflow planning hints',
+      workflowPlanningDecision:
+        'use loop architecture skill package roles as workflow planning hints',
       validationDepth: validationDepthForSkillPackagePlanning(planningRoleHints),
       permissionBoundary: 'planning_only_no_runtime_permission',
       source: 'loop_architecture_skill_package',
@@ -245,13 +245,13 @@ export class DynamicWorkflowArchitectureSelection {
     );
     const evidenceCount = phaseRequirements.reduce(
       (total, requirement) =>
-        total
-        + requirement.artifactBindingCount
-        + requirement.configurationDecisionCount
-        + requirement.interruptionCount
-        + requirement.validationRefCount
-        + requirement.observationCategoryCount
-        + requirement.findingCount,
+        total +
+        requirement.artifactBindingCount +
+        requirement.configurationDecisionCount +
+        requirement.interruptionCount +
+        requirement.validationRefCount +
+        requirement.observationCategoryCount +
+        requirement.findingCount,
       0,
     );
     const selected = selectPhaseRequirementForArchitecture(phaseRequirements);
@@ -294,24 +294,24 @@ function selectPhaseRequirementForArchitecture(
   phaseRequirements: readonly DynamicWorkflowPhaseRequirementPlanningEvidence[],
 ): DynamicWorkflowPhaseRequirementPlanningEvidence {
   return phaseRequirements.reduce((selected, candidate) =>
-    phaseArchitectureScore(candidate) > phaseArchitectureScore(selected)
-      ? candidate
-      : selected,
+    phaseArchitectureScore(candidate) > phaseArchitectureScore(selected) ? candidate : selected,
   );
 }
 
 function phaseArchitectureScore(
   requirement: DynamicWorkflowPhaseRequirementPlanningEvidence,
 ): number {
-  return requirement.agentRoleCount
-    + requirement.artifactBindingCount
-    + requirement.configurationDecisionCount
-    + requirement.interruptionCount * 3
-    + requirement.validationRefCount
-    + requirement.observationCategoryCount
-    + requirement.findingCount * 2
-    + phaseDecisionWeight(requirement.decision)
-    + patternEvidenceWeight(requirement.primaryPattern);
+  return (
+    requirement.agentRoleCount +
+    requirement.artifactBindingCount +
+    requirement.configurationDecisionCount +
+    requirement.interruptionCount * 3 +
+    requirement.validationRefCount +
+    requirement.observationCategoryCount +
+    requirement.findingCount * 2 +
+    phaseDecisionWeight(requirement.decision) +
+    patternEvidenceWeight(requirement.primaryPattern)
+  );
 }
 
 function phaseDecisionWeight(decision: string): number {
@@ -485,9 +485,7 @@ function synthesisOwnerForPattern(pattern: DynamicWorkflowArchitecturePattern): 
   }
 }
 
-function workflowGenerationDecisionForPattern(
-  pattern: DynamicWorkflowArchitecturePattern,
-): string {
+function workflowGenerationDecisionForPattern(pattern: DynamicWorkflowArchitecturePattern): string {
   switch (pattern) {
     case 'fan_out_fan_in':
       return 'generate bounded parallel reviewer steps followed by one synthesis step';
@@ -509,17 +507,14 @@ function guardrailsForPattern(input: {
   readonly pattern: DynamicWorkflowArchitecturePattern;
   readonly evidenceCount: number;
 }): readonly string[] {
-  const guardrails = [
-    'evidence_laundering_guardrail',
-    'changed_artifact_and_validation_required',
-  ];
+  const guardrails = ['evidence_laundering_guardrail', 'changed_artifact_and_validation_required'];
   if (input.pattern !== 'pipeline' || input.evidenceCount > 0) {
     guardrails.push('aggregation_rule_required');
   }
   if (
-    input.pattern === 'fan_out_fan_in'
-    || input.pattern === 'expert_pool'
-    || input.pattern === 'hierarchical_delegation'
+    input.pattern === 'fan_out_fan_in' ||
+    input.pattern === 'expert_pool' ||
+    input.pattern === 'hierarchical_delegation'
   ) {
     guardrails.push('parallelism_cap_required');
   }
@@ -539,7 +534,7 @@ const LOOP_ARCHITECTURE_SKILL_IDS = [
   'skill-extraction',
 ] as const;
 
-type LoopArchitectureSkillId = typeof LOOP_ARCHITECTURE_SKILL_IDS[number];
+type LoopArchitectureSkillId = (typeof LOOP_ARCHITECTURE_SKILL_IDS)[number];
 
 function selectedLoopArchitectureSkillIds(
   skillRefs: readonly DynamicWorkflowArtifactSkillRef[],
@@ -575,11 +570,12 @@ function skillRefFieldMatchesLoopArchitectureSkill(
 ): boolean {
   if (!value) return false;
   const normalized = value.replaceAll('\\', '/');
-  return normalized === skillId
-    || normalized.endsWith(`/${skillId}`)
-    || normalized.includes(`/loop-architecture/skill/${skillId}`)
-    || normalized.includes(`/loop-architecture/skill/${skillId}/`)
-    || normalized.includes(`resources/artifacts/loop-architecture/skill/${skillId}`);
+  return (
+    normalized === skillId ||
+    normalized.endsWith(`/${skillId}`) ||
+    normalized.includes(`/loop-architecture/skill/${skillId}`) ||
+    normalized.includes(`/loop-architecture/skill/${skillId}/`)
+  );
 }
 
 function roleHintForLoopArchitectureSkill(

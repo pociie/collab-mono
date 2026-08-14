@@ -1,12 +1,15 @@
 // Evaluate Context Sufficiency use-case — context sufficiency review 협력 실행.
 //
-// 설계 문서: resources/plan/context-engineering-sufficiency.md
+// 설계 문서: docs/plan/context-engineering-sufficiency.md
 
 import type {
   EvaluateContextSufficiency,
   EvaluateContextSufficiencyInput,
 } from '../ports/inbound/evaluate-context-sufficiency.js';
-import type { ContextReviewer, ContextSufficiencyVerdict } from '../ports/outbound/context-reviewer.js';
+import type {
+  ContextReviewer,
+  ContextSufficiencyVerdict,
+} from '../ports/outbound/context-reviewer.js';
 import {
   ContextSufficiencyReview,
   type ContextSufficiencyReviewPlan,
@@ -16,8 +19,7 @@ export interface ContextSufficiencyReviewPlanAssembly {
   assemble(input: EvaluateContextSufficiencyInput): ContextSufficiencyReviewPlan;
 }
 
-export class DefaultContextSufficiencyReviewPlanAssembler
-implements ContextSufficiencyReviewPlanAssembly {
+export class DefaultContextSufficiencyReviewPlanAssembler implements ContextSufficiencyReviewPlanAssembly {
   assemble(input: EvaluateContextSufficiencyInput): ContextSufficiencyReviewPlan {
     return ContextSufficiencyReview.from(input).reviewPlan();
   }

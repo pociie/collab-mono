@@ -64,9 +64,9 @@ export function sourceStructurePatchDecisionPacketFromProposal(
     ? 'manual-review-required'
     : 'defer-until-exact-patch-evidence-passes';
   const reviewArtifacts = options.reviewArtifacts ?? [
-    `resources/artifacts/design-editor/runs/${proposal.runId}/source-structure-patch-proposal.json`,
-    `resources/artifacts/design-editor/runs/${proposal.runId}/source-structure-work-packets.json`,
-    `resources/artifacts/design-editor/runs/${proposal.runId}/source-structure-operation-plan.json`,
+    `.collab/runtime/design-editor/runs/${proposal.runId}/source-structure-patch-proposal.json`,
+    `.collab/runtime/design-editor/runs/${proposal.runId}/source-structure-work-packets.json`,
+    `.collab/runtime/design-editor/runs/${proposal.runId}/source-structure-operation-plan.json`,
   ];
 
   const availableDecisions: SourceStructurePatchDecision[] = [

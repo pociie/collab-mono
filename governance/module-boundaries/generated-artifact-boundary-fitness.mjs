@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
+import { extname } from 'node:path';
 import process from 'node:process';
 import {
   filesUnder,
@@ -38,7 +39,9 @@ assertBoundaryMapDoesNotPointAtGeneratedOutput();
 assertPackageWorkspacesDoNotPointAtGeneratedOutput();
 assertTsconfigReferencesDoNotPointAtGeneratedOutput();
 assertSourceDoesNotImportGeneratedOutput();
+assertRetiredArtifactRootsAreAbsent();
 assertLegacyPersonalAgentArtifactsAreRetired();
+assertWorkspaceMemoryPublicationPolicy();
 warnGeneratedReferencesInActiveDocs();
 
 if (warnings.length > 0) {
@@ -142,6 +145,96 @@ function assertLegacyPersonalAgentArtifactsAreRetired() {
       failures.push(
         `${relativeToRoot(file)}: source must not read or write reusable agents under generated .collab roots`,
       );
+    }
+  }
+}
+
+function assertRetiredArtifactRootsAreAbsent() {
+  for (const retiredRoot of ['.collab.artifact', 'resources']) {
+    if (existsSync(retiredRoot)) {
+      failures.push(
+        `${retiredRoot}: retired artifact root must not be recreated; use artifacts/, docs/, .collab/runtime/, .collab/memory/, or .collab/artifacts/ according to ownership`,
+      );
+    }
+  }
+}
+
+function assertWorkspaceMemoryPublicationPolicy() {
+  const rootIgnore = readFileSync('.gitignore', 'utf8');
+  if (/^\.collab\/memory\/$/m.test(rootIgnore)) {
+    failures.push(
+      '.gitignore: .collab/memory must use its nested private-by-default publication allowlist',
+    );
+  }
+
+  const policyFiles = ['.collab/memory/.gitignore', '.collab/memory/README.md'];
+  for (const policyFile of policyFiles) {
+    if (!existsSync(policyFile)) {
+      failures.push(`${policyFile}: workspace-memory publication policy file is required`);
+    }
+  }
+
+  if (existsSync('.collab/memory/.gitignore')) {
+    const memoryIgnore = readFileSync('.collab/memory/.gitignore', 'utf8');
+    for (const requiredRule of ['*', '!shared/', '!shared/**']) {
+      if (!memoryIgnore.split(/\r?\n/).includes(requiredRule)) {
+        failures.push(
+          `.collab/memory/.gitignore: missing private-by-default allowlist rule ${requiredRule}`,
+        );
+      }
+    }
+  }
+
+  if (!existsSync('.collab/memory/shared')) return;
+
+  const allowedExtensions = new Set(['.json', '.md', '.yaml', '.yml']);
+  const forbiddenContentPatterns = [
+    ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+    ['GitHub token', /\bgh[oprsu]_[A-Za-z0-9]{20,}\b/],
+    ['OpenAI key', /\bsk-[A-Za-z0-9_-]{20,}\b/],
+    [
+      'credential value',
+      /["']?(?:access[_-]?token|api[_-]?key|authorization|password|secret)["']?\s*[:=]\s*["'][^"']+["']/i,
+    ],
+    ['absolute operator path', /(?:^|[\s"'`])(?:\/Users\/|\/home\/|\/root\/|[A-Za-z]:\\Users\\)/m],
+    ['terminal handle', /\bterm_[a-f0-9-]{8,}\b/i],
+    ['raw prompt or transcript', /["']?(?:rawPrompt|rawTranscript|transcript)["']?\s*:/i],
+    ['private reasoning', /["']?(?:privateReasoning|chainOfThought)["']?\s*:/i],
+  ];
+
+  for (const file of filesUnder('.collab/memory/shared', () => true)) {
+    const relativePath = relativeToRoot(file);
+    const fileName = relativePath.split('/').at(-1) ?? '';
+    const fileStat = lstatSync(file);
+    if (fileStat.isSymbolicLink()) {
+      failures.push(`${relativePath}: tracked workspace memory must not be a symlink`);
+      continue;
+    }
+    if (!fileStat.isFile()) continue;
+    if (fileName === '.gitkeep') continue;
+
+    const extension = extname(fileName).toLowerCase();
+    if (!allowedExtensions.has(extension)) {
+      failures.push(`${relativePath}: tracked workspace memory must use json, markdown, or yaml`);
+      continue;
+    }
+    if (statSync(file).size > 256 * 1024) {
+      failures.push(`${relativePath}: tracked workspace memory exceeds the 256 KiB limit`);
+      continue;
+    }
+
+    const source = readFileSync(file, 'utf8');
+    if (extension === '.json') {
+      try {
+        JSON.parse(source);
+      } catch (_error) {
+        failures.push(`${relativePath}: tracked workspace-memory JSON must parse`);
+      }
+    }
+    for (const [label, pattern] of forbiddenContentPatterns) {
+      if (pattern.test(source)) {
+        failures.push(`${relativePath}: tracked workspace memory contains ${label}`);
+      }
     }
   }
 }

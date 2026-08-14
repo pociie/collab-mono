@@ -2216,9 +2216,9 @@ function createTasksForRequests(requests: QueueRequest[], nodes: EditableNode[])
           writeScope,
           parallelSafety,
           inputs: [
-            'resources/plan/design/editor-model/design-edit-request.schema.json',
-            'resources/plan/design/editor-model/design-edit-task.schema.json',
-            'resources/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md',
+            'docs/plan/design/editor-model/design-edit-request.schema.json',
+            'docs/plan/design/editor-model/design-edit-task.schema.json',
+            'docs/plan/design/pilots/agent-runtime-observer/preview-adapter-map.md',
           ],
           expectedOutputs: [
             (request.targetOverlayIds ?? []).length > 0

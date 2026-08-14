@@ -37,12 +37,14 @@ const plan = () => ({
       expectedOutput: 'test_plan' as const,
     },
   ],
-  edges: [{
-    fromNodeId: 'risk',
-    toNodeId: 'test',
-    handoffStrategy: 'selected_context' as const,
-    reason: 'Risk review informs verification.',
-  }],
+  edges: [
+    {
+      fromNodeId: 'risk',
+      toNodeId: 'test',
+      handoffStrategy: 'selected_context' as const,
+      reason: 'Risk review informs verification.',
+    },
+  ],
   policy: {
     spawnBudget: 3,
     requiresApproval: false,
@@ -73,42 +75,56 @@ describe('DynamicWorkflow materialization domain', () => {
         id: 'front',
         name: 'front',
         tier: 'team',
-        outputKinds: expect.arrayContaining(['workspace_edit_plan', 'design_feedback', 'test_plan']),
+        outputKinds: expect.arrayContaining([
+          'workspace_edit_plan',
+          'design_feedback',
+          'test_plan',
+        ]),
         skills: ['react'],
       }),
     ]);
   });
 
   it('preserves artifact capability references for dynamic workflow planning without granting runtime access', () => {
-    const roster = DynamicWorkflowAgentCandidateRoster.fromCandidates([{
-      id: 'front',
-      scope: ['front'],
-      skills: ['react'],
-      skillRefs: [{
-        name: 'react',
-        packageRef: 'file://.collab.artifact/skills/react',
-        descriptorPath: '.collab.artifact/skills/react/SKILL.md',
-        selection: {
-          workAreas: ['ui'],
-          loadMode: 'descriptor',
-        },
-      }],
-      mcpRefs: [{
-        name: 'docs',
-        serverName: 'docs',
-        args: ['--readonly'],
-        capabilitySnapshot: {
-          tools: ['search_docs'],
-          resources: [],
-          prompts: [],
-        },
-      }],
-      assistantHookRefs: [{
-        name: 'review',
-        path: '.collab.artifact/assistant-hooks/review.ts',
-        trigger: 'workflow_event',
-      }],
-    }]);
+    const roster = DynamicWorkflowAgentCandidateRoster.fromCandidates([
+      {
+        id: 'front',
+        scope: ['front'],
+        skills: ['react'],
+        skillRefs: [
+          {
+            name: 'react',
+            packageRef:
+              'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+            descriptorPath:
+              'artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md',
+            selection: {
+              workAreas: ['ui'],
+              loadMode: 'descriptor',
+            },
+          },
+        ],
+        mcpRefs: [
+          {
+            name: 'docs',
+            serverName: 'docs',
+            args: ['--readonly'],
+            capabilitySnapshot: {
+              tools: ['search_docs'],
+              resources: [],
+              prompts: [],
+            },
+          },
+        ],
+        assistantHookRefs: [
+          {
+            name: 'review',
+            path: 'artifacts/loop-architecture/hooks/validation.md',
+            trigger: 'workflow_event',
+          },
+        ],
+      },
+    ]);
 
     const candidates = roster.candidates();
     (candidates[0]?.skillRefs?.[0]?.selection?.workAreas as string[]).push('mutated-area');
@@ -116,39 +132,53 @@ describe('DynamicWorkflow materialization domain', () => {
 
     expect(roster.candidates()[0]).toMatchObject({
       id: 'front',
-      skillRefs: [{
-        name: 'react',
-        packageRef: 'file://.collab.artifact/skills/react',
-        selection: {
-          workAreas: ['ui'],
+      skillRefs: [
+        {
+          name: 'react',
+          packageRef:
+            'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+          selection: {
+            workAreas: ['ui'],
+          },
         },
-      }],
-      mcpRefs: [{
-        name: 'docs',
-        args: ['--readonly'],
-        capabilitySnapshot: {
-          tools: ['search_docs'],
+      ],
+      mcpRefs: [
+        {
+          name: 'docs',
+          args: ['--readonly'],
+          capabilitySnapshot: {
+            tools: ['search_docs'],
+          },
         },
-      }],
-      assistantHookRefs: [{
-        name: 'review',
-        path: '.collab.artifact/assistant-hooks/review.ts',
-      }],
+      ],
+      assistantHookRefs: [
+        {
+          name: 'review',
+          path: 'artifacts/loop-architecture/hooks/validation.md',
+        },
+      ],
     });
     expect(roster.capabilityCards()[0]).toMatchObject({
       id: 'front',
       skills: ['react'],
-      skillRefs: [{
-        packageRef: 'file://.collab.artifact/skills/react',
-      }],
-      mcpRefs: [{
-        capabilitySnapshot: {
-          tools: ['search_docs'],
+      skillRefs: [
+        {
+          packageRef:
+            'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
         },
-      }],
-      assistantHookRefs: [{
-        trigger: 'workflow_event',
-      }],
+      ],
+      mcpRefs: [
+        {
+          capabilitySnapshot: {
+            tools: ['search_docs'],
+          },
+        },
+      ],
+      assistantHookRefs: [
+        {
+          trigger: 'workflow_event',
+        },
+      ],
     });
   });
 
@@ -160,11 +190,13 @@ describe('DynamicWorkflow materialization domain', () => {
     expect(DynamicWorkflowAgentCandidateRoster.fromCandidates().empty()).toBe(true);
     expect(DynamicWorkflowAgentCandidateRoster.fromCandidates().candidates()).toEqual([]);
 
-    const candidates = [{
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-    }];
+    const candidates = [
+      {
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+      },
+    ];
     const roster = DynamicWorkflowAgentCandidateRoster.fromCandidates(candidates);
     candidates[0] = {
       id: 'mutated',
@@ -175,25 +207,31 @@ describe('DynamicWorkflow materialization domain', () => {
     (firstRead[0]?.scope as string[]).push('mutated-read');
 
     expect(roster.empty()).toBe(false);
-    expect(roster.candidates()).toEqual([{
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-    }]);
-    expect(roster.capabilityCards()).toEqual([expect.objectContaining({
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-      outputKinds: ['risk_review'],
-    })]);
+    expect(roster.candidates()).toEqual([
+      {
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+      },
+    ]);
+    expect(roster.capabilityCards()).toEqual([
+      expect.objectContaining({
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+        outputKinds: ['risk_review'],
+      }),
+    ]);
   });
 
   it('collects dynamic workflow preparation material from source and candidates', () => {
-    const candidates = [{
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-    }];
+    const candidates = [
+      {
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+      },
+    ];
     const material = DynamicWorkflowPreparationMaterial.from({
       sourceId: ' prepare-1 ',
       agentCandidates: candidates,
@@ -215,34 +253,44 @@ describe('DynamicWorkflow materialization domain', () => {
     expect(material.planningId()).toBe('prepare-1-dynwf');
     expect(material.materializationId()).toBe('prepare-1-dynwfmat');
     expect(material.hasCandidates()).toBe(true);
-    expect(material.candidates()).toEqual([{
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-    }]);
-    expect(material.planningCandidates()).toEqual([{
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-    }]);
-    expect(material.capabilityCards()).toEqual([expect.objectContaining({
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-      outputKinds: ['risk_review'],
-    })]);
-    expect(material.planningCapabilityCards()).toEqual([expect.objectContaining({
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-      outputKinds: ['risk_review'],
-    })]);
-    expect(material.materializationCapabilityCards()).toEqual([expect.objectContaining({
-      id: 'risk',
-      scope: ['risk'],
-      skills: ['review'],
-      outputKinds: ['risk_review'],
-    })]);
+    expect(material.candidates()).toEqual([
+      {
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+      },
+    ]);
+    expect(material.planningCandidates()).toEqual([
+      {
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+      },
+    ]);
+    expect(material.capabilityCards()).toEqual([
+      expect.objectContaining({
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+        outputKinds: ['risk_review'],
+      }),
+    ]);
+    expect(material.planningCapabilityCards()).toEqual([
+      expect.objectContaining({
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+        outputKinds: ['risk_review'],
+      }),
+    ]);
+    expect(material.materializationCapabilityCards()).toEqual([
+      expect.objectContaining({
+        id: 'risk',
+        scope: ['risk'],
+        skills: ['review'],
+        outputKinds: ['risk_review'],
+      }),
+    ]);
   });
 
   it('validates workflow nodes and materializes safe dynamic agent descriptors', () => {
@@ -277,10 +325,12 @@ describe('DynamicWorkflow materialization domain', () => {
     expect(validationOutcome.findingCount()).toBe(0);
     expect(validationOutcome.acceptedNodeIds()).toEqual(['risk', 'test']);
     expect(validationOutcome.readiness().canMaterialize()).toBe(true);
-    expect(DynamicWorkflowPlanValidation.evaluate({
-      plan: plan(),
-      availableAgents,
-    })).toEqual(validation);
+    expect(
+      DynamicWorkflowPlanValidation.evaluate({
+        plan: plan(),
+        availableAgents,
+      }),
+    ).toEqual(validation);
     expect(materialized).toMatchObject({
       status: 'materialized',
       nodes: expect.arrayContaining([
@@ -300,16 +350,20 @@ describe('DynamicWorkflow materialization domain', () => {
   it('blocks invalid dynamic nodes and dangling edges', () => {
     const invalidPlan = {
       ...plan(),
-      nodes: [{
-        ...plan().nodes[1],
-        agentId: 'should-not-exist',
-      }],
-      edges: [{
-        fromNodeId: 'missing',
-        toNodeId: 'test',
-        handoffStrategy: 'selected_context' as const,
-        reason: 'dangling',
-      }],
+      nodes: [
+        {
+          ...plan().nodes[1],
+          agentId: 'should-not-exist',
+        },
+      ],
+      edges: [
+        {
+          fromNodeId: 'missing',
+          toNodeId: 'test',
+          handoffStrategy: 'selected_context' as const,
+          reason: 'dangling',
+        },
+      ],
       policy: {
         spawnBudget: 1,
         requiresApproval: true,
@@ -322,11 +376,9 @@ describe('DynamicWorkflow materialization domain', () => {
     });
 
     expect(report.status).toBe('blocked');
-    expect(report.findings.map(finding => finding.code)).toEqual(expect.arrayContaining([
-      'invalid_dynamic_agent',
-      'dangling_edge',
-      'approval_required',
-    ]));
+    expect(report.findings.map(finding => finding.code)).toEqual(
+      expect.arrayContaining(['invalid_dynamic_agent', 'dangling_edge', 'approval_required']),
+    );
     expect(report.blockedNodeIds).toEqual(['test']);
   });
 
@@ -376,22 +428,28 @@ describe('DynamicWorkflow materialization domain', () => {
 
     expect(allowance.expectedOutput()).toBe('workspace_edit_plan');
     expect(allowance.selectedTools()).toEqual(['web.fetch', 'docs.search']);
-    expect(allowance.allowedTools()).toEqual(['web.fetch', 'docs.search', 'workspace.edit.proposal']);
-    expect(allowance.deniedCapabilities()).toEqual(expect.arrayContaining([
-      'workspace.edit',
-      'shell.command',
-    ]));
+    expect(allowance.allowedTools()).toEqual([
+      'web.fetch',
+      'docs.search',
+      'workspace.edit.proposal',
+    ]);
+    expect(allowance.deniedCapabilities()).toEqual(
+      expect.arrayContaining(['workspace.edit', 'shell.command']),
+    );
 
     snapshot.selectedTools.push('mutated-selected');
     snapshot.allowedTools.push('mutated-allowed');
     snapshot.deniedCapabilities.length = 0;
 
     expect(allowance.selectedTools()).toEqual(['web.fetch', 'docs.search']);
-    expect(allowance.allowedTools()).toEqual(['web.fetch', 'docs.search', 'workspace.edit.proposal']);
-    expect(allowance.deniedCapabilities()).toEqual(expect.arrayContaining([
-      'workspace.edit',
-      'shell.command',
-    ]));
+    expect(allowance.allowedTools()).toEqual([
+      'web.fetch',
+      'docs.search',
+      'workspace.edit.proposal',
+    ]);
+    expect(allowance.deniedCapabilities()).toEqual(
+      expect.arrayContaining(['workspace.edit', 'shell.command']),
+    );
   });
 
   it('describes materialized workflow overview as a reusable value object', () => {
@@ -406,9 +464,7 @@ describe('DynamicWorkflow materialization domain', () => {
       id: 'mat-1',
       plan: plan(),
       userInstruction: 'Implement and verify the change.',
-      toolLoads: [
-        { capability: 'web.fetch', status: 'selected' },
-      ],
+      toolLoads: [{ capability: 'web.fetch', status: 'selected' }],
       availableAgents,
       validation,
     });

@@ -6,9 +6,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../../..');
 const defaultRunId = '2026-07-09-module-priority-preview-scaffold';
 const runId = process.argv.find((arg, index) => index > 1 && !arg.startsWith('--')) || defaultRunId;
-const sourceRoot = 'resources/plan/observer/visual-design-loop';
-const migrationMapPath = 'resources/plan/design/frontend-design-source-loop/migration-map.md';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const sourceRoot = 'docs/plan/observer/visual-design-loop';
+const migrationMapPath = 'docs/plan/design/frontend-design-source-loop/migration-map.md';
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const activeContractFiles = new Set([
   '00-brief.md',
   '02-design-system/component-foundation/option-e-information-and-typography-contract.md',

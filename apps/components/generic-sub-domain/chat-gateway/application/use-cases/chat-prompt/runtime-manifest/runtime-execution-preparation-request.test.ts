@@ -171,8 +171,10 @@ describe('runtimeExecutionPreparationInput', () => {
         {
           name: 'react',
           source: 'compiled-artifact',
-          packageRef: 'file://.collab.artifact/skills/react',
-          descriptorPath: '.collab.artifact/skills/react/SKILL.md',
+          packageRef:
+            'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+          descriptorPath:
+            'artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md',
           selection: {
             workAreas: ['ui'],
             loadMode: 'descriptor',
@@ -195,7 +197,7 @@ describe('runtimeExecutionPreparationInput', () => {
         {
           name: 'review',
           source: 'compiled-artifact',
-          path: '.collab.artifact/assistant-hooks/review.ts',
+          path: 'artifacts/loop-architecture/hooks/validation.md',
           trigger: 'workflow_event',
         },
       ],
@@ -223,8 +225,10 @@ describe('runtimeExecutionPreparationInput', () => {
           {
             name: 'react',
             source: 'compiled-artifact',
-            packageRef: 'file://.collab.artifact/skills/react',
-            descriptorPath: '.collab.artifact/skills/react/SKILL.md',
+            packageRef:
+              'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+            descriptorPath:
+              'artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md',
             selection: {
               workAreas: ['ui'],
               loadMode: 'descriptor',
@@ -247,7 +251,7 @@ describe('runtimeExecutionPreparationInput', () => {
           {
             name: 'review',
             source: 'compiled-artifact',
-            path: '.collab.artifact/assistant-hooks/review.ts',
+            path: 'artifacts/loop-architecture/hooks/validation.md',
             trigger: 'workflow_event',
           },
         ],

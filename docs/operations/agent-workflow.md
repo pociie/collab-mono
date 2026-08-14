@@ -315,10 +315,12 @@ originating chat. Deliver only `hitl_required`, `review_ready`, `completed`, or
 event revision. A chat reply is evidence until the owning gate records a fresh
 digest-bound human decision packet.
 
-Store mutable callback mappings and active state under ignored
-`.collab/memory/**`. Store only sanitized immutable execution bindings,
-delivery/notification receipts, and bundle manifests under tracked
-`.collab/artifacts/**` as generated evidence.
+Store mutable callback mappings and active state under private-by-default
+`.collab/memory/**`. A sanitized portable projection may be published only
+under tracked `.collab/memory/shared/**` after workspace-memory inventory and
+fitness validation; it remains non-authoritative. Store sanitized immutable
+execution bindings, delivery/notification receipts, and bundle manifests under
+tracked `.collab/artifacts/**` as generated evidence.
 
 During implementation:
 

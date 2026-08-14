@@ -57,9 +57,9 @@ export function sourceStructureDecisionPacketFromSourceStructurePacket(
     ? 'manual-review-required'
     : 'defer-until-anchor-evidence-passes';
   const reviewArtifacts = options.reviewArtifacts ?? [
-    `resources/artifacts/design-editor/runs/${packet.runId}/source-structure-packet.json`,
-    `resources/artifacts/design-editor/runs/${packet.runId}/source-structure-map.json`,
-    `resources/artifacts/design-editor/runs/${packet.runId}/structural-proposal-review-smoke.json`,
+    `.collab/runtime/design-editor/runs/${packet.runId}/source-structure-packet.json`,
+    `.collab/runtime/design-editor/runs/${packet.runId}/source-structure-map.json`,
+    `.collab/runtime/design-editor/runs/${packet.runId}/structural-proposal-review-smoke.json`,
   ];
   const availableDecisions: SourceStructureDecision[] = [
     {

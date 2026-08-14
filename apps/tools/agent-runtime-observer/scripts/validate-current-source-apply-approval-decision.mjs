@@ -7,8 +7,8 @@ const repoRoot = path.resolve(scriptDir, '../../../..');
 const runId =
   process.argv.slice(2).find(arg => !arg.startsWith('--')) ||
   '2026-07-11-figma-settings-evidence-discovery';
-const runDir = `resources/artifacts/design-editor/runs/${runId}`;
-const schemaRoot = 'resources/plan/design/editor-model';
+const runDir = `.collab/runtime/design-editor/runs/${runId}`;
+const schemaRoot = 'docs/plan/design/editor-model';
 const outputJsonPath = `${runDir}/current-source-apply-approval-decision-validation-report.json`;
 const outputMdPath = `${runDir}/current-source-apply-approval-decision-validation-report.md`;
 

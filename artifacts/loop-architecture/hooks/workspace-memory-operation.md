@@ -43,6 +43,10 @@ the active runtime root.
   rechecks ownership, claims, HEAD, dirty state, effects, and validation.
 - Knowledge publication extracts sanitized claims through Knowledge Change
   Publication; an archive is never copied into tracked knowledge.
+- Repository-local publication writes only a new source-namespaced,
+  sanitized projection under `.collab/memory/shared/**`, then runs repository
+  fitness. It never copies live bytes wholesale or changes active runtime
+  state.
 
 ## Report
 

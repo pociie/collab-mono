@@ -13,7 +13,7 @@ const url =
   args.find(arg => arg.startsWith('http')) ||
   process.env.DESIGN_EDITOR_TOOL_URL ||
   'http://127.0.0.1:5180/';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'tools-design-editor-shell-smoke.json');
 const screenshotPath = path.join(runDir, 'tools-design-editor-shell-smoke.png');
 const tabletScreenshotPath = path.join(runDir, 'tools-design-editor-shell-tablet-smoke.png');

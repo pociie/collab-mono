@@ -43,8 +43,8 @@ function parseArgs(argv) {
 }
 
 const { runId, selectedDecisionId, exportProposal } = parseArgs(args);
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
-const approvalArtifactPath = `resources/artifacts/design-editor/runs/${runId}/source-apply-approval.json`;
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
+const approvalArtifactPath = `.collab/runtime/design-editor/runs/${runId}/source-apply-approval.json`;
 
 function assert(condition, message) {
   if (!condition) {
@@ -293,8 +293,8 @@ const recommendedDecision = currentApprovalBlocked
 const reviewArtifacts = [
   ...new Set([
     ...(approval.reviewArtifacts || []),
-    `resources/artifacts/design-editor/runs/${runId}/source-apply-work-report.json`,
-    `resources/artifacts/design-editor/runs/${runId}/current-source-apply-approval-decision-packet.json`,
+    `.collab/runtime/design-editor/runs/${runId}/source-apply-work-report.json`,
+    `.collab/runtime/design-editor/runs/${runId}/current-source-apply-approval-decision-packet.json`,
   ]),
 ];
 

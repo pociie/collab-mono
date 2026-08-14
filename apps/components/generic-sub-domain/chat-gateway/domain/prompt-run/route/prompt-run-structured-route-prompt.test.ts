@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PromptRunStructuredRoutePrompt,
-} from './prompt-run-structured-route-prompt.js';
-import type {
-  PromptRunRoutingContext,
-} from '../context/prompt-run-routing-context-types.js';
+import { PromptRunStructuredRoutePrompt } from './prompt-run-structured-route-prompt.js';
+import type { PromptRunRoutingContext } from '../context/prompt-run-routing-context-types.js';
 
 const context: PromptRunRoutingContext = {
   request: {
     content: '리팩토링 계획을 세워줘',
-    attachments: [{
-      name: 'plan.md',
-      path: 'resources/plan/example.md',
-      mimeType: 'text/markdown',
-    }],
+    attachments: [
+      {
+        name: 'plan.md',
+        path: 'docs/plan/example.md',
+        mimeType: 'text/markdown',
+      },
+    ],
     contextRefKinds: ['plan', 'workspace_file'],
   },
   workspace: {
@@ -51,7 +49,7 @@ const context: PromptRunRoutingContext = {
     provider: 'lightrag',
     mode: 'local',
     documents: Array.from({ length: 6 }, (_, index) => ({
-      sourcePath: `resources/plan/${index}.md`,
+      sourcePath: `docs/plan/${index}.md`,
       kind: 'plan',
       title: `Plan ${index}`,
       score: 0.8,

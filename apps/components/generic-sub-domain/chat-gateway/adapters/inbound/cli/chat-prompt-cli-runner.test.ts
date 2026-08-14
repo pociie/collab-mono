@@ -16,11 +16,7 @@ describe('runChatPromptCli', () => {
     const stderr = bufferWriter();
 
     const exitCode = await runChatPromptCli({
-      argv: [
-        '--content', '안녕',
-        '--provider', 'openai',
-        '--model', 'gpt-test',
-      ],
+      argv: ['--content', '안녕', '--provider', 'openai', '--model', 'gpt-test'],
       io: {
         cwd: '/repo',
         env: {},
@@ -119,28 +115,41 @@ describe('runChatPromptCli', () => {
           }),
           loadedContext: [
             { kind: 'workspace_root', label: 'repo', path: '/repo' },
-            { kind: 'workspace_file', label: 'plan', path: '/repo/plan.md', excerpt: 'large excerpt' },
-          ],
-          skills: [{
-            name: 'react',
-            source: 'compiled-artifact',
-            packageRef: 'file://.collab.artifact/skills/react',
-            descriptorPath: '.collab.artifact/skills/react/SKILL.md',
-          }],
-          mcps: [{
-            name: 'docs',
-            capabilitySnapshot: {
-              tools: ['search_docs'],
-              resources: [],
-              prompts: [],
+            {
+              kind: 'workspace_file',
+              label: 'plan',
+              path: '/repo/plan.md',
+              excerpt: 'large excerpt',
             },
-          }],
-          assistantHooks: [{
-            name: 'review',
-            source: 'compiled-artifact',
-            trigger: 'before_response',
-            path: '.collab.artifact/assistant-hooks/review.ts',
-          }],
+          ],
+          skills: [
+            {
+              name: 'react',
+              source: 'compiled-artifact',
+              packageRef:
+                'file://artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation',
+              descriptorPath:
+                'artifacts/agent-loop/design/frontend-design-source/skill/frontend-design-source-loop-operation/SKILL.md',
+            },
+          ],
+          mcps: [
+            {
+              name: 'docs',
+              capabilitySnapshot: {
+                tools: ['search_docs'],
+                resources: [],
+                prompts: [],
+              },
+            },
+          ],
+          assistantHooks: [
+            {
+              name: 'review',
+              source: 'compiled-artifact',
+              trigger: 'before_response',
+              path: 'artifacts/loop-architecture/hooks/validation.md',
+            },
+          ],
           initScripts: ['compiled-artifact:initScript'],
           artifactPolicies: {
             source: 'compiled-artifact',
@@ -164,7 +173,8 @@ describe('runChatPromptCli', () => {
         event: {
           kind: 'phase_requirement',
           status: 'running',
-          summary: 'phase=phase-review · decision=review_required · roles=2 · artifacts=1 · interruptions=0 · findings=2',
+          summary:
+            'phase=phase-review · decision=review_required · roles=2 · artifacts=1 · interruptions=0 · findings=2',
           detail: {
             phaseId: 'phase-review',
             phaseName: 'Review',
@@ -189,14 +199,22 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', '계획 문서를 분류해줘',
-          '--workspace', '.',
-          '--provider', 'openai',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-1',
-          '--scenario', 'workspace_ui_plan',
-          '--plan', 'resources/plan/workspace-ui-design.md',
+          '--content',
+          '계획 문서를 분류해줘',
+          '--workspace',
+          '.',
+          '--provider',
+          'openai',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-1',
+          '--scenario',
+          'workspace_ui_plan',
+          '--plan',
+          'docs/plan/workspace-ui-design.md',
         ],
         io: {
           cwd: '/repo',
@@ -298,7 +316,7 @@ describe('runChatPromptCli', () => {
       expect(evidence).toMatchObject({
         runId: 'run-1',
         scenarioId: 'workspace_ui_plan',
-        plan: 'resources/plan/workspace-ui-design.md',
+        plan: 'docs/plan/workspace-ui-design.md',
         execution: {
           executionSurface: 'local_cli',
           finalEventKind: 'chat_reply',
@@ -390,7 +408,13 @@ describe('runChatPromptCli', () => {
             }),
           ],
           finalOutputExcerpt: '분류 결과',
-          chatTraceEventLabels: ['chat_trace_event', 'runtime_manifest_snapshot', 'run_trace_event', 'reply_delta', 'chat_reply'],
+          chatTraceEventLabels: [
+            'chat_trace_event',
+            'runtime_manifest_snapshot',
+            'run_trace_event',
+            'reply_delta',
+            'chat_reply',
+          ],
         },
         conversationCheckpoint: {
           routeKind: 'model_response',
@@ -456,14 +480,22 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'CLI 실행 실패를 분류해줘',
-          '--workspace', '.',
-          '--provider', 'openai',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-1',
-          '--scenario', 'cli_work_directory_edit_smoke',
-          '--plan', 'prompt://cli_work_directory_edit_smoke',
+          '--content',
+          'CLI 실행 실패를 분류해줘',
+          '--workspace',
+          '.',
+          '--provider',
+          'openai',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-1',
+          '--scenario',
+          'cli_work_directory_edit_smoke',
+          '--plan',
+          'prompt://cli_work_directory_edit_smoke',
         ],
         io: {
           cwd: '/repo',
@@ -508,14 +540,22 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', '환경 실패를 evidence로 남겨줘',
-          '--workspace', '.',
-          '--provider', 'openai',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-env-unavailable',
-          '--scenario', 'team_settings_unavailable',
-          '--plan', 'prompt://team_settings_unavailable',
+          '--content',
+          '환경 실패를 evidence로 남겨줘',
+          '--workspace',
+          '.',
+          '--provider',
+          'openai',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-env-unavailable',
+          '--scenario',
+          'team_settings_unavailable',
+          '--plan',
+          'prompt://team_settings_unavailable',
         ],
         io: {
           cwd: '/repo',
@@ -611,16 +651,18 @@ describe('runChatPromptCli', () => {
             routeId: 'route-1',
             status: 'waiting',
             source: 'gateway_internal_projection',
-            interruptions: [{
-              kind: 'runtime_policy_interruption',
-              owner: 'agent_runtime',
-              summary: 'A2A was requested without a complete contract.',
-              evidenceRefs: [
-                'policy:runtime-collaboration-policy',
-                'rejected:a2a_missing_contract',
-              ],
-              resumeRefs: ['runtime_policy_review'],
-            }],
+            interruptions: [
+              {
+                kind: 'runtime_policy_interruption',
+                owner: 'agent_runtime',
+                summary: 'A2A was requested without a complete contract.',
+                evidenceRefs: [
+                  'policy:runtime-collaboration-policy',
+                  'rejected:a2a_missing_contract',
+                ],
+                resumeRefs: ['runtime_policy_review'],
+              },
+            ],
           },
         },
       });
@@ -633,10 +675,7 @@ describe('runChatPromptCli', () => {
             requestedMode: 'a2a_policy_controlled',
             selectedMode: 'local_phase_execution',
             a2aEligibility: 'interruption_required',
-            rejectedReasons: [
-              'a2a_not_justified',
-              'a2a_missing_contract',
-            ],
+            rejectedReasons: ['a2a_not_justified', 'a2a_missing_contract'],
             contractCount: 0,
             riskControlCount: 0,
             rejectedReasonCount: 2,
@@ -651,13 +690,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'A2A 하드닝 여부를 판단해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-a2a-policy',
-          '--scenario', 'a2a_policy_interruption_review',
-          '--plan', 'prompt://a2a_policy_interruption_review',
+          '--content',
+          'A2A 하드닝 여부를 판단해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-a2a-policy',
+          '--scenario',
+          'a2a_policy_interruption_review',
+          '--plan',
+          'prompt://a2a_policy_interruption_review',
         ],
         io: {
           cwd: '/repo',
@@ -768,20 +814,23 @@ describe('runChatPromptCli', () => {
         event: {
           kind: 'a2a_reviewer_lifecycle',
           status: 'running',
-          summary: 'scenario=p4 · decision=stopped_repeated_fingerprint · mode=local_phase_execution',
+          summary:
+            'scenario=p4 · decision=stopped_repeated_fingerprint · mode=local_phase_execution',
           detail: {
             scenarioId: 'p4_plan_loop_composition_local_phase_insufficiency',
             mode: 'local_phase_execution',
             decision: 'stopped_repeated_fingerprint',
             runtimeBehavior: 'report_only',
             publicSurfaceImpact: 'none',
-            roles: [{
-              roleId: 'business_flow_reviewer',
-              purpose: 'raw reviewer purpose must not be copied',
-              evidenceRefs: ['tmp/harness/next-action-current.json'],
-              expectedResponseContract: 'structured finding report only',
-              timeoutBehavior: 'return unresolved finding before budget is exceeded',
-            }],
+            roles: [
+              {
+                roleId: 'business_flow_reviewer',
+                purpose: 'raw reviewer purpose must not be copied',
+                evidenceRefs: ['tmp/harness/next-action-current.json'],
+                expectedResponseContract: 'structured finding report only',
+                timeoutBehavior: 'return unresolved finding before budget is exceeded',
+              },
+            ],
             roleCount: 1,
             evidenceRefs: ['tmp/harness/next-action-current.json'],
             controls: {
@@ -816,13 +865,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'A2A lifecycle trace를 요약해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-a2a-lifecycle',
-          '--scenario', 'a2a_reviewer_lifecycle_trace_summary',
-          '--plan', 'prompt://a2a_reviewer_lifecycle_trace_summary',
+          '--content',
+          'A2A lifecycle trace를 요약해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-a2a-lifecycle',
+          '--scenario',
+          'a2a_reviewer_lifecycle_trace_summary',
+          '--plan',
+          'prompt://a2a_reviewer_lifecycle_trace_summary',
         ],
         io: {
           cwd: '/repo',
@@ -982,13 +1038,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'A2A synthesis trace를 요약해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-a2a-synthesis',
-          '--scenario', 'a2a_reviewer_worker_synthesis_trace_summary',
-          '--plan', 'prompt://a2a_reviewer_worker_synthesis_trace_summary',
+          '--content',
+          'A2A synthesis trace를 요약해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-a2a-synthesis',
+          '--scenario',
+          'a2a_reviewer_worker_synthesis_trace_summary',
+          '--plan',
+          'prompt://a2a_reviewer_worker_synthesis_trace_summary',
         ],
         io: {
           cwd: '/repo',
@@ -1070,14 +1133,22 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', '계획 문서를 분류해줘',
-          '--workspace', '.',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-1',
-          '--scenario', 'workspace_ui_plan',
-          '--plan', 'resources/plan/workspace-ui-design.md',
+          '--content',
+          '계획 문서를 분류해줘',
+          '--workspace',
+          '.',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-1',
+          '--scenario',
+          'workspace_ui_plan',
+          '--plan',
+          'docs/plan/workspace-ui-design.md',
         ],
         io: {
           cwd: '/repo',
@@ -1099,7 +1170,9 @@ describe('runChatPromptCli', () => {
       };
 
       expect(exitCode).toBe(0);
-      expect(evidence.capturedEvidence.missingOrMalformedEvidence).toBe('selected_route_not_emitted');
+      expect(evidence.capturedEvidence.missingOrMalformedEvidence).toBe(
+        'selected_route_not_emitted',
+      );
       expect(evidence.conversationCheckpoint.fitFindings).toEqual([
         expect.objectContaining({ finding: 'selected_route_not_emitted' }),
       ]);
@@ -1158,13 +1231,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', '요약해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-tools',
-          '--scenario', 'general_harness_status_answer',
-          '--plan', 'prompt://general_harness_status_answer',
+          '--content',
+          '요약해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-tools',
+          '--scenario',
+          'general_harness_status_answer',
+          '--plan',
+          'prompt://general_harness_status_answer',
         ],
         io: {
           cwd: '/repo',
@@ -1248,13 +1328,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'memo.md를 수정해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-approval',
-          '--scenario', 'memo_patch_apply_with_target_dir',
-          '--plan', 'prompt://memo_patch_apply_with_target_dir',
+          '--content',
+          'memo.md를 수정해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-approval',
+          '--scenario',
+          'memo_patch_apply_with_target_dir',
+          '--plan',
+          'prompt://memo_patch_apply_with_target_dir',
         ],
         io: {
           cwd: '/repo',
@@ -1373,17 +1460,28 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', '이 work 디렉터리 문서를 점검하고 필요한 개선을 적용해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--workspace', 'docs/plan/harness/harness-develop-loop/patch/work/run-cli-edit',
-          '--target-dir', '.',
-          '--file', 'README.md',
-          '--task', 'run-cli-edit:patch-work-edit',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-cli-edit',
-          '--scenario', 'cli_work_directory_edit_smoke',
-          '--plan', 'prompt://cli_work_directory_edit_smoke',
+          '--content',
+          '이 work 디렉터리 문서를 점검하고 필요한 개선을 적용해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--workspace',
+          'docs/plan/harness/harness-develop-loop/patch/work/run-cli-edit',
+          '--target-dir',
+          '.',
+          '--file',
+          'README.md',
+          '--task',
+          'run-cli-edit:patch-work-edit',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-cli-edit',
+          '--scenario',
+          'cli_work_directory_edit_smoke',
+          '--plan',
+          'prompt://cli_work_directory_edit_smoke',
         ],
         io: {
           cwd: '/repo',
@@ -1513,13 +1611,20 @@ describe('runChatPromptCli', () => {
     try {
       const exitCode = await runChatPromptCli({
         argv: [
-          '--content', 'memo.md를 수정해줘',
-          '--provider', 'codex',
-          '--model', 'gpt-test',
-          '--evidence-json', evidencePath,
-          '--patch-run-id', 'run-context',
-          '--scenario', 'memo_patch_apply_with_target_dir',
-          '--plan', 'prompt://memo_patch_apply_with_target_dir',
+          '--content',
+          'memo.md를 수정해줘',
+          '--provider',
+          'codex',
+          '--model',
+          'gpt-test',
+          '--evidence-json',
+          evidencePath,
+          '--patch-run-id',
+          'run-context',
+          '--scenario',
+          'memo_patch_apply_with_target_dir',
+          '--plan',
+          'prompt://memo_patch_apply_with_target_dir',
         ],
         io: {
           cwd: '/repo',

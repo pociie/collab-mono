@@ -10,7 +10,7 @@ const reactUrl = process.env.COLLAB_DESIGN_EDITOR_SMOKE_WEB_URL || 'http://127.0
 const adminApi = process.env.COLLAB_DESIGN_EDITOR_SMOKE_ADMIN_API || 'http://127.0.0.1:3104';
 const toolOrigin = process.env.COLLAB_DESIGN_EDITOR_SMOKE_TOOL_ORIGIN || 'http://127.0.0.1:5281';
 const userId = process.env.COLLAB_DESIGN_EDITOR_SMOKE_USER_ID || 'local.design';
-const runDir = path.join(repoRoot, 'resources/artifacts/design-editor/runs', runId);
+const runDir = path.join(repoRoot, '.collab/runtime/design-editor/runs', runId);
 const reportPath = path.join(runDir, 'react-authenticated-design-editor-launch-smoke.json');
 const screenshotPath = path.join(runDir, 'react-authenticated-design-editor-launch-smoke.png');
 

@@ -41,6 +41,10 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   `.collab/memory` across worktrees, use the workspace-memory operation
   contract; preserve source namespaces and never merge peer memory into the
   active runtime root or infer completion from Orca, Git, or file state.
+- Before publishing `.collab/memory/shared/**`, run metadata-only workspace-memory
+  inventory and repository fitness. Keep all other `.collab/memory/**` content
+  local; shared projections must be sanitized, portable, source-namespaced, and
+  non-authoritative.
 - A selected multi-phase plan must give every executable phase its own plan
   document; the roadmap is ordering context, not an execution contract.
 - Keep mutable phase state outside `docs/plan/**`. Advance a phase only from a

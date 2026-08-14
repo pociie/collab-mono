@@ -25,7 +25,6 @@ const workspaceSpecifierPrefixes = [
   'e2e/',
   'docs/',
   'artifacts/',
-  'resources/',
 ];
 
 const failures = [];

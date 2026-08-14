@@ -1,7 +1,4 @@
-export type RuntimeExecutionSurface =
-  | 'local_cli'
-  | 'openai_agents_sdk'
-  | 'strands_agents_sdk';
+export type RuntimeExecutionSurface = 'local_cli' | 'openai_agents_sdk' | 'strands_agents_sdk';
 
 export interface RuntimeFilesystemToolPolicy {
   readonly fileRead?: 'disabled' | 'workspaceOnly' | 'approvedRoots' | 'allowedRoots';
@@ -11,14 +8,16 @@ export interface RuntimeFilesystemToolPolicy {
   readonly providerNativeTools?: 'disabled' | 'restricted' | 'allowed';
 }
 
-export type RuntimeFilesystemAccessMode =
-  | 'read_only'
-  | 'proposal_only'
-  | 'workspace_write';
+export type RuntimeFilesystemAccessMode = 'read_only' | 'proposal_only' | 'workspace_write';
 
 export type SandboxPathDecision =
   | { readonly decision: 'allow'; readonly root: string; readonly target: string }
-  | { readonly decision: 'block'; readonly target: string; readonly reason: string; readonly labels: readonly string[] };
+  | {
+      readonly decision: 'block';
+      readonly target: string;
+      readonly reason: string;
+      readonly labels: readonly string[];
+    };
 
 export interface ExecutionSurfaceSandboxPolicy {
   readonly surface?: RuntimeExecutionSurface | 'workflow_ai_client';
@@ -53,14 +52,18 @@ function cloneMount(mount: RuntimeFilesystemMount): RuntimeFilesystemMount {
   return { ...mount };
 }
 
-function cloneExecutionPolicy(policy: ExecutionSurfaceSandboxPolicy): ExecutionSurfaceSandboxPolicy {
+function cloneExecutionPolicy(
+  policy: ExecutionSurfaceSandboxPolicy,
+): ExecutionSurfaceSandboxPolicy {
   return {
     ...policy,
     allowedExecutables: [...policy.allowedExecutables],
   };
 }
 
-function cloneSandboxPolicy(policy: RuntimeFilesystemSandboxPolicy): RuntimeFilesystemSandboxPolicy {
+function cloneSandboxPolicy(
+  policy: RuntimeFilesystemSandboxPolicy,
+): RuntimeFilesystemSandboxPolicy {
   return {
     ...policy,
     readRoots: [...policy.readRoots],
@@ -177,7 +180,9 @@ function resolvePath(...parts: string[]): string {
     const normalized = normalizeSeparators(part);
     resolved = isAbsolutePath(normalized)
       ? normalized
-      : resolved ? `${resolved}/${normalized}` : normalized;
+      : resolved
+        ? `${resolved}/${normalized}`
+        : normalized;
   }
   return normalizePath(resolved || '.');
 }
@@ -199,25 +204,35 @@ function relativePath(root: string, target: string): string {
   const fromParts = from.slice(fromRoot.length).split('/').filter(Boolean);
   const toParts = to.slice(toRoot.length).split('/').filter(Boolean);
   let shared = 0;
-  while (shared < fromParts.length && shared < toParts.length && fromParts[shared] === toParts[shared]) {
+  while (
+    shared < fromParts.length &&
+    shared < toParts.length &&
+    fromParts[shared] === toParts[shared]
+  ) {
     shared += 1;
   }
-  return [
-    ...Array.from({ length: fromParts.length - shared }, () => '..'),
-    ...toParts.slice(shared),
-  ].join('/') || '';
+  return (
+    [
+      ...Array.from({ length: fromParts.length - shared }, () => '..'),
+      ...toParts.slice(shared),
+    ].join('/') || ''
+  );
 }
 
 function compactRoots(...roots: Array<string | undefined>): string[] {
-  return [...new Set(
-    roots
-      .map(root => root?.trim())
-      .filter((root): root is string => Boolean(root))
-      .map(root => resolvePath(root)),
-  )];
+  return [
+    ...new Set(
+      roots
+        .map(root => root?.trim())
+        .filter((root): root is string => Boolean(root))
+        .map(root => resolvePath(root)),
+    ),
+  ];
 }
 
-function accessModeFor(policy: RuntimeFilesystemToolPolicy | undefined): RuntimeFilesystemAccessMode {
+function accessModeFor(
+  policy: RuntimeFilesystemToolPolicy | undefined,
+): RuntimeFilesystemAccessMode {
   if (allowsWorkspaceWrite(policy)) return 'workspace_write';
   if (policy?.workspaceEdit === 'proposalOnly') return 'proposal_only';
   return 'read_only';
@@ -227,7 +242,9 @@ function allowsWorkspaceWrite(policy: RuntimeFilesystemToolPolicy | undefined): 
   return policy?.workspaceEdit === 'allowed';
 }
 
-function workspaceMountAccess(policy: RuntimeFilesystemToolPolicy | undefined): RuntimeFilesystemMountAccess {
+function workspaceMountAccess(
+  policy: RuntimeFilesystemToolPolicy | undefined,
+): RuntimeFilesystemMountAccess {
   return allowsWorkspaceWrite(policy) ? 'agent_write' : 'read_only';
 }
 
@@ -294,15 +311,23 @@ function uniqueMounts(
 ): readonly RuntimeFilesystemMount[] {
   return mounts
     .filter((mount): mount is RuntimeFilesystemMount => Boolean(mount))
-    .filter((mount, index, all) => (
-      all.findIndex(candidate => candidate.kind === mount.kind && candidate.root === mount.root) === index
-    ));
+    .filter(
+      (mount, index, all) =>
+        all.findIndex(
+          candidate => candidate.kind === mount.kind && candidate.root === mount.root,
+        ) === index,
+    );
 }
 
 export class RuntimeFilesystemSandboxPolicyResolver {
   resolve(input: ResolveRuntimeFilesystemSandboxInput): RuntimeFilesystemSandboxPolicy {
-    const resolvedWorkspaceRoot = input.workspaceRoot ? resolvePath(input.workspaceRoot) : undefined;
-    const approvedRoots = compactRoots(...(input.toolPolicy?.approvedRoots ?? []), resolvedWorkspaceRoot);
+    const resolvedWorkspaceRoot = input.workspaceRoot
+      ? resolvePath(input.workspaceRoot)
+      : undefined;
+    const approvedRoots = compactRoots(
+      ...(input.toolPolicy?.approvedRoots ?? []),
+      resolvedWorkspaceRoot,
+    );
     const artifactRoot = input.artifactRoot ? resolvePath(input.artifactRoot) : undefined;
     const sessionRoot = input.sessionRoot ? resolvePath(input.sessionRoot) : undefined;
     const tempRoot = input.tempRoot ? resolvePath(input.tempRoot) : undefined;
@@ -363,17 +388,19 @@ export class RuntimeFilesystemSandboxPolicyResolver {
       }),
       ...input.approvedRoots
         .filter(root => root !== input.workspaceRoot)
-        .map(root => mountFor({
-          kind: 'approved_root' as const,
-          root,
-          access: 'read_only' as const,
-          description: 'Additional user-approved context root.',
-        })),
+        .map(root =>
+          mountFor({
+            kind: 'approved_root' as const,
+            root,
+            access: 'read_only' as const,
+            description: 'Additional user-approved context root.',
+          }),
+        ),
       mountFor({
         kind: 'artifact',
         root: input.artifactRoot,
         access: 'read_only',
-        description: 'User-managed .collab.artifact agent, skill, MCP, and hook definitions.',
+        description: 'Sanitized immutable execution evidence under .collab/artifacts.',
       }),
       mountFor({
         kind: 'session',
@@ -394,9 +421,7 @@ export class RuntimeFilesystemSandboxPolicyResolver {
 export class RuntimeFilesystemMountInventory {
   private constructor(private readonly mountsValue: readonly RuntimeFilesystemMount[]) {}
 
-  static fromPolicy(
-    policy?: RuntimeFilesystemSandboxPolicy,
-  ): RuntimeFilesystemMountInventory {
+  static fromPolicy(policy?: RuntimeFilesystemSandboxPolicy): RuntimeFilesystemMountInventory {
     return new RuntimeFilesystemMountInventory((policy?.mounts ?? []).map(cloneMount));
   }
 
@@ -433,21 +458,15 @@ export class SandboxPathAccess {
   }
 
   root(): string | undefined {
-    return this.decision.decision === 'allow'
-      ? this.decision.root
-      : undefined;
+    return this.decision.decision === 'allow' ? this.decision.root : undefined;
   }
 
   reason(): string | undefined {
-    return this.decision.decision === 'block'
-      ? this.decision.reason
-      : undefined;
+    return this.decision.decision === 'block' ? this.decision.reason : undefined;
   }
 
   labels(): readonly string[] {
-    return this.decision.decision === 'block'
-      ? [...this.decision.labels]
-      : [];
+    return this.decision.decision === 'block' ? [...this.decision.labels] : [];
   }
 
   snapshot(): SandboxPathDecision {
@@ -476,28 +495,34 @@ export class RuntimeFilesystemSandbox {
   decideRead(targetPath: string): SandboxPathDecision {
     const target = this.resolveTarget(targetPath, this.policy.readRoots);
     const root = this.policy.readRoots.find(candidate => pathWithin(candidate, target));
-    return root ? this.decideWithinRoot(target, root) : {
-      decision: 'block',
-      target,
-      reason: 'path is outside runtime sandbox read roots',
-      labels: ['sandbox:path_outside_read_roots'],
-    };
+    return root
+      ? this.decideWithinRoot(target, root)
+      : {
+          decision: 'block',
+          target,
+          reason: 'path is outside runtime sandbox read roots',
+          labels: ['sandbox:path_outside_read_roots'],
+        };
   }
 
   decideWrite(targetPath: string): SandboxPathDecision {
     const target = this.resolveTarget(targetPath, this.policy.writeRoots);
     const root = this.policy.writeRoots.find(candidate => pathWithin(candidate, target));
-    return root ? this.decideWithinRoot(target, root) : {
-      decision: 'block',
-      target,
-      reason: 'path is outside runtime sandbox write roots',
-      labels: ['sandbox:path_outside_write_roots'],
-    };
+    return root
+      ? this.decideWithinRoot(target, root)
+      : {
+          decision: 'block',
+          target,
+          reason: 'path is outside runtime sandbox write roots',
+          labels: ['sandbox:path_outside_write_roots'],
+        };
   }
 
   allowsExecutable(executable: string): boolean {
     const name = pathBasename(executable);
-    return this.policy.execution.allowedExecutables.some(allowed => allowed === name || allowed === executable);
+    return this.policy.execution.allowedExecutables.some(
+      allowed => allowed === name || allowed === executable,
+    );
   }
 
   mountForPath(targetPath: string): RuntimeFilesystemMount | undefined {
@@ -557,8 +582,9 @@ export class RuntimeFilesystemSandbox {
   }
 
   private mountInstructions(): string[] {
-    const mounts = this.policy.mounts
-      .map(mount => `- ${mount.kind} (${mount.access}): ${mount.root} — ${mount.description}`);
+    const mounts = this.policy.mounts.map(
+      mount => `- ${mount.kind} (${mount.access}): ${mount.root} — ${mount.description}`,
+    );
     return mounts.length > 0 ? ['Runtime mounts:', ...mounts] : [];
   }
 }

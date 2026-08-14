@@ -110,7 +110,7 @@ describe('agent runtime observer image generation composition', () => {
       await readFile(
         join(
           workspaceRoot,
-          'resources/artifacts/design-editor/runs/run-a/image-generation-operations.json',
+          '.collab/runtime/design-editor/runs/run-a/image-generation-operations.json',
         ),
         'utf8',
       ),
@@ -306,7 +306,7 @@ describe('agent runtime observer image generation composition', () => {
       await readFile(
         join(
           workspaceRoot,
-          'resources/artifacts/design-editor/runs/run-a/image-generation-operations.json',
+          '.collab/runtime/design-editor/runs/run-a/image-generation-operations.json',
         ),
         'utf8',
       ),
@@ -332,7 +332,7 @@ describe('agent runtime observer image generation composition', () => {
     expect(
       (
         await readdir(
-          join(workspaceRoot, 'resources/artifacts/design-editor/runs/run-a/image-concepts'),
+          join(workspaceRoot, '.collab/runtime/design-editor/runs/run-a/image-concepts'),
         )
       ).filter(filename => filename.endsWith('.png')),
     ).toHaveLength(4);
@@ -340,7 +340,7 @@ describe('agent runtime observer image generation composition', () => {
 
   it('hydrates a selected durable image into pixel-conditioned follow-up edit requests', async () => {
     const workspaceRoot = await fixtureWorkspace();
-    const runDir = join(workspaceRoot, 'resources/artifacts/design-editor/runs/run-a');
+    const runDir = join(workspaceRoot, '.collab/runtime/design-editor/runs/run-a');
     const referenceBytes = pngBytes(1280, 800, 'ascending');
     await mkdir(join(runDir, 'image-concepts'), { recursive: true });
     await writeFile(join(runDir, 'image-concepts/reference.png'), referenceBytes);
@@ -488,7 +488,7 @@ describe('agent runtime observer image generation composition', () => {
     const governance = new FileTransactionalImageGenerationGovernance({
       ledgerPath: join(
         workspaceRoot,
-        'resources/artifacts/design-editor/runs/run-a/image-generation-governance-ledger.json',
+        '.collab/runtime/design-editor/runs/run-a/image-generation-governance-ledger.json',
       ),
       maxCostMinor: 100,
       quotaUnits: 100,
@@ -587,7 +587,7 @@ describe('agent runtime observer image generation composition', () => {
       await readFile(
         join(
           workspaceRoot,
-          'resources/artifacts/design-editor/runs/run-a/image-generation-operations.json',
+          '.collab/runtime/design-editor/runs/run-a/image-generation-operations.json',
         ),
         'utf8',
       ),
@@ -639,7 +639,7 @@ describe('agent runtime observer image generation composition', () => {
 async function fixtureWorkspace(): Promise<string> {
   const workspaceRoot = await mkdtemp(join(tmpdir(), 'observer-image-e2e-'));
   roots.push(workspaceRoot);
-  const runDir = join(workspaceRoot, 'resources/artifacts/design-editor/runs/run-a');
+  const runDir = join(workspaceRoot, '.collab/runtime/design-editor/runs/run-a');
   await mkdir(runDir, { recursive: true });
   const model: EditableDesignModel = {
     schemaVersion: 'design-editor/editable-design-model/v1',
