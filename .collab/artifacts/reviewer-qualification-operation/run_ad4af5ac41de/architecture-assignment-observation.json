@@ -76,6 +76,9 @@
     {
       "objectiveId": "ARCH-001",
       "methods": ["examine", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess bounded stakeholder and review scope.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-001"],
       "evidenceRefs": ["msg_56e24de54f10#commands"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-001",
@@ -85,6 +88,9 @@
     {
       "objectiveId": "ARCH-002",
       "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess responsibility-chain separation.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-002"],
       "evidenceRefs": ["msg_56e24de54f10#ARCH-Q-04"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-002",
@@ -94,6 +100,9 @@
     {
       "objectiveId": "ARCH-003",
       "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess provider substitution and opaque bindings.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-003"],
       "evidenceRefs": ["msg_56e24de54f10#bindings"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-003",
@@ -103,6 +112,9 @@
     {
       "objectiveId": "ARCH-004",
       "methods": ["examine", "test"],
+      "depth": "focused_adversarial",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess schema and compatibility enforcement.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-004"],
       "evidenceRefs": ["msg_56e24de54f10#ARCH-Q-01"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-004",
@@ -112,6 +124,9 @@
     {
       "objectiveId": "ARCH-005",
       "methods": ["examine", "test"],
+      "depth": "focused_adversarial",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess unknown, malformed, freshness, and scope semantics.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-005"],
       "evidenceRefs": ["msg_56e24de54f10#ARCH-Q-02", "msg_56e24de54f10#ARCH-Q-03"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-005",
@@ -121,6 +136,9 @@
     {
       "objectiveId": "ARCH-006",
       "methods": ["scenario_analysis"],
+      "depth": "focused",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess local speed versus evidence integrity tradeoffs.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-006"],
       "evidenceRefs": ["msg_56e24de54f10#tradeoff"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-006",
@@ -130,6 +148,9 @@
     {
       "objectiveId": "ARCH-007",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess lifecycle and receipt convergence.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-007"],
       "evidenceRefs": ["msg_56e24de54f10#ARCH-Q-04"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-007",
@@ -139,6 +160,9 @@
     {
       "objectiveId": "ARCH-008",
       "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "activated_objective_complete",
+      "scenarioSummary": "Assess decision-to-evidence traceability.",
       "scenarioRefs": ["msg_56e24de54f10#ARCH-008"],
       "evidenceRefs": ["msg_56e24de54f10#ARCH-Q-01", "msg_56e24de54f10#ARCH-Q-04"],
       "observedResultRef": "msg_56e24de54f10#performedObjectives/ARCH-008",

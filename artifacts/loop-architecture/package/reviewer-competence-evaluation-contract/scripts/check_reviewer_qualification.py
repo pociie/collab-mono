@@ -69,6 +69,7 @@ def _resolved_assignment(
         "ref": str(path),
         "digest": digest,
         "decision": result["decision"],
+        "lens": packet.get("lens") if isinstance(packet, dict) else None,
         "subject": packet.get("subject") if isinstance(packet, dict) else None,
         "runtimeIdentityRef": runtime.get("identityRef"),
         "taskRef": provenance.get("taskRef"),

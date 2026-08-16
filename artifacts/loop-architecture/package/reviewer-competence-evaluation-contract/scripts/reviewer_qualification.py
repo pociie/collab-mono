@@ -76,6 +76,12 @@ def _object_shape(packet: Any, allowed: set[str], required: set[str] | None = No
     return findings
 
 
+def _add_shape(
+    findings: set[str], prefix: str, value: Any, allowed: set[str], required: set[str] | None = None
+) -> None:
+    findings.update(f"{prefix}_{code}" for code in _object_shape(value, allowed, required))
+
+
 def _instant(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
@@ -110,12 +116,20 @@ def canonical_candidate_scope(subject: dict[str, Any]) -> str:
     return f"git:{subject.get('commit')}:tree:{subject.get('tree')}"
 
 
-def evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str, Any]:
+def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str, Any]:
     kind = "reviewer-baseline-competence-evaluation/v1"
     if not isinstance(packet, dict) or packet.get("kind") != "reviewer-baseline-competence/v1":
         return _result(kind, "baseline_competence_insufficient", {"invalid_baseline_packet"})
 
     findings = _object_shape(packet, BASELINE_KEYS)
+    for name in ("catalog", "sourceSet", "calibrationDataset"):
+        _add_shape(findings, name, packet.get(name), {"ref", "digest"})
+    _add_shape(findings, "evaluator", packet.get("evaluator"), {"identityRef", "relationToReviewer", "evidenceRefs"})
+    _add_shape(findings, "freshness", packet.get("freshness"), {"state", "evaluatedAt", "validUntil", "invalidationTriggers"})
+    for index, item in enumerate(packet.get("methodCapabilities", []) if isinstance(packet.get("methodCapabilities"), list) else []):
+        _add_shape(findings, f"methodCapabilities_{index}", item, {"method", "exerciseRefs", "evidenceRefs"})
+    for index, item in enumerate(packet.get("competenceClaims", []) if isinstance(packet.get("competenceClaims"), list) else []):
+        _add_shape(findings, f"competenceClaims_{index}", item, {"dimension", "result", "evidenceRefs", "validityBasis"})
     disqualifiers: set[str] = set()
     if packet.get("decisionRequest") != "evaluate_baseline_competence":
         findings.add("baseline_decision_request_invalid")
@@ -193,7 +207,7 @@ def _required_objectives(catalog: Any, lens: str, signals: set[str]) -> dict[str
     }
 
 
-def evaluate_assignment(
+def _evaluate_assignment(
     packet: Any,
     catalog: Any,
     *,
@@ -206,6 +220,50 @@ def evaluate_assignment(
         return _result(kind, "assignment_evidence_insufficient", {"invalid_assignment_packet"})
 
     findings = _object_shape(packet, ASSIGNMENT_KEYS)
+    _add_shape(findings, "subject", packet.get("subject"), {"commit", "tree", "policyDigest", "evidenceBundleDigest"})
+    _add_shape(findings, "catalog", packet.get("catalog"), {"ref", "digest"})
+    _add_shape(findings, "baseline", packet.get("baseline"), {"ref", "digest", "lens", "decision"})
+    _add_shape(
+        findings,
+        "runtime",
+        packet.get("runtime"),
+        {"identityRef", "identityObserverRef", "profileRef", "profileDigest", "identityEvidenceRefs"},
+    )
+    _add_shape(
+        findings,
+        "provenance",
+        packet.get("provenance"),
+        {
+            "assignmentRef", "taskRef", "dispatchRef", "instructionDigest",
+            "acknowledgementRef", "acknowledgedInstructionDigest", "workerStartRef",
+            "outputRef", "outputDigest", "settlementRef",
+        },
+    )
+    _add_shape(findings, "bindings", packet.get("bindings"), {"modelRef", "promptContract", "sourceSet", "harness", "dataset"})
+    bindings_shape = packet.get("bindings", {}) if isinstance(packet.get("bindings"), dict) else {}
+    for name in ("promptContract", "sourceSet", "harness", "dataset"):
+        _add_shape(findings, f"bindings_{name}", bindings_shape.get(name), {"ref", "digest"})
+    for index, item in enumerate(packet.get("objectiveExecutions", []) if isinstance(packet.get("objectiveExecutions"), list) else []):
+        _add_shape(
+            findings,
+            f"objectiveExecutions_{index}",
+            item,
+            {
+                "objectiveId", "methods", "depth", "coverage", "scenarioSummary",
+                "scenarioRefs", "evidenceRefs", "observedResultRef", "result", "limitationIds",
+            },
+        )
+    _add_shape(
+        findings,
+        "relationship",
+        packet.get("relationship"),
+        {
+            "relationToImplementer", "candidateMutation", "candidateAuthorship",
+            "priorImplementationParticipation", "incentiveConflict", "recusalState",
+            "observerRef", "evidenceRefs",
+        },
+    )
+    _add_shape(findings, "freshness", packet.get("freshness"), {"state", "observedAt", "validUntil"})
     disqualifiers: set[str] = set()
     if packet.get("decisionRequest") != "evaluate_assignment_observation":
         findings.add("assignment_decision_request_invalid")
@@ -294,6 +352,8 @@ def evaluate_assignment(
             continue
         if not set(definition.get("requiredMethods", [])).issubset(set(item.get("methods", []))):
             findings.add(f"{objective_id}_performed_methods_incomplete")
+        if not all(isinstance(item.get(name), str) and item.get(name).strip() for name in ("depth", "coverage", "scenarioSummary")):
+            findings.add(f"{objective_id}_method_depth_or_coverage_missing")
         if not item.get("scenarioRefs") or not item.get("evidenceRefs") or not item.get("observedResultRef"):
             findings.add(f"{objective_id}_execution_evidence_missing")
         if item.get("result") in {None, "failed", "unknown"}:
@@ -340,7 +400,7 @@ def evaluate_assignment(
     return _result(kind, decision, {"assignment_execution_structurally_admissible"})
 
 
-def evaluate_pair(
+def _evaluate_pair(
     packet: Any,
     *,
     observed_at: str | None = None,
@@ -350,6 +410,47 @@ def evaluate_pair(
     if not isinstance(packet, dict) or packet.get("kind") != "reviewer-pair-admission/v1":
         return _result(kind, "invalid_packet", {"invalid_pair_packet"})
     shape_findings = _object_shape(packet, PAIR_KEYS)
+    _add_shape(shape_findings, "subject", packet.get("subject"), {"commit", "tree", "policyDigest", "evidenceBundleDigest"})
+    _add_shape(shape_findings, "observations", packet.get("observations"), {"safety", "architecture"})
+    observations_shape = packet.get("observations", {}) if isinstance(packet.get("observations"), dict) else {}
+    for lens in ("safety", "architecture"):
+        _add_shape(
+            shape_findings,
+            f"observations_{lens}",
+            observations_shape.get(lens),
+            {"ref", "digest", "decision", "subject", "runtimeIdentityRef", "taskRef", "dispatchRef"},
+        )
+        item = observations_shape.get(lens, {}) if isinstance(observations_shape.get(lens), dict) else {}
+        _add_shape(
+            shape_findings,
+            f"observations_{lens}_subject",
+            item.get("subject"),
+            {"commit", "tree", "policyDigest", "evidenceBundleDigest"},
+        )
+    _add_shape(shape_findings, "pairCorrelations", packet.get("pairCorrelations"), AXES)
+    correlations_shape = packet.get("pairCorrelations", {}) if isinstance(packet.get("pairCorrelations"), dict) else {}
+    for axis in AXES:
+        _add_shape(shape_findings, f"pairCorrelations_{axis}", correlations_shape.get(axis), {"state", "evidenceRefs", "limitationIds"})
+    _add_shape(
+        shape_findings,
+        "authorityPolicy",
+        packet.get("authorityPolicy"),
+        {"status", "ownerRef", "ref", "version", "digest", "trustedRootRef", "evidenceRefs"},
+    )
+    _add_shape(
+        shape_findings,
+        "issuerDelegation",
+        packet.get("issuerDelegation"),
+        {
+            "status", "ref", "delegatorRef", "issuerRef", "permittedLenses",
+            "validFrom", "validUntil", "candidateScopeRef", "evidenceRefs",
+        },
+    )
+    delegation_shape = packet.get("issuerDelegation", {}) if isinstance(packet.get("issuerDelegation"), dict) else {}
+    if not isinstance(delegation_shape.get("permittedLenses"), list):
+        shape_findings.add("issuerDelegation_permittedLenses_invalid_type")
+    if not isinstance(delegation_shape.get("evidenceRefs"), list):
+        shape_findings.add("issuerDelegation_evidenceRefs_invalid_type")
     if packet.get("decisionRequest") != "evaluate_reviewer_pair_admission":
         shape_findings.add("pair_decision_request_invalid")
     subject = packet.get("subject", {})
@@ -376,6 +477,8 @@ def evaluate_pair(
         if not resolved:
             findings.add(f"{lens}_assignment_resolution_missing")
         else:
+            if resolved.get("lens") != lens:
+                findings.add(f"{lens}_resolved_lens_mismatch")
             for name in ("ref", "digest", "decision", "subject", "runtimeIdentityRef", "taskRef", "dispatchRef"):
                 if resolved.get(name) != item.get(name):
                     findings.add(f"{lens}_resolved_{name}_mismatch")
@@ -429,7 +532,8 @@ def evaluate_pair(
         authority_findings.add("policy_owner_delegation_chain_mismatch")
     if delegation.get("issuerRef") in {implementation_owner, safety.get("runtimeIdentityRef"), architecture.get("runtimeIdentityRef")}:
         authority_findings.add("issuer_role_conflict")
-    if set(delegation.get("permittedLenses", [])) != {"safety", "architecture"}:
+    permitted_lenses = delegation.get("permittedLenses")
+    if not isinstance(permitted_lenses, list) or set(permitted_lenses) != {"safety", "architecture"}:
         authority_findings.add("issuer_lens_scope_incomplete")
     if delegation.get("candidateScopeRef") != canonical_candidate_scope(subject):
         authority_findings.add("issuer_candidate_scope_mismatch")
@@ -444,3 +548,50 @@ def evaluate_pair(
     if limitation_count or any(item.get("decision") == "assignment_evidence_limited" for item in (safety, architecture)):
         result_findings.add("retained_limitations_require_issuer_narrowing")
     return _result(kind, "ready_for_eligibility_issuance", result_findings)
+
+
+def evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str, Any]:
+    try:
+        return _evaluate_baseline(packet, observed_at)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return _result(
+            "reviewer-baseline-competence-evaluation/v1",
+            "baseline_competence_insufficient",
+            {"malformed_nested_packet"},
+        )
+
+
+def evaluate_assignment(
+    packet: Any,
+    catalog: Any,
+    *,
+    observed_at: str | None = None,
+    trusted_catalog: dict[str, str] | None = None,
+    trusted_profiles: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    try:
+        return _evaluate_assignment(
+            packet,
+            catalog,
+            observed_at=observed_at,
+            trusted_catalog=trusted_catalog,
+            trusted_profiles=trusted_profiles,
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return _result(
+            "reviewer-assignment-observation-evaluation/v1",
+            "assignment_evidence_insufficient",
+            {"malformed_nested_packet"},
+        )
+
+
+def evaluate_pair(
+    packet: Any,
+    *,
+    observed_at: str | None = None,
+    resolved_observations: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    try:
+        return _evaluate_pair(packet, observed_at=observed_at, resolved_observations=resolved_observations)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return _result("reviewer-pair-admission-evaluation/v1", "invalid_packet", {"malformed_nested_packet"})

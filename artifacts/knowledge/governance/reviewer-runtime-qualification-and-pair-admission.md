@@ -10,7 +10,7 @@
 - Tags: `reviewer, runtime, assignment, dispatch, provenance, method, scenario, independence, correlation, issuer`
 - Last reviewed: `2026-08-16`
 - Review cadence: `90 days or on assurance contract, runtime adapter, objective catalog, policy, delegation, or cited-source change`
-- Content revision: `initial qualification-operation model 2026-08-16`
+- Content revision: `runtime-observed qualification-operation model 2026-08-16`
 - Reuse role: `evidence acquisition, representation, admission, and stop procedure`
 
 ## Summary
@@ -72,8 +72,8 @@ or appoint its actors.
 
 - Decision: `accepted-with-limitations`
 - Verified by: `authoring runtime source/contract comparison; independent knowledge verification remains required`
-- Method: `primary-source review, local responsibility mapping, representation-gap analysis, and deterministic POC tests`
-- Residual uncertainty: `no external policy owner/trust root/delegation or actual reviewer-pair execution has yet been observed`
+- Method: `primary-source review, local responsibility mapping, representation-gap analysis, deterministic POC tests, two-lens runtime exercise, and independent implementation re-review`
+- Residual uncertainty: `two distinct report-only reviewer runtimes were observed, but baseline qualification, assignment acknowledgement, independently observed relationships, several correlation attestations, and external policy owner/trust root/delegation remain absent`
 
 ## Representation Gap
 
@@ -115,6 +115,70 @@ Bind policy owner, trusted root, policy ref/version/digest, issuer, delegation,
 permitted lenses, candidate scope, validity, revocation, and evidence. A valid
 signature proves integrity only after a consumer accepts its trust root; it
 does not invent the owner's decision authority.
+
+## Research And Collection Matrix
+
+The six missing facts are different evidence problems and must not be collapsed
+into one reviewer profile or one signed JSON document.
+
+| Question                                                          | What to inspect                                                                                                                                    | Required representation                                                                                        | Independent observer or owner                                                                   | Fail-closed result                     |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Were two different reviewer runtimes used?                        | workload identity receipt, runtime start/stop facts, trust domain or execution-surface identity observer, runtime profile digest                   | `runtime.identityRef`, `identityObserverRef`, profile binding, identity evidence refs                          | execution adapter or workload-identity authority, not the reviewer                              | `require_distinct_reviewer_runtimes`   |
+| Was each runtime actually assigned and dispatched the exact task? | Task creation, Dispatch capability, instruction digest, worker acknowledgement, observed candidate, output digest, accepted completion, settlement | one causal `provenance` chain per assignment                                                                   | orchestrator plus worker-side acknowledgement                                                   | `require_assignment_observation`       |
+| Did the reviewer perform the required method and scenarios?       | activated objective catalog, examine/test/scenario methods, assessment objects, depth, coverage, stimulus/environment, observed result, limitation | `objectiveExecutions[]` with method, depth, coverage, scenario summary and evidence                            | reviewer supplies result; evaluator checks completeness; later review authority judges adequacy | `require_method_and_scenario_evidence` |
+| Was the reviewer independent of the candidate?                    | Git authorship/mutation, prior implementation or review responsibility, task history, incentives, conflicts, safeguards, recusal and appeal        | `relationship` plus observer and evidence refs                                                                 | repository/orchestration observer and policy authority, not reviewer self-assertion             | `require_relationship_evidence`        |
+| Do the two reviewers share material failure sources?              | actual model build, prompt-contract digest, source/knowledge set digest, harness/toolchain digest, dataset/calibration digest                      | pair correlation axis as `distinct`, `partially_shared`, `shared`, or `unknown`, with evidence and limitations | pair comparator resolving both assignment packets                                               | `require_pair_correlation_evidence`    |
+| May an issuer qualify this reviewer pair?                         | external owner identity, policy version/digest, accepted trust root, owner-to-issuer delegation, lens/scope/time/revocation envelope               | `authorityPolicy` and `issuerDelegation`                                                                       | external policy owner and consumer-selected trust root                                          | `require_external_issuer_authority`    |
+
+SPIFFE contributes the distinction between a workload identifier and the trust
+domain/bundle that lets another party verify it; a runtime label alone is not a
+verified identity. W3C PROV contributes separate Agent, Activity, Entity, use,
+generation, and delegation relationships; therefore Task presence is not proof
+that a particular runtime used an exact candidate and generated an accepted
+output. NIST SP 800-53A contributes assessment methods plus depth and coverage;
+method names without their rigor and breadth are incomplete. NIST assessor
+independence guidance makes independence risk-selected and decision-owner
+controlled, rather than a property the assessor grants itself. SLSA VSA binds
+a subject, verifier, input bundle, and policy but only consumers who trust the
+verifier may rely on the result. OPA bundle signing similarly establishes
+integrity against an out-of-band key; it does not establish who legitimately
+owns the policy. These are design inputs, not claims of standards conformance.
+
+## Observation Responsibility Model
+
+The operation uses three non-interchangeable responsibility classes:
+
+1. The execution adapter observes runtime placement, Task/Dispatch delivery,
+   acknowledgement, output, completion, and terminal settlement.
+2. The reviewer performs bounded methods and reports scenarios, findings, and
+   limitations without eligibility or acceptance authority.
+3. The pure evaluator resolves immutable packets, compares digests and lenses,
+   and returns the first missing boundary. A later external issuer or governance
+   owner may consume that result under its own policy.
+
+No class may self-prove all three. In particular, a reviewer cannot establish
+its own runtime identity, independence, or issuer authority, and a local
+orchestrator cannot create external policy ownership merely because it can
+dispatch a Task.
+
+## Independent Re-review Lessons
+
+The first independent remediation re-review rejected four substitution and
+robustness gaps that a top-level schema check did not expose:
+
+- an unexpected nested property could survive if the third-party schema check
+  was skipped;
+- a malformed nested list could raise instead of returning a none-effect
+  decision;
+- resolved safety and architecture assignments could be exchanged between pair
+  slots when the resolved lens was not compared;
+- method labels and evidence refs did not explicitly settle depth, coverage,
+  and scenario summary.
+
+The operation therefore requires closed nested shapes in the dependency-free
+evaluator, total public evaluation functions, lens-bound assignment resolution,
+and explicit method depth/coverage fields. Independent JSON Schema validation
+remains defense in depth rather than a semantic dependency.
 
 ## Deterministic Decision Order
 
@@ -214,3 +278,6 @@ advance Phase 5, or activate a control.
 - 2026-08-16: Added observed Dispatch-capability recovery, explicit
   observation-time injection, trusted profile/catalog binding, and resolved
   assignment-pair comparison.
+- 2026-08-16: Added the research/collection matrix, observation responsibility
+  model, closed nested shapes, total malformed-input behavior, lens-bound pair
+  resolution, and explicit method depth/coverage after independent re-review.

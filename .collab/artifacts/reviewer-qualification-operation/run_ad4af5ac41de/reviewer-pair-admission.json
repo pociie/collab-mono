@@ -10,7 +10,7 @@
   "observations": {
     "safety": {
       "ref": ".collab/artifacts/reviewer-qualification-operation/run_ad4af5ac41de/safety-assignment-observation.json",
-      "digest": "sha256:b6787ecc026f07dcd99dfccc01f6a32fd7b399332b5b8cdd060acb9dbdfc8665",
+      "digest": "sha256:c5d0ae37f418cbc48e8b0471c7e58719ac778c6c86b4890d7ecabc4ddee87429",
       "decision": "assignment_evidence_insufficient",
       "subject": {
         "commit": "585f429fea94af3acced5a709c1b2a7456854678",
@@ -24,7 +24,7 @@
     },
     "architecture": {
       "ref": ".collab/artifacts/reviewer-qualification-operation/run_ad4af5ac41de/architecture-assignment-observation.json",
-      "digest": "sha256:70004c8a5fc85bd63619a6b48eb782fd2cecb76a8675c102e2256783ceff4d46",
+      "digest": "sha256:885fc76941511811a2296c3a1a0a5ef0566e01c257773e43a8ebbe3cc7c713bc",
       "decision": "assignment_evidence_insufficient",
       "subject": {
         "commit": "585f429fea94af3acced5a709c1b2a7456854678",

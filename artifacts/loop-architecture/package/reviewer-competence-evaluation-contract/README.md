@@ -25,6 +25,13 @@ read clocks, invoke Orca, inspect Git, or require a third-party JSON Schema
 runtime. This keeps tool failure from changing decision semantics while still
 allowing independent schema validation as an additional check.
 
+The evaluator enforces a closed shape for both top-level and security-relevant
+nested objects. Its public entry points are total over JSON values: malformed
+nested values return a structured none-effect decision instead of an uncaught
+exception. JSON Schema validation remains a useful independent compatibility
+check, but it is not the only enforcement path and its absence cannot turn an
+invalid packet into an admissible one.
+
 This package also provides three report-only qualification records that keep
 reusable competence, actual execution, reviewer-pair comparison, and external
 issuer authority separate:
@@ -130,9 +137,12 @@ relationship evidence. It also binds the lens to trusted profile and catalog
 digests, rejects unknown impact signals, and checks validity against an
 adapter-supplied observation time. Pair evaluation resolves the two actual
 assignment packets and compares their content digests and decisions before it
-requires distinct runtime, Task, and Dispatch identities; complete pair
+requires each resolved assignment to occupy its declared safety or architecture
+slot, distinct runtime, Task, and Dispatch identities; complete pair
 correlations; and a current externally owned policy and owner-to-issuer
-delegation bound to the canonical commit/tree scope. The final local decision is only
+delegation bound to the canonical commit/tree scope. Method execution must state
+assessment depth, coverage, and a scenario summary in addition to method and
+evidence references. The final local decision is only
 `ready_for_eligibility_issuance`.
 
 All qualification outputs set authority, eligibility, review acceptance, risk,

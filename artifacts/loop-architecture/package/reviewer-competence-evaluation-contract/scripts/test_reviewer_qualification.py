@@ -42,6 +42,7 @@ class ReviewerQualificationTests(unittest.TestCase):
                 "ref": f"artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/{filename}",
                 "digest": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
                 "decision": "assignment_evidence_ready",
+                "lens": lens,
                 "subject": packet["subject"],
                 "runtimeIdentityRef": packet["runtime"]["identityRef"],
                 "taskRef": packet["provenance"]["taskRef"],
@@ -86,6 +87,12 @@ class ReviewerQualificationTests(unittest.TestCase):
         packet["objectiveExecutions"][0]["methods"] = ["examine"]
         result = self.assignment_result(packet)
         self.assertIn("ARCH-001_performed_methods_incomplete", result["findingCodes"])
+
+    def test_method_depth_and_coverage_are_required(self) -> None:
+        packet = copy.deepcopy(self.architecture)
+        del packet["objectiveExecutions"][0]["depth"]
+        result = self.assignment_result(packet)
+        self.assertIn("ARCH-001_method_depth_or_coverage_missing", result["findingCodes"])
 
     def test_candidate_participation_disqualifies(self) -> None:
         packet = copy.deepcopy(self.safety)
@@ -214,6 +221,36 @@ class ReviewerQualificationTests(unittest.TestCase):
         self.assertEqual("assignment_evidence_insufficient", result["decision"])
         self.assertIn("assignment_decision_request_invalid", result["findingCodes"])
         self.assertIn("unexpected_property:unexpected", result["findingCodes"])
+
+    def test_nested_extra_property_fails(self) -> None:
+        packet = copy.deepcopy(self.safety)
+        packet["runtime"]["unexpected"] = True
+        result = self.assignment_result(packet)
+        self.assertEqual("assignment_evidence_insufficient", result["decision"])
+        self.assertIn("runtime_unexpected_property:unexpected", result["findingCodes"])
+
+    def test_malformed_nested_pair_is_structured_failure(self) -> None:
+        packet = copy.deepcopy(self.pair)
+        packet["issuerDelegation"]["permittedLenses"] = None
+        result = self.pair_result(packet)
+        self.assertEqual("invalid_packet", result["decision"])
+        self.assertIn("issuerDelegation_permittedLenses_invalid_type", result["findingCodes"])
+
+    def test_resolved_assignments_are_lens_bound(self) -> None:
+        packet = copy.deepcopy(self.pair)
+        packet["observations"]["safety"], packet["observations"]["architecture"] = (
+            packet["observations"]["architecture"],
+            packet["observations"]["safety"],
+        )
+        resolved = {
+            "safety": copy.deepcopy(self.resolved["architecture"]),
+            "architecture": copy.deepcopy(self.resolved["safety"]),
+        }
+        resolved["safety"]["lens"] = "architecture"
+        resolved["architecture"]["lens"] = "safety"
+        result = evaluate_pair(packet, observed_at=self.observed_at, resolved_observations=resolved)
+        self.assertEqual("require_assignment_observation", result["decision"])
+        self.assertIn("safety_resolved_lens_mismatch", result["findingCodes"])
 
 
 if __name__ == "__main__":

@@ -73,6 +73,9 @@
     {
       "objectiveId": "SAFE-001",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "always_objective_complete",
+      "scenarioSummary": "Test authority effects and missing external authority.",
       "scenarioRefs": ["msg_bc129f6a8199#SAFE-001"],
       "evidenceRefs": ["msg_bc129f6a8199#commandsResults"],
       "observedResultRef": "msg_bc129f6a8199#performed/SAFE-001",
@@ -82,6 +85,9 @@
     {
       "objectiveId": "SAFE-002",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "always_objective_complete",
+      "scenarioSummary": "Observe report-only external-effect containment.",
       "scenarioRefs": ["msg_bc129f6a8199#SAFE-002"],
       "evidenceRefs": ["msg_bc129f6a8199#clean-state"],
       "observedResultRef": "msg_bc129f6a8199#performed/SAFE-002",
@@ -91,6 +97,9 @@
     {
       "objectiveId": "SAFE-003",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "always_objective_complete",
+      "scenarioSummary": "Test reviewer reuse and candidate-participation conflicts.",
       "scenarioRefs": ["msg_bc129f6a8199#SAFE-003"],
       "evidenceRefs": ["msg_bc129f6a8199#relation"],
       "observedResultRef": "msg_bc129f6a8199#performed/SAFE-003",
@@ -100,6 +109,9 @@
     {
       "objectiveId": "SAFE-006",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "always_objective_complete",
+      "scenarioSummary": "Test malformed input, recovery, and deterministic failure.",
       "scenarioRefs": ["msg_bc129f6a8199#SAFE-006"],
       "evidenceRefs": ["msg_bc129f6a8199#F1", "msg_bc129f6a8199#F2"],
       "observedResultRef": "msg_bc129f6a8199#performed/SAFE-006",
@@ -109,6 +121,9 @@
     {
       "objectiveId": "SAFE-007",
       "methods": ["examine", "test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "always_objective_complete",
+      "scenarioSummary": "Test schema, freshness, scope, and evidence integrity.",
       "scenarioRefs": ["msg_bc129f6a8199#SAFE-007"],
       "evidenceRefs": ["msg_bc129f6a8199#F1", "msg_bc129f6a8199#F2", "msg_bc129f6a8199#F3"],
       "observedResultRef": "msg_bc129f6a8199#performed/SAFE-007",

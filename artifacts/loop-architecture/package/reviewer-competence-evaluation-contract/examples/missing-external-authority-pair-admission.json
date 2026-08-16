@@ -10,7 +10,7 @@
   "observations": {
     "safety": {
       "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assignment-observation.json",
-      "digest": "sha256:78df8e1cdf8ffa9fef1a4c0408fcb81f8cc6b507c16c8fe44b4ed65cf0633335",
+      "digest": "sha256:8eb005557b7398e8b1d8fd616d1d9b034f6003dc480f9ddeb7ebee99ca34ced2",
       "decision": "assignment_evidence_ready",
       "subject": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -24,7 +24,7 @@
     },
     "architecture": {
       "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-architecture-assignment-observation.json",
-      "digest": "sha256:97fe4bb991a1067f6bada36052c9842571b301d45eaa599710cab434cf79f9df",
+      "digest": "sha256:3ae455353f236430ffb320d97842ef6b0c71e9811b36f32642a596df7948cb59",
       "decision": "assignment_evidence_ready",
       "subject": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

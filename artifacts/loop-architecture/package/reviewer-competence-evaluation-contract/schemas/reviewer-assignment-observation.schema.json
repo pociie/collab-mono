@@ -109,6 +109,9 @@
         "required": [
           "objectiveId",
           "methods",
+          "depth",
+          "coverage",
+          "scenarioSummary",
           "scenarioRefs",
           "evidenceRefs",
           "observedResultRef",
@@ -123,6 +126,9 @@
             "uniqueItems": true,
             "items": { "enum": ["examine", "interview", "test", "scenario_analysis"] }
           },
+          "depth": { "type": "string", "minLength": 1 },
+          "coverage": { "type": "string", "minLength": 1 },
+          "scenarioSummary": { "type": "string", "minLength": 1 },
           "scenarioRefs": { "$ref": "#/$defs/refs" },
           "evidenceRefs": { "$ref": "#/$defs/refs" },
           "observedResultRef": { "$ref": "#/$defs/ref" },

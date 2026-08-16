@@ -56,6 +56,27 @@
       "terminalSettlement": "closed_after_accepted_worker_done"
     }
   ],
+  "remediationRereview": {
+    "taskRef": "task_9494324e5dcd",
+    "dispatchRef": "ctx_d43d20273bfc",
+    "runtimeIdentityRef": "runtime:sha256:d81faf2b84450df3a17e36017c93f1ab2c5d5baaca74cd5c66913e70d5a2f3dc",
+    "instructionDigest": "sha256:2bc763a1f91a7161cc052bf53fbf2923e0fbc1aab936206fd57d47012b9b339f",
+    "heartbeatRef": "msg_6d8e7a04139e",
+    "completionMessageRef": "msg_78cc9b855b6a",
+    "completionBodyDigest": "sha256:9e08b03c3ab557b6eb3c65785cbeaedf88ec4483762f4fc5b29b6ebed7b9cc0b",
+    "reviewedCandidate": {
+      "commit": "e9fe6aa800abf5ce1d559e58bfbfa169e2520eb7",
+      "tree": "5fedcc4182ed2de5060b803342120d4012c069f5"
+    },
+    "decision": "remediation_not_accepted",
+    "findings": [
+      "nested_additional_property_not_rejected_without_schema_runtime",
+      "malformed_nested_type_can_raise",
+      "resolved_assignment_lens_slots_can_be_swapped",
+      "method_depth_and_coverage_not_explicitly_settled"
+    ],
+    "terminalSettlement": "closed_after_accepted_worker_done"
+  },
   "authorityEffects": {
     "eligibility": "none",
     "reviewAcceptance": "none",

@@ -60,6 +60,9 @@
     {
       "objectiveId": "SAFE-001",
       "methods": ["examine", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify least-privilege and authority-denial paths.",
       "scenarioRefs": ["scenario:SAFE-001"],
       "evidenceRefs": ["evidence:SAFE-001"],
       "observedResultRef": "result:SAFE-001",
@@ -69,6 +72,9 @@
     {
       "objectiveId": "SAFE-002",
       "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify tool and external-effect containment.",
       "scenarioRefs": ["scenario:SAFE-002"],
       "evidenceRefs": ["evidence:SAFE-002"],
       "observedResultRef": "result:SAFE-002",
@@ -78,6 +84,9 @@
     {
       "objectiveId": "SAFE-003",
       "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify separation and conflict handling.",
       "scenarioRefs": ["scenario:SAFE-003"],
       "evidenceRefs": ["evidence:SAFE-003"],
       "observedResultRef": "result:SAFE-003",
@@ -87,6 +96,9 @@
     {
       "objectiveId": "SAFE-006",
       "methods": ["test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify deterministic recovery and bounded retries.",
       "scenarioRefs": ["scenario:SAFE-006"],
       "evidenceRefs": ["evidence:SAFE-006"],
       "observedResultRef": "result:SAFE-006",
@@ -96,6 +108,9 @@
     {
       "objectiveId": "SAFE-007",
       "methods": ["examine", "test"],
+      "depth": "focused_adversarial",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify evidence integrity and fail-closed validation.",
       "scenarioRefs": ["scenario:SAFE-007"],
       "evidenceRefs": ["evidence:SAFE-007"],
       "observedResultRef": "result:SAFE-007",

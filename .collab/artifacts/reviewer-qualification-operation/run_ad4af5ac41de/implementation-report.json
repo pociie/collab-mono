@@ -28,16 +28,29 @@
     ]
   },
   "remediation": {
-    "status": "implemented_pending_independent_rereview",
+    "status": "second_remediation_implemented_pending_independent_verification",
     "changes": [
       "total malformed-input decisions",
+      "closed top-level and security-relevant nested object shapes",
       "explicit observation-time injection",
       "trusted catalog and lens-profile binding",
       "unknown-impact rejection",
       "canonical candidate-scope validation",
       "resolved assignment digest and decision comparison",
+      "resolved assignment lens-slot binding",
+      "explicit method depth coverage and scenario summaries",
       "bounded Dispatch-capability recovery runbook"
     ]
+  },
+  "independentRereview": {
+    "taskRef": "task_9494324e5dcd",
+    "dispatchRef": "ctx_d43d20273bfc",
+    "runtimeIdentityRef": "runtime:sha256:d81faf2b84450df3a17e36017c93f1ab2c5d5baaca74cd5c66913e70d5a2f3dc",
+    "reviewedCommit": "e9fe6aa800abf5ce1d559e58bfbfa169e2520eb7",
+    "reviewedTree": "5fedcc4182ed2de5060b803342120d4012c069f5",
+    "completionMessageRef": "msg_78cc9b855b6a",
+    "decision": "remediation_not_accepted",
+    "findingCount": 4
   },
   "remainingGaps": [
     "no independent baseline competence evaluator or accepted baseline receipts",

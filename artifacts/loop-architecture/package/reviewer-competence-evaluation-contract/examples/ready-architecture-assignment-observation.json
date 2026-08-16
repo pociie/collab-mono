@@ -60,6 +60,9 @@
     {
       "objectiveId": "ARCH-001",
       "methods": ["examine", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify stakeholder concerns and bounded scope.",
       "scenarioRefs": ["scenario:ARCH-001"],
       "evidenceRefs": ["evidence:ARCH-001"],
       "observedResultRef": "result:ARCH-001",
@@ -69,6 +72,9 @@
     {
       "objectiveId": "ARCH-002",
       "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify responsibility and dependency direction.",
       "scenarioRefs": ["scenario:ARCH-002"],
       "evidenceRefs": ["evidence:ARCH-002"],
       "observedResultRef": "result:ARCH-002",
@@ -78,6 +84,9 @@
     {
       "objectiveId": "ARCH-003",
       "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify provider-neutral boundaries.",
       "scenarioRefs": ["scenario:ARCH-003"],
       "evidenceRefs": ["evidence:ARCH-003"],
       "observedResultRef": "result:ARCH-003",
@@ -87,6 +96,9 @@
     {
       "objectiveId": "ARCH-005",
       "methods": ["examine", "test"],
+      "depth": "focused_adversarial",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify completeness and unknown semantics.",
       "scenarioRefs": ["scenario:ARCH-005"],
       "evidenceRefs": ["evidence:ARCH-005"],
       "observedResultRef": "result:ARCH-005",
@@ -96,6 +108,9 @@
     {
       "objectiveId": "ARCH-006",
       "methods": ["scenario_analysis"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify quality-attribute tradeoffs.",
       "scenarioRefs": ["scenario:ARCH-006"],
       "evidenceRefs": ["evidence:ARCH-006"],
       "observedResultRef": "result:ARCH-006",
@@ -105,6 +120,9 @@
     {
       "objectiveId": "ARCH-008",
       "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify traceability from decision to evidence.",
       "scenarioRefs": ["scenario:ARCH-008"],
       "evidenceRefs": ["evidence:ARCH-008"],
       "observedResultRef": "result:ARCH-008",
