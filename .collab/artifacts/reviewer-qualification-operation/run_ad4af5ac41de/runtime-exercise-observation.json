@@ -116,6 +116,39 @@
     "phaseDisposition": "phase_3_retry_budget_exhausted_replan_to_phase_4",
     "terminalSettlement": "closed_after_accepted_worker_done"
   },
+  "phase4FinalIndependentVerification": {
+    "taskRef": "task_4a0d56f2e852",
+    "dispatchRef": "ctx_57b68ccc4747",
+    "runtimeIdentityRef": "runtime:sha256:67f2d48b0ab3edcfc3b2c7e5b8da3ff795ab68ff609b237736777a3dbfb43e57",
+    "instructionDigest": "sha256:e63e99cd40c39b0bac8a11788fc2347165752014bc4ade4df9056b2a9098c81d",
+    "heartbeatRef": "msg_0f9046d48cad",
+    "completionMessageRef": "msg_cf23c33c2f56",
+    "completionBodyDigest": "sha256:fabc639d002613fa608c49cb00651dbfffbf0da2ed342c5ef076cc8453d5971f",
+    "reviewedCandidate": {
+      "commit": "538ae82cae7db8bccff8bf54cc342acdcf2c82e3",
+      "tree": "b62436652f32584bc24528ae6d0001b3eca4cd8e"
+    },
+    "decision": "remediation_accepted",
+    "materialFindingCount": 0,
+    "confirmedScenarios": [
+      "method_exact_duplicate_rejected",
+      "method_same_key_distinct_rejected",
+      "dimension_exact_duplicate_rejected",
+      "dimension_same_key_distinct_rejected",
+      "valid_unique_controls_preserved",
+      "missing_external_authority_remains_fail_closed",
+      "synthetic_issuer_handoff_has_no_authority_effect"
+    ],
+    "terminalSettlement": "closed_after_accepted_worker_done"
+  },
+  "finalResourceSettlement": {
+    "allTasksCompleted": true,
+    "allReviewerAndVerifierTerminalsClosed": true,
+    "initialFailedSafetyDispatchRelease": "released:ctx_ec74e11c84a5",
+    "initialFailedArchitectureDispatchRelease": "released:ctx_69a5b047d1f4",
+    "unacknowledgedDeliveries": 0,
+    "activeTaskOwnedResources": 0
+  },
   "authorityEffects": {
     "eligibility": "none",
     "reviewAcceptance": "none",

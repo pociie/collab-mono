@@ -210,6 +210,24 @@ replanning rather than a fourth equivalent Phase 3 correction.
 Every result has authority, eligibility, review-acceptance, risk, integration,
 and activation effects of `none`.
 
+## Observed Operation Result
+
+The report-only operation observed distinct safety and architecture reviewer
+runtimes with actual Task/Dispatch chains, method/scenario reports, candidate
+non-mutation checks, and a five-axis correlation matrix. Independent
+implementation reviews rejected three successive Phase 3 candidates, which
+exposed schema omission, nested substitution, lens swapping, collection-type,
+and semantic-duplicate failures. The retry ceiling triggered a Phase 4 replan;
+one fresh independent runtime then accepted exact commit
+`538ae82cae7db8bccff8bf54cc342acdcf2c82e3`, tree
+`b62436652f32584bc24528ae6d0001b3eca4cd8e` with no material implementation
+finding.
+
+That is local implementation acceptance only. Actual assignment packets still
+fail at `require_assignment_observation`, and no external policy owner, trust
+root, owner-to-issuer delegation, eligibility issuance, independent safety or
+architecture review acceptance, or governance risk acceptance was observed.
+
 ## Relationships
 
 - [Scope-aware reviewer competence](scope-aware-assurance-reviewer-competence.md)
@@ -300,3 +318,5 @@ advance Phase 5, or activate a control.
   cardinality, and enum enforcement after the second independent re-review.
 - 2026-08-17: Added baseline semantic identity-key uniqueness and a Phase 4
   replan after the third Phase 3 independent rejection.
+- 2026-08-17: Recorded Phase 4 exact-candidate independent implementation
+  acceptance while retaining all external authority and review-acceptance gaps.

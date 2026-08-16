@@ -5,6 +5,11 @@
     "commit": "585f429fea94af3acced5a709c1b2a7456854678",
     "tree": "6e62c174da0bae6398c5f34805eee383df4bb0b0"
   },
+  "finalAcceptedCandidate": {
+    "commit": "538ae82cae7db8bccff8bf54cc342acdcf2c82e3",
+    "tree": "b62436652f32584bc24528ae6d0001b3eca4cd8e",
+    "acceptanceScope": "local reviewer qualification implementation remediation only"
+  },
   "observedFacts": {
     "distinctReviewerRuntimes": true,
     "actualTaskDispatchProvenance": true,
@@ -28,7 +33,7 @@
     ]
   },
   "remediation": {
-    "status": "phase_4_semantic_uniqueness_implemented_pending_independent_verification",
+    "status": "phase_4_semantic_uniqueness_independently_accepted",
     "changes": [
       "total malformed-input decisions",
       "closed top-level and security-relevant nested object shapes",
@@ -76,6 +81,23 @@
     "newBlockingFindings": ["baseline_object_array_duplicate_bypass"],
     "phaseDisposition": "phase_3_closed_replanned_to_phase_4"
   },
+  "phase4IndependentVerification": {
+    "taskRef": "task_4a0d56f2e852",
+    "dispatchRef": "ctx_57b68ccc4747",
+    "runtimeIdentityRef": "runtime:sha256:67f2d48b0ab3edcfc3b2c7e5b8da3ff795ab68ff609b237736777a3dbfb43e57",
+    "reviewedCommit": "538ae82cae7db8bccff8bf54cc342acdcf2c82e3",
+    "reviewedTree": "b62436652f32584bc24528ae6d0001b3eca4cd8e",
+    "completionMessageRef": "msg_cf23c33c2f56",
+    "decision": "remediation_accepted",
+    "materialFindingCount": 0,
+    "authorityEffects": {
+      "eligibility": "none",
+      "reviewAcceptance": "none",
+      "riskAcceptance": "none",
+      "integration": "none",
+      "activation": "none"
+    }
+  },
   "remainingGaps": [
     "no independent baseline competence evaluator or accepted baseline receipts",
     "no explicit instruction-digest acknowledgement from either reviewer",
@@ -86,7 +108,8 @@
     "no governance risk acceptance"
   ],
   "phase5Status": "closed",
-  "decision": "qualification_mechanics_and_runtime_observation_implemented_external_authority_and_independence_incomplete",
+  "settlementStatus": "phase_resources_settled_worktree_retirement_check_required_against_final_commit",
+  "decision": "qualification_mechanics_and_runtime_observation_independently_accepted_external_authority_and_independence_incomplete",
   "authorityEffects": {
     "eligibility": "none",
     "reviewAcceptance": "none",
