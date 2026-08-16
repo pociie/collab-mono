@@ -1,0 +1,59 @@
+{
+  "kind": "ai-execution-mode-transition/v1",
+  "transitionId": "transition:example:communication-to-loop",
+  "stage": "pre_transition",
+  "catalog": {
+    "modeCatalogDigest": "sha256:25411148e74f2fd4071ff050869dfe3264a6b59e3dcfc67c945e146c53632d75",
+    "operationCatalogDigest": "sha256:4d2a6642d49c0f7fe44f4a221e38845d1aa165b2d64f52e2b2e4d65f08f63375",
+    "routingCatalogDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57"
+  },
+  "objective": {
+    "id": "objective:example:bounded-multiphase",
+    "revision": 2,
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source": {
+    "mode": "communication",
+    "objectiveRevision": 1,
+    "stateRevision": 7,
+    "evidenceRef": "evidence:example:source-state"
+  },
+  "request": {
+    "kind": "promote",
+    "targetMode": "loop",
+    "expectedSourceRevision": 7,
+    "eventRef": "event:example:new-instruction",
+    "reasonCodes": ["bounded_multiphase_required"]
+  },
+  "selection": {
+    "selectedMode": "loop",
+    "eligibleModeIds": ["loop"],
+    "incompleteModeIds": [],
+    "rejectedModeIds": [
+      "communication",
+      "investigation",
+      "single_task",
+      "orchestration",
+      "session_control"
+    ],
+    "unknowns": [],
+    "evidenceRef": "evidence:example:selection"
+  },
+  "path": ["communication", "investigation", "single_task", "loop"],
+  "guards": {
+    "context": "satisfied",
+    "plan": "satisfied",
+    "capability": "satisfied",
+    "authority": "satisfied",
+    "admission": "satisfied",
+    "resourceSettlement": "satisfied",
+    "blockerCodes": [],
+    "evidenceRefs": ["evidence:example:guard-bundle"],
+    "selfGrantedAuthority": false
+  },
+  "session": null,
+  "observation": null,
+  "integrity": {
+    "packetDigest": "sha256:157f53b7b58154886a8dae1036e01a3d003a2ee86489c6c47bb3b4d3dc6938cb"
+  }
+}

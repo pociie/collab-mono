@@ -4,6 +4,7 @@
   "status": "report_only",
   "contractRef": "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
   "operationCatalogRef": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+  "transitionContractRef": "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
   "authorityEffect": "none",
   "workPurposes": [
     "explain",
