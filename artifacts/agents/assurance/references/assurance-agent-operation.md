@@ -1,0 +1,48 @@
+# Assurance Agent Operation
+
+## Ordered DAG
+
+Operate the assurance chain as five decision responsibilities:
+
+```text
+knowledge verification
+        |
+reviewer eligibility issuance
+        |
+   +----+----+
+   |         |
+safety   architecture
+review      review
+   |         |
+   +----+----+
+        |
+bounded governance decision
+```
+
+The orchestrator creates Tasks, records Dispatch provenance, waits for terminal
+lifecycle events and opens the next decision gate only after the required
+receipts validate. A `worker_done` event means only that a worker stopped with
+an output; it never means the output is correct, the reviewer is qualified, the
+phase is accepted or residual risk is accepted.
+
+## Runtime Binding
+
+Every assignment records its reusable profile ref, exact candidate and policy
+digests, responsibility class, authority mode, output contract, runtime
+identity, assignment ref, task ref and dispatch ref. Runtime identity and
+assignment provenance must be captured from the actual execution surface.
+
+The implementation owner cannot occupy any assurance assignment. The issuer
+cannot be either reviewer. Safety and architecture reviewers must be distinct.
+If relationship or correlation evidence is unknown, the gate remains closed.
+
+## Settlement
+
+Keep mutable claims and task state in `.collab/memory`. After all assignments
+settle, publish sanitized receipts to a source-namespaced
+`.collab/artifacts/<work-id>/<run-id>/` bundle. Revisions create successor
+receipts; never edit an accepted receipt in place.
+
+The machine checker determines structural readiness only. An external authority
+source establishes whether the issuer or governance delegate was entitled to
+act, and the consumer decides which authority source it trusts.

@@ -5,10 +5,11 @@ Status: `active-awaiting-corrected-candidate-independent-validation`.
 Selected phase contract:
 [Phase 4 — Promotion Evidence Implementation](./phases/phase-4-promotion-evidence-implementation.md).
 
-The selected phase has an implementation candidate, but the original review
-packet models reviewer independence too narrowly and mixes evidence exposure
-with enforcement strength. Phase 4 therefore remains selected for one bounded
-assurance correction. It cannot transition until an independent validator
+The selected phase now has reusable assurance profiles, explicit qualification
+and delegation contracts, and a report-only admission checker under the bounded
+[Assurance Agent Authority Implementation Plan](./work-coordination-assurance-agent-authority-implementation-plan.md).
+The implementation does not create an external authority root or independent
+receipt. Phase 4 therefore remains selected until an independent verifier
 accepts the corrected exact committed candidate and tree. Runtime activation is
 not selected.
 
@@ -28,6 +29,8 @@ The assurance correction additionally separates:
 - governance authority provenance from risk acceptance;
 - enforcement, evidence exposure and failure behavior;
 - approved, requested, installed and observed control state.
+- orchestration completion from verification, qualification issuance,
+  independent review and delegated governance authority.
 
 ## Governing Evidence
 

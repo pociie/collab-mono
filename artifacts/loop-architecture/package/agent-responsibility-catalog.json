@@ -13,7 +13,9 @@
     "independent_validation",
     "coordination_only",
     "coordination_and_integration",
-    "subtree_integration"
+    "subtree_integration",
+    "qualification_issuance",
+    "bounded_risk_acceptance"
   ],
   "responsibilities": [
     {
@@ -83,6 +85,36 @@
       "defaultAuthorityMode": "advisory",
       "owns": ["bounded_expert_evidence", "specialist_output_contract"],
       "mustNotOwn": ["implicit_source_write", "global_synthesis", "undeclared_decision_scope"]
+    },
+    {
+      "id": "qualification_issuer",
+      "defaultAuthorityMode": "qualification_issuance",
+      "owns": [
+        "exact_policy_reviewer_eligibility_decision",
+        "competence_and_relationship_evidence_evaluation",
+        "qualification_receipt"
+      ],
+      "mustNotOwn": [
+        "self_issuance",
+        "review_outcome",
+        "candidate_mutation",
+        "governance_acceptance"
+      ]
+    },
+    {
+      "id": "governance_steward",
+      "defaultAuthorityMode": "bounded_risk_acceptance",
+      "owns": [
+        "delegated_residual_risk_decision",
+        "permitted_control_envelope",
+        "retained_review_limitations"
+      ],
+      "mustNotOwn": [
+        "authority_policy_creation",
+        "self_delegation",
+        "out_of_envelope_acceptance",
+        "control_activation"
+      ]
     }
   ],
   "humanGates": [
@@ -94,6 +126,8 @@
     "public_contract_break",
     "unresolved_user_intent",
     "authority_expansion",
+    "authority_policy_activation",
+    "out_of_envelope_risk_acceptance",
     "pr_merge",
     "repeated_no_progress_limit",
     "production_release",

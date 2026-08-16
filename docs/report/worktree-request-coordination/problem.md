@@ -246,6 +246,24 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   요구한다. v1은 replay 호환으로만 읽고 corrected promotion은 증명하지 못한다.
 - disposition: `implementation-candidate-awaiting-independent-validation`
 
+### P-WRC-014 — 에이전트 이름과 Orchestrator 완료가 assurance 권한처럼 보임
+
+- 발생 조건: 독립 verifier/reviewer 또는 governance owner라는 에이전트 이름을
+  지정하거나 Orca Task/worker가 완료되면, 별도 authority policy·자격 발급·위임
+  근거 없이 검증·리뷰·위험 수용이 성립했다고 해석하는 경우
+- 영향: 구현자가 사실상 자신의 reviewer를 선발하거나, issuer가 자기 자격을
+  발급하거나, coordination-only Orchestrator가 Phase acceptance와 잔여 위험을
+  암묵적으로 승인할 수 있다.
+- 원인: workload identity, reviewer competence, relationship independence,
+  qualification issuance, review outcome, governance delegation과 orchestration
+  lifecycle이 하나의 agent label 또는 completion signal로 축약되어 있다.
+- 해결 방향: `artifacts/agents/assurance/**`에 verifier, eligibility issuer,
+  safety/architecture reviewer, bounded governance delegate를 별도 profile로
+  정의하고, exact subject·current external authority policy·runtime provenance·
+  correlation·delegation envelope를 `assurance-agent-authority/v1` packet으로
+  검증한다. Orchestrator의 모든 completion authority effect는 `none`이다.
+- disposition: `implementation-candidate-awaiting-independent-validation`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -299,3 +317,9 @@ P-WRC-013은 knowledge verifier가 content/source-set/policy/candidate digest와
 unknown correlation 또는 shared correlation without limitation은 Phase 5 진입을
 차단한다. Observed activation은 별도 plan, capability evidence, installation
 receipt, distinct observer, current and distinct observation receipt를 요구한다.
+P-WRC-014는 구현자, knowledge author, orchestrator, issuer, safety reviewer,
+architecture reviewer와 governance delegate의 관계를 명시적으로 검사해야 한다.
+Issuer authority policy와 governance delegation은 current 상태와 exact digest,
+scope, expiry를 가져야 하며, agent delegate의 최대 envelope는 report-only,
+shadow, fail-open이다. `worker_done`, Task 완료, identity 또는 checker pass는
+자격·리뷰·phase acceptance·위험 수용을 만들지 않는다.

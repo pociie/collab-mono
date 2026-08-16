@@ -25,7 +25,9 @@ interface LoopAgentBinding {
     | 'builder'
     | 'validator'
     | 'integration_owner'
-    | 'specialist';
+    | 'specialist'
+    | 'qualification_issuer'
+    | 'governance_steward';
   readonly sourceLayer: AgentSourceLayer;
   readonly profileRef?: string;
   readonly synthesisMode?: 'registered_profile' | 'dynamic_blueprint_required';
@@ -34,6 +36,9 @@ interface LoopAgentBinding {
   readonly knowledgeUseContractRef?: string;
   readonly decisionPolicyRef?: string;
   readonly dynamicBlueprintPolicyRef?: string;
+  readonly authorityPolicyRef?: string;
+  readonly authorityPolicyDigest?: string;
+  readonly delegationEvidenceRef?: string;
   readonly activation: AgentActivation;
   readonly authorityMode: string;
   readonly outcomeContract: string;
@@ -97,6 +102,18 @@ interface LoopAgentComposition {
   and a recorded registered-profile coverage check before assignment.
 - A dynamic blueprint inherits one responsibility class and the resolved
   authority intersection. Task-local fields may narrow that intersection only.
+- `qualification_issuance` requires a registered project profile, a current
+  external authority-policy ref and digest, and a separate issuer assignment.
+  It cannot be synthesized dynamically or granted by the coordinator.
+- `bounded_risk_acceptance` requires a registered project profile and current
+  external delegation evidence naming the exact subject, delegator, delegate,
+  maximum envelope and expiry. It cannot be selected by user override.
+- Orca Run, Task, Dispatch and `worker_done` refs are execution provenance.
+  They never satisfy qualification, review, phase-acceptance or residual-risk
+  decision scopes.
+- An assurance assignment records its authority-policy or delegation refs and
+  the exact receipt refs it consumes or emits. Missing, stale or drifted refs
+  close the decision gate rather than falling back to coordinator judgment.
 
 ## Profile Formats
 
@@ -123,6 +140,8 @@ The resolved assignment records:
 - claims, published output, decision, validation, handoff acceptance,
   ownership transfer and commit refs;
 - unresolved or escalated authority fields.
+- authority-policy, delegation, eligibility, review and governance receipt refs
+  for assurance assignments, including exact subject digests and expiry;
 - resolved persona, instruction, knowledge-use, and decision-policy refs and
   revisions;
 - for dynamic synthesis, the exact blueprint ref/digest, coverage-gap

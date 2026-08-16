@@ -30,20 +30,29 @@ promotion-assurance boundary. It must:
 8. add a v2 knowledge-verification record that binds the exact knowledge
    content, source-set, policy and candidate digests before reviewer
    eligibility or review can advance.
+9. bind the verifier, eligibility issuer, safety reviewer, architecture
+   reviewer and bounded governance delegate to reusable project profiles and
+   externally rooted authority evidence;
+10. keep Orca coordination and `worker_done` lifecycle evidence separate from
+    qualification issuance, validation verdict, phase acceptance and risk
+    acceptance.
+
+The selected implementation detail is
+[Work Coordination Assurance Agent Authority Implementation Plan](../work-coordination-assurance-agent-authority-implementation-plan.md).
 
 ## Branch Operation Contract
 
 - Base repository: `pociie/collab-mono`
 - Base remote and URL: `origin` / `https://github.com/pociie/collab-mono.git`
-- Base source and frozen commit: retained local predecessor candidate /
-  `5f121d61c2f58a7c30b4088d9a8d47e1a3c4a2b0`
+- Base source and frozen commit: retained corrected assurance predecessor /
+  `60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f`
 - Observed recovery condition: the integration checkout contained unrelated
   untracked Six-mode/runtime artifacts, so settlement required an isolated child
   rather than mutation in that checkout.
-- Current correction branch: `judangs/work-coordination-assurance-closure`
-- Predecessor branch/worktree: `judangs/agent-work-coordination-promotion-readiness`
-  at the frozen predecessor commit; it remains untouched and supplies no current
-  writer or acceptance evidence.
+- Current correction branch: `judangs/work-coordination-agent-authority`
+- Predecessor branch/worktree: `judangs/work-coordination-assurance-closure` at
+  the frozen predecessor commit; its unsettled generated evidence required a
+  new isolated child and supplies no current writer or acceptance evidence.
 - Source-control mode: `isolated_child_from_exact_local_candidate`
 - Worktree policy: one writer in the clean child; no second shared-checkout
   writer; run settlement before candidate freeze and any integration attempt.
@@ -173,6 +182,12 @@ Implementation-owner focused evidence: 9 canonical snapshot-adapter, 15
 promotion-review, 9 collector-manifest and 9 deterministic recovery-drill tests
 pass. The operation-wide and repository validation counts are recorded in the
 solution ledger. These results do not advance the phase independently.
+
+The additive assurance-agent authority correction also passes 15 focused
+admission tests plus strict package, loop, knowledge, agent-composition and
+repository fitness. It registers the roles needed to request external receipts,
+but does not itself produce an independent verifier, eligibility issuer,
+reviewer or governance-owner decision.
 
 ## Retry, External Blocker And Replan
 

@@ -71,6 +71,19 @@ For roles that select, transform, or act on reusable knowledge, also state:
 These fields describe behavior and evidence needs. They do not grant authority;
 the authority map, loop binding, and runtime assignment remain controlling.
 
+For a profile that issues qualification or accepts delegated residual risk,
+also state:
+
+- the required external authority-policy or delegation evidence;
+- the exact subject, decision scope, maximum envelope and expiry bindings;
+- self-issuance, self-delegation, candidate-mutation and outcome conflicts;
+- receipt output, invalidation, revocation and re-issuance conditions;
+- which external owner receives out-of-envelope or unresolved decisions.
+
+These profiles must remain registered, report-only candidates. They cannot be
+dynamically synthesized, widened by a user runtime selection, or activated by
+an orchestrator completion event.
+
 ## Recommended YAML Shape
 
 ```yaml

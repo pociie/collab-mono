@@ -28,6 +28,13 @@ explicitly permits it. The implementation owner cannot issue their own reviewer
 eligibility, act as an independent reviewer or accept their own governance
 request.
 
+Before dispatching agent-backed assurance roles, validate their registered
+profiles, external authority policy, distinct assignments, orchestration
+non-authority and bounded delegation through the
+[Assurance Agent Authority Contract](../assurance-agent-authority-contract/README.md).
+An admissible authority packet permits dispatch only; the receipts produced by
+the dispatched roles remain required by this transition contract.
+
 ## Guaranteed References And Discovered Evidence
 
 The schema, checker, synthetic example and package relationships are guaranteed
@@ -225,6 +232,8 @@ repository.
 ## Relationships
 
 - [Independent Assurance And Control Activation](../../../knowledge/governance/independent-assurance-and-control-activation.md)
+- [Assurance Agent Authority Contract](../assurance-agent-authority-contract/README.md)
+- [Agent Assurance Authority And Delegation](../../../knowledge/governance/agent-assurance-authority-and-delegation.md)
 - [Governance Fitness Management](../../core/governance-fitness-management.md)
 - [Runtime Artifact Governance](../../core/runtime-artifact-governance.md)
 - [Runtime Artifact Bundle Contract](../runtime-artifact-bundle-contract/README.md)

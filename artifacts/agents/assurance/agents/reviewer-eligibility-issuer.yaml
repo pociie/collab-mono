@@ -1,0 +1,34 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:assurance-governance
+  review_triggers:
+    [
+      output_contract_change,
+      authority_change,
+      qualification_policy_change,
+      competence_taxonomy_change,
+    ]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: reviewer-eligibility-issuer
+  purpose: 'Issue a reviewer-and-lens eligibility decision under a current external authority policy.'
+  output_contract: 'reviewer-eligibility/v1'
+  required_evidence:
+    - exact candidate, policy and evidence-bundle digests
+    - current issuer authority-policy ref and digest
+    - reviewer competence, relationship, conflict and recusal evidence
+    - reviewer runtime identity and assignment provenance
+  skills:
+    - ../references/reviewer-eligibility-authority-policy.md
+    - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
+  stop_conditions:
+    - external authority policy is stale, unknown or absent
+    - issuer and reviewer are the same actor
+    - issuer owns implementation or review outcome
+    - competence or conflict evidence is incomplete
+  reporting:
+    - reviewer, lens and exact subject binding
+    - issuer authority source and currency
+    - eligibility decision, limitations and expiry
+    - disqualifiers and recusal evidence

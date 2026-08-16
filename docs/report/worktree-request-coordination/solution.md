@@ -114,6 +114,7 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
 | P-WRC-011 | collector manifest, complete-or-unknown snapshot adapter, overflow fence, recovery/shadow/review/governance checker | 관련 schema와 42개 focused tests                                | implementation-complete-awaiting-independent-validation |
 | P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                | implementation-complete-awaiting-independent-validation |
 | P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests | implementation-complete-awaiting-independent-validation |
+| P-WRC-014 | assurance agent profiles, external issuer policy, bounded governance delegation, orchestration non-authority        | closed schema와 authority/independence/envelope negative tests  | implementation-complete-awaiting-independent-validation |
 
 ## 호환성과 마이그레이션
 
@@ -249,6 +250,11 @@ commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며
   self-approval/stale authority, failure-mode envelope, 별도 activation plan과
   desired/installed/observed divergence, distinct observer/receipt/freshness를 포함한다. Accepted shadow fixture는
   schema/checker 예제일 뿐 실제 eligibility·governance·activation evidence가 아니다.
+- assurance agent authority focused: 15 tests, pass. Verifier/issuer/reviewer/
+  delegate profile binding, exact subject, runtime provenance, unknown/shared
+  correlation, self-conflict, stale authority와 report-only shadow envelope를
+  검증한다. Ready fixture는 dispatch admission 예제일 뿐 실제 qualification,
+  review, governance acceptance 또는 phase transition evidence가 아니다.
 - graph shadow replay: suite digest
   `a5210e3f7e7a4a0c587c99ccce97ab751a12bd6befd270d567e76507bc4e8be7`,
   4/4 pass, authority effect none.

@@ -78,6 +78,7 @@ artifacts/loop-architecture/
     agent-role-profile-contract.md
     agent-capability-package/
     agent-composition-binding-contract.md
+    assurance-agent-authority-contract/
     dynamic-agent-composition-contract/
     dynamic-loop-composition-contract/
     runtime-artifact-bundle-contract/
