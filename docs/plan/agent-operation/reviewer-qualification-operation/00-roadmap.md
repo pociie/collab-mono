@@ -26,6 +26,7 @@ eligibility issuance, governance risk acceptance, and Phase 5 acceptance.
 1. [Phase 0 — Evidence and responsibility model](phases/phase-0-evidence-and-responsibility-model.md)
 2. [Phase 1 — Qualification admission contract](phases/phase-1-qualification-admission-contract.md)
 3. [Phase 2 — Report-only runtime exercises and handoff](phases/phase-2-runtime-exercises-and-handoff.md)
+4. [Phase 3 — Independent finding remediation and evidence settlement](phases/phase-3-independent-finding-remediation-and-evidence-settlement.md)
 
 Every phase has its own execution contract. Mutable Run, Task, Dispatch,
 runtime, assignment, and claim state remains under `.collab/memory/**`.

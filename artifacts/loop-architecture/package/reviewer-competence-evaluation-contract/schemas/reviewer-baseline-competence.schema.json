@@ -58,8 +58,8 @@
       "required": ["state", "evaluatedAt", "validUntil", "invalidationTriggers"],
       "properties": {
         "state": { "enum": ["current", "stale", "unknown"] },
-        "evaluatedAt": { "type": "string", "minLength": 1 },
-        "validUntil": { "type": "string", "minLength": 1 },
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "validUntil": { "type": "string", "format": "date-time" },
         "invalidationTriggers": { "$ref": "#/$defs/refs" }
       }
     },

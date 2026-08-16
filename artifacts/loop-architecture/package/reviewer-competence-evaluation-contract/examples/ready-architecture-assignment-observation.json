@@ -7,6 +7,10 @@
     "policyDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
     "evidenceBundleDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
   },
+  "catalog": {
+    "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/vocabularies/review-objective-catalog.json",
+    "digest": "sha256:06dad34a88c03bfa602fe8e1ffb4dc6cdc43ec029a6077f41541b8796cd625cb"
+  },
   "baseline": {
     "ref": "baseline:architecture:v1",
     "digest": "sha256:1414141414141414141414141414141414141414141414141414141414141414",
@@ -17,6 +21,7 @@
     "identityRef": "runtime:architecture:one",
     "identityObserverRef": "observer:orca-runtime",
     "profileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
+    "profileDigest": "sha256:ee92672eba50493e3b4acedd084521539b15213b34d7e469ef4d1487b1192048",
     "identityEvidenceRefs": ["receipt:runtime:architecture:start"]
   },
   "provenance": {

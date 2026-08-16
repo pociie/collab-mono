@@ -1,0 +1,60 @@
+{
+  "kind": "reviewer-qualification-operation-report/v1",
+  "runRef": "orca:run:run_ad4af5ac41de",
+  "implementationCandidate": {
+    "commit": "585f429fea94af3acced5a709c1b2a7456854678",
+    "tree": "6e62c174da0bae6398c5f34805eee383df4bb0b0"
+  },
+  "observedFacts": {
+    "distinctReviewerRuntimes": true,
+    "actualTaskDispatchProvenance": true,
+    "acceptedWorkerDoneForBothLenses": true,
+    "methodsAndScenariosObserved": true,
+    "candidateMutationByReviewers": false,
+    "pairCorrelationMatrixRecorded": true
+  },
+  "independentFindings": {
+    "safety": [
+      "freshness_and_scope_fail_open",
+      "schema_and_malformed_input_fail_open",
+      "method_depth_not_proven"
+    ],
+    "architecture": [
+      "schema_not_composed_with_checker",
+      "freshness_and_scope_not_semantic",
+      "unknown_impact_omits_hard_gates",
+      "pair_trusts_declared_assignment_summary",
+      "candidate_whitespace_warning"
+    ]
+  },
+  "remediation": {
+    "status": "implemented_pending_independent_rereview",
+    "changes": [
+      "total malformed-input decisions",
+      "explicit observation-time injection",
+      "trusted catalog and lens-profile binding",
+      "unknown-impact rejection",
+      "canonical candidate-scope validation",
+      "resolved assignment digest and decision comparison",
+      "bounded Dispatch-capability recovery runbook"
+    ]
+  },
+  "remainingGaps": [
+    "no independent baseline competence evaluator or accepted baseline receipts",
+    "no explicit instruction-digest acknowledgement from either reviewer",
+    "no externally attested model identity, prompt contract, or calibration dataset",
+    "no independent relationship or incentive-conflict observer",
+    "no external policy owner, trusted root, or owner-to-issuer delegation",
+    "no eligibility issuance and no independent safety or architecture review acceptance",
+    "no governance risk acceptance"
+  ],
+  "phase5Status": "closed",
+  "decision": "qualification_mechanics_and_runtime_observation_implemented_external_authority_and_independence_incomplete",
+  "authorityEffects": {
+    "eligibility": "none",
+    "reviewAcceptance": "none",
+    "riskAcceptance": "none",
+    "integration": "none",
+    "activation": "none"
+  }
+}

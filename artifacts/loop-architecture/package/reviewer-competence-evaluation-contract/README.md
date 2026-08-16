@@ -18,6 +18,13 @@ non-authority output boundary. The eligibility issuer consumes a passing
 assessment under an externally owned policy and makes the separate eligibility
 decision.
 
+The CLI adapter owns filesystem reads, SHA-256 calculation, profile/catalog
+resolution, explicit observation-time injection, and assignment-packet
+resolution. The pure evaluator owns decisions over those values. It does not
+read clocks, invoke Orca, inspect Git, or require a third-party JSON Schema
+runtime. This keeps tool failure from changing decision semantics while still
+allowing independent schema validation as an additional check.
+
 This package also provides three report-only qualification records that keep
 reusable competence, actual execution, reviewer-pair comparison, and external
 issuer authority separate:
@@ -102,9 +109,13 @@ python3 -m unittest discover \
 python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_competence.py \
   --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assessment.json
 python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_qualification.py \
+  --observed-at 2026-08-16T12:00:00Z \
   --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-baseline.json
 python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_qualification.py \
-  --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/missing-external-authority-pair-admission.json
+  --observed-at 2026-08-16T12:00:00Z \
+  --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/missing-external-authority-pair-admission.json \
+  --safety-assignment artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assignment-observation.json \
+  --architecture-assignment artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-architecture-assignment-observation.json
 ```
 
 The examples are synthetic contract evidence. They do not qualify any live
@@ -115,9 +126,13 @@ agent or satisfy the current Phase 5 entry gate.
 Baseline evaluation returns ready, limited, insufficient, or disqualified.
 Assignment evaluation requires a ready/limited baseline, exact execution
 provenance, activated objective methods/scenarios, and independently observed
-relationship evidence. Pair evaluation then requires distinct runtime, Task,
-and Dispatch identities; complete pair correlations; and a current externally
-owned policy and owner-to-issuer delegation. The final local decision is only
+relationship evidence. It also binds the lens to trusted profile and catalog
+digests, rejects unknown impact signals, and checks validity against an
+adapter-supplied observation time. Pair evaluation resolves the two actual
+assignment packets and compares their content digests and decisions before it
+requires distinct runtime, Task, and Dispatch identities; complete pair
+correlations; and a current externally owned policy and owner-to-issuer
+delegation bound to the canonical commit/tree scope. The final local decision is only
 `ready_for_eligibility_issuance`.
 
 All qualification outputs set authority, eligibility, review acceptance, risk,

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -15,6 +16,20 @@ DIMENSIONS = {
 }
 METHODS = {"examine", "interview", "test", "scenario_analysis"}
 AXES = {"model", "prompt", "sources", "harness", "dataset"}
+BASELINE_KEYS = {
+    "kind", "reviewerClassRef", "lens", "catalog", "sourceSet",
+    "calibrationDataset", "methodCapabilities", "competenceClaims",
+    "evaluator", "freshness", "decisionRequest",
+}
+ASSIGNMENT_KEYS = {
+    "kind", "lens", "subject", "catalog", "baseline", "runtime",
+    "provenance", "bindings", "impactSignals", "objectiveExecutions",
+    "relationship", "freshness", "decisionRequest",
+}
+PAIR_KEYS = {
+    "kind", "subject", "implementationOwnerRef", "observations",
+    "pairCorrelations", "authorityPolicy", "issuerDelegation", "decisionRequest",
+}
 
 
 def _hex(value: Any, length: int) -> bool:
@@ -48,13 +63,62 @@ def _result(kind: str, decision: str, findings: set[str]) -> dict[str, Any]:
     }
 
 
-def evaluate_baseline(packet: Any) -> dict[str, Any]:
+def invalid_result(finding: str = "unsupported_packet_kind") -> dict[str, Any]:
+    return _result("reviewer-qualification-evaluation/v1", "invalid_packet", {finding})
+
+
+def _object_shape(packet: Any, allowed: set[str], required: set[str] | None = None) -> set[str]:
+    if not isinstance(packet, dict):
+        return {"packet_not_object"}
+    findings = {f"unexpected_property:{name}" for name in set(packet) - allowed}
+    for name in (required or allowed) - set(packet):
+        findings.add(f"required_property_missing:{name}")
+    return findings
+
+
+def _instant(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+        parsed = datetime.fromisoformat(normalized)
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _current_interval(start: Any, end: Any, observed_at: Any) -> bool:
+    start_at = _instant(start)
+    end_at = _instant(end)
+    observed = _instant(observed_at)
+    return bool(start_at and end_at and observed and start_at <= observed <= end_at)
+
+
+def _subject_valid(subject: Any) -> bool:
+    return (
+        isinstance(subject, dict)
+        and _hex(subject.get("commit"), 40)
+        and _hex(subject.get("tree"), 40)
+        and _digest(subject.get("policyDigest"))
+        and _digest(subject.get("evidenceBundleDigest"))
+    )
+
+
+def canonical_candidate_scope(subject: dict[str, Any]) -> str:
+    return f"git:{subject.get('commit')}:tree:{subject.get('tree')}"
+
+
+def evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str, Any]:
     kind = "reviewer-baseline-competence-evaluation/v1"
     if not isinstance(packet, dict) or packet.get("kind") != "reviewer-baseline-competence/v1":
         return _result(kind, "baseline_competence_insufficient", {"invalid_baseline_packet"})
 
-    findings: set[str] = set()
+    findings = _object_shape(packet, BASELINE_KEYS)
     disqualifiers: set[str] = set()
+    if packet.get("decisionRequest") != "evaluate_baseline_competence":
+        findings.add("baseline_decision_request_invalid")
     if not _ref(packet.get("reviewerClassRef")):
         findings.add("reviewer_class_binding_invalid")
     if packet.get("lens") not in {"safety", "architecture"}:
@@ -63,7 +127,7 @@ def evaluate_baseline(packet: Any) -> dict[str, Any]:
         if not _ref_digest(packet.get(name)):
             findings.add(f"{name}_binding_invalid")
 
-    evaluator = packet.get("evaluator", {})
+    evaluator = packet.get("evaluator", {}) if isinstance(packet.get("evaluator"), dict) else {}
     if not _ref(evaluator.get("identityRef")) or not evaluator.get("evidenceRefs"):
         findings.add("baseline_evaluator_provenance_missing")
     relation = evaluator.get("relationToReviewer")
@@ -85,7 +149,7 @@ def evaluate_baseline(packet: Any) -> dict[str, Any]:
         findings.add("baseline_method_coverage_incomplete")
 
     claims = packet.get("competenceClaims", [])
-    claim_map = {item.get("dimension"): item for item in claims if isinstance(item, dict)}
+    claim_map = {item.get("dimension"): item for item in claims if isinstance(item, dict)} if isinstance(claims, list) else {}
     if set(claim_map) != DIMENSIONS:
         findings.add("baseline_competence_dimensions_incomplete")
     for dimension in DIMENSIONS:
@@ -95,16 +159,17 @@ def evaluate_baseline(packet: Any) -> dict[str, Any]:
         if not item.get("evidenceRefs") or not item.get("validityBasis"):
             findings.add(f"baseline_{dimension}_evidence_missing")
 
-    freshness = packet.get("freshness", {})
+    freshness = packet.get("freshness", {}) if isinstance(packet.get("freshness"), dict) else {}
     if freshness.get("state") != "current":
         findings.add("baseline_not_current")
-    if not freshness.get("evaluatedAt") or not freshness.get("validUntil"):
-        findings.add("baseline_calendar_validity_missing")
+    if not _current_interval(freshness.get("evaluatedAt"), freshness.get("validUntil"), observed_at):
+        findings.add("baseline_calendar_validity_invalid")
     required_triggers = {
         "catalog_change", "source_set_change", "calibration_change",
         "method_change", "runtime_class_change", "evaluator_change",
     }
-    if not required_triggers.issubset(set(freshness.get("invalidationTriggers", []))):
+    triggers = freshness.get("invalidationTriggers", [])
+    if not isinstance(triggers, list) or not required_triggers.issubset(set(triggers)):
         findings.add("baseline_invalidation_incomplete")
 
     if disqualifiers:
@@ -128,23 +193,36 @@ def _required_objectives(catalog: Any, lens: str, signals: set[str]) -> dict[str
     }
 
 
-def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
+def evaluate_assignment(
+    packet: Any,
+    catalog: Any,
+    *,
+    observed_at: str | None = None,
+    trusted_catalog: dict[str, str] | None = None,
+    trusted_profiles: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
     kind = "reviewer-assignment-observation-evaluation/v1"
     if not isinstance(packet, dict) or packet.get("kind") != "reviewer-assignment-observation/v1":
         return _result(kind, "assignment_evidence_insufficient", {"invalid_assignment_packet"})
 
-    findings: set[str] = set()
+    findings = _object_shape(packet, ASSIGNMENT_KEYS)
     disqualifiers: set[str] = set()
+    if packet.get("decisionRequest") != "evaluate_assignment_observation":
+        findings.add("assignment_decision_request_invalid")
     lens = packet.get("lens")
     if lens not in {"safety", "architecture"}:
         findings.add("invalid_lens")
     subject = packet.get("subject", {})
-    if not _hex(subject.get("commit"), 40) or not _hex(subject.get("tree"), 40):
+    if not _subject_valid(subject):
         findings.add("exact_subject_invalid")
-    if not _digest(subject.get("policyDigest")) or not _digest(subject.get("evidenceBundleDigest")):
-        findings.add("subject_policy_or_evidence_invalid")
 
-    baseline = packet.get("baseline", {})
+    catalog_binding = packet.get("catalog")
+    if not _ref_digest(catalog_binding):
+        findings.add("assignment_catalog_binding_invalid")
+    if not trusted_catalog or catalog_binding != trusted_catalog:
+        findings.add("assignment_catalog_not_trusted")
+
+    baseline = packet.get("baseline", {}) if isinstance(packet.get("baseline"), dict) else {}
     if not _ref(baseline.get("ref")) or not _digest(baseline.get("digest")):
         findings.add("baseline_binding_invalid")
     if baseline.get("decision") not in {"baseline_competence_ready", "baseline_competence_limited"}:
@@ -152,16 +230,21 @@ def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
     if baseline.get("lens") != lens:
         findings.add("baseline_lens_mismatch")
 
-    runtime = packet.get("runtime", {})
+    runtime = packet.get("runtime", {}) if isinstance(packet.get("runtime"), dict) else {}
     for name in ("identityRef", "identityObserverRef", "profileRef"):
         if not _ref(runtime.get(name)):
             findings.add(f"runtime_{name}_missing")
+    if not _digest(runtime.get("profileDigest")):
+        findings.add("runtime_profileDigest_invalid")
+    expected_profile = (trusted_profiles or {}).get(str(lens))
+    if not expected_profile or runtime.get("profileRef") != expected_profile.get("ref") or runtime.get("profileDigest") != expected_profile.get("digest"):
+        findings.add("runtime_profile_lens_binding_mismatch")
     if not runtime.get("identityEvidenceRefs"):
         findings.add("runtime_identity_evidence_missing")
     if runtime.get("identityObserverRef") == runtime.get("identityRef"):
         findings.add("runtime_identity_self_observed")
 
-    provenance = packet.get("provenance", {})
+    provenance = packet.get("provenance", {}) if isinstance(packet.get("provenance"), dict) else {}
     for name in (
         "assignmentRef", "taskRef", "dispatchRef", "acknowledgementRef",
         "workerStartRef", "outputRef", "settlementRef",
@@ -174,14 +257,27 @@ def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
     if provenance.get("instructionDigest") != provenance.get("acknowledgedInstructionDigest"):
         findings.add("instruction_acknowledgement_mismatch")
 
-    bindings = packet.get("bindings", {})
+    bindings = packet.get("bindings", {}) if isinstance(packet.get("bindings"), dict) else {}
     for name in ("promptContract", "sourceSet", "harness", "dataset"):
         if not _ref_digest(bindings.get(name)):
             findings.add(f"assignment_{name}_binding_invalid")
     if not _ref(bindings.get("modelRef")):
         findings.add("assignment_model_binding_invalid")
 
-    required = _required_objectives(catalog, str(lens), set(packet.get("impactSignals", [])))
+    raw_signals = packet.get("impactSignals")
+    signals = set(raw_signals) if isinstance(raw_signals, list) and all(isinstance(item, str) for item in raw_signals) else set()
+    if not isinstance(raw_signals, list) or len(signals) != len(raw_signals):
+        findings.add("impact_signals_invalid")
+    catalog_items = catalog.get("objectives", []) if isinstance(catalog, dict) else []
+    known_signals = {
+        signal
+        for item in catalog_items if isinstance(item, dict)
+        for signal in item.get("activation", []) if signal != "always"
+    }
+    unknown_signals = signals - known_signals
+    if unknown_signals:
+        findings.add("impact_signals_unknown")
+    required = _required_objectives(catalog, str(lens), signals)
     if not required:
         findings.add("catalog_or_required_objectives_invalid")
     executions = packet.get("objectiveExecutions", [])
@@ -205,7 +301,7 @@ def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
         if item.get("result") == "limited" and not item.get("limitationIds"):
             findings.add(f"{objective_id}_limitation_unbound")
 
-    relation = packet.get("relationship", {})
+    relation = packet.get("relationship", {}) if isinstance(packet.get("relationship"), dict) else {}
     if relation.get("relationToImplementer") == "same":
         disqualifiers.add("reviewer_is_implementer")
     elif relation.get("relationToImplementer") != "separate":
@@ -227,11 +323,11 @@ def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
     if relation.get("observerRef") == runtime.get("identityRef"):
         findings.add("relationship_self_observed")
 
-    freshness = packet.get("freshness", {})
+    freshness = packet.get("freshness", {}) if isinstance(packet.get("freshness"), dict) else {}
     if freshness.get("state") != "current":
         findings.add("assignment_not_current")
-    if not freshness.get("observedAt") or not freshness.get("validUntil"):
-        findings.add("assignment_calendar_validity_missing")
+    if not _current_interval(freshness.get("observedAt"), freshness.get("validUntil"), observed_at):
+        findings.add("assignment_calendar_validity_invalid")
 
     if disqualifiers:
         return _result(kind, "assignment_disqualified", disqualifiers | findings)
@@ -244,17 +340,27 @@ def evaluate_assignment(packet: Any, catalog: Any) -> dict[str, Any]:
     return _result(kind, decision, {"assignment_execution_structurally_admissible"})
 
 
-def evaluate_pair(packet: Any) -> dict[str, Any]:
+def evaluate_pair(
+    packet: Any,
+    *,
+    observed_at: str | None = None,
+    resolved_observations: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     kind = "reviewer-pair-admission-evaluation/v1"
     if not isinstance(packet, dict) or packet.get("kind") != "reviewer-pair-admission/v1":
         return _result(kind, "invalid_packet", {"invalid_pair_packet"})
-
+    shape_findings = _object_shape(packet, PAIR_KEYS)
+    if packet.get("decisionRequest") != "evaluate_reviewer_pair_admission":
+        shape_findings.add("pair_decision_request_invalid")
     subject = packet.get("subject", {})
-    if not _hex(subject.get("commit"), 40) or not _hex(subject.get("tree"), 40):
-        return _result(kind, "invalid_packet", {"exact_subject_invalid"})
-    observations = packet.get("observations", {})
-    safety = observations.get("safety", {}) if isinstance(observations, dict) else {}
-    architecture = observations.get("architecture", {}) if isinstance(observations, dict) else {}
+    if not _subject_valid(subject):
+        shape_findings.add("exact_subject_invalid")
+    if shape_findings:
+        return _result(kind, "invalid_packet", shape_findings)
+
+    observations = packet.get("observations", {}) if isinstance(packet.get("observations"), dict) else {}
+    safety = observations.get("safety", {}) if isinstance(observations.get("safety"), dict) else {}
+    architecture = observations.get("architecture", {}) if isinstance(observations.get("architecture"), dict) else {}
     findings: set[str] = set()
     for lens, item in (("safety", safety), ("architecture", architecture)):
         if not _ref(item.get("ref")) or not _digest(item.get("digest")):
@@ -266,6 +372,13 @@ def evaluate_pair(packet: Any) -> dict[str, Any]:
                 findings.add(f"{lens}_{name}_missing")
         if item.get("subject") != subject:
             findings.add(f"{lens}_subject_mismatch")
+        resolved = (resolved_observations or {}).get(lens)
+        if not resolved:
+            findings.add(f"{lens}_assignment_resolution_missing")
+        else:
+            for name in ("ref", "digest", "decision", "subject", "runtimeIdentityRef", "taskRef", "dispatchRef"):
+                if resolved.get(name) != item.get(name):
+                    findings.add(f"{lens}_resolved_{name}_mismatch")
     if findings:
         return _result(kind, "require_assignment_observation", findings)
 
@@ -274,17 +387,13 @@ def evaluate_pair(packet: Any) -> dict[str, Any]:
         if safety.get(name) == architecture.get(name)
     }
     if duplicate_fields:
-        return _result(
-            kind,
-            "require_distinct_reviewer_runtimes",
-            {f"reviewer_{name}_reused" for name in duplicate_fields},
-        )
+        return _result(kind, "require_distinct_reviewer_runtimes", {f"reviewer_{name}_reused" for name in duplicate_fields})
 
-    correlations = packet.get("pairCorrelations", {})
+    correlations = packet.get("pairCorrelations", {}) if isinstance(packet.get("pairCorrelations"), dict) else {}
     correlation_findings: set[str] = set()
     limitation_count = 0
     for axis in AXES:
-        item = correlations.get(axis, {}) if isinstance(correlations, dict) else {}
+        item = correlations.get(axis, {}) if isinstance(correlations.get(axis), dict) else {}
         state = item.get("state")
         if state not in {"distinct", "partially_shared", "shared"}:
             correlation_findings.add(f"{axis}_pair_correlation_unknown")
@@ -298,8 +407,8 @@ def evaluate_pair(packet: Any) -> dict[str, Any]:
         return _result(kind, "require_pair_correlation_evidence", correlation_findings)
 
     implementation_owner = packet.get("implementationOwnerRef")
-    policy = packet.get("authorityPolicy", {})
-    delegation = packet.get("issuerDelegation", {})
+    policy = packet.get("authorityPolicy", {}) if isinstance(packet.get("authorityPolicy"), dict) else {}
+    delegation = packet.get("issuerDelegation", {}) if isinstance(packet.get("issuerDelegation"), dict) else {}
     authority_findings: set[str] = set()
     if policy.get("status") != "current" or not _ref(policy.get("ownerRef")):
         authority_findings.add("external_authority_policy_not_current")
@@ -318,23 +427,20 @@ def evaluate_pair(packet: Any) -> dict[str, Any]:
             authority_findings.add(f"issuer_delegation_{name}_missing")
     if delegation.get("delegatorRef") != policy.get("ownerRef"):
         authority_findings.add("policy_owner_delegation_chain_mismatch")
-    if delegation.get("issuerRef") in {
-        implementation_owner, safety.get("runtimeIdentityRef"), architecture.get("runtimeIdentityRef")
-    }:
+    if delegation.get("issuerRef") in {implementation_owner, safety.get("runtimeIdentityRef"), architecture.get("runtimeIdentityRef")}:
         authority_findings.add("issuer_role_conflict")
     if set(delegation.get("permittedLenses", [])) != {"safety", "architecture"}:
         authority_findings.add("issuer_lens_scope_incomplete")
-    if not _ref(delegation.get("candidateScopeRef")):
-        authority_findings.add("issuer_candidate_scope_missing")
-    if not delegation.get("validFrom") or not delegation.get("validUntil") or not delegation.get("evidenceRefs"):
+    if delegation.get("candidateScopeRef") != canonical_candidate_scope(subject):
+        authority_findings.add("issuer_candidate_scope_mismatch")
+    if not _current_interval(delegation.get("validFrom"), delegation.get("validUntil"), observed_at):
+        authority_findings.add("issuer_delegation_calendar_validity_invalid")
+    if not delegation.get("evidenceRefs"):
         authority_findings.add("issuer_delegation_evidence_missing")
     if authority_findings:
         return _result(kind, "require_external_issuer_authority", authority_findings)
 
-    decision = "ready_for_eligibility_issuance"
     result_findings = {"reviewer_pair_structurally_admissible"}
-    if limitation_count or any(
-        item.get("decision") == "assignment_evidence_limited" for item in (safety, architecture)
-    ):
+    if limitation_count or any(item.get("decision") == "assignment_evidence_limited" for item in (safety, architecture)):
         result_findings.add("retained_limitations_require_issuer_narrowing")
-    return _result(kind, decision, result_findings)
+    return _result(kind, "ready_for_eligibility_issuance", result_findings)

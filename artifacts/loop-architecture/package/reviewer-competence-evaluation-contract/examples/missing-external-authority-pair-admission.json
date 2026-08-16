@@ -9,8 +9,8 @@
   "implementationOwnerRef": "owner:implementation",
   "observations": {
     "safety": {
-      "ref": "assignment:safety:one",
-      "digest": "sha256:2020202020202020202020202020202020202020202020202020202020202020",
+      "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assignment-observation.json",
+      "digest": "sha256:78df8e1cdf8ffa9fef1a4c0408fcb81f8cc6b507c16c8fe44b4ed65cf0633335",
       "decision": "assignment_evidence_ready",
       "subject": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -23,8 +23,8 @@
       "dispatchRef": "dispatch:safety:one"
     },
     "architecture": {
-      "ref": "assignment:architecture:one",
-      "digest": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+      "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-architecture-assignment-observation.json",
+      "digest": "sha256:97fe4bb991a1067f6bada36052c9842571b301d45eaa599710cab434cf79f9df",
       "decision": "assignment_evidence_ready",
       "subject": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

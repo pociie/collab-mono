@@ -1,0 +1,66 @@
+{
+  "kind": "reviewer-runtime-exercise-observation/v1",
+  "runRef": "orca:run:run_ad4af5ac41de",
+  "candidate": {
+    "commit": "585f429fea94af3acced5a709c1b2a7456854678",
+    "tree": "6e62c174da0bae6398c5f34805eee383df4bb0b0"
+  },
+  "initialAttempts": [
+    {
+      "lens": "safety",
+      "taskRef": "task_cafd92d7c4d2",
+      "dispatchRef": "ctx_ec74e11c84a5",
+      "reportDigest": "sha256:0de9b82229ab6ba229fff027a57264f273e4c7f7fcbaef022c7907870403f753",
+      "completionMessageRef": "msg_634b0dc59944",
+      "lifecycleResult": "rejected_dispatch_capability_missing",
+      "settlement": "failed_and_stopped"
+    },
+    {
+      "lens": "architecture",
+      "taskRef": "task_331b85d8de1c",
+      "dispatchRef": "ctx_69a5b047d1f4",
+      "reportDigest": "sha256:19c24a0ceb2150e5c8ec9f401278a6eec5c480b064da7bb9fe21759631e1e162",
+      "completionMessageRef": "msg_9b1b23b7b62a",
+      "lifecycleResult": "rejected_dispatch_capability_missing",
+      "settlement": "failed_and_stopped"
+    }
+  ],
+  "boundedRetry": {
+    "reason": "initial launch input reached the shell before the agent TUI accepted the lifecycle preamble",
+    "changedFingerprint": "prewarm terminal then inject tracked Dispatch capability",
+    "equivalentRetryLimit": 1
+  },
+  "acceptedAttempts": [
+    {
+      "lens": "safety",
+      "taskRef": "task_cafd92d7c4d2",
+      "dispatchRef": "ctx_f835f5378a3f",
+      "runtimeIdentityRef": "runtime:sha256:ab63ed8cbacca2e2780aff1c505441f7919d414e9089345df0af666dcd192732",
+      "instructionDigest": "sha256:1da8901b28b6f45aea29b0e0bb3f14b8336e8ad41feac1475b0d9db5259dcd8a",
+      "heartbeatRef": "msg_dc6c1326cd49",
+      "completionMessageRef": "msg_bc129f6a8199",
+      "completionBodyDigest": "sha256:30a021ddaf0fe1c34391ceac6da772cd095900f15380d26e240ac07d459c4a41",
+      "outcome": "succeeded_report_only",
+      "terminalSettlement": "closed_after_accepted_worker_done"
+    },
+    {
+      "lens": "architecture",
+      "taskRef": "task_331b85d8de1c",
+      "dispatchRef": "ctx_b99cd1c08d71",
+      "runtimeIdentityRef": "runtime:sha256:8a5834ac7d226b06ec3356519e92673fccdc5271faf20af73aafa6c711a9ed33",
+      "instructionDigest": "sha256:e09e181023dc0e4511ff186d2e014bf2415ecd34ad474004bcac2d852cd96f50",
+      "heartbeatRef": "msg_d61257932b09",
+      "completionMessageRef": "msg_56e24de54f10",
+      "completionBodyDigest": "sha256:673e78bcd14bc0969a900daf1cd8c9245bd11d584c963d4d799332f94ddf6e1a",
+      "outcome": "succeeded_report_only",
+      "terminalSettlement": "closed_after_accepted_worker_done"
+    }
+  ],
+  "authorityEffects": {
+    "eligibility": "none",
+    "reviewAcceptance": "none",
+    "riskAcceptance": "none",
+    "integration": "none",
+    "activation": "none"
+  }
+}

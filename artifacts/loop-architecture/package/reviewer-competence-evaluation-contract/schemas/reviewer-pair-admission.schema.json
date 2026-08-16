@@ -84,8 +84,8 @@
           "uniqueItems": true,
           "items": { "enum": ["safety", "architecture"] }
         },
-        "validFrom": { "$ref": "#/$defs/ref" },
-        "validUntil": { "$ref": "#/$defs/ref" },
+        "validFrom": { "type": "string", "minLength": 1 },
+        "validUntil": { "type": "string", "minLength": 1 },
         "candidateScopeRef": { "$ref": "#/$defs/ref" },
         "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
       }

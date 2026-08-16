@@ -167,6 +167,33 @@ envelope; settled artifacts use sanitized opaque references.
 - A local checker validates shape and declared consistency, not identity truth,
   competence truth, relationship truth, or authority legitimacy.
 
+## Observed Dispatch Recovery Lesson
+
+A Task and Dispatch row is not enough to prove completion authority. In the
+2026-08-16 qualification exercise, two fresh workers completed their analyses,
+but the initial agent-launch input reached the shell before the TUI accepted
+the lifecycle preamble. Later free-form terminal guidance could recover the
+review content, but not the Dispatch capability; both `worker_done` attempts
+were rejected and the attempts were explicitly stopped as failed.
+
+The bounded retry used a different ordering: create the terminal, observe the
+agent TUI ready state, then inject the tracked Dispatch and its capability. The
+two retry runtimes sent accepted heartbeats and accepted `worker_done` records.
+Therefore settled provenance must retain both the content-producing failed
+attempts and the accepted retry attempts. It must never rewrite a rejected
+completion as accepted or infer lifecycle settlement from a report file.
+
+This incident also separates three responsibilities:
+
+- the execution adapter proves readiness, input delivery, capability binding,
+  and accepted completion;
+- the reviewer performs methods and returns findings without authority effects;
+- the qualification domain evaluates sanitized, resolved facts and remains
+  independent of Orca commands, terminal timing, or provider-specific handles.
+
+If the same input-delivery fingerprint repeats after the bounded retry, stop
+redispatch and replan the adapter. Do not create equivalent Tasks indefinitely.
+
 ## Invalidation And Refresh
 
 Refresh on candidate, policy, catalog, source, Knowledge Projection, prompt,
@@ -184,3 +211,6 @@ advance Phase 5, or activate a control.
 
 - 2026-08-16: Added baseline, assignment-observation, reviewer-pair, and
   external-issuer evidence model.
+- 2026-08-16: Added observed Dispatch-capability recovery, explicit
+  observation-time injection, trusted profile/catalog binding, and resolved
+  assignment-pair comparison.

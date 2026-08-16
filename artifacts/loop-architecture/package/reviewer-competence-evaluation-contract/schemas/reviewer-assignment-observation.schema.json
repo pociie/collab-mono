@@ -7,6 +7,7 @@
     "kind",
     "lens",
     "subject",
+    "catalog",
     "baseline",
     "runtime",
     "provenance",
@@ -21,6 +22,7 @@
     "kind": { "const": "reviewer-assignment-observation/v1" },
     "lens": { "enum": ["safety", "architecture"] },
     "subject": { "$ref": "#/$defs/subject" },
+    "catalog": { "$ref": "#/$defs/refDigest" },
     "baseline": {
       "type": "object",
       "additionalProperties": false,
@@ -42,11 +44,18 @@
     "runtime": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["identityRef", "identityObserverRef", "profileRef", "identityEvidenceRefs"],
+      "required": [
+        "identityRef",
+        "identityObserverRef",
+        "profileRef",
+        "profileDigest",
+        "identityEvidenceRefs"
+      ],
       "properties": {
         "identityRef": { "$ref": "#/$defs/ref" },
         "identityObserverRef": { "$ref": "#/$defs/ref" },
         "profileRef": { "$ref": "#/$defs/ref" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
         "identityEvidenceRefs": { "$ref": "#/$defs/refs" }
       }
     },
@@ -158,8 +167,8 @@
       "required": ["state", "observedAt", "validUntil"],
       "properties": {
         "state": { "enum": ["current", "stale", "unknown"] },
-        "observedAt": { "$ref": "#/$defs/ref" },
-        "validUntil": { "$ref": "#/$defs/ref" }
+        "observedAt": { "type": "string", "format": "date-time" },
+        "validUntil": { "type": "string", "format": "date-time" }
       }
     },
     "decisionRequest": { "const": "evaluate_assignment_observation" }
