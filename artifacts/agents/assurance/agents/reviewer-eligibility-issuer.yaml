@@ -19,6 +19,8 @@ role:
     - current issuer authority-policy ref and digest
     - reviewer competence, relationship, conflict and recusal evidence
     - reviewer runtime identity and assignment provenance
+    - current reviewer-competence-evaluation/v1 result for each reviewer and lens
+    - policy-selected depth, coverage, maximum age and event invalidation decision
   skills:
     - ../references/reviewer-eligibility-authority-policy.md
     - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
@@ -27,6 +29,8 @@ role:
     - issuer and reviewer are the same actor
     - issuer owns implementation or review outcome
     - competence or conflict evidence is incomplete
+    - competence assessment is for another subject, lens, catalog, projection, runtime or assignment
+    - competence assessment reports insufficient, disqualified, stale or an unowned limitation
   reporting:
     - reviewer, lens and exact subject binding
     - issuer authority source and currency

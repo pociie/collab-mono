@@ -15,6 +15,11 @@ Durable state: `pending-predecessor-acceptance`.
 - A distinct eligibility issuer has evaluated safety and architecture reviewer
   authorship, mutation, organization, authority, conflict, incentive,
   competence and material model/prompt/source/harness/data correlations.
+- Each reviewer has a current, exact-subject
+  `reviewer-competence-assessment/v1` packet whose activated lens goals,
+  methods, depth, coverage, runtime provenance and invalidation bindings pass
+  the reviewer-competence evaluator; the issuer has separately accepted that
+  packet under its current external authority policy.
 - Safety and architecture reviewers are eligible, distinct from the
   implementation owner and from each other.
 
@@ -31,11 +36,17 @@ Durable state: `pending-predecessor-acceptance`.
   disclosed correlations as limitations.
 - retain every knowledge-verification limitation in both review packets and
   in the successor governance request.
+- select SAFE/ARCH goals from actual candidate impact signals; retain scenario,
+  evidence and tradeoff summaries while keeping prompt bodies, transcripts and
+  private reasoning outside settled artifacts.
 
 ## Completion Contract
 
 - both required review lenses have eligible reviewer records and are
   exact-candidate/policy/evidence bound;
+- competence evidence remains current for the exact catalog, Knowledge
+  Projection, source set, runtime identity, assignment and disclosed
+  model/prompt/source/harness/dataset correlations;
 - the assurance/control-transition v2 packet reports accepted independent
   knowledge verification before evaluating reviewer eligibility;
 - neither review is pending, revise or rejected;
@@ -51,6 +62,8 @@ Durable state: `pending-predecessor-acceptance`.
 ```sh
 python3 artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/check_assurance_control_transition.py \
   --input <assurance-control-transition-packet.json>
+python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_competence.py \
+  --input <reviewer-competence-assessment.json>
 ```
 
 ## Retry, External Blocker And Replan

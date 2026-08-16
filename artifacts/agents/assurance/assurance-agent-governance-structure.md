@@ -24,6 +24,10 @@ artifacts/agents/assurance/
     governance-delegation-policy.md
 ```
 
+The profiles consume the [Reviewer Competence Evaluation Contract](../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md).
+It evaluates whether the selected runtime demonstrated the applicable lens for
+the exact subject; it neither appoints that runtime nor issues eligibility.
+
 ## Context And Authority Boundary
 
 Reusable profiles and policy templates live here. Durable people, teams and
@@ -70,6 +74,8 @@ workload may decide. Profile selection, model quality, tool access, an Orca
 
 - Never infer competence from identity, model name, successful completion or
   assignment count.
+- Never replace exact-subject competence evidence with a reusable profile or a
+  generic framework summary.
 - Never allow the issuer to issue its own eligibility or a reviewer to review
   a candidate it changed.
 - Never let governance approval compensate for malformed evidence, missing
@@ -94,3 +100,4 @@ truth.
 - [Governance Delegation Policy](./references/governance-delegation-policy.md)
 - [Agent Assurance Authority Contract](../../loop-architecture/package/assurance-agent-authority-contract/README.md)
 - [Agent Assurance Authority And Delegation](../../knowledge/governance/agent-assurance-authority-and-delegation.md)
+- [Scope-Aware Assurance Reviewer Competence](../../knowledge/governance/scope-aware-assurance-reviewer-competence.md)

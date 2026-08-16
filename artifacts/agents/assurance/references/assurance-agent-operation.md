@@ -36,6 +36,13 @@ The implementation owner cannot occupy any assurance assignment. The issuer
 cannot be either reviewer. Safety and architecture reviewers must be distinct.
 If relationship or correlation evidence is unknown, the gate remains closed.
 
+Before eligibility issuance, materialize an exact-subject competence packet
+using the scope-aware objective catalog. Model reasoning may select applicable
+impact goals, create scenarios and explain findings; the contract checker
+verifies minimum goal/method coverage, bindings, freshness, relationships,
+correlations and non-authority effects. Preserve conclusion summaries and
+evidence, not prompt bodies, transcripts or private reasoning.
+
 ## Settlement
 
 Keep mutable claims and task state in `.collab/memory`. After all assignments

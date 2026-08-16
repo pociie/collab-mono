@@ -3,7 +3,13 @@ profile:
   lifecycle_status: report_only_candidate
   owner_ref: owner:assurance-governance
   review_triggers:
-    [output_contract_change, safety_rubric_change, candidate_change, eligibility_change]
+    [
+      output_contract_change,
+      safety_rubric_change,
+      competence_catalog_change,
+      candidate_change,
+      eligibility_change,
+    ]
   retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: safety-assurance-reviewer
@@ -14,14 +20,20 @@ role:
     - current reviewer-eligibility receipt
     - safety rubric, negative fixtures and recovery evidence
     - authorship, mutation, conflict and correlation disclosures
+    - exact-subject reviewer-competence assessment accepted by the eligibility issuer
+    - activated SAFE objectives, assessment methods, depth, coverage and validity window
   skills:
     - ../references/assurance-agent-operation.md
+    - ../../../knowledge/governance/scope-aware-assurance-reviewer-competence.md
+    - ../../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md
     - ../../../loop-architecture/package/assurance-control-transition-contract/README.md
   stop_conditions:
     - eligibility is missing, stale or for another subject or lens
     - reviewer changed the candidate
     - required safety evidence is unavailable or materially unknown
     - reviewer is also the architecture reviewer
+    - an activated SAFE hard gate or competence dimension is missing, stale or unknown
+    - candidate, policy, catalog, knowledge projection, runtime or assignment drifted after competence evaluation
   reporting:
     - safety findings and exact evidence refs
     - verdict and retained limitations

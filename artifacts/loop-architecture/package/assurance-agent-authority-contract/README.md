@@ -27,6 +27,11 @@ Workload identity evidence identifies the actor. Authority-policy and
 delegation evidence limit the actor's decision scope. The consumer still owns
 which roots and issuers it trusts.
 
+Reviewer competence is evaluated before eligibility through the separate
+[Reviewer Competence Evaluation Contract](../reviewer-competence-evaluation-contract/README.md).
+Its report is input evidence only: the external authority policy and distinct
+issuer still own eligibility.
+
 ## Guaranteed Local References And Discovered Evidence
 
 The schema, pure evaluator, synthetic example, registered profiles and policy
@@ -133,3 +138,4 @@ delegation, qualification, review or governance decision for this repository.
 - [Agent Assurance Authority And Delegation](../../../knowledge/governance/agent-assurance-authority-and-delegation.md)
 - [Agent Composition Binding Contract](../agent-composition-binding-contract.md)
 - [Assurance And Control Transition Contract](../assurance-control-transition-contract/README.md)
+- [Reviewer Competence Evaluation Contract](../reviewer-competence-evaluation-contract/README.md)
