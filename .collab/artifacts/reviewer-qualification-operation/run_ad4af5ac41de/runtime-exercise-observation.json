@@ -77,6 +77,28 @@
     ],
     "terminalSettlement": "closed_after_accepted_worker_done"
   },
+  "secondRemediationRereview": {
+    "taskRef": "task_84fa01a75817",
+    "dispatchRef": "ctx_c2e4b0f71cd1",
+    "runtimeIdentityRef": "runtime:sha256:13c2d634b93f22394180fda438f8c62a3746121495b459aaf4f9083c8105f09d",
+    "instructionDigest": "sha256:639a48045619a207ca53d9eb5579162edefa681a25594cf689f7a99a5cb4aacf",
+    "heartbeatRefs": ["msg_8de2fa3b1987", "msg_a108840af571"],
+    "completionMessageRef": "msg_33c9cbace310",
+    "completionBodyDigest": "sha256:c9235fc1a4e362daab925a019cb8fec1d7d6b3391fc2b234f11e0da7870988ee",
+    "reviewedCandidate": {
+      "commit": "f2c2debfdd7e53e3f6644018b47fdb7595123a95",
+      "tree": "3bc24b591bf1822ed4c29d1c542440349358a6df"
+    },
+    "decision": "remediation_not_accepted",
+    "confirmedClosedFindings": [
+      "nested_additional_property_not_rejected_without_schema_runtime",
+      "malformed_nested_type_can_raise",
+      "resolved_assignment_lens_slots_can_be_swapped",
+      "method_depth_and_coverage_not_explicitly_settled"
+    ],
+    "newFindings": ["nested_collection_type_bypass"],
+    "terminalSettlement": "closed_after_accepted_worker_done"
+  },
   "authorityEffects": {
     "eligibility": "none",
     "reviewAcceptance": "none",

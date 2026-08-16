@@ -15,8 +15,9 @@ Document role: `phase_execution_contract`.
 
 - make the evaluator total over malformed JSON and reject schema-level request
   drift without depending on an installed third-party validator;
-- enforce closed shapes for security-relevant nested records and treat wrong
-  nested types as structured none-effect decisions;
+- enforce closed shapes for security-relevant nested records, collection and
+  item types, uniqueness, cardinality, and enums; treat wrong nested values as
+  structured none-effect decisions;
 - inject evaluation time as adapter input and enforce baseline, assignment, and
   delegation validity intervals deterministically;
 - bind assignment lens to the accepted reviewer profile and catalog digest;
@@ -37,7 +38,8 @@ Document role: `phase_execution_contract`.
   not raise an uncaught exception;
 - time, catalog, profile, impact, scope, and resolved-assignment substitution
   scenarios fail closed;
-- nested-property injection, nested-type corruption, and cross-lens assignment
+- nested-property injection, truthy scalar-for-collection substitution,
+  invalid collection items, nested-type corruption, and cross-lens assignment
   swapping fail closed without an exception;
 - the actual exercise attempts remain report-only evidence and are not recast
   as baseline competence, eligibility, independent review acceptance, or

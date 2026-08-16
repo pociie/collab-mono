@@ -26,11 +26,12 @@ runtime. This keeps tool failure from changing decision semantics while still
 allowing independent schema validation as an additional check.
 
 The evaluator enforces a closed shape for both top-level and security-relevant
-nested objects. Its public entry points are total over JSON values: malformed
-nested values return a structured none-effect decision instead of an uncaught
-exception. JSON Schema validation remains a useful independent compatibility
-check, but it is not the only enforcement path and its absence cannot turn an
-invalid packet into an admissible one.
+nested objects, including collection types, item types, uniqueness, minimum
+cardinality, and bounded enum values. Its public entry points are total over
+JSON values: malformed nested values return a structured none-effect decision
+instead of an uncaught exception. JSON Schema validation remains a useful
+independent compatibility check, but it is not the only enforcement path and
+its absence cannot turn an invalid packet into an admissible one.
 
 This package also provides three report-only qualification records that keep
 reusable competence, actual execution, reviewer-pair comparison, and external

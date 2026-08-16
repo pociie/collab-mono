@@ -82,6 +82,28 @@ def _add_shape(
     findings.update(f"{prefix}_{code}" for code in _object_shape(value, allowed, required))
 
 
+def _string_list_valid(value: Any, *, minimum: int = 0, allowed: set[str] | None = None) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) >= minimum
+        and all(_ref(item) for item in value)
+        and len(set(value)) == len(value)
+        and (allowed is None or set(value).issubset(allowed))
+    )
+
+
+def _add_string_list(
+    findings: set[str], prefix: str, value: Any, *, minimum: int = 0, allowed: set[str] | None = None
+) -> None:
+    if not _string_list_valid(value, minimum=minimum, allowed=allowed):
+        findings.add(f"{prefix}_invalid_collection")
+
+
+def _add_object_list(findings: set[str], prefix: str, value: Any, *, minimum: int = 0) -> None:
+    if not isinstance(value, list) or len(value) < minimum or not all(isinstance(item, dict) for item in value):
+        findings.add(f"{prefix}_invalid_collection")
+
+
 def _instant(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
@@ -126,10 +148,23 @@ def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str,
         _add_shape(findings, name, packet.get(name), {"ref", "digest"})
     _add_shape(findings, "evaluator", packet.get("evaluator"), {"identityRef", "relationToReviewer", "evidenceRefs"})
     _add_shape(findings, "freshness", packet.get("freshness"), {"state", "evaluatedAt", "validUntil", "invalidationTriggers"})
+    _add_object_list(findings, "methodCapabilities", packet.get("methodCapabilities"), minimum=3)
+    _add_object_list(findings, "competenceClaims", packet.get("competenceClaims"), minimum=5)
+    evaluator_shape = packet.get("evaluator", {}) if isinstance(packet.get("evaluator"), dict) else {}
+    freshness_shape = packet.get("freshness", {}) if isinstance(packet.get("freshness"), dict) else {}
+    _add_string_list(findings, "evaluator_evidenceRefs", evaluator_shape.get("evidenceRefs"), minimum=1)
+    _add_string_list(findings, "freshness_invalidationTriggers", freshness_shape.get("invalidationTriggers"), minimum=1)
     for index, item in enumerate(packet.get("methodCapabilities", []) if isinstance(packet.get("methodCapabilities"), list) else []):
         _add_shape(findings, f"methodCapabilities_{index}", item, {"method", "exerciseRefs", "evidenceRefs"})
+        if isinstance(item, dict):
+            _add_string_list(findings, f"methodCapabilities_{index}_exerciseRefs", item.get("exerciseRefs"), minimum=1)
+            _add_string_list(findings, f"methodCapabilities_{index}_evidenceRefs", item.get("evidenceRefs"), minimum=1)
     for index, item in enumerate(packet.get("competenceClaims", []) if isinstance(packet.get("competenceClaims"), list) else []):
         _add_shape(findings, f"competenceClaims_{index}", item, {"dimension", "result", "evidenceRefs", "validityBasis"})
+        if isinstance(item, dict):
+            _add_string_list(findings, f"competenceClaims_{index}_evidenceRefs", item.get("evidenceRefs"), minimum=1)
+            if not isinstance(item.get("validityBasis"), str) or not item.get("validityBasis", "").strip():
+                findings.add(f"competenceClaims_{index}_validityBasis_invalid")
     disqualifiers: set[str] = set()
     if packet.get("decisionRequest") != "evaluate_baseline_competence":
         findings.add("baseline_decision_request_invalid")
@@ -142,7 +177,7 @@ def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str,
             findings.add(f"{name}_binding_invalid")
 
     evaluator = packet.get("evaluator", {}) if isinstance(packet.get("evaluator"), dict) else {}
-    if not _ref(evaluator.get("identityRef")) or not evaluator.get("evidenceRefs"):
+    if not _ref(evaluator.get("identityRef")) or not _string_list_valid(evaluator.get("evidenceRefs"), minimum=1):
         findings.add("baseline_evaluator_provenance_missing")
     relation = evaluator.get("relationToReviewer")
     if relation == "self":
@@ -157,7 +192,9 @@ def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str,
             findings.add("baseline_method_invalid")
             continue
         observed_methods.add(item["method"])
-        if not item.get("exerciseRefs") or not item.get("evidenceRefs"):
+        if not _string_list_valid(item.get("exerciseRefs"), minimum=1) or not _string_list_valid(
+            item.get("evidenceRefs"), minimum=1
+        ):
             findings.add(f"baseline_{item['method']}_evidence_missing")
     if not {"examine", "test", "scenario_analysis"}.issubset(observed_methods):
         findings.add("baseline_method_coverage_incomplete")
@@ -168,9 +205,11 @@ def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str,
         findings.add("baseline_competence_dimensions_incomplete")
     for dimension in DIMENSIONS:
         item = claim_map.get(dimension, {})
-        if item.get("result") in {None, "missing", "unknown"}:
+        if item.get("result") not in {"demonstrated", "limited"}:
             findings.add(f"baseline_{dimension}_not_demonstrated")
-        if not item.get("evidenceRefs") or not item.get("validityBasis"):
+        if not _string_list_valid(item.get("evidenceRefs"), minimum=1) or not isinstance(
+            item.get("validityBasis"), str
+        ) or not item.get("validityBasis", "").strip():
             findings.add(f"baseline_{dimension}_evidence_missing")
 
     freshness = packet.get("freshness", {}) if isinstance(packet.get("freshness"), dict) else {}
@@ -264,6 +303,18 @@ def _evaluate_assignment(
         },
     )
     _add_shape(findings, "freshness", packet.get("freshness"), {"state", "observedAt", "validUntil"})
+    runtime_shape = packet.get("runtime", {}) if isinstance(packet.get("runtime"), dict) else {}
+    relationship_shape = packet.get("relationship", {}) if isinstance(packet.get("relationship"), dict) else {}
+    _add_string_list(findings, "runtime_identityEvidenceRefs", runtime_shape.get("identityEvidenceRefs"), minimum=1)
+    _add_string_list(findings, "impactSignals", packet.get("impactSignals"), minimum=1)
+    _add_object_list(findings, "objectiveExecutions", packet.get("objectiveExecutions"), minimum=1)
+    _add_string_list(findings, "relationship_evidenceRefs", relationship_shape.get("evidenceRefs"), minimum=1)
+    for index, item in enumerate(packet.get("objectiveExecutions", []) if isinstance(packet.get("objectiveExecutions"), list) else []):
+        if isinstance(item, dict):
+            _add_string_list(findings, f"objectiveExecutions_{index}_methods", item.get("methods"), minimum=1, allowed=METHODS)
+            _add_string_list(findings, f"objectiveExecutions_{index}_scenarioRefs", item.get("scenarioRefs"), minimum=1)
+            _add_string_list(findings, f"objectiveExecutions_{index}_evidenceRefs", item.get("evidenceRefs"), minimum=1)
+            _add_string_list(findings, f"objectiveExecutions_{index}_limitationIds", item.get("limitationIds"))
     disqualifiers: set[str] = set()
     if packet.get("decisionRequest") != "evaluate_assignment_observation":
         findings.add("assignment_decision_request_invalid")
@@ -297,7 +348,7 @@ def _evaluate_assignment(
     expected_profile = (trusted_profiles or {}).get(str(lens))
     if not expected_profile or runtime.get("profileRef") != expected_profile.get("ref") or runtime.get("profileDigest") != expected_profile.get("digest"):
         findings.add("runtime_profile_lens_binding_mismatch")
-    if not runtime.get("identityEvidenceRefs"):
+    if not _string_list_valid(runtime.get("identityEvidenceRefs"), minimum=1):
         findings.add("runtime_identity_evidence_missing")
     if runtime.get("identityObserverRef") == runtime.get("identityRef"):
         findings.add("runtime_identity_self_observed")
@@ -341,24 +392,40 @@ def _evaluate_assignment(
     executions = packet.get("objectiveExecutions", [])
     by_id: dict[str, dict[str, Any]] = {}
     for item in executions if isinstance(executions, list) else []:
-        if not isinstance(item, dict) or item.get("objectiveId") in by_id:
+        objective_id = item.get("objectiveId") if isinstance(item, dict) else None
+        prefix = "SAFE-" if lens == "safety" else "ARCH-"
+        if (
+            not isinstance(item, dict)
+            or not isinstance(objective_id, str)
+            or not objective_id.startswith(prefix)
+            or len(objective_id) != len(prefix) + 3
+            or not objective_id[-3:].isdigit()
+            or objective_id in by_id
+        ):
             findings.add("duplicate_or_invalid_objective_execution")
             continue
-        by_id[item.get("objectiveId")] = item
+        by_id[objective_id] = item
     for objective_id, definition in required.items():
         item = by_id.get(objective_id)
         if not item:
             findings.add(f"{objective_id}_execution_missing")
             continue
-        if not set(definition.get("requiredMethods", [])).issubset(set(item.get("methods", []))):
+        methods = item.get("methods")
+        if not _string_list_valid(methods, minimum=1, allowed=METHODS) or not set(
+            definition.get("requiredMethods", [])
+        ).issubset(set(methods)):
             findings.add(f"{objective_id}_performed_methods_incomplete")
         if not all(isinstance(item.get(name), str) and item.get(name).strip() for name in ("depth", "coverage", "scenarioSummary")):
             findings.add(f"{objective_id}_method_depth_or_coverage_missing")
-        if not item.get("scenarioRefs") or not item.get("evidenceRefs") or not item.get("observedResultRef"):
+        if (
+            not _string_list_valid(item.get("scenarioRefs"), minimum=1)
+            or not _string_list_valid(item.get("evidenceRefs"), minimum=1)
+            or not _ref(item.get("observedResultRef"))
+        ):
             findings.add(f"{objective_id}_execution_evidence_missing")
-        if item.get("result") in {None, "failed", "unknown"}:
+        if item.get("result") not in {"satisfied", "limited"}:
             findings.add(f"{objective_id}_execution_not_satisfied")
-        if item.get("result") == "limited" and not item.get("limitationIds"):
+        if item.get("result") == "limited" and not _string_list_valid(item.get("limitationIds"), minimum=1):
             findings.add(f"{objective_id}_limitation_unbound")
 
     relation = packet.get("relationship", {}) if isinstance(packet.get("relationship"), dict) else {}
@@ -378,7 +445,7 @@ def _evaluate_assignment(
         findings.add("reviewer_incentive_conflict_unknown")
     if relation.get("recusalState") not in {"not_required", "resolved"}:
         findings.add("reviewer_recusal_unresolved")
-    if not _ref(relation.get("observerRef")) or not relation.get("evidenceRefs"):
+    if not _ref(relation.get("observerRef")) or not _string_list_valid(relation.get("evidenceRefs"), minimum=1):
         findings.add("relationship_observation_missing")
     if relation.get("observerRef") == runtime.get("identityRef"):
         findings.add("relationship_self_observed")
@@ -431,6 +498,9 @@ def _evaluate_pair(
     correlations_shape = packet.get("pairCorrelations", {}) if isinstance(packet.get("pairCorrelations"), dict) else {}
     for axis in AXES:
         _add_shape(shape_findings, f"pairCorrelations_{axis}", correlations_shape.get(axis), {"state", "evidenceRefs", "limitationIds"})
+        item = correlations_shape.get(axis, {}) if isinstance(correlations_shape.get(axis), dict) else {}
+        _add_string_list(shape_findings, f"pairCorrelations_{axis}_evidenceRefs", item.get("evidenceRefs"))
+        _add_string_list(shape_findings, f"pairCorrelations_{axis}_limitationIds", item.get("limitationIds"))
     _add_shape(
         shape_findings,
         "authorityPolicy",
@@ -447,10 +517,21 @@ def _evaluate_pair(
         },
     )
     delegation_shape = packet.get("issuerDelegation", {}) if isinstance(packet.get("issuerDelegation"), dict) else {}
+    policy_shape = packet.get("authorityPolicy", {}) if isinstance(packet.get("authorityPolicy"), dict) else {}
+    _add_string_list(shape_findings, "authorityPolicy_evidenceRefs", policy_shape.get("evidenceRefs"))
+    _add_string_list(
+        shape_findings,
+        "issuerDelegation_permittedLenses",
+        delegation_shape.get("permittedLenses"),
+        allowed={"safety", "architecture"},
+    )
+    _add_string_list(shape_findings, "issuerDelegation_evidenceRefs", delegation_shape.get("evidenceRefs"))
     if not isinstance(delegation_shape.get("permittedLenses"), list):
         shape_findings.add("issuerDelegation_permittedLenses_invalid_type")
     if not isinstance(delegation_shape.get("evidenceRefs"), list):
         shape_findings.add("issuerDelegation_evidenceRefs_invalid_type")
+    if not _ref(packet.get("implementationOwnerRef")):
+        shape_findings.add("implementation_owner_ref_invalid")
     if packet.get("decisionRequest") != "evaluate_reviewer_pair_admission":
         shape_findings.add("pair_decision_request_invalid")
     subject = packet.get("subject", {})
@@ -500,12 +581,12 @@ def _evaluate_pair(
         state = item.get("state")
         if state not in {"distinct", "partially_shared", "shared"}:
             correlation_findings.add(f"{axis}_pair_correlation_unknown")
-        if not item.get("evidenceRefs"):
+        if not _string_list_valid(item.get("evidenceRefs"), minimum=1):
             correlation_findings.add(f"{axis}_pair_correlation_evidence_missing")
         if state in {"partially_shared", "shared"}:
-            if not item.get("limitationIds"):
+            if not _string_list_valid(item.get("limitationIds"), minimum=1):
                 correlation_findings.add(f"{axis}_pair_correlation_limitation_missing")
-            limitation_count += len(item.get("limitationIds", []))
+            limitation_count += len(item.get("limitationIds", [])) if isinstance(item.get("limitationIds"), list) else 0
     if correlation_findings:
         return _result(kind, "require_pair_correlation_evidence", correlation_findings)
 
@@ -519,7 +600,9 @@ def _evaluate_pair(
         authority_findings.add("external_authority_policy_binding_invalid")
     if policy.get("digest") != subject.get("policyDigest"):
         authority_findings.add("external_authority_policy_subject_mismatch")
-    if not policy.get("version") or not _ref(policy.get("trustedRootRef")) or not policy.get("evidenceRefs"):
+    if not _ref(policy.get("version")) or not _ref(policy.get("trustedRootRef")) or not _string_list_valid(
+        policy.get("evidenceRefs"), minimum=1
+    ):
         authority_findings.add("external_authority_policy_evidence_missing")
     if policy.get("ownerRef") == implementation_owner:
         authority_findings.add("implementation_owner_is_policy_owner")
@@ -539,7 +622,7 @@ def _evaluate_pair(
         authority_findings.add("issuer_candidate_scope_mismatch")
     if not _current_interval(delegation.get("validFrom"), delegation.get("validUntil"), observed_at):
         authority_findings.add("issuer_delegation_calendar_validity_invalid")
-    if not delegation.get("evidenceRefs"):
+    if not _string_list_valid(delegation.get("evidenceRefs"), minimum=1):
         authority_findings.add("issuer_delegation_evidence_missing")
     if authority_findings:
         return _result(kind, "require_external_issuer_authority", authority_findings)

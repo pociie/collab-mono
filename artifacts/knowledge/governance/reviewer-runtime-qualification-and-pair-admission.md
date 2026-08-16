@@ -180,6 +180,13 @@ evaluator, total public evaluation functions, lens-bound assignment resolution,
 and explicit method depth/coverage fields. Independent JSON Schema validation
 remains defense in depth rather than a semantic dependency.
 
+A second independent re-review then found that object shapes alone were not
+enough: truthy strings in place of evidence, scenario, or limitation arrays
+could satisfy presence checks. Consequently the dependency-free evaluator must
+also enforce collection and item types, uniqueness, minimum cardinality, and
+bounded method/lens values. Presence and truthiness are never substitutes for
+schema-equivalent semantic checks at a hard gate.
+
 ## Deterministic Decision Order
 
 1. `invalid_packet`
@@ -281,3 +288,5 @@ advance Phase 5, or activate a control.
 - 2026-08-16: Added the research/collection matrix, observation responsibility
   model, closed nested shapes, total malformed-input behavior, lens-bound pair
   resolution, and explicit method depth/coverage after independent re-review.
+- 2026-08-16: Added dependency-free nested collection/item, uniqueness,
+  cardinality, and enum enforcement after the second independent re-review.

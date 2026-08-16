@@ -61,6 +61,30 @@ class ReviewerQualificationTests(unittest.TestCase):
     def pair_result(self, packet: dict) -> dict:
         return evaluate_pair(packet, observed_at=self.observed_at, resolved_observations=self.resolved)
 
+    def synthetic_authority_pair(self) -> dict:
+        packet = copy.deepcopy(self.pair)
+        packet["authorityPolicy"] = {
+            "status": "current",
+            "ownerRef": "external-owner:assurance-policy",
+            "ref": "policy:reviewer-eligibility:v1",
+            "version": "1.0.0",
+            "digest": packet["subject"]["policyDigest"],
+            "trustedRootRef": "trust-root:assurance-owner",
+            "evidenceRefs": ["evidence:external-policy"],
+        }
+        packet["issuerDelegation"] = {
+            "status": "current",
+            "ref": "delegation:reviewer-issuer:v1",
+            "delegatorRef": "external-owner:assurance-policy",
+            "issuerRef": "runtime:eligibility-issuer",
+            "permittedLenses": ["safety", "architecture"],
+            "validFrom": "2026-08-16T00:00:00Z",
+            "validUntil": "2026-09-15T00:00:00Z",
+            "candidateScopeRef": canonical_candidate_scope(packet["subject"]),
+            "evidenceRefs": ["evidence:external-delegation"],
+        }
+        return packet
+
     def test_ready_baseline_has_no_authority_effect(self) -> None:
         result = evaluate_baseline(self.baseline, self.observed_at)
         self.assertEqual("baseline_competence_ready", result["decision"])
@@ -120,27 +144,7 @@ class ReviewerQualificationTests(unittest.TestCase):
         self.assertEqual("require_pair_correlation_evidence", self.pair_result(packet)["decision"])
 
     def test_synthetic_external_authority_reaches_issuer_handoff_only(self) -> None:
-        packet = copy.deepcopy(self.pair)
-        packet["authorityPolicy"] = {
-            "status": "current",
-            "ownerRef": "external-owner:assurance-policy",
-            "ref": "policy:reviewer-eligibility:v1",
-            "version": "1.0.0",
-            "digest": packet["subject"]["policyDigest"],
-            "trustedRootRef": "trust-root:assurance-owner",
-            "evidenceRefs": ["evidence:external-policy"],
-        }
-        packet["issuerDelegation"] = {
-            "status": "current",
-            "ref": "delegation:reviewer-issuer:v1",
-            "delegatorRef": "external-owner:assurance-policy",
-            "issuerRef": "runtime:eligibility-issuer",
-            "permittedLenses": ["safety", "architecture"],
-            "validFrom": "2026-08-16T00:00:00Z",
-            "validUntil": "2026-09-15T00:00:00Z",
-            "candidateScopeRef": canonical_candidate_scope(packet["subject"]),
-            "evidenceRefs": ["evidence:external-delegation"],
-        }
+        packet = self.synthetic_authority_pair()
         result = self.pair_result(packet)
         self.assertEqual("ready_for_eligibility_issuance", result["decision"])
         self.assertFalse(result["acceptedAsEligibility"])
@@ -228,6 +232,46 @@ class ReviewerQualificationTests(unittest.TestCase):
         result = self.assignment_result(packet)
         self.assertEqual("assignment_evidence_insufficient", result["decision"])
         self.assertIn("runtime_unexpected_property:unexpected", result["findingCodes"])
+
+    def test_baseline_nested_collections_are_typed(self) -> None:
+        for path in (
+            ("evaluator", "evidenceRefs"),
+            ("methodCapabilities", 0, "exerciseRefs"),
+            ("competenceClaims", 0, "evidenceRefs"),
+        ):
+            packet = copy.deepcopy(self.baseline)
+            target = packet
+            for part in path[:-1]:
+                target = target[part]
+            target[path[-1]] = "evidence:not-a-list"
+            self.assertEqual(
+                "baseline_competence_insufficient",
+                evaluate_baseline(packet, self.observed_at)["decision"],
+            )
+
+    def test_assignment_nested_collections_are_typed(self) -> None:
+        mutations = (
+            lambda packet: packet["runtime"].__setitem__("identityEvidenceRefs", "evidence:not-a-list"),
+            lambda packet: packet["objectiveExecutions"][0].__setitem__("scenarioRefs", "scenario:not-a-list"),
+            lambda packet: packet["objectiveExecutions"][0].__setitem__("methods", ["examine", "invented_method"]),
+        )
+        for mutate in mutations:
+            packet = copy.deepcopy(self.safety)
+            mutate(packet)
+            self.assertEqual("assignment_evidence_insufficient", self.assignment_result(packet)["decision"])
+
+    def test_pair_nested_collections_cannot_reach_issuer_handoff(self) -> None:
+        for mutate in (
+            lambda packet: packet["pairCorrelations"]["model"].__setitem__(
+                "evidenceRefs", "evidence:not-a-list"
+            ),
+            lambda packet: packet["authorityPolicy"].__setitem__("evidenceRefs", "evidence:not-a-list"),
+        ):
+            packet = self.synthetic_authority_pair()
+            mutate(packet)
+            result = self.pair_result(packet)
+            self.assertEqual("invalid_packet", result["decision"])
+            self.assertFalse(result["acceptedAsEligibility"])
 
     def test_malformed_nested_pair_is_structured_failure(self) -> None:
         packet = copy.deepcopy(self.pair)

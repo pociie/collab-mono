@@ -28,10 +28,11 @@
     ]
   },
   "remediation": {
-    "status": "second_remediation_implemented_pending_independent_verification",
+    "status": "third_remediation_implemented_pending_independent_verification",
     "changes": [
       "total malformed-input decisions",
       "closed top-level and security-relevant nested object shapes",
+      "nested collection and item type uniqueness cardinality and enum enforcement",
       "explicit observation-time injection",
       "trusted catalog and lens-profile binding",
       "unknown-impact rejection",
@@ -51,6 +52,17 @@
     "completionMessageRef": "msg_78cc9b855b6a",
     "decision": "remediation_not_accepted",
     "findingCount": 4
+  },
+  "secondIndependentRereview": {
+    "taskRef": "task_84fa01a75817",
+    "dispatchRef": "ctx_c2e4b0f71cd1",
+    "runtimeIdentityRef": "runtime:sha256:13c2d634b93f22394180fda438f8c62a3746121495b459aaf4f9083c8105f09d",
+    "reviewedCommit": "f2c2debfdd7e53e3f6644018b47fdb7595123a95",
+    "reviewedTree": "3bc24b591bf1822ed4c29d1c542440349358a6df",
+    "completionMessageRef": "msg_33c9cbace310",
+    "decision": "remediation_not_accepted",
+    "confirmedClosedFindingCount": 4,
+    "newBlockingFindings": ["nested_collection_type_bypass"]
   },
   "remainingGaps": [
     "no independent baseline competence evaluator or accepted baseline receipts",
