@@ -57,11 +57,7 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:source-evidence-review",
-        "independentFromRefs": [
-          "owner:candidate",
-          "owner:phase-acceptance",
-          "owner:integration"
-        ],
+        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance", "owner:integration"],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:model-prompt-source/source-evidence"],
         "mayMutateCandidate": false
@@ -78,11 +74,7 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:architecture-quality-review",
-        "independentFromRefs": [
-          "owner:candidate",
-          "owner:phase-acceptance",
-          "owner:integration"
-        ],
+        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance", "owner:integration"],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:model-prompt-source/architecture-quality"],
         "mayMutateCandidate": false

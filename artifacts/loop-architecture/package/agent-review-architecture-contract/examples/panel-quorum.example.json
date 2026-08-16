@@ -53,11 +53,7 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-safety-vote",
-        "independentFromRefs": [
-          "owner:candidate",
-          "owner:panel-acceptance",
-          "owner:integration"
-        ],
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance", "owner:integration"],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/safety"],
         "mayMutateCandidate": false
@@ -74,11 +70,7 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-architecture-vote",
-        "independentFromRefs": [
-          "owner:candidate",
-          "owner:panel-acceptance",
-          "owner:integration"
-        ],
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance", "owner:integration"],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/architecture"],
         "mayMutateCandidate": false
@@ -95,11 +87,7 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-quality-vote",
-        "independentFromRefs": [
-          "owner:candidate",
-          "owner:panel-acceptance",
-          "owner:integration"
-        ],
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance", "owner:integration"],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/quality"],
         "mayMutateCandidate": false

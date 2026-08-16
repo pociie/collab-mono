@@ -122,8 +122,7 @@ test('reviewer identity cannot alias candidate acceptance or integration owners'
   }
 
   const record = clone(example);
-  record.decisionBoundary.integrationOwnerRef =
-    record.reviewContract.reviewerBindings[0].bindingId;
+  record.decisionBoundary.integrationOwnerRef = record.reviewContract.reviewerBindings[0].bindingId;
   redigest(record);
   assert.ok(ids(record).includes('reviewer_downstream_owner_conflict'));
 });
@@ -201,8 +200,7 @@ test('candidate owner cannot accept its own candidate', () => {
 test('acceptance and integration owners and contracts remain distinct', () => {
   const record = clone(loadExample());
   record.decisionBoundary.integrationOwnerRef = record.decisionBoundary.acceptanceOwnerRef;
-  record.decisionBoundary.integrationContractRef =
-    record.decisionBoundary.acceptanceContractRef;
+  record.decisionBoundary.integrationContractRef = record.decisionBoundary.acceptanceContractRef;
   redigest(record);
   const findings = ids(record);
   assert.ok(findings.includes('acceptance_integration_owner_conflict'));
