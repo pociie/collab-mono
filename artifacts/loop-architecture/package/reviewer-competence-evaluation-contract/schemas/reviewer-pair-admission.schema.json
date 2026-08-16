@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.invalid/reviewer-pair-admission.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "subject",
+    "implementationOwnerRef",
+    "observations",
+    "pairCorrelations",
+    "authorityPolicy",
+    "issuerDelegation",
+    "decisionRequest"
+  ],
+  "properties": {
+    "kind": { "const": "reviewer-pair-admission/v1" },
+    "subject": { "$ref": "#/$defs/subject" },
+    "implementationOwnerRef": { "$ref": "#/$defs/ref" },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["safety", "architecture"],
+      "properties": {
+        "safety": { "$ref": "#/$defs/observation" },
+        "architecture": { "$ref": "#/$defs/observation" }
+      }
+    },
+    "pairCorrelations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "prompt", "sources", "harness", "dataset"],
+      "properties": {
+        "model": { "$ref": "#/$defs/correlation" },
+        "prompt": { "$ref": "#/$defs/correlation" },
+        "sources": { "$ref": "#/$defs/correlation" },
+        "harness": { "$ref": "#/$defs/correlation" },
+        "dataset": { "$ref": "#/$defs/correlation" }
+      }
+    },
+    "authorityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "ownerRef",
+        "ref",
+        "version",
+        "digest",
+        "trustedRootRef",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["current", "stale", "absent", "unknown"] },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "version": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "trustedRootRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "issuerDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "ref",
+        "delegatorRef",
+        "issuerRef",
+        "permittedLenses",
+        "validFrom",
+        "validUntil",
+        "candidateScopeRef",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["current", "stale", "expired", "revoked", "absent", "unknown"] },
+        "ref": { "$ref": "#/$defs/ref" },
+        "delegatorRef": { "$ref": "#/$defs/ref" },
+        "issuerRef": { "$ref": "#/$defs/ref" },
+        "permittedLenses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["safety", "architecture"] }
+        },
+        "validFrom": { "$ref": "#/$defs/ref" },
+        "validUntil": { "$ref": "#/$defs/ref" },
+        "candidateScopeRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "decisionRequest": { "const": "evaluate_reviewer_pair_admission" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "policyDigest", "evidenceBundleDigest"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "evidenceBundleDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest",
+        "decision",
+        "subject",
+        "runtimeIdentityRef",
+        "taskRef",
+        "dispatchRef"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "decision": {
+          "enum": [
+            "assignment_evidence_ready",
+            "assignment_evidence_limited",
+            "assignment_evidence_insufficient",
+            "assignment_disqualified"
+          ]
+        },
+        "subject": { "$ref": "#/$defs/subject" },
+        "runtimeIdentityRef": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs", "limitationIds"],
+      "properties": {
+        "state": { "enum": ["distinct", "partially_shared", "shared", "unknown"] },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "limitationIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    }
+  }
+}

@@ -22,6 +22,13 @@ Durable state: `pending-predecessor-acceptance`.
   packet under its current external authority policy.
 - Safety and architecture reviewers are eligible, distinct from the
   implementation owner and from each other.
+- Each reviewer has a current baseline-competence result and an actual
+  `reviewer-assignment-observation/v1` receipt binding runtime identity, Task,
+  Dispatch, instruction acknowledgement, methods/scenarios, candidate
+  relationship, output and settlement.
+- One `reviewer-pair-admission/v1` result binds both observations, compares
+  model/prompt/source/harness/dataset inputs, and reports
+  `ready_for_eligibility_issuance` before the external issuer acts.
 
 ## Owned Scope
 
@@ -64,6 +71,8 @@ python3 artifacts/loop-architecture/package/assurance-control-transition-contrac
   --input <assurance-control-transition-packet.json>
 python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_competence.py \
   --input <reviewer-competence-assessment.json>
+python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_qualification.py \
+  --input <baseline-assignment-or-pair-packet.json>
 ```
 
 ## Retry, External Blocker And Replan

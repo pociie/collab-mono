@@ -20,6 +20,9 @@ role:
     - reviewer competence, relationship, conflict and recusal evidence
     - reviewer runtime identity and assignment provenance
     - current reviewer-competence-evaluation/v1 result for each reviewer and lens
+    - current reviewer-baseline-competence evaluation for each lens
+    - actual reviewer-assignment-observation result for each runtime and exact subject
+    - reviewer-pair-admission result with Task/Dispatch provenance and pair correlations
     - policy-selected depth, coverage, maximum age and event invalidation decision
   skills:
     - ../references/reviewer-eligibility-authority-policy.md
@@ -31,6 +34,8 @@ role:
     - competence or conflict evidence is incomplete
     - competence assessment is for another subject, lens, catalog, projection, runtime or assignment
     - competence assessment reports insufficient, disqualified, stale or an unowned limitation
+    - assignment observation is synthetic, missing, stale, or disconnected from its Task and Dispatch
+    - reviewer-pair admission is not ready_for_eligibility_issuance
   reporting:
     - reviewer, lens and exact subject binding
     - issuer authority source and currency

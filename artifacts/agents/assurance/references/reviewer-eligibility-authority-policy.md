@@ -35,3 +35,15 @@ is not eligibility. Candidate, policy, catalog, knowledge projection, source
 set, model, prompt contract, harness, dataset, runtime identity, assignment,
 relevant project boundary or relationship changes require re-evaluation unless
 the current authority policy explicitly proves equivalence and permits reuse.
+
+Before issuance, the policy must also require a passing
+`reviewer-pair-admission/v1` packet. That packet binds two distinct observed
+runtime/Task/Dispatch chains, actual method/scenario execution, candidate
+relationship evidence, and pair-level model/prompt/source/harness/dataset
+comparisons. It does not replace the issuer's decision.
+
+The policy owner and issuer authority evidence must name a trusted root,
+policy version/content digest, delegation ref, permitted lenses and candidate
+scope, validity, revocation status, and evidence refs. A signature or policy
+digest proves integrity only under a consumer-selected root; it does not prove
+that the signer owns reviewer-eligibility authority.

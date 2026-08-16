@@ -18,6 +18,19 @@ non-authority output boundary. The eligibility issuer consumes a passing
 assessment under an externally owned policy and makes the separate eligibility
 decision.
 
+This package also provides three report-only qualification records that keep
+reusable competence, actual execution, reviewer-pair comparison, and external
+issuer authority separate:
+
+- `reviewer-baseline-competence/v1` records reusable lens/method calibration;
+- `reviewer-assignment-observation/v1` binds one actual runtime, Task,
+  Dispatch, acknowledgement, subject, method/scenario execution, relationship,
+  and output;
+- `reviewer-pair-admission/v1` compares one safety and one architecture
+  assignment, five material correlation axes, and external policy/delegation.
+
+None of these records appoints a reviewer or issues eligibility.
+
 ## Contextual Objective Selection
 
 [`review-objective-catalog.json`](vocabularies/review-objective-catalog.json)
@@ -88,10 +101,28 @@ python3 -m unittest discover \
   -p 'test_*.py'
 python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_competence.py \
   --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assessment.json
+python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_qualification.py \
+  --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-baseline.json
+python3 artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/scripts/check_reviewer_qualification.py \
+  --input artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/missing-external-authority-pair-admission.json
 ```
 
 The examples are synthetic contract evidence. They do not qualify any live
 agent or satisfy the current Phase 5 entry gate.
+
+## Qualification Decision Order
+
+Baseline evaluation returns ready, limited, insufficient, or disqualified.
+Assignment evaluation requires a ready/limited baseline, exact execution
+provenance, activated objective methods/scenarios, and independently observed
+relationship evidence. Pair evaluation then requires distinct runtime, Task,
+and Dispatch identities; complete pair correlations; and a current externally
+owned policy and owner-to-issuer delegation. The final local decision is only
+`ready_for_eligibility_issuance`.
+
+All qualification outputs set authority, eligibility, review acceptance, risk,
+integration, and activation effects to `none`. Unknown runtime, provenance,
+relationship, material correlation, policy, or delegation fails closed.
 
 ## Relationships
 

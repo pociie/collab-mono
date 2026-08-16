@@ -43,6 +43,24 @@ verifies minimum goal/method coverage, bindings, freshness, relationships,
 correlations and non-authority effects. Preserve conclusion summaries and
 evidence, not prompt bodies, transcripts or private reasoning.
 
+Do not use that packet as the only qualification record. Resolve the current
+[reviewer qualification operation](../../../knowledge/governance/reviewer-runtime-qualification-and-pair-admission.md)
+in this order:
+
+1. bind reusable, evaluator-observed lens/method calibration in
+   `reviewer-baseline-competence/v1`;
+2. capture one actual runtime, Task, Dispatch, acknowledgement, exact subject,
+   method/scenario execution, relationship evidence, and output in
+   `reviewer-assignment-observation/v1`;
+3. compare the safety and architecture observations through
+   `reviewer-pair-admission/v1`, including partially shared inputs;
+4. request eligibility only after the pair is structurally ready and a current
+   external policy owner-to-issuer delegation is verified.
+
+The Orchestrator may observe and route lifecycle provenance, but it cannot fill
+an absent runtime, relationship, correlation, policy, or delegation fact. A
+local `ready_for_eligibility_issuance` result is an issuer handoff only.
+
 ## Settlement
 
 Keep mutable claims and task state in `.collab/memory`. After all assignments

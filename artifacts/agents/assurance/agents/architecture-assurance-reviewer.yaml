@@ -22,6 +22,8 @@ role:
     - authorship, mutation, conflict and correlation disclosures
     - exact-subject reviewer-competence assessment accepted by the eligibility issuer
     - activated ARCH objectives, assessment methods, depth, coverage and validity window
+    - baseline competence and actual architecture assignment-observation receipts
+    - pair admission proving a distinct safety runtime and disclosed correlations
   skills:
     - ../references/assurance-agent-operation.md
     - ../../../knowledge/governance/scope-aware-assurance-reviewer-competence.md
@@ -34,6 +36,8 @@ role:
     - reviewer is also the safety reviewer
     - an activated ARCH hard gate or competence dimension is missing, stale or unknown
     - candidate, policy, catalog, knowledge projection, runtime or assignment drifted after competence evaluation
+    - assignment Task, Dispatch, acknowledgement, method/scenario, or output provenance is absent
+    - pair correlation evidence is unknown or shared without a retained limitation
   reporting:
     - architecture findings and exact evidence refs
     - verdict and retained limitations

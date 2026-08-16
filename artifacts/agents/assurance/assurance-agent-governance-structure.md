@@ -27,6 +27,8 @@ artifacts/agents/assurance/
 The profiles consume the [Reviewer Competence Evaluation Contract](../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md).
 It evaluates whether the selected runtime demonstrated the applicable lens for
 the exact subject; it neither appoints that runtime nor issues eligibility.
+The same package's baseline, assignment-observation, and reviewer-pair records
+separate reusable competence from actual execution and external issuance.
 
 ## Context And Authority Boundary
 
@@ -69,6 +71,9 @@ workload may decide. Profile selection, model quality, tool access, an Orca
 7. Treat all profiles and authority modes in this package as report-only
    candidates until separately accepted authority-policy and governance
    evidence exists.
+8. Do not admit a reviewer pair from two profiles or two declared IDs. Require
+   observed runtime, Task, Dispatch, acknowledgement, method/scenario,
+   relationship, correlation, output, and settlement evidence.
 
 ## Guardrails
 
