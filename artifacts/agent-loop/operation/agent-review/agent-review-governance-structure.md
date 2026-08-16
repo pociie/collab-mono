@@ -90,10 +90,13 @@ scale. They do not change the review contract or grant a parent the child's
 review decision.
 
 Every candidate binds exact candidate, policy, evidence-bundle, and rubric-set
-digests. Two or more reviewers bind a shared material-correlation matrix and
-unique output artifact refs; output contract types may repeat. Worker-backed
-execution additionally binds an exact capability probe, queue and concurrency
-capacity, fan-in timeout, context-request limit, unavailable-reviewer policy,
+digests. Every reviewer binding names an exact, unique owner that is distinct
+from candidate, acceptance, and integration owners. Its separation set names
+those three downstream owners without naming the reviewer itself. Two or more
+reviewers also bind a shared material-correlation matrix and unique output
+artifact refs; output contract types may repeat. Worker-backed execution
+additionally binds an exact capability probe, queue and concurrency capacity,
+fan-in timeout, context-request limit, unavailable-reviewer policy,
 partial-completion policy, and cost envelope.
 
 ## Phase Workflow

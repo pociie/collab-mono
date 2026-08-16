@@ -47,6 +47,7 @@
     "reviewerBindings": [
       {
         "bindingId": "binding:source-evidence-reviewer",
+        "reviewerOwnerRef": "owner:source-evidence-reviewer",
         "lens": "source_evidence",
         "responsibilityClass": "validator",
         "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
@@ -56,13 +57,18 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:source-evidence-review",
-        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance"],
+        "independentFromRefs": [
+          "owner:candidate",
+          "owner:phase-acceptance",
+          "owner:integration"
+        ],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:model-prompt-source/source-evidence"],
         "mayMutateCandidate": false
       },
       {
         "bindingId": "binding:quality-reviewer",
+        "reviewerOwnerRef": "owner:architecture-quality-reviewer",
         "lens": "architecture_quality",
         "responsibilityClass": "validator",
         "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
@@ -72,7 +78,11 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:architecture-quality-review",
-        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance"],
+        "independentFromRefs": [
+          "owner:candidate",
+          "owner:phase-acceptance",
+          "owner:integration"
+        ],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:model-prompt-source/architecture-quality"],
         "mayMutateCandidate": false
@@ -179,6 +189,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:d3ded37509722cf4260577ecb9511e1cc90e20ff154098cde9757a9a3f5b3eb4"
+    "digest": "sha256:52a687a9459c72a0bd6a1202c2c9a24851e1f09f5f8f4a41aecea183f9c0d588"
   }
 }

@@ -158,6 +158,16 @@ mode from review topology, validates common-pattern compatibility, binds exact
 observability contract digests, and requires canonical acceptance joins and the
 common pattern metric bundle.
 
+Correction revision 4 aligns the owner-directed runtime hold with the phase
+state machine and enforces the full common review metric set, nonzero
+worker-backed concurrency, and distinct acceptance/integration owners and
+contracts.
+
+Correction revision 5 gives every reviewer binding an exact, unique owner,
+rejects reviewer identity aliases with candidate, acceptance, or integration
+owners, rejects self-referential independence claims, and adds a negative
+integrity-digest regression.
+
 ## Required Responsibility Handshake
 
 ```text

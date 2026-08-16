@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-review-architecture-contract-and-loop`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/agent-review-architecture/00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Owner: `loop-architecture-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-runtime-calibration-and-control-disposition`
@@ -32,6 +32,10 @@ Revision 4 aligns the owner-directed runtime hold with the governing phase
 state machine and closes review-derived gaps in read-only routing eligibility,
 acceptance/integration separation, worker concurrency, and the complete common
 review metric bundle.
+
+Revision 5 binds every reviewer to an exact, unique owner identity; prevents
+reviewer identities from aliasing candidate, acceptance, or integration owners;
+and adds explicit digest-mismatch regression coverage.
 
 ## Entry Gate
 
@@ -111,8 +115,9 @@ integration disposition, and per-resource settlement.
 - panel quorum uses fan-out/fan-in and rejects bare expert-pool topology,
   invalid participation/threshold/veto policy, or a missing human owner;
 - exact candidate, policy, evidence-bundle and rubric-set digests are required;
-- multi-reviewer plans require unique output artifacts, per-reviewer
-  correlation evidence and one correlation matrix;
+- multi-reviewer plans require unique reviewer owners and output artifacts,
+  downstream-owner separation, per-reviewer correlation evidence and one
+  correlation matrix;
 - worker-backed plans require capability, capacity, timeout, bounded-context,
   partial-completion and cost policy;
 - the candidate record cannot claim independently validated status;

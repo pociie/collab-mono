@@ -59,6 +59,12 @@ test('digest is stable across object key order', () => {
   assert.equal(computedDigest(record), computedDigest(reordered));
 });
 
+test('record digest mismatch is rejected', () => {
+  const record = clone(loadExample());
+  record.integrity.digest = `sha256:${'0'.repeat(64)}`;
+  assert.ok(ids(record).includes('integrity_digest_mismatch'));
+});
+
 test('review mode and pattern must agree', () => {
   const record = clone(loadExample());
   record.selection.primaryPattern = 'pipeline';
@@ -95,11 +101,48 @@ test('model-backed reviewer requires prompt contract', () => {
   assert.ok(ids(record).includes('reviewer_prompt_contract_missing'));
 });
 
-test('reviewer must separate from candidate and acceptance owners', () => {
+test('reviewer must separate from candidate acceptance and integration owners', () => {
   const record = clone(loadExample());
   record.reviewContract.reviewerBindings[0].independentFromRefs = ['owner:someone-else'];
   redigest(record);
   assert.ok(ids(record).includes('reviewer_owner_independence_missing'));
+});
+
+test('reviewer identity cannot alias candidate acceptance or integration owners', () => {
+  const example = loadExample();
+  for (const ownerRef of [
+    example.subject.candidateOwnerRef,
+    example.decisionBoundary.acceptanceOwnerRef,
+    example.decisionBoundary.integrationOwnerRef,
+  ]) {
+    const record = clone(example);
+    record.reviewContract.reviewerBindings[0].reviewerOwnerRef = ownerRef;
+    redigest(record);
+    assert.ok(ids(record).includes('reviewer_downstream_owner_conflict'));
+  }
+
+  const record = clone(example);
+  record.decisionBoundary.integrationOwnerRef =
+    record.reviewContract.reviewerBindings[0].bindingId;
+  redigest(record);
+  assert.ok(ids(record).includes('reviewer_downstream_owner_conflict'));
+});
+
+test('reviewer separation cannot claim independence from itself', () => {
+  const record = clone(loadExample());
+  record.reviewContract.reviewerBindings[0].independentFromRefs.push(
+    record.reviewContract.reviewerBindings[0].reviewerOwnerRef,
+  );
+  redigest(record);
+  assert.ok(ids(record).includes('reviewer_independence_self_reference'));
+});
+
+test('independent reviewer owners are unique', () => {
+  const record = clone(loadExample());
+  record.reviewContract.reviewerBindings[1].reviewerOwnerRef =
+    record.reviewContract.reviewerBindings[0].reviewerOwnerRef;
+  redigest(record);
+  assert.ok(ids(record).includes('duplicate_reviewer_reviewerOwnerRef'));
 });
 
 test('panel quorum is fan-out fan-in rather than expert-pool topology', () => {

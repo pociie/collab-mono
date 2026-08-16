@@ -55,9 +55,9 @@ acceptance semantics.
   `reviewMode`, activation signals, simplest baseline, selected reason, common
   pattern stack, and rejected review candidates.
 - `reviewContract.reviewerBindings` binds one lens to one responsibility,
-  profile or validated dynamic blueprint, output, prompt contract, read-only
-  boundary, unique output artifact, independence, correlation evidence, and a
-  shared correlation matrix.
+  exact reviewer owner, profile or validated dynamic blueprint, output, prompt
+  contract, read-only boundary, unique output artifact, independence,
+  correlation evidence, and a shared correlation matrix.
 - `aggregation` names the input rule, conflict policy, synthesis owner, and
   mandatory dissent retention.
 - `correction` returns feedback to the candidate owner, requires a new
@@ -89,8 +89,10 @@ The checker adds semantic rules that JSON Schema alone cannot express:
   requires specialist-selection evidence;
 - reviewer binding ids, lenses, and output artifact refs are unique; multiple
   reviewers may use the same output contract type;
-- every reviewer is an independent, read-only validator and names the
-  candidate and acceptance owners in its separation set;
+- every reviewer is an independent, read-only validator with a unique owner;
+  reviewer binding and owner identities cannot alias candidate, acceptance, or
+  integration owners, and the separation set names all three without naming
+  the reviewer itself;
 - every model-backed reviewer has a prompt-engineering contract;
 - multiple reviewers require a correlation matrix and each reviewer binds
   material-correlation evidence;

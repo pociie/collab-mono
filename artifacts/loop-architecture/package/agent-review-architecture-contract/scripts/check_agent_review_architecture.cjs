@@ -319,6 +319,7 @@ function semanticFindings(record) {
 
   for (const [field, values] of Object.entries({
     bindingId: bindings.map(item => item?.bindingId),
+    reviewerOwnerRef: bindings.map(item => item?.reviewerOwnerRef),
     lens: bindings.map(item => item?.lens),
     outputArtifactRef: bindings.map(item => item?.outputArtifactRef),
   })) {
@@ -378,6 +379,8 @@ function semanticFindings(record) {
   }
   bindings.forEach((binding, index) => {
     const pointer = `$.reviewContract.reviewerBindings[${index}]`;
+    const reviewerIdentityRefs = new Set([binding?.bindingId, binding?.reviewerOwnerRef]);
+    const downstreamOwnerRefs = [candidateOwner, acceptanceOwner, integrationOwner];
     const hasProfile = typeof binding?.profileRef === 'string' && binding.profileRef.length > 0;
     const hasDynamic =
       typeof binding?.dynamicBlueprintRef === 'string' && binding.dynamicBlueprintRef.length > 0;
@@ -416,13 +419,33 @@ function semanticFindings(record) {
     }
     if (
       !Array.isArray(binding?.independentFromRefs) ||
-      !binding.independentFromRefs.includes(candidateOwner) ||
-      !binding.independentFromRefs.includes(acceptanceOwner)
+      downstreamOwnerRefs.some(ownerRef => !binding.independentFromRefs.includes(ownerRef))
     ) {
       findings.push(
         issue(
           'reviewer_owner_independence_missing',
-          'reviewer must explicitly separate from candidate and acceptance owners',
+          'reviewer must explicitly separate from candidate, acceptance, and integration owners',
+          `${pointer}.independentFromRefs`,
+        ),
+      );
+    }
+    if (downstreamOwnerRefs.some(ownerRef => reviewerIdentityRefs.has(ownerRef))) {
+      findings.push(
+        issue(
+          'reviewer_downstream_owner_conflict',
+          'reviewer binding and owner identities must not alias candidate, acceptance, or integration owners',
+          `${pointer}.reviewerOwnerRef`,
+        ),
+      );
+    }
+    if (
+      Array.isArray(binding?.independentFromRefs) &&
+      binding.independentFromRefs.some(ref => reviewerIdentityRefs.has(ref))
+    ) {
+      findings.push(
+        issue(
+          'reviewer_independence_self_reference',
+          'reviewer independence refs must not include the reviewer binding or owner itself',
           `${pointer}.independentFromRefs`,
         ),
       );

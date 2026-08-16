@@ -68,9 +68,11 @@ governing transition; until then Phase 20 remains `planned` and unselected.
   runtime identity, authority intersection, output, expiry, and settlement.
 - Fan-in retains missing inputs, dissent, limitations, and rejected findings;
   aggregation never converts agreement into acceptance authority.
-- Multiple reviewers bind unique output artifact refs, per-reviewer correlation
-  evidence and one shared correlation matrix. A repeated output contract type
-  is allowed for separately identified panel vote artifacts.
+- Multiple reviewers bind unique reviewer owners and output artifact refs,
+  per-reviewer correlation evidence and one shared correlation matrix. Reviewer
+  identities remain distinct from candidate, acceptance, and integration
+  owners. A repeated output contract type is allowed for separately identified
+  panel vote artifacts.
 - Worker-backed review binds an exact capability probe, queue/concurrency
   capacity, fan-in timeout, bounded context requests, partial-completion policy
   and cost envelope before activation.

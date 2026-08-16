@@ -338,6 +338,7 @@
       "additionalProperties": false,
       "required": [
         "bindingId",
+        "reviewerOwnerRef",
         "lens",
         "responsibilityClass",
         "profileRef",
@@ -354,6 +355,7 @@
       ],
       "properties": {
         "bindingId": { "$ref": "#/$defs/id" },
+        "reviewerOwnerRef": { "$ref": "#/$defs/ref" },
         "lens": { "$ref": "#/$defs/id" },
         "responsibilityClass": { "const": "validator" },
         "profileRef": { "type": ["string", "null"] },

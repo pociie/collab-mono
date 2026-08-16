@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-current-state-and-contract-alignment`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-prompt-routing-agent-architecture/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `six-mode-routing-and-agent-architecture-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-per-prompt-report-only-shadow-integration`
@@ -22,6 +22,10 @@ Revision 2 aligns the owner-directed runtime hold with the governing phase
 state machine and closes review-derived gaps in read-only routing eligibility,
 acceptance/integration separation, runtime-capacity declarations, and required
 observability metrics.
+
+Revision 3 binds every reviewer to an exact, unique owner identity; prevents
+reviewer identities from aliasing candidate, acceptance, or integration owners;
+and adds explicit digest-mismatch regression coverage.
 
 ## Entry Gate
 
@@ -98,6 +102,8 @@ integration state, and per-resource settlement.
 - agent-review records distinguish `executionMode` from `reviewMode`, use only
   canonical purposes, bind exact observability contracts, and require the
   canonical acceptance/delivery/settlement joins and pattern metric bundle;
+- reviewer bindings use unique owner identities separated from candidate,
+  acceptance, and integration owners;
 - focused tests reject each corrected cross-contract failure;
 - central fitness invokes the agent-review checker tests and examples;
 - Phase 20 has an exact module-owned, report-only implementation slice.

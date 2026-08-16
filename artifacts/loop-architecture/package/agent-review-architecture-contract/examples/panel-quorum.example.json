@@ -43,6 +43,7 @@
     "reviewerBindings": [
       {
         "bindingId": "binding:panel-safety",
+        "reviewerOwnerRef": "owner:panel-safety-reviewer",
         "lens": "safety_veto",
         "responsibilityClass": "validator",
         "profileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
@@ -52,13 +53,18 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-safety-vote",
-        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "independentFromRefs": [
+          "owner:candidate",
+          "owner:panel-acceptance",
+          "owner:integration"
+        ],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/safety"],
         "mayMutateCandidate": false
       },
       {
         "bindingId": "binding:panel-architecture",
+        "reviewerOwnerRef": "owner:panel-architecture-reviewer",
         "lens": "architecture_vote",
         "responsibilityClass": "validator",
         "profileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
@@ -68,13 +74,18 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-architecture-vote",
-        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "independentFromRefs": [
+          "owner:candidate",
+          "owner:panel-acceptance",
+          "owner:integration"
+        ],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/architecture"],
         "mayMutateCandidate": false
       },
       {
         "bindingId": "binding:panel-quality",
+        "reviewerOwnerRef": "owner:panel-quality-reviewer",
         "lens": "quality_vote",
         "responsibilityClass": "validator",
         "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
@@ -84,7 +95,11 @@
         "authorityMode": "independent_validation",
         "modelBacked": true,
         "promptEngineeringContractRef": "prompt-contract:panel-quality-vote",
-        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "independentFromRefs": [
+          "owner:candidate",
+          "owner:panel-acceptance",
+          "owner:integration"
+        ],
         "correlationPolicy": "disclose_and_limit",
         "correlationEvidenceRefs": ["correlation:panel/quality"],
         "mayMutateCandidate": false
@@ -190,6 +205,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:e41decea8100419414e45b1abbe8d72d3a1195995d35687d23c5e70e29725c83"
+    "digest": "sha256:1c437311102b7fb5b9353418f64a706a712cd1bfaf57538cc7b0879f4258f606"
   }
 }
