@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-review-architecture-contract-and-loop`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/agent-review-architecture/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `loop-architecture-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-runtime-calibration-and-control-disposition`
@@ -27,6 +27,11 @@ Revision 3 separates the six-mode `executionMode` from the review-specific
 `reviewMode`, binds common-pattern compatibility and exact observability
 contract digests, requires canonical acceptance joins and the common pattern
 metric bundle, and installs these checks in central governance fitness.
+
+Revision 4 aligns the owner-directed runtime hold with the governing phase
+state machine and closes review-derived gaps in read-only routing eligibility,
+acceptance/integration separation, worker concurrency, and the complete common
+review metric bundle.
 
 ## Entry Gate
 
@@ -179,10 +184,13 @@ acceptance.
 
 ## Transition And Successor
 
-Complete Phase 10 and select Phase 20 only from a digest-bound transition that
+Advance Phase 10 only to `accepted` from a digest-bound transition that
 references the plan and phase digests, immutable candidate commit/tree,
 independent validation, integration disposition, and complete resource
-settlement.
+settlement. The owner-directed runtime-calibration hold defers completion. A
+later explicit release must complete Phase 10 and make the exact Phase 20
+revision `ready` in the same governing transition; until then Phase 20 remains
+`planned` and unselected.
 
 ## Rollback
 
@@ -204,4 +212,4 @@ ref.
 - report-only architecture contract, schema, checker, tests, and examples;
 - reusable agent-review loop package, skill, and registry routes;
 - exact validation candidate and independent review handoff;
-- Phase 10 transition or explicit replan/blocker record.
+- Phase 10 acceptance transition or explicit replan/blocker record.

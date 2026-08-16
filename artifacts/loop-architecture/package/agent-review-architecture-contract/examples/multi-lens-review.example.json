@@ -149,6 +149,7 @@
       "quality.first_pass_validation_ratio",
       "quality.acceptance_evidence_coverage_ratio",
       "quality.rework_amplification_ratio",
+      "flow.accepted_output_cycle_seconds",
       "coordination.pattern_activation_ratio",
       "coordination.completion_delivery_acceptance_ratio",
       "quality.pattern_selection_evidence_coverage_ratio",
@@ -178,6 +179,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:97c920988c2d08dc663988cc1345b5bd48c7227d6357c13485692ba570eb84f6"
+    "digest": "sha256:d3ded37509722cf4260577ecb9511e1cc90e20ff154098cde9757a9a3f5b3eb4"
   }
 }

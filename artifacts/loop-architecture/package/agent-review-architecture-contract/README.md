@@ -71,7 +71,8 @@ acceptance semantics.
   concurrency capacity, fan-in timeout, bounded context requests, unavailable
   reviewer behavior, partial completion, and cost envelope.
 - `observability` digest-binds workflow-pattern and operational-observation
-  contracts, canonical joins, and the common pattern metric bundle;
+  contracts, canonical joins, the common agent-review metrics, and the common
+  pattern metric bundle;
   calibration artifacts remain separately owned evidence.
 - `privacy` and `integrity` keep sensitive payloads out and bind the exact
   candidate record.
@@ -99,13 +100,14 @@ The checker adds semantic rules that JSON Schema alone cannot express:
   abstention, missing-input, tie, and human-owner policy;
 - safety and architecture lenses plus all three assurance predecessors are
   mandatory for a qualified assurance chain;
-- worker-backed execution requires a capability probe, and queue capacity must
-  cover bound reviewers and concurrency;
+- worker-backed execution requires a capability probe and usable concurrency;
+  queue capacity must cover bound reviewers and concurrency;
+- acceptance and integration use distinct owners and contracts;
 - selected architecture cannot also appear as a rejected candidate;
 - required common metric ids must exist in the operational metric catalog;
-- all pattern selection/output/activation/acceptance/convergence/join metrics,
-  canonical acceptance joins, and exact observability contract digests are
-  present;
+- all common agent-review metrics, pattern
+  selection/output/activation/acceptance/convergence/join metrics, canonical
+  acceptance joins, and exact observability contract digests are present;
 - the canonical SHA-256 digest must match with `integrity.digest` omitted.
 
 The record status cannot self-assert `validated`. Independent acceptance of an

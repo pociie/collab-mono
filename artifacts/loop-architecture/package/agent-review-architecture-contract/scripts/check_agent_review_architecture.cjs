@@ -51,6 +51,15 @@ const REQUIRED_PATTERN_METRIC_IDS = new Set([
   'quality.pattern_convergence_ratio',
   'quality.pattern_join_coverage_ratio',
 ]);
+const REQUIRED_REVIEW_METRIC_IDS = new Set([
+  'coordination.review_queue_depth',
+  'coordination.fan_in_wait_seconds',
+  'quality.first_pass_validation_ratio',
+  'quality.acceptance_evidence_coverage_ratio',
+  'quality.rework_amplification_ratio',
+  'flow.accepted_output_cycle_seconds',
+  'cost.accepted_criterion_token_count',
+]);
 const REQUIRED_ACCEPTANCE_JOIN_REFS = new Set([
   'taskAcceptance',
   'acceptanceContribution',
@@ -327,6 +336,9 @@ function semanticFindings(record) {
 
   const candidateOwner = record.subject?.candidateOwnerRef;
   const acceptanceOwner = record.decisionBoundary?.acceptanceOwnerRef;
+  const acceptanceContract = record.decisionBoundary?.acceptanceContractRef;
+  const integrationOwner = record.decisionBoundary?.integrationOwnerRef;
+  const integrationContract = record.decisionBoundary?.integrationContractRef;
   const synthesisOwner = aggregation.synthesisOwnerRef;
   if (candidateOwner === acceptanceOwner) {
     findings.push(
@@ -343,6 +355,24 @@ function semanticFindings(record) {
         'synthesis_acceptance_owner_conflict',
         'synthesis owner and acceptance owner must be distinct',
         '$.reviewContract.aggregation.synthesisOwnerRef',
+      ),
+    );
+  }
+  if (integrationOwner === acceptanceOwner) {
+    findings.push(
+      issue(
+        'acceptance_integration_owner_conflict',
+        'acceptance owner and integration owner must be distinct',
+        '$.decisionBoundary.integrationOwnerRef',
+      ),
+    );
+  }
+  if (integrationContract === acceptanceContract) {
+    findings.push(
+      issue(
+        'acceptance_integration_contract_conflict',
+        'acceptance and integration must use distinct contracts',
+        '$.decisionBoundary.integrationContractRef',
       ),
     );
   }
@@ -585,6 +615,19 @@ function semanticFindings(record) {
   }
   if (
     runtimePolicy.executionSurface !== 'local_coordinator_only' &&
+    bindings.length > 0 &&
+    runtimePolicy.maxConcurrentReviewers < 1
+  ) {
+    findings.push(
+      issue(
+        'worker_concurrency_capacity_missing',
+        'worker-backed execution with bound reviewers requires concurrency capacity of at least one',
+        '$.runtimePolicy.maxConcurrentReviewers',
+      ),
+    );
+  }
+  if (
+    runtimePolicy.executionSurface !== 'local_coordinator_only' &&
     !runtimePolicy.executionSurfaceCapabilityRef
   ) {
     findings.push(
@@ -621,6 +664,17 @@ function semanticFindings(record) {
   }
 
   const requiredMetricIds = new Set(record.observability?.requiredMetricIds || []);
+  for (const metricId of REQUIRED_REVIEW_METRIC_IDS) {
+    if (!requiredMetricIds.has(metricId)) {
+      findings.push(
+        issue(
+          'required_review_metric_missing',
+          `agent review requires common review metric: ${metricId}`,
+          '$.observability.requiredMetricIds',
+        ),
+      );
+    }
+  }
   for (const metricId of REQUIRED_PATTERN_METRIC_IDS) {
     if (!requiredMetricIds.has(metricId)) {
       findings.push(

@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-current-state-and-contract-alignment`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-prompt-routing-agent-architecture/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-routing-and-agent-architecture-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-per-prompt-report-only-shadow-integration`
@@ -17,6 +17,11 @@
 Bind the current repository state, research, runtime gap, routing ownership,
 metrics, and agent-review correction into one coherent report-only contract
 before any prompt-runtime change.
+
+Revision 2 aligns the owner-directed runtime hold with the governing phase
+state machine and closes review-derived gaps in read-only routing eligibility,
+acceptance/integration separation, runtime-capacity declarations, and required
+observability metrics.
 
 ## Entry Gate
 
@@ -147,11 +152,13 @@ equivalent Task. A changed digest permits reassessment, not acceptance.
 
 ## Transition And Successor
 
-Complete Phase 10 only from a digest-bound transition that references the plan
-and phase digests, immutable candidate commit/tree, independent validation,
-integration disposition, and complete resource settlement. The current
-owner-directed hold keeps Phase 20 `planned`; selecting or executing it requires
-a later explicit release and a separate transition decision.
+Advance Phase 10 only to `accepted` from a digest-bound transition that
+references the plan and phase digests, immutable candidate commit/tree,
+independent validation, integration disposition, and complete resource
+settlement. The current owner-directed hold defers Phase 10 completion and keeps
+Phase 20 `planned`. A later explicit release must complete Phase 10 and make the
+exact Phase 20 revision `ready` in the same governing transition; only then may
+Phase 20 be selected or executed.
 
 ## Rollback
 
@@ -173,4 +180,4 @@ stays under the canonical state ref.
 - six-mode project reference and metric vocabulary;
 - corrected report-only agent-review candidate;
 - exact Phase 20 implementation contract;
-- Phase 10 transition or typed blocker/replan record.
+- Phase 10 acceptance transition or typed blocker/replan record.

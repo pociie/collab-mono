@@ -37,9 +37,11 @@ successor. Source creation, tests, review recommendations, or worker completion
 do not advance this roadmap.
 
 The owner direction recorded on `2026-08-17` keeps Phase 20 runtime integration
-on hold. Phase 10 may produce and validate an immutable candidate, but its
-transition must leave Phase 20 `planned` until a later explicit release selects
-that phase.
+on hold. Phase 10 may produce, validate, and accept an immutable candidate, but
+it must remain `accepted` rather than `completed` while the hold is active. A
+later explicit release must complete Phase 10 and make the exact Phase 20
+revision `ready` in the same governing transition; until then Phase 20 remains
+`planned` and unselected.
 
 ## Architecture Decisions
 

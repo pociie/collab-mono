@@ -157,7 +157,10 @@
     "requiredMetricIds": [
       "coordination.review_queue_depth",
       "coordination.fan_in_wait_seconds",
+      "quality.first_pass_validation_ratio",
       "quality.acceptance_evidence_coverage_ratio",
+      "quality.rework_amplification_ratio",
+      "flow.accepted_output_cycle_seconds",
       "coordination.pattern_activation_ratio",
       "coordination.completion_delivery_acceptance_ratio",
       "quality.pattern_selection_evidence_coverage_ratio",
@@ -187,6 +190,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:f5db9a2652dd6df476ff095499929d736607d2c808c39eaaca8d3365d62cc289"
+    "digest": "sha256:e41decea8100419414e45b1abbe8d72d3a1195995d35687d23c5e70e29725c83"
   }
 }

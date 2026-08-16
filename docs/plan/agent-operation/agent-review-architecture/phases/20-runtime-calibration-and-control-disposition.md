@@ -11,6 +11,7 @@
 - Active attempt limit: `1`
 - Same-fingerprint retry limit: `2`
 - Phase rejection limit: `3`
+- Execution hold: `owner-directed; do not select, assign, or execute runtime calibration until explicitly released`
 
 ## Purpose
 
@@ -19,8 +20,9 @@ work and record a retain, revise, reject, or bounded promotion disposition.
 
 ## Entry Gate
 
-- Phase 10 has an accepted transition bound to one contract, loop, and
-  candidate digest;
+- Phase 10 is completed through a digest-bound transition that also makes this
+  exact phase revision `ready`;
+- the owner has explicitly released the runtime-calibration hold;
 - representative low/moderate/high-risk review cases and acceptance owners are
   selected;
 - provider capability, exact reviewer assignments, prompt contracts,

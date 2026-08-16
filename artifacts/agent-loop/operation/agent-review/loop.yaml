@@ -257,7 +257,7 @@ agentComposition:
 
 executionPolicy:
   contractRef: artifacts/loop-architecture/package/ai-execution-envelope-contract.md
-  allowedModes: [single_task, loop, orchestration]
+  allowedModes: [investigation, single_task, loop, orchestration]
   allowedPurposes: [validate]
   candidateCapabilities: [workspace_read, validation_execute]
   evidencePolicyRef: artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json

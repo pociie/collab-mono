@@ -8,6 +8,7 @@
 - Selected base: `a0e017ada9b394e244872f3674f4a65e10e5bcc2`
 - Canonical state namespace: `.collab/memory/agent-review-architecture/`
 - Authority effect: `none`
+- Runtime-calibration hold: `owner-directed; Phase 20 remains planned and must not execute without a new explicit release after Phase 10 acceptance`
 
 ## Objective
 
@@ -26,8 +27,12 @@ handles, and settlement state remain under the canonical state namespace.
 |    10 | review architecture contract and loop       | [10-review-architecture-contract-and-loop.md](phases/10-review-architecture-contract-and-loop.md)             | selected    |
 |    20 | runtime calibration and control disposition | [20-runtime-calibration-and-control-disposition.md](phases/20-runtime-calibration-and-control-disposition.md) | planned     |
 
-Only a digest-bound transition record may complete Phase 10 and select Phase 20. Source creation, checker success, or an agent recommendation does not
-advance this roadmap.
+Only digest-bound transition records may advance Phase 10 or select Phase 20.
+Source creation, checker success, or an agent recommendation does not advance
+this roadmap. The owner direction recorded on `2026-08-17` permits Phase 10 to
+reach `accepted`, but defers its completion. A later explicit release must
+complete Phase 10 and make the exact Phase 20 revision `ready` in the same
+governing transition; until then Phase 20 remains `planned` and unselected.
 
 ## Architecture Decisions
 

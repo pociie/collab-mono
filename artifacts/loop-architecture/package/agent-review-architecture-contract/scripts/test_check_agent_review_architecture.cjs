@@ -4,12 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const YAML = require('yaml');
 
 const { checkArchitecture, computedDigest } = require('./check_agent_review_architecture.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const EXAMPLE = path.join(PACKAGE, 'examples/multi-lens-review.example.json');
 const PANEL_EXAMPLE = path.join(PACKAGE, 'examples/panel-quorum.example.json');
+const LOOP_MANIFEST = path.resolve(PACKAGE, '../../../agent-loop/operation/agent-review/loop.yaml');
 
 function loadExample() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
@@ -43,6 +45,12 @@ test('valid panel quorum example is accepted and reuses one vote contract', () =
     1,
   );
   assert.deepEqual(checkArchitecture(record), []);
+});
+
+test('read-only agent review loop permits investigation routing', () => {
+  const loop = YAML.parse(fs.readFileSync(LOOP_MANIFEST, 'utf8'));
+  assert.ok(loop.executionPolicy.allowedPurposes.includes('validate'));
+  assert.ok(loop.executionPolicy.allowedModes.includes('investigation'));
 });
 
 test('digest is stable across object key order', () => {
@@ -147,6 +155,17 @@ test('candidate owner cannot accept its own candidate', () => {
   assert.ok(ids(record).includes('candidate_acceptance_owner_conflict'));
 });
 
+test('acceptance and integration owners and contracts remain distinct', () => {
+  const record = clone(loadExample());
+  record.decisionBoundary.integrationOwnerRef = record.decisionBoundary.acceptanceOwnerRef;
+  record.decisionBoundary.integrationContractRef =
+    record.decisionBoundary.acceptanceContractRef;
+  redigest(record);
+  const findings = ids(record);
+  assert.ok(findings.includes('acceptance_integration_owner_conflict'));
+  assert.ok(findings.includes('acceptance_integration_contract_conflict'));
+});
+
 test('quorum thresholds and veto lenses must resolve', () => {
   const record = clone(loadPanelExample());
   record.reviewContract.aggregation.quorumPolicy.approvalThreshold = 4;
@@ -180,6 +199,13 @@ test('review queue capacity must cover bindings and concurrency', () => {
   const findings = ids(record);
   assert.ok(findings.includes('review_capacity_invalid'));
   assert.ok(findings.includes('review_queue_capacity_insufficient'));
+});
+
+test('worker-backed review requires usable concurrency capacity', () => {
+  const record = clone(loadExample());
+  record.runtimePolicy.maxConcurrentReviewers = 0;
+  redigest(record);
+  assert.ok(ids(record).includes('worker_concurrency_capacity_missing'));
 });
 
 test('record cannot self-assert validated status', () => {
@@ -253,6 +279,15 @@ test('common pattern metric bundle is mandatory', () => {
   );
   redigest(record);
   assert.ok(ids(record).includes('required_pattern_metric_missing'));
+});
+
+test('common agent-review metric bundle is mandatory', () => {
+  const record = clone(loadExample());
+  record.observability.requiredMetricIds = record.observability.requiredMetricIds.filter(
+    metricId => metricId !== 'flow.accepted_output_cycle_seconds',
+  );
+  redigest(record);
+  assert.ok(ids(record).includes('required_review_metric_missing'));
 });
 
 test('canonical acceptance joins are mandatory', () => {
