@@ -154,4 +154,5 @@ does not authenticate claims or provide independent acceptance.
 - [AI Execution Mode Transition Governance](../../../knowledge/operations/ai-execution-mode-transition-governance.md)
 - [AI Execution Mode Operation Governance](../../core/ai-execution-mode-operation-governance.md)
 - [Instruction Execution Admission Contract](../instruction-execution-admission-contract/README.md)
-- [Assurance And Control Transition Contract](../assurance-control-transition-contract/README.md)
+- `assurance-control-transition-contract` is a separate activation-assurance
+  dependency; it is not required by this report-only transition candidate.

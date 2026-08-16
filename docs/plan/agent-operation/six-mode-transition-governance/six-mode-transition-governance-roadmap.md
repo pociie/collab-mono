@@ -3,7 +3,7 @@
 - Plan ID: `six-mode-transition-governance`
 - Plan status: `active`
 - Owner: `six-mode-transition-contract-owner`
-- Selected branch: `judangs/agent-work-coordination-promotion-readiness`
+- Selected branch: `agent/six-mode-transition-governance`
 - Canonical state namespace: `.collab/memory/six-mode-transition-governance/`
 - Evidence strategy: `digest-bound report-only transition packets outside mutable plan documents`
 
@@ -48,8 +48,9 @@ an independent reviewer accepts the exact candidate or the work is replanned.
 - Classification, policy decision, effect authority and observation remain
   separate.
 - Mutable state and provider selectors remain outside `docs/plan/**`.
-- No deployment, rollout, canary, production exposure, product runtime, push,
-  PR or external effect is in scope.
+- No deployment, rollout, canary, production exposure or product runtime is in
+  scope. Separately authorized PR delivery transports the report-only candidate;
+  it does not grant acceptance, merge authority or a runtime effect.
 
 ## Completion Boundary
 
