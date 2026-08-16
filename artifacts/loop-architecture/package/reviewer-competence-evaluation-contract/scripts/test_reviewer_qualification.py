@@ -249,6 +249,21 @@ class ReviewerQualificationTests(unittest.TestCase):
                 evaluate_baseline(packet, self.observed_at)["decision"],
             )
 
+    def test_baseline_exact_and_semantic_duplicates_fail(self) -> None:
+        for collection, finding in (
+            ("methodCapabilities", "methodCapabilities_duplicate_or_invalid_method"),
+            ("competenceClaims", "competenceClaims_duplicate_or_invalid_dimension"),
+        ):
+            for change_evidence in (False, True):
+                packet = copy.deepcopy(self.baseline)
+                duplicate = copy.deepcopy(packet[collection][0])
+                if change_evidence:
+                    duplicate["evidenceRefs"] = ["evidence:semantically-duplicate-entry"]
+                packet[collection].append(duplicate)
+                result = evaluate_baseline(packet, self.observed_at)
+                self.assertEqual("baseline_competence_insufficient", result["decision"])
+                self.assertIn(finding, result["findingCodes"])
+
     def test_assignment_nested_collections_are_typed(self) -> None:
         mutations = (
             lambda packet: packet["runtime"].__setitem__("identityEvidenceRefs", "evidence:not-a-list"),

@@ -26,9 +26,12 @@ runtime. This keeps tool failure from changing decision semantics while still
 allowing independent schema validation as an additional check.
 
 The evaluator enforces a closed shape for both top-level and security-relevant
-nested objects, including collection types, item types, uniqueness, minimum
-cardinality, and bounded enum values. Its public entry points are total over
-JSON values: malformed nested values return a structured none-effect decision
+nested objects, including collection types, item types, minimum cardinality,
+bounded enum values, and uniqueness where the contract selects an identity
+key. Baseline method capabilities are unique by `method`, and competence claims
+are unique by `dimension`; this prevents set/map construction from hiding
+conflicting duplicate evidence. Its public entry points are total over JSON
+values: malformed nested values return a structured none-effect decision
 instead of an uncaught exception. JSON Schema validation remains a useful
 independent compatibility check, but it is not the only enforcement path and
 its absence cannot turn an invalid packet into an admissible one.

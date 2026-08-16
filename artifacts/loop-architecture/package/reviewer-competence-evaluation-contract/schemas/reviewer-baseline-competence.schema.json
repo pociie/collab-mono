@@ -26,6 +26,7 @@
     "methodCapabilities": {
       "type": "array",
       "minItems": 3,
+      "uniqueItems": true,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -40,6 +41,7 @@
     "competenceClaims": {
       "type": "array",
       "minItems": 5,
+      "uniqueItems": true,
       "items": { "$ref": "#/$defs/claim" }
     },
     "evaluator": {

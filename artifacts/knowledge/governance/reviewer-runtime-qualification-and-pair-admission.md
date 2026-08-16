@@ -187,6 +187,14 @@ also enforce collection and item types, uniqueness, minimum cardinality, and
 bounded method/lens values. Presence and truthiness are never substitutes for
 schema-equivalent semantic checks at a hard gate.
 
+The third Phase 3 re-review exposed a different ambiguity: duplicate baseline
+objects could be hidden when methods were converted to a set or claims to a
+dimension-keyed map. Exact object uniqueness in JSON Schema is useful but does
+not reject two different objects that assert the same logical identity. The
+operation therefore selects `method` and `dimension` as semantic identity keys
+and rejects duplicates before aggregation. This finding triggered Phase 4
+replanning rather than a fourth equivalent Phase 3 correction.
+
 ## Deterministic Decision Order
 
 1. `invalid_packet`
@@ -290,3 +298,5 @@ advance Phase 5, or activate a control.
   resolution, and explicit method depth/coverage after independent re-review.
 - 2026-08-16: Added dependency-free nested collection/item, uniqueness,
   cardinality, and enum enforcement after the second independent re-review.
+- 2026-08-17: Added baseline semantic identity-key uniqueness and a Phase 4
+  replan after the third Phase 3 independent rejection.

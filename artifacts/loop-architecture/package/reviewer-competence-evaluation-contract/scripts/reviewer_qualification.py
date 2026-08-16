@@ -104,6 +104,14 @@ def _add_object_list(findings: set[str], prefix: str, value: Any, *, minimum: in
         findings.add(f"{prefix}_invalid_collection")
 
 
+def _add_unique_object_key(findings: set[str], prefix: str, value: Any, key: str) -> None:
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+        return
+    keys = [item.get(key) for item in value]
+    if not all(isinstance(item, str) and item for item in keys) or len(keys) != len(set(keys)):
+        findings.add(f"{prefix}_duplicate_or_invalid_{key}")
+
+
 def _instant(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
@@ -150,6 +158,8 @@ def _evaluate_baseline(packet: Any, observed_at: str | None = None) -> dict[str,
     _add_shape(findings, "freshness", packet.get("freshness"), {"state", "evaluatedAt", "validUntil", "invalidationTriggers"})
     _add_object_list(findings, "methodCapabilities", packet.get("methodCapabilities"), minimum=3)
     _add_object_list(findings, "competenceClaims", packet.get("competenceClaims"), minimum=5)
+    _add_unique_object_key(findings, "methodCapabilities", packet.get("methodCapabilities"), "method")
+    _add_unique_object_key(findings, "competenceClaims", packet.get("competenceClaims"), "dimension")
     evaluator_shape = packet.get("evaluator", {}) if isinstance(packet.get("evaluator"), dict) else {}
     freshness_shape = packet.get("freshness", {}) if isinstance(packet.get("freshness"), dict) else {}
     _add_string_list(findings, "evaluator_evidenceRefs", evaluator_shape.get("evidenceRefs"), minimum=1)

@@ -28,11 +28,12 @@
     ]
   },
   "remediation": {
-    "status": "third_remediation_implemented_pending_independent_verification",
+    "status": "phase_4_semantic_uniqueness_implemented_pending_independent_verification",
     "changes": [
       "total malformed-input decisions",
       "closed top-level and security-relevant nested object shapes",
       "nested collection and item type uniqueness cardinality and enum enforcement",
+      "baseline method and competence semantic identity-key uniqueness",
       "explicit observation-time injection",
       "trusted catalog and lens-profile binding",
       "unknown-impact rejection",
@@ -63,6 +64,17 @@
     "decision": "remediation_not_accepted",
     "confirmedClosedFindingCount": 4,
     "newBlockingFindings": ["nested_collection_type_bypass"]
+  },
+  "thirdIndependentRereview": {
+    "taskRef": "task_0922ff4e23c9",
+    "dispatchRef": "ctx_11c65793b2ff",
+    "runtimeIdentityRef": "runtime:sha256:f6caad0a2fea9d79238d9d2d1da9be05da16e6b76ea1cfd12ace214e74c5be49",
+    "reviewedCommit": "eb541c3ce41e0dbf604de6938d1079d1bd62694a",
+    "reviewedTree": "dbedc254b0d8b687bd130dbeeaf38cf5543a7804",
+    "completionMessageRef": "msg_f8b1191efbc3",
+    "decision": "remediation_not_accepted",
+    "newBlockingFindings": ["baseline_object_array_duplicate_bypass"],
+    "phaseDisposition": "phase_3_closed_replanned_to_phase_4"
   },
   "remainingGaps": [
     "no independent baseline competence evaluator or accepted baseline receipts",

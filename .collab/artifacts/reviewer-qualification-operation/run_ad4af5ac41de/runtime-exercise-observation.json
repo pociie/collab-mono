@@ -99,6 +99,23 @@
     "newFindings": ["nested_collection_type_bypass"],
     "terminalSettlement": "closed_after_accepted_worker_done"
   },
+  "thirdRemediationRereview": {
+    "taskRef": "task_0922ff4e23c9",
+    "dispatchRef": "ctx_11c65793b2ff",
+    "runtimeIdentityRef": "runtime:sha256:f6caad0a2fea9d79238d9d2d1da9be05da16e6b76ea1cfd12ace214e74c5be49",
+    "instructionDigest": "sha256:158d3a8d3ecee5c62b6b8b6efd625b1af01ed8702fda221658e437c55f18fa64",
+    "completionMessageRef": "msg_f8b1191efbc3",
+    "completionBodyDigest": "sha256:0558557905abcac4b6fcbab3f79774d17514191296cacdeeb7af3efb74ba2bf3",
+    "reviewedCandidate": {
+      "commit": "eb541c3ce41e0dbf604de6938d1079d1bd62694a",
+      "tree": "dbedc254b0d8b687bd130dbeeaf38cf5543a7804"
+    },
+    "decision": "remediation_not_accepted",
+    "confirmedClosedFindingCount": 5,
+    "newFindings": ["baseline_object_array_duplicate_bypass"],
+    "phaseDisposition": "phase_3_retry_budget_exhausted_replan_to_phase_4",
+    "terminalSettlement": "closed_after_accepted_worker_done"
+  },
   "authorityEffects": {
     "eligibility": "none",
     "reviewAcceptance": "none",
