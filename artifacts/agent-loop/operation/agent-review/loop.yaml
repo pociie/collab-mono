@@ -1,0 +1,327 @@
+schema: harness-loop/v1
+id: agent-review
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture
+    - artifacts/agent-loop
+    - docs/plan
+  titleHints:
+    - Agent Review
+    - Independent Review
+    - Multi Lens Review
+    - Evaluator Optimizer
+    - Assurance Review
+  sourceSectionHints:
+    - Validation
+    - Review
+    - Acceptance
+    - Agent Roles
+    - Observability
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/agent-review
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/agent-review/agent-review-governance-structure.md
+  skill: artifacts/agent-loop/operation/agent-review/skill/agent-review-loop-operation/SKILL.md
+
+fixedAgents: []
+
+reviewArchitecture:
+  contractRef: artifacts/loop-architecture/package/agent-review-architecture-contract/README.md
+  schemaRef: artifacts/loop-architecture/package/agent-review-architecture-contract/schemas/agent-review-architecture.schema.json
+  supportedModes:
+    deterministic_gate: { primaryPattern: pipeline, allowedNestedPatterns: [], minimumReviewers: 0 }
+    single_independent_reviewer:
+      { primaryPattern: pipeline, allowedNestedPatterns: [], minimumReviewers: 1 }
+    multi_lens_review:
+      { primaryPattern: fan_out_fan_in, allowedNestedPatterns: [expert_pool], minimumReviewers: 2 }
+    evaluator_optimizer:
+      {
+        primaryPattern: generator_validator,
+        allowedNestedPatterns: [pipeline],
+        minimumReviewers: 1,
+        maximumCorrectionRounds: 2,
+      }
+    panel_quorum:
+      {
+        primaryPattern: fan_out_fan_in,
+        allowedNestedPatterns: [expert_pool],
+        minimumReviewers: 3,
+        requiresExplicitQuorum: true,
+      }
+    qualified_assurance_chain:
+      {
+        primaryPattern: pipeline,
+        requiredNestedPatterns: [fan_out_fan_in],
+        allowedNestedPatterns: [fan_out_fan_in, expert_pool],
+        minimumReviewers: 2,
+        requiresAssurancePredecessors: true,
+      }
+  executionWrapperPatterns: [supervisor, hierarchical_delegation]
+  expertPoolMeaning: select_one_specialist_from_candidates
+  selectionSignals:
+    - deterministic_criterion_coverage
+    - semantic_rubric_count
+    - material_impact_signals
+    - lens_evidence_independence
+    - iterative_correction_value
+    - competence_and_authority_requirements
+    - correlation_and_calibration_risk
+    - review_queue_fan_in_and_cost
+  defaultSequence:
+    - deterministic_gate
+    - single_independent_reviewer
+    - multi_lens_review
+    - evaluator_optimizer
+    - qualified_assurance_chain
+  exceptionalModes: [panel_quorum]
+  unresolvedPolicy: stop_and_return_to_pre_route_resolution
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/engineering
+    - artifacts/agents/assurance
+  bindings:
+    - agentId: agent-review-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: selected-review-architecture-operated-and-settled
+      outputContract: agent-review-synthesis-report
+      decisionScopes: [architecture_selection, review_routing, fan_in, backpressure, escalation]
+      nonAuthority:
+        [
+          candidate_mutation,
+          reviewer_qualification,
+          candidate_acceptance,
+          integration_commit,
+          risk_acceptance,
+          control_activation,
+        ]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 5, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [candidate_drift, missing_lens, reviewer_conflict, unknown_correlation, retry_exhausted]
+    - agentId: review-evidence-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: subtree_integration
+      outcomeContract: accepted-review-contributions-materialized-for-handoff
+      outputContract: agent-review-delivery-record
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [finding_packet_integrity, review_contribution_set, review_artifact_handoff]
+      nonAuthority:
+        [
+          candidate_mutation,
+          candidate_acceptance,
+          source_commit,
+          candidate_integration,
+          risk_acceptance,
+          control_activation,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [finding_packet_invalid, required_lens_missing, artifact_integrity_failure]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: bounded-candidate-quality-reviewed
+      outputContract: quality-review-report
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [quality_rubric, validation_evidence, review_recommendation]
+      nonAuthority: [source_change, candidate_acceptance, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [candidate_changed, evidence_missing, critical_finding]
+    - agentId: source-evidence-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: candidate-evidence-provenance-reviewed
+      outputContract: source-evidence-review-report
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [source_provenance, claim_support, evidence_limitations]
+      nonAuthority: [source_change, candidate_acceptance, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [source_unavailable, provenance_gap, candidate_changed]
+    - agentId: migration-compatibility-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/migration-compatibility-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: candidate-compatibility-reviewed
+      outputContract: migration-compatibility-report
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [compatibility_rubric, migration_risk, rollback_evidence]
+      nonAuthority: [source_change, compatibility_exception, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [breaking_change, rollback_gap, candidate_changed]
+    - agentId: independent-knowledge-verifier
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: assurance-knowledge-independently-verified
+      outputContract: independent-knowledge-verification/v1
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [knowledge_claim_verification, source_set_verification]
+      nonAuthority: [reviewer_eligibility, candidate_review, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [knowledge_revision_required, correlation_unknown, candidate_changed]
+    - agentId: reviewer-eligibility-issuer
+      responsibilityClass: qualification_issuer
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml
+      activation: conditional
+      authorityMode: qualification_issuance
+      outcomeContract: exact-subject-reviewer-eligibility-issued
+      outputContract: reviewer-eligibility/v1
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [competence_evidence, relationship_evidence, eligibility]
+      nonAuthority: [self_issuance, review_outcome, candidate_mutation, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [authority_stale, competence_insufficient, relationship_unknown]
+    - agentId: safety-assurance-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-safety-reviewed
+      outputContract: independent-safety-review/v1
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [safety_rubric, safety_findings, safety_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, architecture_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, safety_hard_gate, candidate_changed]
+    - agentId: architecture-assurance-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-architecture-reviewed
+      outputContract: independent-architecture-review/v1
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [architecture_rubric, architecture_findings, architecture_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, safety_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, architecture_hard_gate, candidate_changed]
+    - agentId: bounded-governance-delegate
+      responsibilityClass: governance_steward
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/assurance/agents/bounded-governance-delegate.yaml
+      activation: conditional
+      authorityMode: bounded_risk_acceptance
+      outcomeContract: report-only-residual-risk-decided-within-delegation
+      outputContract: bounded-governance-decision/v1
+      parentAgentId: agent-review-coordinator
+      decisionScopes: [retained_limitations, residual_risk, permitted_control_envelope]
+      nonAuthority: [self_delegation, stronger_control, control_activation, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [delegation_missing, out_of_envelope, review_rejected]
+  humanGates:
+    - product_direction
+    - security_exception
+    - public_contract_break
+    - authority_expansion
+    - authority_policy_activation
+    - out_of_envelope_risk_acceptance
+    - repeated_no_progress_limit
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+executionPolicy:
+  contractRef: artifacts/loop-architecture/package/ai-execution-envelope-contract.md
+  allowedModes: [single_task, loop, orchestration]
+  allowedPurposes: [validate]
+  candidateCapabilities: [workspace_read, validation_execute]
+  evidencePolicyRef: artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json
+  unresolvedPolicy: require_context
+
+operation:
+  phaseOrder:
+    - freeze_subject_and_baseline
+    - select_architecture
+    - resolve_composition_and_assignments
+    - execute_read_only_review
+    - aggregate_without_acceptance
+    - observe_invalidate_and_settle
+  correction:
+    maximumRounds: 2
+    repeatedFingerprintLimit: 2
+    candidateRevisionOwner: external_candidate_owner
+  reviewBackpressureRequired: true
+  exactSubjectDigestsRequired: [candidate, policy, evidence_bundle, rubric_set]
+  correlationMatrixRequiredForMultipleReviewers: true
+  workerBackedCapabilityProbeRequired: true
+  runtimeCapacityAndTimeoutRequired: true
+  candidateMutationByReviewer: forbidden
+  acceptanceOwner: external_to_loop
+  reviewEvidenceIntegrationOwner: review-evidence-integration-owner
+  candidateIntegrationOwner: external_to_loop
+
+observability:
+  contractRef: artifacts/loop-architecture/package/operational-observability-contract/README.md
+  workflowPatternSchemaRef: artifacts/loop-architecture/package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json
+  metricCatalogRef: artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json
+  requiredCommonMetrics:
+    - coordination.review_queue_depth
+    - coordination.fan_in_wait_seconds
+    - quality.first_pass_validation_ratio
+    - quality.acceptance_evidence_coverage_ratio
+    - quality.rework_amplification_ratio
+    - flow.accepted_output_cycle_seconds
+    - cost.accepted_criterion_token_count
+  requiredLocalCalibration:
+    - finding_confirmation_and_dismissal
+    - escaped_defect_or_reopen
+    - disagreement_and_dissent
+    - order_or_position_sensitivity
+    - human_override
+    - material_correlation
+  authorityEffect: none
+
+outputs:
+  expected:
+    - validated agent-review-architecture/v1 record
+    - exact subject and rubric binding
+    - resolved reviewer assignment and correlation matrix
+    - execution-surface capability, queue, concurrency, fan-in timeout, and cost envelope
+    - explicit quorum, veto, abstention, missing-input, tie, and human-owner policy when selected
+    - one immutable output per selected lens
+    - lossless synthesis with dissent and limitations
+    - separate acceptance and integration handoff refs
+    - workflow-pattern and operational-observation refs
+    - invalidation, correction, convergence, and settlement evidence
+
+toolBindings:
+  reportOnly:
+    - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs
+    - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py
+    - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py
+    - artifacts/loop-architecture/scripts/check_agent_composition.cjs

@@ -16,6 +16,12 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/architecture/module-operating-model.md` before domain, service, or
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
+- For every prompt, resolve the six-mode structural decision through
+  `artifacts/loop-architecture/core/pre-route-workflow-resolution.md` and the
+  AI execution routing policy before choosing an agent architecture; preserve
+  missing/conflicting facts and reassess on material change. Routing has no
+  authority effect, and material execution still requires its separate
+  ownership, phase, capability, effect, and instruction-admission decisions.
 - Route material instruction design for reusable components, generated loops,
   or dynamic agents through `knowledge:ai:prompt-design-quality-engineering`
   and `artifacts/loop-architecture/package/prompt-engineering-contract/`; keep

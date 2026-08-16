@@ -1,0 +1,192 @@
+{
+  "kind": "agent-review-architecture/v1",
+  "schemaVersion": 1,
+  "architectureId": "agent-review:panel-quorum-example",
+  "revision": "revision:1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "reportOnly": true,
+  "subject": {
+    "objective": "Exercise an explicitly governed three-member panel without treating agreement as acceptance.",
+    "phaseRef": "phase:panel-review-candidate",
+    "riskClass": "high",
+    "candidateOwnerRef": "owner:candidate",
+    "candidateRef": "candidate:panel-subject",
+    "candidateDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "candidateBindingPolicy": "exact_before_activation",
+    "policyDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "evidenceBundleDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "rubricSetDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "policyRefs": ["policy:panel-quorum"],
+    "evidenceRefs": ["evidence:panel-candidate-bundle"]
+  },
+  "selection": {
+    "executionMode": "orchestration",
+    "reviewMode": "panel_quorum",
+    "primaryPattern": "fan_out_fan_in",
+    "nestedPatterns": [],
+    "executionWrapperPatterns": [],
+    "reviewerSelectionEvidenceRef": null,
+    "activationSignals": ["explicit_quorum_policy", "material_independent_judgment"],
+    "simplestBaseline": "A single independent reviewer was evaluated before the panel was selected.",
+    "selectedReason": "The governing policy requires three eligible votes, an explicit threshold, one safety veto, abstention handling, and retained dissent.",
+    "rejectedCandidates": [
+      {
+        "reviewMode": "single_independent_reviewer",
+        "reason": "The governing policy requires an evidenced panel rather than one recommendation."
+      }
+    ]
+  },
+  "reviewContract": {
+    "rubricRefs": ["rubric:panel-decision"],
+    "requiredEvidenceRefs": ["evidence:panel-candidate-bundle"],
+    "reviewerBindings": [
+      {
+        "bindingId": "binding:panel-safety",
+        "lens": "safety_veto",
+        "responsibilityClass": "validator",
+        "profileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+        "dynamicBlueprintRef": null,
+        "outputContract": "panel-vote/v1",
+        "outputArtifactRef": "artifact:review/panel-safety-vote",
+        "authorityMode": "independent_validation",
+        "modelBacked": true,
+        "promptEngineeringContractRef": "prompt-contract:panel-safety-vote",
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "correlationPolicy": "disclose_and_limit",
+        "correlationEvidenceRefs": ["correlation:panel/safety"],
+        "mayMutateCandidate": false
+      },
+      {
+        "bindingId": "binding:panel-architecture",
+        "lens": "architecture_vote",
+        "responsibilityClass": "validator",
+        "profileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
+        "dynamicBlueprintRef": null,
+        "outputContract": "panel-vote/v1",
+        "outputArtifactRef": "artifact:review/panel-architecture-vote",
+        "authorityMode": "independent_validation",
+        "modelBacked": true,
+        "promptEngineeringContractRef": "prompt-contract:panel-architecture-vote",
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "correlationPolicy": "disclose_and_limit",
+        "correlationEvidenceRefs": ["correlation:panel/architecture"],
+        "mayMutateCandidate": false
+      },
+      {
+        "bindingId": "binding:panel-quality",
+        "lens": "quality_vote",
+        "responsibilityClass": "validator",
+        "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+        "dynamicBlueprintRef": null,
+        "outputContract": "panel-vote/v1",
+        "outputArtifactRef": "artifact:review/panel-quality-vote",
+        "authorityMode": "independent_validation",
+        "modelBacked": true,
+        "promptEngineeringContractRef": "prompt-contract:panel-quality-vote",
+        "independentFromRefs": ["owner:candidate", "owner:panel-acceptance"],
+        "correlationPolicy": "disclose_and_limit",
+        "correlationEvidenceRefs": ["correlation:panel/quality"],
+        "mayMutateCandidate": false
+      }
+    ],
+    "correlationMatrixRef": "artifact:review/panel-correlation-matrix",
+    "aggregation": {
+      "rule": "quorum",
+      "conflictPolicy": "stop_for_owner",
+      "synthesisOwnerRef": "owner:panel-synthesis",
+      "requiredInputPolicy": "quorum_with_veto",
+      "dissentRetention": true,
+      "quorumPolicy": {
+        "eligibleReviewerCount": 3,
+        "minimumParticipation": 3,
+        "approvalThreshold": 2,
+        "vetoLenses": ["safety_veto"],
+        "abstentionPolicy": "counts_against",
+        "missingInputPolicy": "no_quorum",
+        "tiePolicy": "stop_for_owner",
+        "humanDecisionOwnerRef": "owner:panel-acceptance"
+      }
+    }
+  },
+  "correction": {
+    "enabled": false,
+    "maxRounds": 0,
+    "maxSameFingerprint": 2,
+    "repeatedFingerprintPolicy": "stop_replan_or_hitl",
+    "feedbackReturnRef": "owner:candidate",
+    "candidateMutationOwnerRef": "owner:candidate",
+    "newRevisionRequired": true,
+    "reviewerMutationAllowed": false
+  },
+  "decisionBoundary": {
+    "reviewOutputEffect": "recommendation_only",
+    "acceptanceOwnerRef": "owner:panel-acceptance",
+    "acceptanceContractRef": "contract:phase-acceptance",
+    "integrationOwnerRef": "owner:integration",
+    "integrationContractRef": "contract:slice-delivery"
+  },
+  "assurance": {
+    "required": false,
+    "competenceContractRefs": [],
+    "authorityContractRefs": [],
+    "transitionContractRefs": []
+  },
+  "runtimePolicy": {
+    "executionSurface": "codex_subagent",
+    "executionSurfaceCapabilityRef": "capability-probe:codex-subagent/panel-v1",
+    "queueCapacity": 3,
+    "maxConcurrentReviewers": 3,
+    "fanInTimeoutSeconds": 900,
+    "contextRequestLimit": 1,
+    "unavailableReviewerPolicy": "stop",
+    "partialCompletionPolicy": "retain_and_stop",
+    "costEnvelopeRef": "cost-envelope:panel-review"
+  },
+  "lifecycle": {
+    "entryConditions": ["candidate_frozen", "panel_policy_bound", "reviewers_bound"],
+    "invalidationTriggers": ["candidate_drift", "rubric_drift", "panel_policy_drift"],
+    "stopConditions": ["no_quorum", "veto", "unknown_correlation"],
+    "settlementRef": "artifacts/loop-architecture/hooks/worktree-settlement.md"
+  },
+  "observability": {
+    "workflowPatternContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
+    "workflowPatternContractDigest": "sha256:28478dc1dac629d38f226487ed91134d174df05eec3ab19d62e496f1706c7100",
+    "operationalObservationContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
+    "operationalObservationContractDigest": "sha256:391e195c609bf947324f193e68b57ed185ba5c1e19d7c48ec615b46dc77a2acc",
+    "requiredMetricIds": [
+      "coordination.review_queue_depth",
+      "coordination.fan_in_wait_seconds",
+      "quality.acceptance_evidence_coverage_ratio",
+      "coordination.pattern_activation_ratio",
+      "coordination.completion_delivery_acceptance_ratio",
+      "quality.pattern_selection_evidence_coverage_ratio",
+      "quality.pattern_output_contract_coverage_ratio",
+      "quality.pattern_accepted_outcome_ratio",
+      "quality.pattern_convergence_ratio",
+      "quality.pattern_join_coverage_ratio",
+      "cost.accepted_criterion_token_count"
+    ],
+    "requiredJoinRefs": [
+      "taskAcceptance",
+      "acceptanceContribution",
+      "contributionDelivery",
+      "deliverySettlement"
+    ],
+    "calibrationRefs": ["calibration:panel-disagreement", "calibration:panel-override"]
+  },
+  "privacy": {
+    "artifactRoot": ".collab/artifacts/<work-id>/<run-id>/reviews/",
+    "prohibitedPayloads": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "runtime_handle"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:f5db9a2652dd6df476ff095499929d736607d2c808c39eaaca8d3365d62cc289"
+  }
+}

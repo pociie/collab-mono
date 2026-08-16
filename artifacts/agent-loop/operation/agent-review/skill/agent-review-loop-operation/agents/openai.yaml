@@ -1,0 +1,7 @@
+interface:
+  display_name: Agent Review
+  short_description: Select and operate a bounded report-only review architecture.
+  default_prompt: Use $agent-review-loop-operation to select the smallest viable review pattern, bind read-only reviewers, retain dissent, and settle evidence without granting acceptance.
+
+policy:
+  allow_implicit_invocation: true

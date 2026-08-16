@@ -108,8 +108,8 @@ separate validation/target-claim/publication flow.
 - [design](./design/README.md): design-source, design-editor and visual-parity
   contexts.
 - [document](./document/README.md): plan and document operation contexts.
-- [operation](./operation/README.md): execution, delivery and reporting
-  contexts.
+- [operation](./operation/README.md): agent review, execution, delivery and
+  reporting contexts.
 
 ## Guardrails
 

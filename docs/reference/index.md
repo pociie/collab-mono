@@ -43,6 +43,8 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:github-ui-change-procedure`                      | `procedure` | current | GitHub, Project, desired-state, reconciliation                                          | [GitHub UI change procedure](operations/github-ui/change-procedure.md)                                                     |
 | `knowledge:operation:github-ui-surface-map`                           | `system`    | current | GitHub, UI, surface, mapping, provider                                                  | [GitHub UI surface map](operations/github-ui/surface-map.md)                                                               |
 | `knowledge:operation:workflow-loop-agent-responsibility-architecture` | `system`    | current | workflow, loop, agent, responsibility, lifecycle                                        | [Workflow, loop, and agent responsibility architecture](operations/workflow-loop-agent-responsibility-architecture.md)     |
+| `knowledge:operation:agent-review-architecture`                       | `system`    | current | agent, review, validator, evaluator, assurance, observability                           | [Agent review architecture](operations/agent-review-architecture.md)                                                       |
+| `knowledge:operation:six-mode-prompt-routing-agent-architecture`      | `system`    | current | prompt, routing, execution-mode, authority, agent-architecture, observability           | [Six-mode prompt routing and agent architecture](operations/six-mode-prompt-routing-agent-architecture.md)                 |
 
 ## Sources
 

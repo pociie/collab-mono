@@ -77,6 +77,7 @@ artifacts/loop-architecture/
     worktree-lifecycle-recovery-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
+    agent-review-architecture-contract/
     agent-capability-package/
     agent-composition-binding-contract.md
     assurance-agent-authority-contract/
@@ -271,6 +272,12 @@ For creating or reviewing a context-specific loop package:
 6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
    when a loop resolves framework, project, local and user configuration into
    provider-neutral responsibility and authority bindings.
+   Use the
+   [Agent Review Architecture Contract](./package/agent-review-architecture-contract/README.md)
+   when a loop must select the smallest viable deterministic, single-reviewer,
+   multi-lens, evaluator-optimizer, quorum, or qualified-assurance structure
+   while keeping recommendation, acceptance, integration and settlement
+   separate.
    Use the
    [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
    when registered profiles do not cover one bounded responsibility and the

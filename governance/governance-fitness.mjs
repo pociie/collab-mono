@@ -306,6 +306,36 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-014',
+    label: 'agent review architecture tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-015',
+    label: 'agent review multi-lens example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs',
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/examples/multi-lens-review.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-016',
+    label: 'agent review panel quorum example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs',
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',
