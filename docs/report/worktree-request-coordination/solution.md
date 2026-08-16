@@ -6,7 +6,7 @@
 - 제어 강도: `report_only`
 - 운영 활성화: `pending-runtime-adoption`
 - 독립 acceptance: `pending`
-- 선택 단계: `Phase 4 implementation-complete-awaiting-independent-validation`
+- 선택 단계: `Phase 4 assurance-v2-candidate-awaiting-independent-validation`
 
 새 공통 계약과 active-work operation의 deterministic evaluator가 요청 수신
 시점에 session ownership, conflict, plan binding, dedicated-loop goal impact와
@@ -93,6 +93,9 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
   subject-policy-evidence digest binding, governance authority/envelope,
   enforcement/exposure/failure profile과 desired/installed/observed activation
   state를 분리한 provider-neutral contract/schema/checker
+- assurance closure: knowledge content/source-set/policy verification을 Phase 5
+  선행 gate로 추가하고 별도 activation plan, capability, installation receipt,
+  observer와 freshness를 required evidence로 만든 v2 contract
 
 ## 추적 행렬
 
@@ -110,6 +113,7 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
 | P-WRC-010 | pure graph/boundary와 provider-neutral observation envelope, 별도 evidence digest                                   | import/provider substitution/unavailable/digest/raw-field tests | resolved-for-poc-scope                                  |
 | P-WRC-011 | collector manifest, complete-or-unknown snapshot adapter, overflow fence, recovery/shadow/review/governance checker | 관련 schema와 42개 focused tests                                | implementation-complete-awaiting-independent-validation |
 | P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                | implementation-complete-awaiting-independent-validation |
+| P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests | implementation-complete-awaiting-independent-validation |
 
 ## 호환성과 마이그레이션
 
@@ -162,7 +166,12 @@ false positive/negative와 convergence latency를 측정한 뒤 cooperative/hard
   Reviewer eligibility를 review 결론에서 분리하고 governance permitted envelope,
   orthogonal control profile과 activation convergence를 검증하는 provider-neutral
   package를 구현함. 기존 v1 scalar review packet은 corrected promotion을 증명할
-  수 없도록 `require_assurance_transition`으로 제한함.
+  수 없도록 `require_independent_knowledge_verification`으로 제한함.
+- 2026-08-16: Six-mode 후보를 범위에서 제외하고 exact work-coordination
+  `5f121d61` base의 isolated child를 선택함. NIST 800-53 Release 5.2.0, NIST RMF,
+  SLSA VSA와 RFC 8342를 재검토해 knowledge verification을 reviewer eligibility
+  선행 gate로 추가하고 activation plan/capability/installation/observer/freshness
+  evidence를 v2 schema/checker와 별도 Phase 7 계획으로 구현함.
 
 ## POC 검토 결과
 
@@ -233,11 +242,12 @@ commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며
   deterministic recovery drill 9 tests, pass. 관련 schema가 strict AJV 2020-12
   validation을 통과함. Synthetic accepted-review와 component drill fixture는
   실제 acceptance나 production recovery가 아니다.
-- assurance/control transition focused: 17 tests, pass. Self-eligibility,
+- assurance/control transition focused: 22 tests, pass. v1 knowledge-verification
+  legacy gate, self/candidate-drift/correlated knowledge verifier, self-eligibility,
   implementation-owner review, 동일 reviewer, unknown/unbound correlation,
   relationship conflict, policy/evidence drift, review rejection, governance
   self-approval/stale authority, failure-mode envelope, 별도 activation plan과
-  desired/installed/observed divergence를 포함한다. Accepted shadow fixture는
+  desired/installed/observed divergence, distinct observer/receipt/freshness를 포함한다. Accepted shadow fixture는
   schema/checker 예제일 뿐 실제 eligibility·governance·activation evidence가 아니다.
 - graph shadow replay: suite digest
   `a5210e3f7e7a4a0c587c99ccce97ab751a12bd6befd270d567e76507bc4e8be7`,

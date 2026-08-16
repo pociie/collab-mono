@@ -8,6 +8,8 @@ Durable state: `pending-predecessor-acceptance`.
 
 - Phase 5 independently accepted the exact candidate through both required
   lenses.
+- The accepted knowledge-verification receipt and all of its limitations remain
+  bound to the same candidate and evidence package.
 - Recovery and shadow evidence remains fresh and has zero hard false negatives.
 - The requested enforcement, exposure, failure behavior and scope, prohibited
   effects, rollback trigger and expiry/review conditions are explicit.
@@ -18,7 +20,7 @@ Durable state: `pending-predecessor-acceptance`.
 
 Bind one explicit decision to the candidate commit/tree, policy/evidence bundle,
 contract/schema/algorithm/adapter revisions, reviewer eligibility and independent
-review evidence, residual risk, permitted control envelope, limitations,
+knowledge/review evidence, residual risk, permitted control envelope, limitations,
 rollback triggers and expiry conditions.
 
 The envelope bounds enforcement (`report_only`, `warning`,
@@ -26,6 +28,12 @@ The envelope bounds enforcement (`report_only`, `warning`,
 `historical_replay`, `shadow`, `canary`, `full`) independently and allowlists
 failure behavior (`fail_open`, `defer_to_human`, `fail_closed`). Acceptance does
 not itself install or activate a runtime adapter.
+
+For this work-coordination roadmap, `canary` and release rollout are not
+selectable requested exposure. The initial request remains bounded to
+`report_only` + `shadow` + `fail_open`; if fresh shadow observation cannot be
+proved, governance must lower the requested evidence mode or reject/defer the
+request, which invalidates stale downstream bindings.
 
 ## Completion Contract
 
@@ -35,6 +43,8 @@ not itself install or activate a runtime adapter.
   failure mode as universally stronger than another;
 - every limitation and expiry trigger is retained;
 - any runtime activation has a separate selected implementation plan and owner;
+- the decision names prohibited effects and does not convert acceptance into an
+  installation or observation receipt;
 - final validation and worktree/resource settlement pass;
 - the roadmap becomes completed and leaves no phase selected.
 

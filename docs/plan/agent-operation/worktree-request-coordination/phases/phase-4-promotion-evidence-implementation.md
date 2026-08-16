@@ -4,7 +4,7 @@ Document role: `phase_execution_contract`.
 
 Durable state: `corrected-implementation-complete-awaiting-independent-validation`.
 
-This phase remains selected. The commit `5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c`
+This phase remains selected. The commit `5f121d61c2f58a7c30b4088d9a8d47e1a3c4a2b0`
 is retained as the predecessor implementation candidate. New evidence showed
 that its boolean reviewer relationship and scalar control-strength model are
 insufficient, so a bounded correction candidate is required. Implementation-
@@ -27,23 +27,26 @@ promotion-assurance boundary. It must:
    with rollback and expiry, not as an effect of acceptance;
 7. preserve the v1 packet only as historical/replay evidence and prevent it
    from proving the corrected promotion gate.
+8. add a v2 knowledge-verification record that binds the exact knowledge
+   content, source-set, policy and candidate digests before reviewer
+   eligibility or review can advance.
 
 ## Branch Operation Contract
 
 - Base repository: `pociie/collab-mono`
 - Base remote and URL: `origin` / `https://github.com/pociie/collab-mono.git`
-- Base ref and frozen commit: `origin/integration` /
-  `e7e34143fb1c16ae6224a160085926b082e29a37`
-- Observed recovery condition: the current dirty `main` checkout has the same
-  commit as `origin/integration`; the work must move to a policy-conforming work
-  branch without changing file contents or rewriting history.
-- Current correction branch: `judangs/agent-work-coordination-promotion-readiness`
-- Predecessor branch/worktree: `agent/work-coordination-promotion-readiness` at
-  the predecessor candidate; it remains untouched and supplies no current
+- Base source and frozen commit: retained local predecessor candidate /
+  `5f121d61c2f58a7c30b4088d9a8d47e1a3c4a2b0`
+- Observed recovery condition: the integration checkout contained unrelated
+  untracked Six-mode/runtime artifacts, so settlement required an isolated child
+  rather than mutation in that checkout.
+- Current correction branch: `judangs/work-coordination-assurance-closure`
+- Predecessor branch/worktree: `judangs/agent-work-coordination-promotion-readiness`
+  at the frozen predecessor commit; it remains untouched and supplies no current
   writer or acceptance evidence.
-- Source-control mode: `adopt_current_dirty_slice_at_identical_frozen_base`
-- Worktree policy: one current writer; no second shared-checkout writer; run
-  settlement before the ref change and again before candidate freeze.
+- Source-control mode: `isolated_child_from_exact_local_candidate`
+- Worktree policy: one writer in the clean child; no second shared-checkout
+  writer; run settlement before candidate freeze and any integration attempt.
 - Branch scope: work-coordination request, graph, tool-boundary and promotion
   evidence artifacts only; `apps/components/core-domain/agent-runtime` excluded.
 - Push remote and URL: unresolved; no push is authorized by this phase.
@@ -96,6 +99,9 @@ promotion-assurance boundary. It must:
   validation;
 - implement a provider-neutral assurance and control-transition contract with
   deterministic eligibility, decision and activation-state validation;
+- validate an independent knowledge-verification predecessor without treating
+  its verifier identity or receipt as reviewer eligibility, governance approval
+  or runtime authority;
 - add negative fixtures for self-eligibility, shared reviewer correlation,
   stale policy/evidence digests, unproven governance authority, state drift and
   unsafe failure-mode promotion;
@@ -122,6 +128,8 @@ runtime enforcement and independent acceptance are excluded.
   candidate/policy bindings;
 - only an explicit exact-candidate governance decision with current authority
   evidence can accept a requested control profile;
+- missing, self-authored, stale, quarantined or revise knowledge verification
+  prevents reviewer-eligibility and review readiness;
 - enforcement, exposure and failure behavior remain independent axes;
 - an accepted profile is only a maximum permission; desired, installed and
   observed activation state must converge through a separate receipt;
@@ -150,6 +158,8 @@ git diff --check
 - schemas, fixtures, contracts, runbooks, knowledge and report links resolve;
 - the report ledger records false-negative counts and residual unknowns;
 - no runtime or governance activation is claimed;
+- a distinct knowledge verifier accepts the exact knowledge/source/policy
+  digests or records limitations that every successor retains;
 - an independent validator accepts the exact committed candidate/tree;
 - worktree settlement has no unresolved owner, effect or descendant.
 

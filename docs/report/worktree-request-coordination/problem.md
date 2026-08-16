@@ -229,6 +229,23 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   기존 v1 scalar packet은 replay/shadow-recovery 진단만 허용한다.
 - disposition: `correction-implementation-in-progress-awaiting-independent-validation`
 
+### P-WRC-013 — Knowledge 검증과 설치·관측 증거가 assurance chain에서 암묵적임
+
+- 발생 조건: source-backed knowledge draft를 구현자가 검토했다는 사실을 Phase 4
+  독립 검증으로 사용하거나, governance 승인·adapter 명령 성공·파일 존재를
+  installed/observed 상태로 간주하는 경우
+- 영향: 잘못 해석된 source와 policy가 reviewer eligibility 및 review 전체에
+  전파되고, 실제 효과가 없거나 stale/diverged 상태인 control을 활성화 완료로
+  선언할 수 있다.
+- 원인: 기존 assurance packet에는 knowledge content/source-set/policy를 별도
+  verifier에 결합하는 record가 없고, activation에는 별도 plan, capability,
+  installation receipt, observer identity와 observation freshness가 없다.
+- 해결 방향: `assurance-control-transition/v2`에 독립 knowledge verification을
+  reviewer eligibility의 선행 gate로 추가한다. Activation은 별도 plan과 adapter
+  capability, installation receipt, distinct observer/current observation receipt를
+  요구한다. v1은 replay 호환으로만 읽고 corrected promotion은 증명하지 못한다.
+- disposition: `implementation-candidate-awaiting-independent-validation`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -277,3 +294,8 @@ failure-mode allowlist만 승인하며, activation은 동일 candidate/profile�
 installed, observed state와 rollback evidence를 별도로 수렴시켜야 한다. Synthetic
 accepted fixture와 checker pass는 실제 reviewer eligibility, governance approval
 또는 activation receipt가 아니다.
+P-WRC-013은 knowledge verifier가 content/source-set/policy/candidate digest와
+검증 범위를 명시하고 구현자·author와 분리되어야 한다. `revise`, `quarantine`,
+unknown correlation 또는 shared correlation without limitation은 Phase 5 진입을
+차단한다. Observed activation은 별도 plan, capability evidence, installation
+receipt, distinct observer, current and distinct observation receipt를 요구한다.

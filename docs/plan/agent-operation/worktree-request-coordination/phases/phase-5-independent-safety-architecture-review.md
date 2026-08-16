@@ -8,6 +8,9 @@ Durable state: `pending-predecessor-acceptance`.
 
 - Phase 4 has a committed candidate and exact tree digest.
 - Independent validation accepted Phase 4 completion for that exact candidate.
+- The Phase 4 packet contains an accepted or accepted-with-limitations
+  independent knowledge-verification receipt for the exact knowledge,
+  source-set, verification-policy and candidate digests.
 - Snapshot, shadow, recovery and focused/repository evidence is reproducible.
 - A distinct eligibility issuer has evaluated safety and architecture reviewer
   authorship, mutation, organization, authority, conflict, incentive,
@@ -26,11 +29,15 @@ Durable state: `pending-predecessor-acceptance`.
   `rejected` for the exact commit/tree, policy and evidence-bundle digests;
 - record reviewer eligibility separately from review conclusions and retain
   disclosed correlations as limitations.
+- retain every knowledge-verification limitation in both review packets and
+  in the successor governance request.
 
 ## Completion Contract
 
 - both required review lenses have eligible reviewer records and are
   exact-candidate/policy/evidence bound;
+- the assurance/control-transition v2 packet reports accepted independent
+  knowledge verification before evaluating reviewer eligibility;
 - neither review is pending, revise or rejected;
 - limitations have owners, wake conditions and governance-visible evidence;
 - the legacy promotion-readiness checker reports no safety false negative and

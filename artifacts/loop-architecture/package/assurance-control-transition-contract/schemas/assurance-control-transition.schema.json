@@ -15,9 +15,10 @@
     "activation"
   ],
   "properties": {
-    "kind": { "const": "assurance-control-transition/v1" },
+    "kind": { "enum": ["assurance-control-transition/v1", "assurance-control-transition/v2"] },
     "implementationOwnerRef": { "$ref": "#/$defs/id" },
     "candidate": { "$ref": "#/$defs/candidate" },
+    "knowledgeVerification": { "$ref": "#/$defs/knowledgeVerification" },
     "requestedProfile": { "$ref": "#/$defs/profile" },
     "reviewerEligibility": {
       "type": "array",
@@ -30,8 +31,24 @@
       "items": { "$ref": "#/$defs/review" }
     },
     "governance": { "$ref": "#/$defs/governance" },
-    "activation": { "$ref": "#/$defs/activation" }
+    "activation": {}
   },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "assurance-control-transition/v1" } } },
+      "then": { "properties": { "activation": { "$ref": "#/$defs/activationV1" } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "assurance-control-transition/v2" } } },
+      "then": {
+        "required": ["knowledgeVerification"],
+        "properties": {
+          "knowledgeVerification": { "$ref": "#/$defs/knowledgeVerification" },
+          "activation": { "$ref": "#/$defs/activationV2" }
+        }
+      }
+    }
+  ],
   "$defs": {
     "id": {
       "type": "string",
@@ -147,6 +164,50 @@
         "authorityRelation": { "enum": ["separate", "shared", "unknown"] },
         "conflictOfInterest": { "enum": ["clear", "disclosed", "unknown"] },
         "incentiveRelation": { "enum": ["separate", "shared", "unknown", "not_applicable"] }
+      }
+    },
+    "knowledgeVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verificationId",
+        "knowledgeId",
+        "authorRef",
+        "verifierRef",
+        "binding",
+        "contentDigest",
+        "sourceSetDigest",
+        "verificationPolicyDigest",
+        "decision",
+        "relationshipEvidence",
+        "correlations",
+        "verifiedClaimIds",
+        "verifiedSourceRefs",
+        "qualificationEvidenceRefs",
+        "limitationIds",
+        "invalidationTriggerIds",
+        "evidenceRef"
+      ],
+      "properties": {
+        "verificationId": { "$ref": "#/$defs/id" },
+        "knowledgeId": { "$ref": "#/$defs/id" },
+        "authorRef": { "$ref": "#/$defs/id" },
+        "verifierRef": { "$ref": "#/$defs/id" },
+        "binding": { "$ref": "#/$defs/binding" },
+        "contentDigest": { "$ref": "#/$defs/digest" },
+        "sourceSetDigest": { "$ref": "#/$defs/digest" },
+        "verificationPolicyDigest": { "$ref": "#/$defs/digest" },
+        "decision": {
+          "enum": ["accepted", "accepted_with_limitations", "revise", "quarantine", "pending"]
+        },
+        "relationshipEvidence": { "$ref": "#/$defs/relationshipEvidence" },
+        "correlations": { "$ref": "#/$defs/correlations" },
+        "verifiedClaimIds": { "$ref": "#/$defs/nonemptyIdSet" },
+        "verifiedSourceRefs": { "$ref": "#/$defs/nonemptyIdSet" },
+        "qualificationEvidenceRefs": { "$ref": "#/$defs/nonemptyIdSet" },
+        "limitationIds": { "$ref": "#/$defs/idSet" },
+        "invalidationTriggerIds": { "$ref": "#/$defs/nonemptyIdSet" },
+        "evidenceRef": { "$ref": "#/$defs/id" }
       }
     },
     "eligibility": {
@@ -288,7 +349,7 @@
         "evidenceRef": { "$ref": "#/$defs/id" }
       }
     },
-    "activation": {
+    "activationV1": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -316,6 +377,50 @@
         "convergence": { "enum": ["not_applicable", "unknown", "converged", "diverged"] },
         "rollbackPlanRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "observationRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+      }
+    },
+    "activationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "planRef",
+        "operatorRef",
+        "observerRef",
+        "governanceDecisionRef",
+        "binding",
+        "desiredProfile",
+        "installedProfile",
+        "observedProfile",
+        "adapterRevision",
+        "adapterCapabilityEvidenceRef",
+        "installationReceiptRef",
+        "convergence",
+        "rollbackPlanRef",
+        "observationRef",
+        "observationFreshness"
+      ],
+      "properties": {
+        "state": { "enum": ["not_selected", "requested", "installed", "observed", "rolled_back"] },
+        "planRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "operatorRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "observerRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "governanceDecisionRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "binding": { "$ref": "#/$defs/binding" },
+        "desiredProfile": { "oneOf": [{ "$ref": "#/$defs/profile" }, { "type": "null" }] },
+        "installedProfile": { "oneOf": [{ "$ref": "#/$defs/profile" }, { "type": "null" }] },
+        "observedProfile": { "oneOf": [{ "$ref": "#/$defs/profile" }, { "type": "null" }] },
+        "adapterRevision": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "adapterCapabilityEvidenceRef": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "installationReceiptRef": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "convergence": { "enum": ["not_applicable", "unknown", "converged", "diverged"] },
+        "rollbackPlanRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "observationRef": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "observationFreshness": { "enum": ["not_applicable", "current", "stale", "unknown"] }
       }
     }
   }

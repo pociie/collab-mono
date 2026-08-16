@@ -1,5 +1,5 @@
 {
-  "kind": "assurance-control-transition/v1",
+  "kind": "assurance-control-transition/v2",
   "implementationOwnerRef": "owner:implementation",
   "candidate": {
     "commit": "5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c",
@@ -9,6 +9,43 @@
     "governingContractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "algorithmRevision": "work-coordination-graph/v1",
     "adapterRevision": "canonical-snapshot-adapter/v1"
+  },
+  "knowledgeVerification": {
+    "verificationId": "verification:independent-assurance-knowledge",
+    "knowledgeId": "knowledge:governance:independent-assurance-control-activation",
+    "authorRef": "owner:implementation",
+    "verifierRef": "verifier:knowledge-assurance",
+    "binding": {
+      "candidateCommit": "5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c",
+      "candidateTree": "8ad2d2d206c203f17c480d97d63e8cf91b1920e7",
+      "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "contentDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "sourceSetDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "verificationPolicyDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "decision": "accepted",
+    "relationshipEvidence": {
+      "authorship": "none",
+      "candidateMutation": "none",
+      "organizationalRelation": "separate",
+      "authorityRelation": "separate",
+      "conflictOfInterest": "clear",
+      "incentiveRelation": "separate"
+    },
+    "correlations": {
+      "model": "distinct",
+      "prompt": "distinct",
+      "sources": "distinct",
+      "harness": "distinct",
+      "dataset": "not_applicable"
+    },
+    "verifiedClaimIds": ["claim:assurance:knowledge-verification-separate"],
+    "verifiedSourceRefs": ["source:nist:sp800-53", "source:slsa:vsa"],
+    "qualificationEvidenceRefs": ["qualification:knowledge-assurance-review"],
+    "limitationIds": [],
+    "invalidationTriggerIds": ["invalidate:knowledge-candidate-policy-or-source-change"],
+    "evidenceRef": "evidence:knowledge-verification"
   },
   "requestedProfile": {
     "enforcement": "report_only",
@@ -150,7 +187,9 @@
   },
   "activation": {
     "state": "observed",
+    "planRef": "plan:work-coordination-control-activation",
     "operatorRef": "operator:activation",
+    "observerRef": "observer:activation-state",
     "governanceDecisionRef": "evidence:governance-decision",
     "binding": {
       "candidateCommit": "5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c",
@@ -177,8 +216,11 @@
       "scopeRef": "scope:work-coordination-shadow"
     },
     "adapterRevision": "canonical-snapshot-adapter/v1",
+    "adapterCapabilityEvidenceRef": "evidence:adapter-capability",
+    "installationReceiptRef": "evidence:installation-receipt",
     "convergence": "converged",
     "rollbackPlanRef": "runbook:work-coordination-recovery",
-    "observationRef": "evidence:synthetic-observation"
+    "observationRef": "evidence:synthetic-observation",
+    "observationFreshness": "current"
   }
 }

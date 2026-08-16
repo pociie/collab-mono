@@ -6,7 +6,9 @@ from __future__ import annotations
 from typing import Any
 
 
-KIND = "assurance-control-transition/v1"
+KIND_V1 = "assurance-control-transition/v1"
+KIND_V2 = "assurance-control-transition/v2"
+KINDS = {KIND_V1, KIND_V2}
 REQUIRED_LENSES = {"safety", "architecture"}
 ENFORCEMENT_ORDER = {
     "report_only": 0,
@@ -24,6 +26,7 @@ EXPOSURE_ORDER = {
 FAILURE_MODES = {"fail_open", "defer_to_human", "fail_closed"}
 ELIGIBILITY_DECISIONS = {"eligible", "eligible_with_limitations", "ineligible", "pending"}
 REVIEW_DECISIONS = {"accepted", "accepted_with_limitations", "revise", "rejected", "pending"}
+KNOWLEDGE_DECISIONS = {"accepted", "accepted_with_limitations", "revise", "quarantine", "pending"}
 GOVERNANCE_DECISIONS = {"pending", "accepted", "rejected", "expired"}
 ACTIVATION_STATES = {"not_selected", "requested", "installed", "observed", "rolled_back"}
 CORRELATION_VALUES = {"distinct", "shared", "unknown", "not_applicable"}
@@ -46,6 +49,7 @@ def _closed_report() -> dict[str, Any]:
         "valid": False,
         "decision": "invalid_assurance_packet",
         "findingCodes": ["invalid_assurance_packet"],
+        "knowledgeVerification": {"complete": False, "verifierRef": None},
         "independentReview": {
             "complete": False,
             "eligibleLenses": [],
@@ -150,6 +154,11 @@ def _binding_matches(candidate: dict[str, str], binding: dict[str, str]) -> bool
 
 
 def _normalize_packet(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("packet must be an object")
+    kind = value.get("kind")
+    if kind not in KINDS:
+        raise ValueError("packet kind is unknown")
     root_fields = {
         "kind",
         "implementationOwnerRef",
@@ -160,9 +169,9 @@ def _normalize_packet(value: Any) -> dict[str, Any]:
         "governance",
         "activation",
     }
+    if kind == KIND_V2:
+        root_fields.add("knowledgeVerification")
     root = _exact_fields(value, root_fields, "packet")
-    if root["kind"] != KIND:
-        raise ValueError("packet kind is unknown")
 
     candidate_raw = _exact_fields(
         root["candidate"],
@@ -186,6 +195,79 @@ def _normalize_packet(value: Any) -> dict[str, Any]:
         "algorithmRevision": _safe_id(candidate_raw["algorithmRevision"], "candidate.algorithmRevision"),
         "adapterRevision": _safe_id(candidate_raw["adapterRevision"], "candidate.adapterRevision"),
     }
+
+    knowledge_verification = None
+    if kind == KIND_V2:
+        knowledge_fields = {
+            "verificationId",
+            "knowledgeId",
+            "authorRef",
+            "verifierRef",
+            "binding",
+            "contentDigest",
+            "sourceSetDigest",
+            "verificationPolicyDigest",
+            "decision",
+            "relationshipEvidence",
+            "correlations",
+            "verifiedClaimIds",
+            "verifiedSourceRefs",
+            "qualificationEvidenceRefs",
+            "limitationIds",
+            "invalidationTriggerIds",
+            "evidenceRef",
+        }
+        raw = _exact_fields(root["knowledgeVerification"], knowledge_fields, "knowledgeVerification")
+        if raw["decision"] not in KNOWLEDGE_DECISIONS:
+            raise ValueError("knowledge verification decision is unknown")
+        relation_fields = {
+            "authorship",
+            "candidateMutation",
+            "organizationalRelation",
+            "authorityRelation",
+            "conflictOfInterest",
+            "incentiveRelation",
+        }
+        relation_values = {
+            "authorship": {"none", "contributor", "unknown"},
+            "candidateMutation": {"none", "mutator", "unknown"},
+            "organizationalRelation": {"separate", "same_reporting_line", "unknown", "not_applicable"},
+            "authorityRelation": {"separate", "shared", "unknown"},
+            "conflictOfInterest": {"clear", "disclosed", "unknown"},
+            "incentiveRelation": {"separate", "shared", "unknown", "not_applicable"},
+        }
+        relations_raw = _exact_fields(raw["relationshipEvidence"], relation_fields, "knowledgeVerification.relationshipEvidence")
+        relations: dict[str, str] = {}
+        for field, allowed in relation_values.items():
+            if relations_raw[field] not in allowed:
+                raise ValueError("knowledge verification relationship value is unknown")
+            relations[field] = relations_raw[field]
+        correlation_fields = {"model", "prompt", "sources", "harness", "dataset"}
+        correlations_raw = _exact_fields(raw["correlations"], correlation_fields, "knowledgeVerification.correlations")
+        correlations: dict[str, str] = {}
+        for field in sorted(correlation_fields):
+            if correlations_raw[field] not in CORRELATION_VALUES:
+                raise ValueError("knowledge verification correlation is unknown")
+            correlations[field] = correlations_raw[field]
+        knowledge_verification = {
+            "verificationId": _safe_id(raw["verificationId"], "knowledgeVerification.verificationId"),
+            "knowledgeId": _safe_id(raw["knowledgeId"], "knowledgeVerification.knowledgeId"),
+            "authorRef": _safe_id(raw["authorRef"], "knowledgeVerification.authorRef"),
+            "verifierRef": _safe_id(raw["verifierRef"], "knowledgeVerification.verifierRef"),
+            "binding": _binding(raw["binding"], "knowledgeVerification.binding"),
+            "contentDigest": _digest(raw["contentDigest"], "knowledgeVerification.contentDigest"),
+            "sourceSetDigest": _digest(raw["sourceSetDigest"], "knowledgeVerification.sourceSetDigest"),
+            "verificationPolicyDigest": _digest(raw["verificationPolicyDigest"], "knowledgeVerification.verificationPolicyDigest"),
+            "decision": raw["decision"],
+            "relationshipEvidence": relations,
+            "correlations": correlations,
+            "verifiedClaimIds": _id_set(raw["verifiedClaimIds"], "knowledgeVerification.verifiedClaimIds", nonempty=True),
+            "verifiedSourceRefs": _id_set(raw["verifiedSourceRefs"], "knowledgeVerification.verifiedSourceRefs", nonempty=True),
+            "qualificationEvidenceRefs": _id_set(raw["qualificationEvidenceRefs"], "knowledgeVerification.qualificationEvidenceRefs", nonempty=True),
+            "limitationIds": _id_set(raw["limitationIds"], "knowledgeVerification.limitationIds"),
+            "invalidationTriggerIds": _id_set(raw["invalidationTriggerIds"], "knowledgeVerification.invalidationTriggerIds", nonempty=True),
+            "evidenceRef": _safe_id(raw["evidenceRef"], "knowledgeVerification.evidenceRef"),
+        }
 
     eligibility_items = root["reviewerEligibility"]
     if not isinstance(eligibility_items, list):
@@ -369,9 +451,7 @@ def _normalize_packet(value: Any) -> dict[str, Any]:
         "evidenceRef": _safe_id(governance_raw["evidenceRef"], "governance.evidenceRef"),
     }
 
-    activation_raw = _exact_fields(
-        root["activation"],
-        {
+    activation_fields = {
             "state",
             "operatorRef",
             "governanceDecisionRef",
@@ -383,13 +463,25 @@ def _normalize_packet(value: Any) -> dict[str, Any]:
             "convergence",
             "rollbackPlanRef",
             "observationRef",
-        },
-        "activation",
-    )
+    }
+    if kind == KIND_V2:
+        activation_fields.update(
+            {
+                "planRef",
+                "observerRef",
+                "adapterCapabilityEvidenceRef",
+                "installationReceiptRef",
+                "observationFreshness",
+            }
+        )
+    activation_raw = _exact_fields(root["activation"], activation_fields, "activation")
     if activation_raw["state"] not in ACTIVATION_STATES:
         raise ValueError("activation state is unknown")
     if activation_raw["convergence"] not in {"not_applicable", "unknown", "converged", "diverged"}:
         raise ValueError("activation convergence is unknown")
+    observation_freshness = activation_raw.get("observationFreshness", "not_applicable")
+    if observation_freshness not in {"not_applicable", "current", "stale", "unknown"}:
+        raise ValueError("activation observation freshness is unknown")
     activation = {
         "state": activation_raw["state"],
         "operatorRef": _optional_id(activation_raw["operatorRef"], "activation.operatorRef"),
@@ -402,10 +494,23 @@ def _normalize_packet(value: Any) -> dict[str, Any]:
         "convergence": activation_raw["convergence"],
         "rollbackPlanRef": _optional_id(activation_raw["rollbackPlanRef"], "activation.rollbackPlanRef"),
         "observationRef": _optional_id(activation_raw["observationRef"], "activation.observationRef"),
+        "planRef": _optional_id(activation_raw.get("planRef"), "activation.planRef"),
+        "observerRef": _optional_id(activation_raw.get("observerRef"), "activation.observerRef"),
+        "adapterCapabilityEvidenceRef": _optional_id(
+            activation_raw.get("adapterCapabilityEvidenceRef"),
+            "activation.adapterCapabilityEvidenceRef",
+        ),
+        "installationReceiptRef": _optional_id(
+            activation_raw.get("installationReceiptRef"),
+            "activation.installationReceiptRef",
+        ),
+        "observationFreshness": observation_freshness,
     }
     return {
+        "kind": kind,
         "implementationOwnerRef": _safe_id(root["implementationOwnerRef"], "implementationOwnerRef"),
         "candidate": candidate,
+        "knowledgeVerification": knowledge_verification,
         "requestedProfile": _profile(root["requestedProfile"], "requestedProfile"),
         "reviewerEligibility": sorted(eligibility, key=lambda item: (item["lens"], item["reviewerRef"])),
         "reviews": sorted(reviews, key=lambda item: (item["lens"], item["reviewerRef"])),
@@ -434,6 +539,54 @@ def evaluate(value: Any) -> dict[str, Any]:
     candidate = packet["candidate"]
     implementation_owner = packet["implementationOwnerRef"]
     findings: set[str] = set()
+    knowledge = packet["knowledgeVerification"]
+    knowledge_rejected = False
+    knowledge_complete = False
+    knowledge_limitations: set[str] = set()
+    if knowledge is None:
+        findings.add("independent_knowledge_verification_missing")
+    else:
+        if not _binding_matches(candidate, knowledge["binding"]):
+            findings.add("knowledge_verification_candidate_mismatch")
+        if knowledge["verifierRef"] in {implementation_owner, knowledge["authorRef"]}:
+            findings.add("knowledge_verifier_not_independent")
+        relations = knowledge["relationshipEvidence"]
+        if (
+            relations["authorship"] != "none"
+            or relations["candidateMutation"] != "none"
+            or relations["organizationalRelation"] not in {"separate", "not_applicable"}
+            or relations["authorityRelation"] != "separate"
+            or relations["conflictOfInterest"] != "clear"
+            or relations["incentiveRelation"] not in {"separate", "not_applicable"}
+        ):
+            findings.add("knowledge_verifier_independence_unproven")
+        correlations = knowledge["correlations"]
+        if "unknown" in correlations.values():
+            findings.add("knowledge_material_correlation_unknown")
+        shared_count = sum(1 for status in correlations.values() if status == "shared")
+        if shared_count and not knowledge["limitationIds"]:
+            findings.add("knowledge_correlation_limitation_unbound")
+        if knowledge["decision"] in {"revise", "quarantine"}:
+            findings.add("independent_knowledge_verification_rejected")
+            knowledge_rejected = True
+        elif knowledge["decision"] == "pending":
+            findings.add("independent_knowledge_verification_pending")
+        if knowledge["decision"] == "accepted_with_limitations" and not knowledge["limitationIds"]:
+            findings.add("knowledge_verification_limitation_missing")
+        knowledge_limitations.update(knowledge["limitationIds"])
+
+    knowledge_gap_codes = {
+        "independent_knowledge_verification_missing",
+        "knowledge_verification_candidate_mismatch",
+        "knowledge_verifier_not_independent",
+        "knowledge_verifier_independence_unproven",
+        "knowledge_material_correlation_unknown",
+        "knowledge_correlation_limitation_unbound",
+        "independent_knowledge_verification_pending",
+        "knowledge_verification_limitation_missing",
+    }
+    knowledge_complete = not knowledge_rejected and not bool(findings & knowledge_gap_codes)
+
     by_lens: dict[str, list[dict[str, Any]]] = {lens: [] for lens in REQUIRED_LENSES}
     correlation_count = 0
     for item in packet["reviewerEligibility"]:
@@ -480,7 +633,7 @@ def evaluate(value: Any) -> dict[str, Any]:
     eligibility_by_id = {item["eligibilityId"]: item for item in packet["reviewerEligibility"]}
 
     reviews_by_lens: dict[str, list[dict[str, Any]]] = {lens: [] for lens in REQUIRED_LENSES}
-    retained_limitations: set[str] = set()
+    retained_limitations: set[str] = set(knowledge_limitations)
     review_rejected = False
     for item in packet["reviews"]:
         if item["lens"] in reviews_by_lens:
@@ -541,7 +694,7 @@ def evaluate(value: Any) -> dict[str, Any]:
     if governance["decision"] == "accepted" and governance["permittedEnvelope"] is None:
         findings.add("governance_envelope_missing")
     if governance["decision"] == "accepted" and not retained_limitations.issubset(set(governance["retainedLimitationIds"])):
-        findings.add("accepted_review_limitations_unbound")
+        findings.add("accepted_assurance_limitations_unbound")
     envelope_permits = _profile_permitted(packet["requestedProfile"], governance["permittedEnvelope"])
     if governance["decision"] == "accepted" and not envelope_permits:
         findings.add("requested_profile_not_permitted")
@@ -551,19 +704,29 @@ def evaluate(value: Any) -> dict[str, Any]:
         findings.add("activation_candidate_mismatch")
     state = activation["state"]
     if state == "not_selected":
+        optional_activation_fields = [
+            "operatorRef",
+            "governanceDecisionRef",
+            "desiredProfile",
+            "installedProfile",
+            "observedProfile",
+            "adapterRevision",
+            "rollbackPlanRef",
+            "observationRef",
+        ]
+        if packet["kind"] == KIND_V2:
+            optional_activation_fields.extend(
+                [
+                    "planRef",
+                    "observerRef",
+                    "adapterCapabilityEvidenceRef",
+                    "installationReceiptRef",
+                ]
+            )
         if any(
             activation[field] is not None
-            for field in (
-                "operatorRef",
-                "governanceDecisionRef",
-                "desiredProfile",
-                "installedProfile",
-                "observedProfile",
-                "adapterRevision",
-                "rollbackPlanRef",
-                "observationRef",
-            )
-        ) or activation["convergence"] != "not_applicable":
+            for field in optional_activation_fields
+        ) or activation["convergence"] != "not_applicable" or activation["observationFreshness"] != "not_applicable":
             findings.add("activation_state_inconsistent")
     else:
         if governance["decision"] != "accepted":
@@ -573,6 +736,11 @@ def evaluate(value: Any) -> dict[str, Any]:
             for field in ("operatorRef", "governanceDecisionRef", "desiredProfile", "adapterRevision", "rollbackPlanRef")
         ):
             findings.add("activation_required_evidence_missing")
+        if packet["kind"] == KIND_V2 and any(
+            activation[field] is None
+            for field in ("planRef", "adapterCapabilityEvidenceRef")
+        ):
+            findings.add("activation_plan_or_capability_missing")
         if activation["desiredProfile"] != packet["requestedProfile"]:
             findings.add("activation_desired_profile_mismatch")
         if activation["adapterRevision"] != candidate["adapterRevision"]:
@@ -580,16 +748,50 @@ def evaluate(value: Any) -> dict[str, Any]:
         if activation["desiredProfile"] is not None and not _profile_permitted(activation["desiredProfile"], governance["permittedEnvelope"]):
             findings.add("activation_profile_not_permitted")
         if state == "requested":
-            if activation["installedProfile"] is not None or activation["observedProfile"] is not None or activation["convergence"] != "unknown":
+            if (
+                activation["installedProfile"] is not None
+                or activation["observedProfile"] is not None
+                or activation["installationReceiptRef"] is not None
+                or activation["observerRef"] is not None
+                or activation["observationRef"] is not None
+                or activation["observationFreshness"] != "not_applicable"
+                or activation["convergence"] != "unknown"
+            ):
                 findings.add("activation_state_inconsistent")
         elif state == "installed":
-            if activation["installedProfile"] is None or activation["observedProfile"] is not None or activation["convergence"] != "unknown":
+            if (
+                activation["installedProfile"] is None
+                or (packet["kind"] == KIND_V2 and activation["installationReceiptRef"] is None)
+                or activation["observedProfile"] is not None
+                or activation["observerRef"] is not None
+                or activation["observationRef"] is not None
+                or activation["observationFreshness"] != "not_applicable"
+                or activation["convergence"] != "unknown"
+            ):
                 findings.add("activation_state_inconsistent")
             elif activation["installedProfile"] != activation["desiredProfile"]:
                 findings.add("activation_installed_state_diverged")
         elif state == "observed":
-            if activation["installedProfile"] is None or activation["observedProfile"] is None or activation["observationRef"] is None:
+            if (
+                activation["installedProfile"] is None
+                or activation["observedProfile"] is None
+                or activation["observationRef"] is None
+                or (
+                    packet["kind"] == KIND_V2
+                    and (
+                        activation["installationReceiptRef"] is None
+                        or activation["observerRef"] is None
+                    )
+                )
+            ):
                 findings.add("activation_required_evidence_missing")
+            if packet["kind"] == KIND_V2:
+                if activation["observerRef"] == activation["operatorRef"]:
+                    findings.add("activation_observer_not_independent")
+                if activation["installationReceiptRef"] == activation["observationRef"]:
+                    findings.add("activation_installation_observation_receipt_reused")
+                if activation["observationFreshness"] != "current":
+                    findings.add("activation_observation_not_current")
             if activation["convergence"] != "converged":
                 findings.add("activation_operational_state_not_converged")
             if activation["installedProfile"] != activation["desiredProfile"]:
@@ -599,6 +801,8 @@ def evaluate(value: Any) -> dict[str, Any]:
         elif state == "rolled_back":
             if activation["observationRef"] is None or activation["convergence"] != "converged":
                 findings.add("rollback_evidence_not_converged")
+            if packet["kind"] == KIND_V2 and activation["observationFreshness"] != "current":
+                findings.add("activation_observation_not_current")
 
     governance_gap_codes = {
         "governance_candidate_mismatch",
@@ -606,7 +810,7 @@ def evaluate(value: Any) -> dict[str, Any]:
         "governance_authority_not_current",
         "governance_expiry_not_current",
         "governance_envelope_missing",
-        "accepted_review_limitations_unbound",
+        "accepted_assurance_limitations_unbound",
     }
     activation_permission_codes = {
         "requested_profile_not_permitted",
@@ -617,15 +821,23 @@ def evaluate(value: Any) -> dict[str, Any]:
         "activation_candidate_mismatch",
         "activation_state_inconsistent",
         "activation_required_evidence_missing",
+        "activation_plan_or_capability_missing",
         "activation_desired_profile_mismatch",
         "activation_adapter_mismatch",
         "activation_installed_state_diverged",
         "activation_operational_state_not_converged",
         "activation_observed_state_diverged",
+        "activation_observer_not_independent",
+        "activation_installation_observation_receipt_reused",
+        "activation_observation_not_current",
         "rollback_evidence_not_converged",
     }
 
-    if review_rejected:
+    if knowledge_rejected:
+        decision = "revise_knowledge"
+    elif not knowledge_complete:
+        decision = "require_independent_knowledge_verification"
+    elif review_rejected:
         decision = "revise_candidate"
     elif not review_complete:
         decision = "require_independent_review"
@@ -652,6 +864,10 @@ def evaluate(value: Any) -> dict[str, Any]:
         "valid": True,
         "decision": decision,
         "findingCodes": sorted(findings),
+        "knowledgeVerification": {
+            "complete": knowledge_complete,
+            "verifierRef": None if knowledge is None else knowledge["verifierRef"],
+        },
         "independentReview": {
             "complete": review_complete,
             "eligibleLenses": sorted(item["lens"] for item in selected_eligibility),

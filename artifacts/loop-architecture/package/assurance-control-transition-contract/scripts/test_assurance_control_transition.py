@@ -32,16 +32,21 @@ def packet() -> dict[str, object]:
 def not_selected(value: dict[str, object]) -> None:
     value["activation"] = {
         "state": "not_selected",
+        "planRef": None,
         "operatorRef": None,
+        "observerRef": None,
         "governanceDecisionRef": None,
         "binding": copy.deepcopy(value["governance"]["binding"]),  # type: ignore[index]
         "desiredProfile": None,
         "installedProfile": None,
         "observedProfile": None,
         "adapterRevision": None,
+        "adapterCapabilityEvidenceRef": None,
+        "installationReceiptRef": None,
         "convergence": "not_applicable",
         "rollbackPlanRef": None,
         "observationRef": None,
+        "observationFreshness": "not_applicable",
     }
 
 
@@ -77,6 +82,55 @@ class AssuranceControlTransitionTests(unittest.TestCase):
         self.assertTrue(result["activation"]["converged"])
         self.assertEqual("none", result["authorityEffect"])
         self.assertFalse(result["acceptedAsEvidence"])
+
+    def test_v1_packet_is_legacy_until_independent_knowledge_verification_exists(self) -> None:
+        value = packet()
+        value["kind"] = "assurance-control-transition/v1"
+        del value["knowledgeVerification"]
+        for field in (
+            "planRef",
+            "observerRef",
+            "adapterCapabilityEvidenceRef",
+            "installationReceiptRef",
+            "observationFreshness",
+        ):
+            del value["activation"][field]  # type: ignore[index]
+        result = ASSURANCE.evaluate(value)
+        self.assertTrue(result["valid"])
+        self.assertEqual("require_independent_knowledge_verification", result["decision"])
+        self.assertIn("independent_knowledge_verification_missing", result["findingCodes"])
+
+    def test_knowledge_verifier_must_be_distinct_and_exact_candidate_bound(self) -> None:
+        self_review = packet()
+        self_review["knowledgeVerification"]["verifierRef"] = "owner:implementation"  # type: ignore[index]
+        result = ASSURANCE.evaluate(self_review)
+        self.assertEqual("require_independent_knowledge_verification", result["decision"])
+        self.assertIn("knowledge_verifier_not_independent", result["findingCodes"])
+
+        stale = packet()
+        stale["knowledgeVerification"]["binding"]["policyDigest"] = "9" * 64  # type: ignore[index]
+        result = ASSURANCE.evaluate(stale)
+        self.assertIn("knowledge_verification_candidate_mismatch", result["findingCodes"])
+
+    def test_revise_or_correlated_knowledge_verification_cannot_advance(self) -> None:
+        revise = packet()
+        revise["knowledgeVerification"]["decision"] = "revise"  # type: ignore[index]
+        result = ASSURANCE.evaluate(revise)
+        self.assertEqual("revise_knowledge", result["decision"])
+
+        correlated = packet()
+        correlated["knowledgeVerification"]["correlations"]["sources"] = "shared"  # type: ignore[index]
+        result = ASSURANCE.evaluate(correlated)
+        self.assertEqual("require_independent_knowledge_verification", result["decision"])
+        self.assertIn("knowledge_correlation_limitation_unbound", result["findingCodes"])
+
+    def test_governance_must_retain_knowledge_verification_limitations(self) -> None:
+        value = packet()
+        value["knowledgeVerification"]["decision"] = "accepted_with_limitations"  # type: ignore[index]
+        value["knowledgeVerification"]["limitationIds"] = ["limitation:shared-source-family"]  # type: ignore[index]
+        result = ASSURANCE.evaluate(value)
+        self.assertEqual("require_governance_revalidation", result["decision"])
+        self.assertIn("accepted_assurance_limitations_unbound", result["findingCodes"])
 
     def test_missing_reviews_requires_independent_review_before_governance(self) -> None:
         value = packet()
@@ -191,6 +245,23 @@ class AssuranceControlTransitionTests(unittest.TestCase):
         self.assertEqual("activation_reconciliation_required", result["decision"])
         self.assertIn("activation_observed_state_diverged", result["findingCodes"])
         self.assertFalse(result["activation"]["converged"])
+
+    def test_observed_state_needs_separate_current_observer_and_receipt(self) -> None:
+        same_actor = packet()
+        same_actor["activation"]["observerRef"] = same_actor["activation"]["operatorRef"]  # type: ignore[index]
+        result = ASSURANCE.evaluate(same_actor)
+        self.assertEqual("activation_reconciliation_required", result["decision"])
+        self.assertIn("activation_observer_not_independent", result["findingCodes"])
+
+        stale = packet()
+        stale["activation"]["observationFreshness"] = "stale"  # type: ignore[index]
+        result = ASSURANCE.evaluate(stale)
+        self.assertIn("activation_observation_not_current", result["findingCodes"])
+
+        reused = packet()
+        reused["activation"]["observationRef"] = reused["activation"]["installationReceiptRef"]  # type: ignore[index]
+        result = ASSURANCE.evaluate(reused)
+        self.assertIn("activation_installation_observation_receipt_reused", result["findingCodes"])
 
     def test_packet_order_is_semantically_invariant(self) -> None:
         baseline = ASSURANCE.evaluate(packet())
