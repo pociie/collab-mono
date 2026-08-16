@@ -2,10 +2,31 @@
 
 Document role: `phase_execution_contract`.
 
-Durable state: `implementation-complete-awaiting-independent-validation`.
+Durable state: `corrected-implementation-complete-awaiting-independent-validation`.
 
-This phase remains selected. Implementation-owner validation does not satisfy its
-independent completion gate.
+This phase remains selected. The commit `5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c`
+is retained as the predecessor implementation candidate. New evidence showed
+that its boolean reviewer relationship and scalar control-strength model are
+insufficient, so a bounded correction candidate is required. Implementation-
+owner validation does not satisfy its independent completion gate.
+
+## Assurance Correction Revision
+
+The correction is selected by the 2026-08-16 user request and is limited to the
+promotion-assurance boundary. It must:
+
+1. publish reusable source-backed knowledge for independent assurance,
+   governance authorization and progressive control activation;
+2. replace self-asserted reviewer independence with explicit eligibility,
+   disqualifier, correlation and exact-subject evidence;
+3. bind reviews to candidate, policy and input-evidence digests;
+4. require a current authority source and bounded maximum control profile for a
+   governance decision;
+5. model enforcement, exposure and failure behavior independently;
+6. keep activation as a distinct desired/installed/observed-state transition
+   with rollback and expiry, not as an effect of acceptance;
+7. preserve the v1 packet only as historical/replay evidence and prevent it
+   from proving the corrected promotion gate.
 
 ## Branch Operation Contract
 
@@ -16,7 +37,10 @@ independent completion gate.
 - Observed recovery condition: the current dirty `main` checkout has the same
   commit as `origin/integration`; the work must move to a policy-conforming work
   branch without changing file contents or rewriting history.
-- Work branch: `agent/work-coordination-promotion-readiness`
+- Current correction branch: `judangs/agent-work-coordination-promotion-readiness`
+- Predecessor branch/worktree: `agent/work-coordination-promotion-readiness` at
+  the predecessor candidate; it remains untouched and supplies no current
+  writer or acceptance evidence.
 - Source-control mode: `adopt_current_dirty_slice_at_identical_frozen_base`
 - Worktree policy: one current writer; no second shared-checkout writer; run
   settlement before the ref change and again before candidate freeze.
@@ -27,8 +51,9 @@ independent completion gate.
   target `pociie/collab-mono:integration` after duplicate/provider reread.
 - Update policy: merge the newly frozen accepted remote integration ref into a
   published branch; no rebase or force push without explicit approval.
-- Commit policy: one reviewable exact-candidate commit after validation; keep
-  generated drill outputs outside tracked source.
+- Commit policy: one reviewable correction candidate commit after validation;
+  bind its exact commit/tree in successor generated evidence and keep generated
+  drill outputs outside tracked source.
 - Required checks: operation unit/schema, strict loop package/link/architecture,
   knowledge fitness, repository fitness, formatting and diff checks.
 - Merge policy: PR merge only; no direct push to `main` or `integration`.
@@ -69,6 +94,11 @@ independent completion gate.
 - implement deterministic shadow false-negative and false-completion review;
 - implement exact-candidate independent-review and governance-acceptance packet
   validation;
+- implement a provider-neutral assurance and control-transition contract with
+  deterministic eligibility, decision and activation-state validation;
+- add negative fixtures for self-eligibility, shared reviewer correlation,
+  stale policy/evidence digests, unproven governance authority, state drift and
+  unsafe failure-mode promotion;
 - update loop metadata, knowledge and the problem/solution ledger.
 
 Provider SDKs, live collectors, source mutation, dispatch, candidate promotion,
@@ -87,14 +117,24 @@ runtime enforcement and independent acceptance are excluded.
 - unknown shadow labels cannot pass;
 - safety and architecture reviews must be independent, distinct and bound to the
   exact candidate commit/tree;
-- only an explicit exact-candidate governance decision can accept a requested
-  control strength, and the checker performs no activation effect.
+- reviewer eligibility must fail closed on authorship, candidate mutation,
+  unresolved conflicts of interest, unknown material correlation or stale
+  candidate/policy bindings;
+- only an explicit exact-candidate governance decision with current authority
+  evidence can accept a requested control profile;
+- enforcement, exposure and failure behavior remain independent axes;
+- an accepted profile is only a maximum permission; desired, installed and
+  observed activation state must converge through a separate receipt;
+- every checker has `authorityEffect: none` and performs no activation effect.
 
 ## Validation
 
 ```sh
 python3 -m unittest discover \
   -s artifacts/agent-loop/operation/active-work-change-impact/scripts \
+  -p 'test_*.py'
+python3 -m unittest discover \
+  -s artifacts/loop-architecture/package/assurance-control-transition-contract/scripts \
   -p 'test_*.py'
 node governance/documentation/artifact-knowledge-fitness.mjs
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
@@ -113,8 +153,11 @@ git diff --check
 - an independent validator accepts the exact committed candidate/tree;
 - worktree settlement has no unresolved owner, effect or descendant.
 
-The current implementation satisfies the first four conditions but not the
-independent exact-commit or final settlement conditions.
+The predecessor implementation satisfies the original deterministic checks but
+not the corrected assurance contract, independent exact-commit or final
+settlement conditions. The corrected implementation passes its focused and
+repository validation and may only restore an implementation-candidate state;
+it cannot independently complete this phase.
 
 Implementation-owner focused evidence: 9 canonical snapshot-adapter, 15
 promotion-review, 9 collector-manifest and 9 deterministic recovery-drill tests

@@ -350,28 +350,15 @@ def review(value: Any) -> dict[str, Any]:
         decision = "require_evidence"
     elif findings & review_gaps:
         decision = "require_independent_review"
-    elif "governance_candidate_mismatch" in findings or "governance_owner_authority_unproven" in findings:
-        decision = "require_governance_revalidation"
-    elif governance["decision"] == "pending":
-        decision = "ready_for_governance_acceptance"
-    elif governance["decision"] in {"rejected", "expired"}:
-        decision = "governance_not_accepted"
-    elif "accepted_review_limitations_unbound" in findings:
-        decision = "control_strength_not_accepted"
-    elif governance["acceptedControlStrength"] is None:
-        decision = "control_strength_not_accepted"
-    elif CONTROL_STRENGTHS.index(governance["acceptedControlStrength"]) < CONTROL_STRENGTHS.index(
-        packet["requestedControlStrength"]
-    ):
-        decision = "control_strength_not_accepted"
     else:
-        decision = "accepted_for_requested_control_strength"
+        findings.add("legacy_scalar_assurance_packet")
+        decision = "require_assurance_transition"
 
     result = {
         "kind": REPORT_KIND,
         "revision": REVISION,
         "decision": decision,
-        "valid": decision in {"ready_for_governance_acceptance", "accepted_for_requested_control_strength"},
+        "valid": False,
         "candidateDigest": digest(candidate),
         "sourcePacketDigest": digest(packet),
         "shadow": {

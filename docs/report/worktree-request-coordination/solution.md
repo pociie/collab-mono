@@ -89,6 +89,10 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
 - promotion evidence: source-bundle/review schemas, pure snapshot adapter와
   review checker, recovery runbook, exact-candidate review protocol, 3-phase
   roadmap와 knowledge/registry/operation binding
+- assurance correction: reviewer eligibility/relationship/correlation,
+  subject-policy-evidence digest binding, governance authority/envelope,
+  enforcement/exposure/failure profile과 desired/installed/observed activation
+  state를 분리한 provider-neutral contract/schema/checker
 
 ## 추적 행렬
 
@@ -105,6 +109,7 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
 | P-WRC-009 | graph POC schema/kernel, small-graph oracle와 shadow replay                                                         | cycle/drift/overflow/convergence 및 4-case replay               | resolved-for-consumer-scope                             |
 | P-WRC-010 | pure graph/boundary와 provider-neutral observation envelope, 별도 evidence digest                                   | import/provider substitution/unavailable/digest/raw-field tests | resolved-for-poc-scope                                  |
 | P-WRC-011 | collector manifest, complete-or-unknown snapshot adapter, overflow fence, recovery/shadow/review/governance checker | 관련 schema와 42개 focused tests                                | implementation-complete-awaiting-independent-validation |
+| P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                | implementation-complete-awaiting-independent-validation |
 
 ## 호환성과 마이그레이션
 
@@ -151,20 +156,27 @@ false positive/negative와 convergence latency를 측정한 뒤 cooperative/hard
   확인하고 settlement `allow_current_writer` 후
   `agent/work-coordination-promotion-readiness` branch로 이동함. Collector
   manifest admission과 일곱 deterministic component recovery drill을 추가함.
+- 2026-08-16: NIST separation/assessment/RMF, SLSA digest/VSA, GitHub stale
+  review, Kubernetes Audit/Warn/Deny, NETCONF confirmed commit, NMDA intended/
+  operational state와 SRE canary를 비교해 assurance knowledge draft를 추가함.
+  Reviewer eligibility를 review 결론에서 분리하고 governance permitted envelope,
+  orthogonal control profile과 activation convergence를 검증하는 provider-neutral
+  package를 구현함. 기존 v1 scalar review packet은 corrected promotion을 증명할
+  수 없도록 `require_assurance_transition`으로 제한함.
 
 ## POC 검토 결과
 
-| 관점            | 관측                                                                                                                                                                                       | disposition                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| 요구사항/도메인 | logical worktree candidate와 physical running checkout authority를 분리하고 objective impact와 convergence를 별도 projection으로 유지함                                                    | pass-for-poc                              |
-| 알고리즘        | exhaustive small-graph SCC oracle, 모든 4-node conflict graph의 bounded independent wave, permutation/digest invariant를 통과함                                                            | pass-for-poc                              |
-| 분산 상태       | target/contract drift, precedence/propagation cycle, acknowledgement/withdraw/effect/state blocker를 fail closed 처리함                                                                    | partial; runtime event replay unavailable |
-| 권한/안전       | analyzer와 shadow report가 effect/acceptance authority를 명시적으로 부인하고 invalid input도 sanitized closed report로 반환함                                                              | pass-for-report-only                      |
-| 개인정보        | fixture는 id, digest, edge, state만 포함하고 prompt/transcript/reasoning/secret/runtime handle을 배제함                                                                                    | pass-for-fixture-scope                    |
-| 호환성/모듈     | 기존 `worktree-request-coordination/v1` input/decision을 유지하고 embedded conflict projection만 pure helper를 재사용함; `agent-runtime`은 미변경                                          | pass                                      |
-| 운영/복구       | canonical adapter, manifest checker, recovery scenario checker/runbook과 7개 component drill은 구현됨; live provider collector, real-history label, event replay와 production drill은 없음 | retain-report-only                        |
-| Promotion gate  | incomplete/unknown/overflow는 snapshot을 만들지 않고, shadow hard failure·review independence/candidate mismatch·governance strength를 닫힌 checker가 판정함                               | pass-for-checker; actual review pending   |
-| 성능            | complete-conflict synthetic snapshot 5회 관측에서 10/50/100/250 nodes의 median은 약 0.287/5.679/28.462/335.493ms였음                                                                       | observation-only; no SLO                  |
+| 관점            | 관측                                                                                                                                                                                                  | disposition                               |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 요구사항/도메인 | logical worktree candidate와 physical running checkout authority를 분리하고 objective impact와 convergence를 별도 projection으로 유지함                                                               | pass-for-poc                              |
+| 알고리즘        | exhaustive small-graph SCC oracle, 모든 4-node conflict graph의 bounded independent wave, permutation/digest invariant를 통과함                                                                       | pass-for-poc                              |
+| 분산 상태       | target/contract drift, precedence/propagation cycle, acknowledgement/withdraw/effect/state blocker를 fail closed 처리함                                                                               | partial; runtime event replay unavailable |
+| 권한/안전       | analyzer와 shadow report가 effect/acceptance authority를 명시적으로 부인하고 invalid input도 sanitized closed report로 반환함                                                                         | pass-for-report-only                      |
+| 개인정보        | fixture는 id, digest, edge, state만 포함하고 prompt/transcript/reasoning/secret/runtime handle을 배제함                                                                                               | pass-for-fixture-scope                    |
+| 호환성/모듈     | 기존 `worktree-request-coordination/v1` input/decision을 유지하고 embedded conflict projection만 pure helper를 재사용함; `agent-runtime`은 미변경                                                     | pass                                      |
+| 운영/복구       | canonical adapter, manifest checker, recovery scenario checker/runbook과 7개 component drill은 구현됨; live provider collector, real-history label, event replay와 production drill은 없음            | retain-report-only                        |
+| Promotion gate  | incomplete/unknown/overflow는 snapshot을 만들지 않는다. v1 boolean independence/scalar strength는 legacy로 제한하고, eligibility·exact digest·authority envelope·activation convergence를 별도 검사함 | pass-for-checker; actual review pending   |
+| 성능            | complete-conflict synthetic snapshot 5회 관측에서 10/50/100/250 nodes의 median은 약 0.287/5.679/28.462/335.493ms였음                                                                                  | observation-only; no SLO                  |
 
 선택 disposition은 `retain_report_only`다. POC 구현과 represented fixtures는
 consumer-scope에서 완료됐지만 stronger runtime promotion의 entry evidence는 아직
@@ -201,8 +213,12 @@ Tool boundary는 equal normalized fact의 provider invariance만 증명하며, �
 provider들이 동일 현실을 완전하게 관측한다는 것은 증명하지 않는다. Production
 live adapter implementation, unavailable/degraded/duplicate/retry provider suite,
 exact target binding, sanitized real-history comparison과 production recovery
-drill이 후속 entry evidence다. 현재 committed candidate/tree가 없으므로 Phase 5 독립 safety/
-architecture review와 Phase 6 governance acceptance는 시작되지 않았다.
+drill이 후속 entry evidence다. Predecessor candidate commit/tree는
+`5e7c01e920fd050a3fd4ab39c5eb4f618a81f57c` /
+`8ad2d2d206c203f17c480d97d63e8cf91b1920e7`로 존재하지만 assurance correction이
+그 candidate의 v1 review model을 supersede한다. 따라서 corrected candidate를 새
+commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며, Phase 5
+독립 safety/architecture review와 Phase 6 governance acceptance는 시작되지 않았다.
 
 `apps/components/core-domain/agent-runtime`은 이번 slice에서 수정하지 않았다.
 
@@ -217,6 +233,12 @@ architecture review와 Phase 6 governance acceptance는 시작되지 않았다.
   deterministic recovery drill 9 tests, pass. 관련 schema가 strict AJV 2020-12
   validation을 통과함. Synthetic accepted-review와 component drill fixture는
   실제 acceptance나 production recovery가 아니다.
+- assurance/control transition focused: 17 tests, pass. Self-eligibility,
+  implementation-owner review, 동일 reviewer, unknown/unbound correlation,
+  relationship conflict, policy/evidence drift, review rejection, governance
+  self-approval/stale authority, failure-mode envelope, 별도 activation plan과
+  desired/installed/observed divergence를 포함한다. Accepted shadow fixture는
+  schema/checker 예제일 뿐 실제 eligibility·governance·activation evidence가 아니다.
 - graph shadow replay: suite digest
   `a5210e3f7e7a4a0c587c99ccce97ab751a12bd6befd270d567e76507bc4e8be7`,
   4/4 pass, authority effect none.
@@ -227,14 +249,16 @@ architecture review와 Phase 6 governance acceptance는 시작되지 않았다.
 - strict loop package: issues 0, warnings 0.
 - graph/request contract, knowledge, selected plan과 report link checks: issues 0,
   warnings 0.
-- artifact knowledge fitness: 42 indexed pages, pass.
+- artifact knowledge fitness: 43 indexed pages, pass. 새 assurance page는
+  독립 knowledge review 전까지 의도적으로 `draft`/`revise` 상태다.
 - loop architecture: issues 0, warnings 0.
 - focused Prettier check와 `git diff --check`: pass.
 - `npm run fitness`: pass.
 - `npm run typecheck`: TypeScript source/module을 변경하지 않은 documentation과
   report-only Python evaluator slice이므로 실행하지 않았다.
 
-Candidate는 branch `agent/work-coordination-promotion-readiness`, frozen base
+Corrected candidate는 branch
+`judangs/agent-work-coordination-promotion-readiness`, frozen base
 `origin/integration@e7e34143fb1c16ae6224a160085926b082e29a37`에서 준비한다.
 Commit 후 exact branch HEAD/tree와 component evidence digest는 generated review
 packet에 바인딩하며 tracked 문서에 self-referential candidate id를 쓰지 않는다.

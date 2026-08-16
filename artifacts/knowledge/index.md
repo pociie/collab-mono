@@ -9,6 +9,7 @@ tool mutation.
 | Knowledge ID                                                       | Type               | Status  | Tags                                                                  | Page                                                                                                                       |
 | ------------------------------------------------------------------ | ------------------ | ------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `knowledge:governance:repository-policy`                           | `procedure`        | current | provenance, confidence, retention, publication, guardrail             | [Knowledge repository policy](governance/knowledge-repository-policy.md)                                                   |
+| `knowledge:governance:independent-assurance-control-activation`    | `procedure`        | draft   | independent-review, governance, authorization, activation, rollback   | [Independent assurance and control activation](governance/independent-assurance-and-control-activation.md)                 |
 | `knowledge:operation:evidence-cross-validation`                    | `procedure`        | current | evidence, source, agent-pattern, contradiction, assurance             | [Evidence cross-validation agent pattern](operations/evidence-cross-validation-agent-pattern.md)                           |
 | `knowledge:operation:event-driven-orchestration`                   | `procedure`        | current | orchestration, supervision, event-wait, no-progress, cost             | [Event-driven orchestration supervision](operations/event-driven-orchestration-supervision.md)                             |
 | `knowledge:operation:bounded-parallel-lane-planning`               | `procedure`        | current | component, parallel-lane, capacity, context, worktree                 | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                                             |
@@ -108,3 +109,8 @@ tool mutation.
   incomplete collection as unknown rather than empty edges, and require an
   exact committed candidate, recovery drills, independent safety/architecture
   review and explicit governance acceptance before any activation plan.
+- For independent acceptance or stronger control activation, compose the
+  assurance/control-activation draft with current role and authority sources.
+  Keep reviewer eligibility, review decision, governance risk acceptance and
+  operational activation as separate evidence; a checker, signature or agent
+  count does not grant any of them.

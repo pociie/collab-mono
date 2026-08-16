@@ -50,24 +50,24 @@ process.stdout.write(JSON.stringify(cases.map((item) => Boolean(validate(item)))
 
 
 class WorkCoordinationPromotionReviewTests(unittest.TestCase):
-    def test_complete_independent_evidence_is_ready_for_governance(self) -> None:
+    def test_v1_independent_label_is_legacy_and_requires_assurance_transition(self) -> None:
         result = REVIEW.review(packet())
-        self.assertTrue(result["valid"])
-        self.assertEqual("ready_for_governance_acceptance", result["decision"])
-        self.assertEqual([], result["findingCodes"])
+        self.assertFalse(result["valid"])
+        self.assertEqual("require_assurance_transition", result["decision"])
+        self.assertEqual(["legacy_scalar_assurance_packet"], result["findingCodes"])
         self.assertTrue(result["recovery"]["complete"])
         self.assertTrue(result["independentReview"]["complete"])
         self.assertEqual([], result["shadow"]["falseNegativeConflictPairs"])
         self.assertEqual("none", result["authorityEffect"])
         self.assertFalse(result["acceptedAsEvidence"])
 
-    def test_exact_governance_acceptance_can_accept_requested_strength_without_effect(self) -> None:
+    def test_v1_governance_acceptance_cannot_accept_corrected_profile(self) -> None:
         value = packet()
         value["governanceAcceptance"]["decision"] = "accepted"
         value["governanceAcceptance"]["acceptedControlStrength"] = "operator_advisory"
         result = REVIEW.review(value)
-        self.assertEqual("accepted_for_requested_control_strength", result["decision"])
-        self.assertTrue(result["valid"])
+        self.assertEqual("require_assurance_transition", result["decision"])
+        self.assertFalse(result["valid"])
         self.assertEqual("none", result["authorityEffect"])
 
     def test_conflict_false_negative_requires_candidate_revision(self) -> None:
@@ -128,15 +128,17 @@ class WorkCoordinationPromotionReviewTests(unittest.TestCase):
         self.assertEqual("revise_candidate", result["decision"])
         self.assertIn("independent_review_rejected", result["findingCodes"])
 
-    def test_governance_candidate_mismatch_and_lower_strength_do_not_accept(self) -> None:
+    def test_v1_governance_variants_still_require_corrected_assurance(self) -> None:
         mismatch = packet()
         mismatch["governanceAcceptance"]["candidateCommit"] = "f" * 40
-        self.assertEqual("require_governance_revalidation", REVIEW.review(mismatch)["decision"])
+        mismatch_result = REVIEW.review(mismatch)
+        self.assertEqual("require_assurance_transition", mismatch_result["decision"])
+        self.assertIn("governance_candidate_mismatch", mismatch_result["findingCodes"])
 
         lower = packet()
         lower["governanceAcceptance"]["decision"] = "accepted"
         lower["governanceAcceptance"]["acceptedControlStrength"] = "report_only"
-        self.assertEqual("control_strength_not_accepted", REVIEW.review(lower)["decision"])
+        self.assertEqual("require_assurance_transition", REVIEW.review(lower)["decision"])
 
     def test_permutation_and_pair_order_are_invariant(self) -> None:
         baseline = REVIEW.review(packet())
@@ -173,16 +175,16 @@ class WorkCoordinationPromotionReviewTests(unittest.TestCase):
                 imports.add(node.module.split(".")[0])
         self.assertEqual(set(), imports - allowed)
 
-    def test_cli_emits_ready_report_without_activation_authority(self) -> None:
+    def test_cli_emits_transition_requirement_without_activation_authority(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(CLI), "--input", str(FIXTURE)],
             check=False,
             capture_output=True,
             text=True,
         )
-        self.assertEqual(0, completed.returncode, completed.stderr or completed.stdout)
+        self.assertEqual(2, completed.returncode, completed.stderr or completed.stdout)
         result = json.loads(completed.stdout)
-        self.assertEqual("ready_for_governance_acceptance", result["decision"])
+        self.assertEqual("require_assurance_transition", result["decision"])
         self.assertEqual("none", result["authorityEffect"])
 
 

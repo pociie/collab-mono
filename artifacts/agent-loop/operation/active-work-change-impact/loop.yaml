@@ -77,6 +77,10 @@ governance:
         authority: report_only
       promotionReadiness:
         contract: artifacts/loop-architecture/package/work-coordination-promotion-readiness-contract.md
+        assuranceContract: artifacts/loop-architecture/package/assurance-control-transition-contract/README.md
+        assuranceSchema: artifacts/loop-architecture/package/assurance-control-transition-contract/schemas/assurance-control-transition.schema.json
+        assuranceEvaluator: artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/assurance_control_transition.py
+        assuranceInboundAdapter: artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/check_assurance_control_transition.py
         collectorManifestSchema: artifacts/agent-loop/operation/active-work-change-impact/schemas/work-coordination-collector-manifest-set.schema.json
         collectorManifestEvaluator: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest.py
         collectorManifestInboundAdapter: artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest_cli.py
@@ -172,6 +176,7 @@ outputs:
     - optional deterministic graph POC analysis and sanitized shadow-replay receipt
     - optional canonical snapshot-adapter and promotion-readiness review reports
     - optional collector-manifest and deterministic recovery-drill reports
+    - optional reviewer-eligibility, governance-envelope and control-state reconciliation report
     - immutable request and active-work baseline
     - current-owner impact acknowledgements
     - one digest-bound fan-in packet
@@ -197,4 +202,6 @@ toolBindings:
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest_cli.py
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill.py
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill_cli.py
+    - artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/assurance_control_transition.py
+    - artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/check_assurance_control_transition.py
     - artifacts/agent-loop/operation/active-work-change-impact/scripts/render_active_work_change_impact_human_view.py

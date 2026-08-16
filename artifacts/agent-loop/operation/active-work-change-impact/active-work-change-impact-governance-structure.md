@@ -161,6 +161,14 @@ pure package components. A passing receipt proves represented containment only
 and retains `productionIncidentRecoveryProven: false`; production drill evidence
 remains a separate gate.
 
+The v1 promotion review is historical/replay evidence after shadow and recovery
+checks. Its boolean reviewer relationship and scalar control strength cannot
+satisfy promotion. New candidates also use the provider-neutral Assurance And
+Control Transition Contract to validate reviewer eligibility,
+candidate/policy/evidence bindings, current governance authority, the permitted
+control envelope and desired/installed/observed state. That checker is likewise
+report-only and cannot appoint, accept or activate.
+
 ### Phase 0 — Freeze Baseline
 
 Capture request, target, dirty state, assignment set and governing-contract

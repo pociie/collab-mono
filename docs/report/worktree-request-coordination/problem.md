@@ -209,6 +209,26 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   구성한다.
 - disposition: `implementation-candidate-awaiting-independent-validation`
 
+### P-WRC-012 — Reviewer 독립성·governance 승인·control 활성화가 단일 label/강도로 축약됨
+
+- 발생 조건: v1 promotion packet의 `relationship: independent` 또는 reviewer
+  수를 독립성 증거로 사용하고, `shadow_observation`과 `hard_gate`를 하나의
+  control-strength 순서로 비교하거나 governance acceptance를 runtime 활성화로
+  해석하는 경우
+- 영향: 구현자가 reviewer 적격성을 임의 부여하거나 같은 모델/프롬프트/자료를
+  공유한 agent agreement를 독립 증거로 오인할 수 있다. 승인된 의도와 실제
+  설치·관측 상태가 달라도 활성화 완료로 선언할 수 있으며, fail-open과
+  fail-closed의 서로 다른 안전/가용성 tradeoff가 숨겨진다.
+- 원인: reviewer eligibility와 review decision, candidate/policy/evidence digest,
+  governance authority와 residual-risk acceptance, enforcement/exposure/failure
+  behavior, desired/installed/observed state가 분리되지 않았다.
+- 해결 방향: source-backed assurance knowledge와 provider-neutral
+  `assurance-control-transition/v1`을 추가한다. 적격성 issuer·관계·상관관계·전문성,
+  exact-subject review, current governance authority와 permitted envelope,
+  별도 activation convergence/rollback receipt를 닫힌 schema/checker로 평가한다.
+  기존 v1 scalar packet은 replay/shadow-recovery 진단만 허용한다.
+- disposition: `correction-implementation-in-progress-awaiting-independent-validation`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -250,3 +270,10 @@ recovery scenario coverage, distinct exact-candidate safety/architecture review�
 governance strength를 닫힌 packet으로 평가해야 한다. 구현자 fixture와 component
 drill 통과는 implementation candidate만 만들며, exact committed candidate의
 독립 검토와 명시적 acceptance 전에는 resolved 또는 activated로 분류하지 않는다.
+P-WRC-012는 reviewer eligibility와 review decision을 분리하고, 구현자/self-
+issuer·unknown correlation·stale subject/policy/evidence·authority drift를 fail
+closed 처리해야 한다. Governance는 enforcement/exposure maximum과 permitted
+failure-mode allowlist만 승인하며, activation은 동일 candidate/profile의 desired,
+installed, observed state와 rollback evidence를 별도로 수렴시켜야 한다. Synthetic
+accepted fixture와 checker pass는 실제 reviewer eligibility, governance approval
+또는 activation receipt가 아니다.

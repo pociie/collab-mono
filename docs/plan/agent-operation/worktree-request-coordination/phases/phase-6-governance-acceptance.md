@@ -9,24 +9,30 @@ Durable state: `pending-predecessor-acceptance`.
 - Phase 5 independently accepted the exact candidate through both required
   lenses.
 - Recovery and shadow evidence remains fresh and has zero hard false negatives.
-- The requested control strength, prohibited effects, rollback trigger and
-  expiry/review conditions are explicit.
-- The named governance owner has authority for the requested strength.
+- The requested enforcement, exposure, failure behavior and scope, prohibited
+  effects, rollback trigger and expiry/review conditions are explicit.
+- The named governance owner has a current authority source for the requested
+  control profile.
 
 ## Owned Scope
 
-Bind one explicit decision to the candidate commit/tree, contract/schema/
-algorithm/adapter revisions, independent review evidence, requested and accepted
-control strength, limitations, rollback triggers and expiry conditions.
+Bind one explicit decision to the candidate commit/tree, policy/evidence bundle,
+contract/schema/algorithm/adapter revisions, reviewer eligibility and independent
+review evidence, residual risk, permitted control envelope, limitations,
+rollback triggers and expiry conditions.
 
-The phase may accept only `report_only`, `shadow_observation`,
-`operator_advisory`, `cooperative_gate` or `hard_gate`. Acceptance does not itself
-install or activate a runtime adapter.
+The envelope bounds enforcement (`report_only`, `warning`,
+`strict_local_gate`, `hard_workflow_gate`) and exposure (`synthetic`,
+`historical_replay`, `shadow`, `canary`, `full`) independently and allowlists
+failure behavior (`fail_open`, `defer_to_human`, `fail_closed`). Acceptance does
+not itself install or activate a runtime adapter.
 
 ## Completion Contract
 
-- the governance decision is explicit, exact-candidate bound and no weaker than
-  the requested strength;
+- the governance decision is explicit, current-authority and exact-candidate,
+  policy and evidence-bundle bound;
+- the permitted envelope contains the requested profile without treating one
+  failure mode as universally stronger than another;
 - every limitation and expiry trigger is retained;
 - any runtime activation has a separate selected implementation plan and owner;
 - final validation and worktree/resource settlement pass;
@@ -35,13 +41,13 @@ install or activate a runtime adapter.
 ## Validation
 
 ```sh
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review_cli.py \
-  --input <accepted-promotion-review-packet.json>
+python3 artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/check_assurance_control_transition.py \
+  --input <accepted-assurance-control-transition-packet.json>
 ```
 
 ## Retry, External Blocker And Replan
 
-Pending or lower-strength acceptance leaves the requested promotion inactive.
+Pending or insufficient-envelope acceptance leaves the requested promotion inactive.
 Rejected or expired decisions retain report-only behavior. Authority ambiguity,
 candidate drift or stale review evidence returns to Phase 5 or Phase 4.
 
@@ -50,3 +56,5 @@ candidate drift or stale review evidence returns to Phase 5 or Phase 4.
 There is no automatic runtime successor. Runtime adoption requires a separately
 selected plan. Governance rollback lowers the accepted strength, fences new
 effects and invokes the recovery runbook; it does not erase historical evidence.
+Any later activation plan must reconcile desired, installed and observed state
+for the same candidate/profile and retain a rollback receipt.

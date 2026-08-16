@@ -9,8 +9,11 @@ Durable state: `pending-predecessor-acceptance`.
 - Phase 4 has a committed candidate and exact tree digest.
 - Independent validation accepted Phase 4 completion for that exact candidate.
 - Snapshot, shadow, recovery and focused/repository evidence is reproducible.
-- Safety and architecture reviewers are distinct from the implementation owner
-  and from each other.
+- A distinct eligibility issuer has evaluated safety and architecture reviewer
+  authorship, mutation, organization, authority, conflict, incentive,
+  competence and material model/prompt/source/harness/data correlations.
+- Safety and architecture reviewers are eligible, distinct from the
+  implementation owner and from each other.
 
 ## Owned Scope
 
@@ -20,29 +23,35 @@ Durable state: `pending-predecessor-acceptance`.
   compatibility, completeness semantics, overflow, maintainability and
   observability;
 - record findings and `accepted`, `accepted_with_limitations`, `revise` or
-  `rejected` for the exact commit/tree.
+  `rejected` for the exact commit/tree, policy and evidence-bundle digests;
+- record reviewer eligibility separately from review conclusions and retain
+  disclosed correlations as limitations.
 
 ## Completion Contract
 
-- both required review lenses are present, independent and exact-candidate bound;
+- both required review lenses have eligible reviewer records and are
+  exact-candidate/policy/evidence bound;
 - neither review is pending, revise or rejected;
 - limitations have owners, wake conditions and governance-visible evidence;
-- the promotion-readiness checker returns
-  `ready_for_governance_acceptance` with no safety false negative;
+- the legacy promotion-readiness checker reports no safety false negative and
+  requires the corrected assurance transition;
+- the assurance/control-transition checker returns
+  `ready_for_governance_acceptance`;
 - worker, reviewer and worktree resources settle.
 
 ## Validation
 
 ```sh
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review_cli.py \
-  --input <promotion-review-packet.json>
+python3 artifacts/loop-architecture/package/assurance-control-transition-contract/scripts/check_assurance_control_transition.py \
+  --input <assurance-control-transition-packet.json>
 ```
 
 ## Retry, External Blocker And Replan
 
 One correction candidate may follow a changed review fingerprint. A repeated
 unchanged rejection or reviewer unavailability routes to replan/HITL. Reviewer
-independence cannot be waived by the implementation owner.
+independence or eligibility cannot be waived or issued by the implementation
+owner.
 
 ## Successor And Rollback
 

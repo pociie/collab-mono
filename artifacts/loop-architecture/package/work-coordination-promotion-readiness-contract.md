@@ -134,6 +134,12 @@ not a live provider incident, operator response or production recovery SLO.
 
 ## Independent Review
 
+The `work-coordination-promotion-review/v1` fields below are retained for
+historical replay and shadow/recovery diagnostics. Their `relationship` label
+and scalar control strength cannot satisfy the corrected assurance gate. A new
+candidate must additionally pass the
+[Assurance And Control Transition Contract](assurance-control-transition-contract/README.md).
+
 The required lenses are `safety` and `architecture`. Each review binds:
 
 - distinct reviewer ref;
@@ -142,15 +148,18 @@ The required lenses are `safety` and `architecture`. Each review binds:
 - `accepted`, `accepted_with_limitations`, `revise`, `rejected` or `pending`;
 - finding ids and evidence ref.
 
-Both lenses must be present, independent, distinct and accepted for the exact
-candidate. Implementation-owner validation, agent self-review, test success or a
-generic approval cannot satisfy this gate.
+Both lenses must be present, independently eligible, distinct and accepted for
+the exact candidate, policy and evidence bundle. Eligibility records bind
+authorship, mutation, organization, authority, interest, competence and
+model/prompt/source/harness/dataset correlation evidence. Implementation-owner
+validation, agent self-review, a boolean relationship, test success or a generic
+approval cannot satisfy this gate.
 
 ## Governance Acceptance
 
-The governance record binds the same candidate, owner, evidence ref, decision,
-accepted control strength, limitations, rollback triggers and expiry/review
-triggers. Control strengths are ordered:
+The v1 governance record binds the same candidate, owner, evidence ref,
+decision, accepted control strength, limitations, rollback triggers and
+expiry/review triggers. Its historical scalar strengths were:
 
 1. `report_only`;
 2. `shadow_observation`;
@@ -158,11 +167,11 @@ triggers. Control strengths are ordered:
 4. `cooperative_gate`;
 5. `hard_gate`.
 
-`pending` leaves the packet `ready_for_governance_acceptance` after independent
-review. Rejection retains report-only behavior. Acceptance below the requested
-strength returns `control_strength_not_accepted`. Exact or stronger acceptance
-returns `accepted_for_requested_control_strength`, but runtime activation remains
-a separate effect and plan.
+The scalar list mixes evidence exposure with enforcement consequence and is no
+longer promotion-capable. The corrected contract uses an enforcement maximum,
+an exposure maximum and an explicit failure-mode allowlist. Governance
+acceptance records the maximum permitted profile; runtime activation remains a
+separate effect and plan.
 
 ## Decision Order
 
@@ -170,12 +179,13 @@ a separate effect and plan.
 2. Reject shadow false negatives, false completion, failed recovery or a review
    rejection/revision as `revise_candidate`.
 3. Route unknown shadow labels or incomplete recovery as `require_evidence`.
-4. Route missing, pending, non-independent or candidate-mismatched reviews as
+4. Route missing, pending, non-independent or candidate-mismatched v1 reviews as
    `require_independent_review`.
-5. Route pending governance as `ready_for_governance_acceptance`.
-6. Reject absent, stale, candidate-mismatched or insufficient governance
-   acceptance.
-7. Report accepted requested strength without activating any effect.
+5. Route a structurally complete v1 packet as `require_assurance_transition`;
+   it cannot prove reviewer eligibility or a corrected control profile.
+6. Evaluate eligibility, exact review, governance authority and activation only
+   through the corrected assurance/control-transition packet.
+7. Report desired/installed/observed convergence without activating any effect.
 
 Hard findings are non-compensable. Latency, utilization, false-positive rate or
 operator preference cannot override them.
@@ -192,7 +202,8 @@ reasoning and replayable approvals.
 The initial implementation remains report-only. Stronger use requires an exact
 committed candidate, complete adapter manifests and collector contract tests,
 sanitized shadow evidence, recovery drills, independent review, explicit
-governance acceptance and a separate runtime activation plan.
+governance acceptance, a valid assurance/control-transition packet and a
+separate runtime activation plan.
 
 Rollback fences new effects, lowers the accepted strength, preserves canonical
 records and review evidence, reconciles unknown outcomes and rebuilds from
@@ -207,3 +218,4 @@ current sources. It never edits evidence to make a candidate pass.
 - [Worktree Lifecycle And Recovery Contract](worktree-lifecycle-recovery-contract.md)
 - [Promotion Review Protocol](../../agent-loop/operation/active-work-change-impact/references/work-coordination-promotion-review-protocol.md)
 - [Recovery Runbook](../../agent-loop/operation/active-work-change-impact/references/work-coordination-recovery-runbook.md)
+- [Assurance And Control Transition Contract](assurance-control-transition-contract/README.md)
