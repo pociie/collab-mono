@@ -44,6 +44,11 @@ not a profile name, determines bounded ownership, validator independence,
 delegation and integration. `.collab/memory` then records the concrete worker
 and non-overlapping claims.
 
+All project-structure profiles declare the common lifecycle and model/cost
+contract. Their profile metadata does not activate a reviewer, accept its
+finding, or turn the project-structure package into the owning Workflow or
+Loop.
+
 ## Context Boundary
 
 This loop supports monorepo project-structure work involving:

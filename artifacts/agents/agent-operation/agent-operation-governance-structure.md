@@ -131,6 +131,13 @@ When this package is used:
 14. Load `task-assignment` only from an exact explicit `/task-assignment` or
     `$task-assignment` invocation. Use its deterministic admission contract;
     keep ordinary requests requester-owned and provider/runtime effects manual.
+15. Keep the Workflow graph, Loop lifecycle, reusable Agent responsibility,
+    concrete runtime assignment, validation, acceptance, integration and
+    settlement as separate contracts. The agent-operation profile set must not
+    become one permanent end-to-end super-role.
+16. Audit every mapped profile against the core lifecycle and model/cost
+    contract. Apply richer persona, knowledge, decision, dynamic-reuse or
+    validation fields only as a complete responsibility-triggered bundle.
 
 ## Guardrails
 
@@ -171,6 +178,7 @@ Common loop architecture references:
 
 - [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
+- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/core/workflow-loop-agent-responsibility-governance.md)
 - [Agent Knowledge-role Governance](../../loop-architecture/core/agent-knowledge-role-governance.md)
 - [Dynamic Agent Composition Contract](../../loop-architecture/package/dynamic-agent-composition-contract/README.md)
 - [Dynamic Loop Composition Contract](../../loop-architecture/package/dynamic-loop-composition-contract/README.md)

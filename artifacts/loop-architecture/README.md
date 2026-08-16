@@ -47,6 +47,7 @@ artifacts/loop-architecture/
     agent-composition-governance.md
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
+    workflow-loop-agent-responsibility-governance.md
     ai-execution-governance.md
     ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
@@ -166,6 +167,10 @@ For ordinary loop operation:
    discovery, or improvement metrics before execution.
 6. [Agent Composition Governance](./core/agent-composition-governance.md) when
    a loop needs reusable role profiles, skill binding, or role promotion rules.
+   Use
+   [Workflow, Loop, And Agent Responsibility Governance](./core/workflow-loop-agent-responsibility-governance.md)
+   when control flow, lifecycle, reusable responsibility, runtime assignment,
+   validation, acceptance, integration, or settlement could be conflated.
 7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
    when framework defaults, project profiles, loop-local agents and user
    runtime selection must resolve into one authority-bounded composition.

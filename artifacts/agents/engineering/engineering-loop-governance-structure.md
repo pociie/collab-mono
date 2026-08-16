@@ -107,6 +107,9 @@ When this package is used:
 7. Bind `bounded-source-implementer` only to an exact accepted claim bundle and
    a separate validator; bind `bounded-integration-owner` only after accepted
    validation and atomic claim transfer, with no content-edit authority.
+8. Treat implementation, focused checks, independent validation, acceptance,
+   integration, and settlement as different responsibilities and evidence. An
+   engineering profile does not own the Workflow graph or Loop lifecycle.
 
 ## Guardrails
 
@@ -148,6 +151,7 @@ Common loop architecture references:
 
 - [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
 - [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
+- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/core/workflow-loop-agent-responsibility-governance.md)
 - [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
 
 ## Discovered Source Evidence

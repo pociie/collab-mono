@@ -41,6 +41,14 @@ framework responsibility
 binding. Conditional and dynamic profiles are selected during pre-route and
 readiness from the loop's declared `projectSources` and local profiles.
 
+Use
+[Workflow, Loop, And Agent Responsibility Governance](../loop-architecture/core/workflow-loop-agent-responsibility-governance.md)
+when declaring the composition. The manifest owns Workflow topology and the
+package owns Loop specialization; reusable profiles retain Agent
+responsibility semantics, while `.collab/memory` owns exact assignments. A
+manifest must not collapse completion, validation, acceptance, integration,
+and settlement into one state.
+
 When no registered loop or bounded loop composition covers the required phase
 topology, use `dynamic-loop-blueprint/v1`. The task-specific blueprint belongs
 in `.collab/artifacts/**`, not as a new reusable package. A completed bundle
