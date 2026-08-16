@@ -10,6 +10,7 @@
 - Tags: `reviewer-eligibility, independent-review, policy-owner, delegation, risk-acceptance, integration, activation`
 - Last reviewed: `2026-08-17`
 - Review cadence: `90 days or on authority, policy, review, integration, activation, or cited-source change`
+- Content revision: `authority-chain admission POC 2026-08-17`
 - Reuse role: `authority-chain design, evidence acquisition, report-only admission, and external handoff`
 
 ## Summary
@@ -33,6 +34,16 @@ integrity only relative to a selected trust root; a runtime identity proves who
 acted, not that the actor had authority; a passing review proves neither risk
 acceptance nor permission to mutate source or operational state.
 
+## Scope And Applicability
+
+Use this page when a work item needs to move from observed reviewer
+qualification toward external policy authorization, eligibility, independent
+review, risk acceptance, and either source integration or runtime activation.
+It applies to provider-neutral evidence design and report-only admission. It
+does not select actors, adopt a policy, authorize a provider effect, define a
+six-mode transition, specify deployment/canary rollout, or modify
+`apps/components/core-domain/agent-runtime`.
+
 ## Sources And Provenance
 
 | Source ID | Authority | Locator | Observed revision | Used for | Limitation |
@@ -52,17 +63,24 @@ acceptance nor permission to mutate source or operational state.
 | `source:local:control-transition` | owner-document | [Assurance and control transition contract](../../loop-architecture/package/assurance-control-transition-contract/README.md) | current branch | knowledge verification, eligibility, reviews, governance and observed activation | Collapses policy-owner approval/delegation into eligibility references and has no integration admission. |
 | `source:local:authority` | owner-document | [Assurance agent authority contract](../../loop-architecture/package/assurance-agent-authority-contract/README.md) | current branch | assignment separation and bounded delegation preflight | Structural readiness only; it produces no authority receipt. |
 
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `authoring runtime source/contract comparison; independent knowledge verification pending`
+- Method: `official-source review, local responsibility mapping, representation-gap analysis, deterministic POC and actual-candidate report-only assessment`
+- Residual uncertainty: `external policy owner, trust root, delegation, eligible reviewers, review acceptances, governance risk owner and effect owners are not appointed or observed`
+
 ## Knowledge Claims
 
-| Claim ID | Statement | Basis | Confidence |
-| --- | --- | --- | --- |
-| `claim:authority:eligibility-is-scoped` | Reviewer eligibility is a policy decision over a reviewer, lens, exact subject, evidence, validity window, conflicts and limitations; profile presence or task completion is insufficient. | NIST 800-53A, AI RMF, local qualification evidence | high |
-| `claim:authority:independence-is-observed` | Distinct names or runtimes are necessary but insufficient; authorship, mutation, reporting/authority relations, incentives, assignment provenance, methods and material correlations must be evidenced. | NIST AI RMF, NIST 800-37, local pair-admission model | high |
-| `claim:authority:trust-is-consumer-selected` | Digest/signature verification establishes integrity and producer identity only under a consumer-selected root; it does not establish that the producer owns the decision. | SLSA VSA, SPIFFE, TUF | high |
-| `claim:authority:delegation-is-bounded` | Owner-to-issuer delegation must identify the direct owner, issuer, lenses, subject scope, validity, revocation and receipt; delegation is not transitive or expandable by default. | TUF delegation model, NIST role accountability | high |
-| `claim:authority:risk-acceptance-is-distinct` | Governance risk acceptance is an accountable decision over residual risk and permitted effect envelope; reviewer, issuer, implementation owner and integration/activation operator cannot infer it. | NIST 800-37, AI RMF | high |
-| `claim:authority:integration-activation-differ` | Integration changes a source/integration target, while activation requests operational state. Both need separate pre-effect admission and post-effect evidence, and neither follows automatically from risk acceptance. | GitHub branch controls, NIST configuration change control, RFC 8342, local source/effect governance | high |
-| `claim:authority:mechanics-not-authority` | Branch rules, signed attestations, task status and adapter success can enforce or observe mechanics but cannot appoint owners or accept risk. | GitHub, SLSA, local workflow contracts | high |
+| Claim ID | Kind | Statement | Confidence | Source refs |
+| --- | --- | --- | --- | --- |
+| `claim:authority:eligibility-is-scoped` | fact/inference | Reviewer eligibility is a policy decision over a reviewer, lens, exact subject, evidence, validity window, conflicts and limitations; profile presence or task completion is insufficient. | high | `source:nist:sp800-53a`, `source:nist:ai-rmf`, `source:local:qualification` |
+| `claim:authority:independence-is-observed` | fact/inference | Distinct names or runtimes are necessary but insufficient; authorship, mutation, reporting/authority relations, incentives, assignment provenance, methods and material correlations must be evidenced. | high | `source:nist:ai-rmf`, `source:nist:sp800-37`, `source:local:qualification` |
+| `claim:authority:trust-is-consumer-selected` | fact | Digest/signature verification establishes integrity and producer identity only under a consumer-selected root; it does not establish that the producer owns the decision. | high | `source:slsa:vsa`, `source:spiffe:federation`, `source:tuf:delegation` |
+| `claim:authority:delegation-is-bounded` | fact/inference | Owner-to-issuer delegation must identify the direct owner, issuer, lenses, subject scope, validity, revocation and receipt; delegation is not transitive or expandable by default. | high | `source:tuf:delegation`, `source:nist:sp800-37` |
+| `claim:authority:risk-acceptance-is-distinct` | fact/inference | Governance risk acceptance is an accountable decision over residual risk and permitted effect envelope; reviewer, issuer, implementation owner and integration/activation operator cannot infer it. | high | `source:nist:sp800-37`, `source:nist:ai-rmf` |
+| `claim:authority:integration-activation-differ` | fact/inference | Integration changes a source/integration target, while activation requests operational state. Both need separate pre-effect admission and post-effect evidence, and neither follows automatically from risk acceptance. | high | `source:github:protected-branches`, `source:nist:sp800-53`, `source:ietf:rfc8342`, `source:local:control-transition` |
+| `claim:authority:mechanics-not-authority` | inference | Branch rules, signed attestations, task status and adapter success can enforce or observe mechanics but cannot appoint owners or accept risk. | high | `source:github:protected-branches`, `source:slsa:vsa`, `source:local:authority` |
 
 ## Required Evidence By Decision
 
@@ -212,6 +230,45 @@ until separately supplied:
 5. named governance owner risk acceptance;
 6. separately owned integration or activation admission and post-effect
    observation.
+
+## Relationships
+
+- `knowledge:governance:reviewer-runtime-qualification-pair-admission`
+- `knowledge:governance:agent-assurance-authority-delegation`
+- `knowledge:governance:independent-assurance-control-activation`
+- [Assurance authority transition contract](../../loop-architecture/package/assurance-authority-transition-contract/README.md)
+- [Assurance control transition contract](../../loop-architecture/package/assurance-control-transition-contract/README.md)
+- [Reviewer competence evaluation contract](../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md)
+- [Branch-operation governance](../../loop-architecture/core/branch-operation-governance.md)
+
+## Retrieval Cues
+
+`reviewer eligibility`, `safety review acceptance`, `architecture review
+acceptance`, `external policy owner`, `owner issuer delegation`, `trust root`,
+`governance risk acceptance`, `integration admission`, `activation admission`,
+`effect authority`, `stale review`, `scope narrowing`.
+
+## Unknowns And Conflicts
+
+- The project has no external authority registry that can prove who owns the
+  reviewer-eligibility policy for this candidate.
+- The identity/trust provider and consumer-selected trust root for external
+  receipts are not selected.
+- Existing reviewer runtime observations concern an older candidate and do not
+  satisfy current exact-assignment qualification.
+- A deterministic checker can reject malformed or inconsistent declarations;
+  it cannot prove organizational independence, competence or authority truth.
+- Integration and activation share predecessor assurance evidence but have
+  different target, operator, recovery and post-effect observation contracts.
+
+## Invalidation And Refresh
+
+Refresh this page when NIST RMF/control-assessment guidance, AI RMF, SLSA VSA,
+TUF delegation, SPIFFE trust semantics, GitHub protected-branch behavior, RFC
+8342, or any related local authority/review/effect contract changes. A candidate,
+policy, evidence bundle, pair-admission, owner, issuer, review, risk decision,
+effect target or plan digest change invalidates the affected run-specific
+receipt and requires reassessment.
 
 ## Non-Authority Boundary
 
