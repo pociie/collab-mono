@@ -143,10 +143,8 @@ export class ReferenceSpanScanner {
   }
 }
 
-const localAssignmentBeforeSlashPattern =
-  /(?:^|[^\p{L}\p{N}])(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:)?\s*$/iu;
-const localAssignmentValuePattern =
-  /(?:^|[^\p{L}\p{N}])(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:\/+|[A-Za-z]:[\\/]|\\\\[^\\/\s"'`]+[\\/]|\\[^\\/\s"'`]+[\\/]|\/)/giu;
+const localAssignmentPrefixPattern =
+  /(?:^|([^\p{L}\p{N}]))(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
 const repositoryPrefixBreakPattern = /[\s"'`,;:?&#=|]/u;
 const knownLocalRoots = new Set([
   'etc',
@@ -328,6 +326,26 @@ const startsAbsoluteLocatorSyntax = (value: string, index: number): boolean => {
   );
 };
 
+export class ExplicitLocalAssignmentPolicy {
+  contains(value: string, excludedSpans: readonly ReferenceSpan[]): boolean {
+    localAssignmentPrefixPattern.lastIndex = 0;
+    for (
+      let match = localAssignmentPrefixPattern.exec(value);
+      match;
+      match = localAssignmentPrefixPattern.exec(value)
+    ) {
+      const valueStart = localAssignmentPrefixPattern.lastIndex;
+      if (excludedSpans.some(span => span.overlaps(match.index, valueStart))) continue;
+      const boundary = match[1] ?? '';
+      const key = (match[2] ?? '').toLocaleLowerCase('en-US');
+      const separator = match[3] ?? '';
+      if (boundary === '=' && key === 'file' && separator === ':') continue;
+      if (startsAbsoluteLocatorSyntax(value, valueStart)) return true;
+    }
+    return false;
+  }
+}
+
 const isUriStructuralSlash = (value: string, span: ReferenceSpan, index: number): boolean => {
   const separator = value.indexOf('://', span.start);
   if (separator < span.start) return false;
@@ -349,13 +367,16 @@ const spanContainsComposedLocalTail = (value: string, span: ReferenceSpan): bool
 };
 
 export class BoundedLocalLocatorPolicy {
-  constructor(private readonly spanScanner = new ReferenceSpanScanner()) {}
+  constructor(
+    private readonly spanScanner = new ReferenceSpanScanner(),
+    private readonly assignmentPolicy = new ExplicitLocalAssignmentPolicy(),
+  ) {}
 
   classify(value: string): LocatorDecision {
     const { patterns, queries, uris } = this.spanScanner.scan(value);
     const protectedSpans = [...patterns, ...uris];
 
-    if (hasMatchOutsideSpans(value, localAssignmentValuePattern, patterns)) {
+    if (this.assignmentPolicy.contains(value, patterns)) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
     if (
@@ -380,19 +401,10 @@ export class BoundedLocalLocatorPolicy {
 
       const uriSpan = uris.find(span => span.contains(index));
       if (uriSpan !== undefined) {
-        if (localAssignmentBeforeSlashPattern.test(value.slice(uriSpan.start, index))) {
-          return new LocatorDecision('prohibited_local_locator', true);
-        }
         continue;
       }
       const nonLocalSpan = nonLocalSpans.find(span => span.contains(index));
       if (nonLocalSpan !== undefined) {
-        if (
-          nonLocalSpan.kind === 'query' &&
-          localAssignmentBeforeSlashPattern.test(value.slice(nonLocalSpan.start, index))
-        ) {
-          return new LocatorDecision('prohibited_local_locator', true);
-        }
         continue;
       }
       if (isNumericRatioSlash(value, index) || isDotRelativeSlash(value, index)) continue;

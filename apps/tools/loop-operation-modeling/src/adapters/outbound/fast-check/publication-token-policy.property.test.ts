@@ -60,6 +60,7 @@ interface LocatorRegressionFixture {
     readonly id: string;
     readonly value: string;
     readonly expectedProhibited: boolean;
+    readonly expectedHeldProhibited: boolean;
   }[];
 }
 
@@ -218,12 +219,45 @@ describe('held six-mode checker comparison adapter', () => {
         example.expectedProhibited,
       );
       expect(heldChecker.containsAbsoluteLocalLocator(example.value), example.id).toBe(
-        example.expectedProhibited,
+        example.expectedHeldProhibited,
       );
     }
     const mutableCopy = first as unknown as { examples: { id: string }[] };
     mutableCopy.examples[0].id = 'mutated-copy';
     expect(second.examples[0]?.id).toBe('uri-unmatched-closing-unicode-root');
+  });
+
+  it('records the domain-owned assignment grammar where the held boundary is weaker', () => {
+    const keys = [
+      'cwd',
+      'dir',
+      'directory',
+      'file',
+      'filepath',
+      'home',
+      'local',
+      'path',
+      'root',
+      'source',
+      'uri',
+    ];
+    let checked = 0;
+    let heldGapCount = 0;
+    for (const key of keys) {
+      for (const separator of ['=', ':']) {
+        for (const value of [
+          `https://host/docs?${key}${separator}/Users/example/private`,
+          `profile://host/docs?${key}${separator}/任意/秘密`,
+          `query:next=/docs?${key}${separator}C:/private/item`,
+        ]) {
+          expect(locatorPolicy.classify(value).prohibited, value).toBe(true);
+          if (!heldChecker.containsAbsoluteLocalLocator(value)) heldGapCount += 1;
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(66);
+    expect(heldGapCount).toBe(24);
   });
 
   it('exhaustively preserves Unicode punctuation-delimited local-tail privacy', () => {

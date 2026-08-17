@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BoundedLocalLocatorPolicy,
+  ExplicitLocalAssignmentPolicy,
   LocatorDecision,
   ReferenceSpan,
   ReferenceSpanScanner,
@@ -70,6 +71,9 @@ describe('BoundedLocalLocatorPolicy', () => {
     String.raw`https://example.com/docs,\\server\share\private`,
     'query:next=/docs/start）/arbitrary-root/private',
     'query:next=/docs/start?local=/Users/example/private',
+    'https://host/docs?source=/Users/example/private',
+    'profile://host/docs?path:/任意/秘密',
+    'query:next=/docs?cwd:/Users/example/private',
   ])('prohibits the bounded actual or composed local locator %s', value => {
     expect(policy.classify(value).snapshot()).toEqual(prohibitedSnapshot);
   });
@@ -165,6 +169,7 @@ describe('BoundedLocalLocatorPolicy', () => {
       'path',
       'root',
       'uri',
+      'source',
     ];
     const locators = [
       '/arbitrary-root/private',
@@ -177,16 +182,24 @@ describe('BoundedLocalLocatorPolicy', () => {
     ];
     for (const key of keys) {
       for (const locator of locators) {
-        for (const value of [
-          `https://example.com/docs?${key}=${locator}`,
-          `https://example.com/docs/${key}=${locator}`,
-          `https://example.com/docs。${key}=${locator}`,
-          `query:next=/docs/start?${key}=${locator}`,
-        ]) {
-          expect(policy.classify(value).prohibited, value).toBe(true);
+        for (const separator of ['=', ':']) {
+          for (const value of [
+            `https://example.com/docs?${key}${separator}${locator}`,
+            `https://example.com/docs/${key}${separator}${locator}`,
+            `https://example.com/docs。${key}${separator}${locator}`,
+            `query:next=/docs/start?${key}${separator}${locator}`,
+          ]) {
+            expect(policy.classify(value).prohibited, value).toBe(true);
+          }
         }
       }
     }
+  });
+
+  it('keeps a non-local parameter whose value begins with file:/ compatible', () => {
+    expect(policy.classify('https://example.com/search?next=file:/docs/start').snapshot()).toEqual(
+      safeSnapshot,
+    );
   });
 
   it('returns immutable decisions and rejects contradictory construction', () => {
@@ -196,5 +209,14 @@ describe('BoundedLocalLocatorPolicy', () => {
     expect(() => new LocatorDecision('safe_non_local_reference', true)).toThrow(
       /classification invariant/u,
     );
+  });
+});
+
+describe('ExplicitLocalAssignmentPolicy', () => {
+  it('owns assignment grammar independently from URI and query span classification', () => {
+    const policy = new ExplicitLocalAssignmentPolicy();
+    expect(policy.contains('source:/任意/秘密', [])).toBe(true);
+    expect(policy.contains('path=C:/private/item', [])).toBe(true);
+    expect(policy.contains('next=file:/docs/start', [])).toBe(false);
   });
 });

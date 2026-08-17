@@ -29,6 +29,7 @@ boundary, or held-checker comparison. Rollback removes the test adapter and
 | opaque-handle privacy         | `ComposedRuntimeTokenPolicy` domain policy | properties explore prefix/core/tail combinations                 | a passing property does not authorize publication |
 | bounded locator privacy       | `BoundedLocalLocatorPolicy` domain policy  | typed spans and fixed cases cover local forms and composed tails | this bounded model is not a general sanitizer     |
 | reference-span parsing        | `ReferenceSpanScanner` domain service      | identifies URI, query, and regex ranges without hiding content   | a span is not an approval or privacy decision     |
+| explicit local assignment     | `ExplicitLocalAssignmentPolicy` policy     | recognizes owned keys, separators, and absolute locator forms    | held-checker agreement cannot weaken privacy      |
 | fixed regressions             | sanitized JSON fixture and domain tests    | Vitest reports deterministic outcomes                            | fixture text is not runtime evidence              |
 | generation and shrinking      | fast-check test adapter                    | generate, shrink, and replay                                     | fast-check does not own expected semantics        |
 | held-checker behavior         | read-only comparison adapter               | report agreement or divergence                                   | held behavior is not the domain oracle            |
@@ -121,6 +122,16 @@ file-URI, explicit assignment, and composed local-tail cases. The exhaustive
 adapter comparison covers every selected Unicode punctuation character across
 three reference prefixes and eight locator forms. All 13 declared delimiter
 pairs cover unmatched opening, unmatched closing, and balanced directions.
+
+Revision 3 adds a domain-owned assignment grammar for `cwd`, `dir`,
+`directory`, `file`, `filepath`, `home`, `local`, `path`, `root`, `source`, and
+`uri`, accepting both `=` and `:` before POSIX, Unicode, drive, backslash, UNC,
+or file-URI forms. A canonical 66-case HTTP/profile/query matrix is entirely
+prohibited by the domain policy and deliberately records 24 cases where the
+held checker remains weaker. The three independently minimized assignment
+misses are sanitized fixed fixtures. `next=file:/docs/start` remains compatible
+because `file:` is the value of an unrelated safe parameter, not an assignment
+key at that boundary.
 
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex

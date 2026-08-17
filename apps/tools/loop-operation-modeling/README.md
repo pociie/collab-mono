@@ -80,9 +80,11 @@ The Phase 40 token model keeps Unicode connection, opaque-handle, and bounded
 local-locator semantics in immutable domain policies. The locator policy uses
 typed immutable URI, query, and regex spans rather than whole-token masking, so
 structural slashes remain compatible while punctuation-delimited local tails
-remain visible. The direct `fast-check` adapter uses fixed seeds and optional
-replay paths; `@fast-check/vitest` is not installed because the existing runner
-already provides the required lifecycle and direct integration has the smaller
+remain visible. A separate explicit-assignment policy recognizes `=` and `:`
+forms, including the `source` key, without treating `next=file:/docs` as a local
+assignment. The direct `fast-check` adapter uses fixed seeds and optional replay
+paths; `@fast-check/vitest` is not installed because the existing runner already
+provides the required lifecycle and direct integration has the smaller
 replaceable surface. The held six-mode checker is comparison evidence only and
 is not modified or imported by the domain model.
 
