@@ -1,7 +1,7 @@
 # Phase 10: Responsibility And Adoption Fence
 
 - Phase ID: `phase-10-responsibility-and-adoption-fence`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `5`
 - Owner: `loop-architecture-framework-qualification-owners`

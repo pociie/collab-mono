@@ -25,8 +25,8 @@ advance, release, or reinterpret any of its phases.
 
 | Order | Phase                                | Contract                                                                                        | Plan status |
 | ----: | ------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------- |
-|    10 | responsibility and adoption fence    | [10-responsibility-and-adoption-fence.md](phases/10-responsibility-and-adoption-fence.md)       | selected    |
-|    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | planned     |
+|    10 | responsibility and adoption fence    | [10-responsibility-and-adoption-fence.md](phases/10-responsibility-and-adoption-fence.md)       | completed   |
+|    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | selected    |
 |    30 | phase topology and policy separation | [30-phase-topology-and-policy-separation.md](phases/30-phase-topology-and-policy-separation.md) | planned     |
 |    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | planned     |
 |    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | planned     |
