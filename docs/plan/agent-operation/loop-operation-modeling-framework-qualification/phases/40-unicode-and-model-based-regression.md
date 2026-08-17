@@ -132,7 +132,8 @@ Revision 9 applies the same version-stability rule to hard-tail punctuation.
 The domain owns the Unicode 17 punctuation projection over the supported
 Unicode 16 baseline, and every composed-tail decision delegates to that
 policy. The deterministic corpus must contain exactly 832 hard-tail punctuation
-code points on both supported Node minors and exercise the fixed 26,688-case
+code points on both supported Node minors. Together with explicit colon and
+percent probes, those 834 boundaries must exercise the fixed 26,688-case
 four-wrapper/eight-locator matrix. A test adapter may enumerate the runtime
 table and add the fixed source-backed delta, but it may not define the domain
 oracle or hide a count mismatch.
@@ -173,8 +174,8 @@ coverage, limitations, candidate identity, validation, and settlement.
   including 42 marks, has explicit range/count and primary-source evidence;
 - Node 22.22.0 and Node 22.23.1 produce the same Unicode 17 punctuation
   decision; the one-code-point punctuation delta, exact 856 punctuation count,
-  exact 832 hard-tail corpus, and 26,688-case fixed privacy matrix have
-  primary-source and regression evidence;
+  exact 832 hard-tail corpus plus colon/percent probes, and 26,688-case fixed
+  privacy matrix have primary-source and regression evidence;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
