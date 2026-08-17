@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,11 +24,11 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 and revision 2 candidate/review resources are terminal and
+- revision 1 through revision 3 candidate/review resources are terminal and
   settled;
-- the revision 3 replan is owner-authorized from the span-assignment rejection,
-  with whole-token masking and checker-parity-only acceptance explicitly
-  prohibited.
+- the revision 4 replan is owner-authorized from the exact-key and safe-file-
+  parameter compatibility rejection, with whole-token masking, suffix-key
+  matching, and checker-parity-only acceptance explicitly prohibited.
 
 ## Inputs And Evidence
 
@@ -89,6 +89,14 @@ for both `=` and `:` forms when followed by absolute locator syntax. The parser
 must distinguish that assignment grammar from a non-local parameter whose
 value happens to begin with `file:/`, such as `next=file:/docs/start`.
 
+Revision 4 requires exact identifier boundaries around those keys. Unicode
+letters, marks, numbers, connector punctuation, and the hyphen are identifier
+continuations here, so `profile_file`, `remote-file`, and `my_path` cannot be
+reinterpreted as the shorter owned keys. The safe `next=file:/docs/start`
+parameter is represented as its own bounded reference span and must remain safe
+through the composed policy, while later explicit assignments or hard local
+tails remain visible.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -105,6 +113,9 @@ coverage, limitations, candidate identity, validation, and settlement.
 - actual Unicode local locators and opaque handles remain prohibited;
 - URI, profile, query, pattern-literal, and repository-relative spans have
   explicit compatible cases and cannot hide a later local locator;
+- the independent 127-case safe matrix has no false positives, including bare
+  `next=file:/docs/start`, larger identifier keys, and their Unicode boundary
+  variants;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -145,7 +156,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 3 permits one exact candidate after the owner-authorized replan. A
+Revision 4 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -169,6 +180,17 @@ false negatives in a 66-case adversarial assignment matrix. The missing
 spans; the held checker shared the gap. Revision 3 therefore makes the domain
 assignment boundary stronger than the held comparison where privacy requires
 it, while preserving the accepted safe-reference matrix.
+
+Revision 3 closed all known privacy misses and passed a 616-case required
+matrix, 132,000 boundary/context mutations, 20,184 punctuation combinations,
+and the independent privacy review. Its compatibility review nevertheless
+found 13 false positives in a 127-case safe matrix. The assignment boundary
+treated underscore and hyphen as separators, so larger identifiers such as
+`profile_file`, `remote-file`, and `my_path` exposed false owned-key suffixes;
+the explicit-policy exception for bare `next=file:/docs/start` also did not
+survive the composed bare-locator scan. Revision 4 selects exact identifier
+boundaries plus a narrow typed safe-file-parameter span. Whole-token masking or
+weakening the accepted privacy matrix is not an admissible alternative.
 
 ## Blocked External Policy
 
