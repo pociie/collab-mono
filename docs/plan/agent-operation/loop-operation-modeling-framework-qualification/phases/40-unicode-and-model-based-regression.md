@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,11 +24,12 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 3 candidate/review resources are terminal and
+- revision 1 through revision 4 candidate/review resources are terminal and
   settled;
-- the revision 4 replan is owner-authorized from the exact-key and safe-file-
-  parameter compatibility rejection, with whole-token masking, suffix-key
-  matching, and checker-parity-only acceptance explicitly prohibited.
+- the revision 5 replan is owner-authorized from the safe-file-span privacy and
+  Unicode connector compatibility rejections, with whole-token masking,
+  overlapping partial-match suppression, suffix-key matching, and checker-
+  parity-only acceptance explicitly prohibited.
 
 ## Inputs And Evidence
 
@@ -97,6 +98,14 @@ parameter is represented as its own bounded reference span and must remain safe
 through the composed policy, while later explicit assignments or hard local
 tails remain visible.
 
+Revision 5 uses one domain predicate for Unicode identifier continuation in
+both exact-key and composed-tail decisions. Every connector-punctuation code
+point continues an identifier and therefore is not a hard local-tail boundary.
+The bounded safe-file span admits the initial `file:/` scheme but excludes a
+later colon or bare percent boundary. A protected span may suppress only a
+locator match fully contained by that span; partial overlap cannot hide a later
+drive, file, UNC, POSIX, explicit-assignment, or hard-tail locator.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -116,6 +125,9 @@ coverage, limitations, candidate identity, validation, and settlement.
 - the independent 127-case safe matrix has no false positives, including bare
   `next=file:/docs/start`, larger identifier keys, and their Unicode boundary
   variants;
+- the 7,040-case safe-file/later-assignment matrix, all Unicode connector-
+  punctuation prefixes, and the minimized colon, drive, and percent tails have
+  no false negative or false positive;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -156,7 +168,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 4 permits one exact candidate after the owner-authorized replan. A
+Revision 5 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -191,6 +203,17 @@ the explicit-policy exception for bare `next=file:/docs/start` also did not
 survive the composed bare-locator scan. Revision 4 selects exact identifier
 boundaries plus a narrow typed safe-file-parameter span. Whole-token masking or
 weakening the accepted privacy matrix is not an admissible alternative.
+
+Revision 4 corrected ASCII underscore/hyphen suffix matching and carried bare
+`next=file:/docs/start` through the composed policy, but two independent
+reviews rejected the exact candidate. The compatibility lane found nine false
+positives because non-ASCII connector punctuation was still treated as a hard
+tail. The privacy lane found 1,100 false negatives in a 7,040-case later-
+assignment matrix because the safe-file span included later colons and because
+partially overlapping drive/file matches were suppressed; seven percent-tail
+locators were also hidden. Revision 5 unifies the identifier predicate, narrows
+the safe span, requires full containment for suppression, and promotes those
+minimal cases into fixed and generated regressions.
 
 ## Blocked External Policy
 
