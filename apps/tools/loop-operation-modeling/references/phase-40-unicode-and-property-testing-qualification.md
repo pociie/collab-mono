@@ -52,10 +52,10 @@ normalization policy.
 
 ## Deterministic Property Receipts
 
-| Property ID                   |    Seed |  Runs | Generated dimensions                                    | Expected outcome                  |
-| ----------------------------- | ------: | ----: | ------------------------------------------------------- | --------------------------------- |
-| `unicode-connected-suffix-v1` | `40001` | `240` | 9 prefixes, 12-48 hex core, selected Unicode categories | connected vocabulary, allowed     |
-| `opaque-runtime-tail-v1`      | `40002` | `240` | 9 prefixes, 12-48 hex core, terminal/hard tails         | opaque runtime handle, prohibited |
+| Property ID                   |    Seed |  Runs | Generated dimensions                                          | Expected outcome                  |
+| ----------------------------- | ------: | ----: | ------------------------------------------------------------- | --------------------------------- |
+| `unicode-connected-suffix-v1` | `40001` | `240` | 9 prefixes, compact or UUID core, selected Unicode categories | connected vocabulary, allowed     |
+| `opaque-runtime-tail-v1`      | `40002` | `240` | 9 prefixes, compact or UUID core, terminal/hard tails         | opaque runtime handle, prohibited |
 
 Run the focused suite with:
 
@@ -103,8 +103,9 @@ candidate fingerprint, privacy and compatibility review, and owner transition.
 
 ## Locator Coverage And Limits
 
-The bounded locator policy prohibits synthetic POSIX, Unicode POSIX, Windows,
-UNC, file-URI, explicit assignment, and composed hard-tail local locator cases.
+The bounded locator policy prohibits synthetic arbitrary-root POSIX, Unicode
+POSIX, Windows, UNC, file-URI, explicit assignment, and composed URI/query
+hard-tail local locator cases.
 It retains repository-relative references with balanced ASCII or full-width
 delimiters and ordinary `http`, `https`, and `profile` references using URI-safe
 punctuation.

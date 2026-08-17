@@ -30,6 +30,14 @@ class RuntimeTokenScenarioBuilder {
     return next;
   }
 
+  withCore(core: string): RuntimeTokenScenarioBuilder {
+    const next = new RuntimeTokenScenarioBuilder();
+    next.#prefix = this.#prefix;
+    next.#core = core;
+    next.#suffix = this.#suffix;
+    return next;
+  }
+
   build(): string {
     return `${this.#prefix}_${this.#core}${this.#suffix}`;
   }
@@ -97,6 +105,16 @@ describe('ComposedRuntimeTokenPolicy', () => {
     },
   );
 
+  it('applies the same privacy boundary to UUID-shaped cores', () => {
+    const uuid = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+    expect(policy.classify(token.withCore(uuid).build()).classification).toBe(
+      'opaque_runtime_handle',
+    );
+    expect(policy.classify(token.withCore(uuid).withSuffix('-한').build()).classification).toBe(
+      'connected_vocabulary',
+    );
+  });
+
   it.each(['session_control', 'ctx_value', 'term_sheet'])(
     'does not classify ordinary vocabulary %s as a runtime handle',
     value => {
@@ -146,16 +164,31 @@ describe('BoundedLocalLocatorPolicy', () => {
   it.each([
     '/Users/example/private',
     '/etc/example',
+    '/arbitrary-root/private',
     '/사용자/비공개',
     '/使用者/秘密',
+    '/任意/秘密',
     String.raw`C:\Users\example\private`,
     String.raw`\\host\share\private`,
     'file:/Users/example/private',
     'file://Users/example/private',
     'file:///Users/example/private',
+    'file:/arbitrary-root/private',
     'query:path=/사용자/비공개',
     'query:path=/tmp/example',
+    'path=/arbitrary-root/private',
+    'path:/任意/秘密',
+    'source:/arbitrary-root/private',
+    'source:file:/arbitrary-root/private',
+    'source:C:/private/item',
+    String.raw`source:\\host\share\private`,
     'https://example.com/docs，/Users/example/private',
+    'https://example.com/docs，/arbitrary-root/private',
+    'https://example.com/docs。C:/private/item',
+    String.raw`https://example.com/docs。\\host\share\private`,
+    'https://example.com/docs。file:/arbitrary-root/private',
+    'query:next=/safe，/arbitrary-root/private',
+    String.raw`query:next=/safe。C:\private\item`,
   ])('prohibits the bounded actual local-locator case %s', value => {
     expect(policy.classify(value).snapshot()).toEqual({
       classification: 'prohibited_local_locator',
@@ -171,6 +204,10 @@ describe('BoundedLocalLocatorPolicy', () => {
     'https://example.com/reference/path',
     'https://example.com/docs:topic?next=section',
     'profile://team/reference',
+    'query:next=/safe/reference',
+    './relative/reference',
+    '../relative/reference',
+    'coverage 7/9',
   ])('keeps balanced and URI-safe non-local reference %s compatible', value => {
     expect(policy.classify(value).snapshot()).toEqual({
       classification: 'safe_non_local_reference',

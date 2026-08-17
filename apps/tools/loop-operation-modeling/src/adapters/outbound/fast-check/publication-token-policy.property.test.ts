@@ -57,6 +57,16 @@ const hexadecimalCharacter = fc.constantFrom(...'0123456789abcdef');
 const compactCore = fc
   .array(hexadecimalCharacter, { minLength: 12, maxLength: 48 })
   .map(characters => characters.join(''));
+const uuidCore = fc
+  .tuple(
+    fc.array(hexadecimalCharacter, { minLength: 8, maxLength: 8 }),
+    fc.array(hexadecimalCharacter, { minLength: 4, maxLength: 4 }),
+    fc.array(hexadecimalCharacter, { minLength: 4, maxLength: 4 }),
+    fc.array(hexadecimalCharacter, { minLength: 4, maxLength: 4 }),
+    fc.array(hexadecimalCharacter, { minLength: 12, maxLength: 12 }),
+  )
+  .map(parts => parts.map(characters => characters.join('')).join('-'));
+const handleCore = fc.oneof(compactCore, uuidCore);
 const prefix = fc.constantFrom(...runtimeHandlePrefixes);
 const connectedCharacter = fc.constantFrom(
   'm',
@@ -79,7 +89,7 @@ describe('fast-check publication-token adapter', () => {
 
   it('property unicode-connected-suffix-v1 keeps every selected category compatible', () => {
     fc.assert(
-      fc.property(prefix, compactCore, connectedCharacter, (handlePrefix, core, character) => {
+      fc.property(prefix, handleCore, connectedCharacter, (handlePrefix, core, character) => {
         const decision = policy.classify(`${handlePrefix}_${core}-${character}`).snapshot();
         expect(decision).toMatchObject({
           classification: 'connected_vocabulary',
@@ -98,7 +108,7 @@ describe('fast-check publication-token adapter', () => {
 
   it('property opaque-runtime-tail-v1 retains terminal and hard-tail privacy', () => {
     fc.assert(
-      fc.property(prefix, compactCore, hardTail, (handlePrefix, core, tail) => {
+      fc.property(prefix, handleCore, hardTail, (handlePrefix, core, tail) => {
         const decision = policy.classify(`${handlePrefix}_${core}${tail}`).snapshot();
         expect(decision).toMatchObject({
           classification: 'opaque_runtime_handle',
