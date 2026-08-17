@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `8`
+- Phase revision: `9`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,12 +24,12 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 7 candidate/review resources are terminal and
+- revision 1 through revision 8 candidate/review resources are terminal and
   settled;
-- the revision 8 replan is owner-authorized from the supported-runtime Unicode
-  database rejection, with a lowered compatibility expectation, Node/toolchain
-  mutation, locator-only exceptions, weakened privacy, and checker-parity-only
-  acceptance explicitly prohibited.
+- the revision 9 replan is owner-authorized from the supported-runtime Unicode
+  punctuation rejection, with a lowered privacy expectation, Node/toolchain
+  mutation, locator-only exceptions, runtime-enumerated corpus, weakened
+  compatibility, and checker-parity-only acceptance explicitly prohibited.
 
 ## Inputs And Evidence
 
@@ -128,6 +128,15 @@ token and locator policies compose that profile instead of maintaining two
 runtime-dependent property expressions. No root runtime, engine, manifest,
 lockfile, CI, or generated-output version is changed.
 
+Revision 9 applies the same version-stability rule to hard-tail punctuation.
+The domain owns the Unicode 17 punctuation projection over the supported
+Unicode 16 baseline, and every composed-tail decision delegates to that
+policy. The deterministic corpus must contain exactly 832 hard-tail punctuation
+code points on both supported Node minors and exercise the fixed 26,688-case
+four-wrapper/eight-locator matrix. A test adapter may enumerate the runtime
+table and add the fixed source-backed delta, but it may not define the domain
+oracle or hide a count mismatch.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -162,6 +171,10 @@ coverage, limitations, candidate identity, validation, and settlement.
 - Node 22.22.0 and Node 22.23.1 produce the same `unicode-connection/v1`
   decision for the fixed Unicode 17 corpus; the 4,699-code-point L/M/N delta,
   including 42 marks, has explicit range/count and primary-source evidence;
+- Node 22.22.0 and Node 22.23.1 produce the same Unicode 17 punctuation
+  decision; the one-code-point punctuation delta, exact 856 punctuation count,
+  exact 832 hard-tail corpus, and 26,688-case fixed privacy matrix have
+  primary-source and regression evidence;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -202,7 +215,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 8 permits one exact candidate after the owner-authorized replan. A
+Revision 9 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -283,6 +296,17 @@ runtime-enumerated test generated only 7,719 cases on 22.22 and a fixed Unicode
 selects a compact domain-owned Unicode 17 delta for all relevant category
 additions—4,699 code points in 27 contiguous ranges—shared by both policies.
 Raising the runtime or lowering the oracle is not an admissible alternative.
+
+Revision 8 stabilized every relevant Unicode 17 connection addition and passed
+the compatibility/maintenance lane on both supported Node minors: 4,699 fixed
+delta decisions and exactly 7,845 locator cases. Its privacy lane nevertheless
+found 12 false negatives in the fixed 26,688-case hard-tail matrix on Node
+22.22.0. Unicode 17 adds `U+10ED0` as `Po`, but the composed-tail branch and
+test corpus both used the runtime `\p{P}` table; HTTP and profile wrappers could
+therefore hide six local-locator forms behind that boundary. Revision 9 selects
+a domain-owned Unicode 17 punctuation projection and exact fixed corpus. A
+Node upgrade, lowered matrix, locator-only exception, or runtime integration is
+not an admissible alternative.
 
 ## Blocked External Policy
 
