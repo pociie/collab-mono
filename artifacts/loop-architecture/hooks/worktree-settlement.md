@@ -163,5 +163,25 @@ generation-baton v1 packet composes its snapshot digest with preflight v4 and
 classifies any older claim evidence without a generation, freeze, exact review,
 and event-wake proof as `legacy_unfenced`.
 
+Settlement v3 also remains byte- and schema-compatible with additive private-
+overlay preparation. The separate overlay packet composes this hook's exact
+snapshot digest and, after writer A releases, re-observes A's generation,
+candidate disposition and release receipt; the current target commit/tree/raw
+dirty digest; active-writer and dirty-owner inventories; every bound path and
+contract state; predecessor, lease and capacity evidence; expiry; and unchanged
+live surfaces. Worker completion, a clean status display, or a wake event does
+not substitute for that re-observation.
+
+Overlay settlement records a terminal disposition plus private scratch/index/
+object/generated-output state, locator invalidation, waiter and lease release,
+process settlement, retained immutable receipts, and unchanged live checkout,
+index, `HEAD`, refs and shared caches. GC remains a separate adapter effect.
+Pending review, promotion, recovery or legal retention denies it; unknown
+locator ownership or private storage outcome is `gc_unknown` and does not
+authorize broad discovery or deletion. The report-only overlay evaluator
+performs no GC, Git mutation, baton acquisition, promotion, acceptance, or
+runtime activation. Disjoint live writers remain a separate future path-lease
+capability.
+
 The hook must not edit source, create a child, transfer ownership, acknowledge
 a Task, stop a terminal, integrate a commit, or remove a worktree.

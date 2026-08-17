@@ -13,6 +13,7 @@ planMatching:
     - Worktree Settlement
     - Interrupted Worktree Recovery
     - Current Or Child Worktree
+    - Private-Overlay Preparation
     - 공유 워크트리
   sourceSectionHints:
     - Worktree
@@ -159,9 +160,11 @@ outputs:
     - generation-fenced physical write-baton report
     - immutable candidate freeze and exact review subject
     - deduplicated waiter and event-driven admission recheck evidence
+    - report-only private-overlay preparation and settlement decision
 
 toolBindings:
   reportOnly:
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py

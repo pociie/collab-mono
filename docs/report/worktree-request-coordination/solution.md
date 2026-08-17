@@ -31,10 +31,12 @@ candidate와 correction provenance는 그대로 보존했다. Correction revisio
 
 사용자가 P-WRC-015의 pending integration disposition을 대체하고 P-WRC-016의
 [Private-Overlay Preparation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)을
-선택했다. 이 planning candidate는 문서와 durable knowledge만 변경한다. Accepted
-baton commit을 rewrite/rebase/integrate하지 않으며 schema, checker, hook,
-`loop.yaml`, governance structure, runtime/source module, root workspace와 registry를
-아직 변경하거나 활성화하지 않는다.
+선택했다. 그 single-phase planning baseline을 보존한 채 기존 shared-worktree owner
+package에 additive private-overlay v1 schema/checker/examples/tests와 report-only
+composition 문서를 구현했다. Accepted baton v1 파일은 byte-for-byte 보존했고
+runtime/source module, root workspace, registry, parent checkout과 parent Run은
+변경하거나 활성화하지 않았다. 새 candidate는 독립 exact commit/tree validation을
+기다리며 self-acceptance, integration 또는 runtime authority가 없다.
 
 ## 선택한 설계
 
@@ -243,10 +245,22 @@ report-only use에서 그대로 readable하며 private overlay proof로 자동 �
 pattern은 `generator_validator`다. 한 changed fingerprint에 한 correction만
 허용하고 반복 fingerprint, 두 번째 reject, unknown forbidden effect/owner/GC,
 scope/criteria/objective change 또는 live-writer 활성화 압력이 있으면 stop/replan한다.
-현재 계획은 `authorityEffect: none`, `report_only`, `not_activated`다.
+현재 implementation candidate는 모든 output을 `authorityEffect: none`,
+`acceptedAsEvidence: false`, `runtimeMutationPerformed: false`,
+`disjointLiveWritersEnabled: false`로 고정한 `report_only`, `not_activated` 상태다.
 Disjoint live writers는 별도 future path-lease capability이며 이 overlay decision,
 schema-valid packet, runtime capability name 또는 passed checker에서 암묵적으로
 활성화되지 않는다.
+
+구현은 closed JSON schema, deterministic Python evaluator, exact-base valid fixture,
+schema-valid stale-base fixture와 28 focused adversarial tests를 기존 owner package에
+추가한다. Evaluator는 canonical sorted set digest, Git base/tree/path/blob/absence와
+governing-contract content digest를 read-only로 재계산하며 prepare/wake/reobserve/
+review/promote/GC/compatibility/correction을 mutually exclusive report로 분류한다.
+어떤 operation도 storage, live checkout/index/ref/object/cache, baton, promotion,
+deletion 또는 runtime state를 생성·변경하지 않는다. Accepted generation-baton v1
+schema/checker/tests/examples는 byte-for-byte 보존하며 새 candidate는 독립 exact
+commit/tree validation 전까지 acceptance나 integration evidence가 아니다.
 
 ## 변경 단위
 
@@ -273,31 +287,31 @@ schema-valid packet, runtime capability name 또는 passed checker에서 암묵�
 - assurance closure: knowledge content/source-set/policy verification을 Phase 5
   선행 gate로 추가하고 별도 activation plan, capability, installation receipt,
   observer와 freshness를 required evidence로 만든 v2 contract
-- private-overlay planning: accepted generation-baton baseline을 변경하지 않고
+- private-overlay implementation: accepted generation-baton v1 파일을 변경하지 않고
   exact base/blob/read/write/contract binding, private materialization, A-settlement
   재관측, deterministic rebase decision, new-generation promotion, immutable review,
-  expiry와 GC/settlement를 한 report-only single-phase plan으로 선택
+  expiry와 GC/settlement를 closed report-only schema/evaluator와 fixtures/tests로 구현
 
 ## 추적 행렬
 
-| 문제      | 구현                                                                                                                | 검증                                                                         | 상태                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
-| P-WRC-001 | canonical session-set와 UI projection 원칙                                                                          | terminal count 비권위 및 digest tests                                        | resolved-for-consumer-scope                             |
-| P-WRC-002 | path/domain/resource overlap evaluator                                                                              | overlap fixtures                                                             | resolved-for-consumer-scope                             |
-| P-WRC-003 | dedicated-loop objective binding/HITL freshness                                                                     | unknown/material/stale decision fixtures                                     | resolved-for-consumer-scope                             |
-| P-WRC-004 | route decision과 per-session disposition                                                                            | conflict/disjoint/successor fixtures                                         | resolved-for-consumer-scope                             |
-| P-WRC-005 | commercial source-analysis와 capability/guarantee 분리                                                              | 공식 provider/coordination source provenance                                 | resolved-for-consumer-scope                             |
-| P-WRC-006 | direct shared checkout 거부, private candidate/broker 경계                                                          | isolation/capability/base/capacity fixtures                                  | resolved-for-consumer-scope                             |
-| P-WRC-007 | intent sequence/path/withdrawal, state-plane 분리, read/write conflict와 convergence                                | stale/loop/withdrawal/read-write/allow fixtures                              | resolved-for-consumer-scope                             |
-| P-WRC-008 | typed graph projection contract, conflict component와 candidate-wave analysis                                       | typed-edge/transitive-component/conflict-free-wave fixtures                  | resolved-for-consumer-scope                             |
-| P-WRC-009 | graph POC schema/kernel, small-graph oracle와 shadow replay                                                         | cycle/drift/overflow/convergence 및 4-case replay                            | resolved-for-consumer-scope                             |
-| P-WRC-010 | pure graph/boundary와 provider-neutral observation envelope, 별도 evidence digest                                   | import/provider substitution/unavailable/digest/raw-field tests              | resolved-for-poc-scope                                  |
-| P-WRC-011 | collector manifest, complete-or-unknown snapshot adapter, overflow fence, recovery/shadow/review/governance checker | 관련 schema와 42개 focused tests                                             | implementation-complete-awaiting-independent-validation |
-| P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                             | implementation-complete-awaiting-independent-validation |
-| P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests              | implementation-complete-awaiting-independent-validation |
-| P-WRC-014 | assurance agent profiles, external issuer policy, bounded governance delegation, orchestration non-authority        | closed schema와 authority/independence/envelope negative tests               | implementation-complete-awaiting-independent-validation |
-| P-WRC-015 | closed generation-baton v1 schema/checker, immutable freeze/review, semantic predecessors와 event waiter            | correction revision 2의 61 focused fixtures plus package/docs/fitness ladder | accepted-report-only-baseline; integration superseded   |
-| P-WRC-016 | exact-bound private overlay, A-settlement 재관측, deterministic disposition, new-generation promotion 계획          | single-phase plan readiness, docs/knowledge/privacy/diff/central fitness     | planning-candidate-not-activated                        |
+| 문제      | 구현                                                                                                                | 검증                                                                         | 상태                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------- |
+| P-WRC-001 | canonical session-set와 UI projection 원칙                                                                          | terminal count 비권위 및 digest tests                                        | resolved-for-consumer-scope                              |
+| P-WRC-002 | path/domain/resource overlap evaluator                                                                              | overlap fixtures                                                             | resolved-for-consumer-scope                              |
+| P-WRC-003 | dedicated-loop objective binding/HITL freshness                                                                     | unknown/material/stale decision fixtures                                     | resolved-for-consumer-scope                              |
+| P-WRC-004 | route decision과 per-session disposition                                                                            | conflict/disjoint/successor fixtures                                         | resolved-for-consumer-scope                              |
+| P-WRC-005 | commercial source-analysis와 capability/guarantee 분리                                                              | 공식 provider/coordination source provenance                                 | resolved-for-consumer-scope                              |
+| P-WRC-006 | direct shared checkout 거부, private candidate/broker 경계                                                          | isolation/capability/base/capacity fixtures                                  | resolved-for-consumer-scope                              |
+| P-WRC-007 | intent sequence/path/withdrawal, state-plane 분리, read/write conflict와 convergence                                | stale/loop/withdrawal/read-write/allow fixtures                              | resolved-for-consumer-scope                              |
+| P-WRC-008 | typed graph projection contract, conflict component와 candidate-wave analysis                                       | typed-edge/transitive-component/conflict-free-wave fixtures                  | resolved-for-consumer-scope                              |
+| P-WRC-009 | graph POC schema/kernel, small-graph oracle와 shadow replay                                                         | cycle/drift/overflow/convergence 및 4-case replay                            | resolved-for-consumer-scope                              |
+| P-WRC-010 | pure graph/boundary와 provider-neutral observation envelope, 별도 evidence digest                                   | import/provider substitution/unavailable/digest/raw-field tests              | resolved-for-poc-scope                                   |
+| P-WRC-011 | collector manifest, complete-or-unknown snapshot adapter, overflow fence, recovery/shadow/review/governance checker | 관련 schema와 42개 focused tests                                             | implementation-complete-awaiting-independent-validation  |
+| P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                             | implementation-complete-awaiting-independent-validation  |
+| P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests              | implementation-complete-awaiting-independent-validation  |
+| P-WRC-014 | assurance agent profiles, external issuer policy, bounded governance delegation, orchestration non-authority        | closed schema와 authority/independence/envelope negative tests               | implementation-complete-awaiting-independent-validation  |
+| P-WRC-015 | closed generation-baton v1 schema/checker, immutable freeze/review, semantic predecessors와 event waiter            | correction revision 2의 61 focused fixtures plus package/docs/fitness ladder | accepted-report-only-baseline; integration superseded    |
+| P-WRC-016 | exact-bound private overlay, A-settlement 재관측, deterministic disposition, new-generation promotion contract      | closed schema/evaluator, valid/stale fixtures와 28 focused adversarial tests | implementation-candidate-awaiting-independent-validation |
 
 ## 호환성과 마이그레이션
 
@@ -383,6 +397,12 @@ runtime admission과 activation evidence가 필요한 future capability다.
   재관측, deterministic disposition, new-generation promotion, immutable review,
   expiry와 GC를 한 executable phase로 계획했으며 구현과 activation은 시작하지
   않았다.
+- 2026-08-18: 선택된 single-phase plan을 closed private-overlay v1 schema,
+  deterministic report-only evaluator, valid/stale-base fixtures와 28 focused
+  adversarial tests로 구현했다. Existing owner loop/contract/hooks/knowledge만
+  composition을 설명하도록 갱신했고 accepted generation-baton v1 파일,
+  runtime/source, workspace/registry와 parent surfaces는 변경하지 않았다. Exact
+  candidate는 독립 commit/tree validation 대기 상태다.
 
 ## POC 검토 결과
 
@@ -479,6 +499,20 @@ commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며
   boundary의 일관성만 검증하며 overlay schema/adapter/materialization, mutation
   interception, wake delivery, atomic generation promotion, independent review,
   GC, integration, disjoint-live-writer path lease 또는 activation evidence가 아니다.
+- private-overlay preparation implementation candidate: 새 evaluator 28 focused
+  adversarial tests, generation-baton 61 tests, preflight 44 tests와 settlement
+  29 tests, pass. Closed schema는 strict AJV 2020-12 compile을 통과했고 valid와
+  invalid-stale-base example은 둘 다 schema-valid하며 evaluator가 각각
+  `preparation_candidate`와 `stale`를 반환했다. Strict loop package와 artifacts/
+  plan/report link checks는 issues 0, warnings 0이고 plan readiness는 모든 concept
+  coverage true/findings 없음이었다. Artifact knowledge 47 pages, environment-
+  secret privacy, focused Prettier, `git diff --check`와 `npm run fitness`도 pass.
+  Repository-compatible sibling dependency tree는 validation 중에만 read-only
+  symlink로 노출했고 task-private Turbo cache와 symlink를 모두 제거했다. 이
+  matrix는 supplied evidence의 deterministic report-only classification만 검증하며
+  storage adapter, complete mutation interception, event delivery, generation
+  acquisition/promotion, GC deletion, independent acceptance, integration, runtime
+  activation 또는 disjoint-live-writer path lease를 증명하지 않는다.
 - active-work operation unit/schema: 151 tests, pass. Strict AJV 2020-12 compile,
   typed-edge, transitive-component, conflict-free-wave, session-order, structural
   fail-closed, exhaustive SCC, bounded independent-wave, provider substitution,

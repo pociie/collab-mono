@@ -111,6 +111,26 @@ An unsettled semantic predecessor still denies write admission, but it may
 register one deduplicated `semantic_predecessor_settled` waiter so canonical
 settlement can trigger full preflight recomputation.
 
+Private-overlay preparation composes preflight by digest; it does not add a
+second live writer decision to this hook. Before report-only preparation, bind
+the exact preflight base commit/tree, canonical path/blob-or-absence read/write
+sets, semantic domains, governing contracts, generated-output policy,
+predecessors, path-lease observations, private materialization boundary,
+expiry, and forbidden-effect receipts into the separate
+[`private-overlay-preparation/v1`](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)
+packet. An overlay locator, path lease, matching wake event, or
+`preparation_candidate` report cannot produce `allow_single_writer` or any
+other write admission.
+
+After live writer A settles, rerun settlement and this preflight against the
+current target before considering overlay promotion. A separately authorized
+integration owner must then acquire exactly the next generation and revalidate
+the entire overlay subject before mutation. The overlay checker cannot perform
+that acquisition or promotion. The current repository has no accepted runtime
+adapter for private storage, complete mutation interception, leases, wake
+delivery, promotion, or GC, and this documentation does not enable disjoint
+live writers.
+
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).
 Its current input schema is v4. Version 3 remains readable but cannot prove

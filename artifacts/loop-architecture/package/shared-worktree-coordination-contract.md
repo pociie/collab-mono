@@ -255,6 +255,88 @@ The closed schema is
 and the deterministic report-only evaluator is
 [`check_generation_fenced_write_baton.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py).
 
+## Additive Private-Overlay Preparation
+
+The closed
+[`private-overlay-preparation/v1`](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)
+packet is an additive, report-only preparation contract. It does not alter or
+migrate generation-baton v1, preflight v4, settlement v3, or request-
+coordination v1 evidence. A serialized generation-baton v1 record remains
+readable for its existing purpose, but it is `overlay_unproven` whenever a
+private overlay is required and the complete overlay packet is absent.
+
+An overlay preparer is not a second physical-checkout writer. Its immutable
+subject binds the objective and assignment revisions, base commit/tree, every
+canonical repository-relative path and base blob/mode or explicit absence,
+desired state, exact read/write sets, semantic domains, governing-contract
+path/blob/content SHA-256 values, generated-output policies, predecessors, path
+leases, and their canonical sorted digests. It also binds a content-free opaque
+locator, observed lowercase SHA-256, materialization boundary, absolute expiry,
+invalidation evidence, forbidden-effect receipts, and settlement/GC policy.
+The locator and digest reveal neither overlay bytes nor the runtime-private
+locator-to-storage mapping and grant no authority.
+
+Preparation may describe only assignment-private `private_scratch_tree` or
+`private_git_index` materialization. A private Git index requires its writable
+object directory to be private and may use the shared repository object
+database only as a read-only alternate. The preparer must not address or mutate
+the live checkout, live index, `HEAD`, refs, shared Git objects, shared build or
+package/editor caches, or undeclared generated outputs. Unknown or changed
+effects produce containment; the deterministic
+[`check_private_overlay_preparation.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py)
+never creates storage, writes Git, obtains a baton, promotes, deletes, or
+activates runtime behavior.
+
+Every overlay has a bounded lifetime and is invalidated by objective or
+assignment replacement, base/criteria/contract/predecessor/lease drift,
+locator loss, expiry, or unknown effects. A waiter is unique to the exact
+assignment, lease/predecessor subject, condition, generation, and evidence
+cursor. Duplicate, stale, out-of-order, or unrelated events leave it waiting;
+a matching event requests settlement and admission recomputation only.
+
+After live writer A settles and releases, overlay B re-observes A's generation,
+disposition and release receipt; the exact target commit/tree/dirty digest and
+owner inventories; every bound target path/blob or absence; current contract,
+predecessor and lease state; capacity; and forbidden-effect evidence. The
+report selects exactly one disposition in this precedence:
+
+1. `no_op` when all desired post-images already match and no semantic,
+   contract, generated-effect, rename, textual, or intended-behavior conflict
+   remains;
+2. `fast_forward` when the target is the base or all intervening path/read/
+   domain/contract/generated/predecessor evidence is disjoint;
+3. `stale` when required objects, ancestry, ownership, criteria, or lifecycle
+   evidence is missing or invalid;
+4. `three_way_rebase` only for one complete, deterministic, conflict-free
+   private result; or
+5. `conflict` for textual, rename/delete, read/write, semantic, contract,
+   generated-effect, or intended-behavior collision.
+
+A textual merge cannot compensate for semantic or governing-contract conflict.
+The conflict report preserves opaque subject refs and digests and routes the
+decision to semantic and integration owners. At most one correction may create
+a new immutable assignment/overlay/review subject after an independently
+changed failure fingerprint. A repeated fingerprint, changed criteria, or a
+second rejection stops for replan.
+
+Promotion is never performed by private preparation. It first requires an
+unexpired frozen overlay, independent read-only review by someone other than
+the preparer or integration owner, A-settlement re-observation, and available
+review/integration capacity. A separately authorized owner reruns settlement
+and preflight, acquires exactly the next live-write generation, and revalidates
+all target/binding/effect evidence before mutation. Drift stops or contains the
+generation. Any resulting live candidate is a new immutable generation-baton
+subject and requires a new review; the overlay review is not copied forward.
+
+GC is a separate adapter effect after terminal disposition and requires closed
+review/promotion/recovery/legal-retention predecessors, settled leases and
+predecessors, known locator ownership, current policy, and unchanged live
+surfaces. Unknown private storage disposition remains `gc_unknown`; it never
+authorizes a broad scan or deletion. The repository currently supplies no
+accepted storage, interception, lease, event, promotion, recovery, or GC
+adapter. Disjoint live writers are a separate future path-lease capability and
+are not enabled by this overlay contract.
+
 ## Cross-Worktree Conflict Domains
 
 Ownership is evaluated at two levels:

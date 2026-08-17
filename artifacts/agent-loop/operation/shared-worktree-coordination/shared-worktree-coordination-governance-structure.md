@@ -13,13 +13,18 @@ leaf-to-direct-parent, and never delivers externally.
 artifacts/agent-loop/operation/shared-worktree-coordination/
   examples/generation-fenced-write-baton.valid.json
   examples/generation-fenced-write-baton.invalid-stale-generation.json
+  examples/private-overlay-preparation.valid.json
+  examples/private-overlay-preparation.invalid-stale-base.json
   loop.yaml
   shared-worktree-coordination-governance-structure.md
   schemas/generation-fenced-write-baton.schema.json
+  schemas/private-overlay-preparation.schema.json
   schemas/shared-worktree-preflight.schema.json
   schemas/worktree-settlement.schema.json
   scripts/check_generation_fenced_write_baton.py
   scripts/test_check_generation_fenced_write_baton.py
+  scripts/check_private_overlay_preparation.py
+  scripts/test_check_private_overlay_preparation.py
   scripts/shared_worktree_preflight.py
   scripts/test_shared_worktree_preflight.py
   scripts/worktree_settlement.py
@@ -44,6 +49,9 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
 - [Generation-Fenced Write Baton Schema](schemas/generation-fenced-write-baton.schema.json)
 - [Valid Generation-Baton Example](examples/generation-fenced-write-baton.valid.json)
 - [Stale-Generation Example](examples/generation-fenced-write-baton.invalid-stale-generation.json)
+- [Private-Overlay Preparation Schema](schemas/private-overlay-preparation.schema.json)
+- [Valid Private-Overlay Example](examples/private-overlay-preparation.valid.json)
+- [Stale-Base Private-Overlay Example](examples/private-overlay-preparation.invalid-stale-base.json)
 - [Preflight Schema](schemas/shared-worktree-preflight.schema.json)
 - [Worktree Settlement Schema](schemas/worktree-settlement.schema.json)
 - [Worktree Lifecycle And Settlement Protocol](skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md)
@@ -73,6 +81,14 @@ integration backlog digests, review/integration capacity, waiter cursor,
 wake-event sequence, and path/domain/contract parent-drift evidence. Raw owner
 proof, prompt content, transcripts, secrets, runtime handles, terminal
 identifiers, and absolute local paths remain outside the tracked packet.
+
+Private-overlay discovery is additive. It binds the exact base commit/tree,
+path/blob-or-absence set, canonical read/write/domain/contract/generated-policy/
+predecessor/lease digests, opaque locator and SHA-256, private materialization
+boundary, absolute expiry, forbidden-effect receipts, A-settlement target
+re-observation, immutable review, and GC settlement. Overlay bytes, storage
+mapping, prompts, transcripts, secrets, runtime handles, and absolute local
+paths remain outside tracked evidence.
 
 ## Role Separation
 
@@ -109,6 +125,20 @@ read-only review binding after writer release, closed validator eligibility,
 settled semantic predecessors for writes, backlog/capacity backpressure, and
 deduplicated event-driven wake. Every report fixes
 `authorityEffect: none` and `acceptedAsEvidence: false`.
+
+The additive private-overlay evaluator is also report-only. An overlay preparer
+is not a second physical-checkout writer: it may describe private scratch or a
+private Git index/object directory, but any live checkout/index/`HEAD`/ref,
+shared object database/cache, or undeclared generated-output effect contains
+the attempt. A matching lease/predecessor wake event only requests settlement
+and admission recomputation. Promotion remains a separate integration-owner
+operation after a newly acquired live-write generation and full revalidation.
+This package has no accepted runtime adapter for storage, interception, leases,
+event delivery, promotion, or GC.
+
+Disjoint live physical writers are a separate future path-lease capability.
+Neither an overlay record nor the current lease observation enables that mode,
+and `sharedWriterLimit: 1` remains unchanged.
 
 Paths are canonical repository-relative POSIX identities. The packet never
 normalizes aliases into equality: absolute paths, backslashes, `.` or `..`
@@ -148,6 +178,13 @@ contracts, and integration ordering are explicit.
 For generation-aware work, the same exit also requires a closed baton packet
 whose baseline and preflight digests match this classification. A schema-valid
 packet is still report-only and does not acquire the baton.
+
+Report-only private preparation may precede a live writer only when the closed
+overlay packet proves exact bindings, private materialization, unchanged live
+surfaces, and current lifecycle evidence. It neither consumes nor creates a
+generation. After writer A settles, the overlay must re-observe the current
+target and select exactly one of `no_op`, `fast_forward`, `stale`,
+`three_way_rebase`, or `conflict` before any promotion request.
 
 ### Phase 2 — Implement In Child Worktrees
 
@@ -211,6 +248,9 @@ private reasoning.
   ownership rules.
 - Generation-baton strength: closed schema and deterministic report-only
   evaluator; no atomic registry, mutation interception, or runtime activation.
+- Private-overlay strength: closed additive schema and deterministic report-only
+  evaluator; no storage adapter, path-lease enforcement, mutation interception,
+  live generation acquisition, promotion, deletion, or runtime activation.
 - Promotion: fixture-complete checker, two successful isolated runs, and an
   explicit hard-gate decision.
 - Waivers: named owner, bounded duration, exact paths, reason, and compensating
@@ -229,12 +269,13 @@ sufficient-proof and repeated CAS polling with monotonic generation,
 freeze/review binding, and event-driven waiting. Its ref, policy, schemas, and
 mutation script are not imported.
 
-The first generation-baton implementation candidate,
-`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
-`5523022a3aa7292748e687c071679f0605897170`, was independently rejected. The
-current bounded writer is correction assignment revision 2; it preserves that
-commit and creates a new immutable candidate and review subject. Another
-equivalent correction is not implicit.
+The generation-baton correction candidate
+`68b5331e1326222f49431f671da642f9b93feb21` / tree
+`624912afbe3ca1cc53b43b0b065ec57edc5b48cd` passed its exact independent
+validation and is the preserved v1 report-only baseline. Its five schema,
+checker, test, and fixture files remain byte-identical in the private-overlay
+slice. The earlier rejected candidate and correction provenance also remain
+immutable; no candidate is rewritten by this additive contract.
 
 ## Reporting Expectations
 
@@ -268,3 +309,14 @@ python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/chec
 
 The evaluator observes candidate decisions only. It never mutates Git, stores a
 claim, wakes a runtime writer, accepts review evidence, or performs integration.
+
+Evaluate private-overlay preparation separately:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py \
+  --repo-root . --input <private-overlay-input.json> --format markdown
+```
+
+This evaluator creates no storage, lease, Git object, baton, promotion,
+deletion, acceptance, or runtime activation. Its output remains decision
+support with `authorityEffect: none`.
