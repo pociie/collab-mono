@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `6`
+- Phase revision: `7`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,13 +24,12 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 5 candidate/review resources are terminal and
+- revision 1 through revision 6 candidate/review resources are terminal and
   settled;
-- the revision 6 replan is owner-authorized from the duplicate boundary-owner
-  compatibility rejection and the enclosing-URI-span privacy rejection, with
-  outer-URI locator suppression, duplicate Unicode boundary classes, weakened
-  safe-file coverage, and checker-parity-only acceptance explicitly
-  prohibited.
+- the revision 7 replan is owner-authorized from the final generic POSIX slash
+  compatibility rejection, with partial Unicode category expressions, a broad
+  parser refactor, weakened nested-tail privacy, and checker-parity-only
+  acceptance explicitly prohibited.
 
 ## Inputs And Evidence
 
@@ -115,6 +114,13 @@ enclosing HTTP/profile URI. A safe file parameter nested in a URI remains
 compatible, while a later colon-delimited POSIX, Unicode POSIX, file URI,
 drive, root-backslash, UNC-backslash, or UNC-slash tail remains visible.
 
+Revision 7 closes the remaining generic POSIX slash escape from that owner.
+Previous-code-point and repository-prefix decisions must use the injected
+identifier policy, including `Mark`, every `Connector_Punctuation`, astral
+letters, and the existing hyphen rule. The correction is limited to the final
+slash/repository-relative branch and branch-isolated tests; it does not replace
+the bounded model with a general path parser.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -143,6 +149,9 @@ coverage, limitations, candidate identity, validation, and settlement.
 - the source contains one domain-owned identifier-continuation declaration and
   every exact-assignment, direct-locator, and composed-tail boundary delegates
   to it;
+- the generic POSIX slash and repository-prefix branch delegates to the same
+  policy with code-point-aware lookup, and the independent 7,845-case
+  compatibility probe has no false positives;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -183,7 +192,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 6 permits one exact candidate after the owner-authorized replan. A
+Revision 7 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -241,6 +250,18 @@ locator after `next=file:/docs/start`. Revision 6 therefore centralizes the
 boundary predicate structurally and gives specific safe spans precedence over
 outer reference containers; weakening safe-file compatibility or local-tail
 privacy is not an admissible alternative.
+
+Revision 6 centralized the assignment, direct-locator, and composed-tail
+boundary policy and closed every known nested-span privacy miss: independent
+review passed 26,688 nested-tail combinations and all 7,040 later assignments.
+Both reviewers nevertheless reproduced the same remaining compatibility gap.
+The final generic POSIX slash branch still used a local `Letter|Number` test and
+the repository-prefix grammar still repeated a narrower character set. An
+independent 7,845-case probe found 29 false positives for combining marks and
+non-ASCII connector punctuation, and a branch-isolated spy observed no calls
+to the injected policy. Revision 7 selects the reviewers' narrow alternative:
+delegate only those two decisions to the existing code-point-aware policy and
+retain all accepted privacy matrices unchanged.
 
 ## Blocked External Policy
 
