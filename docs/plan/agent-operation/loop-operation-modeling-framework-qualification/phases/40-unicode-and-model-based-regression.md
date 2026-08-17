@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `5`
+- Phase revision: `6`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,12 +24,13 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 4 candidate/review resources are terminal and
+- revision 1 through revision 5 candidate/review resources are terminal and
   settled;
-- the revision 5 replan is owner-authorized from the safe-file-span privacy and
-  Unicode connector compatibility rejections, with whole-token masking,
-  overlapping partial-match suppression, suffix-key matching, and checker-
-  parity-only acceptance explicitly prohibited.
+- the revision 6 replan is owner-authorized from the duplicate boundary-owner
+  compatibility rejection and the enclosing-URI-span privacy rejection, with
+  outer-URI locator suppression, duplicate Unicode boundary classes, weakened
+  safe-file coverage, and checker-parity-only acceptance explicitly
+  prohibited.
 
 ## Inputs And Evidence
 
@@ -106,6 +107,14 @@ later colon or bare percent boundary. A protected span may suppress only a
 locator match fully contained by that span; partial overlap cannot hide a later
 drive, file, UNC, POSIX, explicit-assignment, or hard-tail locator.
 
+Revision 6 makes that predicate the structural owner rather than a documented
+claim: assignment and direct-locator scanners must call the same boundary
+policy and may not repeat its Unicode class. Locator suppression is decided by
+the most specific safe span (`file_parameter` or `pattern`), never merely by an
+enclosing HTTP/profile URI. A safe file parameter nested in a URI remains
+compatible, while a later colon-delimited POSIX, Unicode POSIX, file URI,
+drive, root-backslash, UNC-backslash, or UNC-slash tail remains visible.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -128,6 +137,12 @@ coverage, limitations, candidate identity, validation, and settlement.
 - the 7,040-case safe-file/later-assignment matrix, all Unicode connector-
   punctuation prefixes, and the minimized colon, drive, and percent tails have
   no false negative or false positive;
+- the independent 96-case nested-span containment matrix has no false
+  negatives, including HTTP and profile wrappers, colon delimiters, and every
+  selected locator form;
+- the source contains one domain-owned identifier-continuation declaration and
+  every exact-assignment, direct-locator, and composed-tail boundary delegates
+  to it;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -168,7 +183,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 5 permits one exact candidate after the owner-authorized replan. A
+Revision 6 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -214,6 +229,18 @@ partially overlapping drive/file matches were suppressed; seven percent-tail
 locators were also hidden. Revision 5 unifies the identifier predicate, narrows
 the safe span, requires full containment for suppression, and promotes those
 minimal cases into fixed and generated regressions.
+
+Revision 5 passed all previously declared behavioral matrices, including the
+7,040 later-assignment cases and Unicode connector coverage, but both exact-
+candidate reviewers rejected it. Compatibility inspection found that the
+assignment and direct-locator regular expressions repeated the Unicode
+continuation class instead of delegating to the claimed single owner. Privacy
+inspection then found 14 false negatives in a 96-case nested-span matrix: an
+outer HTTP/profile URI span fully contained and suppressed a later local
+locator after `next=file:/docs/start`. Revision 6 therefore centralizes the
+boundary predicate structurally and gives specific safe spans precedence over
+outer reference containers; weakening safe-file compatibility or local-tail
+privacy is not an admissible alternative.
 
 ## Blocked External Policy
 
