@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,9 +24,11 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 candidate and correction review resources are terminal and settled;
-- the revision 2 replan is owner-authorized from the second privacy rejection,
-  with whole-token masking explicitly prohibited.
+- revision 1 and revision 2 candidate/review resources are terminal and
+  settled;
+- the revision 3 replan is owner-authorized from the span-assignment rejection,
+  with whole-token masking and checker-parity-only acceptance explicitly
+  prohibited.
 
 ## Inputs And Evidence
 
@@ -80,6 +82,12 @@ assignments, and composed local tails. Balanced delimiters stay compatible;
 unmatched delimiters and Unicode punctuation before an absolute locator are
 privacy boundaries. Lists may describe delimiter pairing, but they may not be
 used as a substitute for the Unicode punctuation category or span semantics.
+
+Revision 3 treats `cwd`, `dir`, `directory`, `file`, `filepath`, `home`,
+`local`, `path`, `root`, `source`, and `uri` as explicit local-assignment keys
+for both `=` and `:` forms when followed by absolute locator syntax. The parser
+must distinguish that assignment grammar from a non-local parameter whose
+value happens to begin with `file:/`, such as `next=file:/docs/start`.
 
 ## Observation
 
@@ -137,7 +145,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 2 permits one exact candidate after the owner-authorized replan. A
+Revision 3 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -153,6 +161,14 @@ combinations at exact correction fingerprint
 Compatibility accepted its declared matrix, but privacy rejection controls the
 combined decision. Revision 2 therefore selects the span-aware alternative and
 retains the narrower/removal alternative only as rollback.
+
+Revision 2 closed the delimiter and punctuation-tail boundary and passed its
+privacy lane, but its independent compatibility/maintenance lane found 35
+false negatives in a 66-case adversarial assignment matrix. The missing
+`source` key and colon-form assignment grammar affected HTTP, profile, and query
+spans; the held checker shared the gap. Revision 3 therefore makes the domain
+assignment boundary stronger than the held comparison where privacy requires
+it, while preserving the accepted safe-reference matrix.
 
 ## Blocked External Policy
 

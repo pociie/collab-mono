@@ -28,7 +28,7 @@ advance, release, or reinterpret any of its phases.
 |    10 | responsibility and adoption fence    | [10-responsibility-and-adoption-fence.md](phases/10-responsibility-and-adoption-fence.md)       | completed   |
 |    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | completed   |
 |    30 | phase topology and policy separation | [30-phase-topology-and-policy-separation.md](phases/30-phase-topology-and-policy-separation.md) | completed   |
-|    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | selected r2 |
+|    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | selected r3 |
 |    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | planned     |
 
 Only a digest-bound transition record may complete a phase and select the exact
