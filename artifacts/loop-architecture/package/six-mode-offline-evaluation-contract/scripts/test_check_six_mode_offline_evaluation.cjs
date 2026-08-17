@@ -253,11 +253,19 @@ test('ordinary web and repository-relative locators are not treated as local pat
     'https://example.com/reference/C:/docs/start',
     'https://example.com/search?next=file:/docs/start',
     'https://example.com/reference/a(b)/c',
+    "https://example.com/author's/reference",
+    "profile://example/team's/reference",
     'package(name)/subpath',
     '(draft)/example.md',
     'package[name]/subpath',
     'package{name}/subpath',
     'docs/(draft)/example.md',
+    'docs/（draft）/example.md',
+    'docs/［draft］/example.md',
+    'docs/【draft】/example.md',
+    'docs/《draft》/example.md',
+    'docs/「draft」/example.md',
+    'docs/『draft』/example.md',
     '50%/50%',
     '(1)/2',
     'pattern:/example/',
@@ -336,6 +344,8 @@ test('explicit local assignments reject every supported locator form inside URI 
     for (const value of values) {
       for (const assignment of [
         `https://example.com/docs?${key}=${value}`,
+        `https://example.com/docs/${key}=${value}`,
+        `https://example.com/docs。${key}=${value}`,
         `query:next=/docs/start?${key}=${value}`,
       ]) {
         assert.ok(
@@ -344,6 +354,56 @@ test('explicit local assignments reject every supported locator form inside URI 
         );
       }
     }
+  }
+});
+
+test('unmatched opening delimiters expose later URI-local tails', () => {
+  const openingDelimiters = [
+    '(',
+    '[',
+    '{',
+    '<',
+    '（',
+    '［',
+    '｛',
+    '【',
+    '〔',
+    '〈',
+    '《',
+    '「',
+    '『',
+  ];
+  const balancedPairs = [
+    ['(', ')'],
+    ['[', ']'],
+    ['{', '}'],
+    ['<', '>'],
+    ['（', '）'],
+    ['［', '］'],
+    ['｛', '｝'],
+    ['【', '】'],
+    ['〔', '〕'],
+    ['〈', '〉'],
+    ['《', '》'],
+    ['「', '」'],
+    ['『', '』'],
+  ];
+
+  for (const opening of openingDelimiters) {
+    assert.equal(
+      containsAbsoluteLocalLocator(`https://example.com/docs${opening}/arbitrary/root`),
+      true,
+      `expected unmatched opening delimiter to expose a local tail: ${opening}`,
+    );
+  }
+  for (const [opening, closing] of balancedPairs) {
+    assert.equal(
+      containsAbsoluteLocalLocator(
+        `https://example.com/docs${opening}/repository/relative${closing}/reference`,
+      ),
+      false,
+      `expected matched URI delimiters to remain compatible: ${opening}${closing}`,
+    );
   }
 });
 

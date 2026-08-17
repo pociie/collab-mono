@@ -98,7 +98,7 @@ The following are prohibited:
 - offline evidence is presented as live/runtime calibration;
 - source, owner, authority, privacy, exact candidate, or settlement state is
   unknown;
-- one revision 6 fingerprint is rejected, an equivalent fingerprint repeats
+- one revision 7 fingerprint is rejected, an equivalent fingerprint repeats
   within a later approved revision, or a later phase reaches its declared
   rejection limit;
 - independent validation cannot be separated from candidate authorship at the

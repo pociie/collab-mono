@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-scope-replan-and-runtime-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md`
-- Phase revision: `6`
+- Phase revision: `7`
 - Owner: `six-mode-contract-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-offline-routing-corpus-and-evaluation`
@@ -18,21 +18,21 @@ Select a supplemental non-runtime plan, freeze the accepted inputs, establish a
 machine-checkable runtime fence, and prepare the reusable offline evaluation
 contract without changing or completing the held predecessor roadmaps.
 
-Revision 6 preserves the three rejected revision 1 candidates plus the rejected
-revision 2 through 5 candidates with their findings. It consumes the explicit
-instruction to continue all bounded non-runtime work and owns only the grammar
-findings from revision 5: explicit local assignment values are classified
-independently of URI/query spans, hard or unmatched punctuation separates a
-later local tail without a root-name allowlist, and balanced single- or
-multi-segment relative paths remain compatible. It does not reopen resolved
-routing, scope, candidate-base, credential, runtime-handle, or authority
-bindings.
+Revision 7 preserves the three rejected revision 1 candidates plus the rejected
+revision 2 through 6 candidates with their findings. It consumes the explicit
+instruction to continue all bounded non-runtime work and owns only the new
+revision 6 findings: every non-alphanumeric boundary may introduce an explicit
+local assignment, an unmatched opening delimiter separates a later local tail,
+balanced Unicode-delimited relative paths and apostrophe-bearing URI text remain
+compatible, and transition evidence is regenerated for the active revision. It
+does not reopen resolved routing, scope, candidate-base, credential,
+runtime-handle, or authority bindings.
 
 ## Entry Gate
 
 - the accepted input commit/tree and both predecessor acceptance receipts are
   resolvable;
-- the revision 1 exhaustion, revision 2 through 5 rejections, and revision 6 HITL
+- the revision 1 exhaustion, revision 2 through 6 rejections, and revision 7 HITL
   activation records are exact, current, and preserve the prior history;
 - the worktree settlement decision permits exactly one writer;
 - Git status is clean at the recorded checkpoint;
@@ -63,10 +63,11 @@ bindings.
   boundaries;
 - correct stale local Orca status projection without changing Git authority.
 
-Revision 6 narrows mutation to this phase/roadmap decision text, the offline
-evaluation checker's explicit-assignment, non-local-span-tail, and balanced
-relative-path classifiers, and their focused privacy and compatibility
-regression matrices.
+Revision 7 narrows mutation to this phase/roadmap decision text, the offline
+evaluation checker's assignment-boundary, unmatched-opening-delimiter,
+Unicode-balanced-relative-path, and apostrophe-bearing URI classifiers, their
+focused privacy and compatibility regression matrices, and private
+active-revision settlement projections.
 The revision must not change the accepted routing predicates, case semantics,
 schema, scope-policy allow/deny paths, accepted base binding, or successor-owned
 evidence.
@@ -87,8 +88,8 @@ evidence.
 - one `contract_writer` in the current settled dedicated worktree;
 - independent read-only `privacy_adversarial_review`, `compatibility_review`,
   and `phase_authority_review` after one immutable candidate exists;
-- one bounded revision 6 correction for the four approved privacy and
-  compatibility fingerprints;
+- one bounded revision 7 correction for the approved privacy, compatibility,
+  prose, and settlement fingerprints;
 - one `transition_only` task after exact-candidate validation and settlement.
 
 ## Execution Contract
@@ -118,9 +119,10 @@ handles and absolute local paths in private state only.
 - POSIX and Windows roots, Unicode POSIX locators, label-adjacent known local
   roots, arbitrary root names after token boundaries, single-slash `file:`
   locators, network paths, and explicit local-locator keys are rejected;
-- HTTP(S) URLs including IPv6/query/fragment path text, repository-relative
-  paths, package subpaths, spaced or unspaced ratios, query references, and
-  non-locator pattern syntax remain accepted by the privacy fence;
+- HTTP(S) URLs including IPv6/query/fragment and apostrophe-bearing path text,
+  repository-relative paths including balanced Unicode delimiters, package
+  subpaths, spaced or unspaced ratios, query references, and non-locator pattern
+  syntax remain accepted by the privacy fence;
 - explicit local assignments inside an HTTP(S) token remain rejected, and all
   documented runtime handle prefixes are rejected;
 - no `apps/**`, runtime, root manifest, CI, deployment, or environment path is
@@ -139,7 +141,7 @@ worktree ownership, stale lifecycle evidence, or exhausted retry limits.
 Require HITL for any request to alter predecessor transitions, release a runtime
 hold, waive a denied path, change authority or public compatibility, accept
 residual privacy risk, proceed without an independent validator, or create a
-second revision 4 implementation attempt.
+second revision 7 implementation attempt.
 
 ## Worker Settlement
 
@@ -164,11 +166,12 @@ candidate is materialized.
 
 ## Retry And Replan
 
-Revision 1 is closed with three preserved rejections. Revisions 2 through 5 are
-each closed with one rejected candidate. Revision 6 permits one implementation
-candidate for the approved grammar-level span-tail fingerprints. Any rejected
-revision 6 candidate closes this revision and requires a new phase revision and
-HITL; do not translate the rejection into an equivalent Task.
+Revision 1 is closed with three preserved rejections. Revisions 2 through 6 are
+each closed with one rejected candidate. Revision 7 permits one implementation
+candidate for the approved boundary, delimiter, compatibility, prose, and
+settlement fingerprints. Any rejected revision 7 candidate closes this revision
+and requires a new phase revision and HITL; do not translate the rejection into
+an equivalent Task.
 
 ## Blocked External Policy
 

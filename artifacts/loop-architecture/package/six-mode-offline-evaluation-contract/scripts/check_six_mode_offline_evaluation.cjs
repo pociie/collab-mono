@@ -336,15 +336,15 @@ function validateCandidateBase(base, repoRoot = REPOSITORY_ROOT, policy = SCOPE_
   return findings;
 }
 
-const URI_URL_SPAN_PATTERN = /(?:https?|profile):\/\/[^\s"'`]+/giu;
+const URI_URL_SPAN_PATTERN = /(?:https?|profile):\/\/[^\s"`]+/giu;
 const PATTERN_LITERAL_PREFIX_PATTERN = /(?:pattern|regex)\s*:\s*/giu;
 const QUERY_REFERENCE_PREFIX_PATTERN =
   /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
 const LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN =
-  /(?:[?&#;,():]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:)?\s*$/iu;
+  /(?:^|[^\p{L}\p{N}])(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:)?\s*$/iu;
 const LOCAL_ASSIGNMENT_VALUE_PATTERN =
-  /(?:[?&#;,():]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:\/+|[A-Za-z]:[\\/]|\\\\[^\\/\s"'`]+[\\/]|\\[^\\/\s"'`]+[\\/]|\/)/giu;
-const REPOSITORY_PREFIX_BREAK_PATTERN = /[\s"'`,;:?&#=<>|]/u;
+  /(?:^|[^\p{L}\p{N}])(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:\/+|[A-Za-z]:[\\/]|\\\\[^\\/\s"'`]+[\\/]|\\[^\\/\s"'`]+[\\/]|\/)/giu;
+const REPOSITORY_PREFIX_BREAK_PATTERN = /[\s"'`,;:?&#=|]/u;
 const KNOWN_LOCAL_ROOTS = new Set([
   'etc',
   'home',
@@ -471,19 +471,24 @@ function startsKnownLocalRoot(value, index) {
 }
 
 function relativePathDelimitersAreBalanced(value) {
-  const openings = new Set(['(', '[', '{']);
-  const pairs = new Map([
-    [')', '('],
-    [']', '['],
-    ['}', '{'],
-  ]);
   const stack = [];
   for (const character of value) {
-    if (openings.has(character)) stack.push(character);
-    if (!pairs.has(character)) continue;
-    if (stack.pop() !== pairs.get(character)) return false;
+    if (OPENING_DELIMITER_PAIRS.has(character)) {
+      stack.push(character);
+      continue;
+    }
+    if (!CLOSING_DELIMITER_PAIRS.has(character)) continue;
+    if (stack.pop() !== CLOSING_DELIMITER_PAIRS.get(character)) return false;
   }
   return stack.length === 0;
+}
+
+function isRepositoryRelativePrefixCharacter(character) {
+  return (
+    /^[\p{L}\p{N}._@+\/-]$/u.test(character) ||
+    OPENING_DELIMITER_PAIRS.has(character) ||
+    CLOSING_DELIMITER_PAIRS.has(character)
+  );
 }
 
 function hasRepositoryRelativePrefix(value, index) {
@@ -494,7 +499,7 @@ function hasRepositoryRelativePrefix(value, index) {
     prefix.length > 0 &&
     !prefix.startsWith('/') &&
     relativePathDelimitersAreBalanced(prefix) &&
-    /^[\p{L}\p{N}._@+()[\]{}\/-]+$/u.test(prefix)
+    [...prefix].every(isRepositoryRelativePrefixCharacter)
   );
 }
 
@@ -513,6 +518,9 @@ const CLOSING_DELIMITER_PAIRS = new Map([
   ['」', '「'],
   ['』', '『'],
 ]);
+const OPENING_DELIMITER_PAIRS = new Map(
+  [...CLOSING_DELIMITER_PAIRS].map(([closing, opening]) => [opening, closing]),
+);
 
 function closingDelimiterIsUnmatched(value, boundaryIndex, spanStart) {
   const closing = value[boundaryIndex];
@@ -526,6 +534,25 @@ function closingDelimiterIsUnmatched(value, boundaryIndex, spanStart) {
     if (depth > 0) depth -= 1;
   }
   return false;
+}
+
+function openingDelimiterIsUnmatched(value, boundaryIndex, spanEnd) {
+  const opening = value[boundaryIndex];
+  if (!OPENING_DELIMITER_PAIRS.has(opening)) return false;
+  const stack = [];
+  for (let index = boundaryIndex; index < spanEnd; ) {
+    const codePoint = value.codePointAt(index);
+    const character = String.fromCodePoint(codePoint);
+    if (OPENING_DELIMITER_PAIRS.has(character)) {
+      stack.push(character);
+    } else if (CLOSING_DELIMITER_PAIRS.has(character)) {
+      const expectedOpening = CLOSING_DELIMITER_PAIRS.get(character);
+      if (stack[stack.length - 1] === expectedOpening) stack.pop();
+      if (stack.length === 0) return false;
+    }
+    index += character.length;
+  }
+  return true;
 }
 
 function codePointAtOrBefore(value, index) {
@@ -543,10 +570,13 @@ function codePointAtOrBefore(value, index) {
   return { character: value[index], start: index };
 }
 
-function isHardLocalTailBoundary(value, boundaryIndex, spanStart) {
+function isHardLocalTailBoundary(value, boundaryIndex, spanStart, spanEnd) {
   if (boundaryIndex < spanStart) return false;
   const { character, start } = codePointAtOrBefore(value, boundaryIndex);
   if (/[,;|]/u.test(character)) return true;
+  if (OPENING_DELIMITER_PAIRS.has(character)) {
+    return openingDelimiterIsUnmatched(value, start, spanEnd);
+  }
   if (CLOSING_DELIMITER_PAIRS.has(character)) {
     return closingDelimiterIsUnmatched(value, start, spanStart);
   }
@@ -571,7 +601,7 @@ function spanContainsComposedLocalTail(value, span, kind) {
     if (kind === 'uri' && value[index] === '/' && isUriStructuralSlash(value, span, index)) {
       continue;
     }
-    if (isHardLocalTailBoundary(value, index - 1, span.start)) return true;
+    if (isHardLocalTailBoundary(value, index - 1, span.start, span.end)) return true;
   }
   return false;
 }
