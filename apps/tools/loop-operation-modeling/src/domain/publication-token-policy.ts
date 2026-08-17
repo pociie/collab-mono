@@ -1,3 +1,11 @@
+import { UnicodeConnectionProfile } from './unicode-connection-profile.js';
+
+export {
+  UnicodeConnectionProfile,
+  type UnicodeConnectionCategory,
+  type UnicodeConnectionProfileSnapshot,
+} from './unicode-connection-profile.js';
+
 export const runtimeHandlePrefixes = [
   'ctx',
   'delivery',
@@ -9,35 +17,6 @@ export const runtimeHandlePrefixes = [
   'term',
   'worker',
 ] as const;
-
-export type UnicodeConnectionCategory = 'letter' | 'mark' | 'number' | 'connector_punctuation';
-
-export interface UnicodeConnectionProfileSnapshot {
-  readonly revision: 'unicode-connection/v1';
-  readonly categories: readonly UnicodeConnectionCategory[];
-  readonly normalization: 'none';
-}
-
-const connectionCategories = Object.freeze([
-  'letter',
-  'mark',
-  'number',
-  'connector_punctuation',
-] as const);
-
-export class UnicodeConnectionProfile {
-  isConnected(character: string): boolean {
-    return [...character].length === 1 && /^[\p{L}\p{M}\p{N}\p{Pc}]$/u.test(character);
-  }
-
-  snapshot(): UnicodeConnectionProfileSnapshot {
-    return Object.freeze({
-      revision: 'unicode-connection/v1',
-      categories: Object.freeze([...connectionCategories]),
-      normalization: 'none',
-    });
-  }
-}
 
 export type RuntimeTokenClassification =
   | 'opaque_runtime_handle'

@@ -52,6 +52,17 @@ No normalization is performed. Canonically equivalent strings are evaluated as
 their actual code-point sequences until a separate owner decision selects a
 normalization policy.
 
+`unicode-connection/v1` pins Unicode 17.0.0 semantics while the repository
+continues to support Node 22.22.0, whose regular-expression property data is
+Unicode 16.0.0. The profile therefore combines the runtime `L/M/N/Pc`
+predicate with a domain-owned, deeply immutable Unicode 17 delta: 4,699 code
+points in 27 non-overlapping contiguous ranges (4,644 letters, 42 marks, and 13
+numbers). The range projection was derived from Unicode 17
+`DerivedGeneralCategory.txt`; it is policy input rather than generated test
+output. Both publication-token and locator-boundary policies compose this same
+profile, so a Node minor's bundled Unicode database cannot silently change the
+domain decision.
+
 ## Deterministic Property Receipts
 
 | Property ID                   |    Seed |  Runs | Generated dimensions                                          | Expected outcome                  |
@@ -172,6 +183,17 @@ compatibility. Direct safe cases and a branch-isolated spy test prove this path
 actually calls the policy; the accepted 96 nested-span and 7,040 later-
 assignment privacy matrices remain unchanged.
 
+Revision 8 closes the supported-runtime drift found by the revision 7
+compatibility reviewer. Node 22.22.0 exposed Unicode 16 data and produced only
+7,719 compatibility decisions, while Node 22.23.1 exposed Unicode 17 and
+produced 7,845; the missing 42 marks caused 126 false positives across the
+three locator contexts. The domain profile now owns the complete 4,699-code-
+point Unicode 17 `L/M/N/Pc` delta over the Unicode 16 baseline. A fixed 42-mark
+corpus makes the compatibility matrix exactly 7,845 on both runtimes, and an
+exhaustive range test verifies every pinned delta decision. This correction
+does not change `.nvmrc`, engine constraints, manifests, lockfiles, CI, the
+held checker, or any runtime integration surface.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using
@@ -191,3 +213,6 @@ revision, or any newly minimized counterexample. Keep `fast-check` in
 `devDependencies`, keep package exports closed, and fail review if generated
 examples include real handles, locators, credentials, private paths, or runtime
 state.
+
+Primary Unicode source observed 2026-08-18:
+[Unicode 17 Derived General Category](https://www.unicode.org/Public/17.0.0/ucd/extracted/DerivedGeneralCategory.txt).

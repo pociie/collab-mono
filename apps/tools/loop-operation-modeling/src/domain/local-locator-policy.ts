@@ -1,3 +1,5 @@
+import { UnicodeConnectionProfile } from './unicode-connection-profile.js';
+
 export type LocatorClassification = 'prohibited_local_locator' | 'safe_non_local_reference';
 
 export interface LocatorDecisionSnapshot {
@@ -57,16 +59,16 @@ const uriReferencePattern = /(?:https?|profile):\/\/[^\s"`]+/giu;
 const patternLiteralPrefixPattern = /(?:pattern|regex)\s*:\s*/giu;
 const queryReferencePrefixPattern = /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
 const safeFileParameterPrefixPattern = /next\s*=\s*file:\//giu;
-const identifierContinuationPattern = /[\p{L}\p{M}\p{N}\p{Pc}-]/u;
-
 export interface IdentifierContinuationPolicy {
   contains(character: string): boolean;
   hasBoundaryBefore(value: string, index: number): boolean;
 }
 
 export class UnicodeIdentifierContinuationPolicy implements IdentifierContinuationPolicy {
+  constructor(private readonly connectionProfile = new UnicodeConnectionProfile()) {}
+
   contains(character: string): boolean {
-    return identifierContinuationPattern.test(character);
+    return character === '-' || this.connectionProfile.isConnected(character);
   }
 
   hasBoundaryBefore(value: string, index: number): boolean {

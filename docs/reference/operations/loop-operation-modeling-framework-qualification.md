@@ -8,9 +8,9 @@
 - Scope: `Collab tracked loop-operation documents, report-only phase topology, domain-policy responsibility, and Unicode regression modeling`
 - Owners: `loop-architecture framework qualification and engineering architecture owners`
 - Tags: `Langium, XState, document-graph, phase, authority, approval, settlement, Unicode, framework, report-only`
-- Last reviewed: `2026-08-17`
+- Last reviewed: `2026-08-18`
 - Review cadence: `on framework major version, phase protocol, module boundary, canonical document role, or runtime-integration proposal change`
-- Content revision: `repository baseline 789a4f3c136fd43a5d2a97c74dca3258dcb87f02 plus primary external sources observed 2026-08-17`
+- Content revision: `repository baseline 789a4f3c136fd43a5d2a97c74dca3258dcb87f02 plus primary external sources observed through 2026-08-18`
 - Projection profile ref: `projection:loop-operation-modeling-framework-qualification/draft-v1`
 
 ## Summary
@@ -90,7 +90,7 @@ runtime integration.
 | `claim:omf:xstate-topology-only`        | external and local | inference        | phase-topology adapter           | primary external and owner documents   | advisory    | current at XState v5                    | owner-only           | XState is qualified for legal phase topology, pure transition calculation, and graph-based tests without actors, invocation, timers, persistence, or effects.                                  | high       | `source:xstate:transitions`, `source:xstate:guards`, `source:xstate:testing`, `source:local:phase-protocol`   |
 | `claim:omf:domain-policy-ownership`     | local              | decision-context | domain and application owners    | engineering and loop owner documents   | normative   | current                                 | prohibited           | Phase admissibility, authority, approval, settlement, and freshness remain framework-independent domain policies; adapters only project or consume their decisions.                            | high       | `source:local:module-model`, `source:local:eom`, `source:local:harness-phase`                                 |
 | `claim:omf:json-schema-retained`        | local              | decision-context | interchange-contract owner       | existing package contracts             | advisory    | review on schema strategy change        | owner-only           | JSON Schema remains the interchange shape boundary; Langium and XState must not become the only format validator.                                                                              | high       | `source:local:harness-schemas`, `source:local:six-mode-schema`                                                |
-| `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited           | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection profile; that policy needs an explicit domain oracle and positive/negative tests.                 | high       | `source:langium:grammar`, `source:local:six-mode-checker`                                                     |
+| `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited           | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection profile; that policy needs an explicit versioned domain oracle and positive/negative tests.       | high       | `source:langium:grammar`, `source:unicode:derived-general-category-17`, `source:local:six-mode-checker`       |
 | `claim:omf:policy-engines-deferred`     | external and local | decision-context | authority-policy owner           | primary external and engineering owner | advisory    | revisit on accepted policy-runtime need | owner-only           | Cedar, OPA, and Temporal are not selected for this qualification because their authorization/policy/runtime responsibilities exceed or duplicate the bounded non-runtime need.                 | medium     | `source:cedar:authorization`, `source:opa:overview`, `source:temporal:overview`, `source:local:runtime-fence` |
 | `claim:omf:qualification-not-adoption`  | local              | observation      | adoption owner                   | selected plan                          | informative | Phase 10 candidate                      | allowed after review | Langium and XState are qualified for bounded offline spikes, not yet selected for repository-wide or runtime adoption.                                                                         | high       | `source:local:qualification-plan`                                                                             |
 | `claim:omf:ddd-test-oracle`             | external and local | inference        | domain and test owners           | DDD reference and owner documents      | normative   | current                                 | prohibited           | Domain objects and policies own invariants and expected semantics; runners, generators, statecharts, parsers, mocks, and fixtures may observe or exercise them but cannot define them.         | high       | `source:ddd:reference`, `source:local:module-model`, `source:local:domain-tests`                              |
@@ -187,7 +187,7 @@ Local owner sources:
   exercise domain-named objects, immutable snapshots, policies, and negative
   invariants without requiring framework-owned semantics.
 
-External primary sources observed 2026-08-17:
+External primary sources observed through 2026-08-18:
 
 - `source:langium:lifecycle`: [Langium Document Lifecycle](https://langium.org/docs/reference/document-lifecycle/)
   documents AST, index, scope, linking, cross-reference dependency, validation,
@@ -220,6 +220,10 @@ External primary sources observed 2026-08-17:
 - `source:fast-check:model`: [fast-check Model-Based Testing](https://fast-check.dev/docs/advanced/model-based-testing/)
   documents command generation, shrinking, seed/path/replay material, and
   model/real-system comparison.
+- `source:unicode:derived-general-category-17`:
+  [Unicode 17 Derived General Category](https://www.unicode.org/Public/17.0.0/ucd/extracted/DerivedGeneralCategory.txt)
+  is the primary category source for the pinned Unicode 17 `L/M/N/Pc` delta
+  over the repository's supported Unicode 16 runtime baseline.
 - `source:testing:doubles`: [Test Double](https://martinfowler.com/bliki/TestDouble.html),
   [Object Mother](https://martinfowler.com/bliki/ObjectMother.html), and
   [Contract Test](https://martinfowler.com/bliki/ContractTest.html) provide the
@@ -343,6 +347,26 @@ mismatch, emitted actions, and attempts to mutate the query candidate or
 evaluation request in place. These are report-only topology results, not
 operational phase transitions.
 
+## Phase 40 Implementation Observation
+
+The provider-neutral `UnicodeConnectionProfile` owns
+`unicode-connection/v1`: Unicode 17 `Letter`, `Mark`, `Number`, and
+`Connector_Punctuation` semantics with no normalization. JavaScript's runtime
+property predicate covers the repository's Unicode 16 baseline; a deeply
+immutable 27-range projection supplies all 4,699 relevant Unicode 17 additions
+(4,644 letters, 42 marks, and 13 numbers). Publication-token and bounded-
+locator policies compose that single profile rather than owning separate
+regular expressions or runtime-version exceptions.
+
+The revision 7 candidate passed privacy review but failed compatibility on the
+lower supported Node minor: Node 22.22.0 generated 7,719 cases and treated the
+42 new marks as hard boundaries, while Node 22.23.1 generated 7,845. Revision 8
+uses a fixed Unicode 17 mark corpus for an exact 7,845-case locator matrix on
+both runtimes and checks every code point in the full delta. The change does
+not alter `.nvmrc`, engines, manifests, lockfiles, CI, the held checker, public
+exports, or runtime integration. Direct fast-check remains a test adapter;
+Vitest remains the runner and the domain profile remains the oracle.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -459,3 +483,8 @@ authorize runtime integration.
   injected policy for marks and connector punctuation. Revision 7 delegates
   that final branch to the same code-point-aware owner and adds isolated safe-
   reference and spy coverage; runtime integration remains prohibited.
+- 2026-08-18: Phase 40 revision 7 passed its privacy lane but failed on Node
+  22.22.0 because runtime Unicode data changed across supported Node minors.
+  Revision 8 pins the complete Unicode 17 `L/M/N/Pc` delta in one domain
+  profile and requires exact cross-minor parity without changing the runtime
+  contract; exact-candidate review remains required.

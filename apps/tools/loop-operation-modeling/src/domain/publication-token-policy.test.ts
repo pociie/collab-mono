@@ -6,6 +6,7 @@ import {
   UnicodeConnectionProfile,
   type RuntimeTokenClassification,
 } from './publication-token-policy.js';
+import { unicode17IdentifierContinuationDeltaRanges } from './unicode-connection-profile.js';
 
 class RuntimeTokenScenarioBuilder {
   #prefix = 'term';
@@ -62,14 +63,40 @@ describe('UnicodeConnectionProfile', () => {
   );
 
   it('publishes an immutable, normalization-free profile snapshot', () => {
-    const snapshot = new UnicodeConnectionProfile().snapshot();
+    const profile = new UnicodeConnectionProfile();
+    const snapshot = profile.snapshot();
     expect(snapshot).toEqual({
       revision: 'unicode-connection/v1',
+      unicodeVersion: '17.0.0',
+      supportedRuntimeBaseline: '16.0.0',
+      deltaCodePointCount: 4699,
+      deltaRangeCount: 27,
       categories: ['letter', 'mark', 'number', 'connector_punctuation'],
       normalization: 'none',
     });
     expect(Object.isFrozen(snapshot)).toBe(true);
     expect(Object.isFrozen(snapshot.categories)).toBe(true);
+    expect(Object.isFrozen(profile)).toBe(true);
+    expect(Object.isFrozen(unicode17IdentifierContinuationDeltaRanges)).toBe(true);
+    expect(unicode17IdentifierContinuationDeltaRanges.every(Object.isFrozen)).toBe(true);
+  });
+
+  it('pins every Unicode 17 identifier-continuation delta on the Unicode 16 baseline', () => {
+    const profile = new UnicodeConnectionProfile();
+    let previousEnd = -1;
+    let checked = 0;
+    for (const [start, end] of unicode17IdentifierContinuationDeltaRanges) {
+      expect(start).toBeGreaterThan(previousEnd);
+      for (let codePoint = start; codePoint <= end; codePoint += 1) {
+        expect(
+          profile.isConnected(String.fromCodePoint(codePoint)),
+          `U+${codePoint.toString(16)}`,
+        ).toBe(true);
+        checked += 1;
+      }
+      previousEnd = end;
+    }
+    expect(checked).toBe(4_699);
   });
 });
 

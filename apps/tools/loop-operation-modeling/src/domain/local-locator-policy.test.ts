@@ -22,6 +22,17 @@ const safeSnapshot = {
   policyRevision: 'bounded-local-locator/v2',
 } as const;
 
+const unicode17MarkDeltaRanges = [
+  [0x1acf, 0x1add],
+  [0x1ae0, 0x1aeb],
+  [0x10efa, 0x10efb],
+  [0x11b60, 0x11b67],
+  [0x1e6e3, 0x1e6e3],
+  [0x1e6e6, 0x1e6e6],
+  [0x1e6ee, 0x1e6ef],
+  [0x1e6f5, 0x1e6f5],
+] as const;
+
 describe('ReferenceSpanScanner', () => {
   it('retains typed URI, query, and pattern spans instead of masking their contents', () => {
     const value =
@@ -364,17 +375,22 @@ describe('BoundedLocalLocatorPolicy', () => {
   });
 
   it('exhaustively keeps marks, connector punctuation, and an astral sample before slash', () => {
-    const continuations: string[] = [];
+    const continuations = new Set<string>();
     const astralLetters: string[] = [];
     for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
       if (codePoint >= 0xd800 && codePoint <= 0xdfff) continue;
       const character = String.fromCodePoint(codePoint);
-      if (/[\p{M}\p{Pc}]/u.test(character)) continuations.push(character);
+      if (/[\p{M}\p{Pc}]/u.test(character)) continuations.add(character);
       if (codePoint > 0xffff && /\p{L}/u.test(character) && astralLetters.length < 62) {
         astralLetters.push(character);
       }
     }
-    continuations.push(...astralLetters);
+    for (const [start, end] of unicode17MarkDeltaRanges) {
+      for (let codePoint = start; codePoint <= end; codePoint += 1) {
+        continuations.add(String.fromCodePoint(codePoint));
+      }
+    }
+    for (const character of astralLetters) continuations.add(character);
 
     let checked = 0;
     for (const continuation of continuations) {
@@ -387,8 +403,8 @@ describe('BoundedLocalLocatorPolicy', () => {
         checked += 1;
       }
     }
-    expect(checked).toBe(continuations.length * 3);
-    expect(checked).toBeGreaterThanOrEqual(7_845);
+    expect(checked).toBe(continuations.size * 3);
+    expect(checked).toBe(7_845);
   });
 
   it('returns immutable decisions and rejects contradictory construction', () => {

@@ -95,6 +95,12 @@ span matrix covers four wrappers, three boundaries, and eight locator forms.
 Generic POSIX slash and repository-prefix decisions also use that injected
 policy with code-point-aware lookup, retaining marks, connector punctuation,
 and astral letters in repository-relative references.
+`UnicodeConnectionProfile` pins Unicode 17 `L/M/N/Pc` decisions over the
+supported Node 22.22 Unicode 16 baseline with a deeply immutable 4,699-code-
+point, 27-range delta. This keeps the same domain decision on Node 22.22.0 and
+22.23.1 without changing the repository runtime contract; the profile performs
+no normalization and remains a bounded identifier-continuation policy rather
+than a general Unicode or path framework.
 The direct `fast-check` adapter uses fixed seeds and optional replay paths;
 `@fast-check/vitest` is not installed because the existing runner already
 provides the required lifecycle and direct integration has the smaller
