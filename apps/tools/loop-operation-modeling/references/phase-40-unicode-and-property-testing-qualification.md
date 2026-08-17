@@ -164,6 +164,14 @@ span fixtures and a 96-case matrix across bare, HTTP, profile, and query
 wrappers, three boundaries, and eight locator forms retain later-tail privacy
 without weakening `next=file:/docs/start` or ordinary URI compatibility.
 
+Revision 7 closes the final boundary-owner escape identified by both revision
+6 reviewers. Generic POSIX slash and repository-prefix decisions now use the
+same injected policy with code-point-aware lookup, so marks, non-ASCII
+connector punctuation, astral letters, and hyphen retain repository-relative
+compatibility. Direct safe cases and a branch-isolated spy test prove this path
+actually calls the policy; the accepted 96 nested-span and 7,040 later-
+assignment privacy matrices remain unchanged.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using

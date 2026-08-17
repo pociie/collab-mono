@@ -92,6 +92,9 @@ in scanner regular expressions. The safe span ends before later colon or bare
 percent boundaries. A specific safe span may protect its own locator syntax,
 but an enclosing URI alone cannot hide a later local tail; the 96-case nested-
 span matrix covers four wrappers, three boundaries, and eight locator forms.
+Generic POSIX slash and repository-prefix decisions also use that injected
+policy with code-point-aware lookup, retaining marks, connector punctuation,
+and astral letters in repository-relative references.
 The direct `fast-check` adapter uses fixed seeds and optional replay paths;
 `@fast-check/vitest` is not installed because the existing runner already
 provides the required lifecycle and direct integration has the smaller

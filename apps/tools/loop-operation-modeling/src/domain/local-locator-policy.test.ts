@@ -348,6 +348,49 @@ describe('BoundedLocalLocatorPolicy', () => {
     expect(checked).toBe(96);
   });
 
+  it('keeps every selected identifier continuation before a repository-relative slash', () => {
+    const continuations = ['_', '‿', '⁀', '⁔', '︳', '︴', '﹍', '﹎', '﹏', '＿', '\u0301', '𐐀'];
+    let checked = 0;
+    for (const continuation of continuations) {
+      for (const value of [
+        `segment${continuation}/repository/reference`,
+        `ref:segment${continuation}/repository/reference`,
+      ]) {
+        expect(policy.classify(value).snapshot(), value).toEqual(safeSnapshot);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(24);
+  });
+
+  it('exhaustively keeps marks, connector punctuation, and an astral sample before slash', () => {
+    const continuations: string[] = [];
+    const astralLetters: string[] = [];
+    for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
+      if (codePoint >= 0xd800 && codePoint <= 0xdfff) continue;
+      const character = String.fromCodePoint(codePoint);
+      if (/[\p{M}\p{Pc}]/u.test(character)) continuations.push(character);
+      if (codePoint > 0xffff && /\p{L}/u.test(character) && astralLetters.length < 62) {
+        astralLetters.push(character);
+      }
+    }
+    continuations.push(...astralLetters);
+
+    let checked = 0;
+    for (const continuation of continuations) {
+      for (const value of [
+        `segment${continuation}/repository/reference`,
+        `ref:segment${continuation}/repository/reference`,
+        `label=segment${continuation}/repository/reference`,
+      ]) {
+        expect(policy.classify(value).snapshot(), value).toEqual(safeSnapshot);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(continuations.length * 3);
+    expect(checked).toBeGreaterThanOrEqual(7_845);
+  });
+
   it('returns immutable decisions and rejects contradictory construction', () => {
     const decision = policy.classify('docs/reference/example.md');
     expect(Object.isFrozen(decision)).toBe(true);
@@ -383,6 +426,11 @@ describe('UnicodeIdentifierContinuationPolicy', () => {
     expect(locatorPolicy.classify('file:/arbitrary-root/private').prohibited).toBe(true);
     expect(locatorPolicy.classify('https://host/docs。/任意/秘密').prohibited).toBe(true);
     expect(identifierPolicy.boundaryCalls).toBeGreaterThan(0);
+    expect(identifierPolicy.containsCalls).toBeGreaterThan(0);
+
+    identifierPolicy.containsCalls = 0;
+    identifierPolicy.boundaryCalls = 0;
+    expect(locatorPolicy.classify('profile‿/repository/reference').prohibited).toBe(false);
     expect(identifierPolicy.containsCalls).toBeGreaterThan(0);
   });
 });

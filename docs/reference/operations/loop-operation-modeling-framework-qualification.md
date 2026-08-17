@@ -454,3 +454,8 @@ authorize runtime integration.
   enclosing-URI span that hid 14 later local tails. Revision 6 centralizes the
   boundary policy and adds a 96-case precedence-aware nested-span regression;
   exact-candidate privacy and compatibility revalidation remains required.
+- 2026-08-18: Phase 40 revision 6 closed all known nested-span privacy misses,
+  but both reviewers found that the generic POSIX slash branch bypassed the
+  injected policy for marks and connector punctuation. Revision 7 delegates
+  that final branch to the same code-point-aware owner and adds isolated safe-
+  reference and spy coverage; runtime integration remains prohibited.

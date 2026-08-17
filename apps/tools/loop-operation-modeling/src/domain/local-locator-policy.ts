@@ -304,12 +304,20 @@ const delimitersAreBalanced = (value: string): boolean => {
   return stack.length === 0;
 };
 
-const isRepositoryRelativePrefixCharacter = (character: string): boolean =>
-  /^[\p{L}\p{N}._@+\/-]$/u.test(character) ||
+const isRepositoryRelativePrefixCharacter = (
+  character: string,
+  identifierPolicy: IdentifierContinuationPolicy,
+): boolean =>
+  identifierPolicy.contains(character) ||
+  /^[.@+\/]$/u.test(character) ||
   openingDelimiterPairs.has(character) ||
   closingDelimiterPairs.has(character);
 
-const hasRepositoryRelativePrefix = (value: string, index: number): boolean => {
+const hasRepositoryRelativePrefix = (
+  value: string,
+  index: number,
+  identifierPolicy: IdentifierContinuationPolicy,
+): boolean => {
   let start = index - 1;
   while (start >= 0 && !repositoryPrefixBreakPattern.test(value[start] ?? '')) start -= 1;
   const prefix = value.slice(start + 1, index);
@@ -317,7 +325,7 @@ const hasRepositoryRelativePrefix = (value: string, index: number): boolean => {
     prefix.length > 0 &&
     !prefix.startsWith('/') &&
     delimitersAreBalanced(prefix) &&
-    [...prefix].every(isRepositoryRelativePrefixCharacter)
+    [...prefix].every(character => isRepositoryRelativePrefixCharacter(character, identifierPolicy))
   );
 };
 
@@ -531,16 +539,19 @@ export class BoundedLocalLocatorPolicy {
       }
       if (isNumericRatioSlash(value, index) || isDotRelativeSlash(value, index)) continue;
 
-      const previous = value[index - 1] ?? '';
+      const previous = codePointAtOrBefore(value, index - 1).character;
       if (previous === '/') return new LocatorDecision('prohibited_local_locator', true);
-      if (previous && /[\p{L}\p{N}]/u.test(previous)) continue;
-      if (closingDelimiterPairs.has(previous) && hasRepositoryRelativePrefix(value, index)) {
+      if (this.identifierPolicy.contains(previous)) continue;
+      if (
+        closingDelimiterPairs.has(previous) &&
+        hasRepositoryRelativePrefix(value, index, this.identifierPolicy)
+      ) {
         continue;
       }
       if (knownLocalRoots.has(nextPathSegment(value, index))) {
         return new LocatorDecision('prohibited_local_locator', true);
       }
-      if (hasRepositoryRelativePrefix(value, index)) continue;
+      if (hasRepositoryRelativePrefix(value, index, this.identifierPolicy)) continue;
       return new LocatorDecision('prohibited_local_locator', true);
     }
 
