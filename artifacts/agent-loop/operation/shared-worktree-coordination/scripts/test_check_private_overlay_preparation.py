@@ -28,32 +28,38 @@ sys.modules[SPEC.name] = CHECKER
 SPEC.loader.exec_module(CHECKER)
 
 
-def git_blob_id(content: bytes) -> str:
-    header = f"blob {len(content)}\0".encode()
-    return hashlib.sha1(header + content).hexdigest()
-
-
 class PrivateOverlayPreparationTests(unittest.TestCase):
     maxDiff = None
 
     def setUp(self) -> None:
+        self.tempdir: tempfile.TemporaryDirectory[str] | None = None
+        self.reset_repository("sha1")
+
+    def reset_repository(self, object_format: str) -> None:
+        if self.tempdir is not None:
+            self.tempdir.cleanup()
         self.tempdir = tempfile.TemporaryDirectory()
         self.repo = Path(self.tempdir.name)
-        self.git("init", "-q")
+        self.object_format = object_format
+        self.git("init", "-q", f"--object-format={object_format}")
         self.git("config", "user.email", "overlay-tests@example.invalid")
         self.git("config", "user.name", "Overlay Tests")
         (self.repo / "contract.md").write_text("coordination contract v1\n", encoding="utf-8")
         (self.repo / "unrelated.txt").write_text("base\n", encoding="utf-8")
-        self.git("add", "contract.md", "unrelated.txt")
+        (self.repo / "nested").mkdir()
+        (self.repo / "nested" / "item.txt").write_text("nested\n", encoding="utf-8")
+        self.git("add", "contract.md", "nested/item.txt", "unrelated.txt")
         self.git("commit", "-qm", "base")
         self.base_commit = self.git("rev-parse", "HEAD")
         self.base_tree = self.git("rev-parse", "HEAD^{tree}")
         self.contract_blob = self.git("rev-parse", "HEAD:contract.md")
+        self.unrelated_blob = self.git("rev-parse", "HEAD:unrelated.txt")
         self.desired_content = b"prepared private result\n"
-        self.desired_blob = git_blob_id(self.desired_content)
+        self.desired_blob = self.hash_blob(self.desired_content)
         self.packet = self.make_packet()
 
     def tearDown(self) -> None:
+        assert self.tempdir is not None
         self.tempdir.cleanup()
 
     def git(self, *args: str) -> str:
@@ -65,6 +71,23 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
             text=True,
         )
         return result.stdout.strip()
+
+    def hash_blob(self, content: bytes, *, write: bool = False) -> str:
+        command = ["git", "hash-object"]
+        if write:
+            command.append("-w")
+        command.append("--stdin")
+        result = subprocess.run(
+            command,
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
+            input=content,
+        )
+        return result.stdout.decode("ascii").strip()
+
+    def missing_oid(self) -> str:
+        return "0" * (40 if self.object_format == "sha1" else 64)
 
     def make_packet(self) -> dict[str, Any]:
         empty = CHECKER.digest_json([])
@@ -365,19 +388,23 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
         contract_states = []
         for contract in packet["bindings"]["governingContracts"]:
             entry = self.tree_entry(target_tree, contract["path"])
-            assert entry is not None
-            content = subprocess.run(
-                ["git", "cat-file", "blob", entry[1]],
-                cwd=self.repo,
-                check=True,
-                capture_output=True,
-            ).stdout
+            entry_type = None if entry is None else self.git("cat-file", "-t", entry[1])
+            blob = contract["blob"] if entry is None or entry_type != "blob" else entry[1]
+            content_digest = contract["contentDigest"]
+            if entry is not None and entry_type == "blob":
+                content = subprocess.run(
+                    ["git", "cat-file", "blob", entry[1]],
+                    cwd=self.repo,
+                    check=True,
+                    capture_output=True,
+                ).stdout
+                content_digest = hashlib.sha256(content).hexdigest()
             contract_states.append(
                 {
                     "id": contract["id"],
                     "path": contract["path"],
-                    "blob": entry[1],
-                    "contentDigest": hashlib.sha256(content).hexdigest(),
+                    "blob": blob,
+                    "contentDigest": content_digest,
                 }
             )
         semantic_changes = semantic_changes or []
@@ -470,6 +497,35 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
         report = CHECKER.evaluate(packet, self.repo)
         self.assertTrue(report.findings)
         return report.findings[0].code
+
+    def add_read_binding(
+        self,
+        packet: dict[str, Any],
+        path: str,
+        *,
+        base_state: str = "blob",
+        base_blob: str | None = None,
+        base_mode: str | None = "100644",
+    ) -> None:
+        if base_state == "absent":
+            base_blob = None
+            base_mode = None
+        elif base_blob is None:
+            base_blob = self.contract_blob
+        packet["bindings"]["pathBindings"].append(
+            {
+                "path": path,
+                "baseState": base_state,
+                "baseBlob": base_blob,
+                "baseMode": base_mode,
+                "desiredState": base_state,
+                "desiredBlob": base_blob,
+                "desiredMode": base_mode,
+                "role": "read",
+            }
+        )
+        packet["bindings"]["readSet"].append(path)
+        self.refresh_bindings(packet)
 
     def test_exact_binding_and_absent_addition_prepare(self) -> None:
         report = CHECKER.evaluate(self.packet, self.repo)
@@ -570,6 +626,240 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
                     digest_packet["bindings"]["governingContracts"][0]["contentDigest"] = "a" * 40
                 with self.assertRaises(CHECKER.InputError):
                     CHECKER.validate_structure(digest_packet)
+
+    def test_base_commit_and_tree_types_and_pairing_fail_closed_in_both_formats(self) -> None:
+        for object_format in ("sha1", "sha256"):
+            with self.subTest(object_format=object_format):
+                self.reset_repository(object_format)
+                other_format_missing = "0" * (64 if object_format == "sha1" else 40)
+                replacements = (
+                    ("tree_as_commit", "baseCommit", self.base_tree, "base_commit_object_wrong_type"),
+                    ("blob_as_commit", "baseCommit", self.contract_blob, "base_commit_object_wrong_type"),
+                    ("missing_commit", "baseCommit", self.missing_oid(), "base_commit_object_missing"),
+                    ("other_format_missing_commit", "baseCommit", other_format_missing, "base_commit_object_missing"),
+                    ("commit_as_tree", "baseTree", self.base_commit, "base_tree_object_wrong_type"),
+                    ("blob_as_tree", "baseTree", self.contract_blob, "base_tree_object_wrong_type"),
+                    ("missing_tree", "baseTree", self.missing_oid(), "base_tree_object_missing"),
+                    ("other_format_missing_tree", "baseTree", other_format_missing, "base_tree_object_missing"),
+                )
+                for name, field, replacement, expected in replacements:
+                    with self.subTest(case=name):
+                        packet = copy.deepcopy(self.packet)
+                        packet["subject"][field] = replacement
+                        if field == "baseCommit":
+                            packet["bindings"]["generatedOutputPolicies"][0]["sourceBase"] = replacement
+                            self.refresh_bindings(packet)
+                        self.assertEqual(self.decision(packet), "stale")
+                        self.assertEqual(self.finding(packet), expected)
+
+                advanced = self.commit_files({"unrelated.txt": "advanced\n"}, "alternate tree")
+                packet = copy.deepcopy(self.packet)
+                packet["subject"]["baseTree"] = self.git("rev-parse", f"{advanced}^{{tree}}")
+                self.assertEqual(self.decision(packet), "stale")
+                self.assertEqual(self.finding(packet), "base_commit_tree_mismatch")
+
+    def test_target_commit_and_tree_types_swaps_and_pairing_fail_closed_in_both_formats(self) -> None:
+        for object_format in ("sha1", "sha256"):
+            with self.subTest(object_format=object_format):
+                self.reset_repository(object_format)
+                packet = copy.deepcopy(self.packet)
+                packet["operation"] = "reobserve"
+                self.add_reobservation(packet)
+                target_commit = packet["reobservation"]["targetCommit"]
+                target_tree = packet["reobservation"]["targetTree"]
+                other_format_missing = "0" * (64 if object_format == "sha1" else 40)
+                replacements = (
+                    ("tree_as_commit", "targetCommit", target_tree, "target_commit_object_wrong_type"),
+                    ("blob_as_commit", "targetCommit", self.contract_blob, "target_commit_object_wrong_type"),
+                    ("missing_commit", "targetCommit", self.missing_oid(), "target_commit_object_missing"),
+                    ("other_format_missing_commit", "targetCommit", other_format_missing, "target_commit_object_missing"),
+                    ("commit_as_tree", "targetTree", target_commit, "target_tree_object_wrong_type"),
+                    ("blob_as_tree", "targetTree", self.contract_blob, "target_tree_object_wrong_type"),
+                    ("missing_tree", "targetTree", self.missing_oid(), "target_tree_object_missing"),
+                    ("other_format_missing_tree", "targetTree", other_format_missing, "target_tree_object_missing"),
+                )
+                for name, field, replacement, expected in replacements:
+                    with self.subTest(case=name):
+                        candidate = copy.deepcopy(packet)
+                        candidate["reobservation"][field] = replacement
+                        self.assertEqual(self.decision(candidate), "stale")
+                        self.assertEqual(self.finding(candidate), expected)
+
+                swapped = copy.deepcopy(packet)
+                swapped["reobservation"].update(
+                    {"targetCommit": target_tree, "targetTree": target_commit}
+                )
+                self.assertEqual(self.finding(swapped), "target_commit_object_wrong_type")
+
+                advanced = self.commit_files({"unrelated.txt": "advanced\n"}, "target alternate tree")
+                mismatched = copy.deepcopy(self.packet)
+                mismatched["operation"] = "reobserve"
+                self.add_reobservation(mismatched, target_commit=advanced)
+                mismatched["reobservation"]["targetTree"] = self.base_tree
+                self.assertEqual(self.decision(mismatched), "stale")
+                self.assertEqual(self.finding(mismatched), "target_commit_tree_mismatch")
+
+    def test_base_path_and_contract_object_and_entry_failures_in_both_formats(self) -> None:
+        for object_format in ("sha1", "sha256"):
+            with self.subTest(object_format=object_format):
+                self.reset_repository(object_format)
+                other_blob = self.hash_blob(b"other blob\n", write=True)
+
+                path_cases: list[tuple[str, dict[str, Any], str]] = []
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "unrelated.txt", base_blob=self.base_tree)
+                path_cases.append(("wrong_object_type", packet, "base_path_object_wrong_type"))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "unrelated.txt", base_blob=self.missing_oid())
+                path_cases.append(("missing_object", packet, "base_path_object_missing"))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "missing.txt", base_blob=other_blob)
+                path_cases.append(("missing_entry", packet, "base_path_tree_entry_missing"))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "nested", base_blob=self.contract_blob)
+                path_cases.append(("wrong_entry_type", packet, "base_path_tree_entry_wrong_type"))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "unrelated.txt", base_blob=other_blob)
+                path_cases.append(("wrong_entry_oid", packet, "base_path_tree_entry_mismatch"))
+                for name, candidate, expected in path_cases:
+                    with self.subTest(role="path", case=name):
+                        self.assertEqual(self.decision(candidate), "stale")
+                        self.assertEqual(self.finding(candidate), expected)
+
+                contract_cases: list[tuple[str, dict[str, Any], str]] = []
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["governingContracts"][0]["blob"] = self.base_tree
+                self.refresh_bindings(packet)
+                contract_cases.append(("wrong_object_type", packet, "base_contract_object_wrong_type"))
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["governingContracts"][0]["blob"] = self.missing_oid()
+                self.refresh_bindings(packet)
+                contract_cases.append(("missing_object", packet, "base_contract_object_missing"))
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["governingContracts"][0]["blob"] = other_blob
+                self.refresh_bindings(packet)
+                contract_cases.append(("wrong_entry_oid", packet, "base_contract_tree_entry_mismatch"))
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["governingContracts"][0]["path"] = "missing-contract.md"
+                self.add_read_binding(packet, "missing-contract.md", base_state="absent")
+                contract_cases.append(("missing_entry", packet, "base_contract_tree_entry_missing"))
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["governingContracts"][0]["path"] = "nested"
+                self.add_read_binding(packet, "nested", base_blob=self.contract_blob)
+                contract_cases.append(("wrong_entry_type", packet, "base_contract_tree_entry_wrong_type"))
+                for name, candidate, expected in contract_cases:
+                    with self.subTest(role="contract", case=name):
+                        self.assertEqual(self.decision(candidate), "stale")
+                        self.assertEqual(self.finding(candidate), expected)
+
+    def test_target_path_and_contract_object_and_entry_failures_in_both_formats(self) -> None:
+        for object_format in ("sha1", "sha256"):
+            with self.subTest(object_format=object_format):
+                self.reset_repository(object_format)
+                other_blob = self.hash_blob(b"other target blob\n", write=True)
+
+                path_cases: list[tuple[str, dict[str, Any], str]] = []
+                for name, replacement, expected in (
+                    ("wrong_object_type", self.base_tree, "target_path_object_wrong_type"),
+                    ("missing_object", self.missing_oid(), "target_path_object_missing"),
+                    ("wrong_entry_oid", other_blob, "target_path_tree_entry_mismatch"),
+                ):
+                    packet = copy.deepcopy(self.packet)
+                    self.add_read_binding(packet, "unrelated.txt", base_blob=self.unrelated_blob)
+                    packet["operation"] = "reobserve"
+                    self.add_reobservation(packet)
+                    state = next(item for item in packet["reobservation"]["pathStates"] if item["path"] == "unrelated.txt")
+                    state["blob"] = replacement
+                    path_cases.append((name, packet, expected))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "missing.txt", base_state="absent")
+                packet["operation"] = "reobserve"
+                self.add_reobservation(packet)
+                state = next(item for item in packet["reobservation"]["pathStates"] if item["path"] == "missing.txt")
+                state.update({"state": "blob", "blob": other_blob, "mode": "100644"})
+                path_cases.append(("missing_entry", packet, "target_path_tree_entry_missing"))
+                packet = copy.deepcopy(self.packet)
+                self.add_read_binding(packet, "newdir", base_state="absent")
+                target = self.commit_files({"newdir/item.txt": "target tree entry\n"}, "add target tree entry")
+                packet["operation"] = "reobserve"
+                self.add_reobservation(packet, target_commit=target)
+                state = next(item for item in packet["reobservation"]["pathStates"] if item["path"] == "newdir")
+                state.update({"state": "blob", "blob": self.contract_blob, "mode": "100644"})
+                path_cases.append(("wrong_entry_type", packet, "target_path_tree_entry_wrong_type"))
+                for name, candidate, expected in path_cases:
+                    with self.subTest(role="path", case=name):
+                        self.assertEqual(self.decision(candidate), "stale")
+                        self.assertEqual(self.finding(candidate), expected)
+
+                contract_cases: list[tuple[str, dict[str, Any], str]] = []
+                for name, replacement, expected in (
+                    ("wrong_object_type", self.base_tree, "target_contract_object_wrong_type"),
+                    ("missing_object", self.missing_oid(), "target_contract_object_missing"),
+                    ("wrong_entry_oid", other_blob, "target_contract_tree_entry_mismatch"),
+                ):
+                    packet = copy.deepcopy(self.packet)
+                    packet["operation"] = "reobserve"
+                    self.add_reobservation(packet)
+                    packet["reobservation"]["contractStates"][0]["blob"] = replacement
+                    contract_cases.append((name, packet, expected))
+
+                self.git("rm", "-q", "contract.md")
+                self.git("commit", "-qm", "delete contract")
+                target = self.git("rev-parse", "HEAD")
+                packet = copy.deepcopy(self.packet)
+                packet["operation"] = "reobserve"
+                self.add_reobservation(packet, target_commit=target)
+                contract_cases.append(("missing_entry", packet, "target_contract_tree_entry_missing"))
+
+                (self.repo / "contract.md").mkdir()
+                (self.repo / "contract.md" / "item.txt").write_text("nested contract\n", encoding="utf-8")
+                self.git("add", "contract.md/item.txt")
+                self.git("commit", "-qm", "replace contract with tree")
+                target = self.git("rev-parse", "HEAD")
+                packet = copy.deepcopy(self.packet)
+                packet["operation"] = "reobserve"
+                self.add_reobservation(packet, target_commit=target)
+                path_state = next(item for item in packet["reobservation"]["pathStates"] if item["path"] == "contract.md")
+                path_state.update({"state": "blob", "blob": self.contract_blob, "mode": "100644"})
+                packet["reobservation"]["contractStates"][0].update(
+                    {"blob": self.contract_blob, "contentDigest": hashlib.sha256(b"coordination contract v1\n").hexdigest()}
+                )
+                contract_cases.append(("wrong_entry_type", packet, "target_contract_tree_entry_wrong_type"))
+                for name, candidate, expected in contract_cases:
+                    with self.subTest(role="contract", case=name):
+                        self.assertEqual(self.decision(candidate), "stale")
+                        self.assertEqual(self.finding(candidate), expected)
+
+    def test_repository_object_failures_precede_all_positive_transition_decisions(self) -> None:
+        for operation in ("prepare", "reobserve", "review", "promote"):
+            with self.subTest(operation=operation):
+                packet = copy.deepcopy(self.packet)
+                packet["operation"] = operation
+                if operation in {"reobserve", "promote"}:
+                    self.add_reobservation(packet)
+                if operation in {"review", "promote"}:
+                    self.refresh_review(packet)
+                if operation == "promote":
+                    packet["promotion"]["requested"] = True
+                packet["subject"]["baseCommit"] = self.base_tree
+                packet["bindings"]["generatedOutputPolicies"][0]["sourceBase"] = self.base_tree
+                self.refresh_bindings(packet)
+                self.assertEqual(self.decision(packet), "stale")
+                self.assertEqual(self.finding(packet), "base_commit_object_wrong_type")
+
+    def test_private_desired_blob_may_remain_absent_in_both_repository_formats(self) -> None:
+        for object_format in ("sha1", "sha256"):
+            with self.subTest(object_format=object_format):
+                self.reset_repository(object_format)
+                self.assertEqual(len(self.desired_blob), 40 if object_format == "sha1" else 64)
+                missing = subprocess.run(
+                    ["git", "cat-file", "-e", self.desired_blob],
+                    cwd=self.repo,
+                    check=False,
+                    capture_output=True,
+                )
+                self.assertNotEqual(missing.returncode, 0)
+                self.assertEqual(self.decision(), "preparation_candidate")
 
     def test_stale_base_tree_blob_absence_and_contract_content(self) -> None:
         mutations = [
@@ -958,6 +1248,46 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
         self.assertFalse(report["runtimeMutationPerformed"])
         self.assertFalse(report["disjointLiveWritersEnabled"])
         self.assertEqual(before, after)
+
+    def test_cli_exit_codes_distinguish_reports_invalid_input_and_repository_failure(self) -> None:
+        input_path = self.repo / "packet.json"
+        command = [
+            "python3",
+            str(CHECKER_PATH),
+            "--input",
+            str(input_path),
+            "--repo-root",
+            str(self.repo),
+            "--format",
+            "json",
+        ]
+
+        stale = copy.deepcopy(self.packet)
+        stale["subject"]["baseCommit"] = self.missing_oid()
+        stale["bindings"]["generatedOutputPolicies"][0]["sourceBase"] = self.missing_oid()
+        self.refresh_bindings(stale)
+        input_path.write_text(json.dumps(stale), encoding="utf-8")
+        report_result = subprocess.run(command, check=False, capture_output=True, text=True)
+        self.assertEqual(report_result.returncode, 0)
+        self.assertEqual(json.loads(report_result.stdout)["decision"], "stale")
+
+        invalid = copy.deepcopy(self.packet)
+        invalid["unexpected"] = True
+        input_path.write_text(json.dumps(invalid), encoding="utf-8")
+        invalid_result = subprocess.run(command, check=False, capture_output=True, text=True)
+        self.assertEqual(invalid_result.returncode, 1)
+        self.assertIn("input error", invalid_result.stderr)
+
+        input_path.write_text(json.dumps(self.packet), encoding="utf-8")
+        with tempfile.TemporaryDirectory() as non_repository:
+            repository_result = subprocess.run(
+                [*command[:5], non_repository, *command[6:]],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(repository_result.returncode, 2)
+        self.assertIn("evaluation error", repository_result.stderr)
 
 
 if __name__ == "__main__":

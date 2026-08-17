@@ -71,10 +71,21 @@ class InputError(ValueError):
     """The input is not a closed private-overlay-preparation packet."""
 
 
+class EvaluationError(RuntimeError):
+    """The selected Git repository could not be evaluated deterministically."""
+
+
 @dataclass(frozen=True)
 class Finding:
     code: str
     message: str
+
+
+@dataclass(frozen=True)
+class TreeEntry:
+    mode: str
+    object_type: str
+    object_id: str
 
 
 @dataclass(frozen=True)
@@ -1026,47 +1037,103 @@ def paths_overlap(left: str, right: str) -> bool:
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=repo, check=False, capture_output=True, text=True)
+    try:
+        return subprocess.run(["git", *args], cwd=repo, check=False, capture_output=True, text=True)
+    except OSError as error:
+        raise EvaluationError(f"cannot execute Git repository query: {error}") from error
 
 
-def git_tree(repo: Path, commit: str) -> str | None:
-    result = git(repo, "rev-parse", f"{commit}^{{tree}}")
-    return result.stdout.strip() if result.returncode == 0 else None
+def git_oid_length(repo: Path) -> int:
+    result = git(repo, "rev-parse", "--show-object-format")
+    if result.returncode != 0:
+        raise EvaluationError("cannot determine the selected repository object format")
+    object_format = result.stdout.strip()
+    if object_format == "sha1":
+        return 40
+    if object_format == "sha256":
+        return 64
+    raise EvaluationError(f"unsupported repository object format: {object_format or 'unknown'}")
+
+
+def git_object_type(repo: Path, object_id: str, oid_length: int) -> str | None:
+    if len(object_id) != oid_length:
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+            cwd=repo,
+            check=False,
+            capture_output=True,
+            text=True,
+            input=f"{object_id}\n",
+        )
+    except OSError as error:
+        raise EvaluationError(f"cannot execute Git object-type query: {error}") from error
+    if result.returncode != 0:
+        raise EvaluationError("Git object-type query failed")
+    rendered = result.stdout.rstrip("\n")
+    if rendered == f"{object_id} missing":
+        return None
+    parts = rendered.split(" ")
+    if len(parts) != 2 or parts[0] != object_id or parts[1] not in {"blob", "commit", "tag", "tree"}:
+        raise EvaluationError("Git object-type query returned an unexpected result")
+    return parts[1]
+
+
+def git_tree(repo: Path, commit: str) -> str:
+    result = git(repo, "rev-parse", "--verify", f"{commit}^{{tree}}")
+    if result.returncode != 0:
+        raise EvaluationError("validated commit did not resolve to a tree")
+    return result.stdout.strip()
 
 
 def git_is_ancestor(repo: Path, base: str, target: str) -> bool:
-    return git(repo, "merge-base", "--is-ancestor", base, target).returncode == 0
+    result = git(repo, "merge-base", "--is-ancestor", base, target)
+    if result.returncode not in {0, 1}:
+        raise EvaluationError("Git ancestry query failed")
+    return result.returncode == 0
 
 
-def git_blob_content_digest(repo: Path, object_id: str) -> str | None:
-    result = subprocess.run(
-        ["git", "cat-file", "blob", object_id],
-        cwd=repo,
-        check=False,
-        capture_output=True,
-    )
+def git_blob_content_digest(repo: Path, object_id: str) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "cat-file", "blob", object_id],
+            cwd=repo,
+            check=False,
+            capture_output=True,
+        )
+    except OSError as error:
+        raise EvaluationError(f"cannot execute Git blob query: {error}") from error
     if result.returncode != 0:
-        return None
+        raise EvaluationError("validated blob content could not be read")
     return hashlib.sha256(result.stdout).hexdigest()
 
 
-def git_changed_paths(repo: Path, base: str, target: str) -> list[str] | None:
+def git_changed_paths(repo: Path, base: str, target: str) -> list[str]:
     result = git(repo, "diff", "--name-only", "--no-renames", f"{base}..{target}", "--")
     if result.returncode != 0:
-        return None
+        raise EvaluationError("Git changed-path query failed")
     return sorted(line for line in result.stdout.splitlines() if line)
 
 
-def tree_entry(repo: Path, treeish: str, path: str) -> tuple[str, str] | None:
-    result = git(repo, "ls-tree", treeish, "--", path)
-    if result.returncode != 0 or not result.stdout.strip():
+def tree_entry(repo: Path, tree: str, path: str) -> TreeEntry | None:
+    result = git(repo, "--literal-pathspecs", "ls-tree", "-z", tree, "--", path)
+    if result.returncode != 0:
+        raise EvaluationError("Git exact tree-entry query failed")
+    if not result.stdout:
         return None
-    first = result.stdout.splitlines()[0]
+    records = result.stdout.removesuffix("\0").split("\0")
+    if len(records) != 1:
+        raise EvaluationError("Git exact tree-entry query returned multiple entries")
+    first = records[0]
+    if "\t" not in first:
+        raise EvaluationError("Git exact tree-entry query returned malformed metadata")
     metadata, rendered_path = first.split("\t", 1)
-    mode, object_type, object_id = metadata.split(" ")
-    if rendered_path != path or object_type != "blob":
-        return None
-    return mode, object_id
+    parts = metadata.split(" ")
+    if len(parts) != 3 or rendered_path != path:
+        raise EvaluationError("Git exact tree-entry query returned an unexpected path")
+    mode, object_type, object_id = parts
+    return TreeEntry(mode=mode, object_type=object_type, object_id=object_id)
 
 
 def make_report(data: dict[str, Any], decision: str, findings: Iterable[Finding], next_action: str) -> Report:
@@ -1133,26 +1200,114 @@ def binding_finding(data: dict[str, Any]) -> Finding | None:
     return None
 
 
-def base_finding(data: dict[str, Any], repo: Path) -> Finding | None:
+def object_role_finding(
+    repo: Path,
+    object_id: str,
+    oid_length: int,
+    *,
+    role: str,
+    expected_type: str,
+) -> Finding | None:
+    observed_type = git_object_type(repo, object_id, oid_length)
+    if observed_type is None:
+        return Finding(f"{role}_object_missing", f"the declared {role.replace('_', ' ')} object is missing")
+    if observed_type != expected_type:
+        return Finding(
+            f"{role}_object_wrong_type",
+            f"the declared {role.replace('_', ' ')} object is {observed_type}, not {expected_type}",
+        )
+    return None
+
+
+def blob_entry_finding(
+    repo: Path,
+    tree: str,
+    path: str,
+    declared_blob: str,
+    declared_mode: str | None,
+    oid_length: int,
+    *,
+    role: str,
+) -> Finding | None:
+    object_issue = object_role_finding(
+        repo,
+        declared_blob,
+        oid_length,
+        role=role,
+        expected_type="blob",
+    )
+    if object_issue:
+        return object_issue
+    observed = tree_entry(repo, tree, path)
+    if observed is None:
+        return Finding(f"{role}_tree_entry_missing", f"the exact declared {role.replace('_', ' ')} path is missing")
+    if observed.object_type != "blob":
+        return Finding(
+            f"{role}_tree_entry_wrong_type",
+            f"the exact declared {role.replace('_', ' ')} path is {observed.object_type}, not blob",
+        )
+    if observed.object_id != declared_blob or (declared_mode is not None and observed.mode != declared_mode):
+        return Finding(
+            f"{role}_tree_entry_mismatch",
+            f"the exact declared {role.replace('_', ' ')} entry disagrees with its object id or mode",
+        )
+    return None
+
+
+def base_finding(data: dict[str, Any], repo: Path, oid_length: int) -> Finding | None:
     subject = data["subject"]
+    commit_issue = object_role_finding(
+        repo,
+        subject["baseCommit"],
+        oid_length,
+        role="base_commit",
+        expected_type="commit",
+    )
+    if commit_issue:
+        return commit_issue
+    tree_issue = object_role_finding(
+        repo,
+        subject["baseTree"],
+        oid_length,
+        role="base_tree",
+        expected_type="tree",
+    )
+    if tree_issue:
+        return tree_issue
     observed_tree = git_tree(repo, subject["baseCommit"])
-    if observed_tree is None:
-        return Finding("stale_base_commit", "the exact base commit is unavailable")
     if observed_tree != subject["baseTree"]:
-        return Finding("stale_base_tree", "the base commit does not resolve to the declared tree")
-    for binding in data["bindings"]["pathBindings"]:
-        observed = tree_entry(repo, subject["baseTree"], binding["path"])
-        if binding["baseState"] == "absent":
-            if observed is not None:
-                return Finding("base_absence_mismatch", f"{binding['path']} exists at the declared base")
-        elif observed != (binding["baseMode"], binding["baseBlob"]):
-            return Finding("base_blob_mismatch", f"{binding['path']} does not match its declared base mode/blob")
+        return Finding("base_commit_tree_mismatch", "the base commit does not resolve to the paired declared tree")
     for contract in data["bindings"]["governingContracts"]:
-        observed = tree_entry(repo, subject["baseTree"], contract["path"])
-        if observed is None or observed[1] != contract["blob"]:
-            return Finding("governing_contract_blob_mismatch", f"{contract['id']} does not match the declared base blob")
+        entry_issue = blob_entry_finding(
+            repo,
+            subject["baseTree"],
+            contract["path"],
+            contract["blob"],
+            None,
+            oid_length,
+            role="base_contract",
+        )
+        if entry_issue:
+            return entry_issue
         if git_blob_content_digest(repo, contract["blob"]) != contract["contentDigest"]:
             return Finding("governing_contract_content_mismatch", f"{contract['id']} does not match the declared content digest")
+    for binding in data["bindings"]["pathBindings"]:
+        if binding["baseState"] == "absent":
+            observed = tree_entry(repo, subject["baseTree"], binding["path"])
+            if observed is not None:
+                return Finding("base_absence_mismatch", f"{binding['path']} exists at the declared base")
+            continue
+        entry_issue = blob_entry_finding(
+            repo,
+            subject["baseTree"],
+            binding["path"],
+            binding["baseBlob"],
+            binding["baseMode"],
+            oid_length,
+            role="base_path",
+        )
+        if entry_issue:
+            return entry_issue
     return None
 
 
@@ -1251,21 +1406,34 @@ def review_finding(data: dict[str, Any]) -> Finding | None:
     return None
 
 
-def target_state_finding(data: dict[str, Any], repo: Path) -> Finding | None:
+def target_state_finding(data: dict[str, Any], repo: Path, oid_length: int) -> Finding | None:
     reobservation = data["reobservation"]
     if reobservation is None:
         return Finding("reobservation_missing", "A-settlement target re-observation is missing")
+    commit_issue = object_role_finding(
+        repo,
+        reobservation["targetCommit"],
+        oid_length,
+        role="target_commit",
+        expected_type="commit",
+    )
+    if commit_issue:
+        return commit_issue
+    tree_issue = object_role_finding(
+        repo,
+        reobservation["targetTree"],
+        oid_length,
+        role="target_tree",
+        expected_type="tree",
+    )
+    if tree_issue:
+        return tree_issue
     observed_tree = git_tree(repo, reobservation["targetCommit"])
-    if observed_tree is None or observed_tree != reobservation["targetTree"]:
-        return Finding("target_object_unavailable", "the target commit/tree is unavailable or mismatched")
+    if observed_tree != reobservation["targetTree"]:
+        return Finding("target_commit_tree_mismatch", "the target commit does not resolve to the paired declared tree")
     expected_paths = sorted(item["path"] for item in data["bindings"]["pathBindings"])
     if [item["path"] for item in reobservation["pathStates"]] != expected_paths:
         return Finding("target_path_state_set_mismatch", "target path states do not exactly cover the bound paths in canonical order")
-    for state in reobservation["pathStates"]:
-        observed = tree_entry(repo, reobservation["targetTree"], state["path"])
-        expected = None if state["state"] == "absent" else (state["mode"], state["blob"])
-        if observed != expected:
-            return Finding("target_path_state_mismatch", f"{state['path']} does not match the target tree")
     if [item["id"] for item in reobservation["contractStates"]] != sorted(item["id"] for item in data["bindings"]["governingContracts"]):
         return Finding("target_contract_state_set_mismatch", "target contract states do not exactly cover governing contracts")
     contracts = {item["id"]: item for item in data["bindings"]["governingContracts"]}
@@ -1273,11 +1441,36 @@ def target_state_finding(data: dict[str, Any], repo: Path) -> Finding | None:
         contract = contracts[state["id"]]
         if state["path"] != contract["path"]:
             return Finding("target_contract_path_mismatch", f"{state['id']} changed its governed path identity")
-        observed = tree_entry(repo, reobservation["targetTree"], state["path"])
-        if observed is None or observed[1] != state["blob"]:
-            return Finding("target_contract_blob_mismatch", f"{state['id']} does not match the target tree")
+        entry_issue = blob_entry_finding(
+            repo,
+            reobservation["targetTree"],
+            state["path"],
+            state["blob"],
+            None,
+            oid_length,
+            role="target_contract",
+        )
+        if entry_issue:
+            return entry_issue
         if git_blob_content_digest(repo, state["blob"]) != state["contentDigest"]:
             return Finding("target_contract_content_mismatch", f"{state['id']} has an incorrect target content digest")
+    for state in reobservation["pathStates"]:
+        if state["state"] == "absent":
+            observed = tree_entry(repo, reobservation["targetTree"], state["path"])
+            if observed is not None:
+                return Finding("target_path_state_mismatch", f"{state['path']} exists in the target tree")
+            continue
+        entry_issue = blob_entry_finding(
+            repo,
+            reobservation["targetTree"],
+            state["path"],
+            state["blob"],
+            state["mode"],
+            oid_length,
+            role="target_path",
+        )
+        if entry_issue:
+            return entry_issue
     computed_target_matches = (
         reobservation["targetCommit"] == data["subject"]["baseCommit"]
         and reobservation["targetTree"] == data["subject"]["baseTree"]
@@ -1288,7 +1481,7 @@ def target_state_finding(data: dict[str, Any], repo: Path) -> Finding | None:
     if reobservation["ancestryProven"] != computed_ancestry:
         return Finding("target_ancestry_classification_mismatch", "ancestryProven does not match repository objects")
     observed_changes = git_changed_paths(repo, data["subject"]["baseCommit"], reobservation["targetCommit"])
-    if observed_changes is None or reobservation["writerA"]["changedPaths"] != observed_changes:
+    if reobservation["writerA"]["changedPaths"] != observed_changes:
         return Finding("writer_a_changed_paths_mismatch", "writer A changed paths do not exactly match base-to-target Git evidence")
     return None
 
@@ -1335,7 +1528,7 @@ def reobservation_classification_finding(data: dict[str, Any]) -> Finding | None
     return None
 
 
-def evaluate_reobservation(data: dict[str, Any], repo: Path) -> Report:
+def evaluate_reobservation(data: dict[str, Any], repo: Path, oid_length: int) -> Report:
     reobservation = data["reobservation"]
     if reobservation is None:
         return denied(data, "stale", "reobservation_missing", "A-settlement re-observation is absent", "preserve the overlay and wait for canonical settlement evidence")
@@ -1343,7 +1536,7 @@ def evaluate_reobservation(data: dict[str, Any], repo: Path) -> Report:
         return denied(data, "wait_registered", "writer_a_unsettled", "writer A has not supplied settlement and release evidence", "retain one deduplicated waiter; completion alone is not settlement")
     if reobservation["activeWriterState"] == "unknown" or reobservation["dirtyOwnerState"] == "unknown":
         return denied(data, "stale", "target_owner_unknown", "active writer or dirty owner state is unknown", "preserve the overlay and resolve ownership")
-    target_finding = target_state_finding(data, repo)
+    target_finding = target_state_finding(data, repo, oid_length)
     if target_finding:
         return make_report(data, "stale", (target_finding,), "preserve the overlay; recapture exact target objects and path states")
     classification = reobservation_classification_finding(data)
@@ -1413,13 +1606,13 @@ def evaluate_wake(data: dict[str, Any]) -> Report:
     return make_report(data, "wake_recheck_required", (Finding("wake_is_not_authority", "a matching event requests settlement and admission recomputation only"),), "rerun settlement and admission; do not write or promote from the wake")
 
 
-def evaluate_promotion(data: dict[str, Any], repo: Path) -> Report:
+def evaluate_promotion(data: dict[str, Any], repo: Path, oid_length: int) -> Report:
     promotion = data["promotion"]
     if not promotion["requested"]:
         return denied(data, "deny_promotion", "promotion_not_requested", "the packet does not contain a promotion request", "retain the report-only overlay")
     if data["overlay"]["state"] not in {"frozen", "promotion_candidate", "revalidated"}:
         return denied(data, "deny_promotion", "overlay_not_frozen", "promotion requires a frozen or revalidated overlay", "freeze and independently validate the exact private subject")
-    reobservation = evaluate_reobservation(data, repo)
+    reobservation = evaluate_reobservation(data, repo, oid_length)
     if reobservation.decision not in {"fast_forward", "three_way_rebase"}:
         return denied(data, "deny_promotion", "promotion_reobservation_ineligible", f"re-observation disposition {reobservation.decision} is not promotion-ready", "create and validate an eligible current overlay revision first")
     review_issue = review_finding(data)
@@ -1484,9 +1677,15 @@ def evaluate(value: Any, repo_root: Path | str = Path.cwd()) -> Report:
         return make_report(data, "deny_binding", (binding_issue,), "rebuild the exact canonical binding and all dependent digests")
     if data["overlay"]["digest"] != data["overlay"]["observedDigest"]:
         return denied(data, "deny_binding", "overlay_digest_mismatch", "declared and observed overlay SHA-256 digests differ", "preserve the locator and reconcile private content integrity")
-    base_issue = base_finding(data, repo)
+    oid_length = git_oid_length(repo)
+    base_issue = base_finding(data, repo, oid_length)
     if base_issue:
         return make_report(data, "stale", (base_issue,), "preserve the overlay record and rebind from an accepted exact base")
+    if data["operation"] in {"prepare", "review"} and data["reobservation"] is not None:
+        target_issue = target_state_finding(data, repo, oid_length)
+        if target_issue:
+            decision = "review_stale" if data["operation"] == "review" else "stale"
+            return make_report(data, decision, (target_issue,), "recapture the exact repository target evidence")
     effect_issue = effect_finding(data)
     if effect_issue:
         return make_report(data, "contain_unknown_effect", (effect_issue,), "stop preparation and reconcile every forbidden or undeclared effect")
@@ -1502,9 +1701,9 @@ def evaluate(value: Any, repo_root: Path | str = Path.cwd()) -> Report:
     if operation == "wake":
         return evaluate_wake(data)
     if operation == "reobserve":
-        return evaluate_reobservation(data, repo)
+        return evaluate_reobservation(data, repo, oid_length)
     if operation == "promote":
-        return evaluate_promotion(data, repo)
+        return evaluate_promotion(data, repo, oid_length)
     if operation == "review":
         issue = review_finding(data)
         if issue:
@@ -1582,12 +1781,15 @@ def main(argv: list[str] | None = None) -> int:
         report = evaluate(load_json(args.input), args.repo_root)
     except InputError as error:
         print(f"private-overlay preparation input error: {error}", file=sys.stderr)
+        return 1
+    except EvaluationError as error:
+        print(f"private-overlay preparation evaluation error: {error}", file=sys.stderr)
         return 2
     if args.format == "json":
         print(json.dumps(report_dict(report), indent=2, sort_keys=False))
     else:
         print(render_markdown(report), end="")
-    return 0 if report.decision in NON_BLOCKING_DECISIONS else 1
+    return 0
 
 
 if __name__ == "__main__":
