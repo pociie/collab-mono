@@ -305,6 +305,14 @@ and changed-ID count no greater than admitted document count before provider
 construction. These limits qualify a test tool; they do not define a runtime
 document policy.
 
+The bounded correction was independently accepted at exact candidate
+`b032fae6221d990915b3c1d3b2137212b2c6ba73`, tree
+`5691bbac5fd296b5c5b16e5d16e16bbbcd8b8c00`, and 31-path fingerprint
+`sha256:499b54742d6c8e45f2ab2ef14a2ed500a30c64ea2c49d3b65a36235c27d78461`.
+That decision qualifies the private Langium responsibility only. It does not
+authorize canonical DSL adoption, public import surfaces, LSP, runtime use, or
+any phase/authority/approval/settlement effect.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -391,3 +399,6 @@ authorize runtime integration.
   document reporting, default package-root exposure, and incomplete input
   bounds; a single bounded correction applies the non-runtime fences described
   in the Phase 20 observation.
+- 2026-08-17: Phase 20 bounded correction passed supported-Node independent
+  review, completed without integration, and selected the pure XState/domain
+  policy qualification as Phase 30; runtime integration remains prohibited.

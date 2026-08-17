@@ -1,7 +1,7 @@
 # Phase 20: Langium Semantic Document Graph
 
 - Phase ID: `phase-20-langium-semantic-document-graph`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `1`
 - Owner: `operation-document-graph-owner`

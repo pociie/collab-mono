@@ -1,7 +1,7 @@
 # Phase 30: Phase Topology And Policy Separation
 
 - Phase ID: `phase-30-phase-topology-and-policy-separation`
-- Plan status: `planned`
+- Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `1`
 - Owner: `phase-policy-and-topology-owners`
