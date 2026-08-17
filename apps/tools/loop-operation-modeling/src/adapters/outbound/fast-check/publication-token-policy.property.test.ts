@@ -360,4 +360,39 @@ describe('held six-mode checker comparison adapter', () => {
     expect(locatorPolicy.classify(value).prohibited).toBe(false);
     expect(heldChecker.containsAbsoluteLocalLocator(value)).toBe(false);
   });
+
+  it('preserves exact-key and bare safe-file-parameter compatibility beyond held parity', () => {
+    expect(locatorPolicy.classify('next=file:/docs/start').prohibited).toBe(false);
+
+    const largerKeyPrefixes = ['profile_', 'remote-', 'my_', '경로_', 'á_', 'x1_'];
+    const keys = [
+      'cwd',
+      'dir',
+      'directory',
+      'file',
+      'filepath',
+      'home',
+      'local',
+      'path',
+      'root',
+      'source',
+      'uri',
+    ];
+    let checked = 1;
+    for (const prefix of largerKeyPrefixes) {
+      for (const key of keys) {
+        for (const separator of ['=', ':']) {
+          for (const value of [
+            `https://example.com/docs?${prefix}${key}${separator}/repository/reference`,
+            `profile://example/docs?${prefix}${key}${separator}/repository/reference`,
+            `query:next=/docs?${prefix}${key}${separator}/repository/reference`,
+          ]) {
+            expect(locatorPolicy.classify(value).prohibited, value).toBe(false);
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBe(397);
+  });
 });

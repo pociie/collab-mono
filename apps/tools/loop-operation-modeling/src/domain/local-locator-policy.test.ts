@@ -22,15 +22,18 @@ const safeSnapshot = {
 
 describe('ReferenceSpanScanner', () => {
   it('retains typed URI, query, and pattern spans instead of masking their contents', () => {
-    const value = 'https://example.com/docs query:next=/docs/start regex: /https?:\\/\\/[a-z/]+/i';
+    const value =
+      'next=file:/docs/start https://example.com/docs query:next=/docs/start regex: /https?:\\/\\/[a-z/]+/i';
     const projection = new ReferenceSpanScanner().scan(value);
 
+    expect(projection.fileParameters).toHaveLength(1);
     expect(projection.uris).toHaveLength(1);
     expect(projection.queries).toHaveLength(1);
     expect(projection.patterns).toHaveLength(1);
     expect(projection.uris[0]?.kind).toBe('uri');
     expect(projection.queries[0]?.kind).toBe('query');
     expect(projection.patterns[0]?.kind).toBe('pattern');
+    expect(projection.fileParameters[0]?.kind).toBe('file_parameter');
     expect(Object.isFrozen(projection)).toBe(true);
     expect(Object.isFrozen(projection.uris)).toBe(true);
     expect(Object.isFrozen(projection.uris[0])).toBe(true);
@@ -91,6 +94,8 @@ describe('BoundedLocalLocatorPolicy', () => {
     'https://example.com/#/docs/start',
     'https://example.com/reference/C:/docs/start',
     'https://example.com/search?next=file:/docs/start',
+    'next=file:/docs/start',
+    'NEXT = file:/docs/start',
     'https://example.com/reference/a(b)/c',
     "https://example.com/author's/reference",
     "profile://example/team's/reference",
@@ -197,9 +202,53 @@ describe('BoundedLocalLocatorPolicy', () => {
   });
 
   it('keeps a non-local parameter whose value begins with file:/ compatible', () => {
-    expect(policy.classify('https://example.com/search?next=file:/docs/start').snapshot()).toEqual(
-      safeSnapshot,
-    );
+    for (const value of [
+      'next=file:/docs/start',
+      'NEXT = file:/docs/start',
+      'https://example.com/search?next=file:/docs/start',
+    ]) {
+      expect(policy.classify(value).snapshot(), value).toEqual(safeSnapshot);
+    }
+  });
+
+  it('requires an exact local-assignment key boundary in every reference context', () => {
+    const largerKeyPrefixes = ['profile_', 'remote-', 'my_', '경로_', 'á_', 'x1_'];
+    const keys = [
+      'cwd',
+      'dir',
+      'directory',
+      'file',
+      'filepath',
+      'home',
+      'local',
+      'path',
+      'root',
+      'source',
+      'uri',
+    ];
+    for (const prefix of largerKeyPrefixes) {
+      for (const key of keys) {
+        for (const separator of ['=', ':']) {
+          for (const value of [
+            `https://example.com/docs?${prefix}${key}${separator}/repository/reference`,
+            `profile://example/docs?${prefix}${key}${separator}/repository/reference`,
+            `query:next=/docs?${prefix}${key}${separator}/repository/reference`,
+          ]) {
+            expect(policy.classify(value).snapshot(), value).toEqual(safeSnapshot);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps local tails after a safe file parameter visible to the composed policy', () => {
+    for (const value of [
+      'next=file:/docs/start?path=/arbitrary-root/private',
+      'next=file:/docs/start)/arbitrary-root/private',
+      'next=file:/docs/start。/任意/秘密',
+    ]) {
+      expect(policy.classify(value).snapshot(), value).toEqual(prohibitedSnapshot);
+    }
   });
 
   it('returns immutable decisions and rejects contradictory construction', () => {
@@ -218,5 +267,8 @@ describe('ExplicitLocalAssignmentPolicy', () => {
     expect(policy.contains('source:/任意/秘密', [])).toBe(true);
     expect(policy.contains('path=C:/private/item', [])).toBe(true);
     expect(policy.contains('next=file:/docs/start', [])).toBe(false);
+    expect(policy.contains('https://host?profile_file=/repository/reference', [])).toBe(false);
+    expect(policy.contains('profile://host?remote-file:/repository/reference', [])).toBe(false);
+    expect(policy.contains('query:next=/docs?my_path=/repository/reference', [])).toBe(false);
   });
 });

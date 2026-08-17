@@ -52,6 +52,36 @@
       "expectedHeldProhibited": false
     },
     {
+      "id": "bare-embedded-file-parameter",
+      "value": "next=file:/docs/start",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "larger-underscore-file-key",
+      "value": "https://host/docs?profile_file=/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "larger-hyphen-file-key",
+      "value": "profile://host/docs?remote-file:/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "larger-underscore-path-key",
+      "value": "query:next=/docs?my_path=/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-local-tail",
+      "value": "next=file:/docs/start。/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
       "id": "regex-slash-character-class",
       "value": "regex: /https?:\\/\\/[a-z/]+/i",
       "expectedProhibited": false,

@@ -26,7 +26,7 @@ export class LocatorDecision {
   }
 }
 
-export type ReferenceSpanKind = 'pattern' | 'query' | 'uri';
+export type ReferenceSpanKind = 'file_parameter' | 'pattern' | 'query' | 'uri';
 
 export class ReferenceSpan {
   constructor(
@@ -52,9 +52,34 @@ export class ReferenceSpan {
 const uriReferencePattern = /(?:https?|profile):\/\/[^\s"`]+/giu;
 const patternLiteralPrefixPattern = /(?:pattern|regex)\s*:\s*/giu;
 const queryReferencePrefixPattern = /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
+const safeFileParameterPrefixPattern = /next\s*=\s*file:\//giu;
 
 const hasKeywordBoundary = (value: string, index: number): boolean =>
-  index === 0 || !/[A-Za-z0-9]/u.test(value[index - 1] ?? '');
+  index === 0 || !/[\p{L}\p{M}\p{N}\p{Pc}-]/u.test(codePointAtOrBefore(value, index - 1).character);
+
+const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
+  const spans: ReferenceSpan[] = [];
+  safeFileParameterPrefixPattern.lastIndex = 0;
+  for (
+    let match = safeFileParameterPrefixPattern.exec(value);
+    match;
+    match = safeFileParameterPrefixPattern.exec(value)
+  ) {
+    if (!hasKeywordBoundary(value, match.index)) continue;
+    const relativeStart = match[0].toLocaleLowerCase('en-US').lastIndexOf('file:/');
+    const start = match.index + relativeStart;
+    let end = safeFileParameterPrefixPattern.lastIndex;
+    while (end < value.length) {
+      const codePoint = value.codePointAt(end);
+      if (codePoint === undefined) break;
+      const character = String.fromCodePoint(codePoint);
+      if (!/[\p{L}\p{M}\p{N}._~%/:-]/u.test(character)) break;
+      end += character.length;
+    }
+    spans.push(new ReferenceSpan(start, end, 'file_parameter'));
+  }
+  return spans;
+};
 
 const collectPatternLiteralSpans = (value: string): ReferenceSpan[] => {
   const spans: ReferenceSpan[] = [];
@@ -119,6 +144,7 @@ const collectQueryReferenceSpans = (value: string): ReferenceSpan[] => {
 };
 
 export interface ReferenceSpanProjection {
+  readonly fileParameters: readonly ReferenceSpan[];
   readonly patterns: readonly ReferenceSpan[];
   readonly queries: readonly ReferenceSpan[];
   readonly uris: readonly ReferenceSpan[];
@@ -136,6 +162,7 @@ export class ReferenceSpanScanner {
       uris.push(new ReferenceSpan(match.index, match.index + match[0].length, 'uri'));
     }
     return Object.freeze({
+      fileParameters: Object.freeze(collectSafeFileParameterSpans(value)),
       patterns: Object.freeze(collectPatternLiteralSpans(value)),
       queries: Object.freeze(collectQueryReferenceSpans(value)),
       uris: Object.freeze(uris),
@@ -144,7 +171,7 @@ export class ReferenceSpanScanner {
 }
 
 const localAssignmentPrefixPattern =
-  /(?:^|([^\p{L}\p{N}]))(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
+  /(?:^|([^\p{L}\p{M}\p{N}\p{Pc}-]))(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
 const repositoryPrefixBreakPattern = /[\s"'`,;:?&#=|]/u;
 const knownLocalRoots = new Set([
   'etc',
@@ -373,17 +400,33 @@ export class BoundedLocalLocatorPolicy {
   ) {}
 
   classify(value: string): LocatorDecision {
-    const { patterns, queries, uris } = this.spanScanner.scan(value);
-    const protectedSpans = [...patterns, ...uris];
+    const { fileParameters, patterns, queries, uris } = this.spanScanner.scan(value);
+    const protectedSpans = [...fileParameters, ...patterns, ...uris];
 
-    if (this.assignmentPolicy.contains(value, patterns)) {
+    if (this.assignmentPolicy.contains(value, [...fileParameters, ...patterns])) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
     if (
-      hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])file:\/+[^\s"'`]*/iu, protectedSpans) ||
-      hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u, protectedSpans) ||
-      hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])\\\\[^\\/\s"'`]+[\\/]/u, protectedSpans) ||
-      hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])\\(?!\\)[^\\/\s"'`]+[\\/]/u, protectedSpans)
+      hasMatchOutsideSpans(
+        value,
+        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])file:\/+[^\s"'`]*/iu,
+        protectedSpans,
+      ) ||
+      hasMatchOutsideSpans(
+        value,
+        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])[A-Za-z]:[\\/]/u,
+        protectedSpans,
+      ) ||
+      hasMatchOutsideSpans(
+        value,
+        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])\\\\[^\\/\s"'`]+[\\/]/u,
+        protectedSpans,
+      ) ||
+      hasMatchOutsideSpans(
+        value,
+        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])\\(?!\\)[^\\/\s"'`]+[\\/]/u,
+        protectedSpans,
+      )
     ) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
@@ -395,7 +438,7 @@ export class BoundedLocalLocatorPolicy {
       return new LocatorDecision('prohibited_local_locator', true);
     }
 
-    const nonLocalSpans = [...patterns, ...queries];
+    const nonLocalSpans = [...fileParameters, ...patterns, ...queries];
     for (let index = 0; index < value.length; index += 1) {
       if (value[index] !== '/') continue;
 

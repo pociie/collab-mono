@@ -133,6 +133,17 @@ misses are sanitized fixed fixtures. `next=file:/docs/start` remains compatible
 because `file:` is the value of an unrelated safe parameter, not an assignment
 key at that boundary.
 
+Revision 4 closes the compatibility boundary discovered by the independent
+127-case safe matrix. Owned assignment keys now require an exact boundary where
+Unicode letters, marks, numbers, connector punctuation, and hyphen continue the
+larger identifier. This keeps `profile_file`, `remote-file`, `my_path`, and
+Unicode-prefixed variants compatible inside URI, profile, and query spans. A
+separate `file_parameter` span recognizes only the bounded
+`next=file:/docs/start` form; it ends before query, delimiter, or Unicode hard-
+tail punctuation so a later `path=/...`, unmatched delimiter tail, or composed
+local locator remains visible. The accepted 616-case privacy matrix is not
+weakened.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using
