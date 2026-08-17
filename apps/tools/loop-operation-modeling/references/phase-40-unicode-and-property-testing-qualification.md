@@ -1,0 +1,124 @@
+# Phase 40 Unicode And Property-Testing Qualification
+
+- Status: `candidate`
+- Scope: `offline_test_only`
+- Domain profile: `unicode-connection/v1`
+- Locator profile: `bounded-local-locator/v1`
+- fast-check version: `4.9.0`
+- Held checker commit: `789a4f3c136fd43a5d2a97c74dca3258dcb87f02`
+- Runtime integration: `prohibited`
+
+## Decision
+
+Use direct `fast-check` inside the existing Vitest suite. Do not add
+`@fast-check/vitest`.
+
+Direct integration supplies the required arbitrary composition, shrinking,
+fixed seed, replay path, and failure reporting without adding another runner
+connector or moving test lifecycle ownership away from Vitest. The optional
+connector would reduce a small amount of test syntax, but it adds a dependency
+and a second integration API without improving the domain oracle, privacy
+boundary, or held-checker comparison. Rollback removes the test adapter and
+`fast-check` dev dependency; fixed domain examples continue to run in Vitest.
+
+## Responsibility Separation
+
+| Concern                       | Owner                                      | Tool role                                                    | Excluded inference                                |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------- |
+| Unicode connection categories | `UnicodeConnectionProfile` domain value    | generated characters exercise the profile                    | generator output cannot define a category         |
+| opaque-handle privacy         | `ComposedRuntimeTokenPolicy` domain policy | properties explore prefix/core/tail combinations             | a passing property does not authorize publication |
+| bounded locator privacy       | `BoundedLocalLocatorPolicy` domain policy  | fixed cases cover actual local roots and composed hard tails | this bounded model is not a general sanitizer     |
+| fixed regressions             | sanitized JSON fixture and domain tests    | Vitest reports deterministic outcomes                        | fixture text is not runtime evidence              |
+| generation and shrinking      | fast-check test adapter                    | generate, shrink, and replay                                 | fast-check does not own expected semantics        |
+| held-checker behavior         | read-only comparison adapter               | report agreement or divergence                               | held behavior is not the domain oracle            |
+| phase acceptance              | phase owner and independent reviewers      | all test output is evidence only                             | no framework may transition the phase             |
+
+The implementation uses immutable value objects for profiles and decisions,
+policy composition instead of inheritance, a fresh immutable scenario builder
+for fixed tests, and adapter-contained framework imports. No fast-check type
+crosses the domain boundary.
+
+## Selected Unicode Connection Profile
+
+One code point connects a suffix when it is in Unicode general category
+`Letter`, `Mark`, `Number`, or `Connector_Punctuation`. This explicitly covers
+ASCII and non-ASCII letters, combining marks, decimal and non-decimal numbers,
+connector punctuation, and astral letters. Hyphen, whitespace, hard-tail
+punctuation, emoji, and URI separators do not become connection characters.
+
+No normalization is performed. Canonically equivalent strings are evaluated as
+their actual code-point sequences until a separate owner decision selects a
+normalization policy.
+
+## Deterministic Property Receipts
+
+| Property ID                   |    Seed |  Runs | Generated dimensions                                    | Expected outcome                  |
+| ----------------------------- | ------: | ----: | ------------------------------------------------------- | --------------------------------- |
+| `unicode-connected-suffix-v1` | `40001` | `240` | 9 prefixes, 12-48 hex core, selected Unicode categories | connected vocabulary, allowed     |
+| `opaque-runtime-tail-v1`      | `40002` | `240` | 9 prefixes, 12-48 hex core, terminal/hard tails         | opaque runtime handle, prohibited |
+
+Run the focused suite with:
+
+```sh
+npm --prefix apps/tools/loop-operation-modeling run test:publication-token
+```
+
+When fast-check reports a minimized replay `path`, reproduce it without
+changing the seed:
+
+```sh
+FAST_CHECK_CONNECTED_SUFFIX_PATH='<reported-path>' \
+  npm --prefix apps/tools/loop-operation-modeling run test:publication-token
+
+FAST_CHECK_OPAQUE_TAIL_PATH='<reported-path>' \
+  npm --prefix apps/tools/loop-operation-modeling run test:publication-token
+```
+
+After the oracle owner confirms a failure, replace any generated candidate with
+a synthetic source-namespaced example, remove sensitive or machine-specific
+content, add it to `unicode-composed-token-regressions.json`, and rerun both the
+fixed and generated suites. Seeds and replay paths are diagnostic evidence, not
+phase or runtime authority.
+
+## Held-Checker Comparison
+
+The held checker remains byte-for-byte outside this candidate. The comparison
+adapter calls its exported report function only from a test and contrasts that
+result with the domain-owned oracle.
+
+| Sanitized case after a synthetic handle core | Domain oracle         | Held checker | Meaning                                      |
+| -------------------------------------------- | --------------------- | ------------ | -------------------------------------------- |
+| `-more`                                      | connected             | compatible   | existing ASCII behavior agrees               |
+| `-한`                                        | connected             | prohibited   | compatibility false positive in held checker |
+| combining mark after hyphen                  | connected             | prohibited   | compatibility false positive in held checker |
+| Unicode number after hyphen                  | connected             | prohibited   | compatibility false positive in held checker |
+| connector punctuation after hyphen           | connected             | prohibited   | compatibility false positive in held checker |
+| astral letter after hyphen                   | connected             | prohibited   | compatibility false positive in held checker |
+| terminal hyphen                              | opaque and prohibited | prohibited   | privacy behavior agrees                      |
+| hard-tail punctuation                        | opaque and prohibited | prohibited   | privacy behavior agrees                      |
+
+The divergence is a qualification finding, not permission to edit or accept the
+held revision 9 candidate. A checker correction requires its own selected scope,
+candidate fingerprint, privacy and compatibility review, and owner transition.
+
+## Locator Coverage And Limits
+
+The bounded locator policy prohibits synthetic POSIX, Unicode POSIX, Windows,
+UNC, file-URI, explicit assignment, and composed hard-tail local locator cases.
+It retains repository-relative references with balanced ASCII or full-width
+delimiters and ordinary `http`, `https`, and `profile` references using URI-safe
+punctuation.
+
+This policy is deliberately not a replacement for the held checker's larger
+span parser. It neither normalizes Unicode nor claims complete URL, path, or
+internationalization semantics. Any expansion needs new fixed examples,
+privacy/compatibility arbitration, property coverage, and independent review.
+
+## Maintenance And Refresh
+
+Refresh this decision on a fast-check major version, Vitest runner strategy
+change, Unicode category-profile change, normalization decision, held-checker
+revision, or any newly minimized counterexample. Keep `fast-check` in
+`devDependencies`, keep package exports closed, and fail review if generated
+examples include real handles, locators, credentials, private paths, or runtime
+state.

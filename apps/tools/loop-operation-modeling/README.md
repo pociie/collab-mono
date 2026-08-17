@@ -65,6 +65,8 @@ Framework-generated files are adapter-owned and reproducible.
 - `langium-cli@4.3.0`: deterministic grammar generation;
 - `vitest@4.1.8`: retained repository test runner.
 - `xstate@5.32.5`: pure statechart topology adapter only.
+- `fast-check@4.9.0`: direct test-only generation, shrinking, and deterministic
+  replay adapter; it does not own the Unicode or privacy oracle.
 
 Explicit inputs are limited to 64 documents, 256 KiB UTF-8 per document, 4 MiB
 UTF-8 aggregate, and no more changed-document identifiers than admitted
@@ -73,6 +75,14 @@ checks materialized UTF-8 bytes again.
 
 No Langium LSP module, filesystem workspace manager, watcher, actor runtime, or
 product-runtime entry is composed.
+
+The Phase 40 token model keeps Unicode connection, opaque-handle, and bounded
+local-locator semantics in immutable domain policies. The direct `fast-check`
+adapter uses fixed seeds and optional replay paths; `@fast-check/vitest` is not
+installed because the existing runner already provides the required lifecycle
+and direct integration has the smaller replaceable surface. The held six-mode
+checker is comparison evidence only and is not modified or imported by the
+domain model.
 
 The XState adapter uses `initialTransition` and `transition` only. It contains
 no actor, action, invoke, timer, persistence, retry, or effect path. Legal edges

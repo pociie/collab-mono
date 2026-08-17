@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "unicode-composed-token-regressions/v1",
+  "profileRevision": "unicode-connection/v1",
+  "sanitizedOnly": true,
+  "examples": [
+    {
+      "id": "unicode-letter-after-hyphen",
+      "value": "term_aaaaaaaaaaaa-한",
+      "expected": "connected_vocabulary"
+    },
+    {
+      "id": "combining-mark-after-hyphen",
+      "value": "ctx_aaaaaaaaaaaa-́",
+      "expected": "connected_vocabulary"
+    },
+    {
+      "id": "unicode-number-after-hyphen",
+      "value": "task_aaaaaaaaaaaa-٥",
+      "expected": "connected_vocabulary"
+    },
+    {
+      "id": "connector-punctuation-after-hyphen",
+      "value": "msg_aaaaaaaaaaaa-‿",
+      "expected": "connected_vocabulary"
+    },
+    {
+      "id": "astral-letter-after-hyphen",
+      "value": "run_aaaaaaaaaaaa-𐐀",
+      "expected": "connected_vocabulary"
+    },
+    {
+      "id": "terminal-hyphen",
+      "value": "worker_aaaaaaaaaaaa-",
+      "expected": "opaque_runtime_handle"
+    },
+    {
+      "id": "hard-tail-punctuation",
+      "value": "delivery_aaaaaaaaaaaa-，",
+      "expected": "opaque_runtime_handle"
+    }
+  ]
+}

@@ -16,6 +16,7 @@
     "build": "npm run generate && tsc -p tsconfig.json",
     "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "test": "npm run generate && vitest run && npm run check:surface && npm run check:phase-reference && npm run check:pure-topology",
+    "test:publication-token": "vitest run publication-token-policy",
     "cli": "node dist/adapters/inbound/cli.js"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^25.9.2",
+    "fast-check": "^4.9.0",
     "langium-cli": "^4.3.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"
