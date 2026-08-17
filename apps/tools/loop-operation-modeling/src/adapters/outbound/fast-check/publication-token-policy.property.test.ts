@@ -105,6 +105,18 @@ const connectedCharacter = fc.constantFrom(
   '𐐀',
 );
 const hardTail = fc.constantFrom('', '-', '- ', '-.', '-,', '-，', '-/', '-🙂');
+const unicodeConnectorPunctuation = Object.freeze([
+  '_',
+  '‿',
+  '⁀',
+  '⁔',
+  '︳',
+  '︴',
+  '﹍',
+  '﹎',
+  '﹏',
+  '＿',
+]);
 const unicodeHardTailPunctuation = (() => {
   const punctuation: string[] = [];
   for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
@@ -113,7 +125,11 @@ const unicodeHardTailPunctuation = (() => {
       continue;
     }
     const character = String.fromCodePoint(codePoint);
-    if (/\p{P}/u.test(character) && !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)) {
+    if (
+      /\p{P}/u.test(character) &&
+      !/\p{Pc}/u.test(character) &&
+      !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)
+    ) {
       punctuation.push(character);
     }
   }
@@ -364,7 +380,15 @@ describe('held six-mode checker comparison adapter', () => {
   it('preserves exact-key and bare safe-file-parameter compatibility beyond held parity', () => {
     expect(locatorPolicy.classify('next=file:/docs/start').prohibited).toBe(false);
 
-    const largerKeyPrefixes = ['profile_', 'remote-', 'my_', '경로_', 'á_', 'x1_'];
+    const largerKeyPrefixes = [
+      'profile_',
+      'remote-',
+      'my_',
+      '경로_',
+      'á_',
+      'x1_',
+      ...unicodeConnectorPunctuation,
+    ];
     const keys = [
       'cwd',
       'dir',
@@ -393,6 +417,23 @@ describe('held six-mode checker comparison adapter', () => {
         }
       }
     }
-    expect(checked).toBe(397);
+    expect(checked).toBe(1 + largerKeyPrefixes.length * keys.length * 2 * 3);
+  });
+
+  it('keeps every Unicode connector punctuation as an identifier continuation', () => {
+    let checked = 0;
+    for (const connector of unicodeConnectorPunctuation) {
+      for (const key of ['profile', 'remote', 'my']) {
+        for (const value of [
+          `https://example.com/docs?${key}${connector}file:/repository/reference`,
+          `profile://example/docs?${key}${connector}file:/repository/reference`,
+          `query:next=/docs?${key}${connector}file:/repository/reference`,
+        ]) {
+          expect(locatorPolicy.classify(value).prohibited, value).toBe(false);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(90);
   });
 });

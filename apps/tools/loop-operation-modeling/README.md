@@ -85,9 +85,13 @@ forms, including the `source` key. Exact Unicode identifier boundaries prevent
 larger keys such as `profile_file`, `remote-file`, and `my_path` from being
 reinterpreted as owned assignments. A narrow typed span carries the declared
 safe `next=file:/docs` parameter through the complete locator policy without
-hiding later explicit assignments or hard local tails. The direct `fast-check`
-adapter uses fixed seeds and optional replay paths; `@fast-check/vitest` is not
-installed because the existing runner already
+hiding later explicit assignments or hard local tails. Exact-key and composed-
+tail decisions share one Unicode identifier-continuation predicate, including
+all connector punctuation. The safe span ends before later colon or bare
+percent boundaries, and only a fully contained locator match is protected, so
+partial drive, file, UNC, POSIX, and assignment tails remain visible. The
+direct `fast-check` adapter uses fixed seeds and optional replay paths;
+`@fast-check/vitest` is not installed because the existing runner already
 provides the required lifecycle and direct integration has the smaller
 replaceable surface. The held six-mode checker is comparison evidence only and
 is not modified or imported by the domain model.

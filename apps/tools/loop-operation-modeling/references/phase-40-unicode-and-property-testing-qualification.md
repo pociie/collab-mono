@@ -144,6 +144,16 @@ tail punctuation so a later `path=/...`, unmatched delimiter tail, or composed
 local locator remains visible. The accepted 616-case privacy matrix is not
 weakened.
 
+Revision 5 corrects the safe-span and Unicode-connector inconsistencies found
+by the next independent reviews. One identifier-continuation predicate now
+owns letters, marks, numbers, every `Connector_Punctuation` code point, and the
+ASCII hyphen for both exact-key and hard-tail decisions. The `file_parameter`
+span admits the initial `file:/` scheme but stops before later colon or bare
+percent boundaries. Locator suppression requires full containment rather than
+any overlap, so `next=file:/docs/start:path:/...`, a partially overlapping
+`C:/...`, a later file/UNC/POSIX locator, and `%/...` remain prohibited. Fixed
+fixtures and a 7,040-case later-assignment matrix retain those distinctions.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using

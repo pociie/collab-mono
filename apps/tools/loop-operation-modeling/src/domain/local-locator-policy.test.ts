@@ -46,6 +46,9 @@ describe('ReferenceSpanScanner', () => {
     expect(span.contains(5)).toBe(false);
     expect(span.overlaps(4, 7)).toBe(true);
     expect(span.overlaps(5, 7)).toBe(false);
+    expect(span.containsRange(2, 5)).toBe(true);
+    expect(span.containsRange(4, 6)).toBe(false);
+    expect(span.containsRange(4, 4)).toBe(false);
   });
 });
 
@@ -212,7 +215,16 @@ describe('BoundedLocalLocatorPolicy', () => {
   });
 
   it('requires an exact local-assignment key boundary in every reference context', () => {
-    const largerKeyPrefixes = ['profile_', 'remote-', 'my_', '경로_', 'á_', 'x1_'];
+    const connectorPunctuation = ['_', '‿', '⁀', '⁔', '︳', '︴', '﹍', '﹎', '﹏', '＿'];
+    const largerKeyPrefixes = [
+      'profile_',
+      'remote-',
+      'my_',
+      '경로_',
+      'á_',
+      'x1_',
+      ...connectorPunctuation,
+    ];
     const keys = [
       'cwd',
       'dir',
@@ -246,9 +258,61 @@ describe('BoundedLocalLocatorPolicy', () => {
       'next=file:/docs/start?path=/arbitrary-root/private',
       'next=file:/docs/start)/arbitrary-root/private',
       'next=file:/docs/start。/任意/秘密',
+      'next=file:/docs/start:path:/arbitrary-root/private',
+      'next=file:/docs/start:C:/private/item',
+      'next=file:/docs/start:file:/arbitrary-root/private',
+      String.raw`next=file:/docs/start:\\server\share\private`,
+      'next=file:/docs/start%/arbitrary-root/private',
     ]) {
       expect(policy.classify(value).snapshot(), value).toEqual(prohibitedSnapshot);
     }
+  });
+
+  it('does not let the safe file parameter suppress 7,040 later assignments', () => {
+    const keys = [
+      'cwd',
+      'dir',
+      'directory',
+      'file',
+      'filepath',
+      'home',
+      'local',
+      'path',
+      'root',
+      'source',
+      'uri',
+    ];
+    const locators = [
+      '/arbitrary-root/private',
+      '/任意/秘密',
+      'file:/arbitrary-root/private',
+      'C:/arbitrary-root/private',
+      String.raw`C:\arbitrary-root\private`,
+      String.raw`\arbitrary-root\private`,
+      String.raw`\\server\share\private`,
+      '//server/share/private',
+    ];
+    const boundaries = [':', '%', ',', ';', '|', ')', '）', '。', '?', '#'];
+    let checked = 0;
+    for (const key of keys) {
+      for (const separator of ['=', ':']) {
+        for (const locator of locators) {
+          for (const boundary of boundaries) {
+            const assignment = `${key}${separator}${locator}`;
+            for (const value of [
+              `next=file:/docs/start${boundary}${assignment}`,
+              `https://host/docs?next=file:/docs/start${boundary}${assignment}`,
+              `profile://host/docs?next=file:/docs/start${boundary}${assignment}`,
+              `query:next=/docs?next=file:/docs/start${boundary}${assignment}`,
+            ]) {
+              expect(policy.classify(value).snapshot(), value).toEqual(prohibitedSnapshot);
+              checked += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBe(7_040);
   });
 
   it('returns immutable decisions and rejects contradictory construction', () => {
@@ -266,7 +330,8 @@ describe('ExplicitLocalAssignmentPolicy', () => {
     const policy = new ExplicitLocalAssignmentPolicy();
     expect(policy.contains('source:/任意/秘密', [])).toBe(true);
     expect(policy.contains('path=C:/private/item', [])).toBe(true);
-    expect(policy.contains('next=file:/docs/start', [])).toBe(false);
+    const fileParameterSpans = new ReferenceSpanScanner().scan('next=file:/docs/start');
+    expect(policy.contains('next=file:/docs/start', fileParameterSpans.fileParameters)).toBe(false);
     expect(policy.contains('https://host?profile_file=/repository/reference', [])).toBe(false);
     expect(policy.contains('profile://host?remote-file:/repository/reference', [])).toBe(false);
     expect(policy.contains('query:next=/docs?my_path=/repository/reference', [])).toBe(false);

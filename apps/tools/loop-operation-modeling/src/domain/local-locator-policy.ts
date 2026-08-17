@@ -44,6 +44,10 @@ export class ReferenceSpan {
     return index >= this.start && index < this.end;
   }
 
+  containsRange(start: number, end: number): boolean {
+    return end > start && start >= this.start && end <= this.end;
+  }
+
   overlaps(start: number, end: number): boolean {
     return start < this.end && end > this.start;
   }
@@ -53,9 +57,14 @@ const uriReferencePattern = /(?:https?|profile):\/\/[^\s"`]+/giu;
 const patternLiteralPrefixPattern = /(?:pattern|regex)\s*:\s*/giu;
 const queryReferencePrefixPattern = /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
 const safeFileParameterPrefixPattern = /next\s*=\s*file:\//giu;
+const identifierContinuationPattern = /[\p{L}\p{M}\p{N}\p{Pc}-]/u;
+
+const isIdentifierContinuationCharacter = (character: string): boolean =>
+  identifierContinuationPattern.test(character);
 
 const hasKeywordBoundary = (value: string, index: number): boolean =>
-  index === 0 || !/[\p{L}\p{M}\p{N}\p{Pc}-]/u.test(codePointAtOrBefore(value, index - 1).character);
+  index === 0 ||
+  !isIdentifierContinuationCharacter(codePointAtOrBefore(value, index - 1).character);
 
 const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
   const spans: ReferenceSpan[] = [];
@@ -73,7 +82,7 @@ const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
       const codePoint = value.codePointAt(end);
       if (codePoint === undefined) break;
       const character = String.fromCodePoint(codePoint);
-      if (!/[\p{L}\p{M}\p{N}._~%/:-]/u.test(character)) break;
+      if (!/[\p{L}\p{M}\p{N}._~/-]/u.test(character)) break;
       end += character.length;
     }
     spans.push(new ReferenceSpan(start, end, 'file_parameter'));
@@ -171,7 +180,7 @@ export class ReferenceSpanScanner {
 }
 
 const localAssignmentPrefixPattern =
-  /(?:^|([^\p{L}\p{M}\p{N}\p{Pc}-]))(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
+  /(?<![\p{L}\p{M}\p{N}\p{Pc}-])(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
 const repositoryPrefixBreakPattern = /[\s"'`,;:?&#=|]/u;
 const knownLocalRoots = new Set([
   'etc',
@@ -214,7 +223,9 @@ const hasMatchOutsideSpans = (
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
   const globalPattern = new RegExp(pattern.source, flags);
   for (let match = globalPattern.exec(value); match; match = globalPattern.exec(value)) {
-    if (!spans.some(span => span.overlaps(match.index, match.index + match[0].length))) return true;
+    if (!spans.some(span => span.containsRange(match.index, match.index + match[0].length))) {
+      return true;
+    }
   }
   return false;
 };
@@ -333,6 +344,7 @@ const isHardLocalTailBoundary = (
 ): boolean => {
   if (boundaryIndex < spanStart) return false;
   const { character, start } = codePointAtOrBefore(value, boundaryIndex);
+  if (isIdentifierContinuationCharacter(character)) return false;
   if (/[,;|]/u.test(character)) return true;
   if (openingDelimiterPairs.has(character)) {
     return openingDelimiterIsUnmatched(value, start, spanEnd);
@@ -362,11 +374,7 @@ export class ExplicitLocalAssignmentPolicy {
       match = localAssignmentPrefixPattern.exec(value)
     ) {
       const valueStart = localAssignmentPrefixPattern.lastIndex;
-      if (excludedSpans.some(span => span.overlaps(match.index, valueStart))) continue;
-      const boundary = match[1] ?? '';
-      const key = (match[2] ?? '').toLocaleLowerCase('en-US');
-      const separator = match[3] ?? '';
-      if (boundary === '=' && key === 'file' && separator === ':') continue;
+      if (excludedSpans.some(span => span.containsRange(match.index, valueStart))) continue;
       if (startsAbsoluteLocatorSyntax(value, valueStart)) return true;
     }
     return false;
@@ -409,22 +417,18 @@ export class BoundedLocalLocatorPolicy {
     if (
       hasMatchOutsideSpans(
         value,
-        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])file:\/+[^\s"'`]*/iu,
+        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])file:\/+[^\s"'`]*/iu,
+        protectedSpans,
+      ) ||
+      hasMatchOutsideSpans(value, /(?<![\p{L}\p{M}\p{N}\p{Pc}-])[A-Za-z]:[\\/]/u, protectedSpans) ||
+      hasMatchOutsideSpans(
+        value,
+        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])\\\\[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
       ) ||
       hasMatchOutsideSpans(
         value,
-        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])[A-Za-z]:[\\/]/u,
-        protectedSpans,
-      ) ||
-      hasMatchOutsideSpans(
-        value,
-        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])\\\\[^\\/\s"'`]+[\\/]/u,
-        protectedSpans,
-      ) ||
-      hasMatchOutsideSpans(
-        value,
-        /(?:^|[^\p{L}\p{M}\p{N}\p{Pc}-])\\(?!\\)[^\\/\s"'`]+[\\/]/u,
+        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])\\(?!\\)[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
       )
     ) {

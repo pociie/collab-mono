@@ -76,8 +76,32 @@
       "expectedHeldProhibited": true
     },
     {
+      "id": "larger-connector-file-key",
+      "value": "https://host/docs?profile‿file:/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
       "id": "safe-file-parameter-followed-by-local-tail",
       "value": "next=file:/docs/start。/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-colon-assignment",
+      "value": "next=file:/docs/start:path:/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-drive-locator",
+      "value": "next=file:/docs/start:C:/private/item",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-percent-tail",
+      "value": "next=file:/docs/start%/arbitrary-root/private",
       "expectedProhibited": true,
       "expectedHeldProhibited": true
     },
