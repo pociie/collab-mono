@@ -3,6 +3,7 @@
 - Status: `candidate`
 - Decision profile: `loop-operation-modeling-adoption/v1`
 - Phase: `phase-50-non-runtime-adoption-decision`
+- Phase revision: `2`
 - Package: `@collab/tool-loop-operation-modeling`
 - Decision owner: `framework-adoption-decision-owner`
 - Authority effect: `none`
@@ -10,7 +11,7 @@
 
 ## Outcome
 
-Adopt only the bounded responsibilities that passed Phases 20-40. The private
+Adopt only the bounded responsibilities that passed Phases 10-40. The private
 tool remains an offline, explicit-input, report-only qualification module. No
 framework becomes the owner of phase state, transition admissibility,
 authority, approval, settlement, evidence freshness, acceptance, Git effects,
@@ -36,21 +37,23 @@ permission for another package to import the adapter.
 
 ## Responsibility And Module Boundary
 
-| Responsibility                     | Semantic owner                                      | Accepted implementation boundary                                         | Evidence boundary                                      |
-| ---------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| operation document graph           | provider-neutral domain values and application port | Langium outbound adapter plus explicit-file CLI                          | synthetic `.loopop` fixtures; report-only diagnostics  |
-| legal phase topology               | `PhaseTopology` domain catalog                      | pure XState outbound adapter                                             | 11-state/18-edge executable-reference parity           |
-| transition admissibility           | domain policies                                     | application use case composes authority, approval, settlement, freshness | provider sees only frozen booleans and candidate facts |
-| interchange record shape           | artifact contract owner                             | JSON Schema plus closed built-in checker                                 | schema/catalog/example parity and adversarial tests    |
-| Unicode connection and punctuation | immutable domain profiles                           | pure TypeScript policies                                                 | Unicode 16/17 fixed source-backed deltas               |
-| generated test exploration         | domain test-oracle owner                            | fast-check adapter under Vitest                                          | fixed seeds, replay paths, sanitized fixtures          |
-| public/runtime composition         | no owner selected                                   | none                                                                     | prohibited                                             |
+| Responsibility                     | Semantic and maintenance owner                                           | Accepted implementation boundary                                         | Evidence boundary                                      | Review cadence                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| operation document graph           | `operation-document-graph-owner`                                         | Langium outbound adapter plus explicit-file CLI                          | synthetic `.loopop` fixtures; report-only diagnostics  | every Langium major, grammar/input-limit change, or qualification-plan refresh   |
+| legal phase topology               | `phase-policy-and-topology-owners`                                       | pure XState outbound adapter                                             | 11-state/18-edge executable-reference parity           | every XState major, phase-protocol/catalog change, or qualification-plan refresh |
+| transition admissibility           | `phase-policy-and-topology-owners`                                       | application use case composes authority, approval, settlement, freshness | provider sees only frozen booleans and candidate facts | every policy/schema change or adoption review                                    |
+| interchange record shape           | `loop-architecture-framework-qualification-owners`                       | JSON Schema plus closed built-in checker                                 | schema/catalog/example parity and adversarial tests    | every schema/catalog revision or artifact-contract release                       |
+| Unicode connection and punctuation | `privacy-compatibility-and-test-owners`                                  | pure TypeScript policies                                                 | Unicode 16/17 fixed source-backed deltas               | every supported Node/Unicode profile change or minimized counterexample          |
+| generated test exploration         | `privacy-compatibility-and-test-owners`                                  | direct fast-check adapter under Vitest                                   | fixed seeds, replay paths, sanitized fixtures          | every fast-check/Vitest major, replay drift, or dependency update                |
+| public/runtime composition         | no owner selected; `framework-adoption-decision-owner` refuses promotion | none                                                                     | prohibited                                             | every runtime-integration request must select a separate owner and plan          |
 
 The package continues to follow `domain/application/adapters/composition`.
-Domain and application modules import no Langium, XState, fast-check, Vitest,
-filesystem, or transport types. Framework-generated output stays below the
-Langium outbound adapter. The package remains `private: true`, its root
-`exports` map remains closed, and only the explicit CLI bin is executable.
+Production domain and application sources import no Langium, XState,
+fast-check, Vitest, filesystem, or transport types. Test files may import
+Vitest and test-only adapters while preserving the production dependency
+direction. Framework-generated output stays below the Langium outbound adapter.
+The package remains `private: true`, its root `exports` map remains closed, and
+only the explicit CLI bin is executable.
 
 ## Canonicality And Authority Fence
 
@@ -92,11 +95,12 @@ provides deterministic replay and clearer ownership with less coupling.
 
 ## Exact Qualification Evidence
 
-| Phase | Accepted evidence                                                                                                                                            |
-| ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|    20 | Langium candidate `b032fae6221d990915b3c1d3b2137212b2c6ba73`; bounded inputs, partial duplicate diagnostics, closed package surface                          |
-|    30 | XState/domain-policy candidate `6298960379cd56ee71432151b69f1b521034910c`; trusted reconstruction, 11/18 parity, no actor/effect path                        |
-|    40 | Unicode/property candidate `31f1babc2ea214f185ccd20f5abdcb37d65620a8`; fingerprint `sha256:e08b3f54389851a029c1dab9faf87f93b765234140e46d390acdf7423910f5b7` |
+| Phase | Candidate commit and tree                                                               | Fingerprint                                                               | Accepted decision ref                                                                                                                                                                                                                                           | Completion transition ref                                                                                                    |
+| ----: | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+|    10 | `6b5b47a60c009e05a0e1091d2f62647350b9ba51` / `c296b97893dccbbd2e2eebcd3ed22e1c1d08dfef` | `sha256:9c02f69225f012f7b9cecd56020a22dd3d50d801ca5948504f506287fcf097a7` | `.collab/memory/loop-operation-modeling-framework-qualification/phase-10/decisions/revision-5-independent-review-accept.json`                                                                                                                                   | `.collab/memory/loop-operation-modeling-framework-qualification/phase-10/transitions/revision-5-accepted-to-completed.json`  |
+|    20 | `b032fae6221d990915b3c1d3b2137212b2c6ba73` / `5691bbac5fd296b5c5b16e5d16e16bbbcd8b8c00` | `sha256:499b54742d6c8e45f2ab2ef14a2ed500a30c64ea2c49d3b65a36235c27d78461` | `.collab/memory/loop-operation-modeling-framework-qualification/phase-20/decisions/revision-1-candidate-2-independent-review-accept.json`                                                                                                                       | `.collab/memory/loop-operation-modeling-framework-qualification/phase-20/transitions/revision-1-accepted-to-completed.json`  |
+|    30 | `6298960379cd56ee71432151b69f1b521034910c` / `1d7d223579bfb8233d7fe12c92a4d3a6d77d8f10` | `sha256:084573c6d65693f5cc52f30ab3829eaec30a6c45f5e29862a1764dfa84f28aba` | `.collab/memory/loop-operation-modeling-framework-qualification/phase-30/decisions/revision-2-correction-1-independent-review-accept.json`                                                                                                                      | `.collab/memory/loop-operation-modeling-framework-qualification/phase-30/transitions/revision-2-accepted-to-completed.json`  |
+|    40 | `31f1babc2ea214f185ccd20f5abdcb37d65620a8` / `11268f7edb538f867ea025828c770129fbf46c1c` | `sha256:e08b3f54389851a029c1dab9faf87f93b765234140e46d390acdf7423910f5b7` | `.collab/memory/loop-operation-modeling-framework-qualification/phase-40/decisions/revision-10-privacy-review-accept.json` and `.collab/memory/loop-operation-modeling-framework-qualification/phase-40/decisions/revision-10-compatibility-review-accept.json` | `.collab/memory/loop-operation-modeling-framework-qualification/phase-40/transitions/revision-10-accepted-to-completed.json` |
 
 Phase 40 accepted 4,699 Unicode 17 connection additions, 856 punctuation
 decisions, 832 hard-tail values, 26,688 privacy cases, 7,845 compatibility
@@ -106,14 +110,14 @@ accepted the exact candidate.
 
 ## Rollback And Refresh
 
-| Slice            | Independent rollback                                                                                  | Refresh trigger                                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Langium          | remove private CLI/composition/adapter/generated subtree and dependency; retain graph domain contract | Langium major, canonical DSL proposal, LSP/workspace request, input-limit change                   |
-| XState           | remove XState adapter and dependency; retain domain topology, policies, and executable reference      | XState major, phase protocol state/edge change, actor/effect request                               |
-| JSON Schema      | version/revert the affected schema and checker together; retain historical evidence                   | schema draft/strategy or catalog vocabulary change                                                 |
-| Vitest           | follow repository-wide runner migration; domain fixtures/oracles remain framework-neutral             | repository runner strategy or major version change                                                 |
-| fast-check       | remove adapter and dev dependency; fixed domain regressions continue under Vitest                     | fast-check major, replay incompatibility, unacceptable runtime/flake/maintenance cost              |
-| Unicode policies | revert the selected profile revision and retain rejection evidence                                    | supported runtime Unicode change, Unicode profile/normalization decision, minimized counterexample |
+| Slice            | Independent rollback                                                                                                                            | Accountable owner                                  | Refresh trigger                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Langium          | remove private CLI/composition/adapter/generated subtree and dependency; retain graph domain contract                                           | `operation-document-graph-owner`                   | Langium major, canonical DSL proposal, LSP/workspace request, input-limit change                   |
+| XState           | remove XState adapter and dependency; retain domain topology, policies, and executable reference                                                | `phase-policy-and-topology-owners`                 | XState major, phase protocol state/edge change, actor/effect request                               |
+| JSON Schema      | version/revert the affected schema and checker together; retain historical evidence                                                             | `loop-architecture-framework-qualification-owners` | schema draft/strategy or catalog vocabulary change                                                 |
+| Vitest           | follow repository-wide runner migration; domain fixtures/oracles remain framework-neutral                                                       | `privacy-compatibility-and-test-owners`            | repository runner strategy or major version change                                                 |
+| fast-check       | remove adapter and dev dependency; fixed domain regressions continue under Vitest                                                               | `privacy-compatibility-and-test-owners`            | fast-check major, replay incompatibility, unacceptable runtime/flake/maintenance cost              |
+| Unicode policies | retain the accepted domain profiles and fixed privacy regressions; remove only the optional test adapter, or accept a replacement profile first | `privacy-compatibility-and-test-owners`            | supported runtime Unicode change, Unicode profile/normalization decision, minimized counterexample |
 
 Rollback of one adapter does not remove the provider-neutral contract or imply
 rollback of another responsibility. Dependency updates require package tests,
@@ -137,13 +141,54 @@ generated drift checks, exact replay, owner review, and a new exact candidate.
 
 ## Validation And Handoff
 
+Resolve each supported Node binary without changing the repository engine or
+manifest, then run the package ladder on Node 22.22.0 and 22.23.1. The
+repository setup or `npm ci` must have completed first so ignored generated
+prerequisites such as the Reporting Prisma client exist; otherwise root
+typecheck is blocked rather than waived.
+
 ```sh
+node --version
 npm --prefix apps/tools/loop-operation-modeling run test
 npm --prefix apps/tools/loop-operation-modeling run typecheck
 npm --prefix apps/tools/loop-operation-modeling run build
 npm --prefix apps/tools/loop-operation-modeling run check:generated
+FAST_CHECK_LOCATOR_TAIL_PATH=2479:0 npm --prefix apps/tools/loop-operation-modeling run test:publication-token
 npm run typecheck
 npm run fitness
+```
+
+Run the contract and document checks from the repository root:
+
+```sh
+node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/test_check_operation_modeling_framework_contract.cjs
+node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/check_operation_modeling_framework_contract.cjs --input artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json --pretty
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py --pretty docs/plan/agent-operation/loop-operation-modeling-framework-qualification
+python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict docs/plan/agent-operation/loop-operation-modeling-framework-qualification
+python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict apps/tools/loop-operation-modeling
+python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict docs/reference/operations/loop-operation-modeling-framework-qualification.md
+node governance/documentation/reference-knowledge-fitness.mjs
+npx prettier --check apps/tools/loop-operation-modeling/README.md apps/tools/loop-operation-modeling/references/non-runtime-adoption-decision.md docs/reference/operations/loop-operation-modeling-framework-qualification.md
+sensitive_pattern='/'Users'/|BEGIN (RSA|OPENSSH|PRIVATE)|api[_-]?''key|to''ken[=:]|sec''ret[=:]|authoriza''tion:'
+! rg -n "$sensitive_pattern" apps/tools/loop-operation-modeling/README.md apps/tools/loop-operation-modeling/references/non-runtime-adoption-decision.md docs/reference/operations/loop-operation-modeling-framework-qualification.md
+git diff --check
+```
+
+An exact-candidate reviewer begins and ends with a clean status, recomputes the
+base/candidate fingerprint, checks the three-path scope and sensitive-value
+scan, and runs only no-write checks in the integration checkout. Generator,
+build, root typecheck, or other write-capable validation runs in the candidate
+owner checkout or a disposable validation clone; the reviewer compares the
+final status and generated tree to the starting state. No validation result
+advances the phase or authorizes runtime integration.
+
+After candidate freeze, the reviewer also runs:
+
+```sh
+git status --short
+node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/compute_review_candidate_fingerprint.cjs --base EXACT_BASE_COMMIT --candidate EXACT_CANDIDATE_COMMIT --pretty
+git diff --name-status EXACT_BASE_COMMIT..EXACT_CANDIDATE_COMMIT
+git status --short
 ```
 
 Any future runtime integration requires a different selected plan, explicit
