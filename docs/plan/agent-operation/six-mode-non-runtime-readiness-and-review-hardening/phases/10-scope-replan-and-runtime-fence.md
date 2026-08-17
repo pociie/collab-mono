@@ -3,14 +3,14 @@
 - Phase ID: `phase-10-scope-replan-and-runtime-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-contract-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-offline-routing-corpus-and-evaluation`
 - Canonical state ref: `.collab/memory/six-mode-non-runtime-readiness-and-review-hardening/phase-10/`
 - Active attempt limit: `1`
-- Same-fingerprint retry limit: `2`
-- Phase rejection limit: `3`
+- Same-fingerprint retry limit: `1`
+- Phase rejection limit: `1`
 
 ## Purpose
 
@@ -18,14 +18,25 @@ Select a supplemental non-runtime plan, freeze the accepted inputs, establish a
 machine-checkable runtime fence, and prepare the reusable offline evaluation
 contract without changing or completing the held predecessor roadmaps.
 
+Revision 2 preserves the three rejected revision 1 candidates and their
+findings, consumes the explicit HITL replan approval, and owns only the bounded
+`PRIVACY-FENCE-001:punctuation-embedded-local-locator` correction. It broadens
+local-locator token boundaries, adds punctuation-delimited regressions and
+HTTP(S) false-positive controls, then requires a new exact candidate and fresh
+independent validation. It does not reopen resolved routing, scope, or candidate
+base bindings.
+
 ## Entry Gate
 
 - the accepted input commit/tree and both predecessor acceptance receipts are
   resolvable;
+- the revision 1 rejection exhaustion and revision 2 HITL activation records
+  are exact, current, and preserve the prior rejection history;
 - the worktree settlement decision permits exactly one writer;
 - Git status is clean at the recorded checkpoint;
-- the current routing decision selects bounded `loop` operation with
-  `authorityEffect: none`;
+- the current routing decision selects bounded `orchestration` with one
+  coordinator writer, dependent read-only validation lanes, explicit fan-in,
+  and `authorityEffect: none`;
 - product runtime and external effects remain prohibited.
 
 ## Inputs And Evidence
@@ -50,6 +61,12 @@ contract without changing or completing the held predecessor roadmaps.
   boundaries;
 - correct stale local Orca status projection without changing Git authority.
 
+Revision 2 narrows mutation to this phase/roadmap decision text, the offline
+evaluation checker's local-locator detector, and its focused regression matrix.
+The revision must not change the accepted routing predicates, case semantics,
+schema, scope-policy allow/deny paths, accepted base binding, or successor-owned
+evidence.
+
 ## Non-Scope
 
 - product source, runtime integration, live prompt evaluation, adapters,
@@ -64,9 +81,9 @@ contract without changing or completing the held predecessor roadmaps.
 ## Allowed Task Kinds
 
 - one `contract_writer` in the current settled dedicated worktree;
-- read-only `source_evidence_review` and `scope_review` after a candidate exists;
-- one bounded correction for each changed plan, path-policy, schema, or checker
-  fingerprint;
+- independent read-only `privacy_adversarial_review`, `compatibility_review`,
+  and `phase_authority_review` after one immutable candidate exists;
+- one bounded revision 2 correction for the approved privacy fingerprint;
 - one `transition_only` task after exact-candidate validation and settlement.
 
 ## Execution Contract
@@ -91,6 +108,10 @@ handles and absolute local paths in private state only.
   example skeleton are structurally valid;
 - the diff checker accepts only the declared Phase 10 paths and rejects a
   representative runtime path;
+- punctuation-delimited POSIX, Windows drive, UNC, and `file://` local locators
+  are rejected from every traversed string value;
+- ordinary HTTP(S) URLs, repository-relative paths, and package subpaths remain
+  accepted by the privacy fence;
 - no `apps/**`, runtime, root manifest, CI, deployment, or environment path is
   changed;
 - exact-candidate validation and independent review are accepted;
@@ -106,7 +127,8 @@ worktree ownership, stale lifecycle evidence, or exhausted retry limits.
 
 Require HITL for any request to alter predecessor transitions, release a runtime
 hold, waive a denied path, change authority or public compatibility, accept
-residual privacy risk, or proceed without an independent validator.
+residual privacy risk, proceed without an independent validator, or create a
+second revision 2 implementation attempt.
 
 ## Worker Settlement
 
@@ -131,9 +153,10 @@ candidate is materialized.
 
 ## Retry And Replan
 
-Permit one correction for each changed plan, path policy, schema, checker, link,
-or fitness fingerprint. Two identical rejections close that route. Three Phase
-10 rejections require a revised phase and HITL.
+Revision 1 is closed with three preserved rejections. Revision 2 permits one
+implementation candidate for the approved privacy fingerprint. Any rejected
+revision 2 candidate closes this revision and requires a new phase revision and
+HITL; do not translate the rejection into an equivalent Task.
 
 ## Blocked External Policy
 

@@ -48,13 +48,16 @@ state, or an Orca card projection does not advance this roadmap.
 
 ## Architecture Decision
 
-The current request resolves to `loop` mode because it has one owner, a bounded
-multi-phase sequence, explicit checkpoints, and stop conditions. The primary
-pattern is `pipeline`: scope fence -> offline routing corpus -> agent-review
-coverage -> observability/governance review -> immutable acceptance candidate.
-The execution surface is `local_coordinator_only`. Independent validation may
-review an immutable candidate later, but no worker-backed pattern is activated
-by this plan.
+The current request resolves to `orchestration` mode because one serialized
+coordinator writer produces each bounded phase candidate and multiple dependent,
+independent read-only reviewers contribute to the validated-candidate aggregate.
+The primary pattern remains `pipeline`: scope fence -> offline routing corpus ->
+agent-review coverage -> observability/governance review -> immutable acceptance
+candidate. `generator_validator` and review-only `fan_out_fan_in` are nested
+patterns after an immutable candidate exists. The coordinator owns lossless
+finding synthesis and resource settlement; reviewers cannot repair, accept,
+integrate, or widen authority. This topology does not alter the plan-wide
+`authorityEffect: none` or authorize runtime work.
 
 ## Plan-Wide Scope Fence
 
@@ -95,7 +98,9 @@ The following are prohibited:
 - offline evidence is presented as live/runtime calibration;
 - source, owner, authority, privacy, exact candidate, or settlement state is
   unknown;
-- one rejected fingerprint repeats twice or the plan reaches three rejections;
+- one revision 2 fingerprint is rejected, an equivalent fingerprint repeats
+  within a later approved revision, or a later phase reaches its declared
+  rejection limit;
 - independent validation cannot be separated from candidate authorship at the
   final transition.
 

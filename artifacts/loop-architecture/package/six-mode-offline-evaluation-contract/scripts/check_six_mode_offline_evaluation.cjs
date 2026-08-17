@@ -346,9 +346,11 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
   if (!value || typeof value !== 'object') {
     if (
       typeof value === 'string' &&
-      (/(?:^|[\s("'`=\[{])\/(?!\/)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*/.test(value) ||
-        /(?:^|[\s("'`=\[{])(?:[A-Za-z]:[\\/]|\\\\)[^\s"'`]+/.test(value) ||
-        /(?:^|[\s("'`=\[{])file:\/\/[^\s"'`]+/i.test(value))
+      (/(?:^|[^A-Za-z0-9._/\\-])\/(?!\/)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*/.test(
+        value,
+      ) ||
+        /(?:^|[^A-Za-z0-9._/\\-])(?:[A-Za-z]:[\\/]|\\\\)[^\s"'`]+/.test(value) ||
+        /(?:^|[^A-Za-z0-9._/\\-])file:\/\/[^\s"'`]+/i.test(value))
     ) {
       findings.push(issue('absolute_local_path', 'absolute local path is prohibited', currentPath));
     }

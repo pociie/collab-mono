@@ -163,6 +163,45 @@ test('embedded absolute paths are rejected from tracked content', () => {
   assert.equal(ids(record).filter(value => value === 'absolute_local_path').length, 2);
 });
 
+test('punctuation-delimited local locators are rejected from tracked content', () => {
+  const localLocators = [
+    '/Users/example/private-evidence',
+    'C:/Users/example/private-evidence',
+    'C:\\Users\\example\\private-evidence',
+    '\\\\server\\private\\evidence',
+    'file:///Users/example/private-evidence',
+    'FILE:///C:/Users/example/private-evidence',
+  ];
+  const delimiters = [':', ',', ';', '=', '(', ')', '[', ']', '{', '}', '"', "'", '`'];
+
+  for (const delimiter of delimiters) {
+    for (const locator of localLocators) {
+      const record = clone(loadExample());
+      record.metrics.limitations.push(`locator${delimiter}${locator}`);
+      redigest(record);
+      assert.ok(
+        ids(record).includes('absolute_local_path'),
+        `expected local locator after ${JSON.stringify(delimiter)} to be rejected: ${locator}`,
+      );
+    }
+  }
+});
+
+test('ordinary web and repository-relative locators are not treated as local paths', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push(
+    'url:https://example.com/reference/path',
+    'url,http://example.com/reference/path',
+    'ref:docs/reference/example.md',
+    'package:artifacts/loop-architecture',
+    'relative:./fixtures/example.json',
+    'parent:../fixtures/example.json',
+    'ratio:1/2',
+  );
+  redigest(record);
+  assert.ok(!ids(record).includes('absolute_local_path'));
+});
+
 test('runtime handle values are rejected from tracked content', () => {
   const record = clone(loadExample());
   record.metrics.limitations.push('source terminal term_12345678-abcd');
