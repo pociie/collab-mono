@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-scope-replan-and-runtime-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `six-mode-contract-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-offline-routing-corpus-and-evaluation`
@@ -18,20 +18,21 @@ Select a supplemental non-runtime plan, freeze the accepted inputs, establish a
 machine-checkable runtime fence, and prepare the reusable offline evaluation
 contract without changing or completing the held predecessor roadmaps.
 
-Revision 2 preserves the three rejected revision 1 candidates and their
-findings, consumes the explicit HITL replan approval, and owns only the bounded
-`PRIVACY-FENCE-001:punctuation-embedded-local-locator` correction. It broadens
-local-locator token boundaries, adds punctuation-delimited regressions and
-HTTP(S) false-positive controls, then requires a new exact candidate and fresh
-independent validation. It does not reopen resolved routing, scope, or candidate
-base bindings.
+Revision 3 preserves the three rejected revision 1 candidates and rejected
+revision 2 candidate with their findings. It consumes the explicit instruction
+to continue all bounded non-runtime work and owns only a lexical local-locator
+classifier correction for `PRIVACY-FENCE-001`, `PRIVACY-FENCE-002`, and
+`PRIVACY-COMPAT-003`. It masks HTTP(S) URL spans before classification, covers
+root and Unicode locators, and adjudicates known non-local slash tokens before
+requiring a new exact candidate and capability-valid independent validation. It
+does not reopen resolved routing, scope, candidate-base, or authority bindings.
 
 ## Entry Gate
 
 - the accepted input commit/tree and both predecessor acceptance receipts are
   resolvable;
-- the revision 1 rejection exhaustion and revision 2 HITL activation records
-  are exact, current, and preserve the prior rejection history;
+- the revision 1 exhaustion, revision 2 rejection, and revision 3 HITL
+  activation records are exact, current, and preserve the prior history;
 - the worktree settlement decision permits exactly one writer;
 - Git status is clean at the recorded checkpoint;
 - the current routing decision selects bounded `orchestration` with one
@@ -61,11 +62,11 @@ base bindings.
   boundaries;
 - correct stale local Orca status projection without changing Git authority.
 
-Revision 2 narrows mutation to this phase/roadmap decision text, the offline
-evaluation checker's local-locator detector, and its focused regression matrix.
-The revision must not change the accepted routing predicates, case semantics,
-schema, scope-policy allow/deny paths, accepted base binding, or successor-owned
-evidence.
+Revision 3 narrows mutation to this phase/roadmap decision text, the offline
+evaluation checker's local-locator classifier, and its focused positive and
+compatibility regression matrices. The revision must not change the accepted
+routing predicates, case semantics, schema, scope-policy allow/deny paths,
+accepted base binding, or successor-owned evidence.
 
 ## Non-Scope
 
@@ -83,7 +84,8 @@ evidence.
 - one `contract_writer` in the current settled dedicated worktree;
 - independent read-only `privacy_adversarial_review`, `compatibility_review`,
   and `phase_authority_review` after one immutable candidate exists;
-- one bounded revision 2 correction for the approved privacy fingerprint;
+- one bounded revision 3 correction for the three approved locator
+  fingerprints;
 - one `transition_only` task after exact-candidate validation and settlement.
 
 ## Execution Contract
@@ -110,7 +112,10 @@ handles and absolute local paths in private state only.
   representative runtime path;
 - punctuation-delimited POSIX, Windows drive, UNC, and `file://` local locators
   are rejected from every traversed string value;
-- ordinary HTTP(S) URLs, repository-relative paths, and package subpaths remain
+- POSIX and Windows roots, Unicode POSIX locators, label-adjacent known local
+  roots, and explicit local-locator keys are rejected;
+- HTTP(S) URLs including IPv6/query/fragment path text, repository-relative
+  paths, package subpaths, ratios, and non-locator pattern syntax remain
   accepted by the privacy fence;
 - no `apps/**`, runtime, root manifest, CI, deployment, or environment path is
   changed;
@@ -128,7 +133,7 @@ worktree ownership, stale lifecycle evidence, or exhausted retry limits.
 Require HITL for any request to alter predecessor transitions, release a runtime
 hold, waive a denied path, change authority or public compatibility, accept
 residual privacy risk, proceed without an independent validator, or create a
-second revision 2 implementation attempt.
+second revision 3 implementation attempt.
 
 ## Worker Settlement
 
@@ -153,10 +158,11 @@ candidate is materialized.
 
 ## Retry And Replan
 
-Revision 1 is closed with three preserved rejections. Revision 2 permits one
-implementation candidate for the approved privacy fingerprint. Any rejected
-revision 2 candidate closes this revision and requires a new phase revision and
-HITL; do not translate the rejection into an equivalent Task.
+Revision 1 is closed with three preserved rejections. Revision 2 is closed with
+one rejected candidate. Revision 3 permits one implementation candidate for the
+approved locator-classifier fingerprints. Any rejected revision 3 candidate
+closes this revision and requires a new phase revision and HITL; do not translate
+the rejection into an equivalent Task.
 
 ## Blocked External Policy
 

@@ -336,6 +336,31 @@ function validateCandidateBase(base, repoRoot = REPOSITORY_ROOT, policy = SCOPE_
   return findings;
 }
 
+const HTTP_URL_SPAN_PATTERN = /\bhttps?:\/\/[^\s"'`]+/giu;
+const KNOWN_LOCAL_POSIX_ROOT_PATTERN =
+  /(?:^|[^A-Za-z0-9])\/(?:Applications|bin|dev|etc|home|Library|opt|private|proc|root|sbin|srv|System|tmp|Users|usr|var|Volumes)(?:\/|$)/iu;
+const EXPLICIT_LOCAL_KEY_PATTERN =
+  /(?:^|[^A-Za-z0-9])(?:cwd|dir|directory|filepath|home|path|root|uri):\/(?!\/)(?:$|[^\s"'`])/iu;
+const GENERIC_POSIX_START_PATTERN = /(?:^|\s|["'`(\[{=,;])\/(?!\/)(?:$|[^\s"'`])/u;
+const POSIX_ROOT_TOKEN_PATTERN = /(?:^|\s|["'`(\[{=,;])\/(?=$|\s|["'`)\]}>;,])/u;
+
+function maskHttpUrlSpans(value) {
+  return value.replace(HTTP_URL_SPAN_PATTERN, match => ' '.repeat(match.length));
+}
+
+function containsAbsoluteLocalLocator(value) {
+  const candidate = maskHttpUrlSpans(value);
+  return (
+    /(?:^|[^A-Za-z0-9])file:\/\//iu.test(candidate) ||
+    /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u.test(candidate) ||
+    /(?:^|[^A-Za-z0-9])\\\\/u.test(candidate) ||
+    KNOWN_LOCAL_POSIX_ROOT_PATTERN.test(candidate) ||
+    EXPLICIT_LOCAL_KEY_PATTERN.test(candidate) ||
+    GENERIC_POSIX_START_PATTERN.test(candidate) ||
+    POSIX_ROOT_TOKEN_PATTERN.test(candidate)
+  );
+}
+
 function collectSensitiveFindings(value, currentPath = '$', findings = []) {
   if (Array.isArray(value)) {
     value.forEach((item, index) =>
@@ -344,14 +369,7 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
     return findings;
   }
   if (!value || typeof value !== 'object') {
-    if (
-      typeof value === 'string' &&
-      (/(?:^|[^A-Za-z0-9._/\\-])\/(?!\/)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*/.test(
-        value,
-      ) ||
-        /(?:^|[^A-Za-z0-9._/\\-])(?:[A-Za-z]:[\\/]|\\\\)[^\s"'`]+/.test(value) ||
-        /(?:^|[^A-Za-z0-9._/\\-])file:\/\/[^\s"'`]+/i.test(value))
-    ) {
+    if (typeof value === 'string' && containsAbsoluteLocalLocator(value)) {
       findings.push(issue('absolute_local_path', 'absolute local path is prohibited', currentPath));
     }
     if (
@@ -360,7 +378,9 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
         value,
       )
     ) {
-      findings.push(issue('runtime_handle_value', 'runtime handle value is prohibited', currentPath));
+      findings.push(
+        issue('runtime_handle_value', 'runtime handle value is prohibited', currentPath),
+      );
     }
     return findings;
   }
@@ -590,7 +610,10 @@ function semanticFindings(record) {
     }
     if (!(record.metrics?.metricIds || []).length) {
       findings.push(
-        issue('offline_metric_coverage_missing', 'routing corpus stages require metric identifiers'),
+        issue(
+          'offline_metric_coverage_missing',
+          'routing corpus stages require metric identifiers',
+        ),
       );
     }
   }
@@ -744,6 +767,7 @@ if (require.main === module) process.exitCode = main();
 module.exports = {
   checkEvaluation,
   computedDigest,
+  containsAbsoluteLocalLocator,
   evaluateChangedPaths,
   semanticFindings,
   validateCandidateBase,

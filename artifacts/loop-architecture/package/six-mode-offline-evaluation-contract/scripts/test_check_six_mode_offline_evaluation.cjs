@@ -187,6 +187,40 @@ test('punctuation-delimited local locators are rejected from tracked content', (
   }
 });
 
+test('local roots and Unicode POSIX locators are rejected', () => {
+  const localLocators = ['/', 'C:/', 'C:\\', '/사용자/비공개', '/例/秘密', '/😀/🔒'];
+
+  for (const locator of localLocators) {
+    const record = clone(loadExample());
+    record.metrics.limitations.push(locator);
+    redigest(record);
+    assert.ok(
+      ids(record).includes('absolute_local_path'),
+      `expected root or Unicode local locator to be rejected: ${locator}`,
+    );
+  }
+});
+
+test('label-adjacent deterministic local locators are rejected', () => {
+  const localLocators = [
+    'label-/Users/example/private',
+    'label_C:\\Users\\example\\private',
+    'label.\\\\server\\share\\private',
+    'label_file:///Users/example/private',
+    'path:/사용자/비공개',
+  ];
+
+  for (const locator of localLocators) {
+    const record = clone(loadExample());
+    record.metrics.limitations.push(locator);
+    redigest(record);
+    assert.ok(
+      ids(record).includes('absolute_local_path'),
+      `expected label-adjacent local locator to be rejected: ${locator}`,
+    );
+  }
+});
+
 test('ordinary web and repository-relative locators are not treated as local paths', () => {
   const record = clone(loadExample());
   record.metrics.limitations.push(
@@ -197,6 +231,14 @@ test('ordinary web and repository-relative locators are not treated as local pat
     'relative:./fixtures/example.json',
     'parent:../fixtures/example.json',
     'ratio:1/2',
+    'https://[::1]/health',
+    'https://example.com/search?next=/docs/start',
+    'https://example.com/#/docs/start',
+    'docs/(draft)/example.md',
+    '50%/50%',
+    '(1)/2',
+    'pattern:/example/',
+    'profile://not-a-file-url',
   );
   redigest(record);
   assert.ok(!ids(record).includes('absolute_local_path'));
@@ -210,10 +252,7 @@ test('runtime handle values are rejected from tracked content', () => {
 });
 
 test('candidate base must equal the policy accepted input and tree', () => {
-  assert.deepEqual(
-    validateCandidateBase('22ed49c808e9dd78ef124165cab34932a916b597'),
-    [],
-  );
+  assert.deepEqual(validateCandidateBase('22ed49c808e9dd78ef124165cab34932a916b597'), []);
   assert.deepEqual(
     validateCandidateBase('5b8ebb42c6bec5d46987be98a0661a9b13cd5e78').map(item => item.id),
     ['candidate_base_mismatch'],
