@@ -342,7 +342,9 @@ const QUERY_REFERENCE_PREFIX_PATTERN =
   /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
 const LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN =
   /(?:[?&#;,():]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:)?\s*$/iu;
-const REPOSITORY_PREFIX_BREAK_PATTERN = /[\s"'`,;:?&#=\[\]{}<>|]/u;
+const LOCAL_ASSIGNMENT_VALUE_PATTERN =
+  /(?:[?&#;,():]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:\/+|[A-Za-z]:[\\/]|\\\\[^\\/\s"'`]+[\\/]|\\[^\\/\s"'`]+[\\/]|\/)/giu;
+const REPOSITORY_PREFIX_BREAK_PATTERN = /[\s"'`,;:?&#=<>|]/u;
 const KNOWN_LOCAL_ROOTS = new Set([
   'etc',
   'home',
@@ -468,14 +470,20 @@ function startsKnownLocalRoot(value, index) {
   return KNOWN_LOCAL_ROOTS.has(nextPathSegment(value, index));
 }
 
-function parenthesesAreBalanced(value) {
-  let depth = 0;
+function relativePathDelimitersAreBalanced(value) {
+  const openings = new Set(['(', '[', '{']);
+  const pairs = new Map([
+    [')', '('],
+    [']', '['],
+    ['}', '{'],
+  ]);
+  const stack = [];
   for (const character of value) {
-    if (character === '(') depth += 1;
-    if (character === ')') depth -= 1;
-    if (depth < 0) return false;
+    if (openings.has(character)) stack.push(character);
+    if (!pairs.has(character)) continue;
+    if (stack.pop() !== pairs.get(character)) return false;
   }
-  return depth === 0;
+  return stack.length === 0;
 }
 
 function hasRepositoryRelativePrefix(value, index) {
@@ -483,11 +491,89 @@ function hasRepositoryRelativePrefix(value, index) {
   while (start >= 0 && !REPOSITORY_PREFIX_BREAK_PATTERN.test(value[start])) start -= 1;
   const prefix = value.slice(start + 1, index);
   return (
-    prefix.includes('/') &&
+    prefix.length > 0 &&
     !prefix.startsWith('/') &&
-    parenthesesAreBalanced(prefix) &&
-    /^[\p{L}\p{N}._@+()\/-]+$/u.test(prefix)
+    relativePathDelimitersAreBalanced(prefix) &&
+    /^[\p{L}\p{N}._@+()[\]{}\/-]+$/u.test(prefix)
   );
+}
+
+const CLOSING_DELIMITER_PAIRS = new Map([
+  [')', '('],
+  [']', '['],
+  ['}', '{'],
+  ['>', '<'],
+  ['）', '（'],
+  ['］', '［'],
+  ['｝', '｛'],
+  ['】', '【'],
+  ['〕', '〔'],
+  ['〉', '〈'],
+  ['》', '《'],
+  ['」', '「'],
+  ['』', '『'],
+]);
+
+function closingDelimiterIsUnmatched(value, boundaryIndex, spanStart) {
+  const closing = value[boundaryIndex];
+  const opening = CLOSING_DELIMITER_PAIRS.get(closing);
+  if (!opening) return false;
+  let depth = 0;
+  for (let index = spanStart; index <= boundaryIndex; index += 1) {
+    if (value[index] === opening) depth += 1;
+    if (value[index] !== closing) continue;
+    if (index === boundaryIndex) return depth === 0;
+    if (depth > 0) depth -= 1;
+  }
+  return false;
+}
+
+function codePointAtOrBefore(value, index) {
+  if (index < 0) return { character: '', start: index };
+  const codeUnit = value.charCodeAt(index);
+  if (
+    codeUnit >= 0xdc00 &&
+    codeUnit <= 0xdfff &&
+    index > 0 &&
+    value.charCodeAt(index - 1) >= 0xd800 &&
+    value.charCodeAt(index - 1) <= 0xdbff
+  ) {
+    return { character: value.slice(index - 1, index + 1), start: index - 1 };
+  }
+  return { character: value[index], start: index };
+}
+
+function isHardLocalTailBoundary(value, boundaryIndex, spanStart) {
+  if (boundaryIndex < spanStart) return false;
+  const { character, start } = codePointAtOrBefore(value, boundaryIndex);
+  if (/[,;|]/u.test(character)) return true;
+  if (CLOSING_DELIMITER_PAIRS.has(character)) {
+    return closingDelimiterIsUnmatched(value, start, spanStart);
+  }
+  return /\p{P}/u.test(character) && !/[?&#=.:/!$'()*+@_~-]/u.test(character);
+}
+
+function startsAbsoluteLocatorSyntax(value, index) {
+  const suffix = value.slice(index);
+  return (
+    suffix.startsWith('/') ||
+    suffix.startsWith('\\') ||
+    /^file:\//iu.test(suffix) ||
+    /^[A-Za-z]:[\\/]/u.test(suffix)
+  );
+}
+
+function spanContainsComposedLocalTail(value, span, kind) {
+  for (let index = span.start; index < span.end; index += 1) {
+    if (!startsAbsoluteLocatorSyntax(value, index)) continue;
+    if (value[index] === '\\' && value[index - 1] === '\\') continue;
+    if (kind === 'query' && index === span.start) continue;
+    if (kind === 'uri' && value[index] === '/' && isUriStructuralSlash(value, span, index)) {
+      continue;
+    }
+    if (isHardLocalTailBoundary(value, index - 1, span.start)) return true;
+  }
+  return false;
 }
 
 function isUriStructuralSlash(value, span, index) {
@@ -498,14 +584,6 @@ function isUriStructuralSlash(value, span, index) {
   return index === firstPathSlash;
 }
 
-function isComposedLocalUriSlash(value, span, index) {
-  if (isUriStructuralSlash(value, span, index)) return false;
-  const previous = index > 0 ? value[index - 1] : '';
-  return (
-    startsKnownLocalRoot(value, index) && previous !== '' && !/[\p{L}\p{N}?&#=]/u.test(previous)
-  );
-}
-
 function containsAbsoluteLocalLocator(value) {
   const patternSpans = collectPatternLiteralSpans(value);
   const uriSpans = collectMatchSpans(value, URI_URL_SPAN_PATTERN).map(span => ({
@@ -513,6 +591,7 @@ function containsAbsoluteLocalLocator(value) {
     kind: 'uri',
   }));
   const protectedSpans = [...patternSpans, ...uriSpans];
+  if (hasMatchOutsideSpans(value, LOCAL_ASSIGNMENT_VALUE_PATTERN, patternSpans)) return true;
   if (
     hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])file:\/+[^\s"'`]*/iu, protectedSpans) ||
     hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u, protectedSpans) ||
@@ -523,6 +602,14 @@ function containsAbsoluteLocalLocator(value) {
   }
 
   const nonLocalSpans = [...patternSpans, ...collectQueryReferenceSpans(value)];
+  if (uriSpans.some(span => spanContainsComposedLocalTail(value, span, 'uri'))) return true;
+  if (
+    nonLocalSpans.some(
+      span => span.kind === 'query' && spanContainsComposedLocalTail(value, span, 'query'),
+    )
+  ) {
+    return true;
+  }
 
   for (let index = 0; index < value.length; index += 1) {
     if (value[index] !== '/') continue;
@@ -531,7 +618,6 @@ function containsAbsoluteLocalLocator(value) {
     if (uriSpan) {
       const prefix = value.slice(uriSpan.start, index);
       if (LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN.test(prefix)) return true;
-      if (isComposedLocalUriSlash(value, uriSpan, index)) return true;
       continue;
     }
     const nonLocalSpan = containingSpan(index, nonLocalSpans);
@@ -549,7 +635,9 @@ function containsAbsoluteLocalLocator(value) {
     const previous = index > 0 ? value[index - 1] : '';
     if (previous === '/') return true;
     if (previous && /[\p{L}\p{N}]/u.test(previous)) continue;
-    if (previous === ')' && hasRepositoryRelativePrefix(value, index)) continue;
+    if (CLOSING_DELIMITER_PAIRS.has(previous) && hasRepositoryRelativePrefix(value, index)) {
+      continue;
+    }
     if (startsKnownLocalRoot(value, index)) return true;
     if (hasRepositoryRelativePrefix(value, index)) continue;
     return true;

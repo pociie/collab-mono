@@ -253,6 +253,10 @@ test('ordinary web and repository-relative locators are not treated as local pat
     'https://example.com/reference/C:/docs/start',
     'https://example.com/search?next=file:/docs/start',
     'https://example.com/reference/a(b)/c',
+    'package(name)/subpath',
+    '(draft)/example.md',
+    'package[name]/subpath',
+    'package{name}/subpath',
     'docs/(draft)/example.md',
     '50%/50%',
     '(1)/2',
@@ -288,6 +292,13 @@ test('composed URI and query spans do not hide later local locators', () => {
     'query:next=/docs/start?local=/Users/example/private',
     '/query:next=/docs/start',
     '/pattern:/example/',
+    'https://example.com/docs)/arbitrary-root/private',
+    'profile://example.com/docs。/임의/비공개',
+    'https://example.com/docs,file:/arbitrary-root/private',
+    String.raw`https://example.com/docs,C:\arbitrary-root\private`,
+    String.raw`https://example.com/docs,\arbitrary-root\private`,
+    String.raw`https://example.com/docs,\\server\share\private`,
+    'query:next=/docs/start）/arbitrary-root/private',
   ];
 
   for (const locator of localLocators) {
@@ -295,6 +306,87 @@ test('composed URI and query spans do not hide later local locators', () => {
       containsAbsoluteLocalLocator(locator),
       `expected composed local locator to be rejected: ${locator}`,
     );
+  }
+});
+
+test('explicit local assignments reject every supported locator form inside URI spans', () => {
+  const keys = [
+    'cwd',
+    'dir',
+    'directory',
+    'file',
+    'filepath',
+    'home',
+    'local',
+    'path',
+    'root',
+    'uri',
+  ];
+  const values = [
+    '/arbitrary-root/private',
+    '/任意/秘密',
+    'file:/arbitrary-root/private',
+    'C:/arbitrary-root/private',
+    String.raw`C:\arbitrary-root\private`,
+    String.raw`\arbitrary-root\private`,
+    String.raw`\\server\share\private`,
+  ];
+
+  for (const key of keys) {
+    for (const value of values) {
+      for (const assignment of [
+        `https://example.com/docs?${key}=${value}`,
+        `query:next=/docs/start?${key}=${value}`,
+      ]) {
+        assert.ok(
+          containsAbsoluteLocalLocator(assignment),
+          `expected explicit local assignment to be rejected: ${assignment}`,
+        );
+      }
+    }
+  }
+});
+
+test('URI and query spans reject local tails after Unicode punctuation', () => {
+  const punctuation = [];
+  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
+    if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
+      codePoint = 0xdfff;
+      continue;
+    }
+    const character = String.fromCodePoint(codePoint);
+    if (/\p{P}/u.test(character) && !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)) {
+      punctuation.push(character);
+    }
+  }
+
+  const tails = [
+    '/arbitrary/root',
+    '/任意/秘密',
+    'file:/arbitrary/root',
+    'C:/arbitrary/root',
+    String.raw`C:\arbitrary\root`,
+    String.raw`\arbitrary\root`,
+    String.raw`\\server\share\root`,
+    '//server/share/root',
+  ];
+
+  for (const delimiter of punctuation) {
+    for (const prefix of [
+      'https://example.com/docs',
+      'profile://example/docs',
+      'query:next=/docs',
+    ]) {
+      for (const tail of tails) {
+        const locator = `${prefix}${delimiter}${tail}`;
+        assert.ok(
+          containsAbsoluteLocalLocator(locator),
+          `expected Unicode-delimited local tail to be rejected: U+${delimiter
+            .codePointAt(0)
+            .toString(16)} ${locator}`,
+        );
+      }
+    }
   }
 });
 

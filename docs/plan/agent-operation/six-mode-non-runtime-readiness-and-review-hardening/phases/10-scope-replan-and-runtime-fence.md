@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-scope-replan-and-runtime-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md`
-- Phase revision: `5`
+- Phase revision: `6`
 - Owner: `six-mode-contract-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-offline-routing-corpus-and-evaluation`
@@ -18,20 +18,21 @@ Select a supplemental non-runtime plan, freeze the accepted inputs, establish a
 machine-checkable runtime fence, and prepare the reusable offline evaluation
 contract without changing or completing the held predecessor roadmaps.
 
-Revision 5 preserves the three rejected revision 1 candidates plus the rejected
-revision 2, 3, and 4 candidates with their findings. It consumes the explicit
-instruction to continue all bounded non-runtime work and owns only the composed
-token findings from revision 4: a non-local URI, query, pattern, or repository
-prefix must not hide a later local locator, while a valid regex character class
-must remain compatible. It also closes single-backslash Windows roots and the
-dispatch-capability credential prefix. It does not reopen resolved routing,
-scope, candidate-base, or authority bindings.
+Revision 6 preserves the three rejected revision 1 candidates plus the rejected
+revision 2 through 5 candidates with their findings. It consumes the explicit
+instruction to continue all bounded non-runtime work and owns only the grammar
+findings from revision 5: explicit local assignment values are classified
+independently of URI/query spans, hard or unmatched punctuation separates a
+later local tail without a root-name allowlist, and balanced single- or
+multi-segment relative paths remain compatible. It does not reopen resolved
+routing, scope, candidate-base, credential, runtime-handle, or authority
+bindings.
 
 ## Entry Gate
 
 - the accepted input commit/tree and both predecessor acceptance receipts are
   resolvable;
-- the revision 1 exhaustion, revision 2 through 4 rejections, and revision 5 HITL
+- the revision 1 exhaustion, revision 2 through 5 rejections, and revision 6 HITL
   activation records are exact, current, and preserve the prior history;
 - the worktree settlement decision permits exactly one writer;
 - Git status is clean at the recorded checkpoint;
@@ -62,9 +63,9 @@ scope, candidate-base, or authority bindings.
   boundaries;
 - correct stale local Orca status projection without changing Git authority.
 
-Revision 5 narrows mutation to this phase/roadmap decision text, the offline
-evaluation checker's composed-token local-locator, Windows-root, credential,
-and regex-literal classifiers, and their focused positive and compatibility
+Revision 6 narrows mutation to this phase/roadmap decision text, the offline
+evaluation checker's explicit-assignment, non-local-span-tail, and balanced
+relative-path classifiers, and their focused privacy and compatibility
 regression matrices.
 The revision must not change the accepted routing predicates, case semantics,
 schema, scope-policy allow/deny paths, accepted base binding, or successor-owned
@@ -86,7 +87,7 @@ evidence.
 - one `contract_writer` in the current settled dedicated worktree;
 - independent read-only `privacy_adversarial_review`, `compatibility_review`,
   and `phase_authority_review` after one immutable candidate exists;
-- one bounded revision 5 correction for the eight approved privacy and
+- one bounded revision 6 correction for the four approved privacy and
   compatibility fingerprints;
 - one `transition_only` task after exact-candidate validation and settlement.
 
@@ -163,10 +164,10 @@ candidate is materialized.
 
 ## Retry And Replan
 
-Revision 1 is closed with three preserved rejections. Revisions 2 through 4 are
-each closed with one rejected candidate. Revision 5 permits one implementation
-candidate for the approved composed-token classifier fingerprints. Any rejected
-revision 5 candidate closes this revision and requires a new phase revision and
+Revision 1 is closed with three preserved rejections. Revisions 2 through 5 are
+each closed with one rejected candidate. Revision 6 permits one implementation
+candidate for the approved grammar-level span-tail fingerprints. Any rejected
+revision 6 candidate closes this revision and requires a new phase revision and
 HITL; do not translate the rejection into an equivalent Task.
 
 ## Blocked External Policy
