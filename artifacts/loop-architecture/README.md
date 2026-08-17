@@ -80,6 +80,7 @@ artifacts/loop-architecture/
     agent-review-architecture-contract/
       schemas/review-investigation-resolution.schema.json
       scripts/check_review_investigation_resolution.cjs
+      scripts/compute_review_candidate_fingerprint.cjs
     six-mode-offline-evaluation-contract/
     agent-capability-package/
     agent-composition-binding-contract.md

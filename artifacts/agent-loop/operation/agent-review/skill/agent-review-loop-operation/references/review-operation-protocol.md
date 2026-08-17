@@ -84,6 +84,13 @@ clarification, risk acceptance, or an explicit no-change decision. The packet
 must bind the exact candidate identity and preserve review-content completion
 separately from worker lifecycle and resource settlement.
 
+The correction fingerprint equals the subject fingerprint. Every actionable
+finding has at least two options. Candidate/correction form one writer group;
+writer, reviewer, solution-decision, revalidation, acceptance, and integration
+groups remain pairwise distinct. A justified-retention disposition names its
+owner, reason, wake condition, and evidence. Status and next action must match
+the complete v1 state/action matrix.
+
 The reviewer may investigate, reproduce, compare primary evidence, explain a
 probable cause, and recommend an option. It may not select the option on behalf
 of the owner, mutate the candidate, claim worker completion without its
@@ -114,7 +121,8 @@ reruns every invalidated lens and declared acceptance test. Preserve the prior
 review, alternatives, decision, and finding disposition. Stop when:
 
 - two correction rounds complete;
-- the same rejected fingerprint occurs twice;
+- the rejected occurrence count, including the current packet, reaches the
+  declared same-fingerprint limit;
 - criteria or owner authority change;
 - a material blocker digest does not change;
 - human or governance policy requires escalation.
@@ -127,6 +135,8 @@ dimensions and source refs. Require the canonical
 `taskAcceptance -> acceptanceContribution -> contributionDelivery ->
 deliverySettlement` chain; collapsed join aliases are not evidence. Keep local
 calibration mapped to accepted labels and state unknown denominators as unknown.
+Justified retention remains non-terminal and requires separate disposition
+evidence, owner, reason, wake condition, and later settlement reconciliation.
 
 Convergence requires exact candidate acceptance state, integration disposition,
 external-outcome reconciliation, immutable artifact materialization,

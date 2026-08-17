@@ -60,10 +60,14 @@ settlement cannot be resolved.
 - Do not let a reviewer mutate, stage, commit, integrate, or accept the
   candidate it reviews.
 - Do not dispatch correction from a finding that lacks reproducible evidence,
-  causal evidence or explicit unknowns, solution alternatives, one owner-bound
+  causal evidence or explicit unknowns, at least two solution alternatives, one owner-bound
   recommendation, acceptance tests, and residual risks.
 - Do not let the finding reviewer select or apply its own recommendation, and
   do not let the candidate writer independently revalidate that correction.
+- Do not accept a correction fingerprint that differs from the exact subject,
+  alias writer/decision/revalidation/acceptance/integration owner groups, use a
+  contradictory status/action pair, or claim justified retention without an
+  owner, reason, wake condition, and separate evidence.
 - Do not use multiple reviewers without distinct lenses, evidence, outputs, or
   an explicit quorum policy.
 - Do not represent a voting panel as `expert_pool`; its common meaning selects

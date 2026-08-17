@@ -64,6 +64,24 @@ reviewArchitecture:
   executionWrapperPatterns: [supervisor, hierarchical_delegation]
   expertPoolMeaning: select_one_specialist_from_candidates
 
+  selectionSignals:
+    - deterministic_criterion_coverage
+    - semantic_rubric_count
+    - material_impact_signals
+    - lens_evidence_independence
+    - iterative_correction_value
+    - competence_and_authority_requirements
+    - correlation_and_calibration_risk
+    - review_queue_fan_in_and_cost
+  defaultSequence:
+    - deterministic_gate
+    - single_independent_reviewer
+    - multi_lens_review
+    - evaluator_optimizer
+    - qualified_assurance_chain
+  exceptionalModes: [panel_quorum]
+  unresolvedPolicy: stop_and_return_to_pre_route_resolution
+
 reviewInvestigationResolution:
   contractRef: artifacts/loop-architecture/package/agent-review-architecture-contract/README.md
   schemaRef: artifacts/loop-architecture/package/agent-review-architecture-contract/schemas/review-investigation-resolution.schema.json
@@ -98,23 +116,6 @@ reviewInvestigationResolution:
       - missing_counterevidence
       - reviewer_authority_expansion
       - repeated_fingerprint
-  selectionSignals:
-    - deterministic_criterion_coverage
-    - semantic_rubric_count
-    - material_impact_signals
-    - lens_evidence_independence
-    - iterative_correction_value
-    - competence_and_authority_requirements
-    - correlation_and_calibration_risk
-    - review_queue_fan_in_and_cost
-  defaultSequence:
-    - deterministic_gate
-    - single_independent_reviewer
-    - multi_lens_review
-    - evaluator_optimizer
-    - qualified_assurance_chain
-  exceptionalModes: [panel_quorum]
-  unresolvedPolicy: stop_and_return_to_pre_route_resolution
 
 agentComposition:
   frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
@@ -364,6 +365,7 @@ toolBindings:
   reportOnly:
     - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs
     - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs
+    - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/compute_review_candidate_fingerprint.cjs
     - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py
     - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py
     - artifacts/loop-architecture/scripts/check_agent_composition.cjs

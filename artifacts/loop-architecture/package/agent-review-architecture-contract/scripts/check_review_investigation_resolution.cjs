@@ -47,13 +47,19 @@ class ReviewInvestigationResolutionPolicy {
 
   schemaFindings(record) {
     if (this.validateSchema(record)) return [];
-    return (this.validateSchema.errors || []).map(error =>
-      issue(
-        'schema',
-        error.message || 'schema validation failed',
-        error.instancePath ? `$${error.instancePath.replaceAll('/', '.')}` : '$',
-      ),
-    );
+    return (this.validateSchema.errors || []).map(error => {
+      const pointer = error.instancePath ? `$${error.instancePath.replaceAll('/', '.')}` : '$';
+      let id = 'schema';
+      if (error.keyword === 'minItems' && error.instancePath.endsWith('/solutionOptions')) {
+        id = 'solution_alternatives_missing';
+      } else if (
+        ['const', 'enum'].includes(error.keyword) &&
+        error.instancePath.endsWith('/correction/nextAction')
+      ) {
+        id = 'status_next_action_mismatch';
+      }
+      return issue(id, error.message || 'schema validation failed', pointer);
+    });
   }
 
   roleFindings(record) {
@@ -92,6 +98,29 @@ class ReviewInvestigationResolutionPolicy {
           '$.roles.correctionOwnerRef',
         ),
       );
+    }
+
+    const protectedGroups = [
+      ['writer', 'candidateOwnerRef', roles.candidateOwnerRef],
+      ['solution_decision', 'solutionDecisionOwnerRef', roles.solutionDecisionOwnerRef],
+      ['revalidation', 'revalidatorOwnerRef', roles.revalidatorOwnerRef],
+      ['acceptance', 'acceptanceOwnerRef', roles.acceptanceOwnerRef],
+      ['integration', 'integrationOwnerRef', roles.integrationOwnerRef],
+    ];
+    for (let left = 0; left < protectedGroups.length; left += 1) {
+      for (let right = left + 1; right < protectedGroups.length; right += 1) {
+        const [leftGroup, , leftRef] = protectedGroups[left];
+        const [rightGroup, rightField, rightRef] = protectedGroups[right];
+        if (leftRef && rightRef && leftRef === rightRef) {
+          findings.push(
+            issue(
+              'protected_role_conflict',
+              `${leftGroup} and ${rightGroup} owners must be distinct`,
+              `$.roles.${rightField}`,
+            ),
+          );
+        }
+      }
     }
 
     for (const field of ['candidateOwnerRef', 'correctionOwnerRef']) {
@@ -184,6 +213,35 @@ class ReviewInvestigationResolutionPolicy {
       );
     }
 
+    if (lifecycle.resourceSettlementState === 'justified_retention') {
+      const missingControls = [
+        'retentionOwnerRef',
+        'retentionReasonRef',
+        'retentionWakeConditionRef',
+      ].filter(field => !lifecycle[field]);
+      if (missingControls.length > 0) {
+        findings.push(
+          issue(
+            'justified_retention_control_missing',
+            `justified retention requires ${missingControls.join(', ')}`,
+            '$.reviewLifecycle',
+          ),
+        );
+      }
+      if (
+        !Array.isArray(lifecycle.settlementEvidenceRefs) ||
+        lifecycle.settlementEvidenceRefs.length === 0
+      ) {
+        findings.push(
+          issue(
+            'justified_retention_evidence_missing',
+            'justified retention requires separate disposition evidence',
+            '$.reviewLifecycle.settlementEvidenceRefs',
+          ),
+        );
+      }
+    }
+
     return findings;
   }
 
@@ -195,6 +253,15 @@ class ReviewInvestigationResolutionPolicy {
       const pointer = `$.findings.${index}`;
       const options = Array.isArray(finding.solutionOptions) ? finding.solutionOptions : [];
       const optionIds = options.map(option => option.id);
+      if (finding.dispositionRequest !== 'no_action' && options.length < 2) {
+        findings.push(
+          issue(
+            'solution_alternatives_missing',
+            'an actionable finding requires at least two feasible solution options',
+            `${pointer}.solutionOptions`,
+          ),
+        );
+      }
       if (!optionIds.includes(finding.recommendedOptionId)) {
         findings.push(
           issue(
@@ -246,11 +313,27 @@ class ReviewInvestigationResolutionPolicy {
   correctionFindings(record) {
     const findings = [];
     const correction = record.correction || {};
-    const repeated = (correction.priorRejectedFingerprints || []).filter(
+    const candidateFingerprint = record.subject?.candidateIdentity?.fingerprint;
+    if (
+      correction.currentFingerprint &&
+      candidateFingerprint &&
+      correction.currentFingerprint !== candidateFingerprint
+    ) {
+      findings.push(
+        issue(
+          'correction_subject_fingerprint_mismatch',
+          'correction.currentFingerprint must equal the exact subject candidate fingerprint',
+          '$.correction.currentFingerprint',
+        ),
+      );
+    }
+
+    const priorOccurrences = (correction.priorRejectedFingerprints || []).filter(
       fingerprint => fingerprint === correction.currentFingerprint,
     ).length;
+    const currentOccurrenceCount = priorOccurrences + 1;
 
-    if (repeated + 1 >= correction.sameFingerprintLimit) {
+    if (currentOccurrenceCount >= correction.sameFingerprintLimit) {
       if (correction.nextAction !== 'stop_replan_or_hitl') {
         findings.push(
           issue(
@@ -262,17 +345,19 @@ class ReviewInvestigationResolutionPolicy {
       }
     }
 
-    const expectedActionByStatus = {
-      owner_decision_required: 'owner_decision_required',
-      correction_planned: 'candidate_owner_correction',
-      revalidation_required: 'independent_revalidation',
+    const allowedActionsByStatus = {
+      review_observation: ['owner_decision_required', 'stop_replan_or_hitl'],
+      owner_decision_required: ['owner_decision_required'],
+      correction_planned: ['candidate_owner_correction'],
+      revalidation_required: ['independent_revalidation'],
+      closed: ['close_without_change'],
     };
-    const expectedAction = expectedActionByStatus[record.status];
-    if (expectedAction && correction.nextAction !== expectedAction) {
+    const allowedActions = allowedActionsByStatus[record.status] || [];
+    if (!allowedActions.includes(correction.nextAction)) {
       findings.push(
         issue(
           'status_next_action_mismatch',
-          `${record.status} requires nextAction ${expectedAction}`,
+          `${record.status} requires nextAction in ${allowedActions.join(', ')}`,
           '$.correction.nextAction',
         ),
       );

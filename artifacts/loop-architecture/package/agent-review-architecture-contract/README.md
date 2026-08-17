@@ -30,8 +30,11 @@ agent-review-architecture-contract/
   schemas/review-investigation-resolution.schema.json
   scripts/check_agent_review_architecture.cjs
   scripts/check_review_investigation_resolution.cjs
+  scripts/compute_review_candidate_fingerprint.cjs
+  scripts/test_agent_review_loop_shape.cjs
   scripts/test_check_agent_review_architecture.cjs
   scripts/test_check_review_investigation_resolution.cjs
+  scripts/test_compute_review_candidate_fingerprint.cjs
 ```
 
 ## Review Modes
@@ -152,6 +155,12 @@ The packet keeps the following owners distinct:
 - acceptance, integration, phase transition, and settlement remain with their
   existing owner contracts.
 
+Candidate and correction ownership form one writer group. The writer,
+reviewer, solution-decision, revalidation, acceptance, and integration groups
+are pairwise distinct. A project that intentionally combines any protected
+groups needs a versioned contract and explicit owner acceptance; v1 fails
+closed.
+
 Review content and worker lifecycle are separate. A useful finding received
 before `worker_done` may be retained as a review observation only when the
 missing completion receipt is explicit and runtime resources have separate
@@ -162,6 +171,30 @@ separation, candidate-owner correction, solution ownership, bounded repeated
 fingerprints, status/next-action agreement, lifecycle receipt truth, and a
 canonical packet digest. Prompt bodies, transcripts, private reasoning,
 credentials, and runtime handles are prohibited from the sanitized packet.
+
+Cross-field enforcement also requires:
+
+- `correction.currentFingerprint` equals the exact subject fingerprint;
+- every actionable finding supplies at least two feasible options;
+- `sameFingerprintLimit` counts rejected occurrences including the current
+  packet, rather than counting only retries after it;
+- justified retention supplies disposition evidence plus owner, reason, and
+  wake-condition refs;
+- `review_observation` may request owner decision or stop/replan, while
+  `owner_decision_required`, `correction_planned`, `revalidation_required`, and
+  `closed` map only to their declared next actions.
+
+The agent-review loop owns architecture selection signals, default sequence,
+exceptional modes, and unresolved policy under `reviewArchitecture`.
+`reviewInvestigationResolution` is an additive sibling and cannot inherit
+those keys.
+
+Git-backed candidate fingerprints use the report-only v1 recipe implemented by
+`compute_review_candidate_fingerprint.cjs`: resolve both commits, refuse
+deletions, sort changed candidate paths, hash each raw candidate blob, render
+`<content-sha256><two spaces><path><LF>`, and SHA-256 the complete manifest.
+Newline-bearing paths fail closed because the v1 manifest would be ambiguous.
+A deletion-aware representation requires a versioned recipe and review.
 
 ## Runtime Use
 
@@ -194,6 +227,12 @@ node artifacts/loop-architecture/package/agent-review-architecture-contract/scri
   artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json
 node --test \
   artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_review_investigation_resolution.cjs
+node --test \
+  artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_agent_review_loop_shape.cjs
+node --test \
+  artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_compute_review_candidate_fingerprint.cjs
+node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/compute_review_candidate_fingerprint.cjs \
+  --base <accepted-commit> --candidate <candidate-commit> --pretty
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs \
   --pretty \
   artifacts/loop-architecture/package/agent-review-architecture-contract/examples/review-investigation-resolution.example.json

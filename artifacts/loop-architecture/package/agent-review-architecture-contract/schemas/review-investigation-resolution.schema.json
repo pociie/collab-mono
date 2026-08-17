@@ -109,7 +109,10 @@
         "completionReceiptRef": { "$ref": "#/$defs/nullableRef" },
         "resourceSettlementState": { "enum": ["pending", "settled", "justified_retention"] },
         "settlementEvidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
-        "lifecycleLimitationRefs": { "$ref": "#/$defs/uniqueRefs" }
+        "lifecycleLimitationRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "retentionOwnerRef": { "$ref": "#/$defs/ref" },
+        "retentionReasonRef": { "$ref": "#/$defs/ref" },
+        "retentionWakeConditionRef": { "$ref": "#/$defs/ref" }
       }
     },
     "findings": {
@@ -135,8 +138,16 @@
         "ownerDecisionRef": { "$ref": "#/$defs/nullableRef" },
         "newRevisionRequired": { "const": true },
         "maxRounds": { "type": "integer", "minimum": 1, "maximum": 2 },
-        "sameFingerprintLimit": { "type": "integer", "minimum": 1, "maximum": 2 },
-        "currentFingerprint": { "$ref": "#/$defs/digest" },
+        "sameFingerprintLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Maximum rejected occurrences of one fingerprint, including the current packet."
+        },
+        "currentFingerprint": {
+          "$ref": "#/$defs/digest",
+          "description": "Must equal subject.candidateIdentity.fingerprint."
+        },
         "priorRejectedFingerprints": {
           "type": "array",
           "maxItems": 2,
@@ -222,6 +233,62 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "review_observation" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": {
+              "nextAction": {
+                "enum": ["owner_decision_required", "stop_replan_or_hitl"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "owner_decision_required" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "owner_decision_required" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "correction_planned" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "candidate_owner_correction" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "revalidation_required" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "independent_revalidation" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "closed" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "close_without_change" } }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "candidateIdentity": {
       "type": "object",
@@ -341,7 +408,23 @@
         "acceptanceTestRefs": { "$ref": "#/$defs/nonEmptyRefs" },
         "residualRiskRefs": { "$ref": "#/$defs/uniqueRefs" },
         "dispositionRequest": { "enum": ["rework", "accept_with_risk", "clarify", "no_action"] }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "dispositionRequest": {
+                "enum": ["rework", "accept_with_risk", "clarify"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "solutionOptions": { "minItems": 2 }
+            }
+          }
+        }
+      ]
     },
     "solutionOption": {
       "type": "object",

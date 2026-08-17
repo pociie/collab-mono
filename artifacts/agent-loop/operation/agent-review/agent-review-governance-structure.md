@@ -69,6 +69,12 @@ The coordinator may also be the synthesis owner only when it retains every
 finding, limitation, missing input, and dissent unchanged. It never becomes the
 acceptance owner through aggregation.
 
+For `review-investigation-resolution/v1`, candidate and correction ownership
+are one writer group. Writer, reviewer, solution-decision, revalidation,
+acceptance, and integration groups are otherwise pairwise distinct. Justified
+retention is a separately evidenced disposition with an owner, reason, and wake
+condition; it is not review completion or settlement.
+
 ## Architecture Selection
 
 1. Run deterministic checks and record their criterion coverage.

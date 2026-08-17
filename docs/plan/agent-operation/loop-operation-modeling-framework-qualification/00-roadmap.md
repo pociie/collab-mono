@@ -102,6 +102,11 @@ The following are prohibited:
 - actionable review findings use reproducible evidence, causal confidence,
   solution alternatives, owner decision, candidate-owner correction, and
   distinct independent revalidation;
+- reusable review packets bind one exact candidate fingerprint, at least two
+  actionable alternatives, protected owner separation, explicit retention
+  controls, and a complete status/action matrix;
+- the agent-review loop keeps architecture selection policy and investigation
+  resolution policy under their declared sibling owners;
 - the final decision records adopt, narrow, defer, or reject per responsibility,
   with rollback and no runtime authorization.
 

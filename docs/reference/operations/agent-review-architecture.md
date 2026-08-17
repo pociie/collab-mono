@@ -368,3 +368,6 @@ counts.
   contract and role-separated reviewer research, solution recommendation,
   candidate-owner correction, independent revalidation, and lifecycle
   settlement semantics.
+- `2026-08-17`: selected the revision 5 repair for agent-review YAML ownership,
+  exact fingerprint binding, protected role separation, actionable alternatives,
+  justified-retention evidence, and complete status/action semantics.

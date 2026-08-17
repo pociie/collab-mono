@@ -258,13 +258,14 @@ integration details must be refreshed in the owning implementation phase.
 
 ## Verification Record
 
-- Decision: `revision 4 candidate correction; revisions 2 and 3 rejected`
-- Verified by: `revision 2 independent reviewer; revision 3 independent review observation plus candidate owner reproduction; revision 4 independent revalidation pending`
+- Decision: `revision 5 candidate correction; revisions 2 through 4 rejected`
+- Verified by: `revision 2 independent reviewer; revision 3 independent review observation plus candidate owner reproduction; revision 4 independent reviewer; revision 5 independent revalidation pending`
 - Method: exact predecessor fingerprint binding, local
   source/test/dependency reconciliation, primary external-source comparison,
   catalog/schema substitution and privacy-free-text probes, independent Draft
   2020-12 reproduction, schema/catalog/example parity checks, DDD and test-layer
-  responsibility matrices, reusable review-resolution negative tests,
+  responsibility matrices, reusable review-resolution identity/role/lifecycle
+  adversarial tests, agent-review YAML ownership tests,
   phase-plan validation, and deterministic contract tests.
 - Residual uncertainty: the bounded parity oracle is not a general JSON Schema
   implementation; canonical long-term authoring format, exact tool module
@@ -347,3 +348,6 @@ authorize runtime integration.
   cardinalities and exposed a parity-oracle gap; revision 4 restores the
   schema/catalog/example agreement, adds bounded parity regressions, and uses
   the reusable review investigation-and-resolution responsibility split.
+- 2026-08-17: revision 4 review accepted the parity repair but rejected YAML
+  selection-policy ownership drift and incomplete review-resolution cross-field
+  enforcement; revision 5 applies the bounded v1 repair and adversarial tests.

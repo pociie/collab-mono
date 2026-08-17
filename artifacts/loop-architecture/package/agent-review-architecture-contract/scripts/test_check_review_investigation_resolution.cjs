@@ -8,6 +8,14 @@ const test = require('node:test');
 const { checkResolution, computedDigest } = require('./check_review_investigation_resolution.cjs');
 
 const EXAMPLE = path.resolve(__dirname, '../examples/review-investigation-resolution.example.json');
+const REVISION_3_PACKET = path.resolve(
+  __dirname,
+  '../../../../../.collab/artifacts/loop-operation-modeling-framework-qualification/phase-10/revision-3-review-investigation-resolution.json',
+);
+const REVISION_4_PACKET = path.resolve(
+  __dirname,
+  '../../../../../.collab/artifacts/loop-operation-modeling-framework-qualification/phase-10/revision-4-review-investigation-resolution.json',
+);
 
 function loadExample() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
@@ -37,6 +45,13 @@ test('packet binds an exact candidate identity', () => {
   assert.ok(ids(record).includes('schema'));
 });
 
+test('correction fingerprint equals the exact subject fingerprint', () => {
+  const record = clone(loadExample());
+  record.correction.currentFingerprint = `sha256:${'a'.repeat(64)}`;
+  redigest(record);
+  assert.ok(ids(record).includes('correction_subject_fingerprint_mismatch'));
+});
+
 test('actionable finding requires reproducible evidence', () => {
   const record = clone(loadExample());
   delete record.findings[0].reproduction;
@@ -49,6 +64,13 @@ test('recommendation must identify one declared solution', () => {
   record.findings[0].recommendedOptionId = 'option:not-declared';
   redigest(record);
   assert.ok(ids(record).includes('recommended_solution_unknown'));
+});
+
+test('actionable finding requires at least two feasible solutions', () => {
+  const record = clone(loadExample());
+  record.findings[0].solutionOptions = [record.findings[0].solutionOptions[0]];
+  redigest(record);
+  assert.ok(ids(record).includes('solution_alternatives_missing'));
 });
 
 test('recommended correction returns to the candidate owner', () => {
@@ -78,6 +100,29 @@ test('revalidator cannot be the candidate writer', () => {
   record.roles.revalidatorOwnerRef = record.roles.candidateOwnerRef;
   redigest(record);
   assert.ok(ids(record).includes('revalidator_writer_conflict'));
+});
+
+test('protected writer, decision, revalidation, acceptance, and integration owners do not alias', () => {
+  const mutations = [
+    record => {
+      record.roles.acceptanceOwnerRef = record.roles.candidateOwnerRef;
+    },
+    record => {
+      record.roles.integrationOwnerRef = record.roles.acceptanceOwnerRef;
+    },
+    record => {
+      record.roles.solutionDecisionOwnerRef = record.roles.candidateOwnerRef;
+    },
+    record => {
+      record.roles.revalidatorOwnerRef = record.roles.solutionDecisionOwnerRef;
+    },
+  ];
+  for (const mutate of mutations) {
+    const record = clone(loadExample());
+    mutate(record);
+    redigest(record);
+    assert.ok(ids(record).includes('protected_role_conflict'));
+  }
 });
 
 test('independent revalidation names its separation evidence', () => {
@@ -123,6 +168,26 @@ test('settlement is separate evidence', () => {
   assert.ok(ids(record).includes('settlement_evidence_missing'));
 });
 
+test('justified retention requires owner, reason, wake condition, and evidence', () => {
+  const record = clone(loadExample());
+  record.reviewLifecycle.resourceSettlementState = 'justified_retention';
+  record.reviewLifecycle.settlementEvidenceRefs = [];
+  redigest(record);
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('justified_retention_control_missing'));
+  assert.ok(findingIds.includes('justified_retention_evidence_missing'));
+});
+
+test('fully evidenced justified retention is accepted', () => {
+  const record = clone(loadExample());
+  record.reviewLifecycle.resourceSettlementState = 'justified_retention';
+  record.reviewLifecycle.retentionOwnerRef = 'owner:review-resource-retention';
+  record.reviewLifecycle.retentionReasonRef = 'reason:bounded-debugging-window';
+  record.reviewLifecycle.retentionWakeConditionRef = 'wake:debugging-window-expired';
+  redigest(record);
+  assert.deepEqual(checkResolution(record), []);
+});
+
 test('repeated rejected fingerprint stops equivalent correction', () => {
   const record = clone(loadExample());
   record.correction.priorRejectedFingerprints = [record.correction.currentFingerprint];
@@ -135,6 +200,28 @@ test('status and next action agree', () => {
   record.correction.nextAction = 'independent_revalidation';
   redigest(record);
   assert.ok(ids(record).includes('status_next_action_mismatch'));
+});
+
+test('review observation and closed status use their complete action matrix', () => {
+  const observation = clone(loadExample());
+  observation.status = 'review_observation';
+  observation.correction.nextAction = 'independent_revalidation';
+  redigest(observation);
+  assert.ok(ids(observation).includes('status_next_action_mismatch'));
+
+  const closed = clone(loadExample());
+  closed.status = 'closed';
+  closed.correction.nextAction = 'owner_decision_required';
+  redigest(closed);
+  assert.ok(ids(closed).includes('status_next_action_mismatch'));
+});
+
+test('same fingerprint limit counts rejected occurrences including the current packet', () => {
+  const record = clone(loadExample());
+  record.correction.sameFingerprintLimit = 1;
+  record.correction.priorRejectedFingerprints = [];
+  redigest(record);
+  assert.ok(ids(record).includes('repeated_fingerprint_must_stop'));
 });
 
 test('unknown root cause preserves unresolved evidence', () => {
@@ -162,4 +249,11 @@ test('integrity digest covers the canonical packet', () => {
   const record = clone(loadExample());
   record.integrity.digest = `sha256:${'0'.repeat(64)}`;
   assert.ok(ids(record).includes('integrity_digest_mismatch'));
+});
+
+test('strengthened v1 remains compatible with immutable revision 3 and 4 packets', () => {
+  for (const packetPath of [REVISION_3_PACKET, REVISION_4_PACKET]) {
+    const packet = JSON.parse(fs.readFileSync(packetPath, 'utf8'));
+    assert.deepEqual(checkResolution(packet), [], packetPath);
+  }
 });
