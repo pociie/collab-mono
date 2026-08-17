@@ -1,7 +1,7 @@
 # Phase 40: Unicode And Model-Based Regression
 
 - Phase ID: `phase-40-unicode-and-model-based-regression`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `10`
 - Owner: `privacy-compatibility-and-test-owners`

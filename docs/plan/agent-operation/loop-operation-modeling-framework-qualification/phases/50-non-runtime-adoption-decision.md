@@ -1,7 +1,7 @@
 # Phase 50: Non-Runtime Adoption Decision
 
 - Phase ID: `phase-50-non-runtime-adoption-decision`
-- Plan status: `planned`
+- Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `1`
 - Owner: `framework-adoption-decision-owner`
