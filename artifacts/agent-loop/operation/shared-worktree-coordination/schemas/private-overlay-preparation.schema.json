@@ -61,7 +61,10 @@
   "$defs": {
     "nonEmptyString": { "type": "string", "minLength": 1 },
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-    "objectId": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
+    "objectId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
     "exactPath": {
       "type": "string",
       "minLength": 1,

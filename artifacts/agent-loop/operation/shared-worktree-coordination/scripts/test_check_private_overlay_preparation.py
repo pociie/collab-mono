@@ -7,6 +7,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -497,6 +498,78 @@ class PrivateOverlayPreparationTests(unittest.TestCase):
         packet["unexpected"] = True
         with self.assertRaises(CHECKER.InputError):
             CHECKER.evaluate(packet, self.repo)
+
+    def test_git_object_ids_are_exactly_40_or_64_lowercase_hex(self) -> None:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        object_id_pattern = schema["$defs"]["objectId"]["pattern"]
+        invalid_ids = {
+            "abbreviated": "deadbee",
+            "length_39": "a" * 39,
+            "length_41_reproduction": "a" * 41,
+            "length_63": "a" * 63,
+            "length_65": "a" * 65,
+            "uppercase": "A" * 40,
+            "non_hex": "g" * 40,
+        }
+        valid_ids = {"sha1_full": "a" * 40, "sha256_full": "b" * 64}
+
+        for name, object_id in valid_ids.items():
+            with self.subTest(layer="schema", name=name):
+                self.assertIsNotNone(re.fullmatch(object_id_pattern, object_id))
+                self.assertEqual(CHECKER.require_object_id(object_id, name), object_id)
+            with self.subTest(layer="desiredBlob_prepare", name=name):
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["pathBindings"][1]["desiredBlob"] = object_id
+                self.refresh_bindings(packet)
+                self.assertEqual(self.decision(packet), "preparation_candidate")
+
+        for name, object_id in invalid_ids.items():
+            with self.subTest(layer="schema", name=name):
+                self.assertIsNone(re.fullmatch(object_id_pattern, object_id))
+                with self.assertRaises(CHECKER.InputError):
+                    CHECKER.require_object_id(object_id, name)
+            with self.subTest(layer="desiredBlob_prepare", name=name):
+                packet = copy.deepcopy(self.packet)
+                packet["bindings"]["pathBindings"][1]["desiredBlob"] = object_id
+                self.refresh_bindings(packet)
+                with self.assertRaises(CHECKER.InputError):
+                    CHECKER.evaluate(packet, self.repo)
+
+        packet = copy.deepcopy(self.packet)
+        self.add_reobservation(packet)
+        object_id_fields = (
+            ("subject.baseCommit", ("subject", "baseCommit")),
+            ("subject.baseTree", ("subject", "baseTree")),
+            ("pathBinding.baseBlob", ("bindings", "pathBindings", 0, "baseBlob")),
+            ("pathBinding.desiredBlob", ("bindings", "pathBindings", 0, "desiredBlob")),
+            ("governingContract.blob", ("bindings", "governingContracts", 0, "blob")),
+            ("generatedPolicy.sourceBase", ("bindings", "generatedOutputPolicies", 0, "sourceBase")),
+            ("reobservation.targetCommit", ("reobservation", "targetCommit")),
+            ("reobservation.targetTree", ("reobservation", "targetTree")),
+            ("pathState.blob", ("reobservation", "pathStates", 0, "blob")),
+            ("contractState.blob", ("reobservation", "contractStates", 0, "blob")),
+        )
+        for name, field_path in object_id_fields:
+            with self.subTest(layer="all_object_id_fields", name=name):
+                field_packet = copy.deepcopy(packet)
+                owner = field_packet
+                for key in field_path[:-1]:
+                    owner = owner[key]
+                owner[field_path[-1]] = "a" * 41
+                with self.assertRaises(CHECKER.InputError):
+                    CHECKER.validate_structure(field_packet)
+
+        self.assertIsNone(CHECKER.require_nullable_object_id(None, "nullable"))
+        CHECKER.validate_structure(self.packet)
+        for field in ("digest", "contentDigest"):
+            with self.subTest(layer="digest_separation", field=field):
+                digest_packet = copy.deepcopy(self.packet)
+                if field == "digest":
+                    digest_packet["overlay"]["digest"] = "a" * 40
+                else:
+                    digest_packet["bindings"]["governingContracts"][0]["contentDigest"] = "a" * 40
+                with self.assertRaises(CHECKER.InputError):
+                    CHECKER.validate_structure(digest_packet)
 
     def test_stale_base_tree_blob_absence_and_contract_content(self) -> None:
         mutations = [

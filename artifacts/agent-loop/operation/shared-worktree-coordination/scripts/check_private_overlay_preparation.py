@@ -169,8 +169,8 @@ def require_nullable_digest(value: Any, name: str) -> str | None:
 
 def require_object_id(value: Any, name: str) -> str:
     rendered = require_string(value, name)
-    if not re.fullmatch(r"[0-9a-f]{40,64}", rendered):
-        raise InputError(f"{name} must be a full lowercase Git object id")
+    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", rendered):
+        raise InputError(f"{name} must be a full 40- or 64-character lowercase Git object id")
     return rendered
 
 
