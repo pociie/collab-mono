@@ -336,29 +336,80 @@ function validateCandidateBase(base, repoRoot = REPOSITORY_ROOT, policy = SCOPE_
   return findings;
 }
 
-const HTTP_URL_SPAN_PATTERN = /\bhttps?:\/\/[^\s"'`]+/giu;
-const KNOWN_LOCAL_POSIX_ROOT_PATTERN =
-  /(?:^|[^A-Za-z0-9])\/(?:Applications|bin|dev|etc|home|Library|opt|private|proc|root|sbin|srv|System|tmp|Users|usr|var|Volumes)(?:\/|$)/iu;
-const EXPLICIT_LOCAL_KEY_PATTERN =
-  /(?:^|[^A-Za-z0-9])(?:cwd|dir|directory|filepath|home|path|root|uri):\/(?!\/)(?:$|[^\s"'`])/iu;
-const GENERIC_POSIX_START_PATTERN = /(?:^|\s|["'`(\[{=,;])\/(?!\/)(?:$|[^\s"'`])/u;
-const POSIX_ROOT_TOKEN_PATTERN = /(?:^|\s|["'`(\[{=,;])\/(?=$|\s|["'`)\]}>;,])/u;
+const URI_URL_SPAN_PATTERN = /(?:https?|profile):\/\/[^\s"'`]+/giu;
+const PATTERN_LITERAL_SPAN_PATTERN =
+  /(?:^|[^A-Za-z0-9])(?:pattern|regex)\s*:\s*\/(?:\\.|[^/\r\n])+\/[A-Za-z]*/giu;
+const QUERY_REFERENCE_SPAN_PATTERN =
+  /(?:^|[^A-Za-z0-9])query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*\/[^\s"'`,;]+/giu;
+const LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN =
+  /(?:[?&#;]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*$/iu;
+const TOKEN_BREAK_PATTERN = /[\s"'`,;]/u;
 
-function maskHttpUrlSpans(value) {
-  return value.replace(HTTP_URL_SPAN_PATTERN, match => ' '.repeat(match.length));
+function collectMatchSpans(value, pattern) {
+  const spans = [];
+  pattern.lastIndex = 0;
+  for (let match = pattern.exec(value); match; match = pattern.exec(value)) {
+    spans.push({ start: match.index, end: match.index + match[0].length });
+  }
+  return spans;
+}
+
+function containingSpan(index, spans) {
+  return spans.find(span => index >= span.start && index < span.end) || null;
+}
+
+function isNumericRatioSlash(value, index) {
+  return (
+    /\d+(?:\.\d+)?%?\s*\)?\s*$/u.test(value.slice(0, index)) &&
+    /^\s*\(?\s*\d+(?:\.\d+)?%?(?:$|[^A-Za-z0-9])/u.test(value.slice(index + 1))
+  );
+}
+
+function isDotRelativeSlash(value, index) {
+  return /(?:^|[\s"'`(\[{=,:;])\.\.?$/u.test(value.slice(0, index));
+}
+
+function hasRepositoryRelativePrefix(value, index) {
+  let start = index - 1;
+  while (start >= 0 && !TOKEN_BREAK_PATTERN.test(value[start])) start -= 1;
+  const prefix = value.slice(start + 1, index);
+  return prefix.includes('/') && !prefix.startsWith('/');
 }
 
 function containsAbsoluteLocalLocator(value) {
-  const candidate = maskHttpUrlSpans(value);
-  return (
-    /(?:^|[^A-Za-z0-9])file:\/\//iu.test(candidate) ||
-    /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u.test(candidate) ||
-    /(?:^|[^A-Za-z0-9])\\\\/u.test(candidate) ||
-    KNOWN_LOCAL_POSIX_ROOT_PATTERN.test(candidate) ||
-    EXPLICIT_LOCAL_KEY_PATTERN.test(candidate) ||
-    GENERIC_POSIX_START_PATTERN.test(candidate) ||
-    POSIX_ROOT_TOKEN_PATTERN.test(candidate)
-  );
+  if (
+    /(?:^|[^A-Za-z0-9])file:\/+[^\s"'`]*/iu.test(value) ||
+    /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u.test(value) ||
+    /(?:^|[^A-Za-z0-9])\\\\/u.test(value)
+  ) {
+    return true;
+  }
+
+  const uriSpans = collectMatchSpans(value, URI_URL_SPAN_PATTERN);
+  const nonLocalSpans = [
+    ...collectMatchSpans(value, PATTERN_LITERAL_SPAN_PATTERN),
+    ...collectMatchSpans(value, QUERY_REFERENCE_SPAN_PATTERN),
+  ];
+
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] !== '/') continue;
+
+    const uriSpan = containingSpan(index, uriSpans);
+    if (uriSpan) {
+      const prefix = value.slice(uriSpan.start, index);
+      if (LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN.test(prefix)) return true;
+      continue;
+    }
+    if (containingSpan(index, nonLocalSpans)) continue;
+    if (isNumericRatioSlash(value, index) || isDotRelativeSlash(value, index)) continue;
+
+    const previous = index > 0 ? value[index - 1] : '';
+    if (previous === '/') return true;
+    if (previous && /[\p{L}\p{N}]/u.test(previous)) continue;
+    if (hasRepositoryRelativePrefix(value, index)) continue;
+    return true;
+  }
+  return false;
 }
 
 function collectSensitiveFindings(value, currentPath = '$', findings = []) {
@@ -374,7 +425,7 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
     }
     if (
       typeof value === 'string' &&
-      /(?:^|[^A-Za-z0-9])(?:term|ctx|run|task|msg|delivery)_[A-Za-z0-9-]+(?:$|[^A-Za-z0-9])/.test(
+      /(?:^|[^A-Za-z0-9])(?:ctx|delivery|dispatch|msg|run|session|task|term|worker)_[A-Za-z0-9-]+(?:$|[^A-Za-z0-9])/.test(
         value,
       )
     ) {

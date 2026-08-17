@@ -9,6 +9,7 @@ const test = require('node:test');
 const {
   checkEvaluation,
   computedDigest,
+  containsAbsoluteLocalLocator,
   evaluateChangedPaths,
   validateCandidateBase,
   validateScopePolicy,
@@ -165,22 +166,25 @@ test('embedded absolute paths are rejected from tracked content', () => {
 
 test('punctuation-delimited local locators are rejected from tracked content', () => {
   const localLocators = [
+    '/workspace/private-evidence',
+    '/使用者/秘密',
     '/Users/example/private-evidence',
     'C:/Users/example/private-evidence',
     'C:\\Users\\example\\private-evidence',
     '\\\\server\\private\\evidence',
+    '//server/private/evidence',
+    'file:/使用者/秘密',
     'file:///Users/example/private-evidence',
     'FILE:///C:/Users/example/private-evidence',
   ];
-  const delimiters = [':', ',', ';', '=', '(', ')', '[', ']', '{', '}', '"', "'", '`'];
+  const delimiters = Array.from({ length: 95 }, (_, index) =>
+    String.fromCharCode(index + 32),
+  ).filter(value => !/[A-Za-z0-9]/.test(value));
 
   for (const delimiter of delimiters) {
     for (const locator of localLocators) {
-      const record = clone(loadExample());
-      record.metrics.limitations.push(`locator${delimiter}${locator}`);
-      redigest(record);
       assert.ok(
-        ids(record).includes('absolute_local_path'),
+        containsAbsoluteLocalLocator(`locator${delimiter}${locator}`),
         `expected local locator after ${JSON.stringify(delimiter)} to be rejected: ${locator}`,
       );
     }
@@ -188,7 +192,16 @@ test('punctuation-delimited local locators are rejected from tracked content', (
 });
 
 test('local roots and Unicode POSIX locators are rejected', () => {
-  const localLocators = ['/', 'C:/', 'C:\\', '/사용자/비공개', '/例/秘密', '/😀/🔒'];
+  const localLocators = [
+    '/',
+    'C:/',
+    'C:\\',
+    '/사용자/비공개',
+    '/例/秘密',
+    '/😀/🔒',
+    '//server/share/private',
+    'file:/使用者/秘密',
+  ];
 
   for (const locator of localLocators) {
     const record = clone(loadExample());
@@ -208,6 +221,9 @@ test('label-adjacent deterministic local locators are rejected', () => {
     'label.\\\\server\\share\\private',
     'label_file:///Users/example/private',
     'path:/사용자/비공개',
+    'label)/workspace/private',
+    'label)/mnt/private',
+    'label)/使用者/秘密',
   ];
 
   for (const locator of localLocators) {
@@ -238,17 +254,49 @@ test('ordinary web and repository-relative locators are not treated as local pat
     '50%/50%',
     '(1)/2',
     'pattern:/example/',
+    'ratio:1 / 2',
+    'ratio:(1) / (2)',
+    'pattern: /example/',
+    'query:next=/docs/start',
+    'label_https://example.com/search?next=/Users/example/private',
     'profile://not-a-file-url',
   );
   redigest(record);
   assert.ok(!ids(record).includes('absolute_local_path'));
 });
 
-test('runtime handle values are rejected from tracked content', () => {
+test('explicit local assignments inside HTTP tokens are rejected', () => {
   const record = clone(loadExample());
-  record.metrics.limitations.push('source terminal term_12345678-abcd');
+  record.metrics.limitations.push(
+    'https://example.com/docs;local=/Users/example/private',
+    'https://example.com/search?path=/使用者/秘密',
+    'query:path=/Users/example/private',
+  );
   redigest(record);
-  assert.ok(ids(record).includes('runtime_handle_value'));
+  assert.equal(ids(record).filter(value => value === 'absolute_local_path').length, 3);
+});
+
+test('runtime handle values are rejected from tracked content', () => {
+  const prefixes = [
+    'term',
+    'ctx',
+    'run',
+    'task',
+    'msg',
+    'delivery',
+    'dispatch',
+    'session',
+    'worker',
+  ];
+  for (const prefix of prefixes) {
+    const record = clone(loadExample());
+    record.metrics.limitations.push(`source handle ${prefix}_12345678-abcd`);
+    redigest(record);
+    assert.ok(
+      ids(record).includes('runtime_handle_value'),
+      `expected ${prefix} runtime handle to be rejected`,
+    );
+  }
 });
 
 test('candidate base must equal the policy accepted input and tree', () => {
