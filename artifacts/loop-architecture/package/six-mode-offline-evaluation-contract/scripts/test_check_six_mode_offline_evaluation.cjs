@@ -513,13 +513,19 @@ test('runtime handle values are rejected from tracked content', () => {
   ];
   for (const prefix of prefixes) {
     for (const suffix of ['123456789abc', '12345678-abcd-1234-abcd-123456789abc']) {
-      const record = clone(loadExample());
-      record.metrics.limitations.push(`source handle ${prefix}_${suffix}`);
-      redigest(record);
-      assert.ok(
-        ids(record).includes('runtime_handle_value'),
-        `expected ${prefix} opaque runtime handle to be rejected`,
-      );
+      for (const value of [
+        `${prefix}_${suffix}`,
+        `${prefix}_${suffix}-`,
+        `${prefix}_${suffix}- next`,
+      ]) {
+        const record = clone(loadExample());
+        record.metrics.limitations.push(`source handle ${value}`);
+        redigest(record);
+        assert.ok(
+          ids(record).includes('runtime_handle_value'),
+          `expected opaque runtime handle to be rejected: ${value}`,
+        );
+      }
     }
   }
 });
@@ -539,6 +545,31 @@ test('ordinary handle-prefixed vocabulary and session-control mode are accepted'
   );
   redigest(record);
   assert.ok(!ids(record).includes('runtime_handle_value'));
+});
+
+test('connected hyphen suffixes are not opaque runtime handles', () => {
+  const prefixes = [
+    'term',
+    'ctx',
+    'run',
+    'task',
+    'msg',
+    'delivery',
+    'dispatch',
+    'session',
+    'worker',
+  ];
+  for (const prefix of prefixes) {
+    for (const suffix of ['123456789abc-more', '12345678-abcd-1234-abcd-123456789abc-more']) {
+      const record = clone(loadExample());
+      record.metrics.limitations.push(`${prefix}_${suffix}`);
+      redigest(record);
+      assert.ok(
+        !ids(record).includes('runtime_handle_value'),
+        `expected connected suffix to remain ordinary vocabulary: ${prefix}_${suffix}`,
+      );
+    }
+  }
 });
 
 test('candidate base must equal the policy accepted input and tree', () => {
