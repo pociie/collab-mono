@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   BoundedLocalLocatorPolicy,
   ExplicitLocalAssignmentPolicy,
+  type IdentifierContinuationPolicy,
   LocatorDecision,
   ReferenceSpan,
   ReferenceSpanScanner,
+  UnicodeIdentifierContinuationPolicy,
 } from './local-locator-policy.js';
 
 const prohibitedSnapshot = {
@@ -315,6 +317,37 @@ describe('BoundedLocalLocatorPolicy', () => {
     expect(checked).toBe(7_040);
   });
 
+  it('does not let an enclosing reference span suppress 96 later local tails', () => {
+    const prefixes = [
+      'next=file:/docs/start',
+      'https://host/docs?next=file:/docs/start',
+      'profile://host/docs?next=file:/docs/start',
+      'query:next=/docs?next=file:/docs/start',
+    ];
+    const boundaries = [':', '%', '。'];
+    const locators = [
+      '/arbitrary-root/private',
+      '/任意/秘密',
+      'file:/arbitrary-root/private',
+      'C:/arbitrary-root/private',
+      String.raw`C:\arbitrary-root\private`,
+      String.raw`\arbitrary-root\private`,
+      String.raw`\\server\share\private`,
+      '//server/share/private',
+    ];
+    let checked = 0;
+    for (const prefix of prefixes) {
+      for (const boundary of boundaries) {
+        for (const locator of locators) {
+          const value = `${prefix}${boundary}${locator}`;
+          expect(policy.classify(value).snapshot(), value).toEqual(prohibitedSnapshot);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(96);
+  });
+
   it('returns immutable decisions and rejects contradictory construction', () => {
     const decision = policy.classify('docs/reference/example.md');
     expect(Object.isFrozen(decision)).toBe(true);
@@ -322,6 +355,35 @@ describe('BoundedLocalLocatorPolicy', () => {
     expect(() => new LocatorDecision('safe_non_local_reference', true)).toThrow(
       /classification invariant/u,
     );
+  });
+});
+
+describe('UnicodeIdentifierContinuationPolicy', () => {
+  it('is the injected boundary owner for span, assignment, direct, and composed scans', () => {
+    class ObservedIdentifierPolicy implements IdentifierContinuationPolicy {
+      readonly delegate = new UnicodeIdentifierContinuationPolicy();
+      containsCalls = 0;
+      boundaryCalls = 0;
+
+      contains(character: string): boolean {
+        this.containsCalls += 1;
+        return this.delegate.contains(character);
+      }
+
+      hasBoundaryBefore(value: string, index: number): boolean {
+        this.boundaryCalls += 1;
+        return this.delegate.hasBoundaryBefore(value, index);
+      }
+    }
+
+    const identifierPolicy = new ObservedIdentifierPolicy();
+    const locatorPolicy = new BoundedLocalLocatorPolicy(identifierPolicy);
+
+    expect(locatorPolicy.classify('path=/arbitrary-root/private').prohibited).toBe(true);
+    expect(locatorPolicy.classify('file:/arbitrary-root/private').prohibited).toBe(true);
+    expect(locatorPolicy.classify('https://host/docs。/任意/秘密').prohibited).toBe(true);
+    expect(identifierPolicy.boundaryCalls).toBeGreaterThan(0);
+    expect(identifierPolicy.containsCalls).toBeGreaterThan(0);
   });
 });
 

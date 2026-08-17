@@ -449,3 +449,8 @@ authorize runtime integration.
   with own-data single-read snapshots and trusted reconstruction; exact-candidate
   independent review accepted commit `62989603`, Phase 30 completed, and Phase
   40 became the sole selected phase. Runtime integration remains prohibited.
+- 2026-08-18: Phase 40 revision 5 passed its declared behavioral matrices but
+  independent review rejected duplicate Unicode boundary ownership and an
+  enclosing-URI span that hid 14 later local tails. Revision 6 centralizes the
+  boundary policy and adds a 96-case precedence-aware nested-span regression;
+  exact-candidate privacy and compatibility revalidation remains required.

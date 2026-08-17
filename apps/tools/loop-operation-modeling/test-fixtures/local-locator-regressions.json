@@ -106,6 +106,18 @@
       "expectedHeldProhibited": true
     },
     {
+      "id": "http-safe-file-parameter-followed-by-colon-drive-tail",
+      "value": "https://host/docs?next=file:/docs/start:C:/private/item",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "profile-safe-file-parameter-followed-by-colon-unicode-posix-tail",
+      "value": "profile://host/docs?next=file:/docs/start:/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
       "id": "regex-slash-character-class",
       "value": "regex: /https?:\\/\\/[a-z/]+/i",
       "expectedProhibited": false,

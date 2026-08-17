@@ -59,14 +59,27 @@ const queryReferencePrefixPattern = /query\s*:\s*(?:next|redirect|return|route|t
 const safeFileParameterPrefixPattern = /next\s*=\s*file:\//giu;
 const identifierContinuationPattern = /[\p{L}\p{M}\p{N}\p{Pc}-]/u;
 
-const isIdentifierContinuationCharacter = (character: string): boolean =>
-  identifierContinuationPattern.test(character);
+export interface IdentifierContinuationPolicy {
+  contains(character: string): boolean;
+  hasBoundaryBefore(value: string, index: number): boolean;
+}
 
-const hasKeywordBoundary = (value: string, index: number): boolean =>
-  index === 0 ||
-  !isIdentifierContinuationCharacter(codePointAtOrBefore(value, index - 1).character);
+export class UnicodeIdentifierContinuationPolicy implements IdentifierContinuationPolicy {
+  contains(character: string): boolean {
+    return identifierContinuationPattern.test(character);
+  }
 
-const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
+  hasBoundaryBefore(value: string, index: number): boolean {
+    return index === 0 || !this.contains(codePointAtOrBefore(value, index - 1).character);
+  }
+}
+
+const defaultIdentifierContinuationPolicy = new UnicodeIdentifierContinuationPolicy();
+
+const collectSafeFileParameterSpans = (
+  value: string,
+  identifierPolicy: IdentifierContinuationPolicy,
+): ReferenceSpan[] => {
   const spans: ReferenceSpan[] = [];
   safeFileParameterPrefixPattern.lastIndex = 0;
   for (
@@ -74,7 +87,7 @@ const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
     match;
     match = safeFileParameterPrefixPattern.exec(value)
   ) {
-    if (!hasKeywordBoundary(value, match.index)) continue;
+    if (!identifierPolicy.hasBoundaryBefore(value, match.index)) continue;
     const relativeStart = match[0].toLocaleLowerCase('en-US').lastIndexOf('file:/');
     const start = match.index + relativeStart;
     let end = safeFileParameterPrefixPattern.lastIndex;
@@ -82,7 +95,7 @@ const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
       const codePoint = value.codePointAt(end);
       if (codePoint === undefined) break;
       const character = String.fromCodePoint(codePoint);
-      if (!/[\p{L}\p{M}\p{N}._~/-]/u.test(character)) break;
+      if (!identifierPolicy.contains(character) && !/[.~\/]/u.test(character)) break;
       end += character.length;
     }
     spans.push(new ReferenceSpan(start, end, 'file_parameter'));
@@ -90,7 +103,10 @@ const collectSafeFileParameterSpans = (value: string): ReferenceSpan[] => {
   return spans;
 };
 
-const collectPatternLiteralSpans = (value: string): ReferenceSpan[] => {
+const collectPatternLiteralSpans = (
+  value: string,
+  identifierPolicy: IdentifierContinuationPolicy,
+): ReferenceSpan[] => {
   const spans: ReferenceSpan[] = [];
   patternLiteralPrefixPattern.lastIndex = 0;
   for (
@@ -98,7 +114,7 @@ const collectPatternLiteralSpans = (value: string): ReferenceSpan[] => {
     match;
     match = patternLiteralPrefixPattern.exec(value)
   ) {
-    if (!hasKeywordBoundary(value, match.index)) continue;
+    if (!identifierPolicy.hasBoundaryBefore(value, match.index)) continue;
     const start = patternLiteralPrefixPattern.lastIndex;
     if (value[start] !== '/') continue;
 
@@ -134,7 +150,10 @@ const collectPatternLiteralSpans = (value: string): ReferenceSpan[] => {
   return spans;
 };
 
-const collectQueryReferenceSpans = (value: string): ReferenceSpan[] => {
+const collectQueryReferenceSpans = (
+  value: string,
+  identifierPolicy: IdentifierContinuationPolicy,
+): ReferenceSpan[] => {
   const spans: ReferenceSpan[] = [];
   queryReferencePrefixPattern.lastIndex = 0;
   for (
@@ -142,7 +161,7 @@ const collectQueryReferenceSpans = (value: string): ReferenceSpan[] => {
     match;
     match = queryReferencePrefixPattern.exec(value)
   ) {
-    if (!hasKeywordBoundary(value, match.index)) continue;
+    if (!identifierPolicy.hasBoundaryBefore(value, match.index)) continue;
     const start = queryReferencePrefixPattern.lastIndex;
     if (value[start] !== '/') continue;
     let end = start + 1;
@@ -160,6 +179,10 @@ export interface ReferenceSpanProjection {
 }
 
 export class ReferenceSpanScanner {
+  constructor(
+    private readonly identifierPolicy: IdentifierContinuationPolicy = defaultIdentifierContinuationPolicy,
+  ) {}
+
   scan(value: string): ReferenceSpanProjection {
     uriReferencePattern.lastIndex = 0;
     const uris: ReferenceSpan[] = [];
@@ -171,16 +194,16 @@ export class ReferenceSpanScanner {
       uris.push(new ReferenceSpan(match.index, match.index + match[0].length, 'uri'));
     }
     return Object.freeze({
-      fileParameters: Object.freeze(collectSafeFileParameterSpans(value)),
-      patterns: Object.freeze(collectPatternLiteralSpans(value)),
-      queries: Object.freeze(collectQueryReferenceSpans(value)),
+      fileParameters: Object.freeze(collectSafeFileParameterSpans(value, this.identifierPolicy)),
+      patterns: Object.freeze(collectPatternLiteralSpans(value, this.identifierPolicy)),
+      queries: Object.freeze(collectQueryReferenceSpans(value, this.identifierPolicy)),
       uris: Object.freeze(uris),
     });
   }
 }
 
 const localAssignmentPrefixPattern =
-  /(?<![\p{L}\p{M}\p{N}\p{Pc}-])(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
+  /(cwd|dir|directory|file|filepath|home|local|path|root|source|uri)\s*([:=])\s*/giu;
 const repositoryPrefixBreakPattern = /[\s"'`,;:?&#=|]/u;
 const knownLocalRoots = new Set([
   'etc',
@@ -219,11 +242,35 @@ const hasMatchOutsideSpans = (
   value: string,
   pattern: RegExp,
   spans: readonly ReferenceSpan[],
+  identifierPolicy: IdentifierContinuationPolicy,
 ): boolean => {
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
   const globalPattern = new RegExp(pattern.source, flags);
   for (let match = globalPattern.exec(value); match; match = globalPattern.exec(value)) {
-    if (!spans.some(span => span.containsRange(match.index, match.index + match[0].length))) {
+    if (!identifierPolicy.hasBoundaryBefore(value, match.index)) continue;
+    const matchEnd = match.index + match[0].length;
+    const specificSafeSpan = spans.find(
+      span => span.kind !== 'uri' && span.containsRange(match.index, matchEnd),
+    );
+    if (specificSafeSpan !== undefined) continue;
+
+    const containingUri = spans.find(
+      span => span.kind === 'uri' && span.containsRange(match.index, matchEnd),
+    );
+    if (
+      containingUri === undefined ||
+      spans.some(
+        span =>
+          span.kind !== 'uri' && span.end === match.index - 1 && value[match.index - 1] === ':',
+      ) ||
+      isHardLocalTailBoundary(
+        value,
+        match.index - 1,
+        containingUri.start,
+        containingUri.end,
+        identifierPolicy,
+      )
+    ) {
       return true;
     }
   }
@@ -341,10 +388,11 @@ const isHardLocalTailBoundary = (
   boundaryIndex: number,
   spanStart: number,
   spanEnd: number,
+  identifierPolicy: IdentifierContinuationPolicy,
 ): boolean => {
   if (boundaryIndex < spanStart) return false;
   const { character, start } = codePointAtOrBefore(value, boundaryIndex);
-  if (isIdentifierContinuationCharacter(character)) return false;
+  if (identifierPolicy.contains(character)) return false;
   if (/[,;|]/u.test(character)) return true;
   if (openingDelimiterPairs.has(character)) {
     return openingDelimiterIsUnmatched(value, start, spanEnd);
@@ -366,6 +414,10 @@ const startsAbsoluteLocatorSyntax = (value: string, index: number): boolean => {
 };
 
 export class ExplicitLocalAssignmentPolicy {
+  constructor(
+    private readonly identifierPolicy: IdentifierContinuationPolicy = defaultIdentifierContinuationPolicy,
+  ) {}
+
   contains(value: string, excludedSpans: readonly ReferenceSpan[]): boolean {
     localAssignmentPrefixPattern.lastIndex = 0;
     for (
@@ -373,6 +425,7 @@ export class ExplicitLocalAssignmentPolicy {
       match;
       match = localAssignmentPrefixPattern.exec(value)
     ) {
+      if (!this.identifierPolicy.hasBoundaryBefore(value, match.index)) continue;
       const valueStart = localAssignmentPrefixPattern.lastIndex;
       if (excludedSpans.some(span => span.containsRange(match.index, valueStart))) continue;
       if (startsAbsoluteLocatorSyntax(value, valueStart)) return true;
@@ -388,23 +441,38 @@ const isUriStructuralSlash = (value: string, span: ReferenceSpan, index: number)
   return index === value.indexOf('/', separator + 3);
 };
 
-const spanContainsComposedLocalTail = (value: string, span: ReferenceSpan): boolean => {
+const spanContainsComposedLocalTail = (
+  value: string,
+  span: ReferenceSpan,
+  specificSafeSpans: readonly ReferenceSpan[],
+  identifierPolicy: IdentifierContinuationPolicy,
+): boolean => {
   for (let index = span.start; index < span.end; index += 1) {
     if (!startsAbsoluteLocatorSyntax(value, index)) continue;
+    if (specificSafeSpans.some(safeSpan => safeSpan.contains(index))) continue;
     if (value[index] === '\\' && value[index - 1] === '\\') continue;
     if (span.kind === 'query' && index === span.start) continue;
     if (span.kind === 'uri' && value[index] === '/' && isUriStructuralSlash(value, span, index)) {
       continue;
     }
-    if (isHardLocalTailBoundary(value, index - 1, span.start, span.end)) return true;
+    if (
+      value[index - 1] === ':' &&
+      specificSafeSpans.some(safeSpan => safeSpan.end === index - 1)
+    ) {
+      return true;
+    }
+    if (isHardLocalTailBoundary(value, index - 1, span.start, span.end, identifierPolicy)) {
+      return true;
+    }
   }
   return false;
 };
 
 export class BoundedLocalLocatorPolicy {
   constructor(
-    private readonly spanScanner = new ReferenceSpanScanner(),
-    private readonly assignmentPolicy = new ExplicitLocalAssignmentPolicy(),
+    private readonly identifierPolicy: IdentifierContinuationPolicy = defaultIdentifierContinuationPolicy,
+    private readonly spanScanner = new ReferenceSpanScanner(identifierPolicy),
+    private readonly assignmentPolicy = new ExplicitLocalAssignmentPolicy(identifierPolicy),
   ) {}
 
   classify(value: string): LocatorDecision {
@@ -415,30 +483,37 @@ export class BoundedLocalLocatorPolicy {
       return new LocatorDecision('prohibited_local_locator', true);
     }
     if (
+      hasMatchOutsideSpans(value, /file:\/+[^\s"'`]*/iu, protectedSpans, this.identifierPolicy) ||
+      hasMatchOutsideSpans(value, /[A-Za-z]:[\\/]/u, protectedSpans, this.identifierPolicy) ||
       hasMatchOutsideSpans(
         value,
-        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])file:\/+[^\s"'`]*/iu,
+        /\\\\[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
-      ) ||
-      hasMatchOutsideSpans(value, /(?<![\p{L}\p{M}\p{N}\p{Pc}-])[A-Za-z]:[\\/]/u, protectedSpans) ||
-      hasMatchOutsideSpans(
-        value,
-        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])\\\\[^\\/\s"'`]+[\\/]/u,
-        protectedSpans,
+        this.identifierPolicy,
       ) ||
       hasMatchOutsideSpans(
         value,
-        /(?<![\p{L}\p{M}\p{N}\p{Pc}-])\\(?!\\)[^\\/\s"'`]+[\\/]/u,
+        /\\(?!\\)[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
+        this.identifierPolicy,
       )
     ) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
 
-    if (uris.some(span => spanContainsComposedLocalTail(value, span))) {
+    const specificSafeSpans = [...fileParameters, ...patterns];
+    if (
+      uris.some(span =>
+        spanContainsComposedLocalTail(value, span, specificSafeSpans, this.identifierPolicy),
+      )
+    ) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
-    if (queries.some(span => spanContainsComposedLocalTail(value, span))) {
+    if (
+      queries.some(span =>
+        spanContainsComposedLocalTail(value, span, specificSafeSpans, this.identifierPolicy),
+      )
+    ) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
 

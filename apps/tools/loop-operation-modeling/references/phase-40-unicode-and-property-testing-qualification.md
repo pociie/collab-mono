@@ -154,6 +154,16 @@ any overlap, so `next=file:/docs/start:path:/...`, a partially overlapping
 `C:/...`, a later file/UNC/POSIX locator, and `%/...` remain prohibited. Fixed
 fixtures and a 7,040-case later-assignment matrix retain those distinctions.
 
+Revision 6 closes two independent-review gaps in revision 5. The Unicode
+identifier-continuation rule is now an injected domain policy used by span,
+assignment, direct-locator, and composed-tail scanners; scanner regular
+expressions no longer repeat the Unicode category class. Locator suppression
+gives a specific `file_parameter` or `pattern` span priority and does not treat
+an enclosing HTTP/profile URI as sufficient protection. Two minimized nested-
+span fixtures and a 96-case matrix across bare, HTTP, profile, and query
+wrappers, three boundaries, and eight locator forms retain later-tail privacy
+without weakening `next=file:/docs/start` or ordinary URI compatibility.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using
