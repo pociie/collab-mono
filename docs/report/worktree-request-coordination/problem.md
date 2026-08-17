@@ -19,6 +19,8 @@
   [Work Coordination Promotion Readiness Roadmap](../../plan/agent-operation/worktree-request-coordination/work-coordination-promotion-readiness-roadmap.md)
 - 완료된 선행 계획:
   [Network Control-Plane Coordination Model Plan](../../plan/agent-operation/worktree-request-coordination/network-control-plane-coordination-model-plan.md)
+- integration-fenced 후속 계획:
+  [Same-Physical-Checkout Writer Sequencing Plan](../../plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md)
 - 폐기된 선행 계획:
   [Same-Worktree Parallel Writer Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/same-worktree-parallel-writer-model-plan.md)
 - 비권위 경계: 원본 프롬프트, 터미널 transcript, runtime-private handle과
@@ -264,6 +266,45 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   검증한다. Orchestrator의 모든 completion authority effect는 `none`이다.
 - disposition: `implementation-candidate-awaiting-independent-validation`
 
+### P-WRC-015 — 동일 물리 checkout의 여러 writer가 세대 경계 없이 요청을 이어받음
+
+- 발생 조건: 하나의 물리 checkout에 둘 이상의 source-writing terminal이
+  연결되고, assignment별 immutable preflight 대신 재사용 가능한 일반 packet과
+  현재 Git 상태만으로 다음 writer가 시작되는 경우
+- Git/tracked 증거: 공통 predecessor `53a135c1`에서 한 correction history가
+  `56cb129a`에 도달했고, 별도 history `d2bb4967`도 같은 최종 tree
+  `c97abbfcf715edbf6374fc5f5ffc2145cd520dad`를 만들었다. `d2bb4967`에 저장된
+  collision review는 두 writer가 한 checkout에 연결됨, 일반 ignored preflight
+  packet overwrite, parent/child의 동일 index 선택과 admission-to-write race를
+  기록한다.
+- 증거 한계: Git은 commit, parent, tree와 tracked narrative를 보존하지만 어느
+  terminal이 어떤 byte를 썼는지 또는 runtime event 순서를 증명하지 않는다.
+  Prompt, transcript, private reasoning, credential, runtime handle과 terminal
+  identifier는 의도적으로 수집하지 않았다.
+- 영향: stale writer가 새 요청을 먼저 materialize하거나 이전 candidate를 amend할
+  수 있고, 동일 tree에 서로 다른 review/lifecycle history가 생긴다. Review가
+  commit/tree뿐 아니라 assignment generation, freeze, criteria와 predecessor에
+  결합되지 않으면 어느 candidate를 수용했는지 모호해진다.
+- 원인: report-only preflight와 atomic claim 후보가 writer admission snapshot과
+  CAS ownership을 설명했지만, 물리 checkout별 monotonic generation, 모든 write의
+  expected-generation fence, immutable candidate freeze, exact review subject,
+  semantic predecessor settlement와 event-driven wake contract를 하나로 닫지 않았다.
+- 해결 방향: 기존 shared-worktree coordination owner package에 additive,
+  report-only generation-fenced write baton을 계획한다. 한 물리 checkout에는 한
+  current writer만 두고, release/transfer/supersession마다 generation을 증가시킨다.
+  Candidate를 exact commit/tree/scope로 freeze한 뒤 read-only validator가 그
+  subject만 검토하며, blocked writer는 predecessor, owner, capacity, generation,
+  parent settlement 또는 target revalidation event에만 반응해 admission을 다시
+  계산한다.
+- compatibility: 기존 request-coordination v1, preflight v4, settlement v3와
+  accepted claim-registry v1 evidence는 읽을 수 있지만 generation/freeze/review/wake
+  증거가 없으면 `legacy_unfenced`로 분류한다. Legacy evidence만으로 새 write를
+  허용하지 않는다.
+- integration fence: 이 planning candidate는 active parent coordinator와 resource가
+  settle되고 parent commit/tree/dirty digest 및 governing contract drift를 다시
+  검증할 때까지 integration할 수 없다.
+- disposition: `single-phase-plan-recorded-integration-fenced`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -323,3 +364,10 @@ Issuer authority policy와 governance delegation은 current 상태와 exact dige
 scope, expiry를 가져야 하며, agent delegate의 최대 envelope는 report-only,
 shadow, fail-open이다. `worker_done`, Task 완료, identity 또는 checker pass는
 자격·리뷰·phase acceptance·위험 수용을 만들지 않는다.
+P-WRC-015는 same-checkout acquisition에서 하나의 generation만 선택하고 stale
+write, overwritten preflight, unknown owner, post-freeze mutation, review subject
+drift, unsettled semantic predecessor, capacity backpressure와 duplicate/out-of-order
+wake를 fail closed 처리해야 한다. Parent settlement 후 target이 같을 때만 다음
+review gate를 열 수 있으며, parent commit/tree/dirty/contract drift는 candidate를
+보존하고 rework/revalidation을 요구해야 한다. Legacy v1은 readable
+`legacy_unfenced`일 뿐 새 write authority가 아니다.

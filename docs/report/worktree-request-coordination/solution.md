@@ -14,6 +14,11 @@ intent freshness/propagation, candidate boundary를 한 packet으로 판정한�
 candidate 생성, checkpoint, 재배치, plan/Task mutation, prompt 전달과 running
 checkout 승격은 수행하지 않는다.
 
+P-WRC-015의 same-physical-checkout writer sequencing은 별도
+[single-phase plan](../../plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md)으로만
+기록했다. 현재 변경은 incident, plan과 reusable operating knowledge뿐이며 contract,
+schema, checker, package index, runtime 또는 parent checkout을 변경하지 않는다.
+
 ## 선택한 설계
 
 새 독립 orchestration ledger를 만들지 않고 기존 active-work-change-impact
@@ -71,6 +76,45 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
   setup과 integration 비용을 부과한다. private candidate capability가 없거나
   별도 commit/review가 필요한 작업에는 여전히 이 방식을 선택한다.
 
+## Generation-Fenced Writer Sequencing Decision
+
+하나의 물리 checkout에는 한 current writer만 허용한다. Writer baton은 physical
+checkout identity, monotonic generation, assignment revision, scope digest,
+baseline commit/tree, preflight digest와 semantic predecessor set을 결합한다.
+모든 write-capable operation은 current expected generation을 제시해야 하며 stale,
+future, missing 또는 conflicting generation은 mutation 전에 거부한다.
+
+Writer는 baton을 release/transfer하기 전에 commit/tree, parent, path manifest,
+semantic domain, governing contract, generation, validation과 predecessor를 exact
+candidate로 freeze한다. Validator는 read-only이고 freeze digest와 criteria revision에
+결합된 review만 발행한다. Correction은 기존 candidate amend가 아니라 새 assignment
+revision, generation, candidate와 review subject를 만든다.
+
+Blocked writer는 CAS를 반복 polling하지 않는다. `baton_generation_advanced`,
+`semantic_predecessor_settled`, `owner_resolution_recorded`,
+`review_capacity_available`, `integration_capacity_available`,
+`parent_coordinator_settled`, `target_or_contract_revalidated` 중 하나의 canonical
+event를 기다린 뒤 settlement와 admission을 다시 계산한다. Wake event는
+권한·baton·write admission이 아니다.
+
+Admission은 dirty ownership, active writer inventory, exact physical checkout,
+generation, predecessor, candidate/review state, contract digest와 review/integration
+capacity를 함께 검사한다. Unknown writer/owner, accepted candidate backlog,
+unsettled predecessor, stale review 또는 parent drift는 terminal slot과 무관하게
+fail closed/backpressure를 유지한다.
+
+기존 request coordination v1, preflight v4, settlement v3와 accepted claim-registry
+v1 evidence는 additive reader로 유지한다. Generation, freeze, exact review와 wake
+evidence가 없는 v1 record는 `legacy_unfenced`이며 read-only review 또는 explicit
+owner reconciliation에만 사용할 수 있다. 새 write admission으로 자동 승격하지
+않는다.
+
+이 결정의 six-mode는 `orchestration`, primary pattern은 `pipeline`, nested pattern은
+`generator_validator`다. Generator -> immutable freeze -> independent validation ->
+parent settlement/drift revalidation -> separately authorized scoped integration의
+의존성을 합성해야 하기 때문이다. 선택 결과는 report-only이고 runtime 또는
+acceptance authority effect가 없다.
+
 ## 변경 단위
 
 - 공통 contract: packet, intent propagation, read/write conflict, private
@@ -115,6 +159,7 @@ containment 증거이며 production incident recovery를 증명하지 않는다.
 | P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                | implementation-complete-awaiting-independent-validation |
 | P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests | implementation-complete-awaiting-independent-validation |
 | P-WRC-014 | assurance agent profiles, external issuer policy, bounded governance delegation, orchestration non-authority        | closed schema와 authority/independence/envelope negative tests  | implementation-complete-awaiting-independent-validation |
+| P-WRC-015 | generation-fenced physical writer baton, immutable freeze, exact review, semantic predecessors와 event wake plan    | planned validation matrix; implementation intentionally absent  | single-phase-plan-recorded-integration-fenced           |
 
 ## 호환성과 마이그레이션
 
@@ -173,6 +218,11 @@ false positive/negative와 convergence latency를 측정한 뒤 cooperative/hard
   SLSA VSA와 RFC 8342를 재검토해 knowledge verification을 reviewer eligibility
   선행 gate로 추가하고 activation plan/capability/installation/observer/freshness
   evidence를 v2 schema/checker와 별도 Phase 7 계획으로 구현함.
+- 2026-08-17: Git commit/tree와 tracked collision review만으로
+  same-physical-checkout multi-writer incident를 재구성했다. Terminal causality는
+  unknown으로 보존하고, 기존 shared-worktree owner package에만
+  generation-fenced baton을 추가하는 한 개 executable phase를 계획했다. Active
+  parent settlement와 drift revalidation 전 integration은 금지했다.
 
 ## POC 검토 결과
 
@@ -234,6 +284,14 @@ commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며
 
 ## 검증 장부
 
+- same-physical-checkout sequencing planning slice: focused Prettier, strict loop
+  link checks for the plan/knowledge/report surfaces, plan-readiness review,
+  artifact/reference knowledge fitness, shared-worktree preflight 44 tests,
+  worktree settlement 29 tests와 `git diff --check`, pass. Central governance
+  fitness도 repository-compatible dependency tree를 read-only로 노출한 뒤 pass;
+  isolated checkout의 첫 실행은 local `ajv/dist/2020` 부재만 보고했다. 이 결과는
+  plan과 기존 checker의 일관성만 검증하며 sequencing implementation, independent
+  review, acceptance 또는 integration evidence가 아니다.
 - active-work operation unit/schema: 151 tests, pass. Strict AJV 2020-12 compile,
   typed-edge, transitive-component, conflict-free-wave, session-order, structural
   fail-closed, exhaustive SCC, bounded independent-wave, provider substitution,
