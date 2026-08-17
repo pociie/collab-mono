@@ -3,13 +3,13 @@
 - Phase ID: `phase-30-phase-topology-and-policy-separation`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `phase-policy-and-topology-owners`
 - Predecessor phase: `phase-20-langium-semantic-document-graph`
 - Successor phase: `phase-40-unicode-and-model-based-regression`
 - Canonical state ref: `.collab/memory/loop-operation-modeling-framework-qualification/phase-30/`
 - Active attempt limit: `1`
-- Same-fingerprint retry limit: `1`
+- Same-fingerprint retry limit: `2`
 - Phase rejection limit: `2`
 
 ## Purpose
@@ -21,6 +21,8 @@ framework-independent domain policies.
 ## Entry Gate
 
 - Phase 20 graph adapter and transition are accepted and settled;
+- the user-approved 2026-08-18 replan supersedes revision 1 after two rejected
+  candidate fingerprints;
 - current phase protocol/schema/checker revisions are frozen;
 - XState version and pure-transition capability are verified;
 - framework ownership remains bounded by the Phase 10 contract.
@@ -31,6 +33,8 @@ framework-independent domain policies.
 - phase operation protocol, snapshot and transition schemas, and Python
   reference checker fixtures;
 - current pure TypeScript authority/approval policy examples;
+- revision 1 rejection evidence for provider result substitution and in-place
+  admission mutation;
 - XState transition, guard, graph, and testing primary sources.
 
 ## Owned Scope
@@ -38,6 +42,8 @@ framework-independent domain policies.
 - provider-neutral phase/authority/approval/settlement/freshness domain values
   and policy interfaces in the selected tool;
 - application evaluation use case and outbound ports;
+- a minimal immutable topology-evaluation request that exposes no gate evidence
+  objects to a provider;
 - XState pure topology adapter and parity fixtures;
 - focused object-oriented and model-path tests.
 
@@ -56,9 +62,15 @@ framework-independent domain policies.
 
 ## Execution Contract
 
-Implement domain policies first, the application use case second, and the
-XState adapter last. XState guards consume already computed immutable decisions
-and never read Git, filesystem, ledger, time, network, or runtime state.
+Revision 2 preserves the accepted domain policies and topology, then narrows the
+application-to-provider trust boundary. The use case retains trusted candidate
+and decision primitives that are never passed to the provider. The outbound
+port receives a separate deeply immutable request containing only the candidate,
+`topologicallyAllowed`, and `policyAllowed`; it receives no authority, approval,
+settlement, freshness, failure, or evidence object. The use case validates every
+provider result against the retained primitives and returns a fresh admission
+snapshot. XState guards consume only the minimal immutable request and never
+read Git, filesystem, ledger, time, network, or runtime state.
 Express identifiers, evidence revisions, and decisions as immutable value
 objects where behavior/invariants justify an object. Prefer policy composition
 over a shared policy inheritance hierarchy. Use named immutable scenario
@@ -77,6 +89,12 @@ generated graph paths, negative cases, validation, and settlement.
 - disallowed transitions fail closed;
 - authority, approval, settlement, and freshness can independently prevent a
   topologically legal transition;
+- a provider cannot mutate candidate identity, policy admission, failures, gate
+  decisions, or returned snapshots in place;
+- provider input is deeply frozen, excludes gate evidence, and is distinct from
+  both the trusted validation values and the returned admission snapshot;
+- post-call validation derives expected transition and state only from retained
+  pre-call primitives;
 - domain decision tests contain no interaction mocks and prove invalid
   construction, defensive reads, and source/returned collection isolation;
 - state-path generators and XState guards consume the domain oracle rather than
@@ -94,7 +112,8 @@ runtime reachability, authority amplification, or exhausted retries.
 
 ## HITL Conditions
 
-Require HITL for policy precedence changes, protocol transition changes,
+The 2026-08-18 user instruction approves revision 2's bounded trust-boundary
+replan. Require a new HITL for policy precedence changes, protocol transition changes,
 removing reference-checker compatibility, enabling actors/effects, or accepting
 an unresolved authority/settlement outcome.
 
@@ -111,8 +130,10 @@ typecheck/build, dependency-direction fitness, root typecheck, `git diff
 
 ## Retry And Replan
 
-One correction per unique policy/topology/parity fingerprint is allowed. A
-repeated fingerprint or second rejection requires replan/HITL.
+Revision 1 is terminal and superseded; its candidate fingerprints remain
+rejected evidence. Revision 2 permits one implementation candidate and one
+correction only for a new fingerprint. A repeated revision 2 fingerprint or a
+second revision 2 rejection requires another replan/HITL.
 
 ## Blocked External Policy
 
@@ -140,3 +161,14 @@ transition, and settlement.
 - framework-independent policy model and application use case;
 - pure XState topology adapter and model-based tests;
 - Phase 30 candidate and transition or typed blocker/replan.
+
+## Revision History
+
+- Revision 1 established the provider-neutral policies and pure XState
+  topology. Candidate 1 was rejected for incomplete result binding and fixture
+  self-consistency; correction 1 was rejected because the provider could mutate
+  the shared admission snapshot in place.
+- Revision 2 was approved by the user on 2026-08-18. It retains revision 1's
+  domain semantics and limits work to the minimal immutable provider request,
+  retained-pre-call validation, defensive return copy, adversarial regression,
+  and exact-candidate revalidation.

@@ -430,3 +430,9 @@ authorize runtime integration.
 - 2026-08-17: Phase 30 candidate 1 review rejected incomplete provider
   cross-field validation and a self-consistent rather than executable reference
   check; one bounded correction closes both gaps before revalidation.
+- 2026-08-18: Phase 30 correction 1 review reproduced in-place mutation of the
+  admission snapshot across the outbound port, permitting candidate substitution
+  and authority, approval, settlement, or freshness denial amplification. The
+  user approved revision 2, which narrows the port to a deeply immutable
+  candidate/topology/policy projection and validates provider output only
+  against retained pre-call primitives; runtime integration remains prohibited.
