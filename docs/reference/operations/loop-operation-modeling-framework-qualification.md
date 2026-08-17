@@ -327,8 +327,10 @@ approval, settlement, and evidence-freshness facts. The application use case
 computes their admission before the statechart transition. The outbound port
 receives only a deeply frozen candidate plus topology/policy booleans; it never
 receives admission failures, gate decisions, or evidence. The use case retains
-separate pre-call primitives, validates the provider result against those
-values, and returns newly frozen admission and topology snapshots. An XState
+separate pre-call primitives, accepts only own data properties from the
+provider, captures each untrusted field once, validates that local snapshot,
+and rebuilds newly frozen admission and topology snapshots from trusted values.
+An XState
 guard can consume the minimal projection but cannot create or strengthen its
 decision. Fixed domain
 matrices prove each policy can block an otherwise legal edge. Adapter tests
@@ -442,3 +444,8 @@ authorize runtime integration.
   user approved revision 2, which narrows the port to a deeply immutable
   candidate/topology/policy projection and validates provider output only
   against retained pre-call primitives; runtime integration remains prohibited.
+- 2026-08-18: Phase 30 revision 2 candidate 1 review found an accessor-backed
+  validation/copy TOCTOU gap. The bounded correction replaced repeated reads
+  with own-data single-read snapshots and trusted reconstruction; exact-candidate
+  independent review accepted commit `62989603`, Phase 30 completed, and Phase
+  40 became the sole selected phase. Runtime integration remains prohibited.

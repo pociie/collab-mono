@@ -1,7 +1,7 @@
 # Phase 30: Phase Topology And Policy Separation
 
 - Phase ID: `phase-30-phase-topology-and-policy-separation`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `2`
 - Owner: `phase-policy-and-topology-owners`
@@ -172,3 +172,9 @@ transition, and settlement.
   domain semantics and limits work to the minimal immutable provider request,
   retained-pre-call validation, defensive return copy, adversarial regression,
   and exact-candidate revalidation.
+- Revision 2 candidate 1 was rejected because accessor-backed provider results
+  could change between validation and the return copy. Correction 1 accepts only
+  own data values, captures every untrusted field once, validates that local
+  snapshot, and rebuilds the returned topology from retained trusted primitives.
+  Exact-candidate independent review accepted commit `62989603` with 61 focused
+  tests, complete 11-state/18-edge executable parity, and no runtime effects.
