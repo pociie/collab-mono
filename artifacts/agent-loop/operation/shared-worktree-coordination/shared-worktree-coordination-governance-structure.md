@@ -11,10 +11,15 @@ leaf-to-direct-parent, and never delivers externally.
 
 ```text
 artifacts/agent-loop/operation/shared-worktree-coordination/
+  examples/generation-fenced-write-baton.valid.json
+  examples/generation-fenced-write-baton.invalid-stale-generation.json
   loop.yaml
   shared-worktree-coordination-governance-structure.md
+  schemas/generation-fenced-write-baton.schema.json
   schemas/shared-worktree-preflight.schema.json
   schemas/worktree-settlement.schema.json
+  scripts/check_generation_fenced_write_baton.py
+  scripts/test_check_generation_fenced_write_baton.py
   scripts/shared_worktree_preflight.py
   scripts/test_shared_worktree_preflight.py
   scripts/worktree_settlement.py
@@ -36,6 +41,9 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
 - [Source Control Governance](../../../loop-architecture/core/source-control-governance.md)
 - [Runtime Work Session Governance](../../../loop-architecture/core/runtime-work-session-governance.md)
 - [Coordination Protocol](skill/shared-worktree-coordination-loop-operation/references/coordination-protocol.md)
+- [Generation-Fenced Write Baton Schema](schemas/generation-fenced-write-baton.schema.json)
+- [Valid Generation-Baton Example](examples/generation-fenced-write-baton.valid.json)
+- [Stale-Generation Example](examples/generation-fenced-write-baton.invalid-stale-generation.json)
 - [Preflight Schema](schemas/shared-worktree-preflight.schema.json)
 - [Worktree Settlement Schema](schemas/worktree-settlement.schema.json)
 - [Worktree Lifecycle And Settlement Protocol](skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md)
@@ -56,6 +64,14 @@ Generated-effect discovery records the producer command and assignment before
 execution, then preserves source HEAD, output roots, ignore policy,
 reproducibility, settlement state, and receipt across ref changes; ignored
 outputs are not assumed absent.
+
+Generation-baton discovery additionally records physical checkout identity,
+current generation and holder, exact scope/baseline/preflight/predecessor
+digests, one bounded CAS observation, candidate freeze, exact review criteria,
+review/integration capacity, waiter cursor, wake-event sequence, and parent
+drift classification. Raw owner proof, prompt content, transcripts, secrets,
+runtime handles, terminal identifiers, and absolute local paths remain outside
+the tracked packet.
 
 ## Role Separation
 
@@ -84,6 +100,13 @@ Distinct chat sessions never use the exceptional disjoint-writer mode in one
 checkout. A new chat is read-only until the prior writer checkpoints and
 releases or transfers claims. A known disjoint writer routes to a child;
 unknown ownership fences mutation before routing.
+
+The report-only generation-baton evaluator composes, but does not replace,
+preflight v4 and settlement v3. It requires one monotonic generation per
+physical checkout, one exact writer, immutable candidate freeze, exact
+read-only review binding, settled semantic predecessors, capacity
+backpressure, and deduplicated event-driven wake. Every report fixes
+`authorityEffect: none` and `acceptedAsEvidence: false`.
 
 ## Phase Workflow
 
@@ -116,12 +139,21 @@ workspace parent and actual Git base for every child.
 Exit only when physical write sets, semantic conflict domains, governing
 contracts, and integration ordering are explicit.
 
+For generation-aware work, the same exit also requires a closed baton packet
+whose baseline and preflight digests match this classification. A schema-valid
+packet is still report-only and does not acquire the baton.
+
 ### Phase 2 — Implement In Child Worktrees
 
 Dispatch bounded workers through the canonical run. Each worker implements and
 validates one slice, commits only claimed paths, and publishes one structured
 handoff. The coordinator does not repeatedly rescan the parent dirty tree while
 the worker is running.
+
+Every physical write presents the current generation and exact scope. The
+writer freezes commit/tree/scope/generation and validation receipts before
+release or transfer. A correction never amends that frozen subject; it creates
+a new assignment revision and generation.
 
 Exit on a bounded commit, a normalized rejection fingerprint, or a terminal
 blocked/escalated result.
@@ -134,6 +166,11 @@ exact paths, semantic domains, target drift, and predecessors, integrates the
 commit, and runs widened validation. A correction may repeat only within the
 fingerprint retry budget. Governing-contract drift fences the contribution and
 does not consume that budget.
+
+The review packet also binds the exact freeze digest, criteria revision/digest,
+generation, scope, and validation receipts. Parent settlement and exact target
+revalidation are required before rebase or integration, but a known active
+parent with disjoint drift does not block isolated candidate preparation.
 
 Exit only on accepted scoped integration or a settled blocked/escalated result.
 
@@ -162,6 +199,8 @@ private reasoning.
 - Run layer: current worktree ids, claims, dispatches, commits, and evidence.
 - Initial control strength: report-only preflight and strict human-readable
   ownership rules.
+- Generation-baton strength: closed schema and deterministic report-only
+  evaluator; no atomic registry, mutation interception, or runtime activation.
 - Promotion: fixture-complete checker, two successful isolated runs, and an
   explicit hard-gate decision.
 - Waivers: named owner, bounded duration, exact paths, reason, and compensating
@@ -173,6 +212,12 @@ Update common contracts for provider-neutral invariants. Update this package for
 shared-worktree routing behavior. Keep runtime ids, incident status, and active
 branch plans in session or plan evidence. Do not copy mutable source trees
 between workers as a handoff mechanism.
+
+The unaccepted `d2bb4967` claim-registry candidate is provenance only. This
+package reuses atomic-CAS and exact-path concepts, while superseding registry-as-
+sufficient-proof and repeated CAS polling with monotonic generation,
+freeze/review binding, and event-driven waiting. Its ref, policy, schemas, and
+mutation script are not imported.
 
 ## Reporting Expectations
 
@@ -196,3 +241,13 @@ cannot prove generated-output provenance:
 python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \
   --repo-root . --input <worktree-settlement-input.json> --format markdown
 ```
+
+Evaluate a closed generation-aware packet separately:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py \
+  --input <generation-baton-input.json> --format markdown
+```
+
+The evaluator observes candidate decisions only. It never mutates Git, stores a
+claim, wakes a runtime writer, accepts review evidence, or performs integration.

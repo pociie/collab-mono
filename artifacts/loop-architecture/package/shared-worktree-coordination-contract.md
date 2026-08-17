@@ -24,6 +24,13 @@ otherwise exception-only and never follow
 merely from a role, model, review, research, ordinary commit, or cross-module
 scope.
 
+Every physical-checkout write is also bound to one monotonic baton generation,
+assignment revision, exact scope digest, baseline commit/tree, preflight digest,
+and semantic-predecessor-set digest. The additive generation-baton checker is
+report-only: it can reject or describe a candidate decision, but it cannot
+acquire a claim, intercept a write, persist a generation, accept a review, or
+integrate source.
+
 Record each exception child with task-root/direct-parent ids, depth, closed
 reason, parent checkpoint ref/HEAD/digest, selected base ref/full commit,
 actual child HEAD, exact path/domain claims, predecessor, validator, and
@@ -131,6 +138,94 @@ and records the receipt. Reproducible ignored output is removed, non-reproducibl
 output is checkpointed, and generated source is committed only when explicitly
 selected. Ref changes must not transfer anonymous generated files into a branch
 whose ignore rules differ.
+
+## Generation-Fenced Physical Write Baton
+
+The generation-baton v1 packet is a closed, content-free observation contract
+inside this existing owner package. It composes the current preflight and
+settlement evidence rather than replacing their schemas or creating a second
+coordination ledger.
+
+The current baton binds:
+
+```text
+(physicalCheckoutIdentity, generation, assignmentRevision, scopeDigest,
+ baselineCommit, baselineTree, preflightDigest, predecessorSetDigest)
+```
+
+Acquisition observes one bounded compare-and-swap receipt. It requires the
+exact current generation and requests exactly `current + 1`. When multiple
+contenders share that observation, exactly one winner may be reported and each
+loser becomes a deduplicated event waiter. The checker does not perform the CAS;
+an accepted runtime adapter must later prove atomic persistence and mutation
+interception. Continued contention must not spin or repeat a terminal poll.
+
+A held writer presents the same generation and exact scope for every write.
+Missing, stale, future, widened, or mismatched evidence fails before a write
+candidate is reported. Unknown writer inventory, unknown dirty ownership, more
+than one physical writer, changed semantic predecessors, stale preflight, or
+overlapping parent/contract drift fails closed.
+
+Before release or transfer, the writer freezes one immutable candidate binding
+commit, tree, parent commit, changed paths, semantic domains, governing
+contracts, generation, assignment revision, preflight, predecessors, and
+validation receipts. Post-freeze mutation under the same generation is denied;
+correction requires a new assignment revision, generation, candidate, and
+review subject.
+
+The independent review is read-only and binds the freeze digest, exact
+commit/tree/scope/generation, criteria revision/digest, and validation receipts.
+Its author cannot create or repair the candidate. A checker result that the
+review matches has `authorityEffect: none` and `acceptedAsEvidence: false`; the
+separate validation and integration owners retain their decisions.
+
+An accepted candidate waiting for review or integration applies backpressure
+before another acquisition. A blocked assignment records one waiter keyed by
+assignment revision, named wake condition, evidence cursor, and registered
+generation. Only these events may request admission recomputation:
+
+- `baton_generation_advanced`;
+- `semantic_predecessor_settled`;
+- `owner_resolution_recorded`;
+- `review_capacity_available`;
+- `integration_capacity_available`;
+- `parent_coordinator_settled`;
+- `target_or_contract_revalidated`.
+
+Duplicate, stale, out-of-order, unrelated, wrong-assignment, or wrong-cursor
+events leave the waiter closed. A matching event means only “rerun settlement
+and admission”; it never grants a baton, authorizes a write, accepts a review,
+or permits integration.
+
+Active-parent settlement is an integration or rebase predecessor, not a
+blanket blocker to candidate preparation in an already admitted isolated child.
+Preparation may continue only when the current parent owner is known and the
+observed drift is disjoint from every claimed path, semantic domain, and
+governing contract. Parent mutation, parent Run consumption, rebase, review
+intended to survive integration, and integration remain fenced until the parent
+settles and the exact target commit/tree/dirty digest and contracts are
+revalidated.
+
+### Compatibility and claim-registry provenance
+
+Request coordination v1, preflight v4, settlement v3, and claim-registry v1
+records remain readable. A record without complete generation, immutable
+freeze, exact-review, and event-wake evidence is `legacy_unfenced`; it supports
+read-only investigation or explicit owner reconciliation only.
+
+The unaccepted `d2bb4967` candidate is predecessor evidence, not an imported
+package revision. This slice reuses its observation that claim acquisition
+needs atomic CAS evidence and exact path/fan-in treatment. It does not import
+the candidate's ref-resident registry, policy file, claim/release schemas, or
+mutation script. Generation continuity, immutable freeze/review binding, one
+bounded CAS observation followed by event waiting, parent-drift separation,
+privacy closure, and explicit non-authority supersede the candidate's claim as
+sufficient writer proof. Tree equality with another history is not acceptance.
+
+The closed schema is
+[`generation-fenced-write-baton.schema.json`](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json),
+and the deterministic report-only evaluator is
+[`check_generation_fenced_write_baton.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py).
 
 ## Cross-Worktree Conflict Domains
 
@@ -298,3 +393,10 @@ cross-worktree overlap, semantic-domain overlap, contract-drift,
 consumer-conflict, worktree-retirement, and lifecycle-divergence cases; at
 least two successful real runs; no known false-negative ownership collision;
 and an explicit governance decision.
+
+Generation-baton promotion additionally requires an accepted runtime adapter
+that atomically persists generations, intercepts every mutation surface,
+survives process/workspace-manager restart, delivers canonical wake events,
+migrates or reconciles legacy claims, and proves false-negative behavior under
+crash and contention. The v1 schema, examples, and checker do not provide those
+capabilities.

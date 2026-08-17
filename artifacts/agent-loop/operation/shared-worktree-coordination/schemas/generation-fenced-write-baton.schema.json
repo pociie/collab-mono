@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generation-fenced-write-baton.schema.json",
+  "title": "Generation-Fenced Physical Write Baton Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "authority",
+    "physicalCheckout",
+    "baton",
+    "proposed",
+    "governingContracts",
+    "semanticPredecessors",
+    "capacity",
+    "reviewCriteria",
+    "candidate",
+    "review",
+    "waiter",
+    "parent",
+    "compatibility",
+    "privacy",
+    "evidenceRefs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "operation": {
+      "enum": ["acquire", "write", "freeze", "review", "wait", "wake", "integrate", "reconcile"]
+    },
+    "authority": { "$ref": "#/$defs/authority" },
+    "physicalCheckout": { "$ref": "#/$defs/physicalCheckout" },
+    "baton": { "$ref": "#/$defs/baton" },
+    "proposed": { "$ref": "#/$defs/proposed" },
+    "governingContracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/governingContract" }
+    },
+    "semanticPredecessors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/semanticPredecessor" }
+    },
+    "capacity": { "$ref": "#/$defs/capacity" },
+    "reviewCriteria": { "$ref": "#/$defs/reviewCriteria" },
+    "candidate": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/candidate" }]
+    },
+    "review": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/review" }]
+    },
+    "waiter": { "$ref": "#/$defs/waiter" },
+    "parent": { "$ref": "#/$defs/parent" },
+    "compatibility": { "$ref": "#/$defs/compatibility" },
+    "privacy": { "$ref": "#/$defs/privacy" },
+    "evidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commitId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40,64}$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exactPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[/\\\\])(?!.*[*?\\[\\]{}]).+$"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["controlStrength", "authorityEffect", "acceptedAsEvidence"],
+      "properties": {
+        "controlStrength": { "const": "report_only" },
+        "authorityEffect": { "const": "none" },
+        "acceptedAsEvidence": { "const": false }
+      }
+    },
+    "physicalCheckout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "executionSurface",
+        "observedHead",
+        "observedTree",
+        "dirtyManifestDigest",
+        "activeWriterState",
+        "dirtyOwnershipState",
+        "activeWriters"
+      ],
+      "properties": {
+        "identity": { "$ref": "#/$defs/nonEmptyString" },
+        "executionSurface": { "enum": ["task_root", "isolated_child"] },
+        "observedHead": { "$ref": "#/$defs/commitId" },
+        "observedTree": { "$ref": "#/$defs/commitId" },
+        "dirtyManifestDigest": { "$ref": "#/$defs/digest" },
+        "activeWriterState": { "enum": ["known", "unknown"] },
+        "dirtyOwnershipState": { "enum": ["known", "unknown"] },
+        "activeWriters": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/activeWriter" }
+        }
+      }
+    },
+    "activeWriter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assignmentRevision", "generation", "scopeDigest"],
+      "properties": {
+        "assignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "generation": { "type": "integer", "minimum": 0 },
+        "scopeDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "baton": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "generation",
+        "holderAssignmentRevision",
+        "scopeDigest",
+        "baselineCommit",
+        "baselineTree",
+        "preflightDigest",
+        "predecessorSetDigest"
+      ],
+      "properties": {
+        "state": { "enum": ["available", "held", "frozen", "released", "contained"] },
+        "generation": { "type": "integer", "minimum": 0 },
+        "holderAssignmentRevision": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "scopeDigest": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        },
+        "baselineCommit": { "$ref": "#/$defs/commitId" },
+        "baselineTree": { "$ref": "#/$defs/commitId" },
+        "preflightDigest": { "$ref": "#/$defs/digest" },
+        "predecessorSetDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "proposed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRevision",
+        "expectedGeneration",
+        "requestedGeneration",
+        "scope",
+        "cas"
+      ],
+      "properties": {
+        "assignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "expectedGeneration": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "requestedGeneration": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "scope": { "$ref": "#/$defs/scope" },
+        "cas": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/cas" }]
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "writePaths",
+        "semanticDomains",
+        "baselineCommit",
+        "baselineTree",
+        "preflightDigest",
+        "digest"
+      ],
+      "properties": {
+        "writePaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/exactPath" }
+        },
+        "semanticDomains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "baselineCommit": { "$ref": "#/$defs/commitId" },
+        "baselineTree": { "$ref": "#/$defs/commitId" },
+        "preflightDigest": { "$ref": "#/$defs/digest" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "cas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contenders", "winnerAssignmentRevision", "receiptDigest"],
+      "properties": {
+        "contenders": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "winnerAssignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "receiptDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "governingContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expectedDigest", "observedDigest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "expectedDigest": { "$ref": "#/$defs/digest" },
+        "observedDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "semanticPredecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "candidateDigest", "contractDigest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "state": { "enum": ["settled", "unsettled", "changed", "superseded"] },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "contractDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pendingReviews",
+        "reviewCapacity",
+        "pendingIntegrations",
+        "integrationCapacity"
+      ],
+      "properties": {
+        "pendingReviews": { "type": "integer", "minimum": 0 },
+        "reviewCapacity": { "type": "integer", "minimum": 0 },
+        "pendingIntegrations": { "type": "integer", "minimum": 0 },
+        "integrationCapacity": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "reviewCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "digest"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/nonEmptyString" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "freezeDigest",
+        "commit",
+        "tree",
+        "parentCommit",
+        "changedPaths",
+        "changedPathsDigest",
+        "semanticDomains",
+        "governingContractsDigest",
+        "assignmentRevision",
+        "generation",
+        "scopeDigest",
+        "preflightDigest",
+        "predecessorSetDigest",
+        "validationReceiptDigests"
+      ],
+      "properties": {
+        "state": { "const": "frozen" },
+        "freezeDigest": { "$ref": "#/$defs/digest" },
+        "commit": { "$ref": "#/$defs/commitId" },
+        "tree": { "$ref": "#/$defs/commitId" },
+        "parentCommit": { "$ref": "#/$defs/commitId" },
+        "changedPaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/exactPath" }
+        },
+        "changedPathsDigest": { "$ref": "#/$defs/digest" },
+        "semanticDomains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "governingContractsDigest": { "$ref": "#/$defs/digest" },
+        "assignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "generation": { "type": "integer", "minimum": 0 },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "preflightDigest": { "$ref": "#/$defs/digest" },
+        "predecessorSetDigest": { "$ref": "#/$defs/digest" },
+        "validationReceiptDigests": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewerId",
+        "independent",
+        "readOnly",
+        "authoredCandidate",
+        "subjectFreezeDigest",
+        "candidateCommit",
+        "candidateTree",
+        "assignmentRevision",
+        "generation",
+        "scopeDigest",
+        "criteriaRevision",
+        "criteriaDigest",
+        "validationReceiptDigests",
+        "decision"
+      ],
+      "properties": {
+        "reviewerId": { "$ref": "#/$defs/nonEmptyString" },
+        "independent": { "type": "boolean" },
+        "readOnly": { "type": "boolean" },
+        "authoredCandidate": { "type": "boolean" },
+        "subjectFreezeDigest": { "$ref": "#/$defs/digest" },
+        "candidateCommit": { "$ref": "#/$defs/commitId" },
+        "candidateTree": { "$ref": "#/$defs/commitId" },
+        "assignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "generation": { "type": "integer", "minimum": 0 },
+        "scopeDigest": { "$ref": "#/$defs/digest" },
+        "criteriaRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "criteriaDigest": { "$ref": "#/$defs/digest" },
+        "validationReceiptDigests": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "decision": { "enum": ["pending", "accepted", "rejected"] }
+      }
+    },
+    "waiter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "key",
+        "assignmentRevision",
+        "condition",
+        "evidenceCursor",
+        "registeredGeneration",
+        "lastEventSequence",
+        "seenEventIds",
+        "observedEvent"
+      ],
+      "properties": {
+        "state": { "enum": ["none", "registered"] },
+        "key": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        },
+        "assignmentRevision": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "condition": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "enum": [
+                "baton_generation_advanced",
+                "semantic_predecessor_settled",
+                "owner_resolution_recorded",
+                "review_capacity_available",
+                "integration_capacity_available",
+                "parent_coordinator_settled",
+                "target_or_contract_revalidated"
+              ]
+            }
+          ]
+        },
+        "evidenceCursor": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "registeredGeneration": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "lastEventSequence": { "type": "integer", "minimum": 0 },
+        "seenEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "observedEvent": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/wakeEvent" }]
+        }
+      }
+    },
+    "wakeEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "assignmentRevision",
+        "evidenceCursor",
+        "sequence",
+        "evidenceDigest"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "kind": {
+          "enum": [
+            "baton_generation_advanced",
+            "semantic_predecessor_settled",
+            "owner_resolution_recorded",
+            "review_capacity_available",
+            "integration_capacity_available",
+            "parent_coordinator_settled",
+            "target_or_contract_revalidated"
+          ]
+        },
+        "assignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "evidenceCursor": { "$ref": "#/$defs/nonEmptyString" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "evidenceDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinatorState",
+        "expectedTargetCommit",
+        "observedTargetCommit",
+        "expectedTargetTree",
+        "observedTargetTree",
+        "expectedDirtyManifestDigest",
+        "observedDirtyManifestDigest",
+        "pathOrDomainOverlap",
+        "driftPaths",
+        "driftSemanticDomains",
+        "driftGoverningContractIds",
+        "settlementDigest"
+      ],
+      "properties": {
+        "coordinatorState": { "enum": ["active", "settled", "unknown"] },
+        "expectedTargetCommit": { "$ref": "#/$defs/commitId" },
+        "observedTargetCommit": { "$ref": "#/$defs/commitId" },
+        "expectedTargetTree": { "$ref": "#/$defs/commitId" },
+        "observedTargetTree": { "$ref": "#/$defs/commitId" },
+        "expectedDirtyManifestDigest": { "$ref": "#/$defs/digest" },
+        "observedDirtyManifestDigest": { "$ref": "#/$defs/digest" },
+        "pathOrDomainOverlap": { "type": "boolean" },
+        "driftPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/exactPath" }
+        },
+        "driftSemanticDomains": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "driftGoverningContractIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "settlementDigest": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "generationEvidence",
+        "candidateFreezeEvidence",
+        "exactReviewEvidence",
+        "eventWakeEvidence"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "generation_baton_v1",
+            "worktree_request_coordination_v1",
+            "preflight_v4",
+            "settlement_v3",
+            "claim_registry_v1"
+          ]
+        },
+        "generationEvidence": { "type": "boolean" },
+        "candidateFreezeEvidence": { "type": "boolean" },
+        "exactReviewEvidence": { "type": "boolean" },
+        "eventWakeEvidence": { "type": "boolean" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "containsPromptBody",
+        "containsTranscript",
+        "containsPrivateReasoning",
+        "containsSecret",
+        "containsRuntimeHandle",
+        "containsTerminalIdentifier",
+        "containsAbsoluteLocalPath"
+      ],
+      "properties": {
+        "containsPromptBody": { "const": false },
+        "containsTranscript": { "const": false },
+        "containsPrivateReasoning": { "const": false },
+        "containsSecret": { "const": false },
+        "containsRuntimeHandle": { "const": false },
+        "containsTerminalIdentifier": { "const": false },
+        "containsAbsoluteLocalPath": { "const": false }
+      }
+    }
+  }
+}

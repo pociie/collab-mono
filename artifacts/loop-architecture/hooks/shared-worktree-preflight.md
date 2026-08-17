@@ -52,7 +52,14 @@ worker commit into a target branch.
    revalidation and scoped integration, and the failure fingerprint has retry
    budget remaining.
 10. Apply review-queue backpressure before opening another write lane.
-11. Emit a report-only decision with reason codes and the baseline digest.
+11. For a new generation-aware writer, bind the preflight baseline digest into
+    one closed generation-baton v1 packet and run the separate report-only
+    baton checker. Preflight does not perform or attest the CAS.
+12. Permit isolated child candidate preparation while a known parent owner is
+    active only when observed parent drift has no path, semantic-domain, or
+    governing-contract overlap. Parent settlement remains mandatory before
+    rebase or integration.
+13. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -87,6 +94,11 @@ claims, conflict-domain claims, governing-contract digests, integration target,
 active consumer, reviewer, integration owner, contribution state, and required
 next action. Do not mutate Git, create or retire a worktree, stop a worker,
 acknowledge an event, or change a task from this report-only hook.
+
+An `allow_single_writer` or `allow_isolated_writer` decision is not generation
+proof. A generation-aware composition also evaluates the
+[`generation-fenced physical write baton`](../package/shared-worktree-coordination-contract.md#generation-fenced-physical-write-baton)
+against this exact preflight digest. Both results retain report-only authority.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).

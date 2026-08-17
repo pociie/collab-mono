@@ -36,6 +36,10 @@ cross-worktree path and semantic-domain conflicts.
    it unresolved.
 8. Record mismatches as closed improvement fingerprints; do not repair state
    during capture.
+9. When generation-baton evidence exists, capture current generation, holder
+   assignment revision, exact scope/preflight/predecessor digests, frozen
+   candidate, review subject, waiter key/cursor, and last canonical wake-event
+   sequence. Keep owner proofs and runtime tokens outside tracked evidence.
 
 For `change_ref`, return `require_safe_checkpoint` while a generated effect is
 planned, present, or unknown. The next action must name the recorded removal,
@@ -62,6 +66,11 @@ For a proposed writer:
    delivery until every descendant settles leaf-to-direct-parent; children do
    not push or operate external PRs, though an accepted leaf may vertically
    integrate into its exact direct parent with external delivery disabled.
+7. Do not use an active but known parent as a blanket blocker to candidate
+   preparation in an already admitted isolated child when drift is demonstrably
+   disjoint. Keep parent settlement and target/contract revalidation as
+   mandatory predecessors to rebase and integration, and fence immediately if
+   the drift overlaps an owned path, semantic domain, or governing contract.
 
 ## Settle Interruption
 
@@ -140,6 +149,11 @@ Legacy v1 input preserves its prior decision and appends the findings
 prove root-only topology readiness or generated-effect provenance. Version 2
 adds topology but remains compatible-only for generated effects. Version 3 is
 the current input and requires `resources.generatedEffects`.
+
+Settlement v3 does not silently gain generation fields. The separate closed
+generation-baton v1 packet composes its snapshot digest with preflight v4 and
+classifies any older claim evidence without a generation, freeze, exact review,
+and event-wake proof as `legacy_unfenced`.
 
 The hook must not edit source, create a child, transfer ownership, acknowledge
 a Task, stop a terminal, integrate a commit, or remove a worktree.

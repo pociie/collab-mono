@@ -6,9 +6,11 @@ Planning baseline: commit
 `6b5b47a60c009e05a0e1091d2f62647350b9ba51`, tree
 `c296b97893dccbbd2e2eebcd3ed22e1c1d08dfef`.
 
-Selection state: `candidate`; no runtime phase is selected or activated by this
-document. Integration of this planning candidate is fenced until the active
-parent coordinator settles and the parent target is re-observed.
+Selection state: `implementation-candidate-preparation-selected`. The isolated
+child writer may prepare and freeze one report-only implementation candidate
+from the planning commit. Rebase, integration, parent Run consumption, and any
+parent mutation remain fenced until the active parent coordinator settles and
+the parent target is re-observed.
 
 ## Outcome And Boundary
 
@@ -59,8 +61,8 @@ pattern `generator_validator`.
 | temporal shape                 | one executable phase with ordered handoffs, not a multi-phase roadmap                                                      |
 | contribution shape             | dependent generator, independent validator, and parent integration owner outputs require aggregation                       |
 | validation separability        | independent; the validator cannot author or repair the candidate under review                                              |
-| capability/lifecycle readiness | current planning dispatch verified; future implementation must re-probe after parent settlement                            |
-| source conflict                | known and contained by the child boundary; parent drift remains unresolved until the integration fence is evaluated        |
+| capability/lifecycle readiness | current isolated-child implementation dispatch verified; independent review and integration require later re-probes        |
+| source conflict                | parent advanced only in a disjoint plan domain; preparation is contained while rebase/integration remain fenced            |
 
 `single_task` is rejected because the accepted outcome needs materially distinct
 generation, validation, and parent integration decisions. `loop` is rejected
@@ -71,12 +73,13 @@ independence or dynamic ownership to this static dependency chain.
 The pipeline is:
 
 ```text
-accepted parent and predecessor evidence
+selected planning commit and non-overlapping parent-drift evidence
   -> one bounded generator writes the owner-package candidate
   -> immutable commit/tree/scope freeze
   -> independent validator reviews that exact frozen candidate
-  -> parent settlement and target-drift revalidation
-  -> separately authorized scoped integration or rework
+  -> parent settlement and target/contract-drift revalidation
+  -> rebase/rework and independent revalidation when required
+  -> separately authorized scoped integration
 ```
 
 The generator-validator revision limit is one correction for a changed failure
@@ -86,19 +89,20 @@ commit, or a passing checker has `authorityEffect: none` and is not acceptance.
 
 ## Semantic Predecessors And Entry Gate
 
-The single executable phase remains closed until all of these facts are fresh:
+Candidate preparation in the isolated child is open only while all of these
+facts are fresh:
 
-- the active parent coordinator has consumed and settled every current worker
-  completion, question, escalation, retention, release, and worktree resource;
-- the parent checkout has a known single writer or no writer, known dirty-path
-  ownership, and a fresh worktree-settlement decision;
-- the accepted parent full commit, tree, dirty-manifest digest, selected target,
-  and governing-contract digests have been re-read;
-- the competing atomic-claim candidate histories are accepted as one exact
-  predecessor candidate or are explicitly superseded; tree equality alone is
-  not acceptance;
-- an independent review decision binds that predecessor's exact commit, tree,
-  scope, criteria revision, and evidence digest;
+- the selected child baseline is planning commit
+  `2041baabd50d233d0433b5d00571f2b60ffab456` / tree
+  `1626e2fb50f6098db0e528e6b3582f8f47169dca`;
+- the direct parent advance from `6b5b47a6` to `3aecd0d1` changes only three
+  loop-operation-modeling-framework qualification plan files and has no path,
+  governing-contract, or semantic-domain overlap with this slice;
+- the parent remains owned by its active coordinator, so this assignment does
+  not mutate the parent, consume its Run, integrate, rebase, or infer settlement;
+- the competing atomic-claim histories are predecessor evidence only. This
+  slice reuses the atomic-CAS and exact-path concepts with provenance, supersedes
+  registry-as-sufficient-proof, and imports none of the unaccepted files;
 - the existing shared-worktree coordination package remains the semantic owner;
 - shared-worktree preflight admits one isolated or task-root writer with exact
   paths and no review/integration backpressure;
@@ -106,8 +110,13 @@ The single executable phase remains closed until all of these facts are fresh:
   ownership, and settlement events, or the implementation stays offline and
   report-only.
 
-Any missing or conflicting fact returns `require_context` or
-`require_owner_resolution`. A child worktree does not cure unknown ownership.
+Parent settlement, accepted target HEAD/tree/dirty digest, and target contract
+revalidation are integration/rebase predecessors, not candidate-preparation
+predecessors. Before review that is intended to survive integration, and again
+before rebase or integration, the parent owner must settle all resources and
+publish those exact facts. Any missing or conflicting preparation fact returns
+`require_context` or `require_owner_resolution`. A child worktree does not cure
+unknown ownership.
 
 ## Readiness Contract
 
@@ -123,12 +132,13 @@ Any missing or conflicting fact returns `require_context` or
   exact-candidate independent review.
 - Evidence strategy: immutable commit/tree/scope and validation digests are the
   canonical evidence; prose and runtime projections reference them.
-- Tool readiness: re-probe worktree placement, completion delivery, Git
-  candidate identity, validation commands, and event observation immediately
-  before the implementation dispatch.
-- Stop condition: any unknown owner, unresolved predecessor, stale target,
-  parent drift, unchanged rejection, missing wake capability, or activation
-  pressure closes the phase.
+- Tool readiness: worktree placement, completion delivery, Git candidate
+  identity, validation commands, and event observation are re-probed before
+  this implementation dispatch and again before any correction or review.
+- Stop condition: any unknown child owner, overlapping predecessor, parent drift
+  into an owned path/domain/contract, unchanged rejection, missing wake
+  capability, or activation pressure closes preparation. Non-overlapping parent
+  activity keeps only review/rebase/integration fenced.
 - Rollback: preserve the rejected immutable candidate and remove only additive
   unaccepted report-only files through a separately owned correction; never
   rewrite accepted history.
@@ -147,16 +157,20 @@ may change:
 - `artifacts/loop-architecture/package/shared-worktree-coordination-contract.md`;
 - `artifacts/agent-loop/operation/shared-worktree-coordination/loop.yaml`;
 - `artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md`;
-- additive schema, checker, fixture, and test files under
-  `artifacts/agent-loop/operation/shared-worktree-coordination/`;
+- `artifacts/agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json`;
+- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/{check_generation_fenced_write_baton,test_check_generation_fenced_write_baton}.py`;
+- the valid and stale-generation examples under
+  `artifacts/agent-loop/operation/shared-worktree-coordination/examples/`;
 - `artifacts/loop-architecture/hooks/{shared-worktree-preflight,worktree-settlement}.md`;
 - the existing worktree coordination knowledge, report, and this plan only
   when implementation evidence changes their conclusions.
 
 No root package index, package workspace, runtime module, provider adapter,
-existing active phase state, or parent checkout is in scope. If the settled
-parent already changes any owned file, refresh the plan against that accepted
-version before writing.
+existing active phase state, or parent checkout is in scope. The current
+non-overlapping parent drift does not block isolated candidate preparation. If
+the parent changes an owned file, semantic domain, governing contract, or
+accepted target assumption, freeze this candidate and refresh the plan before
+further writing.
 
 #### Baton model
 
@@ -222,13 +236,17 @@ not trigger polling or an equivalent dispatch.
 #### Compatibility
 
 Existing `worktree-request-coordination/v1`, preflight v4, settlement v3, and
-any accepted claim-registry v1 evidence remain readable. They are not silently
+any separately accepted claim-registry v1 evidence remain readable. They are not silently
 upgraded. A v1 claim that lacks generation, immutable freeze, exact review, or
 wake-condition evidence is classified `legacy_unfenced` and is eligible only
 for read-only inspection or explicit owner reconciliation. New write
 admission requires the new complete record. Migration is additive and
 report-only; changing a ref or schema in place requires a separate selected
 activation plan.
+
+The `d2bb4967` claim-registry candidate is not accepted evidence. Only its
+atomic-CAS observation and exact-path/fan-in concepts are reused; its registry
+ref, policy, schemas, and mutation implementation are not imported.
 
 #### Validation matrix
 
@@ -247,8 +265,9 @@ activation plan.
 | review commit/tree/scope/criteria mismatch                        | review stale or reject                               |
 | review or integration capacity exhausted                          | backpressure; no new writer                          |
 | duplicate/out-of-order wake event                                 | no activation; waiter unchanged                      |
-| parent settles with unchanged target                              | drift gate may proceed to review                     |
-| parent target, dirty manifest, or contract changes                | preserve candidate and rework/revalidate             |
+| parent remains active with disjoint plan-only drift               | isolated candidate preparation may continue          |
+| parent settles with unchanged owner-package target                | drift gate may proceed to durable review/integration |
+| parent target, dirty manifest, or governing contract overlaps     | preserve candidate and rework/revalidate             |
 | legacy v1 record                                                  | readable as `legacy_unfenced`; never new write proof |
 | tracked prompt, transcript, secret, token, handle, or terminal id | validation failure                                   |
 | report says it granted authority or integrated source             | validation failure                                   |
@@ -257,26 +276,29 @@ activation plan.
 
 Run the additive focused schema/checker tests, existing shared-worktree
 preflight and settlement tests, strict package and link checks, knowledge
-fitness, formatting, repository fitness, and `git diff --check`. The exact
-implementation plan must name the new focused commands after the settled
-parent determines the accepted filenames. No current command may be cited as
-proof of runtime fencing or integration authority.
+fitness, formatting, repository fitness, and `git diff --check`. The new
+focused command is
+`python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py`.
+No current command may be cited as proof of runtime fencing or integration
+authority.
 
 #### Completion, retry, and stop
 
-The phase completes only when the additive report-only candidate is frozen,
-the full validation matrix passes, an independent validator accepts the exact
-commit/tree, and every worker and worktree resource settles. One correction is
-allowed only for a materially changed failure fingerprint. Stop and replan on
-unknown ownership, unchanged rejection, parent or owner-package drift,
-incomplete v1 migration, missing event evidence, runtime activation pressure,
-or any requirement to modify the parent checkout.
+The generator stage completes when the additive report-only candidate is
+committed and frozen and the full author-side validation matrix passes. The
+phase completes only after an independent validator accepts that exact
+commit/tree and every owned worker and worktree resource settles. One
+correction is allowed only for a materially changed failure fingerprint. Stop
+and replan on unknown ownership, unchanged rejection, overlapping parent or
+owner-package drift, incomplete v1 migration, missing event evidence, runtime
+activation pressure, or any requirement to modify the parent checkout.
 
-## Current Planning Candidate Integration Fence
+## Current Implementation Candidate Integration Fence
 
-This document and its companion report/knowledge changes may be committed in
-the isolated child, but they must not be integrated, pushed, or used to consume
-the parent Run during this task. The parent integration owner must later:
+This document and the implementation/report/knowledge changes may be committed
+in the isolated child while the parent remains active, but they must not be
+integrated, rebased, pushed, or used to consume the parent Run during this task.
+The parent integration owner must later:
 
 1. settle the active parent coordinator and every owned resource;
 2. reread the parent full commit/tree and raw dirty-manifest digest;

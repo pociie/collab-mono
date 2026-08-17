@@ -122,20 +122,22 @@ agentComposition:
 
 collaborationModes:
   default: task_root_serialized_writer
-  allowed:
-    [
-      task_root_serialized_writer,
-      shared_read_only,
-      shared_single_writer,
-      scoped_integration,
-    ]
+  allowed: [task_root_serialized_writer, shared_read_only, shared_single_writer, scoped_integration]
   sharedWriterLimit: 1
   chatSessionWriterLimitPerWorktree: 1
   retryLimitPerFailureFingerprint: 2
   nextPhaseGate: accepted_revalidation_and_scoped_integration
   topology:
     taskRootDefault: true
-    delegatedChildExceptions: [concurrent_writer_isolation, different_accepted_git_base, broad_or_destructive_tooling, immutable_checkpoint_recovery, long_running_availability, serialized_semantic_conflict]
+    delegatedChildExceptions:
+      [
+        concurrent_writer_isolation,
+        different_accepted_git_base,
+        broad_or_destructive_tooling,
+        immutable_checkpoint_recovery,
+        long_running_availability,
+        serialized_semantic_conflict,
+      ]
     maxActiveDelegatedChildren: 3
     maxDefaultDepth: 1
     depthTwoPolicy: explicit_recovery_or_containment_only
@@ -154,8 +156,12 @@ outputs:
     - current-versus-child worktree eligibility decision
     - interruption recovery or preserved-abandonment disposition
     - worktree retirement readiness and improvement fingerprints
+    - generation-fenced physical write-baton report
+    - immutable candidate freeze and exact review subject
+    - deduplicated waiter and event-driven admission recheck evidence
 
 toolBindings:
   reportOnly:
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py
     - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py
+    - artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py
