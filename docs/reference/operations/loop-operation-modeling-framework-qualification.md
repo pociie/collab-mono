@@ -381,6 +381,15 @@ percent probes—26,688 four-wrapper/eight-locator decisions on both supported
 Node minors. Two sanitized minimized fixtures retain the failure without
 changing the runtime, held checker, or public package boundary.
 
+Revision 9's default generated suite passed, but independent maintenance review
+extended the same property and found seed `40003`, path `2479:0`: the domain
+correctly prohibited the `U+10ED0` local tail while the Unicode 16 held checker
+did not. Revision 10 restores the declared oracle boundary by keeping only the
+domain assertion in generated properties. Held-checker results remain in the
+fixed 26,688 comparison and version-aware fixtures, and the minimized replay is
+executed as an explicit regression. No production source or policy decision is
+changed by this correction.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -508,3 +517,8 @@ authorize runtime integration.
   fixes the 832/26,688 corpora, and retains the minimized failures for
   cross-minor independent revalidation; runtime integration remains
   prohibited.
+- 2026-08-18: Phase 40 revision 9 closed the punctuation privacy defect, but a
+  deeper fast-check replay exposed an invalid held-parity assertion inside the
+  generated domain property. Revision 10 separates those oracles and pins
+  replay `2479:0` without changing production behavior; exact-candidate review
+  remains required.

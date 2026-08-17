@@ -108,6 +108,11 @@ safe and connector exclusions; composed-tail scanners no longer query runtime
 `\p{P}` directly. The fixed 832-code-point hard-tail corpus plus colon/percent
 probes drives an exact 26,688-case four-wrapper/eight-locator privacy matrix on
 both supported Node minors.
+Generated composed-tail properties assert the domain policy only. Held-checker
+agreement and known Unicode-version divergence remain in the exhaustive fixed
+matrix and sanitized version-aware fixtures. Seed `40003`, replay path
+`2479:0` is a permanent regression proving a generated `U+10ED0` case cannot
+transfer oracle ownership back to the comparison adapter.
 The direct `fast-check` adapter uses fixed seeds and optional replay paths;
 `@fast-check/vitest` is not installed because the existing runner already
 provides the required lifecycle and direct integration has the smaller

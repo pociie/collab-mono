@@ -217,6 +217,16 @@ four wrappers and eight locator forms: exactly 26,688 domain decisions on both
 supported Node minors. Two sanitized fixtures retain the minimized HTTP and
 profile failures; held-checker differences remain comparison evidence only.
 
+Revision 10 closes an oracle-separation defect in the generated property. The
+fixed Unicode 17 corpus made `U+10ED0` reachable, but the fast-check callback
+still required the runtime-dependent held checker to agree with the domain
+privacy oracle. The default 240 runs did not select that value; an extended run
+minimized it to seed `40003`, path `2479:0`. The generated property now asserts
+only `BoundedLocalLocatorPolicy`, while the exact 26,688 matrix and version-
+aware fixtures retain held-checker comparison. A dedicated replay test executes
+`2479:0` on every suite run. This changes no production policy and does not
+reinterpret held behavior as domain authority.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using

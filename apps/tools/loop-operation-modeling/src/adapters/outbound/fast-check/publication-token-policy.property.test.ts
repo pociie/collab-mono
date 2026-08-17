@@ -200,6 +200,35 @@ describe('held six-mode checker comparison adapter', () => {
   const policy = new ComposedRuntimeTokenPolicy();
   const locatorPolicy = new BoundedLocalLocatorPolicy();
 
+  const assertComposedLocalTailProperty = (replayPath?: string): void => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('https://example.com/docs', 'profile://example/docs', 'query:next=/docs'),
+        fc.constantFrom(...unicodeHardTailPunctuation),
+        fc.constantFrom(
+          '/arbitrary/root',
+          '/任意/秘密',
+          'file:/arbitrary/root',
+          'C:/arbitrary/root',
+          String.raw`C:\arbitrary\root`,
+          String.raw`\arbitrary\root`,
+          String.raw`\\server\share\root`,
+          '//server/share/root',
+        ),
+        (referencePrefix, punctuation, localTail) => {
+          const value = `${referencePrefix}${punctuation}${localTail}`;
+          expect(locatorPolicy.classify(value).prohibited).toBe(true);
+        },
+      ),
+      {
+        seed: locatorTailSeed,
+        numRuns: propertyRuns,
+        verbose: true,
+        ...(replayPath ? { path: replayPath } : {}),
+      },
+    );
+  };
+
   const heldFindingIds = (value: string): string[] => {
     const record = structuredClone(JSON.parse(readFileSync(heldExamplePath, 'utf8'))) as {
       metrics: { limitations: string[] };
@@ -322,33 +351,11 @@ describe('held six-mode checker comparison adapter', () => {
   });
 
   it('shrinks and replays the composed local-tail boundary without owning its oracle', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom('https://example.com/docs', 'profile://example/docs', 'query:next=/docs'),
-        fc.constantFrom(...unicodeHardTailPunctuation),
-        fc.constantFrom(
-          '/arbitrary/root',
-          '/任意/秘密',
-          'file:/arbitrary/root',
-          'C:/arbitrary/root',
-          String.raw`C:\arbitrary\root`,
-          String.raw`\arbitrary\root`,
-          String.raw`\\server\share\root`,
-          '//server/share/root',
-        ),
-        (referencePrefix, punctuation, localTail) => {
-          const value = `${referencePrefix}${punctuation}${localTail}`;
-          expect(locatorPolicy.classify(value).prohibited).toBe(true);
-          expect(heldChecker.containsAbsoluteLocalLocator(value)).toBe(true);
-        },
-      ),
-      {
-        seed: locatorTailSeed,
-        numRuns: propertyRuns,
-        verbose: true,
-        ...(locatorTailPath ? { path: locatorTailPath } : {}),
-      },
-    );
+    assertComposedLocalTailProperty(locatorTailPath);
+  });
+
+  it('retains seed 40003 replay 2479:0 as domain evidence without held parity', () => {
+    assertComposedLocalTailProperty('2479:0');
   });
 
   it.each([
