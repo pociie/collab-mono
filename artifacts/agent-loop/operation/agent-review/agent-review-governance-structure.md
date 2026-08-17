@@ -50,17 +50,20 @@ refs, and settlement evidence under `.collab/artifacts/**`.
 
 ## Role Separation
 
-| Role                              | Owns                                                                     | Must not own                                                  |
-| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| candidate owner                   | immutable subject and corrected revisions                                | own independent review or acceptance                          |
-| review coordinator                | baseline, architecture selection, routing, backpressure, lossless fan-in | author missing findings, qualify reviewers, accept candidate  |
-| independent validator             | one rubric/lens, evidence, limitations, recommendation                   | candidate mutation, integration, hidden threshold change      |
-| synthesis owner                   | classification of all required packets and dissent retention             | overwrite lens verdicts or grant acceptance                   |
-| review-evidence integration owner | immutable accepted finding-packet set and delivery handoff               | candidate acceptance, source commit, or candidate integration |
-| eligibility issuer                | exact-policy reviewer eligibility                                        | review outcome or self-issuance                               |
-| governance owner/delegate         | residual-risk decision within current authority                          | activation, integration, or out-of-envelope approval          |
-| acceptance owner                  | accept/reject one exact candidate revision                               | infer acceptance from reviewer agreement or completion        |
-| integration owner                 | integrate an already accepted exact revision                             | accept an unvalidated candidate                               |
+| Role                              | Owns                                                                     | Must not own                                                   |
+| --------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| candidate owner                   | immutable subject and corrected revisions                                | own independent review or acceptance                           |
+| review coordinator                | baseline, architecture selection, routing, backpressure, lossless fan-in | author missing findings, qualify reviewers, accept candidate   |
+| independent validator             | one rubric/lens, evidence, limitations, recommendation                   | candidate mutation, integration, hidden threshold change       |
+| synthesis owner                   | classification of all required packets and dissent retention             | overwrite lens verdicts or grant acceptance                    |
+| solution-decision owner           | choose, reject, defer, or escalate one proposed correction               | infer acceptance or make the reviewer a writer                 |
+| correction owner                  | publish a new immutable candidate revision from an accepted option       | self-validate the new revision                                 |
+| independent revalidator           | validate the corrected exact candidate against declared acceptance tests | candidate mutation, prior-review self-confirmation, acceptance |
+| review-evidence integration owner | immutable accepted finding-packet set and delivery handoff               | candidate acceptance, source commit, or candidate integration  |
+| eligibility issuer                | exact-policy reviewer eligibility                                        | review outcome or self-issuance                                |
+| governance owner/delegate         | residual-risk decision within current authority                          | activation, integration, or out-of-envelope approval           |
+| acceptance owner                  | accept/reject one exact candidate revision                               | infer acceptance from reviewer agreement or completion         |
+| integration owner                 | integrate an already accepted exact revision                             | accept an unvalidated candidate                                |
 
 The coordinator may also be the synthesis owner only when it retains every
 finding, limitation, missing input, and dissent unchanged. It never becomes the
@@ -128,13 +131,19 @@ also resolves competence and external authority predecessors.
 Each reviewer receives the same candidate identity and only its bounded
 knowledge/evidence view. It publishes one immutable output contract containing
 findings, evidence, limitations, recommendation, invalidation triggers, and no
-private reasoning. Missing evidence produces a typed request or abstention.
+private reasoning. An actionable finding uses
+`review-investigation-resolution/v1` to record reproduction, causal evidence,
+root-cause confidence and unknowns, affected scope, alternative solutions,
+one recommendation, acceptance tests, and residual risks. Missing evidence
+produces a typed request or abstention instead of an invented cause.
 
 ### Phase 4 — Aggregate And Deliver Without Acceptance
 
 Require every declared input or the explicit quorum/veto rule. Preserve
-missing inputs, dissent, limitations, and rejected findings. A correction
-returns to the candidate owner and creates a new immutable revision. The fan-in
+missing inputs, dissent, limitations, and rejected findings. The separate
+solution-decision owner chooses, rejects, or escalates a proposed option. A
+chosen correction returns to the candidate owner and creates a new immutable
+revision; a distinct revalidator receives that exact revision. The fan-in
 packet is a recommendation handoff, not acceptance. The review-evidence
 integration owner materializes only the accepted immutable finding-packet set;
 the separate candidate integration owner remains outside this loop.
@@ -168,7 +177,9 @@ Every runtime handoff binds:
 - candidate, phase, policy, evidence bundle, rubric, and governing digests;
 - assignment, profile or dynamic-blueprint, prompt-contract, capability,
   independence and correlation refs;
-- lens output, recommendation, limitations, evidence and invalidation refs;
+- lens output, reproducible finding, causal evidence, solution options,
+  recommendation, acceptance-test, limitations, evidence and invalidation refs;
+- solution-decision, candidate-correction and independent-revalidation refs;
 - aggregation, missing-input, dissent and correction state;
 - separate acceptance, integration, governance and activation refs;
 - workflow-pattern observation, common metrics, local calibration, join

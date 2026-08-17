@@ -63,6 +63,41 @@ reviewArchitecture:
       }
   executionWrapperPatterns: [supervisor, hierarchical_delegation]
   expertPoolMeaning: select_one_specialist_from_candidates
+
+reviewInvestigationResolution:
+  contractRef: artifacts/loop-architecture/package/agent-review-architecture-contract/README.md
+  schemaRef: artifacts/loop-architecture/package/agent-review-architecture-contract/schemas/review-investigation-resolution.schema.json
+  kind: review-investigation-resolution/v1
+  activation:
+    dispositionRequests: [rework, accept_with_risk, clarify, no_action]
+    actionableFindingRequires:
+      - exact_candidate_identity
+      - reproducible_evidence
+      - causal_evidence_and_unknowns
+      - affected_scope
+      - solution_alternatives_and_tradeoffs
+      - owner_bound_recommendation
+      - acceptance_tests
+      - residual_risks
+  responsibilityBoundary:
+    reviewerEffect: recommendation_only
+    solutionDecisionOwner: external_to_reviewer
+    correctionOwner: exact_candidate_owner
+    revalidatorOwner: distinct_independent_validator
+    reviewerMutation: forbidden
+    automaticCorrection: forbidden
+    candidateAcceptance: external_to_loop
+    phaseTransition: external_to_loop
+    settlement: separate_evidence
+  promptContract:
+    ref: artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+    bodiesStoredInTrackedArtifacts: false
+    requiredFailureClasses:
+      - unsupported_root_cause
+      - single_option_anchoring
+      - missing_counterevidence
+      - reviewer_authority_expansion
+      - repeated_fingerprint
   selectionSignals:
     - deterministic_criterion_coverage
     - semantic_rubric_count
@@ -269,7 +304,10 @@ operation:
     - select_architecture
     - resolve_composition_and_assignments
     - execute_read_only_review
+    - investigate_and_propose_resolution
     - aggregate_without_acceptance
+    - owner_decision_and_candidate_correction
+    - independent_revalidation
     - observe_invalidate_and_settle
   correction:
     maximumRounds: 2
@@ -314,6 +352,9 @@ outputs:
     - execution-surface capability, queue, concurrency, fan-in timeout, and cost envelope
     - explicit quorum, veto, abstention, missing-input, tie, and human-owner policy when selected
     - one immutable output per selected lens
+    - one validated review-investigation-resolution/v1 packet per actionable finding
+    - separate solution-owner decision and candidate-owner correction refs
+    - distinct independent revalidation of the corrected exact candidate
     - lossless synthesis with dissent and limitations
     - separate acceptance and integration handoff refs
     - workflow-pattern and operational-observation refs
@@ -322,6 +363,7 @@ outputs:
 toolBindings:
   reportOnly:
     - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs
+    - artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs
     - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py
     - artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py
     - artifacts/loop-architecture/scripts/check_agent_composition.cjs

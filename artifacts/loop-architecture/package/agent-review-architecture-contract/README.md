@@ -8,6 +8,12 @@ workflow pattern, freezes the exact subject and reviewer contracts, bounds
 correction and fan-in, separates recommendation from acceptance, and declares
 runtime observation and settlement requirements.
 
+The companion `review-investigation-resolution/v1` packet makes an actionable
+review reusable. It binds reproducible evidence, a causal explanation,
+solution options, one recommendation, acceptance tests, residual risks, role
+separation, runtime lifecycle limitations, and independent revalidation to the
+exact reviewed candidate. It remains recommendation-only evidence.
+
 The contract does not appoint a reviewer, prove competence or independence,
 execute a review, accept a finding or candidate, integrate a change, accept
 risk, activate a control, or settle a runtime resource.
@@ -20,8 +26,12 @@ agent-review-architecture-contract/
   schemas/agent-review-architecture.schema.json
   examples/multi-lens-review.example.json
   examples/panel-quorum.example.json
+  examples/review-investigation-resolution.example.json
+  schemas/review-investigation-resolution.schema.json
   scripts/check_agent_review_architecture.cjs
+  scripts/check_review_investigation_resolution.cjs
   scripts/test_check_agent_review_architecture.cjs
+  scripts/test_check_review_investigation_resolution.cjs
 ```
 
 ## Review Modes
@@ -117,6 +127,42 @@ exact architecture candidate belongs in a separate validation or phase
 transition receipt; a checker pass means only that the declared candidate is
 locally consistent.
 
+## Investigation And Resolution Packet
+
+Use `review-investigation-resolution/v1` for a finding that should inform a
+correction or an explicit no-change decision. The packet is an immutable
+review output, not a mutable issue tracker or workflow engine.
+
+The reviewer owns only:
+
+- exact observation and expected behavior;
+- bounded reproduction steps and evidence refs;
+- root-cause statement, causal evidence, confidence, and unknowns;
+- affected scope and blast radius;
+- feasible solution options, tradeoffs, one recommendation, acceptance tests,
+  and residual risks.
+
+The packet keeps the following owners distinct:
+
+- the candidate owner owns a new immutable correction revision;
+- the solution-decision owner selects, rejects, or escalates an option;
+- the reviewer cannot apply a solution, accept the candidate, transition the
+  phase, integrate, or settle resources;
+- an independent revalidator evaluates the corrected exact candidate;
+- acceptance, integration, phase transition, and settlement remain with their
+  existing owner contracts.
+
+Review content and worker lifecycle are separate. A useful finding received
+before `worker_done` may be retained as a review observation only when the
+missing completion receipt is explicit and runtime resources have separate
+settlement evidence. It cannot be represented as accepted completion.
+
+The checker additionally enforces candidate/writer/reviewer/revalidator role
+separation, candidate-owner correction, solution ownership, bounded repeated
+fingerprints, status/next-action agreement, lifecycle receipt truth, and a
+canonical packet digest. Prompt bodies, transcripts, private reasoning,
+credentials, and runtime handles are prohibited from the sanitized packet.
+
 ## Runtime Use
 
 1. Inventory existing loops and profiles.
@@ -125,11 +171,15 @@ locally consistent.
 3. Validate and digest the architecture record.
 4. Resolve exact runtime assignments under `.collab/memory/**`; the reusable
    record is not an assignment.
-5. Execute reviewers read-only and store sanitized immutable finding packets
-   under `.collab/artifacts/<work-id>/<run-id>/reviews/`.
-6. Record a separate workflow-pattern observation, operational metric snapshot,
+5. Execute reviewers read-only and store sanitized immutable
+   `review-investigation-resolution/v1` packets under
+   `.collab/artifacts/<work-id>/<run-id>/reviews/` when findings need an owner
+   decision or correction.
+6. Return selected corrections to the exact candidate owner and require a new
+   immutable candidate plus a distinct independent revalidation assignment.
+7. Record a separate workflow-pattern observation, operational metric snapshot,
    acceptance/integration decisions, and per-resource settlement.
-7. Revalidate the architecture on candidate, rubric, policy, prompt, profile,
+8. Revalidate the architecture on candidate, rubric, policy, prompt, profile,
    model, assignment, correlation, or governing-contract drift.
 
 ## Validation
@@ -142,6 +192,11 @@ node artifacts/loop-architecture/package/agent-review-architecture-contract/scri
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs \
   --pretty \
   artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json
+node --test \
+  artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_review_investigation_resolution.cjs
+node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs \
+  --pretty \
+  artifacts/loop-architecture/package/agent-review-architecture-contract/examples/review-investigation-resolution.example.json
 ```
 
 The checker proves declared shape and deterministic local invariants only. It
@@ -178,8 +233,9 @@ runtime convergence.
 
 ## Compatibility
 
-Version 1 remains a report-only candidate with no accepted runtime adoption.
-Existing loops remain valid. Adoption by reference does not change current
-profile ids, output contracts, authority mappings, or runtime interpretation.
-Any future hard gate requires a versioned migration and explicit lifecycle
-transition.
+Version 1 remains report-only with no accepted runtime adoption. The
+investigation-and-resolution packet is an additive output contract: existing
+finding contracts remain valid until a loop explicitly adopts it. Adoption by
+reference does not change current profile ids, authority mappings, or runtime
+interpretation. Any future mandatory field or hard gate requires a versioned
+migration and explicit lifecycle transition.

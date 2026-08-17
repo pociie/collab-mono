@@ -36,14 +36,20 @@ settlement cannot be resolved.
    owner. Bind candidate, rubric, evidence, prompt contract, independence,
    correlation, output, expiry and settlement.
 6. Execute each reviewer against the same immutable candidate identity and its
-   bounded lens evidence.
+   bounded lens evidence. For an actionable finding, require reproducible
+   evidence, causal analysis with explicit unknowns, affected scope, solution
+   alternatives, one recommendation, acceptance tests, and residual risks in a
+   `review-investigation-resolution/v1` packet.
 7. Aggregate only after all required packets or explicit quorum/veto evidence
    arrives. Express a panel as `fan_out_fan_in`; use `expert_pool` only for an
    evidenced one-specialist selection. Preserve missing inputs, dissent,
    abstention and limitations.
-8. Return corrections to the candidate owner. Require a new immutable revision
-   and stop on the bounded round or repeated-fingerprint limit.
-9. Hand the recommendation to separate acceptance and integration owners.
+8. Route the packet to the solution-decision owner. Return a selected
+   correction to the exact candidate owner, require a new immutable revision,
+   and assign a distinct independent revalidator. Stop on the bounded round or
+   repeated-fingerprint limit.
+9. Hand the independently revalidated recommendation to separate acceptance
+   and integration owners.
 10. Record workflow-pattern and operational observations, calibration refs,
     join quality, cost, invalidation and per-resource settlement.
 
@@ -53,6 +59,11 @@ settlement cannot be resolved.
   count, agreement, or checker pass as authority or correctness.
 - Do not let a reviewer mutate, stage, commit, integrate, or accept the
   candidate it reviews.
+- Do not dispatch correction from a finding that lacks reproducible evidence,
+  causal evidence or explicit unknowns, solution alternatives, one owner-bound
+  recommendation, acceptance tests, and residual risks.
+- Do not let the finding reviewer select or apply its own recommendation, and
+  do not let the candidate writer independently revalidate that correction.
 - Do not use multiple reviewers without distinct lenses, evidence, outputs, or
   an explicit quorum policy.
 - Do not represent a voting panel as `expert_pool`; its common meaning selects
@@ -77,9 +88,10 @@ settlement cannot be resolved.
 
 Return the architecture record and digest, subject binding, selected and
 rejected patterns, resolved reviewer assignments, immutable lens outputs,
-lossless synthesis, correction fingerprint, separate acceptance/integration
-refs, workflow-pattern observation, common metric and calibration refs,
-invalidation state, settlement, and residual risk.
+validated investigation-and-resolution packets, lossless synthesis,
+solution-owner decision, correction fingerprint, distinct revalidation,
+separate acceptance/integration refs, workflow-pattern observation, common
+metric and calibration refs, invalidation state, settlement, and residual risk.
 
 Read [Review Operation Protocol](references/review-operation-protocol.md) for
 mode selection, phase gates, evidence fields, and recovery decisions.

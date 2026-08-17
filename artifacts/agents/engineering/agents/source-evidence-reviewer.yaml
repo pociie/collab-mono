@@ -34,3 +34,5 @@ role:
     - verified decisions
     - unverified decisions
     - conflicts surfaced
+    - reproducible evidence conflicts and causal confidence
+    - source-grounded solution alternatives and verification refs

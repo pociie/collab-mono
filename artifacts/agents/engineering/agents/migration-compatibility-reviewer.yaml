@@ -35,4 +35,6 @@ role:
     - replacement surface
     - compatibility path
     - consumer evidence
+    - reproduced compatibility failure and causal evidence
+    - bounded remediation alternatives, rollback tradeoffs, and acceptance tests
     - removal readiness

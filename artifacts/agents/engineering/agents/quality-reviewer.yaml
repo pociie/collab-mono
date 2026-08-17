@@ -32,5 +32,9 @@ role:
     - findings by severity
     - review axes covered
     - validation evidence
+    - reproducible observations and expected behavior
+    - causal evidence, root-cause confidence, and unknowns
+    - solution alternatives, tradeoffs, and owner-bound recommendation
+    - acceptance tests for an independently revalidated correction
     - residual risk
     - approval or rework recommendation

@@ -78,6 +78,8 @@ artifacts/loop-architecture/
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-review-architecture-contract/
+      schemas/review-investigation-resolution.schema.json
+      scripts/check_review_investigation_resolution.cjs
     six-mode-offline-evaluation-contract/
     agent-capability-package/
     agent-composition-binding-contract.md
@@ -278,7 +280,11 @@ For creating or reviewing a context-specific loop package:
    when a loop must select the smallest viable deterministic, single-reviewer,
    multi-lens, evaluator-optimizer, quorum, or qualified-assurance structure
    while keeping recommendation, acceptance, integration and settlement
-   separate.
+   separate. Use its `review-investigation-resolution/v1` companion when a
+   reviewer must turn an actionable finding into reproducible evidence, causal
+   analysis, solution alternatives, an owner-bound recommendation, acceptance
+   tests, and a distinct revalidation handoff without becoming the writer or
+   approval authority.
    Use the
    [Six-Mode Offline Evaluation Contract](./package/six-mode-offline-evaluation-contract/README.md)
    when accepted routing and review contracts need sanitized deterministic

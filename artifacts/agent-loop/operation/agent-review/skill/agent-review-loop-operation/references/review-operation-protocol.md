@@ -71,9 +71,23 @@ One immutable lens output records:
 - assignment and output-contract refs;
 - coverage and unavailable evidence;
 - findings by stable id, severity, criterion, evidence and disposition request;
+- for every actionable finding, bounded reproduction, observed and expected
+  results, causal evidence, root-cause confidence and unknowns;
+- affected scope, multiple feasible solution options and tradeoffs, one
+  recommendation, acceptance tests, residual risks, and solution owner;
 - recommendation, abstention, limitations and invalidation triggers;
 - validation refs and completion receipt;
 - no raw prompt, transcript, credential, provider handle, or private reasoning.
+
+Use `review-investigation-resolution/v1` when the output requests rework,
+clarification, risk acceptance, or an explicit no-change decision. The packet
+must bind the exact candidate identity and preserve review-content completion
+separately from worker lifecycle and resource settlement.
+
+The reviewer may investigate, reproduce, compare primary evidence, explain a
+probable cause, and recommend an option. It may not select the option on behalf
+of the owner, mutate the candidate, claim worker completion without its
+receipt, approve the result, advance the phase, integrate, or settle resources.
 
 ## Fan-In Gate
 
@@ -93,9 +107,11 @@ stops activation.
 
 ## Correction Gate
 
-The candidate owner decides whether to revise. A revision gets a new immutable
-candidate identity and reruns every invalidated lens. Preserve the prior review
-and finding disposition. Stop when:
+The solution-decision owner chooses, rejects, defers, or escalates a proposed
+option. The candidate owner alone publishes any revised candidate. A revision
+gets a new immutable candidate identity and a distinct independent revalidator
+reruns every invalidated lens and declared acceptance test. Preserve the prior
+review, alternatives, decision, and finding disposition. Stop when:
 
 - two correction rounds complete;
 - the same rejected fingerprint occurs twice;

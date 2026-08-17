@@ -145,6 +145,41 @@ The repository has the pieces but lacks one reusable answer to these questions:
 The new contract answers these questions while existing owner contracts retain
 their decisions.
 
+## Actionable Finding Resolution
+
+Review selection and review resolution are separate contracts. The
+`agent-review-architecture/v1` record selects topology and binds reviewers;
+the additive `review-investigation-resolution/v1` packet represents one
+actionable finding without turning the reviewer into a writer, approver, phase
+owner, integration owner, or settlement owner.
+
+The reusable resolution flow is:
+
+```text
+exact candidate + rubric + evidence
+  -> read-only reviewer reproduces the problem
+  -> reviewer records causal evidence, confidence, and unknowns
+  -> reviewer compares bounded solution alternatives and tradeoffs
+  -> reviewer recommends one option and acceptance tests
+  -> solution-decision owner chooses, rejects, defers, or escalates
+  -> exact candidate owner publishes a new immutable revision
+  -> distinct independent revalidator checks that exact revision
+  -> acceptance, phase transition, integration, and settlement owners act separately
+```
+
+This packet deliberately separates review-content state from runtime worker
+state. A useful finding delivered before a valid `worker_done` may be retained
+as a review observation when the lifecycle limitation and separate resource
+settlement are explicit. It cannot be promoted to accepted completion from the
+message content alone.
+
+Every actionable finding includes exact candidate identity, observation and
+expected behavior, reproducible evidence, root-cause confidence and unknowns,
+affected scope, solution alternatives, one owner-bound recommendation,
+acceptance tests, residual risks, correction fingerprint and independent
+revalidation criteria. Repeated rejected fingerprints stop equivalent Task
+creation and route to replan or HITL.
+
 Correction revision 2 made the initial answers machine-checkable by
 binding exact candidate/policy/evidence/rubric digests, unique output artifact
 refs, per-reviewer correlation evidence and a shared correlation matrix,
@@ -329,3 +364,7 @@ counts.
 - `2026-08-17`: recorded the accepted Phase 10 contract baseline and added
   sanitized positive offline conformance scaffolding for every review mode;
   runtime calibration and control disposition remain held.
+- `2026-08-17`: added the reusable investigation-and-resolution output
+  contract and role-separated reviewer research, solution recommendation,
+  candidate-owner correction, independent revalidation, and lifecycle
+  settlement semantics.

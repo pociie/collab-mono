@@ -1,0 +1,160 @@
+{
+  "kind": "review-investigation-resolution/v1",
+  "schemaVersion": 1,
+  "packetId": "review-resolution-schema-parity",
+  "revision": "revision-1",
+  "status": "owner_decision_required",
+  "authorityEffect": "none",
+  "reportOnly": true,
+  "subject": {
+    "phaseRef": "docs/plan/example/10-contract-qualification.md",
+    "planRevision": "revision-3",
+    "candidateRef": "candidate:operation-modeling-contract:revision-3",
+    "candidateIdentity": {
+      "kind": "git_commit_tree",
+      "commit": "1111111111111111111111111111111111111111",
+      "tree": "2222222222222222222222222222222222222222",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "fingerprint": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "architectureRecordRef": "artifact:review-architecture:single-independent-reviewer",
+    "architectureRecordDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "policyRefs": ["policy:phase-contract-qualification"],
+    "evidenceRefs": ["evidence:independent-schema-validation"],
+    "rubricRefs": ["rubric:schema-catalog-example-parity"]
+  },
+  "roles": {
+    "candidateOwnerRef": "owner:candidate-author",
+    "reviewerOwnerRef": "owner:independent-reviewer",
+    "solutionDecisionOwnerRef": "owner:phase-owner",
+    "correctionOwnerRef": "owner:candidate-author",
+    "revalidatorOwnerRef": "owner:independent-revalidator",
+    "acceptanceOwnerRef": "owner:acceptance-owner",
+    "integrationOwnerRef": "owner:integration-owner"
+  },
+  "reviewLifecycle": {
+    "assignmentRef": "assignment:sanitized-review-revision-3",
+    "reviewContentState": "complete_with_findings",
+    "runtimeCompletionState": "stopped_without_worker_done",
+    "completionReceiptRef": null,
+    "resourceSettlementState": "settled",
+    "settlementEvidenceRefs": ["evidence:review-resource-settlement"],
+    "lifecycleLimitationRefs": ["limitation:worker-done-not-received"]
+  },
+  "findings": [
+    {
+      "id": "finding:schema-cardinality-parity",
+      "severity": "blocker",
+      "criterionRef": "criterion:example-validates-against-published-schema",
+      "classification": "schema_contract_mismatch",
+      "observation": "Published example cardinalities do not satisfy the published schema.",
+      "expected": "The schema, catalog, and example describe the same closed cardinalities.",
+      "evidenceRefs": ["evidence:independent-schema-engine-rejection"],
+      "reproduction": {
+        "preconditionRefs": ["precondition:exact-candidate-checkout"],
+        "steps": [
+          "Load the published Draft 2020-12 schema.",
+          "Validate the published example without checker-specific shortcuts."
+        ],
+        "observedResult": "The schema engine rejects both affected arrays.",
+        "expectedResult": "The published example is accepted by the published schema.",
+        "validationRef": "validation:independent-draft-2020-12"
+      },
+      "rootCause": {
+        "category": "cross_artifact_parity_gap",
+        "statement": "A correction swapped two schema cardinalities while the checker pinned the changed digest but did not validate schema, catalog, and example parity.",
+        "causalEvidenceRefs": ["evidence:schema-lines", "evidence:checker-coverage-gap"],
+        "confidence": "high",
+        "unknownRefs": []
+      },
+      "impact": {
+        "affectedRefs": [
+          "artifact:published-schema",
+          "artifact:published-example",
+          "artifact:checker-claim"
+        ],
+        "blastRadius": "package",
+        "authorityOrRuntimeEffect": "none_from_review"
+      },
+      "solutionOptions": [
+        {
+          "id": "option:repair-and-add-parity-regression",
+          "summary": "Repair both cardinalities and add a deterministic schema/catalog/example parity regression.",
+          "ownerRef": "owner:candidate-author",
+          "effectClass": "artifact_contract",
+          "changeScopeRefs": ["scope:schema-cardinalities", "scope:contract-regression-test"],
+          "constraintRefs": [
+            "constraint:no-runtime-integration",
+            "constraint:no-new-root-dependency"
+          ],
+          "verificationRefs": ["validation:schema-engine", "validation:contract-test-suite"],
+          "tradeoffRefs": ["tradeoff:small-checker-maintenance-cost"],
+          "authorityEffect": "none",
+          "reviewerMayApply": false,
+          "automaticApplication": false
+        },
+        {
+          "id": "option:adopt-general-schema-runtime",
+          "summary": "Adopt a general schema runtime as a new project dependency and validate every artifact at runtime.",
+          "ownerRef": "owner:candidate-author",
+          "effectClass": "runtime_candidate",
+          "changeScopeRefs": ["scope:dependency-and-runtime-integration"],
+          "constraintRefs": ["constraint:requires-separate-runtime-plan"],
+          "verificationRefs": ["validation:dependency-qualification"],
+          "tradeoffRefs": ["tradeoff:larger-responsibility-and-blast-radius"],
+          "authorityEffect": "none",
+          "reviewerMayApply": false,
+          "automaticApplication": false
+        }
+      ],
+      "recommendedOptionId": "option:repair-and-add-parity-regression",
+      "acceptanceTestRefs": ["test:published-example-valid", "test:swapped-cardinality-rejected"],
+      "residualRiskRefs": ["risk:custom-parity-check-is-not-general-schema-proof"],
+      "dispositionRequest": "rework"
+    }
+  ],
+  "correction": {
+    "enabled": true,
+    "ownerDecisionRef": null,
+    "newRevisionRequired": true,
+    "maxRounds": 2,
+    "sameFingerprintLimit": 2,
+    "currentFingerprint": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "priorRejectedFingerprints": [
+      "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    ],
+    "nextAction": "owner_decision_required"
+  },
+  "revalidation": {
+    "required": true,
+    "independent": true,
+    "exactCandidateRequired": true,
+    "independentFromRefs": [
+      "owner:independent-reviewer",
+      "owner:candidate-author",
+      "owner:acceptance-owner"
+    ],
+    "criterionRefs": ["criterion:example-validates-against-published-schema"],
+    "verificationRefs": ["validation:schema-engine", "validation:contract-test-suite"]
+  },
+  "decisionBoundary": {
+    "reviewOutputEffect": "recommendation_only",
+    "automaticCorrection": false,
+    "candidateAcceptanceImplied": false,
+    "phaseTransitionImplied": false,
+    "settlementImplied": false
+  },
+  "privacy": {
+    "classification": "sanitized_immutable_artifact",
+    "rawPromptStored": false,
+    "transcriptStored": false,
+    "privateReasoningStored": false,
+    "credentialStored": false,
+    "runtimeHandleStored": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest",
+    "digest": "sha256:eb5aff34f1e25231720dbe611329ff63f4fa95363863331f01e3530678c2c9aa"
+  }
+}
