@@ -8,6 +8,10 @@ Private, report-only engineering tool under
 `apps/tools/loop-operation-modeling`. It qualifies replaceable document,
 topology, and property-test adapters without becoming a product runtime.
 
+The bounded non-runtime dispositions, ownership, rollback, and refresh rules
+are recorded in the
+[Non-Runtime Framework Adoption Decision](references/non-runtime-adoption-decision.md).
+
 ## Responsibilities
 
 - own immutable provider-neutral operation-document graph values;
