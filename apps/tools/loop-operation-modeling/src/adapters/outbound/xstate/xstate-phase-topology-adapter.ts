@@ -2,6 +2,7 @@ import { createMachine, initialTransition, transition } from 'xstate';
 
 import type {
   PhaseTopologyPort,
+  PhaseTopologyEvaluationRequest,
   PhaseTopologyTransitionSnapshot,
 } from '../../../application/phase-topology-port.js';
 import {
@@ -11,13 +12,11 @@ import {
   type PhaseState,
   type PhaseTransitionSnapshot,
 } from '../../../domain/phase-topology.js';
-import type { PhaseTransitionAdmissionSnapshot } from '../../../domain/phase-transition-policy.js';
-
 type PhaseTopologyEventType = `TO_${PhaseState}`;
 
 interface PhaseTopologyEvent {
   readonly type: PhaseTopologyEventType;
-  readonly admission: PhaseTransitionAdmissionSnapshot;
+  readonly request: PhaseTopologyEvaluationRequest;
 }
 
 type PhaseStateConfiguration = {
@@ -45,9 +44,10 @@ const buildStateConfiguration = (
             {
               target: to,
               guard: ({ event }: { readonly event: PhaseTopologyEvent }) =>
-                event.admission.allowed &&
-                event.admission.candidate.from === from &&
-                event.admission.candidate.to === to,
+                event.request.topologicallyAllowed &&
+                event.request.policyAllowed &&
+                event.request.candidate.from === from &&
+                event.request.candidate.to === to,
             },
           ]),
         ),
@@ -83,19 +83,19 @@ export class XStatePhaseTopologyAdapter implements PhaseTopologyPort {
     return this.#topology.allows(candidate);
   }
 
-  evaluate(admission: PhaseTransitionAdmissionSnapshot): PhaseTopologyTransitionSnapshot {
-    const candidate = admission.candidate;
+  evaluate(request: PhaseTopologyEvaluationRequest): PhaseTopologyTransitionSnapshot {
+    const candidate = request.candidate;
     const current = this.#machine.resolveState({ value: candidate.from, context: {} });
     const [next, actions] = transition(this.#machine, current, {
       type: `TO_${candidate.to}`,
-      admission,
+      request,
     });
     const topologicallyAllowed = this.#topology.allows(candidate);
     const resultingState = next.value as PhaseState;
     return Object.freeze({
       candidate: Object.freeze({ ...candidate }),
       topologicallyAllowed,
-      policyAllowed: admission.allowed,
+      policyAllowed: request.policyAllowed,
       transitioned: resultingState === candidate.to && candidate.from !== candidate.to,
       resultingState,
       emittedActionCount: actions.length,

@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
+import { createPhaseTopologyEvaluationRequest } from '../../../application/phase-topology-port.js';
 import { phaseProtocolTopology, phaseStates } from '../../../domain/phase-topology.js';
-import { PhaseTransitionAdmission } from '../../../domain/phase-transition-policy.js';
 import { XStatePhaseTopologyAdapter } from './xstate-phase-topology-adapter.js';
 
-const admission = (
+const evaluationRequest = (
   from: (typeof phaseStates)[number],
   to: (typeof phaseStates)[number],
   allowed: boolean,
 ) =>
-  new PhaseTransitionAdmission({
-    candidate: { from, to },
+  createPhaseTopologyEvaluationRequest(
+    { from, to },
+    phaseProtocolTopology.allows({ from, to }),
     allowed,
-    failures: allowed ? [] : ['authority_denied'],
-    gateDecisions: [],
-  }).snapshot();
+  );
 
 describe('XState phase topology adapter', () => {
   it('has the protocol initial state and emits no action', () => {
@@ -25,34 +24,34 @@ describe('XState phase topology adapter', () => {
     const snapshot = new XStatePhaseTopologyAdapter().topologySnapshot();
     expect(snapshot.states).toEqual(phaseStates);
     expect(snapshot.transitions).toHaveLength(18);
-    expect(new Set(snapshot.transitions.map(item => `${item.from}->${item.to}`))).toHaveLength(
-      18,
-    );
+    expect(new Set(snapshot.transitions.map(item => `${item.from}->${item.to}`))).toHaveLength(18);
   });
 
   it('purely transitions every allowed edge when the domain admission allows it', () => {
     const adapter = new XStatePhaseTopologyAdapter();
     for (const candidate of phaseProtocolTopology.snapshot().transitions) {
-      expect(adapter.evaluate(admission(candidate.from, candidate.to, true))).toMatchObject({
-        topologicallyAllowed: true,
-        policyAllowed: true,
-        transitioned: true,
-        resultingState: candidate.to,
-        emittedActionCount: 0,
-      });
+      expect(adapter.evaluate(evaluationRequest(candidate.from, candidate.to, true))).toMatchObject(
+        {
+          topologicallyAllowed: true,
+          policyAllowed: true,
+          transitioned: true,
+          resultingState: candidate.to,
+          emittedActionCount: 0,
+        },
+      );
     }
   });
 
   it('lets a domain-policy denial guard a topologically legal edge', () => {
-    expect(new XStatePhaseTopologyAdapter().evaluate(admission('planned', 'ready', false))).toMatchObject(
-      {
-        topologicallyAllowed: true,
-        policyAllowed: false,
-        transitioned: false,
-        resultingState: 'planned',
-        emittedActionCount: 0,
-      },
-    );
+    expect(
+      new XStatePhaseTopologyAdapter().evaluate(evaluationRequest('planned', 'ready', false)),
+    ).toMatchObject({
+      topologicallyAllowed: true,
+      policyAllowed: false,
+      transitioned: false,
+      resultingState: 'planned',
+      emittedActionCount: 0,
+    });
   });
 
   it('fails closed for every disallowed state pair', () => {
@@ -60,7 +59,7 @@ describe('XState phase topology adapter', () => {
     for (const from of phaseStates) {
       for (const to of phaseStates) {
         if (phaseProtocolTopology.allows({ from, to })) continue;
-        expect(adapter.evaluate(admission(from, to, false))).toMatchObject({
+        expect(adapter.evaluate(evaluationRequest(from, to, false))).toMatchObject({
           topologicallyAllowed: false,
           transitioned: false,
           resultingState: from,

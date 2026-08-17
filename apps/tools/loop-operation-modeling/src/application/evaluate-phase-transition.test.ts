@@ -6,21 +6,23 @@ import {
   PhaseGateEvidence,
   createExplicitPhaseTransitionAdmissionPolicy,
   type PhaseGateKind,
-  type PhaseTransitionAdmissionSnapshot,
 } from '../domain/phase-transition-policy.js';
 import { EvaluatePhaseTransition } from './evaluate-phase-transition.js';
 import type {
+  PhaseTopologyEvaluationRequest,
   PhaseTopologyPort,
   PhaseTopologyTransitionSnapshot,
 } from './phase-topology-port.js';
 
 class InMemoryPhaseTopologyPort implements PhaseTopologyPort {
-  readonly evaluatedAdmissions: PhaseTransitionAdmissionSnapshot[] = [];
+  readonly evaluatedRequests: PhaseTopologyEvaluationRequest[] = [];
 
   constructor(
     private readonly mutate: (
       result: PhaseTopologyTransitionSnapshot,
     ) => PhaseTopologyTransitionSnapshot = result => result,
+    private readonly observeRequest: (request: PhaseTopologyEvaluationRequest) => void = () => {},
+    private readonly observeCandidate: (candidate: PhaseTransitionSnapshot) => void = () => {},
   ) {}
 
   initialState() {
@@ -28,18 +30,23 @@ class InMemoryPhaseTopologyPort implements PhaseTopologyPort {
   }
 
   allows(candidate: PhaseTransitionSnapshot): boolean {
+    this.observeCandidate(candidate);
     return candidate.from === 'planned' && candidate.to === 'ready';
   }
 
-  evaluate(admission: PhaseTransitionAdmissionSnapshot): PhaseTopologyTransitionSnapshot {
-    this.evaluatedAdmissions.push(structuredClone(admission));
-    const topologicallyAllowed = this.allows(admission.candidate);
+  evaluate(request: PhaseTopologyEvaluationRequest): PhaseTopologyTransitionSnapshot {
+    this.observeRequest(request);
+    this.evaluatedRequests.push(structuredClone(request));
+    const topologicallyAllowed = this.allows(request.candidate);
     return this.mutate({
-      candidate: admission.candidate,
+      candidate: request.candidate,
       topologicallyAllowed,
-      policyAllowed: admission.allowed,
-      transitioned: topologicallyAllowed && admission.allowed,
-      resultingState: topologicallyAllowed && admission.allowed ? admission.candidate.to : admission.candidate.from,
+      policyAllowed: request.policyAllowed,
+      transitioned: topologicallyAllowed && request.policyAllowed,
+      resultingState:
+        topologicallyAllowed && request.policyAllowed
+          ? request.candidate.to
+          : request.candidate.from,
       emittedActionCount: 0,
     });
   }
@@ -76,7 +83,12 @@ describe('EvaluatePhaseTransition', () => {
     ).execute(request());
     expect(result.admission.allowed).toBe(true);
     expect(result.topology.transitioned).toBe(true);
-    expect(topology.evaluatedAdmissions).toHaveLength(1);
+    expect(topology.evaluatedRequests).toHaveLength(1);
+    expect(topology.evaluatedRequests[0]).toEqual({
+      candidate: { from: 'planned', to: 'ready' },
+      topologicallyAllowed: true,
+      policyAllowed: true,
+    });
   });
 
   it('keeps a legal edge in place when the independent authority policy denies it', () => {
@@ -157,5 +169,88 @@ describe('EvaluatePhaseTransition', () => {
         request({ authority: false }),
       ),
     ).toThrow(/provider violated/u);
+  });
+
+  it('passes a minimal deeply frozen provider request with no gate evidence', () => {
+    const observed: PhaseTopologyEvaluationRequest[] = [];
+    const provider = new InMemoryPhaseTopologyPort(
+      result => result,
+      value => observed.push(value),
+    );
+    new EvaluatePhaseTransition(provider, createExplicitPhaseTransitionAdmissionPolicy()).execute(
+      request(),
+    );
+
+    expect(Object.keys(observed[0]).sort()).toEqual([
+      'candidate',
+      'policyAllowed',
+      'topologicallyAllowed',
+    ]);
+    expect(Object.isFrozen(observed[0])).toBe(true);
+    expect(Object.isFrozen(observed[0].candidate)).toBe(true);
+    expect('gateDecisions' in observed[0]).toBe(false);
+    expect('failures' in observed[0]).toBe(false);
+  });
+
+  it('protects the candidate passed to the provider topology query', () => {
+    const observed: PhaseTransitionSnapshot[] = [];
+    const provider = new InMemoryPhaseTopologyPort(
+      result => result,
+      () => {},
+      candidate => observed.push(candidate),
+    );
+    new EvaluatePhaseTransition(provider, createExplicitPhaseTransitionAdmissionPolicy()).execute(
+      request(),
+    );
+
+    expect(Object.isFrozen(observed[0])).toBe(true);
+    expect(() => {
+      (observed[0] as { from: 'accepted' }).from = 'accepted';
+    }).toThrow(TypeError);
+  });
+
+  it.each(['authority', 'approval', 'settlement', 'evidence_freshness'] as const)(
+    'prevents in-place request mutation after a %s denial',
+    gate => {
+      const provider = new InMemoryPhaseTopologyPort(
+        result => result,
+        value => {
+          expect(() => {
+            (value as { policyAllowed: boolean }).policyAllowed = true;
+          }).toThrow(TypeError);
+          expect(() => {
+            (value.candidate as { from: 'accepted' }).from = 'accepted';
+          }).toThrow(TypeError);
+        },
+      );
+      const result = new EvaluatePhaseTransition(
+        provider,
+        createExplicitPhaseTransitionAdmissionPolicy(),
+      ).execute(request({ [gate]: false }));
+      expect(result.admission.allowed).toBe(false);
+      expect(result.topology).toMatchObject({ transitioned: false, resultingState: 'planned' });
+    },
+  );
+
+  it('isolates and freezes returned admission and topology snapshots', () => {
+    let providerResult: PhaseTopologyTransitionSnapshot | undefined;
+    const provider = new InMemoryPhaseTopologyPort(result => {
+      providerResult = result;
+      return result;
+    });
+    const result = new EvaluatePhaseTransition(
+      provider,
+      createExplicitPhaseTransitionAdmissionPolicy(),
+    ).execute(request());
+
+    expect(Object.isFrozen(result.admission)).toBe(true);
+    expect(Object.isFrozen(result.admission.candidate)).toBe(true);
+    expect(Object.isFrozen(result.admission.failures)).toBe(true);
+    expect(Object.isFrozen(result.admission.gateDecisions)).toBe(true);
+    expect(result.admission.gateDecisions.every(Object.isFrozen)).toBe(true);
+    expect(Object.isFrozen(result.topology)).toBe(true);
+    expect(Object.isFrozen(result.topology.candidate)).toBe(true);
+    expect(result.topology).not.toBe(providerResult);
+    expect(result.topology.candidate).not.toBe(providerResult?.candidate);
   });
 });

@@ -76,9 +76,12 @@ product-runtime entry is composed.
 
 The XState adapter uses `initialTransition` and `transition` only. It contains
 no actor, action, invoke, timer, persistence, retry, or effect path. Legal edges
-come from the frozen provider-neutral phase topology; XState guards consume an
-already computed immutable domain admission and cannot create authority or
-acceptance.
+come from the frozen provider-neutral phase topology. XState receives only a
+deeply frozen candidate/topology/policy projection; authority, approval,
+settlement, freshness, failures, and evidence remain behind the application
+port. The use case validates the provider result against retained pre-call
+primitives and returns separate frozen snapshots, so the adapter cannot create,
+mutate, or strengthen authority or acceptance.
 
 ## Validation
 

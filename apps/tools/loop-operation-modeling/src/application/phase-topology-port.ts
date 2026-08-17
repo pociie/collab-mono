@@ -1,5 +1,21 @@
 import type { PhaseState, PhaseTransitionSnapshot } from '../domain/phase-topology.js';
-import type { PhaseTransitionAdmissionSnapshot } from '../domain/phase-transition-policy.js';
+
+export interface PhaseTopologyEvaluationRequest {
+  readonly candidate: PhaseTransitionSnapshot;
+  readonly topologicallyAllowed: boolean;
+  readonly policyAllowed: boolean;
+}
+
+export const createPhaseTopologyEvaluationRequest = (
+  candidate: PhaseTransitionSnapshot,
+  topologicallyAllowed: boolean,
+  policyAllowed: boolean,
+): PhaseTopologyEvaluationRequest =>
+  Object.freeze({
+    candidate: Object.freeze({ from: candidate.from, to: candidate.to }),
+    topologicallyAllowed,
+    policyAllowed,
+  });
 
 export interface PhaseTopologyTransitionSnapshot {
   readonly candidate: PhaseTransitionSnapshot;
@@ -13,5 +29,5 @@ export interface PhaseTopologyTransitionSnapshot {
 export interface PhaseTopologyPort {
   initialState(): PhaseState;
   allows(candidate: PhaseTransitionSnapshot): boolean;
-  evaluate(admission: PhaseTransitionAdmissionSnapshot): PhaseTopologyTransitionSnapshot;
+  evaluate(request: PhaseTopologyEvaluationRequest): PhaseTopologyTransitionSnapshot;
 }

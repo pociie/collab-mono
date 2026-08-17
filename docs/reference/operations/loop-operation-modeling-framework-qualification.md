@@ -324,16 +324,22 @@ has no action, invoke, timer, persistence, retry, or external-effect path.
 
 Four explicit domain policies independently consume immutable authority,
 approval, settlement, and evidence-freshness facts. The application use case
-computes their admission before the statechart transition; an XState guard can
-consume that decision but cannot create or strengthen it. Fixed domain
+computes their admission before the statechart transition. The outbound port
+receives only a deeply frozen candidate plus topology/policy booleans; it never
+receives admission failures, gate decisions, or evidence. The use case retains
+separate pre-call primitives, validates the provider result against those
+values, and returns newly frozen admission and topology snapshots. An XState
+guard can consume the minimal projection but cannot create or strengthen its
+decision. Fixed domain
 matrices prove each policy can block an otherwise legal edge. Adapter tests
 exercise all legal transitions, every disallowed state pair, guard denial, and
 paths reaching every state; a source-digest checker binds the 11/18 fixture to
 the Python reference and executes the actual TypeScript domain topology for an
 exact state/edge comparison. The application rejects provider candidate
 substitution, false transition claims, wrong result state, topology/policy
-mismatch, and emitted actions. These are report-only topology results, not operational
-phase transitions.
+mismatch, emitted actions, and attempts to mutate the query candidate or
+evaluation request in place. These are report-only topology results, not
+operational phase transitions.
 
 ## Evaluation And Feedback
 
