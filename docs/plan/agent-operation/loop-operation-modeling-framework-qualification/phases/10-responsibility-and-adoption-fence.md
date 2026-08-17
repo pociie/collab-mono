@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-responsibility-and-adoption-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `loop-architecture-framework-qualification-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-langium-semantic-document-graph`
@@ -16,13 +16,15 @@
 
 Freeze the framework responsibility boundary and provide one deterministic,
 provider-neutral contract that rejects ownership amplification before any
-framework dependency or source module is added. Revision 3 is the single
-bounded correction authorized after independent review rejected revision 2
-fingerprint
-`7c72f9aec933cb358c49b6ea1bbccc7c852bcc00bb84d095d4b6dd948901030e`.
-It retains the revision 2 DDD and test-maintenance scope while closing catalog
-substitution, privacy-free-text, malformed-input, state-owner, and dependency-
-inventory defects.
+framework dependency or source module is added. Revision 4 is the explicit
+replan authorized after revision 3 fingerprint
+`318ce67b6fff21f4ae68b0ab539d92e20ffaf04bc90e927244ab1d0b9beb59b6`
+was rejected for published schema/catalog/example cardinality drift. It uses
+the reusable review investigation-and-resolution contract to preserve the
+reproduction, cause, alternatives, owner decision, correction, independent
+revalidation, and settlement boundaries. The selected correction is limited
+to restoring the two cardinalities and adding a deterministic parity oracle;
+general schema runtime adoption remains outside this phase.
 
 ## Entry Gate
 
@@ -32,6 +34,7 @@ inventory defects.
 - the engineering, module, phase, privacy, and reference-knowledge owner
   documents are current;
 - the existing six-mode revision 9 candidate remains unchanged;
+- reusable review-process checkpoint `2286ae09` is present as the replan base;
 - runtime integration and authority effects remain prohibited.
 
 ## Inputs And Evidence
@@ -42,6 +45,9 @@ inventory defects.
 - runtime document-management planning evidence, used only for responsibility
   comparison;
 - six-mode offline privacy findings and current checker boundary;
+- revision 3 investigation-and-resolution packet and settled rejection state;
+- agent-review architecture, prompt-engineering, and reviewer profile
+  contracts used to separate investigation, correction, and revalidation;
 - Langium, XState, JSON Schema, property-based testing, OPA, Cedar, and Temporal
   primary-source observations recorded in the maintained reference page.
 
@@ -52,6 +58,13 @@ inventory defects.
 - the matching reference-index entry;
 - `artifacts/loop-architecture/package/operation-modeling-framework-contract/**`;
 - the matching loop-artifact index entry.
+- `artifacts/loop-architecture/package/agent-review-architecture-contract/**`;
+- `artifacts/agent-loop/operation/agent-review/**` and the bounded engineering
+  reviewer profile/reporting fields adopted by the reusable review process;
+- `docs/reference/operations/agent-review-architecture.md` and matching
+  loop-architecture registry/readme entries.
+- sanitized immutable revision 3 investigation-and-resolution evidence under
+  `.collab/artifacts/loop-operation-modeling-framework-qualification/phase-10/`.
 
 ## Non-Scope
 
@@ -66,15 +79,15 @@ inventory defects.
 
 - one `contract_writer` may create the immutable Phase 10 candidate;
 - `independent_validation` may inspect only the exact candidate;
-- one `bounded_correction` is allowed for a new accepted fingerprint;
+- one revision 4 `bounded_correction` is allowed from the approved replan;
 - `transition_only` is allowed after exact-candidate validation and settlement.
 
 ## Execution Contract
 
-Use one serialized writer: source inventory -> decision reference -> phase
-contracts -> provider-neutral responsibility schema/catalog/example -> checker
-and tests -> candidate validation. Every attempt binds this phase id, revision,
-and a stable responsibility-boundary fingerprint.
+Use one serialized writer: settled rejection -> reusable resolution packet ->
+owner-approved replan -> cardinality repair -> schema/catalog/example parity
+oracle -> checker and tests -> candidate validation. Every attempt binds this
+phase id, revision, and a stable responsibility-boundary fingerprint.
 
 ## Observation
 
@@ -99,6 +112,9 @@ settlement. Mutable observations stay in the canonical state ref.
   external effects;
 - the checker digest-binds its catalog and schema trust inputs, accepts no CLI
   replacement for them, and rejects a jointly tampered catalog/document;
+- the checker rejects schema/catalog cardinality drift for domain principles
+  and ubiquitous-language references, and the positive fixture proves parity
+  with the published example;
 - limitation values are closed catalog references, never prompt, transcript,
   credential, local-path, runtime-handle, or replay-approval free text;
 - malformed nested fields produce deterministic findings rather than an
@@ -106,6 +122,9 @@ settlement. Mutable observations stay in the canonical state ref.
 - canonical phase-state ownership is expressed provider-neutrally outside all
   qualified frameworks;
 - positive and negative fixtures pass deterministically;
+- the reusable review-resolution checker rejects missing reproduction, causal
+  evidence, solution ownership, role separation, independent revalidation,
+  worker lifecycle truth, and bounded-fingerprint semantics;
 - no dependency, generated source, root configuration, runtime path, or current
   six-mode candidate is changed;
 - exact-candidate validation and independent review are accepted.
@@ -135,6 +154,8 @@ remain separately classified.
 ```sh
 node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/test_check_operation_modeling_framework_contract.cjs
 node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/check_operation_modeling_framework_contract.cjs --input artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json --pretty
+node --test artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_review_investigation_resolution.cjs
+node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs --pretty artifacts/loop-architecture/package/agent-review-architecture-contract/examples/review-investigation-resolution.example.json
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py docs/plan/agent-operation/loop-operation-modeling-framework-qualification --pretty
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-operation/loop-operation-modeling-framework-qualification --strict
 node governance/documentation/reference-knowledge-fitness.mjs
@@ -147,12 +168,15 @@ candidate commit and tree before transition.
 
 ## Retry And Replan
 
-Revision 2 is closed by the accepted independent `REJECT` disposition for the
-fingerprint above. The owner's explicit instruction to continue the selected
-plan authorizes revision 3 as the one bounded correction; it must produce a new
-fingerprint. Another rejection, the same rejected fingerprint, or unchanged
-external evidence exhausts this Phase 10 implementation path and requires a
-new replan/HITL decision. Do not translate a rejection into an equivalent task.
+Revision 2 and revision 3 are closed rejected predecessors. Revision 3 did not
+receive `worker_done`; its content finding is retained as a review observation,
+while the stopped Dispatch and released terminal are separate settlement
+evidence. The owner's explicit request to install the reusable review process
+before handling current state authorizes revision 4 and only the selected
+bounded parity correction. Revision 4 must produce a new fingerprint and use a
+distinct independent revalidator. Any further rejection, repeated fingerprint,
+or unchanged blocker requires another replan/HITL decision; do not translate it
+into an equivalent Task.
 
 ## Blocked External Policy
 
@@ -175,13 +199,15 @@ unrelated history or modify the held six-mode candidate.
 ## Evidence
 
 Evidence includes input commit/tree, source observations, path inventory,
-schema/catalog/example/checker digests, the revision 2 rejected fingerprint and
-review disposition, test reports, candidate commit/tree, independent review,
-transition record, and settlement receipt.
+schema/catalog/example/checker digests, revision 2 and revision 3 rejected
+fingerprints, the revision 3 investigation-and-resolution packet, review
+lifecycle limitation, worker settlement, test reports, candidate commit/tree,
+independent revalidation, transition records, and final settlement receipt.
 
 ## Outputs
 
 - selected five-phase qualification roadmap;
 - maintained framework responsibility reference candidate;
 - provider-neutral responsibility contract, checker, tests, and example;
+- reusable review investigation-and-resolution contract and operation binding;
 - Phase 10 candidate and transition, or a typed blocker/replan record.

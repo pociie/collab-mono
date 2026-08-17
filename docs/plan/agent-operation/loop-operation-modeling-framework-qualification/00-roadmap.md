@@ -97,6 +97,11 @@ The following are prohibited:
 - the existing Vitest runner is reused for a later TypeScript module while the
   artifact contract remains independently runnable with `node:test`;
 - JSON Schema and current checker compatibility remain explicit;
+- JSON Schema, catalog, and example cardinalities are protected by a bounded
+  parity oracle without adopting a runtime schema engine;
+- actionable review findings use reproducible evidence, causal confidence,
+  solution alternatives, owner decision, candidate-owner correction, and
+  distinct independent revalidation;
 - the final decision records adopt, narrow, defer, or reject per responsibility,
   with rollback and no runtime authorization.
 

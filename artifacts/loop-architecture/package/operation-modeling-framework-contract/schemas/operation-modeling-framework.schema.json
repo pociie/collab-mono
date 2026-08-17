@@ -51,15 +51,15 @@
         "boundedContext": { "const": "loop_operation_governance" },
         "principles": {
           "type": "array",
-          "minItems": 9,
-          "maxItems": 9,
+          "minItems": 8,
+          "maxItems": 8,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/nonEmpty" }
         },
         "ubiquitousLanguageRefs": {
           "type": "array",
-          "minItems": 8,
-          "maxItems": 8,
+          "minItems": 9,
+          "maxItems": 9,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/nonEmpty" }
         },

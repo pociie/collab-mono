@@ -5,7 +5,11 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
 
-const { checkDocument, readJson } = require('./check_operation_modeling_framework_contract.cjs');
+const {
+  checkDocument,
+  readJson,
+  schemaCatalogParityFindings,
+} = require('./check_operation_modeling_framework_contract.cjs');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const catalog = readJson(
@@ -170,6 +174,34 @@ test('accepts the complete report-only responsibility binding', () => {
   const result = check();
   assert.equal(result.acceptedAsEvidence, true);
   assert.equal(result.size, 0);
+});
+
+test('published schema cardinalities match the closed catalog and example', () => {
+  assert.deepEqual(schemaCatalogParityFindings(catalog, schema), []);
+  assert.equal(
+    schema.properties.domainModeling.properties.principles.minItems,
+    example.domainModeling.principles.length,
+  );
+  assert.equal(
+    schema.properties.domainModeling.properties.ubiquitousLanguageRefs.minItems,
+    example.domainModeling.ubiquitousLanguageRefs.length,
+  );
+});
+
+test('rejects swapped domain-modeling principle cardinality', () => {
+  const tamperedSchema = structuredClone(schema);
+  tamperedSchema.properties.domainModeling.properties.principles.minItems += 1;
+  tamperedSchema.properties.domainModeling.properties.principles.maxItems += 1;
+  const ids = new Set(schemaCatalogParityFindings(catalog, tamperedSchema).map(item => item.id));
+  assert(ids.has('schema_catalog_principle_cardinality_mismatch'));
+});
+
+test('rejects swapped ubiquitous-language reference cardinality', () => {
+  const tamperedSchema = structuredClone(schema);
+  tamperedSchema.properties.domainModeling.properties.ubiquitousLanguageRefs.minItems -= 1;
+  tamperedSchema.properties.domainModeling.properties.ubiquitousLanguageRefs.maxItems -= 1;
+  const ids = new Set(schemaCatalogParityFindings(catalog, tamperedSchema).map(item => item.id));
+  assert(ids.has('schema_catalog_language_ref_cardinality_mismatch'));
 });
 
 test('rejects runtime integration and framework runtime activation', () => {

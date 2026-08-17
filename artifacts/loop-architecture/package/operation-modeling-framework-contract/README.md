@@ -46,6 +46,11 @@ infer safety from a framework name.
 
 The checked-in catalog and schema are closed trust inputs whose semantic
 digests are pinned by the checker. CLI callers cannot replace either source.
+The checker also compares the closed catalog cardinalities with the schema's
+`minItems`/`maxItems` declarations, while the responsibility checks require the
+example document to contain the same exact catalog members. This bounded
+schema-catalog-example parity oracle prevents a digest update from legitimizing
+an inverted cardinality.
 Limitations use three cataloged identifiers instead of free text, so prompts,
 transcripts, credentials, local paths, runtime handles, or replayable approvals
 cannot be smuggled into an otherwise valid responsibility record.
@@ -103,8 +108,10 @@ node artifacts/loop-architecture/package/operation-modeling-framework-contract/s
 ```
 
 The checker pins the versioned JSON Schema and catalog, enforces their closed
-shape and cross-field ownership invariants with Node built-ins, and rejects
-schema/catalog substitution. It has `authorityEffect: none` and performs no
+shape, catalog/schema cardinality parity, and cross-field ownership invariants
+with Node built-ins, and rejects schema/catalog substitution. It is not a
+general JSON Schema implementation; independent Draft 2020-12 validation
+remains acceptance evidence. It has `authorityEffect: none` and performs no
 filesystem discovery, framework execution, network access, package
 installation, phase transition, or effect.
 

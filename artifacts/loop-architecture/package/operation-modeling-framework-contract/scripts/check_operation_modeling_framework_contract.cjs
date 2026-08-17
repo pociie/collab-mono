@@ -17,7 +17,7 @@ const DEFAULT_SCHEMA = path.join(
   'operation-modeling-framework.schema.json',
 );
 const EXPECTED_CATALOG_DIGEST = '98672dd0fc2e62e0dfe8d561a0d22d660139a63642a7417141e4d6318404fb17';
-const EXPECTED_SCHEMA_DIGEST = '9b4dca0c7619b7b5aac0746c5d6363de4b527253d0203be4973eba32a84e193c';
+const EXPECTED_SCHEMA_DIGEST = 'ce9878cbf67a4cc47535c7ba52c6879ea8de3a8c57211a1fb8641fee7905c873';
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -50,6 +50,45 @@ function semanticDigest(value) {
     .createHash('sha256')
     .update(JSON.stringify(stableValue(value)))
     .digest('hex');
+}
+
+function schemaCatalogParityFindings(catalog, schema) {
+  const findings = [];
+  const domainModeling = schema?.properties?.domainModeling?.properties;
+  const parityRules = [
+    {
+      catalogField: 'requiredDomainModelingPrinciples',
+      schemaField: 'principles',
+      findingId: 'schema_catalog_principle_cardinality_mismatch',
+    },
+    {
+      catalogField: 'requiredUbiquitousLanguageRefs',
+      schemaField: 'ubiquitousLanguageRefs',
+      findingId: 'schema_catalog_language_ref_cardinality_mismatch',
+    },
+  ];
+
+  for (const rule of parityRules) {
+    const catalogValues = catalog?.[rule.catalogField];
+    const schemaRule = domainModeling?.[rule.schemaField];
+    const expectedCount = Array.isArray(catalogValues) ? catalogValues.length : undefined;
+    if (
+      expectedCount === undefined ||
+      !schemaRule ||
+      schemaRule.minItems !== expectedCount ||
+      schemaRule.maxItems !== expectedCount
+    ) {
+      findings.push(
+        finding(
+          rule.findingId,
+          `$schema.properties.domainModeling.properties.${rule.schemaField}`,
+          `${rule.schemaField} minItems/maxItems must equal the closed catalog cardinality`,
+        ),
+      );
+    }
+  }
+
+  return findings;
 }
 
 function contractSourceFindings(catalog, schema) {
@@ -87,14 +126,17 @@ function contractSourceFindings(catalog, schema) {
   }
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
     findings.push(finding('invalid_schema', '$schema', 'schema must be a JSON object'));
-  } else if (semanticDigest(schema) !== EXPECTED_SCHEMA_DIGEST) {
-    findings.push(
-      finding(
-        'schema_digest_mismatch',
-        '$schema',
-        'schema semantics differ from the independently reviewed trust input',
-      ),
-    );
+  } else {
+    if (semanticDigest(schema) !== EXPECTED_SCHEMA_DIGEST) {
+      findings.push(
+        finding(
+          'schema_digest_mismatch',
+          '$schema',
+          'schema semantics differ from the independently reviewed trust input',
+        ),
+      );
+    }
+    findings.push(...schemaCatalogParityFindings(catalog, schema));
   }
   return findings;
 }
@@ -662,5 +704,6 @@ module.exports = {
   contractSourceFindings,
   main,
   readJson,
+  schemaCatalogParityFindings,
   semanticDigest,
 };

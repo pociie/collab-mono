@@ -258,14 +258,16 @@ integration details must be refreshed in the owning implementation phase.
 
 ## Verification Record
 
-- Decision: `revise revision 3; revision 2 rejected`
-- Verified by: `independent Phase 10 architecture/privacy/domain-test review of revision 2 fingerprint 7c72f9aec933cb358c49b6ea1bbccc7c852bcc00bb84d095d4b6dd948901030e; revision 3 independent review pending`
-- Method: exact 16-path fingerprint reproduction, local
+- Decision: `revision 4 candidate correction; revisions 2 and 3 rejected`
+- Verified by: `revision 2 independent reviewer; revision 3 independent review observation plus candidate owner reproduction; revision 4 independent revalidation pending`
+- Method: exact predecessor fingerprint binding, local
   source/test/dependency reconciliation, primary external-source comparison,
-  catalog/schema substitution and privacy-free-text probes, DDD and test-layer
-  responsibility matrices, phase-plan validation, and deterministic contract
-  tests.
-- Residual uncertainty: canonical long-term authoring format, exact tool module
+  catalog/schema substitution and privacy-free-text probes, independent Draft
+  2020-12 reproduction, schema/catalog/example parity checks, DDD and test-layer
+  responsibility matrices, reusable review-resolution negative tests,
+  phase-plan validation, and deterministic contract tests.
+- Residual uncertainty: the bounded parity oracle is not a general JSON Schema
+  implementation; canonical long-term authoring format, exact tool module
   placement, generated-code ownership cost, corpus-scale performance, and
   independent acceptance remain unresolved.
 
@@ -341,3 +343,7 @@ authorize runtime integration.
   checks; revision 3 pins catalog/schema semantics, closes limitation values,
   removes the checker's reliance on transitive Ajv, and corrects dependency
   inventory pending exact-candidate re-review.
+- 2026-08-17: revision 3 review reproduced inverted domain-modeling
+  cardinalities and exposed a parity-oracle gap; revision 4 restores the
+  schema/catalog/example agreement, adds bounded parity regressions, and uses
+  the reusable review investigation-and-resolution responsibility split.
