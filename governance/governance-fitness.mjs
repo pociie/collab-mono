@@ -336,6 +336,27 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-017',
+    label: 'six-mode offline evaluation tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/test_check_six_mode_offline_evaluation.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-018',
+    label: 'six-mode offline evaluation example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.example.json',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

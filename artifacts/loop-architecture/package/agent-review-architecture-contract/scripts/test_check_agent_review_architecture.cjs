@@ -34,6 +34,99 @@ function ids(record) {
   return checkArchitecture(record).map(finding => finding.id);
 }
 
+function deterministicGateCase() {
+  const record = clone(loadExample());
+  record.architectureId = 'agent-review:deterministic-gate-offline';
+  record.selection.executionMode = 'single_task';
+  record.selection.reviewMode = 'deterministic_gate';
+  record.selection.primaryPattern = 'pipeline';
+  record.selection.nestedPatterns = [];
+  record.selection.rejectedCandidates = [
+    {
+      reviewMode: 'single_independent_reviewer',
+      reason: 'Closed mechanical criteria do not justify a model-backed reviewer.',
+    },
+  ];
+  record.reviewContract.reviewerBindings = [];
+  record.reviewContract.correlationMatrixRef = null;
+  record.reviewContract.aggregation.rule = 'deterministic_receipt';
+  record.reviewContract.aggregation.conflictPolicy = 'not_applicable';
+  record.reviewContract.aggregation.requiredInputPolicy = 'exact';
+  record.runtimePolicy.executionSurface = 'local_coordinator_only';
+  record.runtimePolicy.executionSurfaceCapabilityRef = null;
+  record.runtimePolicy.queueCapacity = 0;
+  record.runtimePolicy.maxConcurrentReviewers = 0;
+  return redigest(record);
+}
+
+function singleReviewerCase() {
+  const record = clone(loadExample());
+  record.architectureId = 'agent-review:single-independent-reviewer-offline';
+  record.selection.executionMode = 'single_task';
+  record.selection.reviewMode = 'single_independent_reviewer';
+  record.selection.primaryPattern = 'pipeline';
+  record.selection.nestedPatterns = [];
+  record.selection.rejectedCandidates = [
+    {
+      reviewMode: 'multi_lens_review',
+      reason: 'One exact semantic rubric does not justify multiple reviewer lanes.',
+    },
+  ];
+  record.reviewContract.reviewerBindings = record.reviewContract.reviewerBindings.slice(0, 1);
+  record.reviewContract.correlationMatrixRef = null;
+  record.reviewContract.aggregation.rule = 'single_recommendation';
+  record.reviewContract.aggregation.requiredInputPolicy = 'exact';
+  record.runtimePolicy.queueCapacity = 1;
+  record.runtimePolicy.maxConcurrentReviewers = 1;
+  return redigest(record);
+}
+
+function evaluatorOptimizerCase() {
+  const record = clone(loadExample());
+  record.architectureId = 'agent-review:evaluator-optimizer-offline';
+  record.selection.executionMode = 'loop';
+  record.selection.reviewMode = 'evaluator_optimizer';
+  record.selection.primaryPattern = 'generator_validator';
+  record.selection.nestedPatterns = ['pipeline'];
+  record.selection.rejectedCandidates = [
+    {
+      reviewMode: 'single_independent_reviewer',
+      reason: 'The candidate owner needs one bounded revision from grounded validator feedback.',
+    },
+  ];
+  record.reviewContract.reviewerBindings = record.reviewContract.reviewerBindings.slice(0, 1);
+  record.reviewContract.correlationMatrixRef = null;
+  record.reviewContract.aggregation.rule = 'all_inputs_required';
+  record.reviewContract.aggregation.requiredInputPolicy = 'all_lenses';
+  record.correction.enabled = true;
+  record.correction.maxRounds = 2;
+  record.runtimePolicy.queueCapacity = 1;
+  record.runtimePolicy.maxConcurrentReviewers = 1;
+  return redigest(record);
+}
+
+function qualifiedAssuranceCase() {
+  const record = clone(loadExample());
+  record.architectureId = 'agent-review:qualified-assurance-chain-offline';
+  record.selection.executionMode = 'orchestration';
+  record.selection.reviewMode = 'qualified_assurance_chain';
+  record.selection.primaryPattern = 'pipeline';
+  record.selection.nestedPatterns = ['fan_out_fan_in'];
+  record.selection.rejectedCandidates = [
+    {
+      reviewMode: 'multi_lens_review',
+      reason: 'Protected control evidence requires qualified assurance predecessors.',
+    },
+  ];
+  record.reviewContract.reviewerBindings[0].lens = 'safety_assurance';
+  record.reviewContract.reviewerBindings[1].lens = 'architecture_assurance';
+  record.assurance.required = true;
+  record.assurance.competenceContractRefs = ['contract:reviewer-competence'];
+  record.assurance.authorityContractRefs = ['contract:assurance-authority'];
+  record.assurance.transitionContractRefs = ['contract:assurance-control-transition'];
+  return redigest(record);
+}
+
 test('valid multi-lens example is accepted', () => {
   assert.deepEqual(checkArchitecture(loadExample()), []);
 });
@@ -45,6 +138,22 @@ test('valid panel quorum example is accepted and reuses one vote contract', () =
     1,
   );
   assert.deepEqual(checkArchitecture(record), []);
+});
+
+test('valid deterministic gate offline case is accepted', () => {
+  assert.deepEqual(checkArchitecture(deterministicGateCase()), []);
+});
+
+test('valid single independent reviewer offline case is accepted', () => {
+  assert.deepEqual(checkArchitecture(singleReviewerCase()), []);
+});
+
+test('valid evaluator optimizer offline case is accepted', () => {
+  assert.deepEqual(checkArchitecture(evaluatorOptimizerCase()), []);
+});
+
+test('valid qualified assurance chain offline case is accepted', () => {
+  assert.deepEqual(checkArchitecture(qualifiedAssuranceCase()), []);
 });
 
 test('read-only agent review loop permits investigation routing', () => {

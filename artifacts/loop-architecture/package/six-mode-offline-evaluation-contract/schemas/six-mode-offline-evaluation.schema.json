@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "six-mode-offline-evaluation.schema.json",
+  "title": "Six-Mode Offline Evaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "evaluationId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "reportOnly",
+    "runtimeIntegrationAuthorized",
+    "runtimeCalibrationAuthorized",
+    "effectiveRouteChanged",
+    "baseline",
+    "scopeFence",
+    "corpus",
+    "reviewModeCoverage",
+    "metrics",
+    "privacy",
+    "decisionBoundary",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "six-mode-offline-evaluation/v1" },
+    "schemaVersion": { "const": 1 },
+    "evaluationId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "candidate" },
+    "authorityEffect": { "const": "none" },
+    "reportOnly": { "const": true },
+    "runtimeIntegrationAuthorized": { "const": false },
+    "runtimeCalibrationAuthorized": { "const": false },
+    "effectiveRouteChanged": { "const": false },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptedCommit",
+        "acceptedTree",
+        "routingPolicyRef",
+        "routingPolicyDigest",
+        "agentReviewSchemaRef",
+        "agentReviewSchemaDigest",
+        "promptSchemaRef",
+        "promptSchemaDigest"
+      ],
+      "properties": {
+        "acceptedCommit": { "$ref": "#/$defs/commit" },
+        "acceptedTree": { "$ref": "#/$defs/commit" },
+        "routingPolicyRef": { "$ref": "#/$defs/ref" },
+        "routingPolicyDigest": { "$ref": "#/$defs/digest" },
+        "agentReviewSchemaRef": { "$ref": "#/$defs/ref" },
+        "agentReviewSchemaDigest": { "$ref": "#/$defs/digest" },
+        "promptSchemaRef": { "$ref": "#/$defs/ref" },
+        "promptSchemaDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "scopeFence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyRef", "policyDigest", "candidateBase", "runtimePathsDenied"],
+      "properties": {
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "candidateBase": { "$ref": "#/$defs/commit" },
+        "runtimePathsDenied": { "const": true }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "caseSetRevision", "cases"],
+      "properties": {
+        "classification": { "const": "sanitized_synthetic_offline" },
+        "caseSetRevision": { "$ref": "#/$defs/id" },
+        "cases": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/case" }
+        }
+      }
+    },
+    "reviewModeCoverage": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/reviewModeCoverage" }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "metricIds", "runtimeClaims", "limitations"],
+      "properties": {
+        "classification": { "const": "synthetic_offline" },
+        "metricIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "runtimeClaims": { "const": false },
+        "limitations": { "$ref": "#/$defs/nonEmptyTexts" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contentClass", "prohibitedPayloads", "highCardinalityDimensionsAllowed"],
+      "properties": {
+        "contentClass": { "const": "sanitized_fixture_facts_only" },
+        "prohibitedPayloads": { "$ref": "#/$defs/nonEmptyIds" },
+        "highCardinalityDimensionsAllowed": { "const": false }
+      }
+    },
+    "decisionBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect", "acceptanceEffect", "successorActivation", "runtimeHold"],
+      "properties": {
+        "effect": { "const": "offline_recommendation_only" },
+        "acceptanceEffect": { "const": "none" },
+        "successorActivation": { "const": "none" },
+        "runtimeHold": { "const": "preserved" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "reviewMode": {
+      "enum": [
+        "deterministic_gate",
+        "single_independent_reviewer",
+        "multi_lens_review",
+        "evaluator_optimizer",
+        "panel_quorum",
+        "qualified_assurance_chain"
+      ]
+    },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "nonEmptyTexts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workPurpose",
+        "effectIntent",
+        "outputShape",
+        "temporalShape",
+        "contributionShape",
+        "uncertainty",
+        "risk",
+        "validationSeparability",
+        "capabilityReadiness",
+        "lifecycleReadiness",
+        "authorityKnown",
+        "ownerKnown",
+        "boundedIterationAndStopCondition",
+        "dependencyAndAggregationContract",
+        "explicitSessionAndRevision"
+      ],
+      "properties": {
+        "workPurpose": { "$ref": "#/$defs/id" },
+        "effectIntent": { "$ref": "#/$defs/id" },
+        "outputShape": { "$ref": "#/$defs/id" },
+        "temporalShape": { "$ref": "#/$defs/id" },
+        "contributionShape": { "$ref": "#/$defs/id" },
+        "uncertainty": { "$ref": "#/$defs/id" },
+        "risk": { "$ref": "#/$defs/id" },
+        "validationSeparability": { "$ref": "#/$defs/id" },
+        "capabilityReadiness": { "$ref": "#/$defs/id" },
+        "lifecycleReadiness": { "$ref": "#/$defs/id" },
+        "authorityKnown": { "type": "boolean" },
+        "ownerKnown": { "type": "boolean" },
+        "boundedIterationAndStopCondition": { "type": "boolean" },
+        "dependencyAndAggregationContract": { "type": "boolean" },
+        "explicitSessionAndRevision": { "type": "boolean" }
+      }
+    },
+    "modeCandidates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "properties": {
+        "communication": { "$ref": "#/$defs/disposition" },
+        "investigation": { "$ref": "#/$defs/disposition" },
+        "single_task": { "$ref": "#/$defs/disposition" },
+        "loop": { "$ref": "#/$defs/disposition" },
+        "orchestration": { "$ref": "#/$defs/disposition" },
+        "session_control": { "$ref": "#/$defs/disposition" }
+      }
+    },
+    "disposition": { "enum": ["selected", "eligible", "incomplete", "rejected"] },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "caseClasses", "facts", "modeCandidates", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "caseClasses": { "$ref": "#/$defs/nonEmptyIds" },
+        "facts": { "$ref": "#/$defs/facts" },
+        "modeCandidates": { "$ref": "#/$defs/modeCandidates" },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resolution",
+            "selectedMode",
+            "architectureRequired",
+            "primaryPattern",
+            "nestedPatterns",
+            "wrapperPatterns",
+            "reasonCodes"
+          ],
+          "properties": {
+            "resolution": { "enum": ["decided", "require_context"] },
+            "selectedMode": { "oneOf": [{ "$ref": "#/$defs/mode" }, { "type": "null" }] },
+            "architectureRequired": { "type": "boolean" },
+            "primaryPattern": { "oneOf": [{ "$ref": "#/$defs/pattern" }, { "type": "null" }] },
+            "nestedPatterns": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/pattern" }
+            },
+            "wrapperPatterns": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/pattern" }
+            },
+            "reasonCodes": { "$ref": "#/$defs/nonEmptyIds" }
+          }
+        }
+      }
+    },
+    "reviewModeCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewMode",
+        "primaryPattern",
+        "nestedPatterns",
+        "positiveCaseRef",
+        "runtimePilot"
+      ],
+      "properties": {
+        "reviewMode": { "$ref": "#/$defs/reviewMode" },
+        "primaryPattern": { "$ref": "#/$defs/pattern" },
+        "nestedPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pattern" }
+        },
+        "positiveCaseRef": { "$ref": "#/$defs/ref" },
+        "runtimePilot": { "const": false }
+      }
+    }
+  }
+}

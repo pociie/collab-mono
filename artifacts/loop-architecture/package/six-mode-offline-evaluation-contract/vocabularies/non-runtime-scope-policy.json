@@ -1,0 +1,51 @@
+{
+  "kind": "non-runtime-scope-policy/v1",
+  "schemaVersion": 1,
+  "policyId": "six-mode-non-runtime-readiness-and-review-hardening",
+  "authorityEffect": "none",
+  "acceptedInput": {
+    "commit": "22ed49c808e9dd78ef124165cab34932a916b597",
+    "tree": "e245a054477cd366bb080abc53221bab83535598"
+  },
+  "allowedPathPrefixes": [
+    "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/",
+    "docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/"
+  ],
+  "allowedExactPaths": [
+    "artifacts/loop-architecture/README.md",
+    "artifacts/loop-architecture/registry/loop-artifact-index.md",
+    "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
+    "artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs",
+    "docs/reference/operations/agent-review-architecture.md",
+    "docs/reference/operations/six-mode-prompt-routing-agent-architecture.md",
+    "governance/governance-fitness.mjs"
+  ],
+  "deniedPathPrefixes": ["apps/", "config/", "e2e/", "shared/"],
+  "deniedExactPaths": [
+    "AGENTS.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "turbo.json"
+  ],
+  "prohibitedEffects": [
+    "runtime_source_mutation",
+    "prompt_ingress_integration",
+    "effective_route_change",
+    "runtime_adapter_or_persistence",
+    "provider_or_model_routing",
+    "worker_dispatch",
+    "instruction_admission_enforcement",
+    "authority_widening",
+    "runtime_hold_release",
+    "runtime_successor_activation",
+    "external_delivery",
+    "production_calibration_or_promotion"
+  ],
+  "validationPolicy": {
+    "unknownPath": "reject",
+    "deniedPath": "reject",
+    "runtimeClaim": "reject",
+    "emptyCandidate": "allow_for_policy_validation_only"
+  }
+}

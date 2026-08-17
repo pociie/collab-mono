@@ -10,7 +10,7 @@
 - Tags: `agent, review, validation, evaluator, fan-in, assurance, observability`
 - Last reviewed: `2026-08-17`
 - Review cadence: `90 days or on workflow-pattern, reviewer-profile, competence, assurance, prompt, or observability contract change`
-- Content revision: `candidate a0e017ada9b394e244872f3674f4a65e10e5bcc2 correction revision 3 plus primary external sources observed 2026-08-17`
+- Content revision: `accepted contract 22ed49c808e9dd78ef124165cab34932a916b597 plus supplemental offline conformance candidate and primary external sources observed 2026-08-17`
 - Projection profile ref: `projection:agent-review-architecture/current`
 
 ## Summary
@@ -299,6 +299,8 @@ authority. Those remain with their exact owner contracts and live assignments.
 - [Engineering Operating Model](../../architecture/engineering-operating-model.md)
 - [Agent Workflow](../../operations/agent-workflow.md)
 - [Agent Review Architecture Roadmap](../../plan/agent-operation/agent-review-architecture/00-roadmap.md)
+- [Supplemental non-runtime readiness roadmap](../../plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md)
+- [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
 
 ## Retrieval Cues
 
@@ -324,3 +326,6 @@ counts.
 - `2026-08-17`: separated execution and review modes and added cross-contract
   pattern, observability-digest, canonical-join, metric-bundle, and central
   fitness checks in candidate revision 3.
+- `2026-08-17`: recorded the accepted Phase 10 contract baseline and added
+  sanitized positive offline conformance scaffolding for every review mode;
+  runtime calibration and control disposition remain held.

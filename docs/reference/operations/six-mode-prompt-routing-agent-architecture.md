@@ -187,11 +187,17 @@ negative outcome or attributable cost.
 
 ## Current Gap And Safe Introduction
 
-1. Phase 10 aligns root instructions, the selected roadmap, review vocabulary,
-   canonical joins, metrics, and fitness while changing no effective route.
-2. Phase 20 wires the Agent Runtime structural assessment into real prompt
+1. The original Phase 10 has accepted root instructions, routing/reference
+   vocabulary, agent-review boundaries, canonical joins, metrics, and fitness
+   at commit `22ed49c808e9dd78ef124165cab34932a916b597`, while changing no
+   effective route.
+2. The supplemental non-runtime plan may strengthen deterministic scope,
+   corpus, review-mode, metric, privacy, and governance evidence through the
+   [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md).
+   Its evidence is synthetic and cannot complete or activate a runtime phase.
+3. Held runtime Phase 20 wires the Agent Runtime structural assessment into real prompt
    ingress as a fail-open report-only shadow and persists sanitized evidence.
-3. Phase 30 calibrates against accepted outcomes and records a separate control
+4. Held runtime Phase 30 calibrates against accepted outcomes and records a separate control
    disposition. The current route changes only after an accepted transition.
 
 The Google launch model supports risk-proportional qualification and gates, and
@@ -219,8 +225,10 @@ launches](https://sre.google/sre-book/reliable-product-launches/) and
 
 - [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
 - [Agent review architecture](agent-review-architecture.md)
+- [Six-mode offline evaluation contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
 - [Agent workflow](../../operations/agent-workflow.md)
-- [Selected roadmap](../../plan/agent-operation/six-mode-prompt-routing-agent-architecture/00-roadmap.md)
+- [Held runtime roadmap](../../plan/agent-operation/six-mode-prompt-routing-agent-architecture/00-roadmap.md)
+- [Selected supplemental non-runtime roadmap](../../plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md)
 
 ## Retrieval Cues
 
@@ -237,8 +245,8 @@ promotion.
   exact accepted-outcome joins across restart.
 - Representative calibration populations and promotion thresholds remain owner
   decisions; this page does not invent them.
-- The current agent-review files remain an unaccepted report-only candidate
-  until immutable validation and transition evidence exists.
+- The agent-review Phase 10 contract is accepted, but representative runtime
+  calibration and control disposition remain explicitly held and unavailable.
 
 ## Invalidation And Refresh
 
@@ -257,6 +265,9 @@ acceptance, integration, risk, or control authority.
 
 - `2026-08-17`: established the current six-mode routing, agent-architecture,
   authority-gate, observability, staged-introduction, and runtime-gap model.
+- `2026-08-17`: recorded the accepted non-runtime baseline and selected a
+  supplemental offline evaluation and review-hardening route while preserving
+  every runtime hold.
 - Baseline: local owner documents and source at
   `a0e017ada9b394e244872f3674f4a65e10e5bcc2`; external sources observed
   2026-08-17.

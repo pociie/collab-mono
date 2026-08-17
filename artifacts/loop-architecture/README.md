@@ -78,6 +78,7 @@ artifacts/loop-architecture/
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
     agent-review-architecture-contract/
+    six-mode-offline-evaluation-contract/
     agent-capability-package/
     agent-composition-binding-contract.md
     assurance-agent-authority-contract/
@@ -278,6 +279,10 @@ For creating or reviewing a context-specific loop package:
    multi-lens, evaluator-optimizer, quorum, or qualified-assurance structure
    while keeping recommendation, acceptance, integration and settlement
    separate.
+   Use the
+   [Six-Mode Offline Evaluation Contract](./package/six-mode-offline-evaluation-contract/README.md)
+   when accepted routing and review contracts need sanitized deterministic
+   corpus coverage, a runtime-path fence, and explicitly non-runtime metrics.
    Use the
    [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
    when registered profiles do not cover one bounded responsibility and the

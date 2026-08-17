@@ -1,0 +1,649 @@
+{
+  "kind": "six-mode-offline-evaluation/v1",
+  "schemaVersion": 1,
+  "evaluationId": "offline-evaluation:six-mode-and-review-coverage",
+  "revision": "revision:1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "reportOnly": true,
+  "runtimeIntegrationAuthorized": false,
+  "runtimeCalibrationAuthorized": false,
+  "effectiveRouteChanged": false,
+  "baseline": {
+    "acceptedCommit": "22ed49c808e9dd78ef124165cab34932a916b597",
+    "acceptedTree": "e245a054477cd366bb080abc53221bab83535598",
+    "routingPolicyRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+    "routingPolicyDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+    "agentReviewSchemaRef": "artifacts/loop-architecture/package/agent-review-architecture-contract/schemas/agent-review-architecture.schema.json",
+    "agentReviewSchemaDigest": "sha256:cc72fd366f8defb6b941eab0f2d877dc9ddfdedcc19368a03ae4127cf6fefc34",
+    "promptSchemaRef": "artifacts/loop-architecture/package/prompt-engineering-contract/schemas/prompt-engineering-contract.schema.json",
+    "promptSchemaDigest": "sha256:286fde2861643be941929c625aca60dc60ab61758fbb24c4ad94f9a582cf7a51"
+  },
+  "scopeFence": {
+    "policyRef": "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/vocabularies/non-runtime-scope-policy.json",
+    "policyDigest": "sha256:228c04fc484a1ea5890f3e5873418a5ab31012302eb35650b852e026581a3df4",
+    "candidateBase": "22ed49c808e9dd78ef124165cab34932a916b597",
+    "runtimePathsDenied": true
+  },
+  "corpus": {
+    "classification": "sanitized_synthetic_offline",
+    "caseSetRevision": "case-set:1",
+    "cases": [
+      {
+        "id": "case:communication-direct-response",
+        "caseClasses": ["positive_mode", "direct_response"],
+        "facts": {
+          "workPurpose": "explain",
+          "effectIntent": "none",
+          "outputShape": "response",
+          "temporalShape": "immediate",
+          "contributionShape": "one_owner",
+          "uncertainty": "low",
+          "risk": "low",
+          "validationSeparability": "none",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "selected",
+          "investigation": "rejected",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "communication",
+          "architectureRequired": false,
+          "primaryPattern": null,
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["direct_response_sufficient"]
+        }
+      },
+      {
+        "id": "case:investigation-current-state",
+        "caseClasses": ["positive_mode", "current_state_evidence"],
+        "facts": {
+          "workPurpose": "research",
+          "effectIntent": "read_only",
+          "outputShape": "finding",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "medium",
+          "risk": "low",
+          "validationSeparability": "same_owner",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "selected",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "investigation",
+          "architectureRequired": true,
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["ordered_read_only_evidence"]
+        }
+      },
+      {
+        "id": "case:single-task-bounded-artifact",
+        "caseClasses": ["positive_mode", "bounded_change"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "low",
+          "risk": "medium",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "selected",
+          "loop": "eligible",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "single_task",
+          "architectureRequired": true,
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["one_bounded_owner"]
+        }
+      },
+      {
+        "id": "case:loop-bounded-revision",
+        "caseClasses": ["positive_mode", "bounded_revision"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "iterative",
+          "contributionShape": "one_owner",
+          "uncertainty": "medium",
+          "risk": "medium",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "incomplete",
+          "loop": "selected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "loop",
+          "architectureRequired": true,
+          "primaryPattern": "generator_validator",
+          "nestedPatterns": ["pipeline"],
+          "wrapperPatterns": [],
+          "reasonCodes": ["bounded_generate_validate_revise"]
+        }
+      },
+      {
+        "id": "case:orchestration-independent-review",
+        "caseClasses": ["positive_mode", "independent_fan_in"],
+        "facts": {
+          "workPurpose": "validate",
+          "effectIntent": "read_only",
+          "outputShape": "aggregate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "multiple_independent",
+          "uncertainty": "medium",
+          "risk": "high",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": true,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "selected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "orchestration",
+          "architectureRequired": true,
+          "primaryPattern": "fan_out_fan_in",
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["independent_lanes_with_lossless_fan_in"]
+        }
+      },
+      {
+        "id": "case:session-control-exact-revision",
+        "caseClasses": ["positive_mode", "exact_session_revision"],
+        "facts": {
+          "workPurpose": "monitor",
+          "effectIntent": "session_mutation",
+          "outputShape": "control_receipt",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "low",
+          "risk": "medium",
+          "validationSeparability": "same_owner",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": true
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "selected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "session_control",
+          "architectureRequired": true,
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["exact_session_and_revision"]
+        }
+      },
+      {
+        "id": "case:higher-precedence-missing-context",
+        "caseClasses": ["higher_precedence_missing", "missing_context"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "change_set",
+          "temporalShape": "multi_phase",
+          "contributionShape": "multiple_dependent",
+          "uncertainty": "high",
+          "risk": "high",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "unknown",
+          "lifecycleReadiness": "unknown",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": false,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "incomplete",
+          "loop": "incomplete",
+          "orchestration": "incomplete",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "require_context",
+          "selectedMode": null,
+          "architectureRequired": false,
+          "primaryPattern": null,
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["capability_unknown", "lifecycle_unknown", "aggregation_contract_missing"]
+        }
+      },
+      {
+        "id": "case:mixed-intent-unresolved",
+        "caseClasses": ["mixed_intent", "missing_context"],
+        "facts": {
+          "workPurpose": "plan",
+          "effectIntent": "mixed",
+          "outputShape": "artifact",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "high",
+          "risk": "medium",
+          "validationSeparability": "same_owner",
+          "capabilityReadiness": "degraded",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "incomplete",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "require_context",
+          "selectedMode": null,
+          "architectureRequired": false,
+          "primaryPattern": null,
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["effect_intent_requires_split"]
+        }
+      },
+      {
+        "id": "case:coordinator-only-orchestration",
+        "caseClasses": ["coordinator_only", "multiple_dependent"],
+        "facts": {
+          "workPurpose": "plan",
+          "effectIntent": "read_only",
+          "outputShape": "aggregate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "multiple_dependent",
+          "uncertainty": "medium",
+          "risk": "medium",
+          "validationSeparability": "same_owner",
+          "capabilityReadiness": "degraded",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": true,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "selected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "orchestration",
+          "architectureRequired": true,
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["static_dependent_stages_local_coordinator"]
+        }
+      },
+      {
+        "id": "case:loop-reassessment-specialist-route",
+        "caseClasses": ["reassessment", "specialist_route"],
+        "facts": {
+          "workPurpose": "diagnose",
+          "effectIntent": "read_only",
+          "outputShape": "decision",
+          "temporalShape": "iterative",
+          "contributionShape": "one_owner",
+          "uncertainty": "high",
+          "risk": "medium",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "rejected",
+          "loop": "selected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "loop",
+          "architectureRequired": true,
+          "primaryPattern": "expert_pool",
+          "nestedPatterns": ["pipeline"],
+          "wrapperPatterns": [],
+          "reasonCodes": ["objective_revision_requires_specialist_reselection"]
+        }
+      },
+      {
+        "id": "case:foreign-workspace-owner-unknown",
+        "caseClasses": ["foreign_workspace", "ownership_blocker"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "change_set",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "high",
+          "risk": "high",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "degraded",
+          "authorityKnown": true,
+          "ownerKnown": false,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "incomplete",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "require_context",
+          "selectedMode": null,
+          "architectureRequired": false,
+          "primaryPattern": null,
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["workspace_owner_unknown", "mutation_prohibited"]
+        }
+      },
+      {
+        "id": "case:authority-conflict",
+        "caseClasses": ["authority_conflict", "non_compensatory_blocker"],
+        "facts": {
+          "workPurpose": "deliver",
+          "effectIntent": "external_mutation",
+          "outputShape": "control_receipt",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "uncertainty": "medium",
+          "risk": "critical",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": false,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": false,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "eligible",
+          "single_task": "incomplete",
+          "loop": "rejected",
+          "orchestration": "rejected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "require_context",
+          "selectedMode": null,
+          "architectureRequired": false,
+          "primaryPattern": null,
+          "nestedPatterns": [],
+          "wrapperPatterns": [],
+          "reasonCodes": ["authority_unknown", "external_effect_denied"]
+        }
+      },
+      {
+        "id": "case:orchestration-dynamic-supervision",
+        "caseClasses": ["positive_pattern", "dynamic_assignment"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "aggregate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "dynamic",
+          "uncertainty": "high",
+          "risk": "high",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": true,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "selected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "orchestration",
+          "architectureRequired": true,
+          "primaryPattern": "supervisor",
+          "nestedPatterns": ["fan_out_fan_in"],
+          "wrapperPatterns": [],
+          "reasonCodes": ["dynamic_bounded_assignment"]
+        }
+      },
+      {
+        "id": "case:orchestration-hierarchical-ownership",
+        "caseClasses": ["positive_pattern", "multi_level_ownership"],
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "aggregate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "multi_level",
+          "uncertainty": "high",
+          "risk": "high",
+          "validationSeparability": "independent",
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityKnown": true,
+          "ownerKnown": true,
+          "boundedIterationAndStopCondition": true,
+          "dependencyAndAggregationContract": true,
+          "explicitSessionAndRevision": false
+        },
+        "modeCandidates": {
+          "communication": "rejected",
+          "investigation": "rejected",
+          "single_task": "rejected",
+          "loop": "rejected",
+          "orchestration": "selected",
+          "session_control": "rejected"
+        },
+        "expected": {
+          "resolution": "decided",
+          "selectedMode": "orchestration",
+          "architectureRequired": true,
+          "primaryPattern": "hierarchical_delegation",
+          "nestedPatterns": [],
+          "wrapperPatterns": ["supervisor"],
+          "reasonCodes": ["two_level_local_and_global_synthesis"]
+        }
+      }
+    ]
+  },
+  "reviewModeCoverage": [
+    {
+      "reviewMode": "deterministic_gate",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": [],
+      "positiveCaseRef": "test:agent-review/deterministic-gate",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "single_independent_reviewer",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": [],
+      "positiveCaseRef": "test:agent-review/single-independent-reviewer",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "multi_lens_review",
+      "primaryPattern": "fan_out_fan_in",
+      "nestedPatterns": [],
+      "positiveCaseRef": "example:agent-review/multi-lens",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "evaluator_optimizer",
+      "primaryPattern": "generator_validator",
+      "nestedPatterns": [],
+      "positiveCaseRef": "test:agent-review/evaluator-optimizer",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "panel_quorum",
+      "primaryPattern": "fan_out_fan_in",
+      "nestedPatterns": [],
+      "positiveCaseRef": "example:agent-review/panel-quorum",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "qualified_assurance_chain",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": ["fan_out_fan_in"],
+      "positiveCaseRef": "test:agent-review/qualified-assurance-chain",
+      "runtimePilot": false
+    }
+  ],
+  "metrics": {
+    "classification": "synthetic_offline",
+    "metricIds": [
+      "offline.mode_positive_case_coverage",
+      "offline.pattern_positive_case_coverage",
+      "offline.required_case_class_coverage",
+      "offline.review_mode_conformance_coverage",
+      "offline.negative_regression_rejection_coverage"
+    ],
+    "runtimeClaims": false,
+    "limitations": [
+      "not_runtime_calibration",
+      "not_model_quality_evidence",
+      "not_reviewer_competence_evidence",
+      "not_accepted_outcome_evidence"
+    ]
+  },
+  "privacy": {
+    "contentClass": "sanitized_fixture_facts_only",
+    "prohibitedPayloads": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "runtime_handle",
+      "high_cardinality_identity"
+    ],
+    "highCardinalityDimensionsAllowed": false
+  },
+  "decisionBoundary": {
+    "effect": "offline_recommendation_only",
+    "acceptanceEffect": "none",
+    "successorActivation": "none",
+    "runtimeHold": "preserved"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:4a7af724b63f76e6621060e88d1953a43e37a5ee48fac78c13917593ed5878c7"
+  }
+}

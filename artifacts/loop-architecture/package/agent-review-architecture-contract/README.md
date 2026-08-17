@@ -21,7 +21,7 @@ agent-review-architecture-contract/
   examples/multi-lens-review.example.json
   examples/panel-quorum.example.json
   scripts/check_agent_review_architecture.cjs
-  scripts/test_check_agent_review_architecture.cjs
+  scripts/test_check_agent_review_architecture.cjs  # positive coverage for all modes plus negative regressions
 ```
 
 ## Review Modes
@@ -148,6 +148,12 @@ The checker proves declared shape and deterministic local invariants only. It
 does not prove source truth, reviewer quality, relationship truth, external
 authority, finding correctness, accepted outcomes, cost attribution, or
 runtime convergence.
+
+The test suite derives sanitized positive records for deterministic gate,
+single reviewer, evaluator-optimizer, and qualified assurance from the accepted
+multi-lens fixture, then recomputes their canonical digests. These are offline
+contract cases, not reviewer assignments, runtime pilots, competence evidence,
+or acceptance receipts.
 
 ## Governance Fitness
 
