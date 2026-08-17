@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `9`
+- Phase revision: `10`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,12 +24,13 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 8 candidate/review resources are terminal and
+- revision 1 through revision 9 candidate/review resources are terminal and
   settled;
-- the revision 9 replan is owner-authorized from the supported-runtime Unicode
-  punctuation rejection, with a lowered privacy expectation, Node/toolchain
-  mutation, locator-only exceptions, runtime-enumerated corpus, weakened
-  compatibility, and checker-parity-only acceptance explicitly prohibited.
+- the revision 10 replan is owner-authorized from the deterministic replay and
+  oracle-separation rejection, with a removed domain privacy assertion,
+  runtime-dependent domain oracle, weakened fixed matrix, changed seed to hide
+  the replay, held-checker mutation, and runtime integration explicitly
+  prohibited.
 
 ## Inputs And Evidence
 
@@ -138,6 +139,13 @@ four-wrapper/eight-locator matrix. A test adapter may enumerate the runtime
 table and add the fixed source-backed delta, but it may not define the domain
 oracle or hide a count mismatch.
 
+Revision 10 separates the generated privacy oracle from held-checker comparison
+evidence. The `composed-local-tail-v2` property must assert the domain policy
+only; exact held-checker divergence remains in the fixed 26,688-case matrix and
+version-aware sanitized fixtures. The Node 22.22 replay path `2479:0` is a
+required regression and must pass without changing seed `40003`, run count, or
+the domain privacy outcome.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -180,6 +188,9 @@ coverage, limitations, candidate identity, validation, and settlement.
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
 - generated failures are reproducible and sanitized;
+- the documented locator replay `FAST_CHECK_LOCATOR_TAIL_PATH=2479:0` passes on
+  Node 22.22.0 and preserves `U+10ED0` as a domain-prohibited, held-comparison-
+  divergent case;
 - fixed examples document the ubiquitous-language cases before generated
   coverage, and minimized failures become explicit regression fixtures;
 - fixture builders, generated values, and returned classification snapshots
@@ -216,7 +227,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 9 permits one exact candidate after the owner-authorized replan. A
+Revision 10 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -308,6 +319,17 @@ therefore hide six local-locator forms behind that boundary. Revision 9 selects
 a domain-owned Unicode 17 punctuation projection and exact fixed corpus. A
 Node upgrade, lowered matrix, locator-only exception, or runtime integration is
 not an admissible alternative.
+
+Revision 9 closed the 12 privacy misses and passed both runtimes' fixed
+26,688-case matrix, the prior privacy matrices, and the independent privacy
+lane. Its compatibility/maintenance lane nevertheless replayed the documented
+fast-check property at path `2479:0` and exposed a test-contract error: the
+generated privacy property required held-checker parity even though the held
+checker deliberately remains runtime-version-dependent comparison evidence.
+The default 240-run seed did not select the counterexample, but an extended run
+did. Revision 10 removes that comparison assertion only from the generated
+property and retains it in the exact fixed matrix and version-aware fixtures;
+changing the domain oracle, seed, held checker, or runtime is not admissible.
 
 ## Blocked External Policy
 
