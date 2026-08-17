@@ -80,8 +80,11 @@ come from the frozen provider-neutral phase topology. XState receives only a
 deeply frozen candidate/topology/policy projection; authority, approval,
 settlement, freshness, failures, and evidence remain behind the application
 port. The use case validates the provider result against retained pre-call
-primitives and returns separate frozen snapshots, so the adapter cannot create,
-mutate, or strengthen authority or acceptance.
+primitives. It accepts only own data properties, snapshots every untrusted field
+once, and returns a topology rebuilt solely from trusted primitives. Separate
+frozen admission and topology snapshots therefore prevent an adapter accessor,
+proxy, or mutable result from creating, mutating, or strengthening authority or
+acceptance.
 
 ## Validation
 

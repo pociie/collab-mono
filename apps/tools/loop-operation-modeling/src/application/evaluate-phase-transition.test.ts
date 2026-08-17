@@ -171,6 +171,79 @@ describe('EvaluatePhaseTransition', () => {
     ).toThrow(/provider violated/u);
   });
 
+  it.each([
+    'candidate',
+    'topologicallyAllowed',
+    'policyAllowed',
+    'transitioned',
+    'resultingState',
+    'emittedActionCount',
+  ] as const)('rejects an accessor-backed provider %s field before it can change', field => {
+    const provider = new InMemoryPhaseTopologyPort(result => {
+      let reads = 0;
+      return Object.defineProperty({ ...result }, field, {
+        enumerable: true,
+        get: () => {
+          reads += 1;
+          if (reads === 1) return result[field];
+          if (field === 'candidate') return { from: 'accepted', to: 'completed' };
+          if (field === 'resultingState') return 'executing';
+          if (field === 'emittedActionCount') return 7;
+          return false;
+        },
+      }) as PhaseTopologyTransitionSnapshot;
+    });
+    expect(() =>
+      new EvaluatePhaseTransition(provider, createExplicitPhaseTransitionAdmissionPolicy()).execute(
+        request(),
+      ),
+    ).toThrow(/accessor/u);
+  });
+
+  it.each(['from', 'to'] as const)(
+    'rejects an accessor-backed provider candidate %s field',
+    field => {
+      const provider = new InMemoryPhaseTopologyPort(result => ({
+        ...result,
+        candidate: Object.defineProperty({ ...result.candidate }, field, {
+          enumerable: true,
+          get: () => result.candidate[field],
+        }) as PhaseTransitionSnapshot,
+      }));
+      expect(() =>
+        new EvaluatePhaseTransition(
+          provider,
+          createExplicitPhaseTransitionAdmissionPolicy(),
+        ).execute(request()),
+      ).toThrow(/accessor/u);
+    },
+  );
+
+  it('snapshots a data-descriptor proxy once and returns only trusted primitives', () => {
+    let descriptorReads = 0;
+    const provider = new InMemoryPhaseTopologyPort(result =>
+      new Proxy(result, {
+        getOwnPropertyDescriptor(target, key) {
+          descriptorReads += 1;
+          return Reflect.getOwnPropertyDescriptor(target, key);
+        },
+      }),
+    );
+    const result = new EvaluatePhaseTransition(
+      provider,
+      createExplicitPhaseTransitionAdmissionPolicy(),
+    ).execute(request());
+    expect(result.topology).toEqual({
+      candidate: { from: 'planned', to: 'ready' },
+      topologicallyAllowed: true,
+      policyAllowed: true,
+      transitioned: true,
+      resultingState: 'ready',
+      emittedActionCount: 0,
+    });
+    expect(descriptorReads).toBe(6);
+  });
+
   it('passes a minimal deeply frozen provider request with no gate evidence', () => {
     const observed: PhaseTopologyEvaluationRequest[] = [];
     const provider = new InMemoryPhaseTopologyPort(
