@@ -10,6 +10,7 @@ const {
   checkEvaluation,
   computedDigest,
   evaluateChangedPaths,
+  validateCandidateBase,
   validateScopePolicy,
 } = require('./check_six_mode_offline_evaluation.cjs');
 
@@ -30,6 +31,25 @@ function redigest(record) {
 
 function ids(record) {
   return checkEvaluation(record).map(finding => finding.id);
+}
+
+function selectOrchestration(record) {
+  const item = record.corpus.cases[0];
+  item.facts.workPurpose = 'validate';
+  item.facts.effectIntent = 'read_only';
+  item.facts.outputShape = 'aggregate';
+  item.facts.temporalShape = 'single_boundary';
+  item.facts.contributionShape = 'multiple_independent';
+  item.facts.validationSeparability = 'independent';
+  item.facts.capabilityReadiness = 'verified';
+  item.facts.dependencyAndAggregationContract = true;
+  for (const mode of Object.keys(item.modeCandidates)) item.modeCandidates[mode] = 'rejected';
+  item.modeCandidates.orchestration = 'selected';
+  item.expected.selectedMode = 'orchestration';
+  item.expected.architectureRequired = true;
+  item.expected.primaryPattern = 'fan_out_fan_in';
+  item.expected.reasonCodes = ['independent_lanes_with_lossless_fan_in'];
+  return item;
 }
 
 test('valid Phase 10 structural skeleton is accepted', () => {
@@ -82,6 +102,22 @@ test('selected mode must satisfy catalog routing predicates', () => {
   assert.ok(ids(record).includes('selected_mode_predicate_mismatch'));
 });
 
+test('selected mode rejects catalog equality disqualifiers', () => {
+  const record = clone(loadExample());
+  const item = selectOrchestration(record);
+  item.facts.capabilityReadiness = 'unknown';
+  redigest(record);
+  assert.ok(ids(record).includes('selected_mode_disqualified'));
+});
+
+test('selected mode must be eligible for the work-purpose profile', () => {
+  const record = clone(loadExample());
+  const item = selectOrchestration(record);
+  item.facts.workPurpose = 'explain';
+  redigest(record);
+  assert.ok(ids(record).includes('work_purpose_mode_ineligible'));
+});
+
 test('routing facts reject invented catalog vocabulary', () => {
   const record = clone(loadExample());
   record.corpus.cases[0].facts.workPurpose = 'invented_purpose';
@@ -117,6 +153,32 @@ test('Windows absolute local paths are rejected from tracked content', () => {
   record.metrics.limitations.push('C:/Users/example/private-evidence');
   redigest(record);
   assert.ok(ids(record).includes('absolute_local_path'));
+});
+
+test('embedded absolute paths are rejected from tracked content', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push('evidence stored at /etc/private-evidence');
+  record.metrics.limitations.push('archive stored at C:/Users/example/private-evidence');
+  redigest(record);
+  assert.equal(ids(record).filter(value => value === 'absolute_local_path').length, 2);
+});
+
+test('runtime handle values are rejected from tracked content', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push('source terminal term_12345678-abcd');
+  redigest(record);
+  assert.ok(ids(record).includes('runtime_handle_value'));
+});
+
+test('candidate base must equal the policy accepted input and tree', () => {
+  assert.deepEqual(
+    validateCandidateBase('22ed49c808e9dd78ef124165cab34932a916b597'),
+    [],
+  );
+  assert.deepEqual(
+    validateCandidateBase('5b8ebb42c6bec5d46987be98a0661a9b13cd5e78').map(item => item.id),
+    ['candidate_base_mismatch'],
+  );
 });
 
 test('repository contract digest drift is rejected', () => {

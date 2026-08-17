@@ -28,6 +28,12 @@ const MODE_IDS = (ROUTING_POLICY.modeRoutingProfiles || []).map(profile => profi
 const MODE_ROUTING_PROFILES = new Map(
   (ROUTING_POLICY.modeRoutingProfiles || []).map(profile => [profile.id, profile]),
 );
+const WORK_PURPOSE_PROFILES = new Map(
+  (ROUTING_POLICY.workPurposeProfiles || []).map(profile => [
+    profile.id,
+    new Set(profile.eligibleModeIds || []),
+  ]),
+);
 const PATTERN_IDS = (ROUTING_POLICY.architectureRoutingProfiles || []).map(profile => profile.id);
 const PATTERN_COMPATIBILITY = new Map(
   (ROUTING_POLICY.architectureRoutingProfiles || []).map(profile => [
@@ -160,6 +166,14 @@ function routingPredicateMatches(facts, predicate) {
   if (!field) return false;
   const actual = facts?.[field];
   return acceptedValues.includes(typeof actual === 'boolean' ? String(actual) : actual);
+}
+
+function routingDisqualifierPresent(item, disqualifier) {
+  if (disqualifier.includes('=')) return routingPredicateMatches(item.facts, disqualifier);
+  return (
+    (item.caseClasses || []).includes(disqualifier) ||
+    (item.expected?.reasonCodes || []).includes(disqualifier)
+  );
 }
 
 function validateScopePolicy(policy = SCOPE_POLICY) {
@@ -295,6 +309,33 @@ function changedPathsFromGit(repoRoot, base, head = null) {
   return [...new Set(changed)].sort();
 }
 
+function validateCandidateBase(base, repoRoot = REPOSITORY_ROOT, policy = SCOPE_POLICY) {
+  const findings = [];
+  if (base !== policy.acceptedInput?.commit) {
+    findings.push(
+      issue(
+        'candidate_base_mismatch',
+        `candidate base must equal accepted input ${policy.acceptedInput?.commit}`,
+      ),
+    );
+    return findings;
+  }
+  try {
+    const tree = execFileSync('git', ['rev-parse', `${base}^{tree}`], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    }).trim();
+    if (tree !== policy.acceptedInput?.tree) {
+      findings.push(
+        issue('candidate_base_tree_mismatch', 'candidate base tree differs from accepted input'),
+      );
+    }
+  } catch (error) {
+    findings.push(issue('candidate_base_unresolvable', 'candidate base cannot be resolved'));
+  }
+  return findings;
+}
+
 function collectSensitiveFindings(value, currentPath = '$', findings = []) {
   if (Array.isArray(value)) {
     value.forEach((item, index) =>
@@ -305,9 +346,19 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
   if (!value || typeof value !== 'object') {
     if (
       typeof value === 'string' &&
-      (/^\//.test(value) || /^[A-Za-z]:[\\/]/.test(value) || /^\\\\/.test(value) || /^file:\/\//i.test(value))
+      (/(?:^|[\s("'`=\[{])\/(?!\/)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*/.test(value) ||
+        /(?:^|[\s("'`=\[{])(?:[A-Za-z]:[\\/]|\\\\)[^\s"'`]+/.test(value) ||
+        /(?:^|[\s("'`=\[{])file:\/\/[^\s"'`]+/i.test(value))
     ) {
       findings.push(issue('absolute_local_path', 'absolute local path is prohibited', currentPath));
+    }
+    if (
+      typeof value === 'string' &&
+      /(?:^|[^A-Za-z0-9])(?:term|ctx|run|task|msg|delivery)_[A-Za-z0-9-]+(?:$|[^A-Za-z0-9])/.test(
+        value,
+      )
+    ) {
+      findings.push(issue('runtime_handle_value', 'runtime handle value is prohibited', currentPath));
     }
     return findings;
   }
@@ -420,12 +471,31 @@ function semanticFindings(record) {
       } else {
         coveredModes.add(selectedMode);
         const profile = MODE_ROUTING_PROFILES.get(selectedMode);
+        const eligibleModes = WORK_PURPOSE_PROFILES.get(item.facts?.workPurpose);
+        if (!eligibleModes?.has(selectedMode)) {
+          findings.push(
+            issue(
+              'work_purpose_mode_ineligible',
+              `${item.id} work purpose ${item.facts?.workPurpose} excludes ${selectedMode}`,
+            ),
+          );
+        }
         for (const predicate of profile?.requiredDimensionPredicates || []) {
           if (!routingPredicateMatches(item.facts, predicate)) {
             findings.push(
               issue(
                 'selected_mode_predicate_mismatch',
                 `${item.id} selected ${selectedMode} but violates ${predicate}`,
+              ),
+            );
+          }
+        }
+        for (const disqualifier of profile?.disqualifiers || []) {
+          if (routingDisqualifierPresent(item, disqualifier)) {
+            findings.push(
+              issue(
+                'selected_mode_disqualified',
+                `${item.id} selected ${selectedMode} with ${disqualifier}`,
               ),
             );
           }
@@ -642,6 +712,7 @@ function main() {
   }
   let changedPaths = [];
   if (args.base) {
+    findings.push(...validateCandidateBase(args.base, path.resolve(args.repoRoot)));
     changedPaths = changedPathsFromGit(path.resolve(args.repoRoot), args.base, args.head);
     findings.push(...evaluateChangedPaths(changedPaths, SCOPE_POLICY, args.phase));
   }
@@ -673,5 +744,6 @@ module.exports = {
   computedDigest,
   evaluateChangedPaths,
   semanticFindings,
+  validateCandidateBase,
   validateScopePolicy,
 };
