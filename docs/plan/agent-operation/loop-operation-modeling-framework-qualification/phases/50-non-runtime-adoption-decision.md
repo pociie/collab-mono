@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-non-runtime-adoption-decision`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `framework-adoption-decision-owner`
 - Predecessor phase: `phase-40-unicode-and-model-based-regression`
 - Successor phase: `none`
@@ -24,11 +24,17 @@ testing, while authorizing no runtime integration.
 - exact candidate commits/trees and dependency versions are frozen;
 - all privacy, compatibility, architecture, authority, and maintenance evidence
   is available;
-- adoption and integration owners are distinct.
+- adoption and integration owners are distinct;
+- revision 1 review resources are terminal and settled through explicit
+  recovery after Orca rejected their lifecycle messages before effect;
+- revision 2 is owner/HITL-authorized only to close the exact revision 1
+  provenance, current-claim, ownership, cadence, rollback, boundary-language,
+  and validation-handoff findings.
 
 ## Inputs And Evidence
 
-- all predecessor transition records and exact candidates;
+- all predecessor transition records, exact candidates, trees, fingerprints,
+  and independent decisions from Phases 10-40;
 - responsibility contract and maintained reference;
 - graph/topology/policy/property reports and rollback proofs;
 - DDD boundary, test-layer, fixture/double, replay, flake, failure-clarity, and
@@ -52,7 +58,8 @@ testing, while authorizing no runtime integration.
 
 ## Allowed Task Kinds
 
-- one `decision_synthesizer` using immutable predecessor evidence;
+- one `decision_correction_owner` using immutable predecessor evidence and the
+  exact revision 1 review packet;
 - independent architecture, privacy, compatibility, maintenance, and authority
   reviewers;
 - transition-only work after owner acceptance and settlement.
@@ -74,7 +81,9 @@ review dispositions, owner decision, plan completion, and settlement.
 
 - every candidate responsibility has `adopt`, `narrow`, `defer`, or `reject`;
 - adopted responsibilities retain explicit owner, adapter boundary, version,
-  tests, rollback, and refresh trigger;
+  tests, safe rollback, refresh trigger, and review cadence;
+- every adopted or narrowed slice resolves exact predecessor commit, tree,
+  fingerprint, decision/transition refs, and accountable maintenance owner;
 - domain language and oracle ownership remain understandable without a
   framework, and framework types stay quarantined in adapters/tests;
 - selected tests have deterministic fresh fixtures, useful failure messages,
@@ -98,6 +107,37 @@ Require HITL for any residual privacy/authority risk, canonical-source
 migration, public contract change, waiver, dependency major-version exception,
 or request to authorize runtime integration.
 
+## Revision 1 Rejection And Revision 2 Resolution
+
+Revision 1 candidate `2e4a10b6dc97d2db863992f26a6c463cc8d68ac9`, tree
+`0dd33484639adc799f4fe8ffc48a019c2b6dda04`, and fingerprint
+`sha256:66181929479e74e8fc2e26a297f162c0cdb74c87726af89b60379e03ab85d99d`
+received one privacy/compatibility acceptance and two independent rejections.
+All candidate-scoped tests passed; rejection was caused by incomplete or stale
+decision evidence and maintenance language, not a product or runtime behavior
+failure.
+
+Revision 2 must:
+
+- bind the accepted Phase 10 responsibility/authority candidate and all Phase
+  10-40 trees, fingerprints, decisions, and completion transitions;
+- replace or explicitly historicize stale statements that still describe the
+  module, XState, direct fast-check, or the Unicode oracle as future/unselected;
+- name a maintenance owner and review cadence for each adopted or narrowed
+  responsibility;
+- define Unicode rollback as adapter/test-tool removal while retaining the
+  accepted domain profiles and privacy regressions, unless a separately
+  reviewed replacement profile is accepted on both supported Node minors;
+- qualify framework-import quarantine as a production domain/application rule,
+  while allowing Vitest only in test files;
+- publish the complete package, supported-runtime, plan, strict-link,
+  reference, format, diff, sensitive-content, and root validation handoff,
+  including clean-checkout setup assumptions and read-only review procedure.
+
+Changing dependency versions, source behavior, generated output, public
+surface, manifests, lockfiles, runtime integration, or the accepted Phase
+20-40 implementations is not an admissible revision 2 alternative.
+
 ## Worker Settlement
 
 All decision, review, dependency, generated-output, publication, source-claim,
@@ -105,15 +145,19 @@ and plan resources must be terminal and reconciled. Unknown is blocking.
 
 ## Validation
 
-Run the complete plan validation ladder, all package and property tests,
-generated drift, root typecheck/fitness, link/reference checks, sensitive-content
-inspection, and exact-candidate independent review.
+Run the complete plan validation ladder, all package and property tests on both
+supported Node minors, generated drift, root typecheck/fitness, link/reference
+checks, formatting and diff hygiene, sensitive-content inspection, exact
+predecessor identity resolution, begin/end clean checks, and exact-candidate
+independent review. Write-capable generator/build commands run only in the
+candidate owner checkout or an isolated validation checkout; read-only
+reviewers use committed content, no-write checks, or a disposable clone.
 
 ## Retry And Replan
 
-One final decision candidate is allowed. Rejection or material evidence change
-requires a new Phase 50 revision and HITL; no equivalent synthesis task is
-created.
+Revision 2 is the single owner/HITL-approved correction after revision 1.
+Another rejection or material evidence change stops completion and requires a
+new explicit owner/HITL decision; no equivalent synthesis task is created.
 
 ## Blocked External Policy
 
