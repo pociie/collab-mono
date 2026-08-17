@@ -1,0 +1,11 @@
+{
+  "projectName": "LoopOperationModeling",
+  "languages": [
+    {
+      "id": "loop-operation-model",
+      "grammar": "src/adapters/outbound/langium/loop-operation.langium",
+      "fileExtensions": [".loopop"]
+    }
+  ],
+  "out": "src/adapters/outbound/langium/generated"
+}

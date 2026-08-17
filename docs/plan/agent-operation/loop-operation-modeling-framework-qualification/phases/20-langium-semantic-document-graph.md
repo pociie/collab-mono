@@ -1,7 +1,7 @@
 # Phase 20: Langium Semantic Document Graph
 
 - Phase ID: `phase-20-langium-semantic-document-graph`
-- Plan status: `planned`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `1`
 - Owner: `operation-document-graph-owner`
@@ -11,6 +11,10 @@
 - Active attempt limit: `1`
 - Same-fingerprint retry limit: `1`
 - Phase rejection limit: `2`
+- Selected module: `apps/tools/loop-operation-modeling`
+- Selected package: `@collab/tool-loop-operation-modeling`
+- Package exposure: private CLI and package-local tests only; no public runtime
+  export
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 # Loop Operation Modeling Framework Qualification Roadmap
 
 - Plan ID: `loop-operation-modeling-framework-qualification`
-- Plan status: `active`
+- Plan status: `completed`
 - Owner: `loop-architecture-framework-qualification-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Accepted input commit: `789a4f3c136fd43a5d2a97c74dca3258dcb87f02`
@@ -25,11 +25,11 @@ advance, release, or reinterpret any of its phases.
 
 | Order | Phase                                | Contract                                                                                        | Plan status |
 | ----: | ------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------- |
-|    10 | responsibility and adoption fence    | [10-responsibility-and-adoption-fence.md](phases/10-responsibility-and-adoption-fence.md)       | selected    |
-|    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | planned     |
-|    30 | phase topology and policy separation | [30-phase-topology-and-policy-separation.md](phases/30-phase-topology-and-policy-separation.md) | planned     |
-|    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | planned     |
-|    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | planned     |
+|    10 | responsibility and adoption fence    | [10-responsibility-and-adoption-fence.md](phases/10-responsibility-and-adoption-fence.md)       | completed   |
+|    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | completed   |
+|    30 | phase topology and policy separation | [30-phase-topology-and-policy-separation.md](phases/30-phase-topology-and-policy-separation.md) | completed   |
+|    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | completed   |
+|    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | completed   |
 
 Only a digest-bound transition record may complete a phase and select the exact
 successor revision. A passing checker, generated AST, statechart, or framework
