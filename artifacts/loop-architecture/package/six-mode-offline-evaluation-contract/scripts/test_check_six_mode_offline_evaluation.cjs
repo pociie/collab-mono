@@ -250,6 +250,9 @@ test('ordinary web and repository-relative locators are not treated as local pat
     'https://[::1]/health',
     'https://example.com/search?next=/docs/start',
     'https://example.com/#/docs/start',
+    'https://example.com/reference/C:/docs/start',
+    'https://example.com/search?next=file:/docs/start',
+    'https://example.com/reference/a(b)/c',
     'docs/(draft)/example.md',
     '50%/50%',
     '(1)/2',
@@ -274,6 +277,74 @@ test('explicit local assignments inside HTTP tokens are rejected', () => {
   );
   redigest(record);
   assert.equal(ids(record).filter(value => value === 'absolute_local_path').length, 3);
+});
+
+test('composed URI and query spans do not hide later local locators', () => {
+  const localLocators = [
+    'https://example.com/docs,/Users/example/private',
+    'https://example.com/docs)/使用者/秘密',
+    'https://example.com/docs:path=/Users/example/private',
+    'https://example.com/docs,local=/workspace/private',
+    'query:next=/docs/start?local=/Users/example/private',
+    '/query:next=/docs/start',
+    '/pattern:/example/',
+  ];
+
+  for (const locator of localLocators) {
+    assert.ok(
+      containsAbsoluteLocalLocator(locator),
+      `expected composed local locator to be rejected: ${locator}`,
+    );
+  }
+});
+
+test('repository-relative prefixes do not hide punctuation-delimited local roots', () => {
+  const delimiters = Array.from({ length: 95 }, (_, index) =>
+    String.fromCharCode(index + 32),
+  ).filter(value => !/[A-Za-z0-9]/.test(value));
+
+  for (const delimiter of delimiters) {
+    const locator = `ref:docs/reference/example.md${delimiter}/Users/example/private`;
+    assert.ok(
+      containsAbsoluteLocalLocator(locator),
+      `expected repository-prefix local root after ${JSON.stringify(delimiter)} to be rejected`,
+    );
+  }
+
+  for (const locator of [
+    'ref:docs/reference/example.md:path=/Users/example/private',
+    'ref:docs/reference/example.md?local=/使用者/秘密',
+    'ref:docs/reference/example.md)/workspace/private',
+  ]) {
+    assert.ok(
+      containsAbsoluteLocalLocator(locator),
+      `expected repository-prefix local assignment to be rejected: ${locator}`,
+    );
+  }
+});
+
+test('regex literals with slash character classes remain compatible', () => {
+  for (const pattern of [
+    'pattern:/[/]/',
+    'regex: /[a/b]+/giu',
+    String.raw`pattern:/[\\/]/`,
+    String.raw`regex: /https?:\/\/[a-z/]+/i`,
+  ]) {
+    assert.equal(
+      containsAbsoluteLocalLocator(pattern),
+      false,
+      `expected regex literal to remain non-local: ${pattern}`,
+    );
+  }
+});
+
+test('single-backslash Windows roots and dispatch credentials are rejected', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push(String.raw`rooted at \Users\example\private`);
+  record.metrics.limitations.push('dispatch capability dcap_example-token_123');
+  redigest(record);
+  assert.ok(ids(record).includes('absolute_local_path'));
+  assert.ok(ids(record).includes('credential_value'));
 });
 
 test('runtime handle values are rejected from tracked content', () => {

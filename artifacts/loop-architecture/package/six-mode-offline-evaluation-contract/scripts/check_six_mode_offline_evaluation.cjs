@@ -337,13 +337,26 @@ function validateCandidateBase(base, repoRoot = REPOSITORY_ROOT, policy = SCOPE_
 }
 
 const URI_URL_SPAN_PATTERN = /(?:https?|profile):\/\/[^\s"'`]+/giu;
-const PATTERN_LITERAL_SPAN_PATTERN =
-  /(?:^|[^A-Za-z0-9])(?:pattern|regex)\s*:\s*\/(?:\\.|[^/\r\n])+\/[A-Za-z]*/giu;
-const QUERY_REFERENCE_SPAN_PATTERN =
-  /(?:^|[^A-Za-z0-9])query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*\/[^\s"'`,;]+/giu;
+const PATTERN_LITERAL_PREFIX_PATTERN = /(?:pattern|regex)\s*:\s*/giu;
+const QUERY_REFERENCE_PREFIX_PATTERN =
+  /query\s*:\s*(?:next|redirect|return|route|target)\s*=\s*/giu;
 const LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN =
-  /(?:[?&#;]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*$/iu;
-const TOKEN_BREAK_PATTERN = /[\s"'`,;]/u;
+  /(?:[?&#;,():]|^)(?:cwd|dir|directory|file|filepath|home|local|path|root|uri)\s*=\s*(?:file:)?\s*$/iu;
+const REPOSITORY_PREFIX_BREAK_PATTERN = /[\s"'`,;:?&#=\[\]{}<>|]/u;
+const KNOWN_LOCAL_ROOTS = new Set([
+  'etc',
+  'home',
+  'mnt',
+  'opt',
+  'private',
+  'root',
+  'tmp',
+  'users',
+  'var',
+  'workspace',
+  '사용자',
+  '使用者',
+]);
 
 function collectMatchSpans(value, pattern) {
   const spans = [];
@@ -354,8 +367,85 @@ function collectMatchSpans(value, pattern) {
   return spans;
 }
 
+function hasKeywordBoundary(value, index) {
+  return index === 0 || !/[A-Za-z0-9]/u.test(value[index - 1]);
+}
+
+function collectPatternLiteralSpans(value) {
+  const spans = [];
+  PATTERN_LITERAL_PREFIX_PATTERN.lastIndex = 0;
+  for (
+    let match = PATTERN_LITERAL_PREFIX_PATTERN.exec(value);
+    match;
+    match = PATTERN_LITERAL_PREFIX_PATTERN.exec(value)
+  ) {
+    if (!hasKeywordBoundary(value, match.index)) continue;
+    const start = PATTERN_LITERAL_PREFIX_PATTERN.lastIndex;
+    if (value[start] !== '/') continue;
+
+    let escaped = false;
+    let characterClass = false;
+    for (let index = start + 1; index < value.length; index += 1) {
+      const character = value[index];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (character === '\\') {
+        escaped = true;
+        continue;
+      }
+      if (character === '[' && !characterClass) {
+        characterClass = true;
+        continue;
+      }
+      if (character === ']' && characterClass) {
+        characterClass = false;
+        continue;
+      }
+      if (character !== '/' || characterClass) continue;
+
+      let end = index + 1;
+      while (/[A-Za-z]/u.test(value[end] || '')) end += 1;
+      spans.push({ start, end, kind: 'pattern' });
+      PATTERN_LITERAL_PREFIX_PATTERN.lastIndex = end;
+      break;
+    }
+  }
+  return spans;
+}
+
+function collectQueryReferenceSpans(value) {
+  const spans = [];
+  QUERY_REFERENCE_PREFIX_PATTERN.lastIndex = 0;
+  for (
+    let match = QUERY_REFERENCE_PREFIX_PATTERN.exec(value);
+    match;
+    match = QUERY_REFERENCE_PREFIX_PATTERN.exec(value)
+  ) {
+    if (!hasKeywordBoundary(value, match.index)) continue;
+    const start = QUERY_REFERENCE_PREFIX_PATTERN.lastIndex;
+    if (value[start] !== '/') continue;
+    let end = start + 1;
+    while (end < value.length && !/[\s"'`,;]/u.test(value[end])) end += 1;
+    spans.push({ start, end, kind: 'query' });
+  }
+  return spans;
+}
+
 function containingSpan(index, spans) {
   return spans.find(span => index >= span.start && index < span.end) || null;
+}
+
+function hasMatchOutsideSpans(value, pattern, spans) {
+  const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+  const globalPattern = new RegExp(pattern.source, flags);
+  for (let match = globalPattern.exec(value); match; match = globalPattern.exec(value)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    if (!spans.some(span => start < span.end && end > span.start)) return true;
+  }
+  return false;
 }
 
 function isNumericRatioSlash(value, index) {
@@ -369,27 +459,70 @@ function isDotRelativeSlash(value, index) {
   return /(?:^|[\s"'`(\[{=,:;])\.\.?$/u.test(value.slice(0, index));
 }
 
+function nextPathSegment(value, index) {
+  const match = value.slice(index + 1).match(/^([^/\\\s"'`?&#,;:()[\]{}<>|=]+)/u);
+  return match ? match[1].toLocaleLowerCase('en-US') : '';
+}
+
+function startsKnownLocalRoot(value, index) {
+  return KNOWN_LOCAL_ROOTS.has(nextPathSegment(value, index));
+}
+
+function parenthesesAreBalanced(value) {
+  let depth = 0;
+  for (const character of value) {
+    if (character === '(') depth += 1;
+    if (character === ')') depth -= 1;
+    if (depth < 0) return false;
+  }
+  return depth === 0;
+}
+
 function hasRepositoryRelativePrefix(value, index) {
   let start = index - 1;
-  while (start >= 0 && !TOKEN_BREAK_PATTERN.test(value[start])) start -= 1;
+  while (start >= 0 && !REPOSITORY_PREFIX_BREAK_PATTERN.test(value[start])) start -= 1;
   const prefix = value.slice(start + 1, index);
-  return prefix.includes('/') && !prefix.startsWith('/');
+  return (
+    prefix.includes('/') &&
+    !prefix.startsWith('/') &&
+    parenthesesAreBalanced(prefix) &&
+    /^[\p{L}\p{N}._@+()\/-]+$/u.test(prefix)
+  );
+}
+
+function isUriStructuralSlash(value, span, index) {
+  const separator = value.indexOf('://', span.start);
+  if (separator < span.start) return false;
+  if (index === separator + 1 || index === separator + 2) return true;
+  const firstPathSlash = value.indexOf('/', separator + 3);
+  return index === firstPathSlash;
+}
+
+function isComposedLocalUriSlash(value, span, index) {
+  if (isUriStructuralSlash(value, span, index)) return false;
+  const previous = index > 0 ? value[index - 1] : '';
+  return (
+    startsKnownLocalRoot(value, index) && previous !== '' && !/[\p{L}\p{N}?&#=]/u.test(previous)
+  );
 }
 
 function containsAbsoluteLocalLocator(value) {
+  const patternSpans = collectPatternLiteralSpans(value);
+  const uriSpans = collectMatchSpans(value, URI_URL_SPAN_PATTERN).map(span => ({
+    ...span,
+    kind: 'uri',
+  }));
+  const protectedSpans = [...patternSpans, ...uriSpans];
   if (
-    /(?:^|[^A-Za-z0-9])file:\/+[^\s"'`]*/iu.test(value) ||
-    /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u.test(value) ||
-    /(?:^|[^A-Za-z0-9])\\\\/u.test(value)
+    hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])file:\/+[^\s"'`]*/iu, protectedSpans) ||
+    hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])[A-Za-z]:[\\/]/u, protectedSpans) ||
+    hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])\\\\[^\\/\s"'`]+[\\/]/u, protectedSpans) ||
+    hasMatchOutsideSpans(value, /(?:^|[^A-Za-z0-9])\\(?!\\)[^\\/\s"'`]+[\\/]/u, protectedSpans)
   ) {
     return true;
   }
 
-  const uriSpans = collectMatchSpans(value, URI_URL_SPAN_PATTERN);
-  const nonLocalSpans = [
-    ...collectMatchSpans(value, PATTERN_LITERAL_SPAN_PATTERN),
-    ...collectMatchSpans(value, QUERY_REFERENCE_SPAN_PATTERN),
-  ];
+  const nonLocalSpans = [...patternSpans, ...collectQueryReferenceSpans(value)];
 
   for (let index = 0; index < value.length; index += 1) {
     if (value[index] !== '/') continue;
@@ -398,14 +531,26 @@ function containsAbsoluteLocalLocator(value) {
     if (uriSpan) {
       const prefix = value.slice(uriSpan.start, index);
       if (LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN.test(prefix)) return true;
+      if (isComposedLocalUriSlash(value, uriSpan, index)) return true;
       continue;
     }
-    if (containingSpan(index, nonLocalSpans)) continue;
+    const nonLocalSpan = containingSpan(index, nonLocalSpans);
+    if (nonLocalSpan) {
+      if (
+        nonLocalSpan.kind === 'query' &&
+        LOCAL_ASSIGNMENT_BEFORE_SLASH_PATTERN.test(value.slice(nonLocalSpan.start, index))
+      ) {
+        return true;
+      }
+      continue;
+    }
     if (isNumericRatioSlash(value, index) || isDotRelativeSlash(value, index)) continue;
 
     const previous = index > 0 ? value[index - 1] : '';
     if (previous === '/') return true;
     if (previous && /[\p{L}\p{N}]/u.test(previous)) continue;
+    if (previous === ')' && hasRepositoryRelativePrefix(value, index)) continue;
+    if (startsKnownLocalRoot(value, index)) return true;
     if (hasRepositoryRelativePrefix(value, index)) continue;
     return true;
   }
@@ -431,6 +576,14 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
     ) {
       findings.push(
         issue('runtime_handle_value', 'runtime handle value is prohibited', currentPath),
+      );
+    }
+    if (
+      typeof value === 'string' &&
+      /(?:^|[^A-Za-z0-9])dcap_[A-Za-z0-9_-]+(?:$|[^A-Za-z0-9_-])/.test(value)
+    ) {
+      findings.push(
+        issue('credential_value', 'dispatch capability credential is prohibited', currentPath),
       );
     }
     return findings;
