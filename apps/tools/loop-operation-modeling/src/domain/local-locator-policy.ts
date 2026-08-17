@@ -1,4 +1,7 @@
-import { UnicodeConnectionProfile } from './unicode-connection-profile.js';
+import {
+  UnicodeConnectionProfile,
+  UnicodePunctuationProfile,
+} from './unicode-connection-profile.js';
 
 export type LocatorClassification = 'prohibited_local_locator' | 'safe_non_local_reference';
 
@@ -64,6 +67,10 @@ export interface IdentifierContinuationPolicy {
   hasBoundaryBefore(value: string, index: number): boolean;
 }
 
+export interface HardTailPunctuationPolicy {
+  contains(character: string): boolean;
+}
+
 export class UnicodeIdentifierContinuationPolicy implements IdentifierContinuationPolicy {
   constructor(private readonly connectionProfile = new UnicodeConnectionProfile()) {}
 
@@ -76,7 +83,25 @@ export class UnicodeIdentifierContinuationPolicy implements IdentifierContinuati
   }
 }
 
+export class UnicodeHardTailPunctuationPolicy implements HardTailPunctuationPolicy {
+  constructor(
+    private readonly punctuationProfile = new UnicodePunctuationProfile(),
+    private readonly connectionProfile = new UnicodeConnectionProfile(),
+  ) {
+    Object.freeze(this);
+  }
+
+  contains(character: string): boolean {
+    return (
+      this.punctuationProfile.isPunctuation(character) &&
+      !this.connectionProfile.isConnected(character) &&
+      !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)
+    );
+  }
+}
+
 const defaultIdentifierContinuationPolicy = new UnicodeIdentifierContinuationPolicy();
+const defaultHardTailPunctuationPolicy = new UnicodeHardTailPunctuationPolicy();
 
 const collectSafeFileParameterSpans = (
   value: string,
@@ -245,6 +270,7 @@ const hasMatchOutsideSpans = (
   pattern: RegExp,
   spans: readonly ReferenceSpan[],
   identifierPolicy: IdentifierContinuationPolicy,
+  hardTailPunctuationPolicy: HardTailPunctuationPolicy,
 ): boolean => {
   const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
   const globalPattern = new RegExp(pattern.source, flags);
@@ -271,6 +297,7 @@ const hasMatchOutsideSpans = (
         containingUri.start,
         containingUri.end,
         identifierPolicy,
+        hardTailPunctuationPolicy,
       )
     ) {
       return true;
@@ -399,6 +426,7 @@ const isHardLocalTailBoundary = (
   spanStart: number,
   spanEnd: number,
   identifierPolicy: IdentifierContinuationPolicy,
+  hardTailPunctuationPolicy: HardTailPunctuationPolicy,
 ): boolean => {
   if (boundaryIndex < spanStart) return false;
   const { character, start } = codePointAtOrBefore(value, boundaryIndex);
@@ -410,7 +438,7 @@ const isHardLocalTailBoundary = (
   if (closingDelimiterPairs.has(character)) {
     return closingDelimiterIsUnmatched(value, start, spanStart);
   }
-  return /\p{P}/u.test(character) && !/[?&#=.:/!$'()*+@_~\-]/u.test(character);
+  return hardTailPunctuationPolicy.contains(character);
 };
 
 const startsAbsoluteLocatorSyntax = (value: string, index: number): boolean => {
@@ -456,6 +484,7 @@ const spanContainsComposedLocalTail = (
   span: ReferenceSpan,
   specificSafeSpans: readonly ReferenceSpan[],
   identifierPolicy: IdentifierContinuationPolicy,
+  hardTailPunctuationPolicy: HardTailPunctuationPolicy,
 ): boolean => {
   for (let index = span.start; index < span.end; index += 1) {
     if (!startsAbsoluteLocatorSyntax(value, index)) continue;
@@ -471,7 +500,16 @@ const spanContainsComposedLocalTail = (
     ) {
       return true;
     }
-    if (isHardLocalTailBoundary(value, index - 1, span.start, span.end, identifierPolicy)) {
+    if (
+      isHardLocalTailBoundary(
+        value,
+        index - 1,
+        span.start,
+        span.end,
+        identifierPolicy,
+        hardTailPunctuationPolicy,
+      )
+    ) {
       return true;
     }
   }
@@ -483,6 +521,7 @@ export class BoundedLocalLocatorPolicy {
     private readonly identifierPolicy: IdentifierContinuationPolicy = defaultIdentifierContinuationPolicy,
     private readonly spanScanner = new ReferenceSpanScanner(identifierPolicy),
     private readonly assignmentPolicy = new ExplicitLocalAssignmentPolicy(identifierPolicy),
+    private readonly hardTailPunctuationPolicy: HardTailPunctuationPolicy = defaultHardTailPunctuationPolicy,
   ) {}
 
   classify(value: string): LocatorDecision {
@@ -493,19 +532,33 @@ export class BoundedLocalLocatorPolicy {
       return new LocatorDecision('prohibited_local_locator', true);
     }
     if (
-      hasMatchOutsideSpans(value, /file:\/+[^\s"'`]*/iu, protectedSpans, this.identifierPolicy) ||
-      hasMatchOutsideSpans(value, /[A-Za-z]:[\\/]/u, protectedSpans, this.identifierPolicy) ||
+      hasMatchOutsideSpans(
+        value,
+        /file:\/+[^\s"'`]*/iu,
+        protectedSpans,
+        this.identifierPolicy,
+        this.hardTailPunctuationPolicy,
+      ) ||
+      hasMatchOutsideSpans(
+        value,
+        /[A-Za-z]:[\\/]/u,
+        protectedSpans,
+        this.identifierPolicy,
+        this.hardTailPunctuationPolicy,
+      ) ||
       hasMatchOutsideSpans(
         value,
         /\\\\[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
         this.identifierPolicy,
+        this.hardTailPunctuationPolicy,
       ) ||
       hasMatchOutsideSpans(
         value,
         /\\(?!\\)[^\\/\s"'`]+[\\/]/u,
         protectedSpans,
         this.identifierPolicy,
+        this.hardTailPunctuationPolicy,
       )
     ) {
       return new LocatorDecision('prohibited_local_locator', true);
@@ -514,14 +567,26 @@ export class BoundedLocalLocatorPolicy {
     const specificSafeSpans = [...fileParameters, ...patterns];
     if (
       uris.some(span =>
-        spanContainsComposedLocalTail(value, span, specificSafeSpans, this.identifierPolicy),
+        spanContainsComposedLocalTail(
+          value,
+          span,
+          specificSafeSpans,
+          this.identifierPolicy,
+          this.hardTailPunctuationPolicy,
+        ),
       )
     ) {
       return new LocatorDecision('prohibited_local_locator', true);
     }
     if (
       queries.some(span =>
-        spanContainsComposedLocalTail(value, span, specificSafeSpans, this.identifierPolicy),
+        spanContainsComposedLocalTail(
+          value,
+          span,
+          specificSafeSpans,
+          this.identifierPolicy,
+          this.hardTailPunctuationPolicy,
+        ),
       )
     ) {
       return new LocatorDecision('prohibited_local_locator', true);

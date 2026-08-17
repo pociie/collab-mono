@@ -101,6 +101,13 @@ point, 27-range delta. This keeps the same domain decision on Node 22.22.0 and
 22.23.1 without changing the repository runtime contract; the profile performs
 no normalization and remains a bounded identifier-continuation policy rather
 than a general Unicode or path framework.
+`UnicodePunctuationProfile` separately pins the one Unicode 17 punctuation
+addition over the supported Unicode 16 baseline. The injected
+`UnicodeHardTailPunctuationPolicy` combines that profile with the bounded URI-
+safe and connector exclusions; composed-tail scanners no longer query runtime
+`\p{P}` directly. The fixed 832-code-point hard-tail corpus plus colon/percent
+probes drives an exact 26,688-case four-wrapper/eight-locator privacy matrix on
+both supported Node minors.
 The direct `fast-check` adapter uses fixed seeds and optional replay paths;
 `@fast-check/vitest` is not installed because the existing runner already
 provides the required lifecycle and direct integration has the smaller

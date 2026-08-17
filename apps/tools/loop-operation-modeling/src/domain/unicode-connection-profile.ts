@@ -10,6 +10,15 @@ export interface UnicodeConnectionProfileSnapshot {
   readonly normalization: 'none';
 }
 
+export interface UnicodePunctuationProfileSnapshot {
+  readonly revision: 'unicode-punctuation/v1';
+  readonly unicodeVersion: '17.0.0';
+  readonly supportedRuntimeBaseline: '16.0.0';
+  readonly deltaCodePointCount: 1;
+  readonly deltaRangeCount: 1;
+  readonly category: 'punctuation';
+}
+
 export type UnicodeCodePointRange = readonly [start: number, end: number];
 
 const unicodeRange = (start: number, end: number): UnicodeCodePointRange =>
@@ -23,6 +32,7 @@ const connectionCategories = Object.freeze([
 ] as const);
 
 const unicodeConnectionPattern = /^[\p{L}\p{M}\p{N}\p{Pc}]$/u;
+const unicodePunctuationPattern = /^\p{P}$/u;
 
 // Unicode 17 L/M/N/Pc additions over the supported Node 22.22 Unicode 16
 // baseline, compacted into contiguous union ranges from DerivedGeneralCategory.
@@ -57,10 +67,19 @@ export const unicode17IdentifierContinuationDeltaRanges: readonly UnicodeCodePoi
     unicodeRange(0x323b0, 0x33479),
   ]);
 
+// Unicode 17 punctuation addition over the supported Node 22.22 Unicode 16
+// baseline, derived from UnicodeData and DerivedGeneralCategory.
+export const unicode17PunctuationDeltaRanges: readonly UnicodeCodePointRange[] = Object.freeze([
+  unicodeRange(0x10ed0, 0x10ed0),
+]);
+
 const isUnicode17DeltaCodePoint = (codePoint: number): boolean =>
   unicode17IdentifierContinuationDeltaRanges.some(
     ([start, end]) => codePoint >= start && codePoint <= end,
   );
+
+const isUnicode17PunctuationDeltaCodePoint = (codePoint: number): boolean =>
+  unicode17PunctuationDeltaRanges.some(([start, end]) => codePoint >= start && codePoint <= end);
 
 export class UnicodeConnectionProfile {
   constructor() {
@@ -85,6 +104,32 @@ export class UnicodeConnectionProfile {
       deltaRangeCount: 27,
       categories: Object.freeze([...connectionCategories]),
       normalization: 'none',
+    });
+  }
+}
+
+export class UnicodePunctuationProfile {
+  constructor() {
+    Object.freeze(this);
+  }
+
+  isPunctuation(character: string): boolean {
+    if ([...character].length !== 1) return false;
+    const codePoint = character.codePointAt(0);
+    return (
+      unicodePunctuationPattern.test(character) ||
+      (codePoint !== undefined && isUnicode17PunctuationDeltaCodePoint(codePoint))
+    );
+  }
+
+  snapshot(): UnicodePunctuationProfileSnapshot {
+    return Object.freeze({
+      revision: 'unicode-punctuation/v1',
+      unicodeVersion: '17.0.0',
+      supportedRuntimeBaseline: '16.0.0',
+      deltaCodePointCount: 1,
+      deltaRangeCount: 1,
+      category: 'punctuation',
     });
   }
 }

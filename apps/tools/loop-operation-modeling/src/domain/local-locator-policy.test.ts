@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   BoundedLocalLocatorPolicy,
   ExplicitLocalAssignmentPolicy,
+  type HardTailPunctuationPolicy,
   type IdentifierContinuationPolicy,
   LocatorDecision,
   ReferenceSpan,
   ReferenceSpanScanner,
+  UnicodeHardTailPunctuationPolicy,
   UnicodeIdentifierContinuationPolicy,
 } from './local-locator-policy.js';
 
@@ -95,6 +97,61 @@ describe('BoundedLocalLocatorPolicy', () => {
     'query:next=/docs?cwd:/Users/example/private',
   ])('prohibits the bounded actual or composed local locator %s', value => {
     expect(policy.classify(value).snapshot()).toEqual(prohibitedSnapshot);
+  });
+
+  it('retains Unicode 17 punctuation-delimited local tails on the Unicode 16 baseline', () => {
+    const boundary = '\u{10ed0}';
+    const wrappers = [
+      'https://host/docs?next=file:/docs/start',
+      'profile://host/docs?next=file:/docs/start',
+    ];
+    const locators = [
+      '/arbitrary-root/private',
+      '/任意/秘密',
+      'C:/arbitrary-root/private',
+      String.raw`C:\arbitrary-root\private`,
+      String.raw`\arbitrary-root\private`,
+      '//server/share/private',
+    ];
+
+    let checked = 0;
+    for (const wrapper of wrappers) {
+      for (const locator of locators) {
+        expect(policy.classify(`${wrapper}${boundary}${locator}`).prohibited).toBe(true);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(12);
+  });
+
+  it('uses an immutable Unicode hard-tail punctuation policy', () => {
+    const punctuationPolicy = new UnicodeHardTailPunctuationPolicy();
+    expect(punctuationPolicy.contains('\u{10ed0}')).toBe(true);
+    expect(punctuationPolicy.contains('‿')).toBe(false);
+    expect(punctuationPolicy.contains('/')).toBe(false);
+    expect(Object.isFrozen(punctuationPolicy)).toBe(true);
+  });
+
+  it('delegates composed URI tails to the injected hard-tail punctuation owner', () => {
+    const calls: string[] = [];
+    const punctuationPolicy: HardTailPunctuationPolicy = {
+      contains(character) {
+        calls.push(character);
+        return character === '^';
+      },
+    };
+    const locatorPolicy = new BoundedLocalLocatorPolicy(
+      undefined,
+      undefined,
+      undefined,
+      punctuationPolicy,
+    );
+
+    expect(
+      locatorPolicy.classify('https://host/docs?next=file:/docs/start^/arbitrary-root/private')
+        .prohibited,
+    ).toBe(true);
+    expect(calls).toContain('^');
   });
 
   it.each([

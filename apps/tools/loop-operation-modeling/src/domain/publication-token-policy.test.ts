@@ -6,7 +6,11 @@ import {
   UnicodeConnectionProfile,
   type RuntimeTokenClassification,
 } from './publication-token-policy.js';
-import { unicode17IdentifierContinuationDeltaRanges } from './unicode-connection-profile.js';
+import {
+  UnicodePunctuationProfile,
+  unicode17IdentifierContinuationDeltaRanges,
+  unicode17PunctuationDeltaRanges,
+} from './unicode-connection-profile.js';
 
 class RuntimeTokenScenarioBuilder {
   #prefix = 'term';
@@ -97,6 +101,41 @@ describe('UnicodeConnectionProfile', () => {
       previousEnd = end;
     }
     expect(checked).toBe(4_699);
+  });
+});
+
+describe('UnicodePunctuationProfile', () => {
+  it('pins the Unicode 17 punctuation delta over the supported Unicode 16 baseline', () => {
+    const profile = new UnicodePunctuationProfile();
+    const snapshot = profile.snapshot();
+
+    expect(profile.isPunctuation('\u{10ed0}')).toBe(true);
+    expect(profile.isPunctuation('A')).toBe(false);
+    expect(snapshot).toEqual({
+      revision: 'unicode-punctuation/v1',
+      unicodeVersion: '17.0.0',
+      supportedRuntimeBaseline: '16.0.0',
+      deltaCodePointCount: 1,
+      deltaRangeCount: 1,
+      category: 'punctuation',
+    });
+    expect(Object.isFrozen(profile)).toBe(true);
+    expect(Object.isFrozen(snapshot)).toBe(true);
+    expect(Object.isFrozen(unicode17PunctuationDeltaRanges)).toBe(true);
+    expect(unicode17PunctuationDeltaRanges.every(Object.isFrozen)).toBe(true);
+  });
+
+  it('keeps the complete Unicode 17 punctuation count stable across supported runtimes', () => {
+    const profile = new UnicodePunctuationProfile();
+    let checked = 0;
+    for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
+      if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
+        codePoint = 0xdfff;
+        continue;
+      }
+      if (profile.isPunctuation(String.fromCodePoint(codePoint))) checked += 1;
+    }
+    expect(checked).toBe(856);
   });
 });
 

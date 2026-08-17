@@ -3,6 +3,7 @@
 - Status: `candidate`
 - Scope: `offline_test_only`
 - Domain profile: `unicode-connection/v1`
+- Punctuation profile: `unicode-punctuation/v1`
 - Locator profile: `bounded-local-locator/v2`
 - fast-check version: `4.9.0`
 - Held checker commit: `789a4f3c136fd43a5d2a97c74dca3258dcb87f02`
@@ -26,6 +27,7 @@ boundary, or held-checker comparison. Rollback removes the test adapter and
 | Concern                       | Owner                                      | Tool role                                                        | Excluded inference                                |
 | ----------------------------- | ------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
 | Unicode connection categories | `UnicodeConnectionProfile` domain value    | generated characters exercise the profile                        | generator output cannot define a category         |
+| Unicode hard-tail punctuation | `UnicodePunctuationProfile` domain value   | fixed corpus exercises punctuation boundaries                    | runtime Unicode data cannot weaken privacy        |
 | opaque-handle privacy         | `ComposedRuntimeTokenPolicy` domain policy | properties explore prefix/core/tail combinations                 | a passing property does not authorize publication |
 | bounded locator privacy       | `BoundedLocalLocatorPolicy` domain policy  | typed spans and fixed cases cover local forms and composed tails | this bounded model is not a general sanitizer     |
 | reference-span parsing        | `ReferenceSpanScanner` domain service      | identifies URI, query, and regex ranges without hiding content   | a span is not an approval or privacy decision     |
@@ -62,6 +64,14 @@ numbers). The range projection was derived from Unicode 17
 output. Both publication-token and locator-boundary policies compose this same
 profile, so a Node minor's bundled Unicode database cannot silently change the
 domain decision.
+
+`unicode-punctuation/v1` applies the same stability rule to general-category
+`Punctuation`. Unicode 17 adds one punctuation code point over Unicode 16,
+`U+10ED0` (`Po`). The domain profile supplements the runtime predicate with
+that source-backed, deeply immutable delta, producing exactly 856 punctuation
+code points and 832 hard-tail punctuation code points on both supported Node
+minors. URI-safe punctuation and connector punctuation remain excluded by the
+bounded hard-tail policy.
 
 ## Deterministic Property Receipts
 
@@ -194,6 +204,19 @@ exhaustive range test verifies every pinned delta decision. This correction
 does not change `.nvmrc`, engine constraints, manifests, lockfiles, CI, the
 held checker, or any runtime integration surface.
 
+Revision 9 closes the remaining runtime-dependent privacy branch discovered by
+the revision 8 privacy reviewer. The composed-tail policy previously called
+runtime `\p{P}` directly, so Node 22.22.0 did not recognize Unicode 17
+`U+10ED0` and missed 12 HTTP/profile local-tail cases. A separate immutable
+`UnicodePunctuationProfile` now owns general punctuation, while
+`UnicodeHardTailPunctuationPolicy` owns the bounded exclusions and is injected
+into every direct/span composed-tail decision. The adapter builds a fixed
+832-code-point hard-tail corpus by supplementing the runtime enumeration and
+then tests 834 boundaries (the corpus plus explicit colon and percent) across
+four wrappers and eight locator forms: exactly 26,688 domain decisions on both
+supported Node minors. Two sanitized fixtures retain the minimized HTTP and
+profile failures; held-checker differences remain comparison evidence only.
+
 The compatible matrix retains repository-relative references, numeric ratios,
 dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
 literals, and ordinary `http`, `https`, `profile`, and query references using
@@ -216,3 +239,5 @@ state.
 
 Primary Unicode source observed 2026-08-18:
 [Unicode 17 Derived General Category](https://www.unicode.org/Public/17.0.0/ucd/extracted/DerivedGeneralCategory.txt).
+The minimized punctuation delta is also bound to
+[Unicode 17 UnicodeData](https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt).

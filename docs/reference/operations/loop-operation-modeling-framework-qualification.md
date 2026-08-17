@@ -90,7 +90,7 @@ runtime integration.
 | `claim:omf:xstate-topology-only`        | external and local | inference        | phase-topology adapter           | primary external and owner documents   | advisory    | current at XState v5                    | owner-only           | XState is qualified for legal phase topology, pure transition calculation, and graph-based tests without actors, invocation, timers, persistence, or effects.                                  | high       | `source:xstate:transitions`, `source:xstate:guards`, `source:xstate:testing`, `source:local:phase-protocol`   |
 | `claim:omf:domain-policy-ownership`     | local              | decision-context | domain and application owners    | engineering and loop owner documents   | normative   | current                                 | prohibited           | Phase admissibility, authority, approval, settlement, and freshness remain framework-independent domain policies; adapters only project or consume their decisions.                            | high       | `source:local:module-model`, `source:local:eom`, `source:local:harness-phase`                                 |
 | `claim:omf:json-schema-retained`        | local              | decision-context | interchange-contract owner       | existing package contracts             | advisory    | review on schema strategy change        | owner-only           | JSON Schema remains the interchange shape boundary; Langium and XState must not become the only format validator.                                                                              | high       | `source:local:harness-schemas`, `source:local:six-mode-schema`                                                |
-| `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited           | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection profile; that policy needs an explicit versioned domain oracle and positive/negative tests.       | high       | `source:langium:grammar`, `source:unicode:derived-general-category-17`, `source:local:six-mode-checker`       |
+| `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited           | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection or punctuation profile; those policies need explicit versioned domain oracles and tests.          | high       | `source:langium:grammar`, `source:unicode:derived-general-category-17`, `source:unicode:unicode-data-17`      |
 | `claim:omf:policy-engines-deferred`     | external and local | decision-context | authority-policy owner           | primary external and engineering owner | advisory    | revisit on accepted policy-runtime need | owner-only           | Cedar, OPA, and Temporal are not selected for this qualification because their authorization/policy/runtime responsibilities exceed or duplicate the bounded non-runtime need.                 | medium     | `source:cedar:authorization`, `source:opa:overview`, `source:temporal:overview`, `source:local:runtime-fence` |
 | `claim:omf:qualification-not-adoption`  | local              | observation      | adoption owner                   | selected plan                          | informative | Phase 10 candidate                      | allowed after review | Langium and XState are qualified for bounded offline spikes, not yet selected for repository-wide or runtime adoption.                                                                         | high       | `source:local:qualification-plan`                                                                             |
 | `claim:omf:ddd-test-oracle`             | external and local | inference        | domain and test owners           | DDD reference and owner documents      | normative   | current                                 | prohibited           | Domain objects and policies own invariants and expected semantics; runners, generators, statecharts, parsers, mocks, and fixtures may observe or exercise them but cannot define them.         | high       | `source:ddd:reference`, `source:local:module-model`, `source:local:domain-tests`                              |
@@ -224,6 +224,9 @@ External primary sources observed through 2026-08-18:
   [Unicode 17 Derived General Category](https://www.unicode.org/Public/17.0.0/ucd/extracted/DerivedGeneralCategory.txt)
   is the primary category source for the pinned Unicode 17 `L/M/N/Pc` delta
   over the repository's supported Unicode 16 runtime baseline.
+- `source:unicode:unicode-data-17`:
+  [Unicode 17 UnicodeData](https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt)
+  classifies the single Unicode 17 punctuation addition `U+10ED0` as `Po`.
 - `source:testing:doubles`: [Test Double](https://martinfowler.com/bliki/TestDouble.html),
   [Object Mother](https://martinfowler.com/bliki/ObjectMother.html), and
   [Contract Test](https://martinfowler.com/bliki/ContractTest.html) provide the
@@ -367,6 +370,17 @@ not alter `.nvmrc`, engines, manifests, lockfiles, CI, the held checker, public
 exports, or runtime integration. Direct fast-check remains a test adapter;
 Vitest remains the runner and the domain profile remains the oracle.
 
+Revision 8 stabilized connection categories but its independent privacy lane
+found that composed-tail punctuation still depended on runtime `\p{P}`.
+`U+10ED0` is `Po` in Unicode 17 and unassigned in the Unicode 16 baseline,
+causing 12 privacy misses on Node 22.22.0. Revision 9 adds the provider-neutral
+`unicode-punctuation/v1` profile and injects a bounded hard-tail punctuation
+policy into direct and span-based locator decisions. The fixed corpus contains
+exactly 856 punctuation code points, 832 hard-tail values, and—with colon and
+percent probes—26,688 four-wrapper/eight-locator decisions on both supported
+Node minors. Two sanitized minimized fixtures retain the failure without
+changing the runtime, held checker, or public package boundary.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -488,3 +502,9 @@ authorize runtime integration.
   Revision 8 pins the complete Unicode 17 `L/M/N/Pc` delta in one domain
   profile and requires exact cross-minor parity without changing the runtime
   contract; exact-candidate review remains required.
+- 2026-08-18: Phase 40 revision 8 passed connection compatibility but its
+  privacy lane found one Unicode 17 punctuation addition absent from the lower
+  runtime table. Revision 9 moves punctuation to a versioned domain profile,
+  fixes the 832/26,688 corpora, and retains the minimized failures for
+  cross-minor independent revalidation; runtime integration remains
+  prohibited.

@@ -122,6 +122,26 @@
       "value": "regex: /https?:\\/\\/[a-z/]+/i",
       "expectedProhibited": false,
       "expectedHeldProhibited": false
+    },
+    {
+      "id": "unicode-17-punctuation-http-posix-tail",
+      "value": "https://host/docs?next=file:/docs/start𐻐/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false,
+      "expectedHeldProhibitedByUnicodeVersion": {
+        "16.0": false,
+        "17.0": true
+      }
+    },
+    {
+      "id": "unicode-17-punctuation-profile-drive-tail",
+      "value": "profile://host/docs?next=file:/docs/start𐻐C:\\arbitrary-root\\private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false,
+      "expectedHeldProhibitedByUnicodeVersion": {
+        "16.0": false,
+        "17.0": true
+      }
     }
   ]
 }

@@ -61,6 +61,7 @@ interface LocatorRegressionFixture {
     readonly value: string;
     readonly expectedProhibited: boolean;
     readonly expectedHeldProhibited: boolean;
+    readonly expectedHeldProhibitedByUnicodeVersion?: Readonly<Record<string, boolean>>;
   }[];
 }
 
@@ -118,7 +119,7 @@ const unicodeConnectorPunctuation = Object.freeze([
   '＿',
 ]);
 const unicodeHardTailPunctuation = (() => {
-  const punctuation: string[] = [];
+  const punctuation = new Set<string>();
   for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
     if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
       codePoint = 0xdfff;
@@ -130,10 +131,11 @@ const unicodeHardTailPunctuation = (() => {
       !/\p{Pc}/u.test(character) &&
       !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)
     ) {
-      punctuation.push(character);
+      punctuation.add(character);
     }
   }
-  return Object.freeze(punctuation);
+  punctuation.add('\u{10ed0}');
+  return Object.freeze([...punctuation]);
 })();
 
 describe('fast-check publication-token adapter', () => {
@@ -234,8 +236,14 @@ describe('held six-mode checker comparison adapter', () => {
       expect(locatorPolicy.classify(example.value).prohibited, example.id).toBe(
         example.expectedProhibited,
       );
+      const runtimeUnicodeVersion = process.versions.unicode;
+      const expectedHeldProhibited =
+        (runtimeUnicodeVersion === undefined
+          ? undefined
+          : example.expectedHeldProhibitedByUnicodeVersion?.[runtimeUnicodeVersion]) ??
+        example.expectedHeldProhibited;
       expect(heldChecker.containsAbsoluteLocalLocator(example.value), example.id).toBe(
-        example.expectedHeldProhibited,
+        expectedHeldProhibited,
       );
     }
     const mutableCopy = first as unknown as { examples: { id: string }[] };
@@ -277,29 +285,40 @@ describe('held six-mode checker comparison adapter', () => {
   });
 
   it('exhaustively preserves Unicode punctuation-delimited local-tail privacy', () => {
-    const prefixes = ['https://example.com/docs', 'profile://example/docs', 'query:next=/docs'];
-    const tails = [
-      '/arbitrary/root',
-      '/任意/秘密',
-      'file:/arbitrary/root',
-      'C:/arbitrary/root',
-      String.raw`C:\arbitrary\root`,
-      String.raw`\arbitrary\root`,
-      String.raw`\\server\share\root`,
-      '//server/share/root',
+    const prefixes = [
+      'next=file:/docs/start',
+      'https://host/docs?next=file:/docs/start',
+      'profile://host/docs?next=file:/docs/start',
+      'query:next=/docs?next=file:/docs/start',
     ];
+    const tails = [
+      '/arbitrary-root/private',
+      '/任意/秘密',
+      'file:/arbitrary-root/private',
+      'C:/arbitrary-root/private',
+      String.raw`C:\arbitrary-root\private`,
+      String.raw`\arbitrary-root\private`,
+      String.raw`\\server\share\private`,
+      '//server/share/private',
+    ];
+    const boundaries = [...unicodeHardTailPunctuation, ':', '%'];
     let checked = 0;
-    for (const punctuation of unicodeHardTailPunctuation) {
+    let heldGapCount = 0;
+    for (const punctuation of boundaries) {
       for (const prefix of prefixes) {
         for (const tail of tails) {
           const value = `${prefix}${punctuation}${tail}`;
           expect(locatorPolicy.classify(value).prohibited, value).toBe(true);
-          expect(heldChecker.containsAbsoluteLocalLocator(value), value).toBe(true);
+          if (!heldChecker.containsAbsoluteLocalLocator(value)) heldGapCount += 1;
           checked += 1;
         }
       }
     }
-    expect(checked).toBe(unicodeHardTailPunctuation.length * prefixes.length * tails.length);
+    expect(unicodeHardTailPunctuation).toHaveLength(832);
+    expect(checked).toBe(26_688);
+    const baselineHeldGaps = 16;
+    const unicode17DeltaHeldGaps = /\p{P}/u.test('\u{10ed0}') ? 0 : 16;
+    expect(heldGapCount).toBe(baselineHeldGaps + unicode17DeltaHeldGaps);
   });
 
   it('shrinks and replays the composed local-tail boundary without owning its oracle', () => {
