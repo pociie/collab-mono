@@ -7,10 +7,10 @@
 - Status: `current`
 - Scope: `request ingress, UI projection, prompt delivery, conflict handling and objective adjustment when several user sessions can observe one engineering worktree`
 - Owners: `agent-operation, runtime-session, worktree-lifecycle and loop-architecture owners`
-- Tags: `worktree, multi-session, prompt-ingress, ownership, conflict, replan, objective-change, private-overlay, generation-baton, UI, orchestration`
+- Tags: `worktree, multi-session, prompt-ingress, ownership, conflict, replan, objective-change, private-overlay, git-object-type, generation-baton, UI, orchestration`
 - Last reviewed: `2026-08-18`
 - Review cadence: `90 days or on Orca, Codex, runtime-session, worktree, objective-change or prompt-contract behavior change`
-- Content revision: `worktree-multi-session-request-coordination/v8`
+- Content revision: `worktree-multi-session-request-coordination/v9`
 
 ## Summary
 
@@ -42,6 +42,14 @@ fast-forward revision, deterministic three-way rebase revision, stale record,
 or conflict. Applying an eligible overlay still requires a newly acquired live
 write generation and a new immutable review subject.
 
+Git object-ID shape is not repository object semantics. A full 40- or 64-hex
+identifier may be structurally valid while missing from the selected repository
+or naming the wrong direct object type. Shared base/target commits, trees, paths,
+and governing contracts require exact repository type and tree-membership
+checks. A private desired post-image is different: it may remain outside the
+shared object database, so its blob derivation and provenance stay private-
+adapter evidence and cannot be inferred from its identifier shape.
+
 ## Scope And Applicability
 
 Use this page when a user opens multiple Orca/Codex sessions in one worktree,
@@ -56,75 +64,82 @@ remain authoritative.
 
 ## Knowledge Claims
 
-| Claim ID                              | Kind           | Statement                                                                                                                                                                                                                | Confidence  | Source refs                                                                                                     |
-| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `claim:wrc:terminal-not-owner`        | owner-decision | Terminal and chat counts are projections; a canonical session/assignment claim identifies the writer.                                                                                                                    | high        | `source:local:runtime-session`, `source:local:shared-worktree`, `source:local:baseline-2026-08-14`              |
-| `claim:wrc:intent-control-plane`      | owner-decision | Requests are versioned intent advertisements; received, selected, dispatched and observed states remain separate, and only the selected revision is propagated.                                                          | high        | `source:network:control-plane`, `source:local:request-contract`                                                 |
-| `claim:wrc:private-candidate-writers` | owner-decision | Multiple sessions may prepare changes for one logical worktree only through private candidates or an enforced write broker; one owner promotes the physical checkout.                                                    | high        | `source:network:control-plane`, `source:local:shared-worktree`                                                  |
-| `claim:wrc:conflict-dimensions`       | inference      | Safe admission compares read/write path ancestry, semantic dependencies, mutable resources, generated outputs, contracts and objectives; disjoint output paths alone are insufficient.                                   | high        | `source:network:control-plane`, `source:local:shared-worktree`, `source:local:active-impact`                    |
-| `claim:wrc:objective-before-dispatch` | owner-decision | A request entering a dedicated-loop worktree must be classified against the current objective revision before source-writing dispatch.                                                                                   | high        | `source:local:active-impact`, `source:local:objective-change`, `source:local:request-contract`                  |
-| `claim:wrc:prompt-envelope`           | owner-decision | Prompt transport binds an instruction digest and refs to objective, plan, target and assignment; delivery and acknowledgement are different receipts, and tracked artifacts exclude prompt bodies and private reasoning. | high        | `source:local:prompt-contract`, `source:local:objective-change`                                                 |
-| `claim:wrc:parallel-shape`            | fact/inference | Parallel agents fit independent, context-heavy or read-heavy work; same-checkout writers require stronger controls than the worktree/branch/VM isolation used by commercial products.                                    | high        | `source:openai:subagents`, `source:openai:multi-agent`, `source:commercial:parallel-workspaces`                 |
-| `claim:wrc:propagation-freshness`     | inference      | Intent propagation binds originator, monotonic sequence, revision replacement/withdrawal and visited coordinator path; latest timestamp does not establish selection or freshness.                                       | high        | `source:network:control-plane`                                                                                  |
-| `claim:wrc:equivalent-rebase`         | owner-decision | Automatic rebase/retry is limited to a recomputation whose intended delta and acceptance result are unchanged; other stale candidates require replan.                                                                    | high        | `source:network:control-plane`                                                                                  |
-| `claim:wrc:global-command-owner`      | owner-decision | Git index/ref operations, dependency graph mutation, generation, migration and root formatting stay with one integration owner even when edit paths are disjoint.                                                        | high        | `source:local:shared-worktree`, `source:commercial:parallel-workspaces`                                         |
-| `claim:wrc:event-fan-in`              | inference      | A coordinator with bounded read-only fan-out and one event-driven fan-in is more observable than ad hoc terminal prompting, provided the coordinator does not become source authority.                                   | high        | `source:local:event-supervision`, `source:openai:subagents`                                                     |
-| `claim:wrc:ui-canonical-card`         | inference      | A useful UI leads with objective revision, writer/claims, conflict decision, next authority, freshness and causal events; terminal panes are drill-down evidence.                                                        | medium-high | `source:local:baseline-2026-08-14`, `source:local:request-contract`, `source:openai:subagents`                  |
-| `claim:wrc:convergence-completion`    | owner-decision | Completion requires selected intent, dispatched assignments, promoted repository state and operational evidence to converge after obsolete assignments are withdrawn.                                                    | high        | `source:network:control-plane`, `source:local:event-supervision`                                                |
-| `claim:wrc:typed-graph-projections`   | owner-decision | Dependency, conflict, propagation, causal, capability and provenance edges remain separate revision-bound projections; graph algorithms cannot change their authority semantics.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
-| `claim:wrc:conflict-component-wave`   | owner-decision | Connected conflict components bound replan scope, while deterministic coloring may propose capacity-bounded conflict-free candidate waves that still require ordinary admission.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
-| `claim:wrc:physical-write-baton`      | owner-decision | One physical checkout has one current writer; every write binds a monotonic generation, assignment revision, scope and baseline, and stale generations fail before mutation.                                             | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
-| `claim:wrc:immutable-review-subject`  | owner-decision | Writer release freezes commit/tree/scope/generation and validation evidence; review requires zero active writers plus closed validator eligibility and binds only that exact subject.                                    | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
-| `claim:wrc:event-driven-baton-wake`   | owner-decision | A blocked writer wakes only on a named generation, predecessor, owner, capacity, parent-settlement or target-revalidation event, then reruns admission; wake is not authority.                                           | high        | `source:local:event-supervision`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17` |
-| `claim:wrc:overlay-not-live-writer`   | owner-decision | A private-overlay preparer may mutate only assignment-private materialization; it is not an additional physical-checkout writer and cannot fall back to a shared-checkout write.                                         | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
-| `claim:wrc:overlay-exact-binding`     | owner-decision | Overlay evidence binds exact base commit/tree, path/blob state, read/write sets, semantic domains, governing contracts and an opaque locator plus content digest; unknown or drifted evidence fails closed.              | high        | `source:local:private-overlay-plan`, `source:local:prompt-contract`                                             |
-| `claim:wrc:overlay-reobserve-promote` | owner-decision | After live-writer settlement, deterministic re-observation chooses no-op, fast-forward, stale, three-way rebase or conflict; promotion requires a newly acquired generation, full revalidation and new immutable review. | high        | `source:local:private-overlay-plan`, `source:local:generation-baton-v1`                                         |
-| `claim:wrc:path-lease-future`         | owner-decision | Disjoint live physical-checkout writers require a separately designed, admitted and activated path-lease capability; private-overlay evidence never enables them implicitly.                                             | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
+| Claim ID                               | Kind           | Statement                                                                                                                                                                                                                | Confidence  | Source refs                                                                                                     |
+| -------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `claim:wrc:terminal-not-owner`         | owner-decision | Terminal and chat counts are projections; a canonical session/assignment claim identifies the writer.                                                                                                                    | high        | `source:local:runtime-session`, `source:local:shared-worktree`, `source:local:baseline-2026-08-14`              |
+| `claim:wrc:intent-control-plane`       | owner-decision | Requests are versioned intent advertisements; received, selected, dispatched and observed states remain separate, and only the selected revision is propagated.                                                          | high        | `source:network:control-plane`, `source:local:request-contract`                                                 |
+| `claim:wrc:private-candidate-writers`  | owner-decision | Multiple sessions may prepare changes for one logical worktree only through private candidates or an enforced write broker; one owner promotes the physical checkout.                                                    | high        | `source:network:control-plane`, `source:local:shared-worktree`                                                  |
+| `claim:wrc:conflict-dimensions`        | inference      | Safe admission compares read/write path ancestry, semantic dependencies, mutable resources, generated outputs, contracts and objectives; disjoint output paths alone are insufficient.                                   | high        | `source:network:control-plane`, `source:local:shared-worktree`, `source:local:active-impact`                    |
+| `claim:wrc:objective-before-dispatch`  | owner-decision | A request entering a dedicated-loop worktree must be classified against the current objective revision before source-writing dispatch.                                                                                   | high        | `source:local:active-impact`, `source:local:objective-change`, `source:local:request-contract`                  |
+| `claim:wrc:prompt-envelope`            | owner-decision | Prompt transport binds an instruction digest and refs to objective, plan, target and assignment; delivery and acknowledgement are different receipts, and tracked artifacts exclude prompt bodies and private reasoning. | high        | `source:local:prompt-contract`, `source:local:objective-change`                                                 |
+| `claim:wrc:parallel-shape`             | fact/inference | Parallel agents fit independent, context-heavy or read-heavy work; same-checkout writers require stronger controls than the worktree/branch/VM isolation used by commercial products.                                    | high        | `source:openai:subagents`, `source:openai:multi-agent`, `source:commercial:parallel-workspaces`                 |
+| `claim:wrc:propagation-freshness`      | inference      | Intent propagation binds originator, monotonic sequence, revision replacement/withdrawal and visited coordinator path; latest timestamp does not establish selection or freshness.                                       | high        | `source:network:control-plane`                                                                                  |
+| `claim:wrc:equivalent-rebase`          | owner-decision | Automatic rebase/retry is limited to a recomputation whose intended delta and acceptance result are unchanged; other stale candidates require replan.                                                                    | high        | `source:network:control-plane`                                                                                  |
+| `claim:wrc:global-command-owner`       | owner-decision | Git index/ref operations, dependency graph mutation, generation, migration and root formatting stay with one integration owner even when edit paths are disjoint.                                                        | high        | `source:local:shared-worktree`, `source:commercial:parallel-workspaces`                                         |
+| `claim:wrc:event-fan-in`               | inference      | A coordinator with bounded read-only fan-out and one event-driven fan-in is more observable than ad hoc terminal prompting, provided the coordinator does not become source authority.                                   | high        | `source:local:event-supervision`, `source:openai:subagents`                                                     |
+| `claim:wrc:ui-canonical-card`          | inference      | A useful UI leads with objective revision, writer/claims, conflict decision, next authority, freshness and causal events; terminal panes are drill-down evidence.                                                        | medium-high | `source:local:baseline-2026-08-14`, `source:local:request-contract`, `source:openai:subagents`                  |
+| `claim:wrc:convergence-completion`     | owner-decision | Completion requires selected intent, dispatched assignments, promoted repository state and operational evidence to converge after obsolete assignments are withdrawn.                                                    | high        | `source:network:control-plane`, `source:local:event-supervision`                                                |
+| `claim:wrc:typed-graph-projections`    | owner-decision | Dependency, conflict, propagation, causal, capability and provenance edges remain separate revision-bound projections; graph algorithms cannot change their authority semantics.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
+| `claim:wrc:conflict-component-wave`    | owner-decision | Connected conflict components bound replan scope, while deterministic coloring may propose capacity-bounded conflict-free candidate waves that still require ordinary admission.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
+| `claim:wrc:physical-write-baton`       | owner-decision | One physical checkout has one current writer; every write binds a monotonic generation, assignment revision, scope and baseline, and stale generations fail before mutation.                                             | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
+| `claim:wrc:immutable-review-subject`   | owner-decision | Writer release freezes commit/tree/scope/generation and validation evidence; review requires zero active writers plus closed validator eligibility and binds only that exact subject.                                    | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
+| `claim:wrc:event-driven-baton-wake`    | owner-decision | A blocked writer wakes only on a named generation, predecessor, owner, capacity, parent-settlement or target-revalidation event, then reruns admission; wake is not authority.                                           | high        | `source:local:event-supervision`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17` |
+| `claim:wrc:overlay-not-live-writer`    | owner-decision | A private-overlay preparer may mutate only assignment-private materialization; it is not an additional physical-checkout writer and cannot fall back to a shared-checkout write.                                         | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
+| `claim:wrc:overlay-exact-binding`      | owner-decision | Overlay evidence binds exact base commit/tree, path/blob state, read/write sets, semantic domains, governing contracts and an opaque locator plus content digest; unknown or drifted evidence fails closed.              | high        | `source:local:private-overlay-plan`, `source:local:prompt-contract`                                             |
+| `claim:wrc:overlay-reobserve-promote`  | owner-decision | After live-writer settlement, deterministic re-observation chooses no-op, fast-forward, stale, three-way rebase or conflict; promotion requires a newly acquired generation, full revalidation and new immutable review. | high        | `source:local:private-overlay-plan`, `source:local:generation-baton-v1`                                         |
+| `claim:wrc:path-lease-future`          | owner-decision | Disjoint live physical-checkout writers require a separately designed, admitted and activated path-lease capability; private-overlay evidence never enables them implicitly.                                             | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
+| `claim:wrc:git-object-role-validation` | owner-decision | Structural 40/64 lowercase-hex validity is separate from repository existence/type: declared shared commits, trees and blobs require direct-type and exact-tree validation before positive overlay reports.              | high        | `source:local:private-overlay-object-type-plan`, `source:local:private-overlay-v1`                              |
+| `claim:wrc:private-desired-provenance` | owner-decision | A private `desiredBlob` need not exist in the shared object database; its bytes, blob derivation, object format and producer provenance remain private-adapter evidence, not an inference from OID shape.                | high        | `source:local:private-overlay-object-type-plan`, `source:local:private-overlay-plan`                            |
 
 ## Sources And Provenance
 
-| Source ID                                 | Authority           | Locator                                                                                                                                       | Revision or observation                                                  | Supports                                                                                      | Limitations                                                                          |
-| ----------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `source:local:baseline-2026-08-14`        | runtime-observation | [Problem report](../../../docs/report/worktree-request-coordination/problem.md)                                                               | sanitized Git and Orca snapshot, refreshed 2026-08-14                    | history, terminal/owner axis separation and capability-discovery boundary                     | Time-bound; raw handles and transcripts intentionally excluded.                      |
-| `source:local:runtime-session`            | owner-document      | [Runtime Work Session Governance](../../loop-architecture/core/runtime-work-session-governance.md)                                            | current branch revision                                                  | canonical session and ownership facts                                                         | Runtime adoption may vary by environment.                                            |
-| `source:local:shared-worktree`            | owner-document      | [Shared Worktree Coordination Contract](../../loop-architecture/package/shared-worktree-coordination-contract.md)                             | current branch revision                                                  | one-writer, isolation and conflict domains                                                    | Does not itself classify incoming request objective impact.                          |
-| `source:local:active-impact`              | owner-document      | [Active Work Change Impact Contract](../../loop-architecture/package/active-work-change-impact-contract.md)                                   | current branch revision                                                  | owner consultation, materiality and HITL                                                      | Existing checker starts after affected work is assembled.                            |
-| `source:local:objective-change`           | owner-document      | [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)                                    | current branch revision                                                  | accepted revision delivery and acknowledgement                                                | Propagates an accepted revision; it does not decide intent.                          |
-| `source:local:request-contract`           | owner-document      | [Worktree Request Coordination Contract](../../loop-architecture/package/worktree-request-coordination-contract.md)                           | `worktree-request-coordination/v1`                                       | composed ingress decision, UI and prompt boundary                                             | Report-only; no runtime effects.                                                     |
-| `source:local:prompt-contract`            | owner-document      | [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)                                          | current branch revision                                                  | prompt artifact and privacy boundary                                                          | Does not choose project scope or runtime owner.                                      |
-| `source:local:event-supervision`          | owner-document      | [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)                                                           | current branch revision                                                  | event wait, fan-in and no-progress operation                                                  | Provider capabilities still require live verification.                               |
-| `source:local:generation-baton-v1`        | owner-document      | [Generation-fenced baton schema](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json)   | accepted report-only baseline, 2026-08-17                                | closed packet, deterministic generation/freeze/review/wait evaluation                         | Report-only; does not persist a baton or intercept a mutation.                       |
-| `source:local:writer-incident-2026-08-17` | runtime-observation | [Worktree request coordination problem report](../../../docs/report/worktree-request-coordination/problem.md)                                 | immutable Git commit/tree reconstruction and sanitized tracked narrative | same-physical-checkout writer collision, duplicated candidate history, generation-fence gap   | Git cannot prove terminal causality; runtime-private identity is excluded.           |
-| `source:local:private-overlay-plan`       | owner-document      | [Private-Overlay Preparation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)      | immutable implementation baseline, 2026-08-18                            | exact overlay binding, private materialization, re-observation, promotion, expiry and GC      | Planning authority only; no adapter, writer authority or activation.                 |
-| `source:local:private-overlay-v1`         | owner-document      | [Private-overlay preparation schema](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json) | implementation candidate, 2026-08-18                                     | closed packet and deterministic preparation/re-observation/review/promotion/GC classification | Report-only; no storage, lease, mutation, promotion, deletion or activation adapter. |
-| `source:openai:worktrees`                 | primary-external    | [Codex Git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees)                                                              | official OpenAI documentation observed 2026-08-14                        | independent chats/worktrees, branch exclusivity, ignored-file boundary                        | Codex-managed worktrees are not Orca governance.                                     |
-| `source:openai:subagents`                 | primary-external    | [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)                                                               | official OpenAI documentation observed 2026-08-14                        | focused contexts, UI inspection, read-heavy parallelism and write-heavy caution               | Does not define this repository's ownership model.                                   |
-| `source:openai:multi-agent`               | primary-external    | [Multi-agent orchestration with the Responses API](https://developers.openai.com/api/docs/guides/responses-multi-agent)                       | official OpenAI developer documentation observed 2026-08-14              | bounded delegation and poor fit for shared mutable state                                      | API pattern guidance, not worktree mutation authority.                               |
-| `source:commercial:parallel-workspaces`   | secondary           | [Commercial Parallel Agent Workspace Models](../sources/commercial-parallel-agent-workspace-models.md)                                        | official-source comparison observed 2026-08-14                           | product isolation/UI patterns, Lease and locking controls, limitations                        | Portable synthesis; no runtime enforcement authority.                                |
-| `source:network:control-plane`            | secondary           | [Network Control-Plane Conflict And Propagation Models](../sources/network-control-plane-conflict-propagation-models.md)                      | official RFC/vendor comparison observed 2026-08-14                       | intent propagation, read/write conflicts, private candidates, transactions and convergence    | Portable synthesis; no runtime enforcement authority.                                |
-| `source:graph:coordination`               | secondary           | [Work Coordination Graph Algorithms](../sources/work-coordination-graph-algorithms.md)                                                        | original papers, standards and owner docs observed 2026-08-14            | typed graphs, cycles, reachability, conflict components, waves, provenance and completion     | Portable synthesis; heuristics have no execution authority.                          |
+| Source ID                                       | Authority           | Locator                                                                                                                                                                    | Revision or observation                                                  | Supports                                                                                                              | Limitations                                                                          |
+| ----------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `source:local:baseline-2026-08-14`              | runtime-observation | [Problem report](../../../docs/report/worktree-request-coordination/problem.md)                                                                                            | sanitized Git and Orca snapshot, refreshed 2026-08-14                    | history, terminal/owner axis separation and capability-discovery boundary                                             | Time-bound; raw handles and transcripts intentionally excluded.                      |
+| `source:local:runtime-session`                  | owner-document      | [Runtime Work Session Governance](../../loop-architecture/core/runtime-work-session-governance.md)                                                                         | current branch revision                                                  | canonical session and ownership facts                                                                                 | Runtime adoption may vary by environment.                                            |
+| `source:local:shared-worktree`                  | owner-document      | [Shared Worktree Coordination Contract](../../loop-architecture/package/shared-worktree-coordination-contract.md)                                                          | current branch revision                                                  | one-writer, isolation and conflict domains                                                                            | Does not itself classify incoming request objective impact.                          |
+| `source:local:active-impact`                    | owner-document      | [Active Work Change Impact Contract](../../loop-architecture/package/active-work-change-impact-contract.md)                                                                | current branch revision                                                  | owner consultation, materiality and HITL                                                                              | Existing checker starts after affected work is assembled.                            |
+| `source:local:objective-change`                 | owner-document      | [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)                                                                 | current branch revision                                                  | accepted revision delivery and acknowledgement                                                                        | Propagates an accepted revision; it does not decide intent.                          |
+| `source:local:request-contract`                 | owner-document      | [Worktree Request Coordination Contract](../../loop-architecture/package/worktree-request-coordination-contract.md)                                                        | `worktree-request-coordination/v1`                                       | composed ingress decision, UI and prompt boundary                                                                     | Report-only; no runtime effects.                                                     |
+| `source:local:prompt-contract`                  | owner-document      | [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)                                                                       | current branch revision                                                  | prompt artifact and privacy boundary                                                                                  | Does not choose project scope or runtime owner.                                      |
+| `source:local:event-supervision`                | owner-document      | [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)                                                                                        | current branch revision                                                  | event wait, fan-in and no-progress operation                                                                          | Provider capabilities still require live verification.                               |
+| `source:local:generation-baton-v1`              | owner-document      | [Generation-fenced baton schema](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json)                                | accepted report-only baseline, 2026-08-17                                | closed packet, deterministic generation/freeze/review/wait evaluation                                                 | Report-only; does not persist a baton or intercept a mutation.                       |
+| `source:local:writer-incident-2026-08-17`       | runtime-observation | [Worktree request coordination problem report](../../../docs/report/worktree-request-coordination/problem.md)                                                              | immutable Git commit/tree reconstruction and sanitized tracked narrative | same-physical-checkout writer collision, duplicated candidate history, generation-fence gap                           | Git cannot prove terminal causality; runtime-private identity is excluded.           |
+| `source:local:private-overlay-plan`             | owner-document      | [Private-Overlay Preparation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)                                   | immutable implementation baseline, 2026-08-18                            | exact overlay binding, private materialization, re-observation, promotion, expiry and GC                              | Planning authority only; no adapter, writer authority or activation.                 |
+| `source:local:private-overlay-v1`               | owner-document      | [Private-overlay preparation schema](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)                              | implementation candidate, 2026-08-18                                     | closed packet and deterministic preparation/re-observation/review/promotion/GC classification                         | Report-only; no storage, lease, mutation, promotion, deletion or activation adapter. |
+| `source:local:private-overlay-object-type-plan` | owner-document      | [Private-Overlay Git Object-Type Revalidation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-git-object-type-revalidation-plan.md) | new revalidation planning baseline, 2026-08-18                           | direct Git object type, commit/tree identity, exact shared blob lookup and private desired-object provenance boundary | Planning authority only; implementation and independent acceptance have not started. |
+| `source:openai:worktrees`                       | primary-external    | [Codex Git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees)                                                                                           | official OpenAI documentation observed 2026-08-14                        | independent chats/worktrees, branch exclusivity, ignored-file boundary                                                | Codex-managed worktrees are not Orca governance.                                     |
+| `source:openai:subagents`                       | primary-external    | [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)                                                                                            | official OpenAI documentation observed 2026-08-14                        | focused contexts, UI inspection, read-heavy parallelism and write-heavy caution                                       | Does not define this repository's ownership model.                                   |
+| `source:openai:multi-agent`                     | primary-external    | [Multi-agent orchestration with the Responses API](https://developers.openai.com/api/docs/guides/responses-multi-agent)                                                    | official OpenAI developer documentation observed 2026-08-14              | bounded delegation and poor fit for shared mutable state                                                              | API pattern guidance, not worktree mutation authority.                               |
+| `source:commercial:parallel-workspaces`         | secondary           | [Commercial Parallel Agent Workspace Models](../sources/commercial-parallel-agent-workspace-models.md)                                                                     | official-source comparison observed 2026-08-14                           | product isolation/UI patterns, Lease and locking controls, limitations                                                | Portable synthesis; no runtime enforcement authority.                                |
+| `source:network:control-plane`                  | secondary           | [Network Control-Plane Conflict And Propagation Models](../sources/network-control-plane-conflict-propagation-models.md)                                                   | official RFC/vendor comparison observed 2026-08-14                       | intent propagation, read/write conflicts, private candidates, transactions and convergence                            | Portable synthesis; no runtime enforcement authority.                                |
+| `source:graph:coordination`                     | secondary           | [Work Coordination Graph Algorithms](../sources/work-coordination-graph-algorithms.md)                                                                                     | original papers, standards and owner docs observed 2026-08-14            | typed graphs, cycles, reachability, conflict components, waves, provenance and completion                             | Portable synthesis; heuristics have no execution authority.                          |
 
 ## Verification Record
 
 - Decision: `accepted-with-limitations`
 - Baton extension disposition: `accepted-report-only-baseline-preserved-byte-for-byte`
-- Private-overlay disposition: `implementation-candidate-awaiting-independent-validation; not activated`
+- Private-overlay disposition: `prior phase stopped after two independent rejection fingerprints; new object-type revalidation plan selected; not activated`
 - Verified by: `request-coordination implementation owner for the accepted v3
 material; v4 baton correction implementation and independent validation owners;
-private-overlay implementation owner; independent overlay validation remains separate`
+private-overlay implementation owner; object-type revalidation planning owner;
+independent implementation validation remains separate`
 - Method: `repository history and contract comparison, current Orca/Git
 cross-check, official IETF/OpenConfig/Cisco/Juniper source review,
 unsafe-analogy correction, deterministic schema/checker tests, and immutable
 commit/tree comparison for the v4 incident, 47 deterministic generation-baton
 fixtures for the independently rejected first candidate, and 61 focused
-fixtures for correction revision 2, then 28 focused adversarial overlay tests,
-valid/stale examples, strict schema/package/link checks and repository fitness
-for the exact private-overlay implementation candidate`
+fixtures for correction revision 2, then 28 initial and 29 exact-length-
+corrected focused adversarial overlay tests, valid/stale examples, strict
+schema/package/link checks and repository fitness
+for the private-overlay implementation candidates, followed by a direct tree-
+as-commit reproduction and a new exact-scope revalidation plan`
 - Residual uncertainty: `runtime/UI adoption, private candidate or write-broker
 capability, read-set instrumentation, runtime overlay materialization,
 filesystem attribution, model-assisted objective classification, generation
-fencing, atomic promotion, canonical wake delivery, crash-safe GC, independent
-overlay review and activation remain unproven`
+fencing, atomic promotion, canonical wake delivery, crash-safe GC, private
+desired-object provenance, independent object-type implementation review and
+activation remain unproven`
 
 ## History Pattern And Architectural Gap
 
@@ -442,6 +457,72 @@ validation. It does not establish adapter atomicity, complete filesystem/Git/
 cache interception, persistent private storage, locator resolution, event
 delivery, independent acceptance, integration, or runtime activation.
 
+### Git object-role revalidation
+
+The first private-overlay rejection fingerprint,
+`6e2e64506ff04a8e8f24c05f54abbea466cd1bfc61c9f1ec9dc8d9a44acd1643`,
+identified structural acceptance of a 41-hex `desiredBlob` in candidate
+`cf5710619bb8b4c92ebee943e5f3634f6a1fa3bd`. Candidate `c92906a` closed that
+finding by requiring exactly 40 or 64 lowercase hex characters. A second
+fingerprint, `51a5a2d0a18ca14567f7c9e4fede9e3a5f14810c6c3785b6947fcaf9965d759b`,
+then proved that structurally valid IDs still had no direct object-role check:
+a tree object used as `subject.baseCommit` passed because
+`git rev-parse <oid>^{tree}` peels a tree to itself. The old phase stopped. Both
+fingerprints and P-WRC-016 remain historical evidence; a new user-authorized
+single phase based on `c92906a` is not an old-phase correction 2.
+
+Use two layers for every Git identifier:
+
+1. Structural validation accepts only a full 40- or 64-character lowercase
+   hexadecimal value. It does not infer the active repository format,
+   existence, type, reachability, path membership, or provenance.
+2. Repository semantics use Git to inspect the exact direct object type. A
+   missing object and an existing object of the wrong type are different
+   fail-closed findings. Only validated commits may resolve to their declared
+   trees, and only validated trees may supply exact path entries.
+
+`subject.baseCommit` and `reobservation.targetCommit` must exist as direct Git
+`commit` objects. Their declared base/target trees must exist as direct `tree`
+objects, and each commit must resolve to the exact declared tree. Present
+base/target path entries and governing-contract entries must exist as direct
+`blob` objects and match an exact canonical path lookup, object ID, and mode in
+the validated declared tree. An absent path must be absent from that exact
+tree. Do not peel a tree into itself and call it a commit, accept a commit as a
+tree, fall back to `HEAD`, abbreviate an ID, or accept a subtree/submodule entry
+as a blob.
+
+Missing, wrong direct type, commit/tree mismatch, tree-entry missing, wrong
+entry type, and object/mode mismatch are deterministic separate finding
+families. They run before positive prepare/review results; target semantic
+findings run before positive no-op/fast-forward/rebase/promotion results. The
+existing privacy, binding, correction, forbidden-effect, settlement, and
+known-owner precedence remains fail closed.
+
+`desiredBlob` deliberately does not use this shared-repository lookup. It may
+identify a post-image created without writing into the shared object database.
+Its object-format/hash derivation, immutable bytes/digest, blob type,
+materialization boundary, and producer provenance remain runtime-private
+adapter evidence referenced through content-free identity. Shape alone proves
+none of those facts. A shared lookup failure therefore must not reject an
+otherwise valid private desired post-image, and a coincidental shared object
+must not be treated as private provenance.
+
+Test both SHA-1 and SHA-256 repositories by asking Git for each repository's
+object format and object IDs. Include tree-as-commit, commit-as-tree,
+blob-as-commit/tree, missing exact-length IDs, target commit/tree swaps, non-
+blob or missing shared path/contract entries, and unchanged valid/private
+desired-object cases. The implementation write set remains only the private-
+overlay evaluator and its focused tests; schema or owner-artifact pressure
+stops and replans.
+
+The workflow is static orchestration: one writer, an immutable candidate
+freeze, then an independent read-only validator in an ordered pipeline with a
+nested generator-validator. The new phase permits at most one changed-
+fingerprint correction. A repeated fingerprint or second rejection stops. The
+task-root baseline is clean, while the parent worktree is independently dirty;
+parent rebase, integration, and delivery remain prohibited until fresh parent
+settlement and exact target/contract re-observation.
+
 ## Intent Control Plane And Transactional Worktree Model
 
 The selected mode is `shared_candidate_writers`. “Same worktree” means one
@@ -654,6 +735,10 @@ ordinary broadcast prompt.
   passed overlay review as permission to rebase, delete or promote.
 - Inferring that private overlays permit disjoint live writers without a
   separately admitted and activated path-lease capability.
+- Treating exact 40/64 lowercase-hex shape or a successful peel expression as
+  proof that a shared identifier exists as the declared commit, tree, or blob.
+- Requiring a private `desiredBlob` to exist in the shared object database, or
+  inferring its bytes, blob type, object format, or provenance from OID shape.
 
 ## Relationships
 
@@ -673,6 +758,7 @@ ordinary broadcast prompt.
 - [Private-Overlay Preparation Schema](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)
 - [Private-Overlay Preparation Checker](../../agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py)
 - [Private-Overlay Preparation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)
+- [Private-Overlay Git Object-Type Revalidation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-git-object-type-revalidation-plan.md)
 - [Work Coordination Graph Contract](../../loop-architecture/package/work-coordination-graph-contract.md)
 
 ## Retrieval Cues
@@ -690,6 +776,8 @@ intent`, `withdraw assignment`, `propagation loop`, `reconcile convergence`.
 `private overlay preparer`, `opaque overlay locator`, `overlay_unproven`,
 `A settlement re-observation`, `three-way rebase decision`, `overlay expiry`,
 `private index object directory`, `new live-write generation`, `path lease`.
+`Git object type confusion`, `tree as commit`, `commit as tree`, `missing Git
+object`, `exact tree lookup`, `SHA-1 SHA-256`, `private desiredBlob provenance`.
 
 ## Unknowns And Conflicts
 
@@ -723,6 +811,15 @@ capability evidence. Unknown support must stop rather than fall back to a live
 checkout write. Disjoint live writers remain out of scope until a separate
 path-lease capability is designed and activated.
 
+The current evaluator's exact-length rule does not prove Git object semantics.
+Direct type and exact tree lookup are selected for a new phase but are not yet
+implemented or independently accepted. Even after implementation, the shared
+repository cannot prove the bytes, blob type, or producer provenance of a
+private `desiredBlob` that was intentionally not written there; the private
+adapter must supply that evidence. The parent worktree is also independently
+dirty, so no parent integration conclusion follows from this task root's clean
+baseline or a later object-type validation result.
+
 The observed Orca runtime advertised `files.mutation-ownership.v1`, but a
 capability name is discovery evidence only. Its selector scope, atomicity,
 cross-session fencing, receipt freshness and recovery semantics were not
@@ -743,7 +840,8 @@ or a product UI adopts different canonical state.
 This page does not authorize prompt delivery, session resume, worker pause,
 claim transfer, plan or Task mutation, worktree creation, Git changes,
 integration, overlay materialization, live-write generation acquisition,
-promotion, GC, path-lease activation, external effects or goal approval.
+promotion, GC, path-lease activation, shared-object writes, parent settlement,
+external effects or goal approval.
 
 ## Change History
 
@@ -781,3 +879,10 @@ promotion, GC, path-lease activation, external effects or goal approval.
   tests. Recorded the implementation candidate as awaiting independent exact
   commit/tree validation; no adapter, acceptance, integration, or activation
   authority was created.
+- 2026-08-18: Preserved both private-overlay rejection fingerprints and stopped
+  the former phase after reproducing tree-as-commit acceptance. Selected a new
+  `c92906a`-based single phase that separates structural OID shape from direct
+  repository commit/tree/blob semantics, preserves private desired-object
+  provenance outside shared lookup, tests SHA-1/SHA-256 repositories, and uses
+  one writer followed by independent read-only validation. No implementation,
+  parent integration, acceptance, or activation authority was created.

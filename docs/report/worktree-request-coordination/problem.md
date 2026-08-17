@@ -3,7 +3,8 @@
 ## 메타데이터
 
 - 상태: `confirmed`
-- 관측 기준: `2026-08-14`의 Git/Orca 메타데이터 snapshot
+- 관측 기준: `2026-08-14`의 Git/Orca 메타데이터 snapshot과
+  `2026-08-18`의 private-overlay Git object-type 재현
 - 범위: 동일 워크트리의 여러 사용자 세션, 병렬 요청, 전용 에이전트 루프의
   목표 변경, 계획·소유권·실행 전달
 - 소유자: agent-operation 및 loop-architecture 운영 소유자
@@ -23,6 +24,8 @@
   [Same-Physical-Checkout Writer Sequencing Plan](../../plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md)
 - 선택된 private-overlay 후속 계획:
   [Private-Overlay Preparation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)
+- 선택된 private-overlay object-type 재검증 계획:
+  [Private-Overlay Git Object-Type Revalidation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-git-object-type-revalidation-plan.md)
 - 폐기된 선행 계획:
   [Same-Worktree Parallel Writer Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/same-worktree-parallel-writer-model-plan.md)
 - 비권위 경계: 원본 프롬프트, 터미널 transcript, runtime-private handle과
@@ -348,6 +351,54 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   module은 아직 변경하거나 활성화하지 않는다.
 - disposition: `single-phase-plan-selected-report-only-not-activated`
 
+### P-WRC-017 — Git object ID의 구조적 모양과 repository object type이 혼동됨
+
+- 발생 조건: structurally valid한 40/64 lowercase hex object ID를 commit, tree
+  또는 blob 역할에 넣고 evaluator가 object 존재/type을 직접 확인하지 않은 채
+  peeling 또는 path 명령의 성공만으로 역할을 판정하는 경우
+- 재현 증거: baseline `c92906ae475719bb5dcb7a66b9ffa3108b82194d` / tree
+  `04e6606b6ba9db06df78fca4f1b7dd92193ceb49`에서 Git tree object
+  `aa93a11706d460d8c95d65440ab270f372b0b620`을 `subject.baseCommit`으로 넣어도
+  `git rev-parse <oid>^{tree}`가 같은 tree를 반환하므로 positive prepare 경로가
+  열린다. Peeling 성공은 exact declared object가 commit이라는 증거가 아니다.
+- prior rejection evidence: 첫 fingerprint
+  `6e2e64506ff04a8e8f24c05f54abbea466cd1bfc61c9f1ec9dc8d9a44acd1643`은
+  `cf5710619bb8b4c92ebee943e5f3634f6a1fa3bd`의 41-hex `desiredBlob` 수용을
+  식별했고 `c92906a`의 exact-length correction으로 닫혔다. 두 번째 fingerprint
+  `51a5a2d0a18ca14567f7c9e4fede9e3a5f14810c6c3785b6947fcaf9965d759b`는
+  corrected candidate의 object-type 혼동을 식별해 이전 phase를 중지했다. 두
+  fingerprint와 P-WRC-016은 삭제하거나 새 phase correction으로 재분류하지 않는다.
+- 영향: tree/blob/missing object가 commit/tree 역할을 통과하거나 repository-
+  resident path/contract blob이 exact tree evidence 없이 수용되어 prepare,
+  reobserve, review 또는 promote의 positive report가 잘못 생성될 수 있다. 이
+  report는 authority effect가 없더라도 후속 소유자가 stale/wrong-type 증거를
+  정상 candidate로 오인하게 만든다.
+- 원인: schema/evaluator의 40/64 lowercase hex 검사를 object 존재, direct Git
+  type, commit-to-tree identity, exact tree path membership과 같은 의미 검사로
+  확대 해석했다. `desiredBlob`처럼 private overlay에만 존재할 수 있는 post-image와
+  shared repository에 반드시 존재해야 하는 base/target evidence도 분리하지 않았다.
+- 선택 결정: 이전 plan의 correction 2를 만들지 않고 `c92906a` 기반의 새 user-
+  authorized single-phase revalidation plan을 선택한다. Future write set은 private-
+  overlay evaluator와 focused tests 두 파일뿐이다. Schema의 exact 40/64 shape는
+  유지하고, evaluator가 base/target commit은 direct `commit`, declared tree는 direct
+  `tree`, repository-resident path/contract entries는 exact tree lookup의 `blob`임을
+  missing/wrong-type으로 분리해 fail closed 검증한다.
+- private desired boundary: `desiredBlob`은 private scratch 또는 private writable
+  object directory의 content-addressed post-image일 수 있으므로 shared object
+  database 존재를 요구하지 않는다. OID 모양은 blob type, byte 존재 또는 provenance를
+  증명하지 않으며, 그 증거는 content-free ref에 결합된 private adapter 책임이다.
+- workflow/stop: six-mode는 `orchestration`, primary pattern은 ordered `pipeline`,
+  nested pattern은 `generator_validator`다. Static single writer 뒤에 independent
+  read-only validator가 exact candidate를 검토한다. 새 phase에는 changed fingerprint
+  correction을 최대 한 번만 허용하고, repeated fingerprint 또는 두 번째 rejection은
+  중지와 replan이다.
+- parent/non-authority: task-root clean baseline과 별개로 parent worktree는 현재
+  independently dirty다. Fresh parent settlement 전에는 rebase/integration/delivery가
+  금지된다. Planning/checker/review는 baton, path lease, shared-object write,
+  disjoint live writer, acceptance, integration 또는 runtime activation authority를
+  만들지 않는다.
+- disposition: `new-single-phase-revalidation-plan-selected-not-activated`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -422,3 +473,14 @@ escalation, immutable review, GC와 settlement를 negative fixture로 검증해�
 Promotion은 새 live-write generation 획득 뒤 exact 재검증을 요구하며, runtime
 adapter의 atomicity와 interception이 독립적으로 수용되기 전에는 report-only다.
 Disjoint live writers는 이 기준을 통과해도 활성화되지 않는다.
+P-WRC-017은 structural 40/64 lowercase hex validation과 repository-resident Git
+object semantics를 분리해야 한다. Base/target commit/tree, exact base/target path와
+governing-contract blob은 missing과 wrong type을 구분하고 declared commit이 exact
+declared tree로 resolve되는지 검증한 뒤에만 positive prepare/reobserve/review/promote
+report를 허용한다. Tree-as-commit, commit-as-tree, blob-as-commit/tree, missing
+exact-length ID, target swap, repository-resident non-blob과 SHA-1/SHA-256 repository
+fixture를 모두 fail closed 검증해야 한다. Shared database에 없는 private
+`desiredBlob`과 기존 valid case는 unchanged positive behavior를 유지해야 하며,
+OID shape만으로 private type/provenance를 주장하지 않는다. Exact two-file candidate의
+독립 read-only validation과 resource settlement 전에는 구현 완료나 acceptance로
+분류하지 않고, parent integration은 fresh settlement 전까지 금지한다.
