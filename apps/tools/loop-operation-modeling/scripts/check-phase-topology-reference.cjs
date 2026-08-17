@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const ts = require('typescript');
 
 const packageRoot = path.resolve(__dirname, '..');
 const repositoryRoot = path.resolve(packageRoot, '../../..');
@@ -29,6 +30,36 @@ assert.deepEqual(
   [...reference.states].sort(),
   'TypeScript fixture state catalog diverges from the Python transition reference',
 );
+
+const domainSourcePath = path.join(packageRoot, 'src/domain/phase-topology.ts');
+const transpiledDomain = ts.transpileModule(fs.readFileSync(domainSourcePath, 'utf8'), {
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2022,
+  },
+  fileName: domainSourcePath,
+}).outputText;
+const evaluatedModule = { exports: {} };
+new Function('exports', 'require', 'module', '__filename', '__dirname', transpiledDomain)(
+  evaluatedModule.exports,
+  require,
+  evaluatedModule,
+  domainSourcePath,
+  path.dirname(domainSourcePath),
+);
+const actual = evaluatedModule.exports.phaseProtocolTopology.snapshot();
+assert.deepEqual(
+  [...actual.states].sort(),
+  [...reference.states].sort(),
+  'actual TypeScript domain states diverge from the digest-bound fixture',
+);
+assert.deepEqual(
+  actual.transitions
+    .map(item => [item.from, item.to])
+    .sort((left, right) => left.join('->').localeCompare(right.join('->'))),
+  expected,
+  'actual TypeScript domain transitions diverge from the digest-bound fixture',
+);
 process.stdout.write(
-  `phase topology reference parity: ${observedStates.length} states, ${observed.length} transitions\n`,
+  `phase topology executable reference parity: ${observedStates.length} states, ${observed.length} transitions\n`,
 );

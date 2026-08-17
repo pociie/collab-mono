@@ -31,9 +31,19 @@ export class EvaluatePhaseTransition {
     const admission = this.admissionPolicy.evaluate(candidate, topologicallyAllowed, request);
     const admissionSnapshot = admission.snapshot();
     const topology = this.topologyPort.evaluate(admissionSnapshot);
+    const candidateMatches =
+      topology.candidate.from === admissionSnapshot.candidate.from &&
+      topology.candidate.to === admissionSnapshot.candidate.to;
+    const expectedTransitioned = topologicallyAllowed && admissionSnapshot.allowed;
+    const expectedResultingState = expectedTransitioned
+      ? admissionSnapshot.candidate.to
+      : admissionSnapshot.candidate.from;
     if (
+      !candidateMatches ||
       topology.topologicallyAllowed !== topologicallyAllowed ||
       topology.policyAllowed !== admissionSnapshot.allowed ||
+      topology.transitioned !== expectedTransitioned ||
+      topology.resultingState !== expectedResultingState ||
       topology.emittedActionCount !== 0
     ) {
       throw new Error('phase topology provider violated the pure evaluation contract');

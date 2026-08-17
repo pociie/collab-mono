@@ -329,7 +329,10 @@ consume that decision but cannot create or strengthen it. Fixed domain
 matrices prove each policy can block an otherwise legal edge. Adapter tests
 exercise all legal transitions, every disallowed state pair, guard denial, and
 paths reaching every state; a source-digest checker binds the 11/18 fixture to
-the Python reference. These are report-only topology results, not operational
+the Python reference and executes the actual TypeScript domain topology for an
+exact state/edge comparison. The application rejects provider candidate
+substitution, false transition claims, wrong result state, topology/policy
+mismatch, and emitted actions. These are report-only topology results, not operational
 phase transitions.
 
 ## Evaluation And Feedback
@@ -424,3 +427,6 @@ authorize runtime integration.
 - 2026-08-17: Phase 30 selected XState 5.32.5 for pure topology evaluation and
   retained authority, approval, settlement, and freshness as separate domain
   policies; exact-candidate independent review remains required.
+- 2026-08-17: Phase 30 candidate 1 review rejected incomplete provider
+  cross-field validation and a self-consistent rather than executable reference
+  check; one bounded correction closes both gaps before revalidation.
