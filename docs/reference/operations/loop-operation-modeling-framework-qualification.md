@@ -6,12 +6,12 @@
 - Knowledge type: `system`
 - Status: `draft`
 - Scope: `Collab tracked loop-operation documents, report-only phase topology, domain-policy responsibility, and Unicode regression modeling`
-- Owners: `loop-architecture framework qualification and engineering architecture owners`
+- Durable stewardship: `@pociie/domain-agent-runtime`, `@pociie/platform-extensions`, `@pociie/domain-evidence`, and `@pociie/platform-engineering`, with `@judangs` as the current registry steward; phase roles remain separate work assignments
 - Tags: `Langium, XState, document-graph, phase, authority, approval, settlement, Unicode, framework, report-only`
 - Last reviewed: `2026-08-18`
 - Review cadence: `on framework major version, phase protocol, module boundary, canonical document role, or runtime-integration proposal change`
-- Content revision: `accepted Phase 10-40 evidence plus Phase 50 revision 2 candidate and primary external sources observed through 2026-08-18`
-- Projection profile ref: `projection:loop-operation-modeling-framework-qualification/draft-v2`
+- Content revision: `accepted Phase 10-40 evidence plus Phase 50 revision 3 candidate and primary external sources observed through 2026-08-18`
+- Projection profile ref: `projection:loop-operation-modeling-framework-qualification/draft-v3`
 
 ## Summary
 
@@ -69,7 +69,7 @@ runtime integration.
 - Record kind: `knowledge-projection/v1` profile; a material consumer creates an
   exact machine record.
 - Projection identity and revision policy:
-  `projection:loop-operation-modeling-framework-qualification/draft-v2`, revised
+  `projection:loop-operation-modeling-framework-qualification/draft-v3`, revised
   after the Phase 50 owner decision or any owner-source/framework-version
   change.
 - Authority policy and governing scope: engineering Tier 0 and harness phase
@@ -93,7 +93,7 @@ runtime integration.
 | `claim:omf:json-schema-retained`        | local              | decision-context | interchange-contract owner       | existing package contracts             | advisory    | review on schema strategy change        | owner-only      | JSON Schema remains the interchange shape boundary; Langium and XState must not become the only format validator.                                                                            | high       | `source:local:harness-schemas`, `source:local:six-mode-schema`                                                |
 | `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited      | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection or punctuation profile; those policies need explicit versioned domain oracles and tests.        | high       | `source:langium:grammar`, `source:unicode:derived-general-category-17`, `source:unicode:unicode-data-17`      |
 | `claim:omf:policy-engines-deferred`     | external and local | decision-context | authority-policy owner           | primary external and engineering owner | advisory    | revisit on accepted policy-runtime need | owner-only      | Cedar, OPA, and Temporal are not selected for this qualification because their authorization/policy/runtime responsibilities exceed or duplicate the bounded non-runtime need.               | medium     | `source:cedar:authorization`, `source:opa:overview`, `source:temporal:overview`, `source:local:runtime-fence` |
-| `claim:omf:qualification-not-adoption`  | local              | decision-context | adoption owner                   | selected plan                          | normative   | Phase 50 revision 2 candidate           | prohibited      | Bounded private non-runtime responsibilities may be selected independently, but no qualification or adoption decision implies repository-wide preference or runtime integration.             | high       | `source:local:qualification-plan`                                                                             |
+| `claim:omf:qualification-not-adoption`  | local              | decision-context | adoption owner                   | selected plan                          | normative   | Phase 50 revision 3 candidate           | prohibited      | Bounded private non-runtime responsibilities may be selected independently, but no qualification or adoption decision implies repository-wide preference or runtime integration.             | high       | `source:local:qualification-plan`                                                                             |
 | `claim:omf:ddd-test-oracle`             | external and local | inference        | domain and test owners           | DDD reference and owner documents      | normative   | current                                 | prohibited      | Domain objects and policies own invariants and expected semantics; runners, generators, statecharts, parsers, mocks, and fixtures may observe or exercise them but cannot define them.       | high       | `source:ddd:reference`, `source:local:module-model`, `source:local:domain-tests`                              |
 | `claim:omf:vitest-retained`             | external and local | observation      | test infrastructure owner        | repository manifest and Vitest docs    | advisory    | review on runner major/version strategy | owner-only      | Vitest remains the TypeScript module runner; the qualification does not add a competing runner, and Vitest context/mocks remain test infrastructure rather than domain collaborators.        | high       | `source:vitest:context`, `source:vitest:mocking`, `source:local:test-inventory`                               |
 | `claim:omf:fast-check-bounded`          | external and local | decision-context | property-test adapter owner      | accepted Phase 40 evidence             | advisory    | current at direct fast-check `4.9.0`    | owner-only      | Direct fast-check is narrowed to test-only generation, shrinking, and deterministic seed/path replay; the optional Vitest connector is rejected and domain policies retain oracle ownership. | high       | `source:fast-check:vitest`, `source:fast-check:model`, `source:local:six-mode-checker`                        |
@@ -260,8 +260,9 @@ maintainability/testability third, and feedback/cost last. Tool marketing and
 AI-specific add-ons were excluded. Framework concepts were translated into
 project roles and then narrowed by explicit `mustNotOwn` boundaries. Existing
 Vitest adoption and domain test idioms were preferred over runner replacement;
-fast-check remains a later test-only candidate because no direct package or API
-has been selected; transitive availability is not adoption.
+direct fast-check `4.9.0` is selected only for the private test-adapter slice.
+`@fast-check/vitest` is explicitly rejected and absent. Neither direct nor
+transitive package availability transfers oracle or runtime ownership.
 
 This is a lossy project-purpose summary. It does not reproduce complete API
 documentation, package metadata, source code, or all alternatives. Version and
@@ -279,9 +280,10 @@ integration details must be refreshed in the owning implementation phase.
   adversarial tests, agent-review YAML ownership tests,
   phase-plan validation, and deterministic contract tests.
 - Residual uncertainty: the bounded parity oracle is not a general JSON Schema
-  implementation; canonical long-term authoring format, exact tool module
-  placement, generated-code ownership cost, corpus-scale performance, and
-  independent acceptance remain unresolved.
+  implementation; canonical long-term authoring format, generated-code
+  ownership cost, corpus-scale performance, and the current Phase 50 exact-
+  candidate acceptance remain unresolved. The private module placement and
+  predecessor Phase 10-40 acceptance are resolved by their exact records.
 
 ## Phase 20 Implementation Observation
 
@@ -299,10 +301,11 @@ missing reference, wrong reference type, duplicate operation identifier,
 missing import, explicit import-scope violation, dependency cycle, transitive
 affected-document projection, invalid changed-document identity, domain
 invariants, mutation isolation, and an application port fake. Generated sources
-are adapter-owned. The executing environment used Node `24.16.0` even though
-the repository manifest selects Node `>=22.22 <23`; package and repository
-validation therefore records that engine mismatch as residual environmental
-evidence rather than silently treating it as a supported runtime.
+are adapter-owned. The first Phase 20 observation used unsupported Node
+`24.16.0` and retained that mismatch as historical evidence. Subsequent
+accepted Phase 20-40 candidates were independently validated on supported Node
+`22.22.0` and `22.23.1`; the historical observation is not current support
+evidence.
 
 The first Phase 20 candidate was independently rejected because duplicate
 document diagnostics were made unreachable by strict graph construction, the
@@ -570,3 +573,9 @@ authorize runtime integration.
   privacy/compatibility acceptance. Revision 2 binds exact Phase 10-40
   provenance, corrects stale and unsafe maintenance language, and requires a
   new exact-candidate review without source, dependency, or runtime changes.
+- 2026-08-18: Phase 50 revision 2 passed every executable check but all three
+  reviewers rejected remaining current-state, Unicode replacement,
+  snapshot-contract, durable-stewardship, Node-binding, diff-range, and review-
+  scope language. Revision 3 corrects only those decision/reference claims and
+  requires a new exact-candidate review; runtime integration remains
+  prohibited.
