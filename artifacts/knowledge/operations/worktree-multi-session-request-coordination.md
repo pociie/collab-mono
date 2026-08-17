@@ -7,10 +7,10 @@
 - Status: `current`
 - Scope: `request ingress, UI projection, prompt delivery, conflict handling and objective adjustment when several user sessions can observe one engineering worktree`
 - Owners: `agent-operation, runtime-session, worktree-lifecycle and loop-architecture owners`
-- Tags: `worktree, multi-session, prompt-ingress, ownership, conflict, replan, objective-change, UI, orchestration`
-- Last reviewed: `2026-08-17`
+- Tags: `worktree, multi-session, prompt-ingress, ownership, conflict, replan, objective-change, private-overlay, generation-baton, UI, orchestration`
+- Last reviewed: `2026-08-18`
 - Review cadence: `90 days or on Orca, Codex, runtime-session, worktree, objective-change or prompt-contract behavior change`
-- Content revision: `worktree-multi-session-request-coordination/v6`
+- Content revision: `worktree-multi-session-request-coordination/v7`
 
 ## Summary
 
@@ -33,6 +33,14 @@ compares read/write sets, path ancestry, semantic domains, mutable resources,
 generated outputs and objective/plan dependencies. One integration owner
 composes and transactionally promotes candidates, then reconciles intended and
 observed state until convergence.
+
+A private-overlay preparer is not a second writer of the physical checkout. It
+may materialize only inside assignment-private scratch or an isolated private
+Git index/object view, bound to an exact base and declared evidence. After the
+current live writer settles, the overlay is re-observed and may become a no-op,
+fast-forward revision, deterministic three-way rebase revision, stale record,
+or conflict. Applying an eligible overlay still requires a newly acquired live
+write generation and a new immutable review subject.
 
 ## Scope And Applicability
 
@@ -68,6 +76,10 @@ remain authoritative.
 | `claim:wrc:physical-write-baton`      | owner-decision | One physical checkout has one current writer; every write binds a monotonic generation, assignment revision, scope and baseline, and stale generations fail before mutation.                                             | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
 | `claim:wrc:immutable-review-subject`  | owner-decision | Writer release freezes commit/tree/scope/generation and validation evidence; review requires zero active writers plus closed validator eligibility and binds only that exact subject.                                    | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
 | `claim:wrc:event-driven-baton-wake`   | owner-decision | A blocked writer wakes only on a named generation, predecessor, owner, capacity, parent-settlement or target-revalidation event, then reruns admission; wake is not authority.                                           | high        | `source:local:event-supervision`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17` |
+| `claim:wrc:overlay-not-live-writer`   | owner-decision | A private-overlay preparer may mutate only assignment-private materialization; it is not an additional physical-checkout writer and cannot fall back to a shared-checkout write.                                         | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
+| `claim:wrc:overlay-exact-binding`     | owner-decision | Overlay evidence binds exact base commit/tree, path/blob state, read/write sets, semantic domains, governing contracts and an opaque locator plus content digest; unknown or drifted evidence fails closed.              | high        | `source:local:private-overlay-plan`, `source:local:prompt-contract`                                             |
+| `claim:wrc:overlay-reobserve-promote` | owner-decision | After live-writer settlement, deterministic re-observation chooses no-op, fast-forward, stale, three-way rebase or conflict; promotion requires a newly acquired generation, full revalidation and new immutable review. | high        | `source:local:private-overlay-plan`, `source:local:generation-baton-v1`                                         |
+| `claim:wrc:path-lease-future`         | owner-decision | Disjoint live physical-checkout writers require a separately designed, admitted and activated path-lease capability; private-overlay evidence never enables them implicitly.                                             | high        | `source:local:shared-worktree`, `source:local:private-overlay-plan`                                             |
 
 ## Sources And Provenance
 
@@ -83,6 +95,7 @@ remain authoritative.
 | `source:local:event-supervision`          | owner-document      | [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)                                                         | current branch revision                                                  | event wait, fan-in and no-progress operation                                                | Provider capabilities still require live verification.                     |
 | `source:local:generation-baton-v1`        | owner-document      | [Generation-fenced baton schema](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json) | implementation candidate, 2026-08-17                                     | closed packet, deterministic generation/freeze/review/wait evaluation                       | Report-only; does not persist a baton or intercept a mutation.             |
 | `source:local:writer-incident-2026-08-17` | runtime-observation | [Worktree request coordination problem report](../../../docs/report/worktree-request-coordination/problem.md)                               | immutable Git commit/tree reconstruction and sanitized tracked narrative | same-physical-checkout writer collision, duplicated candidate history, generation-fence gap | Git cannot prove terminal causality; runtime-private identity is excluded. |
+| `source:local:private-overlay-plan`       | owner-document      | [Private-Overlay Preparation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)    | planning candidate, 2026-08-18                                           | exact overlay binding, private materialization, re-observation, promotion, expiry and GC    | Report-only; no schema, adapter, writer authority or activation.           |
 | `source:openai:worktrees`                 | primary-external    | [Codex Git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees)                                                            | official OpenAI documentation observed 2026-08-14                        | independent chats/worktrees, branch exclusivity, ignored-file boundary                      | Codex-managed worktrees are not Orca governance.                           |
 | `source:openai:subagents`                 | primary-external    | [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)                                                             | official OpenAI documentation observed 2026-08-14                        | focused contexts, UI inspection, read-heavy parallelism and write-heavy caution             | Does not define this repository's ownership model.                         |
 | `source:openai:multi-agent`               | primary-external    | [Multi-agent orchestration with the Responses API](https://developers.openai.com/api/docs/guides/responses-multi-agent)                     | official OpenAI developer documentation observed 2026-08-14              | bounded delegation and poor fit for shared mutable state                                    | API pattern guidance, not worktree mutation authority.                     |
@@ -93,19 +106,23 @@ remain authoritative.
 ## Verification Record
 
 - Decision: `accepted-with-limitations`
-- Baton extension disposition: `correction-revision-2-awaiting-independent-validation`
+- Baton extension disposition: `accepted-report-only-baseline; pending integration superseded by private-overlay planning`
+- Private-overlay disposition: `planning-candidate-not-activated`
 - Verified by: `request-coordination implementation owner for the accepted v3
-material; current planning owner for the v4 incident reconstruction`
+material; v4 baton correction implementation and independent validation owners;
+current planning owner for the private-overlay extension`
 - Method: `repository history and contract comparison, current Orca/Git
 cross-check, official IETF/OpenConfig/Cisco/Juniper source review,
 unsafe-analogy correction, deterministic schema/checker tests, and immutable
 commit/tree comparison for the v4 incident, 47 deterministic generation-baton
 fixtures for the independently rejected first candidate, and 61 focused
-fixtures for correction revision 2`
+fixtures for correction revision 2, then planning-only contract comparison and
+repository fitness for the private-overlay slice`
 - Residual uncertainty: `runtime/UI adoption, private candidate or write-broker
-capability, read-set instrumentation, atomic promotion, filesystem
-attribution, model-assisted objective classification, generation fencing,
-canonical wake delivery, and independent v4 review remain unproven`
+capability, read-set instrumentation, runtime overlay materialization,
+filesystem attribution, model-assisted objective classification, generation
+fencing, atomic promotion, canonical wake delivery, crash-safe GC, independent
+overlay review and activation remain unproven`
 
 ## History Pattern And Architectural Gap
 
@@ -306,9 +323,99 @@ by itself.
 The first immutable implementation candidate,
 `7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
 `5523022a3aa7292748e687c071679f0605897170`, was independently rejected and
-remains preserved. Correction assignment revision 2 creates a new generation,
-commit/tree, freeze, eligibility binding, and review subject; it has no
-acceptance or integration authority.
+remains preserved. Correction assignment revision 2 produced accepted
+report-only baseline `68b5331e1326222f49431f671da642f9b93feb21` / tree
+`624912afbe3ca1cc53b43b0b065ec57edc5b48cd`. That acceptance does not activate
+the baton or authorize integration, and the pending integration disposition is
+superseded by the selected private-overlay planning objective.
+
+## Private-Overlay Preparation
+
+An overlay packet binds one objective and assignment revision to all of the
+following before private materialization starts:
+
+- exact base commit and tree;
+- canonical repository-relative path with its Git blob or explicit `absent`
+  state, plus file mode where relevant;
+- closed read set, write set and semantic-domain set;
+- governing-contract path, blob and SHA-256 digest;
+- declared generated-output policy and predecessor/path-lease snapshot; and
+- a content-free opaque overlay locator plus lowercase SHA-256 content digest.
+
+The locator cannot encode patch/source content, prompt or transcript text,
+secrets, runtime handles, absolute paths or Git refs. Its runtime-private
+mapping is not tracked. The digest provides integrity and equality only; it is
+not encryption, an existence proof, a lease or authority.
+
+Materialization is limited to assignment-private scratch or a private Git
+index with its own writable object directory. It must not mutate the live
+checkout, live Git index, `HEAD`, refs, shared Git objects, shared caches, or
+undeclared generated outputs. The lifecycle separates declaration,
+materialization, preparation, freeze, waiting, revalidation, promotion
+candidacy, terminal disposition, GC and settlement. An absolute expiry and a
+maximum lifetime are both bound, but expiry alone never authorizes deletion of
+pending review, promotion, recovery or retention evidence.
+
+### Settlement re-observation and disposition
+
+An overlay waiting behind live writer A wakes only on an exact path-lease,
+semantic-predecessor, generation, owner, capacity, target or contract event.
+Wake requests admission recomputation; it grants no writer or promotion
+authority. Once A settles, B rereads A's generation, candidate disposition and
+release receipt; target commit/tree and raw dirty digest; active writers and
+owners; every read/write path blob; semantic domains and contracts; leases,
+predecessors, capacity and expiry; and forbidden-effect observations.
+
+The deterministic decision order is:
+
+1. `no_op` when the desired post-image is already present;
+2. `fast_forward` only when every intervening target change is disjoint from
+   read/write/domain/contract/effect/predecessor evidence, followed by rebinding
+   and full validation of a new overlay revision;
+3. `stale` when ancestry, objects, expiry, objective, criteria, lease or
+   required evidence is missing or changed;
+4. `three_way_rebase` only when original base, target and overlay post-image
+   exist, the merge result is unique and no semantic conflict exists, followed
+   by a new revision and full validation; otherwise
+5. `conflict`, escalated to the semantic and integration owner for textual,
+   rename/delete, read/write, domain, contract, generated-effect or intended-
+   behavior conflict.
+
+A clean textual merge or disjoint write paths alone cannot prove either
+fast-forward or rebase safety. Any rebinding, rebase, correction, expiry,
+criteria, target or contract drift makes prior overlay review stale.
+
+### Promotion, review and GC
+
+Only a separately authorized integration owner may request promotion. The
+owner reruns settlement and preflight, acquires the exactly next live-write
+generation through the accepted baton boundary, then revalidates the complete
+overlay subject beneath that generation before any live mutation. The promoted
+candidate is frozen as a new generation-baton commit/tree/scope/generation
+subject and receives a new independent read-only review; an overlay review
+cannot approve that different immutable subject.
+
+GC is a separate adapter effect. It requires terminal overlay state, closed
+review/promotion/recovery/retention, settled leases and predecessors, a known
+locator owner and current policy. A tracked receipt retains only opaque ref,
+digest, reason, policy, attempt and result. Settlement confirms private
+scratch/index/object/generated-output disposition, resource and waiter release,
+and unchanged live surfaces. Unknown crash outcome remains `gc_unknown`; broad
+directory discovery or deletion is not recovery.
+
+This contract is additive to generation-baton v1. Existing v1 evidence remains
+readable for its accepted report-only scope but is not overlay proof. Selecting
+overlay preparation without overlay evidence yields `overlay_unproven`, while
+`legacy_unfenced` retains its existing meaning. Direct disjoint live writers
+remain a separate future path-lease capability requiring its own contract,
+runtime adapter, admission evidence, validation and activation decision.
+
+The selected implementation shape is orchestration with an ordered pipeline
+and a nested generator-validator. It allows one bounded correction for a
+changed fingerprint; the same rejected fingerprint, a second rejection,
+unknown forbidden effects/ownership/GC, or a material objective or scope change
+stops and replans. This page and its selected plan remain report-only and have
+no authority effect.
 
 ## Intent Control Plane And Transactional Worktree Model
 
@@ -512,6 +619,16 @@ ordinary broadcast prompt.
   one frozen commit/tree/scope/generation subject.
 - Waking a blocked writer from elapsed time, terminal availability, or an
   unrelated event without rerunning admission.
+- Treating an overlay preparer as another live-checkout writer or falling back
+  to direct writes when private materialization is unavailable.
+- Storing overlay content, a local path, runtime handle, prompt or transcript in
+  the opaque locator, or treating its digest as encryption or authority.
+- Promoting after writer A settles without rereading every bound path, contract,
+  predecessor, lease, effect and target fact under a newly acquired generation.
+- Treating a clean textual merge, disjoint write paths, expired overlay, or
+  passed overlay review as permission to rebase, delete or promote.
+- Inferring that private overlays permit disjoint live writers without a
+  separately admitted and activated path-lease capability.
 
 ## Relationships
 
@@ -528,6 +645,7 @@ ordinary broadcast prompt.
 - [Worktree Request Coordination Contract](../../loop-architecture/package/worktree-request-coordination-contract.md)
 - [Shared Worktree Coordination Contract](../../loop-architecture/package/shared-worktree-coordination-contract.md)
 - [Generation-Fenced Write Baton Schema](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json)
+- [Private-Overlay Preparation Plan](../../../docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)
 - [Work Coordination Graph Contract](../../loop-architecture/package/work-coordination-graph-contract.md)
 
 ## Retrieval Cues
@@ -542,6 +660,9 @@ intent`, `withdraw assignment`, `propagation loop`, `reconcile convergence`.
 `topological frontier`, `causal snapshot`, `capability matching`, `provenance`.
 `generation-fenced baton`, `immutable candidate freeze`, `exact review subject`,
 `event-driven waiter`, `legacy_unfenced`, `parent integration predecessor`.
+`private overlay preparer`, `opaque overlay locator`, `overlay_unproven`,
+`A settlement re-observation`, `three-way rebase decision`, `overlay expiry`,
+`private index object directory`, `new live-write generation`, `path lease`.
 
 ## Unknowns And Conflicts
 
@@ -565,6 +686,16 @@ tool, generator, Git operation, or runtime adapter obeys the generation fence.
 The checker validates a supplied CAS observation but neither performs that CAS
 nor proves that the observation was atomically persisted.
 
+The current runtime also has no accepted adapter proving private scratch or
+private index/object isolation, complete mutation interception, opaque locator
+resolution, overlay lifecycle persistence, exact wake delivery, atomic
+new-generation promotion or crash-safe GC. The changed terminal adapter used to
+deliver the planning Task—with optional apps and OpenAI developer-document MCP
+startup disabled—proves only that task delivery recovered; it is not overlay
+capability evidence. Unknown support must stop rather than fall back to a live
+checkout write. Disjoint live writers remain out of scope until a separate
+path-lease capability is designed and activated.
+
 The observed Orca runtime advertised `files.mutation-ownership.v1`, but a
 capability name is discovery evidence only. Its selector scope, atomicity,
 cross-session fencing, receipt freshness and recovery semantics were not
@@ -584,7 +715,8 @@ or a product UI adopts different canonical state.
 
 This page does not authorize prompt delivery, session resume, worker pause,
 claim transfer, plan or Task mutation, worktree creation, Git changes,
-integration, external effects or goal approval.
+integration, overlay materialization, live-write generation acquisition,
+promotion, GC, path-lease activation, external effects or goal approval.
 
 ## Change History
 
@@ -611,3 +743,9 @@ integration, external effects or goal approval.
   eligibility, explicit review/integration backlog, canonical path and parent-
   evidence drift checks, reachable predecessor waiting, embedded privacy
   rejection, and 61 focused tests without runtime or authority effect.
+- 2026-08-18: Recorded the accepted report-only correction baseline and the
+  superseding private-overlay plan. Added exact overlay binding, private-only
+  materialization, lifecycle and expiry, event wake and A-settlement
+  re-observation, deterministic dispositions, new-generation promotion,
+  immutable review, privacy, GC/settlement and v1 compatibility while keeping
+  runtime activation and disjoint live writers out of scope.

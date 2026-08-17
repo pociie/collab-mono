@@ -19,8 +19,10 @@
   [Work Coordination Promotion Readiness Roadmap](../../plan/agent-operation/worktree-request-coordination/work-coordination-promotion-readiness-roadmap.md)
 - 완료된 선행 계획:
   [Network Control-Plane Coordination Model Plan](../../plan/agent-operation/worktree-request-coordination/network-control-plane-coordination-model-plan.md)
-- integration-fenced 후속 계획:
+- accepted predecessor 계획:
   [Same-Physical-Checkout Writer Sequencing Plan](../../plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md)
+- 선택된 private-overlay 후속 계획:
+  [Private-Overlay Preparation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)
 - 폐기된 선행 계획:
   [Same-Worktree Parallel Writer Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/same-worktree-parallel-writer-model-plan.md)
 - 비권위 경계: 원본 프롬프트, 터미널 transcript, runtime-private handle과
@@ -300,10 +302,51 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   accepted claim-registry v1 evidence는 읽을 수 있지만 generation/freeze/review/wake
   증거가 없으면 `legacy_unfenced`로 분류한다. Legacy evidence만으로 새 write를
   허용하지 않는다.
-- integration fence: 이 planning candidate는 active parent coordinator와 resource가
-  settle되고 parent commit/tree/dirty digest 및 governing contract drift를 다시
-  검증할 때까지 integration할 수 없다.
-- disposition: `single-phase-plan-recorded-integration-fenced`
+- successor disposition: 독립 수용된 report-only generation-baton candidate
+  `68b5331e1326222f49431f671da642f9b93feb21` / tree
+  `624912afbe3ca1cc53b43b0b065ec57edc5b48cd`를 immutable baseline으로 보존한다.
+  이전 pending integration disposition은 사용자 선택 private-overlay 목표가
+  대체하며, 기존 commit을 rewrite, rebase 또는 integrate하지 않는다.
+- disposition: `report-only-candidate-accepted-as-overlay-predecessor`
+
+### P-WRC-016 — Private overlay 준비가 live writer와 분리된 닫힌 계약이 아님
+
+- 발생 조건: 동일 logical worktree의 후속 assignment가 현재 live writer와
+  겹치는 시간에 candidate를 미리 준비하거나, live writer A가 settle된 뒤 그
+  candidate를 재사용·rebase·승격하려는 경우
+- 현재 증거: generation-baton v1은 physical checkout의 generation, exact scope,
+  immutable freeze, review와 event wake를 닫지만 private overlay의 base path/blob,
+  read/write set, materialization, expiry, rebase, GC와 promotion handoff는 모델링하지
+  않는다. Reusable knowledge는 `private_overlay`를 선택된 candidate mode로
+  설명하지만 이를 검증하는 closed schema/checker와 accepted runtime adapter는 없다.
+- 영향: overlay preparer를 두 번째 physical-checkout writer로 오인하거나, stale
+  base/read dependency 위의 delta를 clean textual merge만으로 재사용할 수 있다.
+  Live Git index/object database, shared cache 또는 undeclared generated output이
+  오염될 수 있고, rebase 전 review가 새 candidate에 복사되거나 private scratch가
+  미정 상태로 남을 수 있다.
+- 원인: physical-write baton과 private candidate preparation의 authority/effect
+  boundary, A-settlement 재관측, deterministic no-op/fast-forward/stale/three-way-
+  rebase/conflict 판정, 새 live-write generation 아래의 promotion revalidation,
+  immutable review와 GC/settlement가 하나의 additive contract로 닫히지 않았다.
+- 선택 결정: 기존 shared-worktree owner package 안에 additive report-only
+  `private-overlay-preparation/v1`을 한 executable phase로 계획한다. Exact base
+  commit/tree/path/blob, read/write set, semantic domains, governing contracts,
+  content-free opaque locator와 SHA-256 digest를 바인딩하고 private scratch 또는
+  private Git index/object directory만 수정하도록 한다. Path-lease/predecessor wake는
+  admission 재계산만 요청하며 live write authority를 만들지 않는다.
+- promotion boundary: overlay candidate는 A settlement와 target 재관측 후에도
+  자동 승격되지 않는다. 별도 integration owner가 새 live-write generation을
+  획득하고 그 generation 아래에서 exact candidate를 다시 검증한 뒤에만 live
+  candidate를 materialize할 수 있다. 그 결과 commit/tree/generation은 새 immutable
+  review subject다.
+- compatibility: accepted generation-baton v1과 그 commit은 그대로 유지한다.
+  Overlay evidence가 없는 v1은 기존 serialized-writer 용도에서는 readable하지만
+  private-overlay promotion 증거가 아니다. Disjoint live writers는 별도 future
+  path-lease capability이며 이번 slice에서 암묵적으로 활성화하지 않는다.
+- authority/activation: 계획과 future checker의 `authorityEffect`는 `none`이다.
+  현재 runtime adapter, schema, checker, hook, loop, governance 또는 source/runtime
+  module은 아직 변경하거나 활성화하지 않는다.
+- disposition: `single-phase-plan-selected-report-only-not-activated`
 
 ## 영향과 우선순위
 
@@ -371,3 +414,11 @@ wake를 fail closed 처리해야 한다. Parent settlement 후 target이 같을 
 review gate를 열 수 있으며, parent commit/tree/dirty/contract drift는 candidate를
 보존하고 rework/revalidation을 요구해야 한다. Legacy v1은 readable
 `legacy_unfenced`일 뿐 새 write authority가 아니다.
+P-WRC-016은 overlay preparer가 live checkout/index/HEAD/ref/shared cache를 수정하지
+않고 exact base path/blob와 read/write/semantic/contract binding으로 private
+materialization만 수행해야 한다. Expiry, path-lease/predecessor wake, A-settlement
+재관측, deterministic no-op/fast-forward/stale/three-way-rebase/conflict, semantic
+escalation, immutable review, GC와 settlement를 negative fixture로 검증해야 한다.
+Promotion은 새 live-write generation 획득 뒤 exact 재검증을 요구하며, runtime
+adapter의 atomicity와 interception이 독립적으로 수용되기 전에는 report-only다.
+Disjoint live writers는 이 기준을 통과해도 활성화되지 않는다.

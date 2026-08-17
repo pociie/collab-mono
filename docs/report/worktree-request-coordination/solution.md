@@ -17,15 +17,24 @@ checkout 승격은 수행하지 않는다.
 P-WRC-015의 same-physical-checkout writer sequencing은
 [single-phase plan](../../plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md)과
 기존 shared-worktree owner package의 closed generation-baton v1 schema/checker로
-구현했다. 구현은 report-only candidate이고 runtime, provider, package index,
-parent checkout, parent Run 또는 integration을 변경하지 않는다. Exact commit/tree
-독립 validation과 integration acceptance는 pending이다.
+구현했다. Correction candidate
+`68b5331e1326222f49431f671da642f9b93feb21` / tree
+`624912afbe3ca1cc53b43b0b065ec57edc5b48cd`는 exact commit/tree 독립 validation을
+통과한 report-only baseline으로 수용됐다. Runtime, provider, package index, parent
+checkout, parent Run 또는 integration은 변경하지 않았고 live activation authority는
+생기지 않았다.
 
 첫 immutable candidate `7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
 `5523022a3aa7292748e687c071679f0605897170`는 독립 review에서 reject됐다. 그
-candidate는 보존했고 현재 선택은 changed-fingerprint correction assignment
-revision 2다. 새 commit/tree, generation, freeze, validator-eligibility digest와
-review subject가 필요하며 이 correction도 self-acceptance authority가 없다.
+candidate와 correction provenance는 그대로 보존했다. Correction revision 2가
+위 `68b5331e` baseline을 만들었고 self-acceptance나 integration authority는 없다.
+
+사용자가 P-WRC-015의 pending integration disposition을 대체하고 P-WRC-016의
+[Private-Overlay Preparation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)을
+선택했다. 이 planning candidate는 문서와 durable knowledge만 변경한다. Accepted
+baton commit을 rewrite/rebase/integrate하지 않으며 schema, checker, hook,
+`loop.yaml`, governance structure, runtime/source module, root workspace와 registry를
+아직 변경하거나 활성화하지 않는다.
 
 ## 선택한 설계
 
@@ -155,6 +164,90 @@ drift로 분류하며 canonical evidence에서 overlap을 재계산한다. Embed
 local locator, runtime handle, prompt/transcript/secret content도 packet 전체 string
 scan에서 거부한다.
 
+## Private-Overlay Preparation Decision
+
+P-WRC-016의 선택은 기존 shared-worktree owner package 안에 additive
+`private-overlay-preparation/v1` evidence contract를 두는 것이다. Overlay
+preparer는 live physical checkout writer가 아니다. Exact base commit/tree와 각
+path의 Git blob 또는 `absent`, canonical read/write set, semantic domains,
+governing-contract path/blob/SHA-256, generated-output policy, predecessor/path-lease
+snapshot을 한 digest-bound subject로 고정한다.
+
+Tracked packet은 content-free opaque overlay locator와 lowercase SHA-256 digest만
+보존한다. Locator는 patch, source content, prompt, transcript, credential,
+runtime/terminal identity, absolute path나 Git ref를 encode할 수 없다. 실제
+locator-to-storage mapping과 content는 runtime-private다. Digest는 integrity/equality
+signal이며 encryption, authority 또는 material existence proof가 아니다.
+
+Materialization은 assignment-private scratch tree 또는 private Git index와 writable
+private object directory에서만 가능하다. Live checkout/index/`HEAD`/ref/shared Git
+object database/shared build·package·editor cache/undeclared generated output mutation은
+금지한다. Adapter가 forbidden surface의 before/after 상태를 증명하지 못하거나
+unknown effect를 관측하면 contain하고 중지한다. 지원하지 않는 도구가 direct
+shared-checkout write로 fallback하는 경로는 없다.
+
+Overlay lifecycle은 declared, materializing, prepared, frozen,
+awaiting-reobservation, revalidated, promotion-candidate와 terminal/GC/settled 상태를
+분리한다. Objective/assignment revision, absolute expiry, maximum lifetime,
+base/contract/predecessor/lease drift, locator loss와 unknown effect가 expiry 또는
+stale 판정을 만든다. Expiry는 pending review/promotion/recovery/retention을 무시한
+삭제 권한이 아니다.
+
+Blocked overlay는 path lease release, semantic predecessor settlement, live generation
+advance, owner resolution, capacity 또는 target/contract revalidation의 exact event만
+기다린다. Matching event도 admission 재계산 요청일 뿐 write authority가 아니다.
+Live writer A가 settle되면 B는 A generation/candidate/disposition/release receipt,
+target commit/tree/raw dirty digest, active writers/owners, 모든 read/write blob,
+semantic/contract set, lease/predecessor/capacity/expiry와 forbidden-effect snapshot을
+canonical evidence에서 다시 관측한다.
+
+재관측 결과는 순서가 고정된 mutually exclusive decision이다.
+
+- desired post-image가 이미 있으면 `no_op`이며 generation을 얻지 않는다.
+- target change가 모든 read/write/domain/contract/effect/predecessor와 disjoint하면
+  unchanged delta를 새 base에 rebind한 `fast_forward` overlay revision을 다시
+  검증한다.
+- object, ancestry, expiry, objective, criteria, lease 또는 required evidence가
+  불완전하면 `stale`로 보존하고 중지한다.
+- original base, target과 overlay post-image가 존재하고 deterministic three-way
+  result가 unique하며 semantic conflict가 없을 때만 새 `three_way_rebase` revision을
+  만들고 전체 validation을 다시 수행한다.
+- textual, rename/delete, read/write, semantic, contract, generated-effect 또는
+  intended-behavior 충돌은 `conflict`로 semantic/integration owner에게 escalate한다.
+
+Clean textual merge나 disjoint write path만으로 fast-forward/rebase를 선택할 수
+없다. Rebase, correction, expiry, criteria/target/contract drift는 이전 review를
+stale로 만든다.
+
+Promotion은 separately authorized integration owner만 요청한다. Owner가 current
+settlement/preflight를 재실행하고 accepted generation-baton boundary에서 exactly next
+live-write generation을 얻은 뒤, mutation 전에 target/path/blob/read/write/overlay/
+contract/predecessor/lease/capacity를 그 generation 아래 다시 검증한다. 이후 exact
+candidate만 materialize하고 generation-baton v1로 새 commit/tree/scope/generation을
+freeze/release한다. 최종 live candidate는 overlay review와 다른 immutable subject라
+새 독립 read-only review가 필요하다.
+
+GC는 terminal overlay state, closed review/promotion/recovery/retention, settled lease
+and predecessor, known locator owner와 current policy를 요구하는 별도 adapter
+effect다. Receipt는 opaque ref/digest/reason/policy/attempt/result만 보존한다. Private
+scratch/index/object/generated-output disposition, waiter/lease/resource release와 live
+surface 불변을 settlement에서 확인한다. Crash 후 outcome이 unknown이면
+`gc_unknown`으로 남기며 broad directory scan/delete로 복구하지 않는다.
+
+Compatibility는 additive다. Accepted generation-baton v1은 기존 serialized writer
+report-only use에서 그대로 readable하며 private overlay proof로 자동 승격되지
+않는다. Private-overlay가 선택됐는데 overlay evidence가 없으면
+`overlay_unproven`이다. 기존 `legacy_unfenced` 의미도 바꾸지 않는다.
+
+이 결정의 six-mode는 `orchestration`, primary pattern은 ordered `pipeline`, nested
+pattern은 `generator_validator`다. 한 changed fingerprint에 한 correction만
+허용하고 반복 fingerprint, 두 번째 reject, unknown forbidden effect/owner/GC,
+scope/criteria/objective change 또는 live-writer 활성화 압력이 있으면 stop/replan한다.
+현재 계획은 `authorityEffect: none`, `report_only`, `not_activated`다.
+Disjoint live writers는 별도 future path-lease capability이며 이 overlay decision,
+schema-valid packet, runtime capability name 또는 passed checker에서 암묵적으로
+활성화되지 않는다.
+
 ## 변경 단위
 
 - 공통 contract: packet, intent propagation, read/write conflict, private
@@ -180,6 +273,10 @@ scan에서 거부한다.
 - assurance closure: knowledge content/source-set/policy verification을 Phase 5
   선행 gate로 추가하고 별도 activation plan, capability, installation receipt,
   observer와 freshness를 required evidence로 만든 v2 contract
+- private-overlay planning: accepted generation-baton baseline을 변경하지 않고
+  exact base/blob/read/write/contract binding, private materialization, A-settlement
+  재관측, deterministic rebase decision, new-generation promotion, immutable review,
+  expiry와 GC/settlement를 한 report-only single-phase plan으로 선택
 
 ## 추적 행렬
 
@@ -199,7 +296,8 @@ scan에서 거부한다.
 | P-WRC-012 | reviewer eligibility, exact-subject review, governance envelope와 activation convergence contract/checker           | schema 및 negative assurance/activation fixtures                             | implementation-complete-awaiting-independent-validation |
 | P-WRC-013 | independent knowledge verification와 plan/install/observe activation evidence                                       | v1 legacy, verifier drift/correlation, observer/freshness tests              | implementation-complete-awaiting-independent-validation |
 | P-WRC-014 | assurance agent profiles, external issuer policy, bounded governance delegation, orchestration non-authority        | closed schema와 authority/independence/envelope negative tests               | implementation-complete-awaiting-independent-validation |
-| P-WRC-015 | closed generation-baton v1 schema/checker, immutable freeze/review, semantic predecessors와 event waiter            | correction revision 2의 61 focused fixtures plus package/docs/fitness ladder | correction-candidate-awaiting-independent-validation    |
+| P-WRC-015 | closed generation-baton v1 schema/checker, immutable freeze/review, semantic predecessors와 event waiter            | correction revision 2의 61 focused fixtures plus package/docs/fitness ladder | accepted-report-only-baseline; integration superseded   |
+| P-WRC-016 | exact-bound private overlay, A-settlement 재관측, deterministic disposition, new-generation promotion 계획          | single-phase plan readiness, docs/knowledge/privacy/diff/central fitness     | planning-candidate-not-activated                        |
 
 ## 호환성과 마이그레이션
 
@@ -210,6 +308,13 @@ candidate receipt로 교체했으며 report-only다. Runtime consumer가 도입�
 false positive/negative와 convergence latency를 측정한 뒤 cooperative/hard gate
 승격을 별도 승인한다. `report_only`와 `cooperative`는 parallel-write authority로
 변환하지 않는다.
+
+Accepted generation-baton v1 record는 private-overlay evidence 없이도 기존
+report-only writer-sequencing 용도로 계속 읽을 수 있다. 반대로 overlay preparation이
+선택됐는데 exact overlay binding과 private-materialization evidence가 없으면
+`overlay_unproven`이며 generation-baton, legacy claim, capability 이름 또는 clean
+checkout으로 이를 보충할 수 없다. Disjoint live writers는 별도 path-lease contract,
+runtime admission과 activation evidence가 필요한 future capability다.
 
 ## 구현 이력
 
@@ -272,6 +377,12 @@ false positive/negative와 convergence latency를 측정한 뒤 cooperative/hard
   correction revision 2를 선택했다. Active-writer review, backlog admission,
   canonical path, parent evidence drift, predecessor waiter, validator eligibility,
   embedded privacy reproduction을 fail closed하는 61 focused tests로 확장했다.
+- 2026-08-18: correction revision 2의 exact commit/tree를 accepted report-only
+  baseline으로 보존하고 pending integration disposition을 private-overlay preparation
+  objective로 대체했다. Exact binding, private materialization, A-settlement
+  재관측, deterministic disposition, new-generation promotion, immutable review,
+  expiry와 GC를 한 executable phase로 계획했으며 구현과 activation은 시작하지
+  않았다.
 
 ## POC 검토 결과
 
@@ -309,6 +420,13 @@ shared-worktree preflight 실행기는 보수적인 predecessor mode를 유지�
 Runtime 활성화는 새 request-coordination receipt를 기존 preflight와 명시적으로
 합성해야 하며 legacy `shared_disjoint_writers` 또는 lock row의 이름만 바꿔서는
 안 된다.
+
+Private overlay의 locator-to-storage mapping, private index/object isolation,
+mutation interception, event delivery, atomic generation acquisition/promotion과
+crash-safe GC는 아직 runtime adapter가 증명하지 않았다. Changed terminal adapter가
+planning Task delivery를 회복한 사실도 이 기능을 증명하지 않는다. Overlay
+preparer는 두 번째 physical-checkout writer가 아니며, disjoint live writer를
+요구하면 이 slice를 확대하지 말고 별도 path-lease capability로 replan해야 한다.
 
 Graph edge 누락은 보수적인 추가 edge보다 위험하다. Hyperedge pairwise expansion,
 불완전 read set, stale capability와 duration/priority weight는 별도 unknown이다.
@@ -351,6 +469,16 @@ commit/tree로 freeze하고 Phase 4 독립 validation을 다시 받아야 하며
   isolated checkout의 첫 실행은 local `ajv/dist/2020` 부재만 보고했다. 이 결과는
   plan과 기존 checker의 일관성만 검증하며 sequencing implementation, independent
   review, acceptance 또는 integration evidence가 아니다.
+- private-overlay preparation planning slice: focused Prettier, 네 planning-owner
+  file의 strict link check, single-phase plan-readiness full coverage/no findings,
+  strict shared-worktree loop package, artifact knowledge와 environment-secret
+  privacy fitness, generation-baton 61 tests, preflight 44 tests, settlement 29
+  tests, `git diff --check`와 central `npm run fitness`, pass. Central fitness는
+  동일 package-lock digest의 sibling dependency tree를 read-only로 노출하고
+  task-private Turbo cache를 사용했다. 이 결과는 계획과 기존 accepted baton
+  boundary의 일관성만 검증하며 overlay schema/adapter/materialization, mutation
+  interception, wake delivery, atomic generation promotion, independent review,
+  GC, integration, disjoint-live-writer path lease 또는 activation evidence가 아니다.
 - active-work operation unit/schema: 151 tests, pass. Strict AJV 2020-12 compile,
   typed-edge, transitive-component, conflict-free-wave, session-order, structural
   fail-closed, exhaustive SCC, bounded independent-wave, provider substitution,
