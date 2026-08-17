@@ -62,6 +62,23 @@ describe('Langium operation document graph adapter', () => {
     expect(graph.snapshot().diagnostics.some(item => item.code === 'duplicate_id')).toBe(true);
   });
 
+  it('returns a partial report for duplicate document identifiers instead of throwing', async () => {
+    const graph = await inspect([
+      source('one', 'document sameDoc { policy one }'),
+      source('two', 'document sameDoc { policy two }'),
+    ]);
+    expect(graph.hasErrors).toBe(true);
+    expect(graph.snapshot().projectionCompleteness).toBe('partial');
+    expect(graph.snapshot().documents).toHaveLength(1);
+    expect(
+      graph
+        .snapshot()
+        .diagnostics.some(
+          item => item.code === 'duplicate_id' && item.message.includes('document identifier'),
+        ),
+    ).toBe(true);
+  });
+
   it('reports an import that has no matching bounded document', async () => {
     const graph = await inspect([
       source('one', 'document oneDoc { import absentDoc policy localPolicy }'),

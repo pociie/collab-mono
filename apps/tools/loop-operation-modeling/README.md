@@ -35,8 +35,8 @@ production routing.
 
 ## Public Surfaces
 
-No public runtime package export. The package exposes only its private CLI and
-package-local build/test commands.
+No public runtime package export. The package has a closed root `exports` map
+and exposes only its private CLI and package-local build/test commands.
 
 The CLI accepts explicit files only. It never discovers a workspace, starts a
 watcher, or creates a language server:
@@ -63,6 +63,11 @@ Framework-generated files are adapter-owned and reproducible.
 - `langium@4.3.1`: core parser, document builder, linker, and index services;
 - `langium-cli@4.3.0`: deterministic grammar generation;
 - `vitest@4.1.8`: retained repository test runner.
+
+Explicit inputs are limited to 64 documents, 256 KiB UTF-8 per document, 4 MiB
+UTF-8 aggregate, and no more changed-document identifiers than admitted
+documents. The CLI checks file metadata before reading and the domain boundary
+checks materialized UTF-8 bytes again.
 
 No Langium LSP module, filesystem workspace manager, watcher, actor runtime, or
 product-runtime entry is composed.

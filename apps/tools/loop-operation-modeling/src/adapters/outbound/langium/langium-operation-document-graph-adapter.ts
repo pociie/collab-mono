@@ -127,6 +127,7 @@ export class LangiumOperationDocumentGraphAdapter implements OperationDocumentGr
     });
 
     const documents: OperationDocumentSnapshot[] = [];
+    const projectedDocumentUris = new Set<string>();
     const symbols: OperationSymbolSnapshot[] = [];
     const diagnostics: GraphDiagnosticSnapshot[] = [];
     const astByUri = new Map<string, OperationDocument>();
@@ -165,8 +166,11 @@ export class LangiumOperationDocumentGraphAdapter implements OperationDocumentGr
     }
 
     const documentById = new Map<string, OperationDocumentSnapshot>();
+    const uniqueDocuments: OperationDocumentSnapshot[] = [];
+    let projectionCompleteness: 'complete' | 'partial' = 'complete';
     for (const document of documents) {
       if (documentById.has(document.id)) {
+        projectionCompleteness = 'partial';
         diagnostics.push({
           code: 'duplicate_id',
           severity: 'error',
@@ -175,6 +179,8 @@ export class LangiumOperationDocumentGraphAdapter implements OperationDocumentGr
         });
       } else {
         documentById.set(document.id, document);
+        uniqueDocuments.push(document);
+        projectedDocumentUris.add(document.sourceUri);
       }
       for (const imported of document.imports) {
         if (!documents.some(candidate => candidate.id === imported)) {
@@ -206,6 +212,7 @@ export class LangiumOperationDocumentGraphAdapter implements OperationDocumentGr
 
     const references: OperationReferenceSnapshot[] = [];
     for (const document of langiumDocuments) {
+      if (!projectedDocumentUris.has(document.uri.toString())) continue;
       const ast = astByUri.get(document.uri.toString());
       if (!ast) continue;
       for (const element of ast.elements) {
@@ -276,7 +283,8 @@ export class LangiumOperationDocumentGraphAdapter implements OperationDocumentGr
     }
 
     return new OperationDocumentGraph({
-      documents,
+      projectionCompleteness,
+      documents: uniqueDocuments,
       references,
       diagnostics,
       affectedDocumentIds: [...affected].sort(),

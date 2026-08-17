@@ -3,17 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/composition/index.js",
-  "types": "./dist/composition/index.d.ts",
+  "exports": {},
   "bin": {
     "collab-loop-model": "./dist/adapters/inbound/cli.js"
   },
   "scripts": {
     "generate": "langium generate",
     "check:generated": "langium generate && git diff --exit-code -- src/adapters/outbound/langium/generated",
+    "check:surface": "node scripts/check-private-surface.cjs",
     "build": "npm run generate && tsc -p tsconfig.json",
-    "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit",
-    "test": "npm run generate && vitest run",
+    "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "npm run generate && vitest run && npm run check:surface",
     "cli": "node dist/adapters/inbound/cli.js"
   },
   "dependencies": {

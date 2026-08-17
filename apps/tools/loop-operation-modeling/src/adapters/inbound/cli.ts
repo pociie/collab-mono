@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { createOperationDocumentGraphInspector } from '../../composition/index.js';
+import { BoundedDocumentSourceSet } from '../../domain/document-source.js';
 
 const parseArguments = (arguments_: readonly string[]): {
   readonly files: readonly string[];
@@ -29,6 +30,13 @@ const parseArguments = (arguments_: readonly string[]): {
 
 const main = async (): Promise<void> => {
   const arguments_ = parseArguments(process.argv.slice(2));
+  BoundedDocumentSourceSet.assertDocumentCount(arguments_.files.length);
+  BoundedDocumentSourceSet.assertChangedDocumentCount(
+    arguments_.changedDocumentIds.length,
+    arguments_.files.length,
+  );
+  const statistics = await Promise.all(arguments_.files.map(file => stat(file)));
+  BoundedDocumentSourceSet.assertByteLengths(statistics.map(item => item.size));
   const sources = await Promise.all(
     arguments_.files.map(async file => ({
       uri: pathToFileURL(file).toString(),

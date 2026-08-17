@@ -13,6 +13,7 @@ class InMemoryGraphPort implements OperationDocumentGraphPort {
   async inspect(request: OperationDocumentGraphRequest): Promise<OperationDocumentGraph> {
     this.lastRequest = request;
     return new OperationDocumentGraph({
+      projectionCompleteness: 'complete',
       documents: [],
       references: [],
       diagnostics: [],

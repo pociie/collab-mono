@@ -10,6 +10,7 @@ describe('operation document graph domain', () => {
     expect(
       () =>
         new OperationDocumentGraph({
+          projectionCompleteness: 'complete',
           documents: [
             { id: 'doc', sourceUri: 'memory:/one.loopop', imports: [], symbols: [] },
             { id: 'doc', sourceUri: 'memory:/two.loopop', imports: [], symbols: [] },
@@ -23,6 +24,7 @@ describe('operation document graph domain', () => {
 
   it('returns mutation-isolated snapshots', () => {
     const graph = new OperationDocumentGraph({
+      projectionCompleteness: 'complete',
       documents: [
         {
           id: 'doc',
@@ -47,5 +49,29 @@ describe('operation document graph domain', () => {
     ]);
     expect(sources.assertChangedDocumentIds(['doc'])).toEqual(['doc']);
     expect(() => new BoundedDocumentSourceSet([])).toThrow(/document source count/u);
+    expect(() => sources.assertChangedDocumentIds(['doc', 'second'])).toThrow(
+      /cannot exceed admitted document count/u,
+    );
+  });
+
+  it('bounds per-document and aggregate UTF-8 bytes with multibyte semantics', () => {
+    const exactMultibyte = 'é'.repeat(BoundedDocumentSourceSet.maximumBytesPerDocument / 2);
+    expect(
+      () =>
+        new BoundedDocumentSourceSet([
+          { uri: 'memory:/exact.loopop', content: exactMultibyte },
+        ]),
+    ).not.toThrow();
+    expect(
+      () =>
+        new BoundedDocumentSourceSet([
+          { uri: 'memory:/over.loopop', content: `${exactMultibyte}a` },
+        ]),
+    ).toThrow(/UTF-8 bytes/u);
+    expect(() =>
+      BoundedDocumentSourceSet.assertByteLengths(
+        Array.from({ length: 17 }, () => BoundedDocumentSourceSet.maximumBytesPerDocument),
+      ),
+    ).toThrow(/aggregate document source/u);
   });
 });

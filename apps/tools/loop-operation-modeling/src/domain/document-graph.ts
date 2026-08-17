@@ -91,6 +91,7 @@ export interface GraphDiagnosticSnapshot {
 }
 
 export interface OperationDocumentGraphSnapshot {
+  readonly projectionCompleteness: 'complete' | 'partial';
   readonly documents: readonly OperationDocumentSnapshot[];
   readonly references: readonly OperationReferenceSnapshot[];
   readonly diagnostics: readonly GraphDiagnosticSnapshot[];
@@ -122,6 +123,7 @@ export class OperationDocumentGraph {
     }
 
     this.#snapshot = Object.freeze({
+      projectionCompleteness: snapshot.projectionCompleteness,
       documents: Object.freeze(
         snapshot.documents.map(document =>
           Object.freeze({

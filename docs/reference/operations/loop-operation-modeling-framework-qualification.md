@@ -294,6 +294,17 @@ the repository manifest selects Node `>=22.22 <23`; package and repository
 validation therefore records that engine mismatch as residual environmental
 evidence rather than silently treating it as a supported runtime.
 
+The first Phase 20 candidate was independently rejected because duplicate
+document diagnostics were made unreachable by strict graph construction, the
+package root exposed an importable composition surface, and input bounds did
+not cover UTF-8 bytes or changed-document counts. The bounded correction keeps
+the strict graph invariant by returning one explicitly `partial` projection for
+conflicting document identities, closes the root `exports` map, retains only
+the CLI bin, and enforces 64 documents, 256 KiB per document, 4 MiB aggregate,
+and changed-ID count no greater than admitted document count before provider
+construction. These limits qualify a test tool; they do not define a runtime
+document policy.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -376,3 +387,7 @@ authorize runtime integration.
 - 2026-08-17: revision 5 passed exact-fingerprint independent revalidation and
   Phase 10 completed through its digest-bound transition; Phase 20 selected the
   private Langium qualification slice recorded above.
+- 2026-08-17: Phase 20 candidate 1 independent review rejected duplicate
+  document reporting, default package-root exposure, and incomplete input
+  bounds; a single bounded correction applies the non-runtime fences described
+  in the Phase 20 observation.
