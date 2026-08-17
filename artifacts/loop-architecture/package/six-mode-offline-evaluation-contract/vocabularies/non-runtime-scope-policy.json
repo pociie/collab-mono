@@ -14,12 +14,19 @@
   "allowedExactPaths": [
     "artifacts/loop-architecture/README.md",
     "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
-    "artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs",
     "docs/reference/operations/agent-review-architecture.md",
     "docs/reference/operations/six-mode-prompt-routing-agent-architecture.md",
     "governance/governance-fitness.mjs"
   ],
+  "phasePathAllowances": {
+    "phase-30-agent-review-contract-coverage": {
+      "allowedPathPrefixes": [],
+      "allowedExactPaths": [
+        "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
+        "artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs"
+      ]
+    }
+  },
   "deniedPathPrefixes": ["apps/", "config/", "e2e/", "shared/"],
   "deniedExactPaths": [
     "AGENTS.md",

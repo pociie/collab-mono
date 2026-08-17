@@ -25,6 +25,9 @@ const SCHEMA = loadJson(SCHEMA_PATH);
 const SCOPE_POLICY = loadJson(POLICY_PATH);
 const ROUTING_POLICY = loadJson(ROUTING_POLICY_PATH);
 const MODE_IDS = (ROUTING_POLICY.modeRoutingProfiles || []).map(profile => profile.id);
+const MODE_ROUTING_PROFILES = new Map(
+  (ROUTING_POLICY.modeRoutingProfiles || []).map(profile => [profile.id, profile]),
+);
 const PATTERN_IDS = (ROUTING_POLICY.architectureRoutingProfiles || []).map(profile => profile.id);
 const PATTERN_COMPATIBILITY = new Map(
   (ROUTING_POLICY.architectureRoutingProfiles || []).map(profile => [
@@ -39,6 +42,35 @@ const REVIEW_MODE_RULES = new Map([
   ['evaluator_optimizer', { primary: 'generator_validator', nested: [] }],
   ['panel_quorum', { primary: 'fan_out_fan_in', nested: [] }],
   ['qualified_assurance_chain', { primary: 'pipeline', nested: ['fan_out_fan_in'] }],
+]);
+const ROUTING_CORPUS_STAGES = new Set([
+  'routing_corpus_candidate',
+  'review_coverage_candidate',
+  'observability_candidate',
+  'non_runtime_acceptance_candidate',
+]);
+const REVIEW_COVERAGE_STAGES = new Set([
+  'review_coverage_candidate',
+  'observability_candidate',
+  'non_runtime_acceptance_candidate',
+]);
+const DIMENSION_FIELDS = new Map([
+  ['work_purpose', 'workPurpose'],
+  ['effect_intent', 'effectIntent'],
+  ['output_shape', 'outputShape'],
+  ['temporal_shape', 'temporalShape'],
+  ['contribution_shape', 'contributionShape'],
+  ['uncertainty', 'uncertainty'],
+  ['novelty', 'novelty'],
+  ['risk', 'risk'],
+  ['reversibility', 'reversibility'],
+  ['validation_separability', 'validationSeparability'],
+  ['context_partitionability', 'contextPartitionability'],
+  ['capability_readiness', 'capabilityReadiness'],
+  ['lifecycle_readiness', 'lifecycleReadiness'],
+  ['bounded_iteration_and_stop_condition', 'boundedIterationAndStopCondition'],
+  ['dependency_and_aggregation_contract', 'dependencyAndAggregationContract'],
+  ['explicit_session_and_revision', 'explicitSessionAndRevision'],
 ]);
 const REQUIRED_CASE_CLASSES = new Set([
   'direct_response',
@@ -56,6 +88,12 @@ const REQUIRED_PROHIBITED_PAYLOADS = new Set([
   'credential',
   'runtime_handle',
   'high_cardinality_identity',
+]);
+const SUCCESSOR_PHASE_IDS = new Set([
+  'phase-20-offline-routing-corpus-and-evaluation',
+  'phase-30-agent-review-contract-coverage',
+  'phase-40-observability-and-governance-readiness',
+  'phase-50-non-runtime-acceptance-and-handoff',
 ]);
 const SENSITIVE_KEYS = new Set([
   'promptbody',
@@ -113,6 +151,17 @@ function duplicates(values) {
   return [...repeated].sort();
 }
 
+function routingPredicateMatches(facts, predicate) {
+  const separator = predicate.indexOf('=');
+  if (separator < 1) return false;
+  const dimension = predicate.slice(0, separator);
+  const acceptedValues = predicate.slice(separator + 1).split('|');
+  const field = DIMENSION_FIELDS.get(dimension);
+  if (!field) return false;
+  const actual = facts?.[field];
+  return acceptedValues.includes(typeof actual === 'boolean' ? String(actual) : actual);
+}
+
 function validateScopePolicy(policy = SCOPE_POLICY) {
   const findings = [];
   if (policy.kind !== 'non-runtime-scope-policy/v1' || policy.schemaVersion !== 1) {
@@ -164,11 +213,45 @@ function validateScopePolicy(policy = SCOPE_POLICY) {
       issue('scope_policy_baseline', 'scope policy must bind accepted commit and tree'),
     );
   }
+  for (const [phaseId, allowance] of Object.entries(policy.phasePathAllowances || {})) {
+    if (!SUCCESSOR_PHASE_IDS.has(phaseId)) {
+      findings.push(issue('scope_policy_unknown_phase', `unknown successor phase: ${phaseId}`));
+    }
+    for (const field of ['allowedPathPrefixes', 'allowedExactPaths']) {
+      if (!Array.isArray(allowance?.[field])) {
+        findings.push(
+          issue('scope_policy_invalid_phase_allowance', `${phaseId}.${field} must be an array`),
+        );
+        continue;
+      }
+      const repeated = duplicates(allowance[field]);
+      if (repeated.length) {
+        findings.push(
+          issue(
+            'scope_policy_duplicate',
+            `${phaseId}.${field} contains duplicates: ${repeated.join(', ')}`,
+          ),
+        );
+      }
+    }
+  }
   return findings;
 }
 
-function evaluateChangedPaths(changedPaths, policy = SCOPE_POLICY) {
+function evaluateChangedPaths(changedPaths, policy = SCOPE_POLICY, phaseId = null) {
   const findings = [];
+  const phaseAllowance = phaseId ? policy.phasePathAllowances?.[phaseId] : null;
+  if (phaseId && !SUCCESSOR_PHASE_IDS.has(phaseId)) {
+    return [issue('unknown_candidate_phase', `candidate phase is not declared: ${phaseId}`)];
+  }
+  const allowedExactPaths = [
+    ...(policy.allowedExactPaths || []),
+    ...(phaseAllowance?.allowedExactPaths || []),
+  ];
+  const allowedPathPrefixes = [
+    ...(policy.allowedPathPrefixes || []),
+    ...(phaseAllowance?.allowedPathPrefixes || []),
+  ];
   for (const changedPath of changedPaths) {
     const denied =
       (policy.deniedExactPaths || []).includes(changedPath) ||
@@ -178,8 +261,8 @@ function evaluateChangedPaths(changedPaths, policy = SCOPE_POLICY) {
       continue;
     }
     const allowed =
-      (policy.allowedExactPaths || []).includes(changedPath) ||
-      (policy.allowedPathPrefixes || []).some(prefix => changedPath.startsWith(prefix));
+      allowedExactPaths.includes(changedPath) ||
+      allowedPathPrefixes.some(prefix => changedPath.startsWith(prefix));
     if (!allowed) {
       findings.push(
         issue('unknown_candidate_path', `path is outside the selected slice: ${changedPath}`),
@@ -220,7 +303,10 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
     return findings;
   }
   if (!value || typeof value !== 'object') {
-    if (typeof value === 'string' && /^\/(Users|home|private|tmp)\//.test(value)) {
+    if (
+      typeof value === 'string' &&
+      (/^\//.test(value) || /^[A-Za-z]:[\\/]/.test(value) || /^\\\\/.test(value) || /^file:\/\//i.test(value))
+    ) {
       findings.push(issue('absolute_local_path', 'absolute local path is prohibited', currentPath));
     }
     return findings;
@@ -292,6 +378,23 @@ function semanticFindings(record) {
   }
 
   const cases = record.corpus?.cases || [];
+  const routingCoverageRequired = ROUTING_CORPUS_STAGES.has(record.evidenceStage);
+  const reviewCoverageRequired = REVIEW_COVERAGE_STAGES.has(record.evidenceStage);
+  if (record.evidenceStage === 'structural_skeleton') {
+    if (cases.length !== 1) {
+      findings.push(
+        issue('phase_scope_violation', 'structural skeleton must contain exactly one shape case'),
+      );
+    }
+    if ((record.reviewModeCoverage || []).length || (record.metrics?.metricIds || []).length) {
+      findings.push(
+        issue(
+          'phase_scope_violation',
+          'structural skeleton cannot contain Phase 20 metrics or Phase 30 review coverage',
+        ),
+      );
+    }
+  }
   const caseIds = cases.map(item => item.id);
   for (const duplicate of duplicates(caseIds)) {
     findings.push(issue('duplicate_case_id', `duplicate case id: ${duplicate}`));
@@ -316,6 +419,17 @@ function semanticFindings(record) {
         );
       } else {
         coveredModes.add(selectedMode);
+        const profile = MODE_ROUTING_PROFILES.get(selectedMode);
+        for (const predicate of profile?.requiredDimensionPredicates || []) {
+          if (!routingPredicateMatches(item.facts, predicate)) {
+            findings.push(
+              issue(
+                'selected_mode_predicate_mismatch',
+                `${item.id} selected ${selectedMode} but violates ${predicate}`,
+              ),
+            );
+          }
+        }
       }
     } else if (selectedMode !== null || selectedDispositions.length) {
       findings.push(
@@ -385,20 +499,27 @@ function semanticFindings(record) {
       );
     }
   }
-  for (const mode of MODE_IDS) {
-    if (!coveredModes.has(mode))
-      findings.push(issue('mode_coverage_missing', `positive case missing for ${mode}`));
-  }
-  for (const pattern of PATTERN_IDS) {
-    if (!coveredPatterns.has(pattern)) {
-      findings.push(
-        issue('pattern_coverage_missing', `offline architecture coverage missing for ${pattern}`),
-      );
+  if (routingCoverageRequired) {
+    for (const mode of MODE_IDS) {
+      if (!coveredModes.has(mode))
+        findings.push(issue('mode_coverage_missing', `positive case missing for ${mode}`));
     }
-  }
-  for (const caseClass of REQUIRED_CASE_CLASSES) {
-    if (!coveredClasses.has(caseClass)) {
-      findings.push(issue('case_class_missing', `required case class missing: ${caseClass}`));
+    for (const pattern of PATTERN_IDS) {
+      if (!coveredPatterns.has(pattern)) {
+        findings.push(
+          issue('pattern_coverage_missing', `offline architecture coverage missing for ${pattern}`),
+        );
+      }
+    }
+    for (const caseClass of REQUIRED_CASE_CLASSES) {
+      if (!coveredClasses.has(caseClass)) {
+        findings.push(issue('case_class_missing', `required case class missing: ${caseClass}`));
+      }
+    }
+    if (!(record.metrics?.metricIds || []).length) {
+      findings.push(
+        issue('offline_metric_coverage_missing', 'routing corpus stages require metric identifiers'),
+      );
     }
   }
 
@@ -431,11 +552,13 @@ function semanticFindings(record) {
       );
     }
   }
-  for (const reviewMode of REVIEW_MODE_RULES.keys()) {
-    if (!coveredReviewModes.has(reviewMode)) {
-      findings.push(
-        issue('review_mode_coverage_missing', `positive coverage missing for ${reviewMode}`),
-      );
+  if (reviewCoverageRequired) {
+    for (const reviewMode of REVIEW_MODE_RULES.keys()) {
+      if (!coveredReviewModes.has(reviewMode)) {
+        findings.push(
+          issue('review_mode_coverage_missing', `positive coverage missing for ${reviewMode}`),
+        );
+      }
     }
   }
 
@@ -484,6 +607,7 @@ function parseArgs(argv) {
     base: null,
     head: null,
     repoRoot: '.',
+    phase: null,
     pretty: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -493,6 +617,7 @@ function parseArgs(argv) {
     else if (value === '--base') result.base = argv[++index];
     else if (value === '--head') result.head = argv[++index];
     else if (value === '--repo-root') result.repoRoot = argv[++index];
+    else if (value === '--phase') result.phase = argv[++index];
     else if (value === '--pretty') result.pretty = true;
     else throw new Error(`unknown argument: ${value}`);
   }
@@ -518,7 +643,7 @@ function main() {
   let changedPaths = [];
   if (args.base) {
     changedPaths = changedPathsFromGit(path.resolve(args.repoRoot), args.base, args.head);
-    findings.push(...evaluateChangedPaths(changedPaths));
+    findings.push(...evaluateChangedPaths(changedPaths, SCOPE_POLICY, args.phase));
   }
   const report = {
     schemaVersion: 'six-mode-offline-evaluation-report/v1',
@@ -526,6 +651,7 @@ function main() {
     acceptedAsEvidence: findings.length === 0,
     candidateBase: args.base,
     candidateHead: args.head,
+    candidatePhase: args.phase,
     changedPaths,
     findings,
     limitations: [

@@ -7,7 +7,8 @@ testing six-mode routing and agent-review architecture decisions with sanitized
 offline fixtures. It binds the accepted routing and review contracts, a
 non-runtime path fence, complete candidate dispositions, architecture
 compatibility, review-mode coverage, synthetic metrics, privacy, and canonical
-integrity.
+integrity. `evidenceStage` keeps structural, corpus, review, observability, and
+final non-runtime evidence from being accepted before its owning phase.
 
 The contract does not invoke prompt ingress, run a model, assign an agent,
 change an effective route, mutate product runtime, prove runtime calibration,
@@ -32,21 +33,23 @@ six-mode-offline-evaluation-contract/
   authorization fields are false.
 - The record binds the exact routing-policy, agent-review schema, prompt schema,
   scope-policy, accepted commit, and accepted tree digests.
-- Every case disposes all six modes as selected, eligible, incomplete, or
-  rejected and names either one selected mode or one typed unresolved result.
-- Positive coverage exists for all six modes and all six common architecture
-  patterns.
-- Direct-response, higher-precedence missing context, mixed intent,
-  coordinator-only, reassessment, foreign-workspace, and authority-conflict
-  cases remain explicit.
+- `structural_skeleton` contains exactly one shape case, no metric identifiers,
+  and no review-mode coverage; it is not Phase 20, 30, 40, or 50 evidence.
+- Routing-corpus and later stages require positive coverage for all six modes,
+  all six common architecture patterns, and every required edge-case class.
+- Every supplied case disposes all six modes, uses closed routing-catalog
+  vocabulary, satisfies the selected mode predicates, and names either one
+  selected mode or one typed unresolved result.
 - Architecture-required false uses a null pattern. Selected patterns must be
   compatible with the selected execution mode.
-- All six agent-review modes have a positive offline conformance mapping; this
-  mapping is not a runtime pilot or reviewer assignment.
+- Review-coverage and later stages require all six agent-review modes to have a
+  positive offline conformance mapping; the mapping is not a runtime pilot or
+  reviewer assignment.
 - Metrics are classified `synthetic_offline`, carry limitations, and do not
   claim runtime false-positive/negative, effectiveness, cost, or promotion.
 - Prompt bodies, transcripts, private reasoning, credentials, runtime handles,
-  absolute local paths, and high-cardinality identities are prohibited.
+  POSIX/Windows absolute local paths, and high-cardinality identities are
+  prohibited.
 - Canonical integrity is SHA-256 with `integrity.digest` omitted.
 
 ## Scope Fence
@@ -78,7 +81,8 @@ node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/sc
 ```
 
 The checker proves declared offline structure and deterministic local
-invariants only. It cannot prove input labels, model behavior, real routing
+invariants only. The included example proves only the Phase 10 structural
+skeleton. It cannot prove input labels, model behavior, real routing
 quality, reviewer competence, live capability, runtime parity, accepted
 outcomes, or operational effectiveness.
 

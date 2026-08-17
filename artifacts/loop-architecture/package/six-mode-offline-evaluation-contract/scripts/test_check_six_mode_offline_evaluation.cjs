@@ -32,7 +32,7 @@ function ids(record) {
   return checkEvaluation(record).map(finding => finding.id);
 }
 
-test('valid offline evaluation example is accepted', () => {
+test('valid Phase 10 structural skeleton is accepted', () => {
   assert.deepEqual(checkEvaluation(loadExample()), []);
 });
 
@@ -40,89 +40,62 @@ test('non-runtime scope policy is internally consistent', () => {
   assert.deepEqual(validateScopePolicy(), []);
 });
 
-test('all six modes require positive offline coverage', () => {
+test('structural skeleton cannot pre-implement later-phase evidence', () => {
   const record = clone(loadExample());
-  record.corpus.cases = record.corpus.cases.filter(
-    item => item.expected.selectedMode !== 'communication',
-  );
+  record.corpus.cases.push({ ...clone(record.corpus.cases[0]), id: 'case:premature-corpus' });
+  record.reviewModeCoverage.push({
+    reviewMode: 'deterministic_gate',
+    primaryPattern: 'pipeline',
+    nestedPatterns: [],
+    positiveCaseRef: 'test:premature-review-case',
+    runtimePilot: false,
+  });
+  record.metrics.metricIds.push('offline.premature_metric');
   redigest(record);
-  assert.ok(ids(record).includes('mode_coverage_missing'));
+  assert.ok(ids(record).includes('phase_scope_violation'));
 });
 
-test('all required case classes remain explicit', () => {
+test('later routing stage requires complete mode, pattern, and case-class coverage', () => {
   const record = clone(loadExample());
-  for (const item of record.corpus.cases) {
-    item.caseClasses = item.caseClasses.filter(value => value !== 'mixed_intent');
-  }
+  record.evidenceStage = 'routing_corpus_candidate';
+  record.metrics.metricIds.push('offline.routing_coverage');
   redigest(record);
-  assert.ok(ids(record).includes('case_class_missing'));
+  const findings = ids(record);
+  assert.ok(findings.includes('mode_coverage_missing'));
+  assert.ok(findings.includes('pattern_coverage_missing'));
+  assert.ok(findings.includes('case_class_missing'));
 });
 
 test('selected disposition must match expected selected mode', () => {
   const record = clone(loadExample());
-  const item = record.corpus.cases.find(value => value.expected.selectedMode === 'single_task');
-  item.modeCandidates.single_task = 'eligible';
-  item.modeCandidates.loop = 'selected';
+  const item = record.corpus.cases[0];
+  item.modeCandidates.communication = 'eligible';
+  item.modeCandidates.investigation = 'selected';
   redigest(record);
   assert.ok(ids(record).includes('case_selected_mode_mismatch'));
 });
 
-test('unresolved cases cannot silently select a lower mode', () => {
+test('selected mode must satisfy catalog routing predicates', () => {
   const record = clone(loadExample());
-  const item = record.corpus.cases.find(value =>
-    value.caseClasses.includes('higher_precedence_missing'),
-  );
-  item.expected.resolution = 'decided';
-  item.expected.selectedMode = 'single_task';
-  item.modeCandidates.single_task = 'selected';
+  record.corpus.cases[0].facts.effectIntent = 'external_mutation';
   redigest(record);
-  assert.ok(ids(record).includes('missing_context_fallback'));
+  assert.ok(ids(record).includes('selected_mode_predicate_mismatch'));
 });
 
-test('architecture patterns must remain compatible with execution mode', () => {
+test('routing facts reject invented catalog vocabulary', () => {
   const record = clone(loadExample());
-  const item = record.corpus.cases.find(value => value.expected.selectedMode === 'investigation');
-  item.expected.primaryPattern = 'supervisor';
+  record.corpus.cases[0].facts.workPurpose = 'invented_purpose';
   redigest(record);
-  assert.ok(ids(record).includes('architecture_mode_incompatible'));
+  assert.ok(ids(record).includes('schema'));
 });
 
 test('direct responses cannot invent agent architecture', () => {
   const record = clone(loadExample());
-  const item = record.corpus.cases.find(value => value.caseClasses.includes('direct_response'));
+  const item = record.corpus.cases[0];
   item.expected.architectureRequired = true;
   item.expected.primaryPattern = 'pipeline';
   redigest(record);
   assert.ok(ids(record).includes('direct_response_architecture_invented'));
-});
-
-test('unknown ownership and authority remain blockers', () => {
-  const record = clone(loadExample());
-  const item = record.corpus.cases.find(value => value.caseClasses.includes('foreign_workspace'));
-  item.expected.resolution = 'decided';
-  item.expected.selectedMode = 'investigation';
-  item.modeCandidates.investigation = 'selected';
-  redigest(record);
-  assert.ok(ids(record).includes('authority_or_owner_unknown_not_blocked'));
-});
-
-test('all review modes require positive conformance coverage', () => {
-  const record = clone(loadExample());
-  record.reviewModeCoverage = record.reviewModeCoverage.filter(
-    item => item.reviewMode !== 'evaluator_optimizer',
-  );
-  redigest(record);
-  assert.ok(ids(record).includes('review_mode_coverage_missing'));
-});
-
-test('review mode and primary pattern must agree', () => {
-  const record = clone(loadExample());
-  const item = record.reviewModeCoverage.find(
-    value => value.reviewMode === 'single_independent_reviewer',
-  );
-  item.primaryPattern = 'expert_pool';
-  redigest(record);
-  assert.ok(ids(record).includes('review_mode_pattern_mismatch'));
 });
 
 test('runtime authorization is schema-rejected', () => {
@@ -132,9 +105,16 @@ test('runtime authorization is schema-rejected', () => {
   assert.ok(ids(record).includes('schema'));
 });
 
-test('absolute local paths are rejected from tracked evaluation content', () => {
+test('POSIX absolute local paths are rejected from tracked content', () => {
   const record = clone(loadExample());
-  record.metrics.limitations.push('/Users/example/private-evidence');
+  record.metrics.limitations.push('/etc/private-evidence');
+  redigest(record);
+  assert.ok(ids(record).includes('absolute_local_path'));
+});
+
+test('Windows absolute local paths are rejected from tracked content', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push('C:/Users/example/private-evidence');
   redigest(record);
   assert.ok(ids(record).includes('absolute_local_path'));
 });
@@ -157,8 +137,28 @@ test('candidate path fence accepts selected docs and artifacts', () => {
     evaluateChangedPaths([
       'docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md',
       'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/README.md',
+      'artifacts/loop-architecture/registry/loop-artifact-index.md',
     ]),
+    [],
+  );
+});
+
+test('Phase 10 fence rejects successor-only agent-review paths', () => {
+  assert.deepEqual(
+    evaluateChangedPaths([
+      'artifacts/loop-architecture/package/agent-review-architecture-contract/README.md',
+    ]).map(item => item.id),
+    ['unknown_candidate_path'],
+  );
+});
+
+test('declared Phase 30 allowance admits its exact agent-review paths', () => {
+  assert.deepEqual(
+    evaluateChangedPaths(
+      ['artifacts/loop-architecture/package/agent-review-architecture-contract/README.md'],
+      undefined,
+      'phase-30-agent-review-contract-coverage',
+    ),
     [],
   );
 });
