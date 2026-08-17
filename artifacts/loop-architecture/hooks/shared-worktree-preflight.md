@@ -51,7 +51,10 @@ worker commit into a target branch.
 9. Verify the reviewer is independent, the next phase depends on accepted
    revalidation and scoped integration, and the failure fingerprint has retry
    budget remaining.
-10. Apply review-queue backpressure before opening another write lane.
+10. Apply review-queue backpressure before opening another write lane. A frozen
+    same-checkout candidate awaiting review and an accepted same-checkout
+    candidate awaiting integration block acquisition even below numeric queue
+    capacity.
 11. For a new generation-aware writer, bind the preflight baseline digest into
     one closed generation-baton v1 packet and run the separate report-only
     baton checker. Preflight does not perform or attest the CAS.
@@ -59,7 +62,12 @@ worker commit into a target branch.
     active only when observed parent drift has no path, semantic-domain, or
     governing-contract overlap. Parent settlement remains mandatory before
     rebase or integration.
-13. Emit a report-only decision with reason codes and the baseline digest.
+13. Require canonical repository-relative POSIX paths. Reject aliases instead
+    of normalizing them into a disjoint comparison, and treat every non-empty
+    parent path/domain/contract evidence set as drift.
+14. Before review, require zero active physical writers and a closed validator-
+    eligibility record bound to the exact freeze and criteria.
+15. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -99,6 +107,9 @@ An `allow_single_writer` or `allow_isolated_writer` decision is not generation
 proof. A generation-aware composition also evaluates the
 [`generation-fenced physical write baton`](../package/shared-worktree-coordination-contract.md#generation-fenced-physical-write-baton)
 against this exact preflight digest. Both results retain report-only authority.
+An unsettled semantic predecessor still denies write admission, but it may
+register one deduplicated `semantic_predecessor_settled` waiter so canonical
+settlement can trigger full preflight recomputation.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).

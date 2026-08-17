@@ -43,6 +43,7 @@ ROOT_KEYS = {
     "semanticPredecessors",
     "capacity",
     "reviewCriteria",
+    "validatorEligibility",
     "candidate",
     "review",
     "waiter",
@@ -164,7 +165,11 @@ def require_strings(value: Any, name: str, *, non_empty: bool = False) -> list[s
 
 
 def normalize_path(value: Any, name: str) -> str:
-    candidate = require_string(value, name).replace("\\", "/")
+    candidate = require_string(value, name)
+    if value != candidate:
+        raise InputError(f"{name} must not contain surrounding whitespace")
+    if "\\" in candidate:
+        raise InputError(f"{name} must use canonical POSIX separators")
     if candidate.startswith("/") or re.match(r"^[A-Za-z]:/", candidate):
         raise InputError(f"{name} must be repository-relative")
     if any(token in candidate for token in "*?[]{}"):
@@ -175,6 +180,8 @@ def normalize_path(value: Any, name: str) -> str:
     rendered = normalized.as_posix().removeprefix("./").rstrip("/")
     if not rendered or rendered == ".":
         raise InputError(f"{name} must not select the repository root")
+    if candidate != rendered:
+        raise InputError(f"{name} must be a canonical repository-relative path")
     return rendered
 
 
@@ -332,10 +339,23 @@ def validate_structure(data: Any) -> dict[str, Any]:
     capacity = require_object(
         root["capacity"],
         "capacity",
-        {"pendingReviews", "reviewCapacity", "pendingIntegrations", "integrationCapacity"},
+        {
+            "pendingReviews",
+            "reviewCapacity",
+            "pendingIntegrations",
+            "integrationCapacity",
+            "frozenCandidateDigestsAwaitingReview",
+            "acceptedCandidateDigestsAwaitingIntegration",
+        },
     )
-    for field in capacity:
+    for field in ("pendingReviews", "reviewCapacity", "pendingIntegrations", "integrationCapacity"):
         require_int(capacity[field], f"capacity.{field}")
+    for field in (
+        "frozenCandidateDigestsAwaitingReview",
+        "acceptedCandidateDigestsAwaitingIntegration",
+    ):
+        for item in require_strings(capacity[field], f"capacity.{field}"):
+            require_digest(item, f"capacity.{field}[]")
 
     review_criteria = require_object(
         root["reviewCriteria"],
@@ -344,6 +364,44 @@ def validate_structure(data: Any) -> dict[str, Any]:
     )
     require_string(review_criteria["revision"], "reviewCriteria.revision")
     require_digest(review_criteria["digest"], "reviewCriteria.digest")
+
+    if root["validatorEligibility"] is not None:
+        eligibility = require_object(
+            root["validatorEligibility"],
+            "validatorEligibility",
+            {
+                "reviewerId",
+                "candidateAuthorAssignmentRevision",
+                "subjectFreezeDigest",
+                "criteriaRevision",
+                "policyDigest",
+                "capabilityEvidenceDigest",
+                "independenceEvidenceDigest",
+                "correlationEvidenceDigest",
+                "authorizedMode",
+                "decision",
+                "digest",
+            },
+        )
+        require_string(eligibility["reviewerId"], "validatorEligibility.reviewerId")
+        require_string(
+            eligibility["candidateAuthorAssignmentRevision"],
+            "validatorEligibility.candidateAuthorAssignmentRevision",
+        )
+        require_string(eligibility["criteriaRevision"], "validatorEligibility.criteriaRevision")
+        for field in (
+            "subjectFreezeDigest",
+            "policyDigest",
+            "capabilityEvidenceDigest",
+            "independenceEvidenceDigest",
+            "correlationEvidenceDigest",
+            "digest",
+        ):
+            require_digest(eligibility[field], f"validatorEligibility.{field}")
+        if eligibility["authorizedMode"] != "read_only":
+            raise InputError("validatorEligibility.authorizedMode must equal read_only")
+        if eligibility["decision"] not in {"eligible", "ineligible", "unknown"}:
+            raise InputError("validatorEligibility.decision is invalid")
 
     if root["candidate"] is not None:
         candidate = require_object(
@@ -400,6 +458,7 @@ def validate_structure(data: Any) -> dict[str, Any]:
                 "independent",
                 "readOnly",
                 "authoredCandidate",
+                "validatorEligibilityDigest",
                 "subjectFreezeDigest",
                 "candidateCommit",
                 "candidateTree",
@@ -415,7 +474,12 @@ def validate_structure(data: Any) -> dict[str, Any]:
         require_string(review["reviewerId"], "review.reviewerId")
         for field in ("independent", "readOnly", "authoredCandidate"):
             require_bool(review[field], f"review.{field}")
-        for field in ("subjectFreezeDigest", "scopeDigest", "criteriaDigest"):
+        for field in (
+            "validatorEligibilityDigest",
+            "subjectFreezeDigest",
+            "scopeDigest",
+            "criteriaDigest",
+        ):
             require_digest(review[field], f"review.{field}")
         for field in ("candidateCommit", "candidateTree"):
             require_commit(review[field], f"review.{field}")
@@ -550,12 +614,23 @@ def iter_strings(value: Any) -> Iterable[str]:
 def privacy_violation(value: dict[str, Any]) -> str | None:
     sensitive_patterns = (
         (r"^(?:/|[A-Za-z]:[/\\])", "absolute_local_path"),
+        (r"(?i)\bfile:(?:/{1,3}|[A-Za-z]:[/\\])", "absolute_local_path"),
+        (
+            r"(?:^|[\s:=('`\"])/(?:[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)",
+            "absolute_local_path",
+        ),
+        (r"[A-Za-z]:[/\\](?:[^\s]+)", "absolute_local_path"),
         (r"\bterm_[A-Za-z0-9-]+\b", "terminal_identifier"),
-        (r"\b(?:ctx|dcap)_[A-Za-z0-9_-]+\b", "runtime_handle"),
-        (r"(?i)\bprompt\s*body\b", "prompt_body"),
+        (r"\b(?:ctx|dcap|dispatch|msg|run)_[A-Za-z0-9_-]+\b", "runtime_handle"),
+        (r"(?i)\bprompt(?:\s*body)?\s*[:=]", "prompt_body"),
+        (r"(?i)\bprompt\s+body\b", "prompt_body"),
+        (r"(?i)\b(?:terminal\s+)?transcript\s*[:=]", "transcript"),
         (r"(?i)\bterminal\s+transcript\b", "transcript"),
         (r"(?i)\bprivate\s+reasoning\b", "private_reasoning"),
-        (r"(?i)\b(?:secret|credential|owner\s+token)\s*[:=]", "secret"),
+        (
+            r"(?i)\b(?:secret|credential|password|api[-_ ]?key|access[-_ ]?token|owner[-_ ]?token)\s*[:=]",
+            "secret",
+        ),
     )
     for text in iter_strings(value):
         for pattern, code in sensitive_patterns:
@@ -612,6 +687,10 @@ def candidate_material(candidate: dict[str, Any]) -> dict[str, Any]:
     return {key: candidate[key] for key in candidate if key != "freezeDigest"}
 
 
+def validator_eligibility_material(eligibility: dict[str, Any]) -> dict[str, Any]:
+    return {key: eligibility[key] for key in eligibility if key != "digest"}
+
+
 def waiter_material(waiter: dict[str, Any]) -> dict[str, Any]:
     return {
         "assignmentRevision": waiter["assignmentRevision"],
@@ -648,12 +727,17 @@ def denied(data: dict[str, Any], decision: str, code: str, message: str, next_ac
 
 
 def parent_drift(parent: dict[str, Any]) -> bool:
-    return any(
-        parent[left] != parent[right]
-        for left, right in (
-            ("expectedTargetCommit", "observedTargetCommit"),
-            ("expectedTargetTree", "observedTargetTree"),
-            ("expectedDirtyManifestDigest", "observedDirtyManifestDigest"),
+    return bool(
+        parent["driftPaths"]
+        or parent["driftSemanticDomains"]
+        or parent["driftGoverningContractIds"]
+        or any(
+            parent[left] != parent[right]
+            for left, right in (
+                ("expectedTargetCommit", "observedTargetCommit"),
+                ("expectedTargetTree", "observedTargetTree"),
+                ("expectedDirtyManifestDigest", "observedDirtyManifestDigest"),
+            )
         )
     )
 
@@ -706,8 +790,38 @@ def validate_candidate(data: dict[str, Any]) -> Finding | None:
 def validate_review(data: dict[str, Any]) -> Finding | None:
     candidate = data["candidate"]
     review = data["review"]
-    if candidate is None or review is None:
-        return Finding("review_subject_missing", "review requires a frozen candidate and exact review packet")
+    eligibility = data["validatorEligibility"]
+    if candidate is None or review is None or eligibility is None:
+        return Finding(
+            "review_subject_missing",
+            "review requires a frozen candidate, closed validator eligibility, and exact review packet",
+        )
+    if eligibility["digest"] != digest_json(validator_eligibility_material(eligibility)):
+        return Finding(
+            "validator_eligibility_digest_mismatch",
+            "validator eligibility digest does not bind its closed evidence",
+        )
+    eligibility_bindings = {
+        "reviewerId": review["reviewerId"],
+        "candidateAuthorAssignmentRevision": candidate["assignmentRevision"],
+        "subjectFreezeDigest": candidate["freezeDigest"],
+        "criteriaRevision": data["reviewCriteria"]["revision"],
+    }
+    for field, expected in eligibility_bindings.items():
+        if eligibility[field] != expected:
+            return Finding(
+                "validator_eligibility_binding_mismatch",
+                f"validatorEligibility.{field} does not bind the exact review subject",
+            )
+    if (
+        eligibility["decision"] != "eligible"
+        or eligibility["authorizedMode"] != "read_only"
+        or eligibility["reviewerId"] == eligibility["candidateAuthorAssignmentRevision"]
+    ):
+        return Finding(
+            "validator_not_eligible",
+            "validator eligibility evidence does not establish a distinct read-only reviewer",
+        )
     if (
         not review["independent"]
         or not review["readOnly"]
@@ -719,6 +833,7 @@ def validate_review(data: dict[str, Any]) -> Finding | None:
             "reviewer must be independent, read-only, and not a candidate author",
         )
     bindings = {
+        "validatorEligibilityDigest": eligibility["digest"],
         "subjectFreezeDigest": candidate["freezeDigest"],
         "candidateCommit": candidate["commit"],
         "candidateTree": candidate["tree"],
@@ -892,23 +1007,24 @@ def evaluate(value: Any) -> Report:
             "refresh settlement and preflight before mutation",
         )
 
-    for predecessor in data["semanticPredecessors"]:
-        if predecessor["state"] == "unsettled":
-            return denied(
-                data,
-                "fence_predecessor",
-                "semantic_predecessor_unsettled",
-                "a semantic integration predecessor is not settled",
-                "register semantic_predecessor_settled and wait for canonical evidence",
-            )
-        if predecessor["state"] == "changed":
-            return denied(
-                data,
-                "fence_predecessor",
-                "semantic_predecessor_changed",
-                "a semantic predecessor candidate or contract changed",
-                "preserve the candidate and revalidate the ordered contribution set",
-            )
+    if operation not in {"wait", "wake"}:
+        for predecessor in data["semanticPredecessors"]:
+            if predecessor["state"] == "unsettled":
+                return denied(
+                    data,
+                    "fence_predecessor",
+                    "semantic_predecessor_unsettled",
+                    "a semantic integration predecessor is not settled",
+                    "register semantic_predecessor_settled and wait for canonical evidence",
+                )
+            if predecessor["state"] == "changed":
+                return denied(
+                    data,
+                    "fence_predecessor",
+                    "semantic_predecessor_changed",
+                    "a semantic predecessor candidate or contract changed",
+                    "preserve the candidate and revalidate the ordered contribution set",
+                )
 
     expected_generation = proposed["expectedGeneration"]
     requested_generation = proposed["requestedGeneration"]
@@ -932,6 +1048,31 @@ def evaluate(value: Any) -> Report:
         )
 
     capacity = data["capacity"]
+    if operation == "acquire":
+        candidate = data["candidate"]
+        review = data["review"]
+        frozen_review_backlog = bool(capacity["frozenCandidateDigestsAwaitingReview"]) or (
+            candidate is not None and (review is None or review["decision"] == "pending")
+        )
+        accepted_integration_backlog = bool(
+            capacity["acceptedCandidateDigestsAwaitingIntegration"]
+        ) or (candidate is not None and review is not None and review["decision"] == "accepted")
+        if frozen_review_backlog:
+            return denied(
+                data,
+                "deny_backpressure",
+                "frozen_candidate_awaiting_review",
+                "a same-checkout frozen candidate is awaiting exact independent review",
+                "retain one blocked waiter until review capacity and exact review evidence settle",
+            )
+        if accepted_integration_backlog:
+            return denied(
+                data,
+                "deny_backpressure",
+                "accepted_integration_backlog",
+                "a same-checkout accepted candidate is awaiting integration",
+                "do not open another writer until the accepted candidate settles",
+            )
     if operation == "acquire" and (
         capacity["pendingReviews"] >= capacity["reviewCapacity"]
         or capacity["pendingIntegrations"] >= capacity["integrationCapacity"]
@@ -1083,6 +1224,14 @@ def evaluate(value: Any) -> Report:
         )
 
     if operation in {"review", "integrate"}:
+        if checkout["activeWriters"]:
+            return denied(
+                data,
+                "deny_review",
+                "physical_writer_still_active",
+                "exact review requires the physical writer to be fully released",
+                "settle the writer and freeze the immutable subject before review",
+            )
         if requested_generation is not None:
             return denied(
                 data,

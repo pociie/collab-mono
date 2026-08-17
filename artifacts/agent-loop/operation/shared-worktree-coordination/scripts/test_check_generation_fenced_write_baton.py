@@ -98,6 +98,25 @@ def add_frozen_candidate(data: dict[str, object]) -> None:
     data["physicalCheckout"]["observedTree"] = candidate["tree"]
 
 
+def add_validator_eligibility(data: dict[str, object], reviewer_id: str = "reviewer-1") -> None:
+    candidate = data["candidate"]
+    eligibility = {
+        "reviewerId": reviewer_id,
+        "candidateAuthorAssignmentRevision": candidate["assignmentRevision"],
+        "subjectFreezeDigest": candidate["freezeDigest"],
+        "criteriaRevision": data["reviewCriteria"]["revision"],
+        "policyDigest": "1" * 64,
+        "capabilityEvidenceDigest": "2" * 64,
+        "independenceEvidenceDigest": "3" * 64,
+        "correlationEvidenceDigest": "4" * 64,
+        "authorizedMode": "read_only",
+        "decision": "eligible",
+        "digest": "0" * 64,
+    }
+    eligibility["digest"] = MODULE.digest_json(MODULE.validator_eligibility_material(eligibility))
+    data["validatorEligibility"] = eligibility
+
+
 def freeze_input() -> dict[str, object]:
     data = held_input("freeze")
     add_frozen_candidate(data)
@@ -110,11 +129,13 @@ def review_input(operation: str = "review") -> dict[str, object]:
     data["baton"]["state"] = "frozen"
     data["physicalCheckout"]["activeWriters"] = []
     candidate = data["candidate"]
+    add_validator_eligibility(data)
     data["review"] = {
         "reviewerId": "reviewer-1",
         "independent": True,
         "readOnly": True,
         "authoredCandidate": False,
+        "validatorEligibilityDigest": data["validatorEligibility"]["digest"],
         "subjectFreezeDigest": candidate["freezeDigest"],
         "candidateCommit": candidate["commit"],
         "candidateTree": candidate["tree"],
@@ -127,6 +148,29 @@ def review_input(operation: str = "review") -> dict[str, object]:
         "decision": "accepted",
     }
     return data
+
+
+def reopen_acquire(data: dict[str, object]) -> None:
+    scope = data["proposed"]["scope"]
+    data["operation"] = "acquire"
+    data["baton"].update(
+        {
+            "state": "available",
+            "holderAssignmentRevision": None,
+            "scopeDigest": None,
+        }
+    )
+    data["physicalCheckout"]["activeWriters"] = []
+    data["physicalCheckout"]["observedHead"] = scope["baselineCommit"]
+    data["physicalCheckout"]["observedTree"] = scope["baselineTree"]
+    data["proposed"]["expectedGeneration"] = data["baton"]["generation"]
+    data["proposed"]["requestedGeneration"] = data["baton"]["generation"] + 1
+    data["proposed"]["cas"] = {
+        "contenders": [data["proposed"]["assignmentRevision"]],
+        "winnerAssignmentRevision": data["proposed"]["assignmentRevision"],
+        "receiptDigest": "0" * 64,
+    }
+    refresh_cas(data)
 
 
 def waiter_input(operation: str = "wait") -> dict[str, object]:
@@ -255,6 +299,34 @@ class GenerationAndOwnershipTests(unittest.TestCase):
         )
         self.assertIn("multiple_physical_writers", finding_codes(MODULE.evaluate(data)))
 
+    def test_frozen_candidate_review_backlog_blocks_acquire_below_capacity(self) -> None:
+        data = load_example()
+        data["capacity"]["frozenCandidateDigestsAwaitingReview"] = ["a" * 64]
+        report = MODULE.evaluate(data)
+        self.assertEqual("deny_backpressure", report.decision)
+        self.assertIn("frozen_candidate_awaiting_review", finding_codes(report))
+
+    def test_accepted_integration_backlog_blocks_acquire_below_capacity(self) -> None:
+        data = load_example()
+        data["capacity"]["acceptedCandidateDigestsAwaitingIntegration"] = ["b" * 64]
+        report = MODULE.evaluate(data)
+        self.assertEqual("deny_backpressure", report.decision)
+        self.assertIn("accepted_integration_backlog", finding_codes(report))
+
+    def test_frozen_candidate_packet_cannot_report_write_candidate(self) -> None:
+        data = freeze_input()
+        reopen_acquire(data)
+        report = MODULE.evaluate(data)
+        self.assertEqual("deny_backpressure", report.decision)
+        self.assertIn("frozen_candidate_awaiting_review", finding_codes(report))
+
+    def test_accepted_review_packet_cannot_report_write_candidate(self) -> None:
+        data = review_input()
+        reopen_acquire(data)
+        report = MODULE.evaluate(data)
+        self.assertEqual("deny_backpressure", report.decision)
+        self.assertIn("accepted_integration_backlog", finding_codes(report))
+
 
 class ExactBindingAndFreezeTests(unittest.TestCase):
     def test_scope_digest_binds_exact_paths(self) -> None:
@@ -276,6 +348,14 @@ class ExactBindingAndFreezeTests(unittest.TestCase):
         data = load_example()
         data["physicalCheckout"]["observedTree"] = "f" * 40
         self.assertIn("checkout_baseline_mismatch", finding_codes(MODULE.evaluate(data)))
+
+    def test_aliased_parent_overlap_path_is_structurally_invalid(self) -> None:
+        for path in ("src/./owner.ts", "src//owner.ts", " src/owner.ts"):
+            with self.subTest(path=path):
+                data = load_example()
+                data["parent"]["driftPaths"] = [path]
+                with self.assertRaises(MODULE.InputError):
+                    MODULE.evaluate(data)
 
     def test_cas_receipt_binds_checkout_generation_scope_and_winner(self) -> None:
         data = load_example()
@@ -306,6 +386,19 @@ class ReviewAndPredecessorTests(unittest.TestCase):
         self.assertEqual("review_matches_frozen_candidate", report.decision)
         self.assertFalse(report.accepted_as_evidence)
 
+    def test_exact_review_is_denied_while_physical_writer_remains(self) -> None:
+        data = review_input()
+        data["physicalCheckout"]["activeWriters"] = [
+            {
+                "assignmentRevision": data["proposed"]["assignmentRevision"],
+                "generation": data["baton"]["generation"],
+                "scopeDigest": data["proposed"]["scope"]["digest"],
+            }
+        ]
+        report = MODULE.evaluate(data)
+        self.assertEqual("deny_review", report.decision)
+        self.assertIn("physical_writer_still_active", finding_codes(report))
+
     def test_candidate_author_cannot_validate_own_candidate(self) -> None:
         data = review_input()
         data["review"]["authoredCandidate"] = True
@@ -314,7 +407,19 @@ class ReviewAndPredecessorTests(unittest.TestCase):
     def test_writer_identity_cannot_be_reviewer_identity(self) -> None:
         data = review_input()
         data["review"]["reviewerId"] = data["proposed"]["assignmentRevision"]
-        self.assertIn("reviewer_not_independent", finding_codes(MODULE.evaluate(data)))
+        add_validator_eligibility(data, data["proposed"]["assignmentRevision"])
+        data["review"]["validatorEligibilityDigest"] = data["validatorEligibility"]["digest"]
+        self.assertIn("validator_not_eligible", finding_codes(MODULE.evaluate(data)))
+
+    def test_review_requires_closed_validator_eligibility(self) -> None:
+        data = review_input()
+        data["validatorEligibility"] = None
+        self.assertIn("review_subject_missing", finding_codes(MODULE.evaluate(data)))
+
+    def test_review_binds_validator_eligibility_digest(self) -> None:
+        data = review_input()
+        data["review"]["validatorEligibilityDigest"] = "f" * 64
+        self.assertIn("review_binding_mismatch", finding_codes(MODULE.evaluate(data)))
 
     def test_review_commit_drift_is_denied(self) -> None:
         data = review_input()
@@ -338,6 +443,15 @@ class ReviewAndPredecessorTests(unittest.TestCase):
         refresh_predecessors(data)
         self.assertIn("semantic_predecessor_changed", finding_codes(MODULE.evaluate(data)))
 
+    def test_unsettled_semantic_predecessor_waiter_is_registrable(self) -> None:
+        data = waiter_input()
+        data["semanticPredecessors"][0]["state"] = "unsettled"
+        refresh_predecessors(data)
+        data["waiter"]["condition"] = "semantic_predecessor_settled"
+        data["waiter"]["key"] = MODULE.digest_json(MODULE.waiter_material(data["waiter"]))
+        report = MODULE.evaluate(data)
+        self.assertEqual("wait_registered", report.decision)
+
     def test_review_capacity_applies_backpressure(self) -> None:
         data = review_input()
         data["capacity"]["pendingReviews"] = 1
@@ -350,6 +464,9 @@ class ReviewAndPredecessorTests(unittest.TestCase):
                 "coordinatorState": "settled",
                 "expectedTargetCommit": data["parent"]["observedTargetCommit"],
                 "expectedTargetTree": data["parent"]["observedTargetTree"],
+                "driftPaths": [],
+                "driftSemanticDomains": [],
+                "driftGoverningContractIds": [],
                 "settlementDigest": "9" * 64,
             }
         )
@@ -422,6 +539,56 @@ class WaiterAndDriftTests(unittest.TestCase):
         data["parent"]["pathOrDomainOverlap"] = True
         self.assertEqual("fence_parent_drift", MODULE.evaluate(data).decision)
 
+    def test_overlap_evidence_fences_without_scalar_target_drift(self) -> None:
+        data = load_example()
+        parent = data["parent"]
+        parent["expectedTargetCommit"] = parent["observedTargetCommit"]
+        parent["expectedTargetTree"] = parent["observedTargetTree"]
+        parent["expectedDirtyManifestDigest"] = parent["observedDirtyManifestDigest"]
+        parent["driftPaths"] = list(data["proposed"]["scope"]["writePaths"])
+        parent["pathOrDomainOverlap"] = True
+        self.assertEqual("fence_parent_drift", MODULE.evaluate(data).decision)
+
+    def test_each_non_empty_parent_evidence_dimension_is_drift(self) -> None:
+        cases = {
+            "path": ("driftPaths", "src/disjoint.ts"),
+            "domain": ("driftSemanticDomains", "disjoint-domain"),
+            "contract": ("driftGoverningContractIds", "disjoint-contract"),
+        }
+        for label, (field, value) in cases.items():
+            with self.subTest(label=label):
+                data = load_example()
+                parent = data["parent"]
+                parent["expectedTargetCommit"] = parent["observedTargetCommit"]
+                parent["expectedTargetTree"] = parent["observedTargetTree"]
+                parent["expectedDirtyManifestDigest"] = parent["observedDirtyManifestDigest"]
+                parent["driftPaths"] = []
+                parent[field] = [value]
+                report = MODULE.evaluate(data)
+                self.assertEqual("write_candidate", report.decision)
+                self.assertIn("parent_drift_non_overlapping", finding_codes(report))
+
+    def test_each_parent_overlap_dimension_is_recomputed(self) -> None:
+        seed = load_example()
+        cases = {
+            "path": ("driftPaths", seed["proposed"]["scope"]["writePaths"][0]),
+            "domain": ("driftSemanticDomains", seed["proposed"]["scope"]["semanticDomains"][0]),
+            "contract": ("driftGoverningContractIds", seed["governingContracts"][0]["id"]),
+        }
+        for label, (field, value) in cases.items():
+            with self.subTest(label=label):
+                data = load_example()
+                parent = data["parent"]
+                parent["expectedTargetCommit"] = parent["observedTargetCommit"]
+                parent["expectedTargetTree"] = parent["observedTargetTree"]
+                parent["expectedDirtyManifestDigest"] = parent["observedDirtyManifestDigest"]
+                parent["driftPaths"] = []
+                parent["driftSemanticDomains"] = []
+                parent["driftGoverningContractIds"] = []
+                parent[field] = [value]
+                parent["pathOrDomainOverlap"] = True
+                self.assertEqual("fence_parent_drift", MODULE.evaluate(data).decision)
+
     def test_parent_settlement_is_required_for_integration_only(self) -> None:
         data = review_input("integrate")
         report = MODULE.evaluate(data)
@@ -468,6 +635,24 @@ class CompatibilityPrivacyAndAuthorityTests(unittest.TestCase):
         data = load_example()
         data["evidenceRefs"].append("/" + "private/evidence")
         self.assertEqual("deny_privacy", MODULE.evaluate(data).decision)
+
+    def test_embedded_absolute_evidence_locator_is_denied(self) -> None:
+        data = load_example()
+        data["evidenceRefs"].append("evidence:file:///Users/example/private.json")
+        self.assertEqual("deny_privacy", MODULE.evaluate(data).decision)
+
+    def test_embedded_runtime_prompt_transcript_and_secret_content_is_denied(self) -> None:
+        values = (
+            "evidence:ctx_private-handle",
+            "evidence:prompt=do-not-track",
+            "evidence:transcript=do-not-track",
+            "evidence:api_key=do-not-track",
+        )
+        for value in values:
+            with self.subTest(value=value):
+                data = load_example()
+                data["evidenceRefs"].append(value)
+                self.assertEqual("deny_privacy", MODULE.evaluate(data).decision)
 
     def test_authority_effect_cannot_be_widened(self) -> None:
         data = load_example()

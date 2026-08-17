@@ -38,8 +38,10 @@ cross-worktree path and semantic-domain conflicts.
    during capture.
 9. When generation-baton evidence exists, capture current generation, holder
    assignment revision, exact scope/preflight/predecessor digests, frozen
-   candidate, review subject, waiter key/cursor, and last canonical wake-event
-   sequence. Keep owner proofs and runtime tokens outside tracked evidence.
+   candidate, closed validator eligibility, exact review subject, frozen-review
+   and accepted-integration backlog digests, waiter key/cursor, and last
+   canonical wake-event sequence. Keep owner proofs and runtime tokens outside
+   tracked evidence.
 
 For `change_ref`, return `require_safe_checkpoint` while a generated effect is
 planned, present, or unknown. The next action must name the recorded removal,
@@ -71,6 +73,12 @@ For a proposed writer:
    disjoint. Keep parent settlement and target/contract revalidation as
    mandatory predecessors to rebase and integration, and fence immediately if
    the drift overlaps an owned path, semantic domain, or governing contract.
+8. Treat non-empty parent drift path, semantic-domain, or governing-contract
+   evidence as drift even when target commit/tree/dirty scalars are unchanged.
+   Recompute overlap from canonical relative paths and exact domain/contract
+   identities; do not trust an alias-normalized or scalar-only classification.
+9. Before exact review, require all physical writers to settle and require
+   validator-eligibility evidence bound to the immutable freeze and criteria.
 
 ## Settle Interruption
 

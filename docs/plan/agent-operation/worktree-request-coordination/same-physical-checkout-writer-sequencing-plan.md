@@ -6,11 +6,15 @@ Planning baseline: commit
 `6b5b47a60c009e05a0e1091d2f62647350b9ba51`, tree
 `c296b97893dccbbd2e2eebcd3ed22e1c1d08dfef`.
 
-Selection state: `implementation-candidate-preparation-selected`. The isolated
-child writer may prepare and freeze one report-only implementation candidate
-from the planning commit. Rebase, integration, parent Run consumption, and any
-parent mutation remain fenced until the active parent coordinator settles and
-the parent target is re-observed.
+Selection state: `correction-revision-2-selected`. The first immutable
+implementation candidate, commit
+`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+`5523022a3aa7292748e687c071679f0605897170`, was independently rejected and
+remains preserved. The isolated child writer may prepare one changed-
+fingerprint correction with a new assignment revision, generation, commit/tree,
+candidate freeze, validator-eligibility binding, and review subject. Rebase,
+integration, parent Run consumption, and any parent mutation remain fenced
+until the active parent coordinator settles and the parent target is re-observed.
 
 ## Outcome And Boundary
 
@@ -83,9 +87,10 @@ selected planning commit and non-overlapping parent-drift evidence
 ```
 
 The generator-validator revision limit is one correction for a changed failure
-fingerprint. An unchanged rejection closes this plan and routes to replan; it
-does not create an equivalent writer. Pattern selection, worker completion, a
-commit, or a passing checker has `authorityEffect: none` and is not acceptance.
+fingerprint, and revision 2 consumes it. Any remaining or unchanged rejection
+closes this plan and routes to replan; it does not create an equivalent writer.
+Pattern selection, worker completion, a commit, or a passing checker has
+`authorityEffect: none` and is not acceptance.
 
 ## Semantic Predecessors And Entry Gate
 
@@ -95,6 +100,10 @@ facts are fresh:
 - the selected child baseline is planning commit
   `2041baabd50d233d0433b5d00571f2b60ffab456` / tree
   `1626e2fb50f6098db0e528e6b3582f8f47169dca`;
+- correction revision 2 starts from the preserved rejected commit
+  `7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+  `5523022a3aa7292748e687c071679f0605897170` and changes only the selected owner
+  paths in response to the independent review fingerprint;
 - the direct parent advance from `6b5b47a6` to `3aecd0d1` changes only three
   loop-operation-modeling-framework qualification plan files and has no path,
   governing-contract, or semantic-domain overlap with this slice;
@@ -193,6 +202,9 @@ One physical checkout has at most one current write baton:
 - Unknown active writers, unknown dirty ownership, an unreadable legacy claim,
   or an unaccounted generation fail closed. Isolation is not a substitute for
   resolving them.
+- Scope, candidate, and drift paths are canonical repository-relative POSIX
+  paths. Absolute or aliased paths fail closed instead of being normalized into
+  equality or disjointness.
 
 #### Candidate freeze and review
 
@@ -204,18 +216,22 @@ cannot amend it under the same generation. Correction creates a new assignment
 revision, generation, candidate, and review subject.
 
 The independent review packet binds the exact freeze digest, commit, tree,
-criteria revision, validator eligibility evidence, and validation receipts.
-The validator is read-only and cannot repair, stage, commit, acquire the writer
-baton, or select integration. Candidate, criteria, contract, predecessor, or
-target drift makes the review stale.
+criteria revision, closed validator eligibility evidence, and validation
+receipts. Review is denied while any physical writer remains active. Eligibility
+binds reviewer, candidate-author assignment, freeze, criteria, policy,
+capability, independence, correlation, and read-only mode evidence digests; the
+review's booleans are not sufficient proof. The validator cannot repair, stage,
+commit, acquire the writer baton, or select integration. Candidate, criteria,
+contract, predecessor, or target drift makes the review stale.
 
 #### Admission, backpressure, and wake conditions
 
 Admission composes worktree settlement, shared-worktree preflight, current
 generation, exact physical checkout identity, dirty ownership, semantic
 predecessor settlement, candidate/review state, governing digests, and review
-and integration capacity. An accepted candidate waiting for review or
-integration blocks a conflicting writer even when a terminal slot is free.
+and integration capacity. A frozen candidate waiting for review and a same-
+checkout accepted candidate waiting for integration each block acquisition
+even below numeric capacity or when a terminal slot is free.
 
 Blocked work records one deduplicated waiter per assignment revision with a
 named condition and evidence cursor. Allowed wake conditions are:
@@ -233,14 +249,20 @@ the baton or authorize a write. Duplicate, stale, out-of-order, or unrelated
 events do not wake the waiter. Timeouts create immutable checkpoints; they do
 not trigger polling or an equivalent dispatch.
 
+An unsettled semantic predecessor keeps acquire/write fenced but may register
+one deduplicated `semantic_predecessor_settled` waiter. Parent drift is present
+when any target scalar differs or any drift path/domain/contract evidence set is
+non-empty. Overlap is recomputed from canonical evidence; a conflicting scalar
+overlap declaration fails closed.
+
 #### Compatibility
 
 Existing `worktree-request-coordination/v1`, preflight v4, settlement v3, and
-any separately accepted claim-registry v1 evidence remain readable. They are not silently
-upgraded. A v1 claim that lacks generation, immutable freeze, exact review, or
-wake-condition evidence is classified `legacy_unfenced` and is eligible only
-for read-only inspection or explicit owner reconciliation. New write
-admission requires the new complete record. Migration is additive and
+any separately accepted claim-registry v1 evidence remain readable. They are
+not silently upgraded. A v1 claim that lacks generation, immutable freeze,
+exact review, or wake-condition evidence is classified `legacy_unfenced` and is
+eligible only for read-only inspection or explicit owner reconciliation. New
+write admission requires the new complete record. Migration is additive and
 report-only; changing a ref or schema in place requires a separate selected
 activation plan.
 
@@ -259,15 +281,20 @@ ref, policy, schemas, and mutation implementation are not imported.
 | unknown active writer or dirty owner                              | require owner resolution                             |
 | settled semantic predecessor                                      | admission may be recomputed                          |
 | unsettled or changed predecessor                                  | remain fenced                                        |
-| candidate frozen at exact commit/tree                             | review eligible, writer closed                       |
+| candidate frozen at exact commit/tree                             | review eligible only after every writer releases     |
 | mutation or amend after freeze                                    | deny; require new revision/generation                |
 | validator authored or repaired candidate                          | independent review invalid                           |
+| validator eligibility missing, stale, or unbound                  | exact review denied                                  |
 | review commit/tree/scope/criteria mismatch                        | review stale or reject                               |
 | review or integration capacity exhausted                          | backpressure; no new writer                          |
+| frozen review or accepted integration backlog below capacity      | backpressure; no new acquisition                     |
+| unsettled predecessor waiter                                      | one deduplicated waiter; write remains fenced        |
+| aliased path or embedded absolute evidence locator                | closed validation failure                            |
 | duplicate/out-of-order wake event                                 | no activation; waiter unchanged                      |
 | parent remains active with disjoint plan-only drift               | isolated candidate preparation may continue          |
 | parent settles with unchanged owner-package target                | drift gate may proceed to durable review/integration |
 | parent target, dirty manifest, or governing contract overlaps     | preserve candidate and rework/revalidate             |
+| non-empty parent drift evidence without scalar target movement    | classify drift and recompute overlap                 |
 | legacy v1 record                                                  | readable as `legacy_unfenced`; never new write proof |
 | tracked prompt, transcript, secret, token, handle, or terminal id | validation failure                                   |
 | report says it granted authority or integrated source             | validation failure                                   |
@@ -284,18 +311,18 @@ authority.
 
 #### Completion, retry, and stop
 
-The generator stage completes when the additive report-only candidate is
+Correction revision 2 completes when the additive report-only candidate is
 committed and frozen and the full author-side validation matrix passes. The
 phase completes only after an independent validator accepts that exact
-commit/tree and every owned worker and worktree resource settles. One
-correction is allowed only for a materially changed failure fingerprint. Stop
-and replan on unknown ownership, unchanged rejection, overlapping parent or
-owner-package drift, incomplete v1 migration, missing event evidence, runtime
-activation pressure, or any requirement to modify the parent checkout.
+commit/tree and every owned worker and worktree resource settles. The one
+allowed correction is now consumed. Stop and replan on unknown ownership, any
+remaining or unchanged rejection, overlapping parent or owner-package drift,
+incomplete v1 migration, missing event evidence, runtime activation pressure,
+or any requirement to modify the parent checkout.
 
 ## Current Implementation Candidate Integration Fence
 
-This document and the implementation/report/knowledge changes may be committed
+This correction and its implementation/report/knowledge changes may be committed
 in the isolated child while the parent remains active, but they must not be
 integrated, rebased, pushed, or used to consume the parent Run during this task.
 The parent integration owner must later:

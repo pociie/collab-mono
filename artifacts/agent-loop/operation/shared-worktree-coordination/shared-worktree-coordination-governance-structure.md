@@ -68,10 +68,11 @@ outputs are not assumed absent.
 Generation-baton discovery additionally records physical checkout identity,
 current generation and holder, exact scope/baseline/preflight/predecessor
 digests, one bounded CAS observation, candidate freeze, exact review criteria,
-review/integration capacity, waiter cursor, wake-event sequence, and parent
-drift classification. Raw owner proof, prompt content, transcripts, secrets,
-runtime handles, terminal identifiers, and absolute local paths remain outside
-the tracked packet.
+closed validator-eligibility evidence, exact frozen-review and accepted-
+integration backlog digests, review/integration capacity, waiter cursor,
+wake-event sequence, and path/domain/contract parent-drift evidence. Raw owner
+proof, prompt content, transcripts, secrets, runtime handles, terminal
+identifiers, and absolute local paths remain outside the tracked packet.
 
 ## Role Separation
 
@@ -104,9 +105,14 @@ unknown ownership fences mutation before routing.
 The report-only generation-baton evaluator composes, but does not replace,
 preflight v4 and settlement v3. It requires one monotonic generation per
 physical checkout, one exact writer, immutable candidate freeze, exact
-read-only review binding, settled semantic predecessors, capacity
-backpressure, and deduplicated event-driven wake. Every report fixes
+read-only review binding after writer release, closed validator eligibility,
+settled semantic predecessors for writes, backlog/capacity backpressure, and
+deduplicated event-driven wake. Every report fixes
 `authorityEffect: none` and `acceptedAsEvidence: false`.
+
+Paths are canonical repository-relative POSIX identities. The packet never
+normalizes aliases into equality: absolute paths, backslashes, `.` or `..`
+segments, duplicate separators, trailing separators, and globs fail closed.
 
 ## Phase Workflow
 
@@ -168,9 +174,13 @@ fingerprint retry budget. Governing-contract drift fences the contribution and
 does not consume that budget.
 
 The review packet also binds the exact freeze digest, criteria revision/digest,
-generation, scope, and validation receipts. Parent settlement and exact target
-revalidation are required before rebase or integration, but a known active
-parent with disjoint drift does not block isolated candidate preparation.
+generation, scope, validation receipts, and one digest-closed validator-
+eligibility record. Review is denied until every physical writer is released.
+Parent settlement and exact target revalidation are required before rebase or
+integration, but a known active parent with disjoint drift does not block
+isolated candidate preparation. Non-empty parent drift path/domain/contract
+evidence is drift even without scalar target movement, and overlap is recomputed
+from canonical evidence.
 
 Exit only on accepted scoped integration or a settled blocked/escalated result.
 
@@ -218,6 +228,13 @@ package reuses atomic-CAS and exact-path concepts, while superseding registry-as
 sufficient-proof and repeated CAS polling with monotonic generation,
 freeze/review binding, and event-driven waiting. Its ref, policy, schemas, and
 mutation script are not imported.
+
+The first generation-baton implementation candidate,
+`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+`5523022a3aa7292748e687c071679f0605897170`, was independently rejected. The
+current bounded writer is correction assignment revision 2; it preserves that
+commit and creates a new immutable candidate and review subject. Another
+equivalent correction is not implicit.
 
 ## Reporting Expectations
 

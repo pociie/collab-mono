@@ -166,6 +166,13 @@ candidate is reported. Unknown writer inventory, unknown dirty ownership, more
 than one physical writer, changed semantic predecessors, stale preflight, or
 overlapping parent/contract drift fails closed.
 
+Every path in scope, candidate, or parent-drift evidence is a canonical,
+repository-relative POSIX path. The evaluator rejects absolute paths,
+backslashes, `.` or `..` segments, duplicate separators, trailing separators,
+and globs instead of normalizing aliases into equality. Runtime providers must
+resolve filesystem aliases before producing the closed packet; an unresolved
+alias is unknown ownership, not disjointness.
+
 Before release or transfer, the writer freezes one immutable candidate binding
 commit, tree, parent commit, changed paths, semantic domains, governing
 contracts, generation, assignment revision, preflight, predecessors, and
@@ -173,16 +180,25 @@ validation receipts. Post-freeze mutation under the same generation is denied;
 correction requires a new assignment revision, generation, candidate, and
 review subject.
 
-The independent review is read-only and binds the freeze digest, exact
-commit/tree/scope/generation, criteria revision/digest, and validation receipts.
-Its author cannot create or repair the candidate. A checker result that the
-review matches has `authorityEffect: none` and `acceptedAsEvidence: false`; the
-separate validation and integration owners retain their decisions.
+The independent review is read-only and is denied while any physical writer
+remains active. It binds the freeze digest, exact commit/tree/scope/generation,
+criteria revision/digest, validation receipts, and one closed validator-
+eligibility record. Eligibility binds the reviewer, candidate-author assignment,
+freeze, criteria, policy, capability, independence, correlation, and read-only
+mode evidence digests; the review's booleans are consistency facts, never
+sufficient eligibility proof. Its author cannot create or repair the candidate.
+A checker result that the review matches has `authorityEffect: none` and
+`acceptedAsEvidence: false`; the separate validation and integration owners
+retain their decisions.
 
-An accepted candidate waiting for review or integration applies backpressure
-before another acquisition. A blocked assignment records one waiter keyed by
-assignment revision, named wake condition, evidence cursor, and registered
-generation. Only these events may request admission recomputation:
+A frozen candidate waiting for review and a same-checkout accepted candidate
+waiting for integration each block another acquisition even below numeric queue
+capacity. Their exact freeze digests are explicit backlog evidence. A blocked
+assignment records one waiter keyed by assignment revision, named wake
+condition, evidence cursor, and registered generation. An unsettled semantic
+predecessor therefore fences acquire/write while still allowing one deduplicated
+`semantic_predecessor_settled` waiter. Only these events may request admission
+recomputation:
 
 - `baton_generation_advanced`;
 - `semantic_predecessor_settled`;
@@ -201,10 +217,22 @@ Active-parent settlement is an integration or rebase predecessor, not a
 blanket blocker to candidate preparation in an already admitted isolated child.
 Preparation may continue only when the current parent owner is known and the
 observed drift is disjoint from every claimed path, semantic domain, and
-governing contract. Parent mutation, parent Run consumption, rebase, review
-intended to survive integration, and integration remain fenced until the parent
-settles and the exact target commit/tree/dirty digest and contracts are
-revalidated.
+governing contract. Any non-empty parent drift path, semantic-domain, or
+contract-id evidence is drift even when target commit/tree/dirty scalars are
+unchanged. Overlap is recomputed from canonical evidence, and a conflicting
+declared overlap flag fails closed. Parent mutation, parent Run consumption,
+rebase, review intended to survive integration, and integration remain fenced
+until the parent settles and the exact target commit/tree/dirty digest and
+contracts are revalidated.
+
+### Correction provenance
+
+The first implementation candidate, commit
+`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+`5523022a3aa7292748e687c071679f0605897170`, was independently rejected. The
+current work is correction assignment revision 2 and must produce a new commit,
+generation, immutable candidate, validator-eligibility binding, and review
+subject. The rejected commit remains preserved and has no acceptance effect.
 
 ### Compatibility and claim-registry provenance
 

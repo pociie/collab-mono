@@ -15,6 +15,7 @@
     "semanticPredecessors",
     "capacity",
     "reviewCriteria",
+    "validatorEligibility",
     "candidate",
     "review",
     "waiter",
@@ -43,6 +44,9 @@
     },
     "capacity": { "$ref": "#/$defs/capacity" },
     "reviewCriteria": { "$ref": "#/$defs/reviewCriteria" },
+    "validatorEligibility": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/validatorEligibility" }]
+    },
     "candidate": {
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/candidate" }]
     },
@@ -76,7 +80,7 @@
     "exactPath": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!/)(?![A-Za-z]:[/\\\\])(?!.*[*?\\[\\]{}]).+$"
+      "pattern": "^(?!/)(?![A-Za-z]:[/\\\\])(?!.*//)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\)(?!.*[*?\\[\\]{}]).*[^/]$"
     },
     "authority": {
       "type": "object",
@@ -254,13 +258,25 @@
         "pendingReviews",
         "reviewCapacity",
         "pendingIntegrations",
-        "integrationCapacity"
+        "integrationCapacity",
+        "frozenCandidateDigestsAwaitingReview",
+        "acceptedCandidateDigestsAwaitingIntegration"
       ],
       "properties": {
         "pendingReviews": { "type": "integer", "minimum": 0 },
         "reviewCapacity": { "type": "integer", "minimum": 0 },
         "pendingIntegrations": { "type": "integer", "minimum": 0 },
-        "integrationCapacity": { "type": "integer", "minimum": 0 }
+        "integrationCapacity": { "type": "integer", "minimum": 0 },
+        "frozenCandidateDigestsAwaitingReview": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "acceptedCandidateDigestsAwaitingIntegration": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        }
       }
     },
     "reviewCriteria": {
@@ -269,6 +285,36 @@
       "required": ["revision", "digest"],
       "properties": {
         "revision": { "$ref": "#/$defs/nonEmptyString" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "validatorEligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewerId",
+        "candidateAuthorAssignmentRevision",
+        "subjectFreezeDigest",
+        "criteriaRevision",
+        "policyDigest",
+        "capabilityEvidenceDigest",
+        "independenceEvidenceDigest",
+        "correlationEvidenceDigest",
+        "authorizedMode",
+        "decision",
+        "digest"
+      ],
+      "properties": {
+        "reviewerId": { "$ref": "#/$defs/nonEmptyString" },
+        "candidateAuthorAssignmentRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "subjectFreezeDigest": { "$ref": "#/$defs/digest" },
+        "criteriaRevision": { "$ref": "#/$defs/nonEmptyString" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "capabilityEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "independenceEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "correlationEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "authorizedMode": { "const": "read_only" },
+        "decision": { "enum": ["eligible", "ineligible", "unknown"] },
         "digest": { "$ref": "#/$defs/digest" }
       }
     },
@@ -333,6 +379,7 @@
         "independent",
         "readOnly",
         "authoredCandidate",
+        "validatorEligibilityDigest",
         "subjectFreezeDigest",
         "candidateCommit",
         "candidateTree",
@@ -349,6 +396,7 @@
         "independent": { "type": "boolean" },
         "readOnly": { "type": "boolean" },
         "authoredCandidate": { "type": "boolean" },
+        "validatorEligibilityDigest": { "$ref": "#/$defs/digest" },
         "subjectFreezeDigest": { "$ref": "#/$defs/digest" },
         "candidateCommit": { "$ref": "#/$defs/commitId" },
         "candidateTree": { "$ref": "#/$defs/commitId" },

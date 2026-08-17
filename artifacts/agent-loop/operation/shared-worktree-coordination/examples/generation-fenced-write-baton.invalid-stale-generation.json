@@ -63,12 +63,15 @@
     "pendingReviews": 0,
     "reviewCapacity": 1,
     "pendingIntegrations": 0,
-    "integrationCapacity": 1
+    "integrationCapacity": 1,
+    "frozenCandidateDigestsAwaitingReview": [],
+    "acceptedCandidateDigestsAwaitingIntegration": []
   },
   "reviewCriteria": {
     "revision": "criteria/v1",
     "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
+  "validatorEligibility": null,
   "candidate": null,
   "review": null,
   "waiter": {

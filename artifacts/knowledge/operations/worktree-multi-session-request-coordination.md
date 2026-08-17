@@ -10,7 +10,7 @@
 - Tags: `worktree, multi-session, prompt-ingress, ownership, conflict, replan, objective-change, UI, orchestration`
 - Last reviewed: `2026-08-17`
 - Review cadence: `90 days or on Orca, Codex, runtime-session, worktree, objective-change or prompt-contract behavior change`
-- Content revision: `worktree-multi-session-request-coordination/v5`
+- Content revision: `worktree-multi-session-request-coordination/v6`
 
 ## Summary
 
@@ -66,7 +66,7 @@ remain authoritative.
 | `claim:wrc:typed-graph-projections`   | owner-decision | Dependency, conflict, propagation, causal, capability and provenance edges remain separate revision-bound projections; graph algorithms cannot change their authority semantics.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
 | `claim:wrc:conflict-component-wave`   | owner-decision | Connected conflict components bound replan scope, while deterministic coloring may propose capacity-bounded conflict-free candidate waves that still require ordinary admission.                                         | high        | `source:graph:coordination`, `source:local:request-contract`                                                    |
 | `claim:wrc:physical-write-baton`      | owner-decision | One physical checkout has one current writer; every write binds a monotonic generation, assignment revision, scope and baseline, and stale generations fail before mutation.                                             | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
-| `claim:wrc:immutable-review-subject`  | owner-decision | Writer release freezes commit/tree/scope/generation and validation evidence; an independent reviewer accepts or rejects only that exact subject and cannot repair it.                                                    | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
+| `claim:wrc:immutable-review-subject`  | owner-decision | Writer release freezes commit/tree/scope/generation and validation evidence; review requires zero active writers plus closed validator eligibility and binds only that exact subject.                                    | high        | `source:local:shared-worktree`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17`   |
 | `claim:wrc:event-driven-baton-wake`   | owner-decision | A blocked writer wakes only on a named generation, predecessor, owner, capacity, parent-settlement or target-revalidation event, then reruns admission; wake is not authority.                                           | high        | `source:local:event-supervision`, `source:local:generation-baton-v1`, `source:local:writer-incident-2026-08-17` |
 
 ## Sources And Provenance
@@ -93,14 +93,15 @@ remain authoritative.
 ## Verification Record
 
 - Decision: `accepted-with-limitations`
-- Baton extension disposition: `implementation-candidate-awaiting-independent-validation`
+- Baton extension disposition: `correction-revision-2-awaiting-independent-validation`
 - Verified by: `request-coordination implementation owner for the accepted v3
 material; current planning owner for the v4 incident reconstruction`
 - Method: `repository history and contract comparison, current Orca/Git
 cross-check, official IETF/OpenConfig/Cisco/Juniper source review,
 unsafe-analogy correction, deterministic schema/checker tests, and immutable
-commit/tree comparison for the v4 incident, and 47 deterministic generation-
-baton fixtures for the v5 implementation candidate`
+commit/tree comparison for the v4 incident, 47 deterministic generation-baton
+fixtures for the independently rejected first candidate, and 61 focused
+fixtures for correction revision 2`
 - Residual uncertainty: `runtime/UI adoption, private candidate or write-broker
 capability, read-set instrumentation, atomic promotion, filesystem
 attribution, model-assisted objective classification, generation fencing,
@@ -216,11 +217,15 @@ governing contracts, generation, validation receipts, and settled predecessor
 set. The same generation cannot amend the frozen subject. A correction creates
 a new assignment revision, generation, candidate, and review subject.
 
-The independent validator is read-only. Its decision binds the exact freeze
-digest, commit, tree, scope, criteria revision, validator eligibility, and
-validation receipts. Candidate, criteria, contract, target, or predecessor
-drift invalidates that review. The validator cannot repair, stage, commit,
-acquire the writer baton, or choose integration.
+The independent validator is read-only, and exact review is denied until every
+physical writer releases. Its decision binds the exact freeze digest, commit,
+tree, scope, criteria revision, validation receipts, and a closed validator-
+eligibility digest covering reviewer, candidate-author assignment, policy,
+capability, independence, correlation, and read-only mode evidence. Candidate,
+criteria, contract, target, or predecessor drift invalidates that review. The
+validator cannot repair, stage, commit, acquire the writer baton, or choose
+integration. Self-declared independence booleans are consistency facts, not
+eligibility proof.
 
 ### Admission and backpressure
 
@@ -232,8 +237,10 @@ integration capacity. It is denied or deferred when:
 - any writer or dirty owner is unknown;
 - another assignment owns the current generation;
 - a semantic predecessor is unsettled or its candidate/contract changed;
-- a frozen candidate is awaiting independent review;
-- an accepted candidate is waiting for integration;
+- a frozen candidate is awaiting independent review, even below numeric review
+  capacity;
+- a same-checkout accepted candidate is waiting for integration, even below
+  numeric integration capacity;
 - review or integration capacity is exhausted;
 - the parent coordinator or target checkout has not settled and been
   revalidated.
@@ -252,6 +259,10 @@ Allowed wake conditions are `baton_generation_advanced`,
 event must match the blocked assignment revision and evidence cursor. Duplicate,
 stale, out-of-order, or unrelated events leave the waiter closed.
 
+An unsettled semantic predecessor remains a write-admission fence but can
+register one deduplicated `semantic_predecessor_settled` waiter. This makes the
+wake path reachable without treating wait registration as admission.
+
 Wake means “recompute settlement and admission.” It does not grant the baton,
 approve the candidate, authorize integration, or prove convergence. A timeout
 records a checkpoint and continues waiting or routes to the named stop policy;
@@ -261,9 +272,9 @@ it does not start an equivalent writer.
 
 Existing `worktree-request-coordination/v1`, shared-worktree preflight v4,
 worktree settlement v3, and any separately accepted claim-registry v1 evidence
-remain readable. They are not silently upgraded. A v1 record without generation continuity,
-candidate freeze, exact review, and event-wake evidence is
-`legacy_unfenced`: it may support read-only investigation or explicit owner
+remain readable. They are not silently upgraded. A v1 record without
+generation continuity, candidate freeze, exact review, and event-wake evidence
+is `legacy_unfenced`: it may support read-only investigation or explicit owner
 reconciliation, but cannot admit a new writer.
 
 The `d2bb4967` claim-registry candidate is not accepted evidence and none of its
@@ -279,11 +290,25 @@ preparation in an already admitted isolated child. Parent settlement and exact
 target/contract revalidation remain mandatory before rebase or integration;
 the child must not mutate the parent or consume its Run.
 
+Path, candidate, and parent-drift identities are canonical repository-relative
+POSIX paths. Aliases fail closed rather than being normalized into comparison.
+Any non-empty parent path/domain/contract evidence set is drift even when target
+scalars are unchanged, and overlap is recomputed from the closed evidence.
+Embedded absolute local locators, runtime handles, prompt/transcript content,
+and secrets are prohibited in every packet string, not only privacy flags.
+
 The baton model remains report-only until a separate owner accepts an exact
 runtime adapter, migration, failure behavior, observation, rollback, and
 promotion decision. A schema-valid packet, selected orchestration pattern,
 worker completion, commit, review result, or wake event has no authority effect
 by itself.
+
+The first immutable implementation candidate,
+`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+`5523022a3aa7292748e687c071679f0605897170`, was independently rejected and
+remains preserved. Correction assignment revision 2 creates a new generation,
+commit/tree, freeze, eligibility binding, and review subject; it has no
+acceptance or integration authority.
 
 ## Intent Control Plane And Transactional Worktree Model
 
@@ -581,3 +606,8 @@ integration, external effects or goal approval.
   report-only evaluator, positive/stale fixtures, and 47 focused tests. Recorded
   the unaccepted claim-registry candidate as provenance only and kept runtime
   activation and independent acceptance pending.
+- 2026-08-17: Preserved the independently rejected first baton candidate and
+  selected correction revision 2. Added writer-free review, closed validator
+  eligibility, explicit review/integration backlog, canonical path and parent-
+  evidence drift checks, reachable predecessor waiting, embedded privacy
+  rejection, and 61 focused tests without runtime or authority effect.
