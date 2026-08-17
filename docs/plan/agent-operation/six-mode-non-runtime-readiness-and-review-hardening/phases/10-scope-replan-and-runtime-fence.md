@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-scope-replan-and-runtime-fence`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md`
-- Phase revision: `7`
+- Phase revision: `8`
 - Owner: `six-mode-contract-and-agent-review-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-offline-routing-corpus-and-evaluation`
@@ -18,21 +18,21 @@ Select a supplemental non-runtime plan, freeze the accepted inputs, establish a
 machine-checkable runtime fence, and prepare the reusable offline evaluation
 contract without changing or completing the held predecessor roadmaps.
 
-Revision 7 preserves the three rejected revision 1 candidates plus the rejected
-revision 2 through 6 candidates with their findings. It consumes the explicit
+Revision 8 preserves the three rejected revision 1 candidates plus the rejected
+revision 2 through 7 candidates with their findings. It consumes the explicit
 instruction to continue all bounded non-runtime work and owns only the new
-revision 6 findings: every non-alphanumeric boundary may introduce an explicit
-local assignment, an unmatched opening delimiter separates a later local tail,
-balanced Unicode-delimited relative paths and apostrophe-bearing URI text remain
-compatible, and transition evidence is regenerated for the active revision. It
-does not reopen resolved routing, scope, candidate-base, credential,
-runtime-handle, or authority bindings.
+revision 7 findings: runtime-handle privacy detection is narrowed from ordinary
+prefix vocabulary to opaque hexadecimal or UUID identities, canonical
+`session_control` and related domain terms remain compatible, and the stale
+Orca worktree comment plus transition evidence are regenerated for the active
+revision. It does not reopen resolved routing, locator, scope, candidate-base,
+credential, runtime-effect, or authority bindings.
 
 ## Entry Gate
 
 - the accepted input commit/tree and both predecessor acceptance receipts are
   resolvable;
-- the revision 1 exhaustion, revision 2 through 6 rejections, and revision 7 HITL
+- the revision 1 exhaustion, revision 2 through 7 rejections, and revision 8 HITL
   activation records are exact, current, and preserve the prior history;
 - the worktree settlement decision permits exactly one writer;
 - Git status is clean at the recorded checkpoint;
@@ -63,11 +63,10 @@ runtime-handle, or authority bindings.
   boundaries;
 - correct stale local Orca status projection without changing Git authority.
 
-Revision 7 narrows mutation to this phase/roadmap decision text, the offline
-evaluation checker's assignment-boundary, unmatched-opening-delimiter,
-Unicode-balanced-relative-path, and apostrophe-bearing URI classifiers, their
-focused privacy and compatibility regression matrices, and private
-active-revision settlement projections.
+Revision 8 narrows mutation to this phase/roadmap decision text, the offline
+evaluation checker's opaque runtime-handle classifier and focused positive plus
+negative regressions, the local Orca worktree comment projection, and private
+active-revision settlement evidence.
 The revision must not change the accepted routing predicates, case semantics,
 schema, scope-policy allow/deny paths, accepted base binding, or successor-owned
 evidence.
@@ -88,8 +87,8 @@ evidence.
 - one `contract_writer` in the current settled dedicated worktree;
 - independent read-only `privacy_adversarial_review`, `compatibility_review`,
   and `phase_authority_review` after one immutable candidate exists;
-- one bounded revision 7 correction for the approved privacy, compatibility,
-  prose, and settlement fingerprints;
+- one bounded revision 8 correction for the approved privacy and settlement
+  fingerprints;
 - one `transition_only` task after exact-candidate validation and settlement.
 
 ## Execution Contract
@@ -124,7 +123,8 @@ handles and absolute local paths in private state only.
   subpaths, spaced or unspaced ratios, query references, and non-locator pattern
   syntax remain accepted by the privacy fence;
 - explicit local assignments inside an HTTP(S) token remain rejected, and all
-  documented runtime handle prefixes are rejected;
+  documented opaque runtime handle prefixes are rejected without rejecting
+  canonical mode or ordinary handle-prefixed vocabulary;
 - no `apps/**`, runtime, root manifest, CI, deployment, or environment path is
   changed;
 - exact-candidate validation and independent review are accepted;
@@ -141,7 +141,7 @@ worktree ownership, stale lifecycle evidence, or exhausted retry limits.
 Require HITL for any request to alter predecessor transitions, release a runtime
 hold, waive a denied path, change authority or public compatibility, accept
 residual privacy risk, proceed without an independent validator, or create a
-second revision 7 implementation attempt.
+second revision 8 implementation attempt.
 
 ## Worker Settlement
 
@@ -166,12 +166,11 @@ candidate is materialized.
 
 ## Retry And Replan
 
-Revision 1 is closed with three preserved rejections. Revisions 2 through 6 are
-each closed with one rejected candidate. Revision 7 permits one implementation
-candidate for the approved boundary, delimiter, compatibility, prose, and
-settlement fingerprints. Any rejected revision 7 candidate closes this revision
-and requires a new phase revision and HITL; do not translate the rejection into
-an equivalent Task.
+Revision 1 is closed with three preserved rejections. Revisions 2 through 7 are
+each closed with one rejected candidate. Revision 8 permits one implementation
+candidate for the approved opaque-handle and Orca projection fingerprints. Any
+rejected revision 8 candidate closes this revision and requires a new phase
+revision and HITL; do not translate the rejection into an equivalent Task.
 
 ## Blocked External Policy
 

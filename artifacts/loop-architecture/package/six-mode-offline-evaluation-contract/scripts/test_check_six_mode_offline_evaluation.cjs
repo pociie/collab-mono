@@ -512,14 +512,33 @@ test('runtime handle values are rejected from tracked content', () => {
     'worker',
   ];
   for (const prefix of prefixes) {
-    const record = clone(loadExample());
-    record.metrics.limitations.push(`source handle ${prefix}_12345678-abcd`);
-    redigest(record);
-    assert.ok(
-      ids(record).includes('runtime_handle_value'),
-      `expected ${prefix} runtime handle to be rejected`,
-    );
+    for (const suffix of ['123456789abc', '12345678-abcd-1234-abcd-123456789abc']) {
+      const record = clone(loadExample());
+      record.metrics.limitations.push(`source handle ${prefix}_${suffix}`);
+      redigest(record);
+      assert.ok(
+        ids(record).includes('runtime_handle_value'),
+        `expected ${prefix} opaque runtime handle to be rejected`,
+      );
+    }
   }
+});
+
+test('ordinary handle-prefixed vocabulary and session-control mode are accepted', () => {
+  const record = clone(loadExample());
+  record.metrics.limitations.push(
+    'session_control',
+    'ctx_value',
+    'delivery_state',
+    'dispatch_policy',
+    'msg_type',
+    'run_mode',
+    'task_name',
+    'term_sheet',
+    'worker_pool',
+  );
+  redigest(record);
+  assert.ok(!ids(record).includes('runtime_handle_value'));
 });
 
 test('candidate base must equal the policy accepted input and tree', () => {

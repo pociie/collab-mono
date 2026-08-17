@@ -113,6 +113,8 @@ const SENSITIVE_KEYS = new Set([
   'sessionid',
   'workerid',
 ]);
+const RUNTIME_HANDLE_VALUE_PATTERN =
+  /(?:^|[^A-Za-z0-9])(?:ctx|delivery|dispatch|msg|run|session|task|term|worker)_(?:[0-9a-f]{12,}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:$|[^A-Za-z0-9-])/iu;
 
 function loadJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -686,12 +688,7 @@ function collectSensitiveFindings(value, currentPath = '$', findings = []) {
     if (typeof value === 'string' && containsAbsoluteLocalLocator(value)) {
       findings.push(issue('absolute_local_path', 'absolute local path is prohibited', currentPath));
     }
-    if (
-      typeof value === 'string' &&
-      /(?:^|[^A-Za-z0-9])(?:ctx|delivery|dispatch|msg|run|session|task|term|worker)_[A-Za-z0-9-]+(?:$|[^A-Za-z0-9])/.test(
-        value,
-      )
-    ) {
+    if (typeof value === 'string' && RUNTIME_HANDLE_VALUE_PATTERN.test(value)) {
       findings.push(
         issue('runtime_handle_value', 'runtime handle value is prohibited', currentPath),
       );
