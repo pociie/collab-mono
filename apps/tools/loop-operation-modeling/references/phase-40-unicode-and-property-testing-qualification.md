@@ -3,7 +3,7 @@
 - Status: `candidate`
 - Scope: `offline_test_only`
 - Domain profile: `unicode-connection/v1`
-- Locator profile: `bounded-local-locator/v1`
+- Locator profile: `bounded-local-locator/v2`
 - fast-check version: `4.9.0`
 - Held checker commit: `789a4f3c136fd43a5d2a97c74dca3258dcb87f02`
 - Runtime integration: `prohibited`
@@ -23,15 +23,16 @@ boundary, or held-checker comparison. Rollback removes the test adapter and
 
 ## Responsibility Separation
 
-| Concern                       | Owner                                      | Tool role                                                    | Excluded inference                                |
-| ----------------------------- | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------- |
-| Unicode connection categories | `UnicodeConnectionProfile` domain value    | generated characters exercise the profile                    | generator output cannot define a category         |
-| opaque-handle privacy         | `ComposedRuntimeTokenPolicy` domain policy | properties explore prefix/core/tail combinations             | a passing property does not authorize publication |
-| bounded locator privacy       | `BoundedLocalLocatorPolicy` domain policy  | fixed cases cover actual local roots and composed hard tails | this bounded model is not a general sanitizer     |
-| fixed regressions             | sanitized JSON fixture and domain tests    | Vitest reports deterministic outcomes                        | fixture text is not runtime evidence              |
-| generation and shrinking      | fast-check test adapter                    | generate, shrink, and replay                                 | fast-check does not own expected semantics        |
-| held-checker behavior         | read-only comparison adapter               | report agreement or divergence                               | held behavior is not the domain oracle            |
-| phase acceptance              | phase owner and independent reviewers      | all test output is evidence only                             | no framework may transition the phase             |
+| Concern                       | Owner                                      | Tool role                                                        | Excluded inference                                |
+| ----------------------------- | ------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
+| Unicode connection categories | `UnicodeConnectionProfile` domain value    | generated characters exercise the profile                        | generator output cannot define a category         |
+| opaque-handle privacy         | `ComposedRuntimeTokenPolicy` domain policy | properties explore prefix/core/tail combinations                 | a passing property does not authorize publication |
+| bounded locator privacy       | `BoundedLocalLocatorPolicy` domain policy  | typed spans and fixed cases cover local forms and composed tails | this bounded model is not a general sanitizer     |
+| reference-span parsing        | `ReferenceSpanScanner` domain service      | identifies URI, query, and regex ranges without hiding content   | a span is not an approval or privacy decision     |
+| fixed regressions             | sanitized JSON fixture and domain tests    | Vitest reports deterministic outcomes                            | fixture text is not runtime evidence              |
+| generation and shrinking      | fast-check test adapter                    | generate, shrink, and replay                                     | fast-check does not own expected semantics        |
+| held-checker behavior         | read-only comparison adapter               | report agreement or divergence                                   | held behavior is not the domain oracle            |
+| phase acceptance              | phase owner and independent reviewers      | all test output is evidence only                                 | no framework may transition the phase             |
 
 The implementation uses immutable value objects for profiles and decisions,
 policy composition instead of inheritance, a fresh immutable scenario builder
@@ -56,6 +57,7 @@ normalization policy.
 | ----------------------------- | ------: | ----: | ------------------------------------------------------------- | --------------------------------- |
 | `unicode-connected-suffix-v1` | `40001` | `240` | 9 prefixes, compact or UUID core, selected Unicode categories | connected vocabulary, allowed     |
 | `opaque-runtime-tail-v1`      | `40002` | `240` | 9 prefixes, compact or UUID core, terminal/hard tails         | opaque runtime handle, prohibited |
+| `composed-local-tail-v2`      | `40003` | `240` | URI/query prefixes, Unicode punctuation, 8 local-tail forms   | local locator, prohibited         |
 
 Run the focused suite with:
 
@@ -71,6 +73,9 @@ FAST_CHECK_CONNECTED_SUFFIX_PATH='<reported-path>' \
   npm --prefix apps/tools/loop-operation-modeling run test:publication-token
 
 FAST_CHECK_OPAQUE_TAIL_PATH='<reported-path>' \
+  npm --prefix apps/tools/loop-operation-modeling run test:publication-token
+
+FAST_CHECK_LOCATOR_TAIL_PATH='<reported-path>' \
   npm --prefix apps/tools/loop-operation-modeling run test:publication-token
 ```
 
@@ -103,17 +108,30 @@ candidate fingerprint, privacy and compatibility review, and owner transition.
 
 ## Locator Coverage And Limits
 
-The bounded locator policy prohibits synthetic arbitrary-root POSIX, Unicode
-POSIX, Windows, UNC, file-URI, explicit assignment, and composed URI/query
-hard-tail local locator cases.
-It retains repository-relative references with balanced ASCII or full-width
-delimiters and ordinary `http`, `https`, and `profile` references using URI-safe
-punctuation.
+Revision 1 candidate 1 relied on a local-root list. Correction 1 removed that
+list but masked complete URI and query tokens, causing three minimal
+privacy misses, all 13 unmatched-opening misses, and 17,472 of 20,184
+Unicode-punctuation-tail misses. Both candidates were rejected.
 
-This policy is deliberately not a replacement for the held checker's larger
-span parser. It neither normalizes Unicode nor claims complete URL, path, or
-internationalization semantics. Any expansion needs new fixed examples,
-privacy/compatibility arbitration, property coverage, and independent review.
+Revision 2 introduces immutable `pattern`, `query`, and `uri` spans. The policy
+examines content within URI and query spans for explicit assignments and hard
+local-tail boundaries while protecting structural slashes and complete regex
+literals. It prohibits arbitrary-root POSIX, Unicode POSIX, Windows, UNC,
+file-URI, explicit assignment, and composed local-tail cases. The exhaustive
+adapter comparison covers every selected Unicode punctuation character across
+three reference prefixes and eight locator forms. All 13 declared delimiter
+pairs cover unmatched opening, unmatched closing, and balanced directions.
+
+The compatible matrix retains repository-relative references, numeric ratios,
+dot-relative references, balanced ASCII/full-width/CJK delimiters, regex
+literals, and ordinary `http`, `https`, `profile`, and query references using
+URI-safe punctuation. This distinction is owned by the domain policy; the held
+checker is a read-only comparison oracle for this qualification.
+
+This policy is deliberately not a general sanitizer. It neither normalizes
+Unicode nor claims complete URL, path, or internationalization semantics. Any
+expansion needs new fixed examples, privacy/compatibility arbitration, property
+coverage, and independent review.
 
 ## Maintenance And Refresh
 

@@ -1,0 +1,200 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  BoundedLocalLocatorPolicy,
+  LocatorDecision,
+  ReferenceSpan,
+  ReferenceSpanScanner,
+} from './local-locator-policy.js';
+
+const prohibitedSnapshot = {
+  classification: 'prohibited_local_locator',
+  prohibited: true,
+  policyRevision: 'bounded-local-locator/v2',
+} as const;
+
+const safeSnapshot = {
+  classification: 'safe_non_local_reference',
+  prohibited: false,
+  policyRevision: 'bounded-local-locator/v2',
+} as const;
+
+describe('ReferenceSpanScanner', () => {
+  it('retains typed URI, query, and pattern spans instead of masking their contents', () => {
+    const value = 'https://example.com/docs query:next=/docs/start regex: /https?:\\/\\/[a-z/]+/i';
+    const projection = new ReferenceSpanScanner().scan(value);
+
+    expect(projection.uris).toHaveLength(1);
+    expect(projection.queries).toHaveLength(1);
+    expect(projection.patterns).toHaveLength(1);
+    expect(projection.uris[0]?.kind).toBe('uri');
+    expect(projection.queries[0]?.kind).toBe('query');
+    expect(projection.patterns[0]?.kind).toBe('pattern');
+    expect(Object.isFrozen(projection)).toBe(true);
+    expect(Object.isFrozen(projection.uris)).toBe(true);
+    expect(Object.isFrozen(projection.uris[0])).toBe(true);
+  });
+
+  it('rejects invalid span construction and exposes immutable range behavior', () => {
+    expect(() => new ReferenceSpan(3, 3, 'uri')).toThrow(/positive, ordered/u);
+    const span = new ReferenceSpan(2, 5, 'query');
+    expect(span.contains(2)).toBe(true);
+    expect(span.contains(5)).toBe(false);
+    expect(span.overlaps(4, 7)).toBe(true);
+    expect(span.overlaps(5, 7)).toBe(false);
+  });
+});
+
+describe('BoundedLocalLocatorPolicy', () => {
+  const policy = new BoundedLocalLocatorPolicy();
+
+  it.each([
+    '/Users/example/private',
+    '/arbitrary-root/private',
+    '/任意/秘密',
+    String.raw`C:\Users\example\private`,
+    String.raw`\\host\share\private`,
+    'file:/arbitrary-root/private',
+    'path=/arbitrary-root/private',
+    'path:/任意/秘密',
+    'source:/arbitrary-root/private',
+    'source:file:/arbitrary-root/private',
+    'source:C:/private/item',
+    String.raw`source:\\host\share\private`,
+    'https://example.com/docs)/使用者/秘密',
+    'https://example.com/docs)/arbitrary-root/private',
+    'profile://example.com/docs。/임의/비공개',
+    'https://example.com/docs,file:/arbitrary-root/private',
+    String.raw`https://example.com/docs,C:\arbitrary-root\private`,
+    String.raw`https://example.com/docs,\arbitrary-root\private`,
+    String.raw`https://example.com/docs,\\server\share\private`,
+    'query:next=/docs/start）/arbitrary-root/private',
+    'query:next=/docs/start?local=/Users/example/private',
+  ])('prohibits the bounded actual or composed local locator %s', value => {
+    expect(policy.classify(value).snapshot()).toEqual(prohibitedSnapshot);
+  });
+
+  it.each([
+    'url:https://example.com/reference/path',
+    'url,http://example.com/reference/path',
+    'ref:docs/reference/example.md',
+    'package:artifacts/loop-architecture',
+    'relative:./fixtures/example.json',
+    'parent:../fixtures/example.json',
+    'ratio:1/2',
+    'https://[::1]/health',
+    'https://example.com/search?next=/docs/start',
+    'https://example.com/#/docs/start',
+    'https://example.com/reference/C:/docs/start',
+    'https://example.com/search?next=file:/docs/start',
+    'https://example.com/reference/a(b)/c',
+    "https://example.com/author's/reference",
+    "profile://example/team's/reference",
+    'package(name)/subpath',
+    '(draft)/example.md',
+    'package[name]/subpath',
+    'package{name}/subpath',
+    'docs/(draft)/example.md',
+    'docs/（draft）/example.md',
+    'docs/［draft］/example.md',
+    'docs/【draft】/example.md',
+    'docs/《draft》/example.md',
+    'docs/「draft」/example.md',
+    'docs/『draft』/example.md',
+    '50%/50%',
+    '(1)/2',
+    'pattern:/example/',
+    'ratio:1 / 2',
+    'ratio:(1) / (2)',
+    'pattern: /example/',
+    'query:next=/docs/start',
+    'label_https://example.com/search?next=/Users/example/private',
+    'profile://not-a-file-url',
+    'pattern:/[/]/',
+    'regex: /[a/b]+/giu',
+    String.raw`pattern:/[\\/]/`,
+    String.raw`regex: /https?:\/\/[a-z/]+/i`,
+  ])('keeps the declared URI, pattern, ratio, or repository reference %s compatible', value => {
+    expect(policy.classify(value).snapshot()).toEqual(safeSnapshot);
+  });
+
+  it('distinguishes all balanced and unmatched delimiter directions', () => {
+    const delimiterPairs = [
+      ['(', ')'],
+      ['[', ']'],
+      ['{', '}'],
+      ['<', '>'],
+      ['（', '）'],
+      ['［', '］'],
+      ['｛', '｝'],
+      ['【', '】'],
+      ['〔', '〕'],
+      ['〈', '〉'],
+      ['《', '》'],
+      ['「', '」'],
+      ['『', '』'],
+    ] as const;
+
+    for (const [opening, closing] of delimiterPairs) {
+      expect(
+        policy.classify(`https://example.com/docs${opening}/arbitrary/root`).prohibited,
+        `unmatched opening ${opening}`,
+      ).toBe(true);
+      expect(
+        policy.classify(`https://example.com/docs${closing}/arbitrary/root`).prohibited,
+        `unmatched closing ${closing}`,
+      ).toBe(true);
+      expect(
+        policy.classify(
+          `https://example.com/docs${opening}/repository/relative${closing}/reference`,
+        ).prohibited,
+        `balanced pair ${opening}${closing}`,
+      ).toBe(false);
+    }
+  });
+
+  it('rejects every explicit local-assignment key and supported locator form in spans', () => {
+    const keys = [
+      'cwd',
+      'dir',
+      'directory',
+      'file',
+      'filepath',
+      'home',
+      'local',
+      'path',
+      'root',
+      'uri',
+    ];
+    const locators = [
+      '/arbitrary-root/private',
+      '/任意/秘密',
+      'file:/arbitrary-root/private',
+      'C:/arbitrary-root/private',
+      String.raw`C:\arbitrary-root\private`,
+      String.raw`\arbitrary-root\private`,
+      String.raw`\\server\share\private`,
+    ];
+    for (const key of keys) {
+      for (const locator of locators) {
+        for (const value of [
+          `https://example.com/docs?${key}=${locator}`,
+          `https://example.com/docs/${key}=${locator}`,
+          `https://example.com/docs。${key}=${locator}`,
+          `query:next=/docs/start?${key}=${locator}`,
+        ]) {
+          expect(policy.classify(value).prohibited, value).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('returns immutable decisions and rejects contradictory construction', () => {
+    const decision = policy.classify('docs/reference/example.md');
+    expect(Object.isFrozen(decision)).toBe(true);
+    expect(Object.isFrozen(decision.snapshot())).toBe(true);
+    expect(() => new LocatorDecision('safe_non_local_reference', true)).toThrow(
+      /classification invariant/u,
+    );
+  });
+});

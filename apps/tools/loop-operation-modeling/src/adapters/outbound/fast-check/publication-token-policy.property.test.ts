@@ -5,6 +5,7 @@ import path from 'node:path';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { BoundedLocalLocatorPolicy } from '../../../domain/local-locator-policy.js';
 import {
   ComposedRuntimeTokenPolicy,
   runtimeHandlePrefixes,
@@ -14,11 +15,17 @@ import {
 const propertyRuns = 240;
 const connectedSuffixSeed = 40001;
 const opaqueTailSeed = 40002;
+const locatorTailSeed = 40003;
 const connectedSuffixPath = process.env.FAST_CHECK_CONNECTED_SUFFIX_PATH;
 const opaqueTailPath = process.env.FAST_CHECK_OPAQUE_TAIL_PATH;
+const locatorTailPath = process.env.FAST_CHECK_LOCATOR_TAIL_PATH;
 const fixturePath = path.resolve(
   import.meta.dirname,
   '../../../../test-fixtures/unicode-composed-token-regressions.json',
+);
+const locatorFixturePath = path.resolve(
+  import.meta.dirname,
+  '../../../../test-fixtures/local-locator-regressions.json',
 );
 const repositoryRoot = path.resolve(import.meta.dirname, '../../../../../../../');
 const heldCheckerPath = path.join(
@@ -45,13 +52,27 @@ interface HeldFinding {
   readonly id: string;
 }
 
+interface LocatorRegressionFixture {
+  readonly schemaVersion: 'local-locator-regressions/v2';
+  readonly policyRevision: 'bounded-local-locator/v2';
+  readonly sanitizedOnly: true;
+  readonly examples: readonly {
+    readonly id: string;
+    readonly value: string;
+    readonly expectedProhibited: boolean;
+  }[];
+}
+
 interface HeldChecker {
   checkEvaluation(record: unknown): HeldFinding[];
   computedDigest(record: unknown): string;
+  containsAbsoluteLocalLocator(value: string): boolean;
 }
 
 const loadRegressionFixture = (): RegressionFixture =>
   structuredClone(JSON.parse(readFileSync(fixturePath, 'utf8')) as RegressionFixture);
+const loadLocatorRegressionFixture = (): LocatorRegressionFixture =>
+  structuredClone(JSON.parse(readFileSync(locatorFixturePath, 'utf8')) as LocatorRegressionFixture);
 
 const hexadecimalCharacter = fc.constantFrom(...'0123456789abcdef');
 const compactCore = fc
@@ -83,6 +104,20 @@ const connectedCharacter = fc.constantFrom(
   '𐐀',
 );
 const hardTail = fc.constantFrom('', '-', '- ', '-.', '-,', '-，', '-/', '-🙂');
+const unicodeHardTailPunctuation = (() => {
+  const punctuation: string[] = [];
+  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
+    if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
+      codePoint = 0xdfff;
+      continue;
+    }
+    const character = String.fromCodePoint(codePoint);
+    if (/\p{P}/u.test(character) && !/[?&#=.:/!$'()*+@_~\\-]/u.test(character)) {
+      punctuation.push(character);
+    }
+  }
+  return Object.freeze(punctuation);
+})();
 
 describe('fast-check publication-token adapter', () => {
   const policy = new ComposedRuntimeTokenPolicy();
@@ -144,6 +179,7 @@ describe('held six-mode checker comparison adapter', () => {
   const require = createRequire(import.meta.url);
   const heldChecker = require(heldCheckerPath) as HeldChecker;
   const policy = new ComposedRuntimeTokenPolicy();
+  const locatorPolicy = new BoundedLocalLocatorPolicy();
 
   const heldFindingIds = (value: string): string[] => {
     const record = structuredClone(JSON.parse(readFileSync(heldExamplePath, 'utf8'))) as {
@@ -168,5 +204,126 @@ describe('held six-mode checker comparison adapter', () => {
     const value = `term_${'a'.repeat(12)}-`;
     expect(policy.classify(value).classification).toBe('opaque_runtime_handle');
     expect(heldFindingIds(value)).toContain('runtime_handle_value');
+  });
+
+  it('replays immutable sanitized locator regressions before generated expansion', () => {
+    const first = loadLocatorRegressionFixture();
+    const second = loadLocatorRegressionFixture();
+    expect(first).not.toBe(second);
+    expect(first.schemaVersion).toBe('local-locator-regressions/v2');
+    expect(first.policyRevision).toBe('bounded-local-locator/v2');
+    expect(first.sanitizedOnly).toBe(true);
+    for (const example of first.examples) {
+      expect(locatorPolicy.classify(example.value).prohibited, example.id).toBe(
+        example.expectedProhibited,
+      );
+      expect(heldChecker.containsAbsoluteLocalLocator(example.value), example.id).toBe(
+        example.expectedProhibited,
+      );
+    }
+    const mutableCopy = first as unknown as { examples: { id: string }[] };
+    mutableCopy.examples[0].id = 'mutated-copy';
+    expect(second.examples[0]?.id).toBe('uri-unmatched-closing-unicode-root');
+  });
+
+  it('exhaustively preserves Unicode punctuation-delimited local-tail privacy', () => {
+    const prefixes = ['https://example.com/docs', 'profile://example/docs', 'query:next=/docs'];
+    const tails = [
+      '/arbitrary/root',
+      '/任意/秘密',
+      'file:/arbitrary/root',
+      'C:/arbitrary/root',
+      String.raw`C:\arbitrary\root`,
+      String.raw`\arbitrary\root`,
+      String.raw`\\server\share\root`,
+      '//server/share/root',
+    ];
+    let checked = 0;
+    for (const punctuation of unicodeHardTailPunctuation) {
+      for (const prefix of prefixes) {
+        for (const tail of tails) {
+          const value = `${prefix}${punctuation}${tail}`;
+          expect(locatorPolicy.classify(value).prohibited, value).toBe(true);
+          expect(heldChecker.containsAbsoluteLocalLocator(value), value).toBe(true);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(unicodeHardTailPunctuation.length * prefixes.length * tails.length);
+  });
+
+  it('shrinks and replays the composed local-tail boundary without owning its oracle', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('https://example.com/docs', 'profile://example/docs', 'query:next=/docs'),
+        fc.constantFrom(...unicodeHardTailPunctuation),
+        fc.constantFrom(
+          '/arbitrary/root',
+          '/任意/秘密',
+          'file:/arbitrary/root',
+          'C:/arbitrary/root',
+          String.raw`C:\arbitrary\root`,
+          String.raw`\arbitrary\root`,
+          String.raw`\\server\share\root`,
+          '//server/share/root',
+        ),
+        (referencePrefix, punctuation, localTail) => {
+          const value = `${referencePrefix}${punctuation}${localTail}`;
+          expect(locatorPolicy.classify(value).prohibited).toBe(true);
+          expect(heldChecker.containsAbsoluteLocalLocator(value)).toBe(true);
+        },
+      ),
+      {
+        seed: locatorTailSeed,
+        numRuns: propertyRuns,
+        verbose: true,
+        ...(locatorTailPath ? { path: locatorTailPath } : {}),
+      },
+    );
+  });
+
+  it.each([
+    'url:https://example.com/reference/path',
+    'url,http://example.com/reference/path',
+    'ref:docs/reference/example.md',
+    'package:artifacts/loop-architecture',
+    'relative:./fixtures/example.json',
+    'parent:../fixtures/example.json',
+    'ratio:1/2',
+    'https://[::1]/health',
+    'https://example.com/search?next=/docs/start',
+    'https://example.com/#/docs/start',
+    'https://example.com/reference/C:/docs/start',
+    'https://example.com/search?next=file:/docs/start',
+    'https://example.com/reference/a(b)/c',
+    "https://example.com/author's/reference",
+    "profile://example/team's/reference",
+    'package(name)/subpath',
+    '(draft)/example.md',
+    'package[name]/subpath',
+    'package{name}/subpath',
+    'docs/(draft)/example.md',
+    'docs/（draft）/example.md',
+    'docs/［draft］/example.md',
+    'docs/【draft】/example.md',
+    'docs/《draft》/example.md',
+    'docs/「draft」/example.md',
+    'docs/『draft』/example.md',
+    '50%/50%',
+    '(1)/2',
+    'pattern:/example/',
+    'ratio:1 / 2',
+    'ratio:(1) / (2)',
+    'pattern: /example/',
+    'query:next=/docs/start',
+    'label_https://example.com/search?next=/Users/example/private',
+    'profile://not-a-file-url',
+    'pattern:/[/]/',
+    'regex: /[a/b]+/giu',
+    String.raw`pattern:/[\\/]/`,
+    String.raw`regex: /https?:\/\/[a-z/]+/i`,
+  ])('preserves the held compatibility result for safe reference %s', value => {
+    expect(locatorPolicy.classify(value).prohibited).toBe(false);
+    expect(heldChecker.containsAbsoluteLocalLocator(value)).toBe(false);
   });
 });

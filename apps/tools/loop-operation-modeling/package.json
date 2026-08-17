@@ -16,7 +16,7 @@
     "build": "npm run generate && tsc -p tsconfig.json",
     "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "test": "npm run generate && vitest run && npm run check:surface && npm run check:phase-reference && npm run check:pure-topology",
-    "test:publication-token": "vitest run publication-token-policy",
+    "test:publication-token": "vitest run publication-token-policy local-locator-policy",
     "cli": "node dist/adapters/inbound/cli.js"
   },
   "dependencies": {

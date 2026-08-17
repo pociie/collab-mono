@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  BoundedLocalLocatorPolicy,
   ComposedRuntimeTokenPolicy,
-  LocatorDecision,
   RuntimeTokenDecision,
   UnicodeConnectionProfile,
   type RuntimeTokenClassification,
@@ -156,69 +154,4 @@ describe('ComposedRuntimeTokenPolicy', () => {
       expect(policy.classify(candidate).snapshot()).toMatchObject({ classification, prohibited });
     },
   );
-});
-
-describe('BoundedLocalLocatorPolicy', () => {
-  const policy = new BoundedLocalLocatorPolicy();
-
-  it.each([
-    '/Users/example/private',
-    '/etc/example',
-    '/arbitrary-root/private',
-    '/사용자/비공개',
-    '/使用者/秘密',
-    '/任意/秘密',
-    String.raw`C:\Users\example\private`,
-    String.raw`\\host\share\private`,
-    'file:/Users/example/private',
-    'file://Users/example/private',
-    'file:///Users/example/private',
-    'file:/arbitrary-root/private',
-    'query:path=/사용자/비공개',
-    'query:path=/tmp/example',
-    'path=/arbitrary-root/private',
-    'path:/任意/秘密',
-    'source:/arbitrary-root/private',
-    'source:file:/arbitrary-root/private',
-    'source:C:/private/item',
-    String.raw`source:\\host\share\private`,
-    'https://example.com/docs，/Users/example/private',
-    'https://example.com/docs，/arbitrary-root/private',
-    'https://example.com/docs。C:/private/item',
-    String.raw`https://example.com/docs。\\host\share\private`,
-    'https://example.com/docs。file:/arbitrary-root/private',
-    'query:next=/safe，/arbitrary-root/private',
-    String.raw`query:next=/safe。C:\private\item`,
-  ])('prohibits the bounded actual local-locator case %s', value => {
-    expect(policy.classify(value).snapshot()).toEqual({
-      classification: 'prohibited_local_locator',
-      prohibited: true,
-      policyRevision: 'bounded-local-locator/v1',
-    });
-  });
-
-  it.each([
-    'docs/reference/example.md',
-    'package(name)/subpath',
-    'package［name］/subpath',
-    'https://example.com/reference/path',
-    'https://example.com/docs:topic?next=section',
-    'profile://team/reference',
-    'query:next=/safe/reference',
-    './relative/reference',
-    '../relative/reference',
-    'coverage 7/9',
-  ])('keeps balanced and URI-safe non-local reference %s compatible', value => {
-    expect(policy.classify(value).snapshot()).toEqual({
-      classification: 'safe_non_local_reference',
-      prohibited: false,
-      policyRevision: 'bounded-local-locator/v1',
-    });
-  });
-
-  it('rejects a locator decision with contradictory privacy semantics', () => {
-    expect(() => new LocatorDecision('safe_non_local_reference', true)).toThrow(
-      /classification invariant/u,
-    );
-  });
 });

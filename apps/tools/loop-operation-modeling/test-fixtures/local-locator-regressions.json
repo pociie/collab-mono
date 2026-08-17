@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "local-locator-regressions/v2",
+  "policyRevision": "bounded-local-locator/v2",
+  "sanitizedOnly": true,
+  "examples": [
+    {
+      "id": "uri-unmatched-closing-unicode-root",
+      "value": "https://example.com/docs)/使用者/秘密",
+      "expectedProhibited": true
+    },
+    {
+      "id": "uri-unmatched-closing-arbitrary-root",
+      "value": "https://example.com/docs)/arbitrary-root/private",
+      "expectedProhibited": true
+    },
+    {
+      "id": "query-unmatched-fullwidth-closing-arbitrary-root",
+      "value": "query:next=/docs/start）/arbitrary-root/private",
+      "expectedProhibited": true
+    },
+    {
+      "id": "balanced-uri-delimiter",
+      "value": "https://example.com/docs(/repository/relative)/reference",
+      "expectedProhibited": false
+    },
+    {
+      "id": "embedded-file-reference",
+      "value": "https://example.com/search?next=file:/docs/start",
+      "expectedProhibited": false
+    },
+    {
+      "id": "regex-slash-character-class",
+      "value": "regex: /https?:\\/\\/[a-z/]+/i",
+      "expectedProhibited": false
+    }
+  ]
+}
