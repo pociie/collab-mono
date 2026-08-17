@@ -1,0 +1,343 @@
+# Loop Operation Modeling Framework Qualification
+
+## Knowledge Identity
+
+- Knowledge ID: `knowledge:operation:loop-operation-modeling-framework-qualification`
+- Knowledge type: `system`
+- Status: `draft`
+- Scope: `Collab tracked loop-operation documents, report-only phase topology, domain-policy responsibility, and Unicode regression modeling`
+- Owners: `loop-architecture framework qualification and engineering architecture owners`
+- Tags: `Langium, XState, document-graph, phase, authority, approval, settlement, Unicode, framework, report-only`
+- Last reviewed: `2026-08-17`
+- Review cadence: `on framework major version, phase protocol, module boundary, canonical document role, or runtime-integration proposal change`
+- Content revision: `repository baseline 789a4f3c136fd43a5d2a97c74dca3258dcb87f02 plus primary external sources observed 2026-08-17`
+- Projection profile ref: `projection:loop-operation-modeling-framework-qualification/draft-v1`
+
+## Summary
+
+Collab can use Langium to represent typed operation documents and their
+cross-document references, and can use XState to represent legal phase topology
+and pure transition candidates. Neither framework may own phase authority,
+approval, settlement facts, acceptance, canonical runtime state, Git effects,
+or external effects. Those meanings remain provider-neutral domain policies and
+owner decisions composed through application ports.
+
+The preferred qualification is incremental: retain JSON Schema for interchange,
+qualify Langium without LSP against synthetic documents, qualify XState without
+actors/effects against the current phase protocol, and use property-based tests
+for Unicode/composed-token boundaries. Reuse Vitest as the TypeScript module
+runner, keep test oracles in the domain model, and prefer immutable builders and
+port fakes over framework-coupled mocks. Runtime integration remains prohibited.
+
+## Scope And Applicability
+
+This page applies to a report-only tool or adapter that reads sanitized tracked
+contracts and synthetic fixtures. It supports framework selection, module
+placement, responsibility review, test design, and later adoption decisions.
+
+It does not make the current Markdown or JSON inventory a Langium DSL, activate
+a language server, run an XState actor, query a policy server, change a phase,
+grant authority, accept a candidate, settle a worker, mutate Git, or authorize
+runtime integration.
+
+## Composition Purpose
+
+- Objective: preserve loop-architecture semantic ownership while reusing
+  language-workbench, statechart, schema, and generative-test infrastructure.
+- Intended consumers and use: loop architects, phase-policy owners, tool
+  maintainers, privacy/compatibility reviewers, and plan authors deciding a
+  bounded framework slice.
+- Target refs and revisions: engineering and module operating models, harness
+  phase contract, runtime document-management planning evidence, six-mode
+  offline privacy contract, and the repository baseline named above.
+- Risk class and failure concerns: high; framework authority amplification,
+  duplicate canonical sources, state-lifecycle conflation, runtime activation,
+  privacy regression, generated-code ownership ambiguity, or unbounded
+  migration.
+- Context budget: seven local owner-source families, six primary external
+  source families, one candidate comparison, and explicit unknown/conflict
+  reserve; no prompt or transcript content.
+- Work kind and phase: architecture research and non-runtime qualification;
+  source implementation requires the selected phase contract.
+- Required consumer capabilities: repository read, architecture/contract
+  inspection, deterministic CLI tests, package validation, and independent
+  privacy/authority review.
+
+## Projection Binding
+
+- Record kind: `knowledge-projection/v1` profile; a material consumer creates an
+  exact machine record.
+- Projection identity and revision policy:
+  `projection:loop-operation-modeling-framework-qualification/draft-v1`, revised
+  after independent Phase 10 review or any owner-source/framework-version
+  change.
+- Authority policy and governing scope: engineering Tier 0 and harness phase
+  authority constraints are non-overridable; this page has
+  `authorityEffect: none`.
+- Source snapshots: local owner documents at the repository baseline and
+  external primary sources observed on 2026-08-17.
+- Phase view: responsibility facts, project mapping, candidate dispositions,
+  implementation sequence, unknowns, and non-authority boundary.
+- Integrity evidence: produced by the consuming Projection packet; this page
+  does not embed mutable runtime digests.
+
+## Knowledge Claims
+
+| Claim ID                                | Origin             | Epistemic kind   | Project roles                    | Source authority                       | Normativity | Lifecycle/freshness                     | Overrideability      | Statement                                                                                                                                                                                      | Confidence | Source/input refs                                                                                             |
+| --------------------------------------- | ------------------ | ---------------- | -------------------------------- | -------------------------------------- | ----------- | --------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `claim:omf:langium-document-graph`      | external and local | inference        | operation-document graph adapter | primary external and owner documents   | advisory    | current at observed version             | owner-only           | Langium is qualified to parse, index, scope, link, diagnose, and report affected semantic documents, but not to own operational state or authority.                                            | high       | `source:langium:lifecycle`, `source:langium:scoping`, `source:local:runtime-document-boundary`                |
+| `claim:omf:document-lifecycle-separate` | external and local | inference        | architecture validator           | owner documents                        | normative   | current                                 | prohibited           | Langium `Validated` means language diagnostics completed; it does not mean a phase, review, candidate, or integration is accepted.                                                             | high       | `source:langium:lifecycle`, `source:local:phase-protocol`                                                     |
+| `claim:omf:xstate-topology-only`        | external and local | inference        | phase-topology adapter           | primary external and owner documents   | advisory    | current at XState v5                    | owner-only           | XState is qualified for legal phase topology, pure transition calculation, and graph-based tests without actors, invocation, timers, persistence, or effects.                                  | high       | `source:xstate:transitions`, `source:xstate:guards`, `source:xstate:testing`, `source:local:phase-protocol`   |
+| `claim:omf:domain-policy-ownership`     | local              | decision-context | domain and application owners    | engineering and loop owner documents   | normative   | current                                 | prohibited           | Phase admissibility, authority, approval, settlement, and freshness remain framework-independent domain policies; adapters only project or consume their decisions.                            | high       | `source:local:module-model`, `source:local:eom`, `source:local:harness-phase`                                 |
+| `claim:omf:json-schema-retained`        | local              | decision-context | interchange-contract owner       | existing package contracts             | advisory    | review on schema strategy change        | owner-only           | JSON Schema remains the interchange shape boundary; Langium and XState must not become the only format validator.                                                                              | high       | `source:local:harness-schemas`, `source:local:six-mode-schema`                                                |
+| `claim:omf:unicode-not-automatic`       | external and local | inference        | privacy and compatibility owners | primary external and current checker   | normative   | current                                 | prohibited           | Langium's Chevrotain/JavaScript-regex lexer does not choose the project's Unicode connection profile; that policy needs an explicit domain oracle and positive/negative tests.                 | high       | `source:langium:grammar`, `source:local:six-mode-checker`                                                     |
+| `claim:omf:policy-engines-deferred`     | external and local | decision-context | authority-policy owner           | primary external and engineering owner | advisory    | revisit on accepted policy-runtime need | owner-only           | Cedar, OPA, and Temporal are not selected for this qualification because their authorization/policy/runtime responsibilities exceed or duplicate the bounded non-runtime need.                 | medium     | `source:cedar:authorization`, `source:opa:overview`, `source:temporal:overview`, `source:local:runtime-fence` |
+| `claim:omf:qualification-not-adoption`  | local              | observation      | adoption owner                   | selected plan                          | informative | Phase 10 candidate                      | allowed after review | Langium and XState are qualified for bounded offline spikes, not yet selected for repository-wide or runtime adoption.                                                                         | high       | `source:local:qualification-plan`                                                                             |
+| `claim:omf:ddd-test-oracle`             | external and local | inference        | domain and test owners           | DDD reference and owner documents      | normative   | current                                 | prohibited           | Domain objects and policies own invariants and expected semantics; runners, generators, statecharts, parsers, mocks, and fixtures may observe or exercise them but cannot define them.         | high       | `source:ddd:reference`, `source:local:module-model`, `source:local:domain-tests`                              |
+| `claim:omf:vitest-retained`             | external and local | observation      | test infrastructure owner        | repository manifest and Vitest docs    | advisory    | review on runner major/version strategy | owner-only           | Vitest remains the TypeScript module runner; the qualification does not add a competing runner, and Vitest context/mocks remain test infrastructure rather than domain collaborators.          | high       | `source:vitest:context`, `source:vitest:mocking`, `source:local:test-inventory`                               |
+| `claim:omf:fast-check-bounded`          | external and local | inference        | property-test adapter owner      | fast-check docs and privacy owner      | advisory    | qualify in Phase 40                     | owner-only           | fast-check or its Vitest connector may generate, shrink, and replay inputs, but Phase 40 must select the smallest integration and bind failures to a domain-owned oracle and sanitized replay. | high       | `source:fast-check:vitest`, `source:fast-check:model`, `source:local:six-mode-checker`                        |
+
+## Responsibility Model
+
+| Concern                              | Semantic owner                                  | Framework/tool role                                  | Must not infer                             |
+| ------------------------------------ | ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| document syntax and typed references | loop-operation document contract                | Langium parser, index, scope, linker, diagnostics    | acceptance or authority                    |
+| affected-document candidates         | operation-document graph port                   | Langium reference index                              | required rework or invalidation decision   |
+| record shape                         | interchange contract                            | JSON Schema validator                                | semantic truth                             |
+| legal phase edges                    | phase topology contract                         | XState pure machine/graph                            | current state or permission                |
+| transition admissibility             | `PhaseTransitionPolicy`                         | XState guard consumes result                         | authority from a legal edge                |
+| authority                            | `AuthorityPolicy` and capability owner          | framework-independent domain decision                | grant from mode, framework, or document    |
+| approval                             | `ApprovalPolicy` and decision owner             | framework-independent domain decision                | approval from diagnostic success           |
+| settlement                           | `SettlementPolicy` and runtime projection owner | framework-independent reconciliation                 | settlement from worker count or statechart |
+| evidence freshness                   | `EvidenceFreshnessPolicy`                       | digest/evidence adapter supplies facts               | freshness from cached reference resolution |
+| composition                          | application use case                            | orders policy and topology queries                   | new domain vocabulary                      |
+| effect and read-back                 | future runtime/Git/ledger adapter               | excluded from this qualification                     | runtime authorization                      |
+| invariant and test oracle            | domain value, aggregate, or policy owner        | runner/generator executes observations               | expected semantics from generated data     |
+| fixtures and test doubles            | test contract and application ports             | immutable builder, fake, stub, spy, or boundary mock | authority from a canned fixture            |
+
+## Domain-Driven Test Architecture
+
+The future qualification module follows the repository's
+`domain/application/adapters/composition` dependency direction:
+
+- domain tests use real immutable values and policies and assert observable
+  outcomes, invalid construction, invariant preservation, and mutation
+  isolation without mocks;
+- application tests compose domain policies through ports and prefer
+  deterministic state-based in-memory fakes;
+- adapter tests run the same application-port contract against a provider
+  fixture or bounded sandbox and keep framework types on the adapter side;
+- composition tests prove wiring with effects stopped at explicit ports rather
+  than repeating domain decision matrices;
+- property/model tests use a domain-owned oracle, retain deterministic
+  seed/path/replay evidence, and promote only minimal sanitized failures into
+  fixed regressions.
+
+Object orientation is applied where an object owns identity, invariants,
+policy, or collaboration. Passive interchange records remain immutable types.
+Test fixtures use fresh immutable Test Data Builders with domain-named variants;
+inheritance is not used merely to share setup. Mocks are reserved for observable
+external-effect interactions, while repository and registry collaborations use
+port fakes when state is relevant.
+
+The detailed reusable contract is
+[Domain-Driven Test Architecture](../../../artifacts/loop-architecture/package/operation-modeling-framework-contract/references/domain-driven-test-architecture.md).
+
+## Candidate Dispositions
+
+| Candidate              | Disposition                         | Selected responsibility                                                | Excluded responsibility                                                              | Revisit trigger                              |
+| ---------------------- | ----------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Langium                | bounded offline qualification       | typed AST, cross-reference, scope, dependency index, diagnostics, CLI  | operational lifecycle, authority, approval, settlement, canonical state, LSP/runtime | Phase 20 accepted evidence                   |
+| XState v5              | bounded pure-topology qualification | state/edge model, pure transition, named guard inputs, path tests      | actor runtime, invoke, timers, effects, persistence, retry, approval                 | Phase 30 accepted parity evidence            |
+| JSON Schema            | retain                              | interchange structure and closed fields                                | cross-document linking and operational semantics                                     | schema strategy change                       |
+| Vitest                 | retain                              | TypeScript suite execution, assertions, type checks, coverage, reports | domain oracle, fixture semantics, phase acceptance                                   | repository runner strategy change            |
+| property-based testing | test-only qualification             | Unicode/composed-token generators, shrinking, replay                   | production classification and oracle ownership                                       | Phase 40 direct vs connector evidence        |
+| Cedar                  | defer                               | possible future principal/action/resource authorization                | multi-outcome phase/settlement/evidence model                                        | accepted bounded authorization use case      |
+| OPA/Rego               | defer                               | possible future externalized policy decision                           | current pure TypeScript domain-policy replacement                                    | accepted policy-runtime and ownership plan   |
+| Temporal               | reject for this plan                | none                                                                   | durable runtime workflow execution                                                   | separately selected runtime-integration plan |
+
+## Sources And Provenance
+
+Local owner sources:
+
+- [Engineering Operating Model](../../architecture/engineering-operating-model.md)
+  owns decision order, evidence, safety, coupling, and promotion boundaries.
+- [Module Operating Model](../../architecture/module-operating-model.md) owns
+  domain/application/adapter/composition dependency direction.
+- [Harness Phase Contract](../../../artifacts/loop-architecture/package/harness-phase-contract/README.md)
+  and [Phase Operation Protocol](../../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-operation-protocol.md)
+  own phase contracts, state, retry, transition, and settlement semantics.
+- [Runtime Document Management Contract](../../plan/agent-runtime/ai-execution-mode-evidence-routing-loop/contracts/runtime-document-management.md)
+  is planning evidence for document/ledger/projection separation, not active
+  runtime authority.
+- [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
+  owns the current sanitized offline privacy boundary.
+- [Workflow, Loop, And Agent Responsibility Architecture](workflow-loop-agent-responsibility-architecture.md)
+  owns workflow/loop/profile/runtime-assignment separation.
+- `source:local:test-inventory`: the [root package manifest](../../../package.json)
+  and package manifests establish Vitest as the current TypeScript test runner;
+  no direct Langium, XState, fast-check, or Ajv API is selected by this plan.
+  `fast-check@3.23.2` is currently resolvable only as a transitive dependency
+  through the Prisma/Effect dependency graph and is not adopted test surface.
+- `source:local:domain-tests`: representative
+  [session handoff aggregate tests](../../../apps/components/core-domain/agent-runtime/domain/session-handoff/session-handoff.test.ts)
+  and
+  [runtime disclosure policy tests](../../../apps/components/core-domain/agent-runtime/domain/runtime-context-discovery/runtime-disclosure-admission.test.ts)
+  exercise domain-named objects, immutable snapshots, policies, and negative
+  invariants without requiring framework-owned semantics.
+
+External primary sources observed 2026-08-17:
+
+- `source:langium:lifecycle`: [Langium Document Lifecycle](https://langium.org/docs/reference/document-lifecycle/)
+  documents AST, index, scope, linking, cross-reference dependency, validation,
+  and changed-document rebuilding.
+- `source:langium:scoping`: [Langium File-Based Scoping](https://langium.org/docs/recipes/scoping/file-based/)
+  shows explicit import/export scoping as an extension rather than a default
+  project authorization system.
+- `source:langium:cli`: [Langium CLI](https://langium.org/docs/learn/minilogo/customizing_cli/)
+  supports parse/validate access without requiring an editor workflow.
+- `source:langium:grammar`: [Langium Grammar Language](https://langium.org/docs/reference/grammar-language/)
+  states that parsing uses Chevrotain and JavaScript regular expressions.
+- `source:xstate:transitions`: [XState Events And Transitions](https://stately.ai/docs/transitions)
+  documents pure transition calculation.
+- `source:xstate:guards`: [XState Guards](https://stately.ai/docs/guards)
+  recommends pure synchronous guards.
+- `source:xstate:testing`: [XState Testing](https://stately.ai/docs/testing)
+  documents graph/model-based test utilities.
+- `source:ddd:reference`: [Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)
+  describes ubiquitous language, immutable value objects, aggregates,
+  repositories, services, factories, side-effect-free functions, and explicit
+  assertions/invariants.
+- `source:vitest:context`: [Vitest Test Context](https://vitest.dev/guide/test-context.html)
+  documents typed fixtures and per-test context.
+- `source:vitest:mocking`: [Vitest Mocking Functions](https://vitest.dev/guide/mocking/functions)
+  distinguishes spies and mocks as test-control mechanisms.
+- `source:vitest:types`: [Vitest Type Testing](https://vitest.dev/guide/testing-types.html)
+  documents compile-time public type assertions.
+- `source:fast-check:vitest`: [fast-check With Vitest](https://fast-check.dev/docs/tutorials/setting-up-your-test-environment/property-based-testing-with-vitest/)
+  documents direct use and the optional Vitest connector.
+- `source:fast-check:model`: [fast-check Model-Based Testing](https://fast-check.dev/docs/advanced/model-based-testing/)
+  documents command generation, shrinking, seed/path/replay material, and
+  model/real-system comparison.
+- `source:testing:doubles`: [Test Double](https://martinfowler.com/bliki/TestDouble.html),
+  [Object Mother](https://martinfowler.com/bliki/ObjectMother.html), and
+  [Contract Test](https://martinfowler.com/bliki/ContractTest.html) provide the
+  fixture/double vocabulary and warn about shared canned-object coupling.
+- `source:cedar:authorization`: [Cedar Authorization](https://docs.cedarpolicy.com/auth/authorization.html)
+  defines principal/action/resource/context authorization requests and
+  allow/deny decisions.
+- `source:opa:overview`: [Open Policy Agent](https://www.openpolicyagent.org/docs)
+  defines a general-purpose externalized policy engine over structured data.
+- `source:temporal:overview`: [Temporal Documentation](https://docs.temporal.io/)
+  defines durable workflow execution, which is outside this plan.
+
+External feature documentation is evidence of tool capability, not a claim that
+Collab has installed, adopted, secured, or activated the tool.
+
+## Reusable Knowledge Inputs
+
+No `artifacts/knowledge/**` item is selected as decision authority. General DDD,
+hexagonal, workflow, and testing theory remains discoverable there if a later
+consumer needs a narrower context. This page selects current local owner
+contracts and tool primary sources only.
+
+## Selection And Transformation
+
+The selection compared each candidate and test pattern against the engineering decision order:
+authority/privacy first, semantic compatibility and convergence second,
+maintainability/testability third, and feedback/cost last. Tool marketing and
+AI-specific add-ons were excluded. Framework concepts were translated into
+project roles and then narrowed by explicit `mustNotOwn` boundaries. Existing
+Vitest adoption and domain test idioms were preferred over runner replacement;
+fast-check remains a later test-only candidate because no direct package or API
+has been selected; transitive availability is not adoption.
+
+This is a lossy project-purpose summary. It does not reproduce complete API
+documentation, package metadata, source code, or all alternatives. Version and
+integration details must be refreshed in the owning implementation phase.
+
+## Verification Record
+
+- Decision: `revise revision 3; revision 2 rejected`
+- Verified by: `independent Phase 10 architecture/privacy/domain-test review of revision 2 fingerprint 7c72f9aec933cb358c49b6ea1bbccc7c852bcc00bb84d095d4b6dd948901030e; revision 3 independent review pending`
+- Method: exact 16-path fingerprint reproduction, local
+  source/test/dependency reconciliation, primary external-source comparison,
+  catalog/schema substitution and privacy-free-text probes, DDD and test-layer
+  responsibility matrices, phase-plan validation, and deterministic contract
+  tests.
+- Residual uncertainty: canonical long-term authoring format, exact tool module
+  placement, generated-code ownership cost, corpus-scale performance, and
+  independent acceptance remain unresolved.
+
+## Evaluation And Feedback
+
+Phase 10 evaluates responsibility completeness and ownership amplification.
+Phase 20 evaluates parsing/linking/impact and module isolation. Phase 30
+evaluates topology/reference parity and domain-policy separation. Phase 40
+evaluates privacy/compatibility properties. Phase 50 decides adoption per
+responsibility. Failed evidence narrows or rejects the candidate; it does not
+create authority or trigger an equivalent task.
+
+## Execution-context Boundary
+
+A consumer may derive `execution-context/v1` only from an exact Projection
+revision/digest and the selected phase contract. It may omit deferred candidate
+detail but must retain non-overridable authority, privacy, runtime, and
+canonical-source constraints. Ephemeral dependency probes, paths, seeds,
+runtime observations, and mutable selectors stay under the runtime/private
+boundary and must not be persisted here.
+
+## Relationships
+
+- Parent decision support: [Engineering Operating Model](../../architecture/engineering-operating-model.md)
+- Responsibility model: [Workflow, Loop, And Agent Responsibility Architecture](workflow-loop-agent-responsibility-architecture.md)
+- Phase owner: [Harness Phase Contract](../../../artifacts/loop-architecture/package/harness-phase-contract/README.md)
+- Privacy input: [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
+- Selected execution plan: [Loop Operation Modeling Framework Qualification Roadmap](../../plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md)
+- Provider-neutral responsibility contract:
+  [Operation Modeling Framework Contract](../../../artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md)
+
+## Retrieval Cues
+
+Search for `Langium document management`, `typed operation document graph`,
+`XState phase topology`, `phase authority approval settlement separation`,
+`Unicode connected suffix`, `framework mustNotOwn`, `report-only workflow`, or
+`operation modeling framework qualification`.
+
+## Unknowns And Conflicts
+
+- Existing tracked operation documents are Markdown and JSON; selecting a DSL
+  as a canonical authoring format would require a separate migration decision.
+- Langium generated output and LSP dependencies may exceed the value of the
+  document graph for the current corpus.
+- XState may duplicate a small static transition catalog unless model-path
+  testing and visualization produce accepted maintenance value.
+- Property-based tests need an owner-selected Unicode oracle; the generator
+  cannot decide semantics from observed failures.
+- Current runtime document registry work is planning history and cannot be
+  treated as implemented capability.
+
+## Invalidation And Refresh
+
+Refresh on Langium or XState major version, phase protocol/schema revision,
+module-boundary change, accepted canonical DSL proposal, Unicode oracle change,
+runtime-integration request, or any independent review that rejects a claim.
+The framework qualification owner updates this page; stale claims are excluded
+from strict execution contexts until refreshed.
+
+## Non-Authority Boundary
+
+Reading, validating, or updating this page cannot install a dependency, add a
+module, create a phase transition, approve a candidate, settle a worker, grant
+authority, mutate Git/runtime state, activate LSP/XState/OPA/Temporal, or
+authorize runtime integration.
+
+## Change History
+
+- 2026-08-17: initial draft qualification projection created from repository
+  owner documents and primary framework sources; independent verification
+  remains pending.
+- 2026-08-17: independent review rejected revision 2 despite green declared
+  checks; revision 3 pins catalog/schema semantics, closes limitation values,
+  removes the checker's reliance on transitive Ajv, and corrects dependency
+  inventory pending exact-candidate re-review.

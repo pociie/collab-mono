@@ -45,6 +45,7 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:workflow-loop-agent-responsibility-architecture` | `system`    | current | workflow, loop, agent, responsibility, lifecycle                                        | [Workflow, loop, and agent responsibility architecture](operations/workflow-loop-agent-responsibility-architecture.md)     |
 | `knowledge:operation:agent-review-architecture`                       | `system`    | current | agent, review, validator, evaluator, assurance, observability                           | [Agent review architecture](operations/agent-review-architecture.md)                                                       |
 | `knowledge:operation:six-mode-prompt-routing-agent-architecture`      | `system`    | current | prompt, routing, execution-mode, authority, agent-architecture, observability           | [Six-mode prompt routing and agent architecture](operations/six-mode-prompt-routing-agent-architecture.md)                 |
+| `knowledge:operation:loop-operation-modeling-framework-qualification` | `system`    | draft   | Langium, XState, document-graph, phase, authority, settlement, Unicode                  | [Loop operation modeling framework qualification](operations/loop-operation-modeling-framework-qualification.md)           |
 
 ## Sources
 

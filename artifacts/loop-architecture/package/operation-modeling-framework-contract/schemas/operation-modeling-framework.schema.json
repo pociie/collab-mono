@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/operation-modeling-framework.schema.json",
+  "title": "Report-only operation modeling framework responsibility binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "runtimeIntegrationAuthorized",
+    "canonicalStateOwner",
+    "frameworkBindings",
+    "domainPolicyBindings",
+    "domainModeling",
+    "testStrategy",
+    "pipeline",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "operation-modeling-framework-responsibility/v1"
+    },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "runtimeIntegrationAuthorized": { "const": false },
+    "canonicalStateOwner": { "const": "external_phase_state_authority" },
+    "frameworkBindings": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/frameworkBinding" }
+    },
+    "domainPolicyBindings": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/domainPolicyBinding" }
+    },
+    "domainModeling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundedContext",
+        "principles",
+        "ubiquitousLanguageRefs",
+        "frameworkTypeBoundary",
+        "canonicalStateBoundary"
+      ],
+      "properties": {
+        "boundedContext": { "const": "loop_operation_governance" },
+        "principles": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "ubiquitousLanguageRefs": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "frameworkTypeBoundary": { "const": "adapters_only" },
+        "canonicalStateBoundary": { "const": "external_phase_state_authority" }
+      }
+    },
+    "testStrategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runnerFrameworkId",
+        "layers",
+        "fixturePattern",
+        "testDoublePolicy",
+        "oracleOwner",
+        "seedReplayRequired",
+        "mutationIsolationRequired"
+      ],
+      "properties": {
+        "runnerFrameworkId": { "const": "vitest_test_runner" },
+        "layers": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/testLayer" }
+        },
+        "fixturePattern": { "const": "immutable_test_data_builder" },
+        "testDoublePolicy": { "const": "port_fakes_then_boundary_mocks" },
+        "oracleOwner": { "const": "domain_contract" },
+        "seedReplayRequired": { "const": true },
+        "mutationIsolationRequired": { "const": true }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages", "excludedStage", "automaticPromotion"],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "excludedStage": { "const": "future_effect_adapter" },
+        "automaticPromotion": { "const": false }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "framework_installation_not_proven",
+          "tracked_markdown_json_remain_canonical",
+          "framework_projections_are_non_authoritative"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "frameworkBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frameworkId",
+        "allowedResponsibilityRefs",
+        "mustNotOwnRefs",
+        "adapterOwned",
+        "runtimeEnabled"
+      ],
+      "properties": {
+        "frameworkId": { "$ref": "#/$defs/nonEmpty" },
+        "allowedResponsibilityRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "mustNotOwnRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "adapterOwned": { "const": true },
+        "runtimeEnabled": { "const": false }
+      }
+    },
+    "domainPolicyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyId", "ownsResponsibilityRef", "frameworkIndependent", "decisionEffect"],
+      "properties": {
+        "policyId": { "$ref": "#/$defs/nonEmpty" },
+        "ownsResponsibilityRef": { "$ref": "#/$defs/nonEmpty" },
+        "frameworkIndependent": { "const": true },
+        "decisionEffect": { "const": "report_only" }
+      }
+    },
+    "testLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "subjectBoundary", "collaboratorPolicy", "doublePolicy", "assertionFocus"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "subjectBoundary": { "$ref": "#/$defs/nonEmpty" },
+        "collaboratorPolicy": { "$ref": "#/$defs/nonEmpty" },
+        "doublePolicy": { "$ref": "#/$defs/nonEmpty" },
+        "assertionFocus": { "$ref": "#/$defs/nonEmpty" }
+      }
+    }
+  }
+}
