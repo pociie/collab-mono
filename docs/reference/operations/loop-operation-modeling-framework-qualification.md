@@ -176,9 +176,10 @@ Local owner sources:
   owns workflow/loop/profile/runtime-assignment separation.
 - `source:local:test-inventory`: the [root package manifest](../../../package.json)
   and package manifests establish Vitest as the current TypeScript test runner;
-  no direct Langium, XState, fast-check, or Ajv API is selected by this plan.
-  `fast-check@3.23.2` is currently resolvable only as a transitive dependency
-  through the Prisma/Effect dependency graph and is not adopted test surface.
+  Phase 20 directly qualifies Langium only in the private
+  `@collab/tool-loop-operation-modeling` package. XState and fast-check remain
+  unselected until their respective phase; a transitive dependency is not an
+  adopted test surface.
 - `source:local:domain-tests`: representative
   [session handoff aggregate tests](../../../apps/components/core-domain/agent-runtime/domain/session-handoff/session-handoff.test.ts)
   and
@@ -258,8 +259,8 @@ integration details must be refreshed in the owning implementation phase.
 
 ## Verification Record
 
-- Decision: `revision 5 candidate correction; revisions 2 through 4 rejected`
-- Verified by: `revision 2 independent reviewer; revision 3 independent review observation plus candidate owner reproduction; revision 4 independent reviewer; revision 5 independent revalidation pending`
+- Decision: `revision 5 accepted; revisions 2 through 4 rejected`
+- Verified by: `revision 2 independent reviewer; revision 3 independent review observation plus candidate owner reproduction; revision 4 independent reviewer; revision 5 exact-candidate independent revalidation`
 - Method: exact predecessor fingerprint binding, local
   source/test/dependency reconciliation, primary external-source comparison,
   catalog/schema substitution and privacy-free-text probes, independent Draft
@@ -271,6 +272,27 @@ integration details must be refreshed in the owning implementation phase.
   implementation; canonical long-term authoring format, exact tool module
   placement, generated-code ownership cost, corpus-scale performance, and
   independent acceptance remain unresolved.
+
+## Phase 20 Implementation Observation
+
+The selected private module is
+`apps/tools/loop-operation-modeling` (`@collab/tool-loop-operation-modeling`).
+The observed dependency slice is Langium `4.3.1`, Langium CLI `4.3.0`, and the
+retained Vitest `4.1.8` runner. Its provider-neutral domain graph and
+application port do not import Langium. The outbound adapter uses only Langium
+core services with `EmptyFileSystem`; the inbound CLI reads an explicit bounded
+file list. No LSP module, watcher, workspace scan, product-runtime entry, or
+existing Markdown/JSON migration is present.
+
+The deterministic qualification matrix covers valid linking, syntax failure,
+missing reference, wrong reference type, duplicate operation identifier,
+missing import, explicit import-scope violation, dependency cycle, transitive
+affected-document projection, invalid changed-document identity, domain
+invariants, mutation isolation, and an application port fake. Generated sources
+are adapter-owned. The executing environment used Node `24.16.0` even though
+the repository manifest selects Node `>=22.22 <23`; package and repository
+validation therefore records that engine mismatch as residual environmental
+evidence rather than silently treating it as a supported runtime.
 
 ## Evaluation And Feedback
 
@@ -351,3 +373,6 @@ authorize runtime integration.
 - 2026-08-17: revision 4 review accepted the parity repair but rejected YAML
   selection-policy ownership drift and incomplete review-resolution cross-field
   enforcement; revision 5 applies the bounded v1 repair and adversarial tests.
+- 2026-08-17: revision 5 passed exact-fingerprint independent revalidation and
+  Phase 10 completed through its digest-bound transition; Phase 20 selected the
+  private Langium qualification slice recorded above.

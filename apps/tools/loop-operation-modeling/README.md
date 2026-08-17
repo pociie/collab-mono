@@ -1,0 +1,77 @@
+# Loop Operation Modeling Tool
+
+Package: `@collab/tool-loop-operation-modeling`
+
+## Boundary
+
+Private, report-only engineering tool under
+`apps/tools/loop-operation-modeling`. It qualifies replaceable document,
+topology, and property-test adapters without becoming a product runtime.
+
+## Responsibilities
+
+- own immutable provider-neutral operation-document graph values;
+- expose application ports and use cases for bounded synthetic graph analysis;
+- keep Langium, XState, filesystem, CLI, and test generators in adapters;
+- emit diagnostics and transition candidates with no authority effect.
+
+## Does Not Own
+
+Operational phase state, authority, approval, acceptance, settlement, Git,
+runtime effects, existing Markdown/JSON canonical documents, LSP, watchers, or
+production routing.
+
+## Provided Collaborations
+
+- document graph inspection and affected-document candidates;
+- pure phase-topology evaluation;
+- deterministic Unicode/property-test qualification evidence.
+
+## Consumed Collaborations
+
+- explicit synthetic document inputs;
+- immutable domain policy decisions;
+- owner-defined test oracles and exact seed/replay parameters.
+
+## Public Surfaces
+
+No public runtime package export. The package exposes only its private CLI and
+package-local build/test commands.
+
+The CLI accepts explicit files only. It never discovers a workspace, starts a
+watcher, or creates a language server:
+
+```sh
+npm --prefix apps/tools/loop-operation-modeling run build
+node apps/tools/loop-operation-modeling/dist/adapters/inbound/cli.js \
+  apps/tools/loop-operation-modeling/test-fixtures/valid-plan.loopop \
+  apps/tools/loop-operation-modeling/test-fixtures/valid-phase.loopop \
+  --changed planDoc
+```
+
+The JSON result is advisory. A zero exit status means no graph diagnostic was
+classified as an error; it is not phase acceptance, approval, authority, or
+settlement.
+
+## Structure Notes
+
+The package follows `domain/`, `application/`, `adapters/`, and `composition/`.
+Framework-generated files are adapter-owned and reproducible.
+
+## Qualified Dependency Slice
+
+- `langium@4.3.1`: core parser, document builder, linker, and index services;
+- `langium-cli@4.3.0`: deterministic grammar generation;
+- `vitest@4.1.8`: retained repository test runner.
+
+No Langium LSP module, filesystem workspace manager, watcher, actor runtime, or
+product-runtime entry is composed.
+
+## Validation
+
+```sh
+npm --prefix apps/tools/loop-operation-modeling run typecheck
+npm --prefix apps/tools/loop-operation-modeling run test
+npm --prefix apps/tools/loop-operation-modeling run build
+npm --prefix apps/tools/loop-operation-modeling run check:generated
+```

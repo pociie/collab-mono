@@ -1,0 +1,28 @@
+{
+  "name": "@collab/tool-loop-operation-modeling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/composition/index.js",
+  "types": "./dist/composition/index.d.ts",
+  "bin": {
+    "collab-loop-model": "./dist/adapters/inbound/cli.js"
+  },
+  "scripts": {
+    "generate": "langium generate",
+    "check:generated": "langium generate && git diff --exit-code -- src/adapters/outbound/langium/generated",
+    "build": "npm run generate && tsc -p tsconfig.json",
+    "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit",
+    "test": "npm run generate && vitest run",
+    "cli": "node dist/adapters/inbound/cli.js"
+  },
+  "dependencies": {
+    "langium": "^4.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "langium-cli": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}
