@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `7`
+- Phase revision: `8`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
@@ -24,11 +24,11 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
-- revision 1 through revision 6 candidate/review resources are terminal and
+- revision 1 through revision 7 candidate/review resources are terminal and
   settled;
-- the revision 7 replan is owner-authorized from the final generic POSIX slash
-  compatibility rejection, with partial Unicode category expressions, a broad
-  parser refactor, weakened nested-tail privacy, and checker-parity-only
+- the revision 8 replan is owner-authorized from the supported-runtime Unicode
+  database rejection, with a lowered compatibility expectation, Node/toolchain
+  mutation, locator-only exceptions, weakened privacy, and checker-parity-only
   acceptance explicitly prohibited.
 
 ## Inputs And Evidence
@@ -121,6 +121,13 @@ letters, and the existing hyphen rule. The correction is limited to the final
 slash/repository-relative branch and branch-isolated tests; it does not replace
 the bounded model with a general path parser.
 
+Revision 8 makes `unicode-connection/v1` stable across the repository's
+supported Node 22.22 Unicode 16 baseline and the observed Node 22.23 Unicode 17
+minor. The domain profile owns the compact Unicode 17 additions for L/M/N/Pc;
+token and locator policies compose that profile instead of maintaining two
+runtime-dependent property expressions. No root runtime, engine, manifest,
+lockfile, CI, or generated-output version is changed.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -152,6 +159,9 @@ coverage, limitations, candidate identity, validation, and settlement.
 - the generic POSIX slash and repository-prefix branch delegates to the same
   policy with code-point-aware lookup, and the independent 7,845-case
   compatibility probe has no false positives;
+- Node 22.22.0 and Node 22.23.1 produce the same `unicode-connection/v1`
+  decision for the fixed Unicode 17 corpus; the 4,699-code-point L/M/N delta,
+  including 42 marks, has explicit range/count and primary-source evidence;
 - all declared delimiter pairs cover balanced and unmatched directions, and a
   full Unicode punctuation-tail cross-product is checked against the held
   privacy boundary;
@@ -192,7 +202,7 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-Revision 7 permits one exact candidate after the owner-authorized replan. A
+Revision 8 permits one exact candidate after the owner-authorized replan. A
 repeated fingerprint, any rejection, or changed privacy oracle requires a new
 phase revision and HITL; no equivalent correction task is created.
 
@@ -262,6 +272,17 @@ non-ASCII connector punctuation, and a branch-isolated spy observed no calls
 to the injected policy. Revision 7 selects the reviewers' narrow alternative:
 delegate only those two decisions to the existing code-point-aware policy and
 retain all accepted privacy matrices unchanged.
+
+Revision 7 delegated the final generic slash/repository-prefix branch and
+passed the privacy lane's 26,688 nested tails, 7,040 assignments, 7,845
+compatibility cases, and 5,230 post-compatibility privacy cases. Compatibility
+review rejected the candidate on the repository's lower supported minor:
+Node 22.22.0 exposes Unicode 16 while Node 22.23.1 exposes Unicode 17. The
+runtime-enumerated test generated only 7,719 cases on 22.22 and a fixed Unicode
+17 replay found 126 false positives for 42 newly assigned marks. Revision 8
+selects a compact domain-owned Unicode 17 delta for all relevant category
+additions—4,699 code points in 27 contiguous ranges—shared by both policies.
+Raising the runtime or lowering the oracle is not an admissible alternative.
 
 ## Blocked External Policy
 
