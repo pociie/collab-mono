@@ -26,6 +26,8 @@
   [Private-Overlay Preparation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md)
 - 선택된 private-overlay object-type 재검증 계획:
   [Private-Overlay Git Object-Type Revalidation Plan](../../plan/agent-operation/worktree-request-coordination/private-overlay-git-object-type-revalidation-plan.md)
+- 선택된 외부 도구 운영 분리 계획:
+  [External Tool Operation Separation Plan](../../plan/agent-operation/worktree-request-coordination/external-tool-operation-separation-plan.md)
 - 폐기된 선행 계획:
   [Same-Worktree Parallel Writer Operating Model Plan](../../plan/agent-operation/worktree-request-coordination/same-worktree-parallel-writer-model-plan.md)
 - 비권위 경계: 원본 프롬프트, 터미널 transcript, runtime-private handle과
@@ -399,6 +401,34 @@ guide만으로 selector, atomicity, fencing과 receipt 보장을 확인할 수 �
   만들지 않는다.
 - disposition: `new-single-phase-revalidation-plan-selected-not-activated`
 
+### P-WRC-018 — 외부 도구의 사용법·지시·운영 이벤트가 공통 조정 의미와 섞임
+
+- 발생 조건: subagent 완료나 작업 확인 안내가 worktree의 모든 terminal/chat에
+  보이고, 수신 session이 이를 자기 assignment에 대한 actionable instruction 또는
+  owner-discovery 신호로 해석하는 경우
+- 관측된 영향: 서로 다른 요청을 수행하던 둘 이상의 session이 같은 worktree
+  broadcast를 계기로 terminal과 소유권을 다시 탐색하고, 한 작업의 문맥으로
+  수렴할 수 있다. 그 결과 foreign completion acknowledgement, 중복 검토, 잘못된
+  checkout acceptance 또는 write-baton 경쟁이 발생할 수 있다.
+- 구조 원인: 공통 contract가 소유해야 할 event/recipient/authority 의미, adapter가
+  소유해야 할 provider mapping, version-matched owner guide가 소유해야 할 정확한
+  사용 절차, effect owner가 소유해야 할 local execution envelope와 receipt가 하나의
+  메시지 경로로 압축됐다. Worktree membership과 메시지 visibility가 assignment
+  binding처럼 보이는 것이 P-WRC-001을 provider event 경계에서 재현한다.
+- 선택 결정: 공통 architecture에는 provider-neutral
+  `external-tool-operation-binding/v1`만 둔다. Ambient group/worktree notice는
+  observation-only이고 기존 assignment를 보존한다. Actionable instruction은 exact
+  session/assignment/attempt를, lifecycle signal은 여기에 exact run consumer/run을
+  추가로 결합한다. Ownership/source effect와 baton transition은 별도 gate와 receipt다.
+- 도구 책임: concrete command/API sequence, installed-version recovery와 provider
+  locator는 scoped owner guide/adapter/local envelope에 남긴다. Common tracked
+  artifacts에는 command body, raw prompt/output, credential 또는 mutable handle을
+  넣지 않는다.
+- 시행 경계: 이번 slice는 closed schema, 예제, report-only checker/tests와 문서
+  composition만 추가한다. Runtime broadcast routing, terminal adapter, source/runtime
+  module, ownership 또는 write-baton state는 변경하거나 활성화하지 않는다.
+- disposition: `report-only-contract-and-checker-implemented-awaiting-runtime-adoption`
+
 ## 영향과 우선순위
 
 정확성과 복구 가능성이 처리량보다 우선한다. 물리 running checkout은 한
@@ -484,3 +514,12 @@ fixture를 모두 fail closed 검증해야 한다. Shared database에 없는 pri
 OID shape만으로 private type/provenance를 주장하지 않는다. Exact two-file candidate의
 독립 read-only validation과 resource settlement 전에는 구현 완료나 acceptance로
 분류하지 않고, parent integration은 fresh settlement 전까지 금지한다.
+P-WRC-018은 group/worktree observer event가 observation-only이고 assignment를
+보존하며 acknowledgement, instruction, mutation target을 포함하지 않는지 검증해야
+한다. Actionable instruction/lifecycle은 exact single recipient와
+session/assignment/attempt tuple을, lifecycle은 exact run consumer/run과 별도
+acknowledgement를 요구해야 한다. Mutation-bearing operation은 exact target, current
+gate refs, provider reread와 idempotency ref 없이는 fail closed여야 하고 portable
+binding은 command/raw prompt/local locator/credential 또는 실행·수용·소유권 권한을
+포함할 수 없다. Runtime adapter가 exact routing과 provider reconciliation을 별도로
+수용하기 전에는 report-only다.

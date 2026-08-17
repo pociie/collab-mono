@@ -413,6 +413,27 @@ task DAG, stage unrelated paths, or infer commit authority from filesystem
 access. After a supervised worker starts, follow-up control uses the structured
 dispatch channel rather than ad hoc terminal input.
 
+External-tool adapters do not become another coordinator. Common coordination
+contracts own assignment, lifecycle, baton and evidence meaning; provider
+owner guides own exact tool-use procedure; the adapter owns provider mapping;
+and the current effect owner owns the local execution envelope and normalized
+receipt. The portable
+[`external-tool-operation-binding/v1`](tool-adapter-contract/README.md) joins
+those refs but has no authority effect.
+
+A worktree-wide or group notification is ambient observation only. All sessions
+except an exactly bound recipient preserve their existing assignments and do
+not acknowledge, inspect, resume, settle or write for the observed task. Worker
+completion is delivered as an actionable lifecycle signal only to the exact
+run consumer, bound by session, assignment, attempt and run. Its acknowledgement
+does not transfer worktree ownership, advance the write-baton generation or
+authorize source mutation; each requires its own current gate and receipt.
+
+Provider terminal enumeration and worktree membership are operational
+observations, never assignment discovery. An adapter that cannot target and
+reconcile the exact lifecycle recipient fails closed or emits a non-actionable
+observation; it must not fall back to an actionable broadcast.
+
 ## Contribution And Integration Protocol
 
 1. Create the source-writing assignment in a new child worktree from the
