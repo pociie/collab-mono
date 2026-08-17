@@ -10,14 +10,17 @@
   "scripts": {
     "generate": "langium generate",
     "check:generated": "langium generate && git diff --exit-code -- src/adapters/outbound/langium/generated",
+    "check:phase-reference": "node scripts/check-phase-topology-reference.cjs",
+    "check:pure-topology": "node scripts/check-pure-xstate-surface.cjs",
     "check:surface": "node scripts/check-private-surface.cjs",
     "build": "npm run generate && tsc -p tsconfig.json",
     "typecheck": "npm run generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
-    "test": "npm run generate && vitest run && npm run check:surface",
+    "test": "npm run generate && vitest run && npm run check:surface && npm run check:phase-reference && npm run check:pure-topology",
     "cli": "node dist/adapters/inbound/cli.js"
   },
   "dependencies": {
-    "langium": "^4.3.1"
+    "langium": "^4.3.1",
+    "xstate": "^5.32.5"
   },
   "devDependencies": {
     "@types/node": "^25.9.2",

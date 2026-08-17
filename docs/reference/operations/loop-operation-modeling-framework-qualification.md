@@ -313,6 +313,25 @@ That decision qualifies the private Langium responsibility only. It does not
 authorize canonical DSL adoption, public import surfaces, LSP, runtime use, or
 any phase/authority/approval/settlement effect.
 
+## Phase 30 Implementation Observation
+
+The selected dependency is XState `5.32.5` in the same closed private package.
+The provider-neutral domain catalog freezes 11 protocol states and 18 legal
+edges against the accepted Python transition reference. The outbound XState
+adapter is built from that catalog and imports only `createMachine`,
+`initialTransition`, and `transition`. It does not create or start actors and
+has no action, invoke, timer, persistence, retry, or external-effect path.
+
+Four explicit domain policies independently consume immutable authority,
+approval, settlement, and evidence-freshness facts. The application use case
+computes their admission before the statechart transition; an XState guard can
+consume that decision but cannot create or strengthen it. Fixed domain
+matrices prove each policy can block an otherwise legal edge. Adapter tests
+exercise all legal transitions, every disallowed state pair, guard denial, and
+paths reaching every state; a source-digest checker binds the 11/18 fixture to
+the Python reference. These are report-only topology results, not operational
+phase transitions.
+
 ## Evaluation And Feedback
 
 Phase 10 evaluates responsibility completeness and ownership amplification.
@@ -402,3 +421,6 @@ authorize runtime integration.
 - 2026-08-17: Phase 20 bounded correction passed supported-Node independent
   review, completed without integration, and selected the pure XState/domain
   policy qualification as Phase 30; runtime integration remains prohibited.
+- 2026-08-17: Phase 30 selected XState 5.32.5 for pure topology evaluation and
+  retained authority, approval, settlement, and freshness as separate domain
+  policies; exact-candidate independent review remains required.

@@ -24,7 +24,8 @@ production routing.
 ## Provided Collaborations
 
 - document graph inspection and affected-document candidates;
-- pure phase-topology evaluation;
+- pure phase-topology evaluation guarded by framework-independent authority,
+  approval, settlement, and evidence-freshness decisions;
 - deterministic Unicode/property-test qualification evidence.
 
 ## Consumed Collaborations
@@ -63,6 +64,7 @@ Framework-generated files are adapter-owned and reproducible.
 - `langium@4.3.1`: core parser, document builder, linker, and index services;
 - `langium-cli@4.3.0`: deterministic grammar generation;
 - `vitest@4.1.8`: retained repository test runner.
+- `xstate@5.32.5`: pure statechart topology adapter only.
 
 Explicit inputs are limited to 64 documents, 256 KiB UTF-8 per document, 4 MiB
 UTF-8 aggregate, and no more changed-document identifiers than admitted
@@ -71,6 +73,12 @@ checks materialized UTF-8 bytes again.
 
 No Langium LSP module, filesystem workspace manager, watcher, actor runtime, or
 product-runtime entry is composed.
+
+The XState adapter uses `initialTransition` and `transition` only. It contains
+no actor, action, invoke, timer, persistence, retry, or effect path. Legal edges
+come from the frozen provider-neutral phase topology; XState guards consume an
+already computed immutable domain admission and cannot create authority or
+acceptance.
 
 ## Validation
 
