@@ -3,14 +3,14 @@
 - Phase ID: `phase-40-unicode-and-model-based-regression`
 - Plan status: `selected`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `privacy-compatibility-and-test-owners`
 - Predecessor phase: `phase-30-phase-topology-and-policy-separation`
 - Successor phase: `phase-50-non-runtime-adoption-decision`
 - Canonical state ref: `.collab/memory/loop-operation-modeling-framework-qualification/phase-40/`
 - Active attempt limit: `1`
 - Same-fingerprint retry limit: `1`
-- Phase rejection limit: `2`
+- Phase rejection limit: `1`
 
 ## Purpose
 
@@ -24,6 +24,9 @@ the held six-mode revision 9 candidate implicitly.
 - the exact held checker candidate and rejection fingerprint are frozen;
 - privacy and compatibility reviewers agree on positive/negative oracle roles;
 - test-only dependency and corpus boundaries are selected.
+- revision 1 candidate and correction review resources are terminal and settled;
+- the revision 2 replan is owner-authorized from the second privacy rejection,
+  with whole-token masking explicitly prohibited.
 
 ## Inputs And Evidence
 
@@ -37,6 +40,8 @@ the held six-mode revision 9 candidate implicitly.
 
 - Unicode connector, opaque-handle, locator, and composed-token domain test
   models in the qualification tool;
+- provider-neutral reference-span and local-tail boundary parsing for the
+  bounded locator model, without importing or modifying the held checker;
 - deterministic generators, shrinkable properties, seed/replay receipts, and
   regression fixtures;
 - a report comparing the qualification model with the held checker;
@@ -68,6 +73,14 @@ test-adapter arbitrary. Compare direct `fast-check` with `@fast-check/vitest`
 and select the smallest maintainable integration; do not let either package
 define the oracle.
 
+Revision 2 replaces whole-token URL/query masking with typed spans. Each span
+must preserve its start, end, and reference kind so the domain policy can
+distinguish structural slashes, repository-relative content, explicit local
+assignments, and composed local tails. Balanced delimiters stay compatible;
+unmatched delimiters and Unicode punctuation before an absolute locator are
+privacy boundaries. Lists may describe delimiter pairing, but they may not be
+used as a substitute for the Unicode punctuation category or span semantics.
+
 ## Observation
 
 Record Unicode property profile, generator coverage classes, seeds, shrink
@@ -82,6 +95,11 @@ coverage, limitations, candidate identity, validation, and settlement.
 - connected Unicode suffixes are distinguished from terminal handle
   punctuation;
 - actual Unicode local locators and opaque handles remain prohibited;
+- URI, profile, query, pattern-literal, and repository-relative spans have
+  explicit compatible cases and cannot hide a later local locator;
+- all declared delimiter pairs cover balanced and unmatched directions, and a
+  full Unicode punctuation-tail cross-product is checked against the held
+  privacy boundary;
 - generated failures are reproducible and sanitized;
 - fixed examples document the ubiquitous-language cases before generated
   coverage, and minimized failures become explicit regression fixtures;
@@ -119,8 +137,22 @@ bind the exact candidate and generator revision.
 
 ## Retry And Replan
 
-One correction per unique oracle/generator fingerprint is allowed. A repeated
-fingerprint, second rejection, or changed privacy oracle requires replan/HITL.
+Revision 2 permits one exact candidate after the owner-authorized replan. A
+repeated fingerprint, any rejection, or changed privacy oracle requires a new
+phase revision and HITL; no equivalent correction task is created.
+
+## Revision 2 Replan Evidence
+
+Revision 1 candidate 1 was rejected because it recognized only enumerated local
+roots. Correction 1 removed that enumeration but masked complete URI and query
+tokens, so unmatched delimiters and most Unicode punctuation-delimited local
+tails became invisible. The privacy reviewer reproduced three minimal misses,
+all 13 unmatched-opening cases, and 17,472 of 20,184 Unicode punctuation-tail
+combinations at exact correction fingerprint
+`sha256:e45fe7aa421dd85e449e9962b472b3dcaaa7c549fbc8841c4aa936a0341d569c`.
+Compatibility accepted its declared matrix, but privacy rejection controls the
+combined decision. Revision 2 therefore selects the span-aware alternative and
+retains the narrower/removal alternative only as rollback.
 
 ## Blocked External Policy
 
