@@ -1,6 +1,6 @@
 # Non-Runtime Framework Adoption Decision
 
-- Status: `candidate`
+- Status: `accepted`
 - Decision profile: `loop-operation-modeling-adoption/v1`
 - Phase: `phase-50-non-runtime-adoption-decision`
 - Phase revision: `3`
@@ -119,6 +119,19 @@ decisions, 832 hard-tail values, 26,688 privacy cases, 7,845 compatibility
 cases, and replay `2479:0` on Node 22.22.0/Unicode 16 and Node
 22.23.1/Unicode 17. Independent privacy and compatibility/maintenance reviewers
 accepted the exact candidate.
+
+## Phase 50 Acceptance Binding
+
+This decision was independently accepted at candidate
+`34fd5f28f4ed96ec5d1d13632b68cc2a19f22079`, tree
+`b58135f21b1c6c598c5079e7ab6fc5d4e111bf99`, and two-path fingerprint
+`sha256:8e638aff205aa30997b8363365617dad1ce4da2d4bd963aa5d3af376c76f145e`.
+Architecture/authority, privacy/compatibility, and DDD/maintenance decisions
+are bound under `.collab/memory/loop-operation-modeling-framework-qualification/phase-50/decisions/`;
+the completed transition is
+`.collab/memory/loop-operation-modeling-framework-qualification/phase-50/transitions/revision-3-accepted-to-completed.json`.
+Those records accept the bounded non-runtime dispositions only and preserve
+`runtimeIntegrationAuthorized: false`.
 
 ## Rollback And Refresh
 

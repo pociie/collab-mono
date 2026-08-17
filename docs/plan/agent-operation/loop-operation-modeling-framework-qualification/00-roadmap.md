@@ -1,7 +1,7 @@
 # Loop Operation Modeling Framework Qualification Roadmap
 
 - Plan ID: `loop-operation-modeling-framework-qualification`
-- Plan status: `active`
+- Plan status: `completed`
 - Owner: `loop-architecture-framework-qualification-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Accepted input commit: `789a4f3c136fd43a5d2a97c74dca3258dcb87f02`
@@ -29,7 +29,7 @@ advance, release, or reinterpret any of its phases.
 |    20 | Langium semantic document graph      | [20-langium-semantic-document-graph.md](phases/20-langium-semantic-document-graph.md)           | completed   |
 |    30 | phase topology and policy separation | [30-phase-topology-and-policy-separation.md](phases/30-phase-topology-and-policy-separation.md) | completed   |
 |    40 | Unicode and model-based regression   | [40-unicode-and-model-based-regression.md](phases/40-unicode-and-model-based-regression.md)     | completed   |
-|    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | selected r3 |
+|    50 | non-runtime adoption decision        | [50-non-runtime-adoption-decision.md](phases/50-non-runtime-adoption-decision.md)               | completed   |
 
 Only a digest-bound transition record may complete a phase and select the exact
 successor revision. A passing checker, generated AST, statechart, or framework

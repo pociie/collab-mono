@@ -1,7 +1,7 @@
 # Phase 50: Non-Runtime Adoption Decision
 
 - Phase ID: `phase-50-non-runtime-adoption-decision`
-- Plan status: `selected`
+- Plan status: `completed`
 - Plan ref: `docs/plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md`
 - Phase revision: `3`
 - Owner: `framework-adoption-decision-owner`
@@ -198,6 +198,14 @@ digest and wake condition. An unchanged blocker creates no new task.
 
 An owner-accepted completion transition marks the roadmap completed, leaves no
 phase selected, and activates no runtime or separate roadmap successor.
+
+Revision 3 was independently accepted at candidate
+`34fd5f28f4ed96ec5d1d13632b68cc2a19f22079`, tree
+`b58135f21b1c6c598c5079e7ab6fc5d4e111bf99`, and fingerprint
+`sha256:8e638aff205aa30997b8363365617dad1ce4da2d4bd963aa5d3af376c76f145e`.
+The digest-bound accepted and completed transitions are recorded under the
+canonical Phase 50 state namespace. There is no successor phase and runtime
+integration remains prohibited.
 
 ## Rollback
 
