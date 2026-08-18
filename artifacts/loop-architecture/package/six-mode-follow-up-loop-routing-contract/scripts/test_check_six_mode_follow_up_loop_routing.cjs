@@ -38,6 +38,14 @@ test('valid goal-classified HITL follow-up candidate is accepted', () => {
   assert.deepEqual(checkRouting(align(copy())), []);
 });
 
+test('routing example starts from the completed engineering rubric plan', () => {
+  const record = copy();
+  assert.equal(record.sourceLoop.loopRef, 'plan:engineering-decision-rubric-governance');
+  assert.equal(record.sourceLoop.state, 'completed');
+  assert.equal(record.sourceLoop.acceptanceState, 'accepted');
+  assert.equal(record.sourceLoop.settlementState, 'settled');
+});
+
 test('generic rubric assessment must be exact and separately eligible', () => {
   const record = copy();
   record.rubricAssessment.outcome = 'blocked';

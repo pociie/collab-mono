@@ -18,9 +18,9 @@
     "authorityEffect": "none"
   },
   "sourceLoop": {
-    "loopRef": "plan:six-mode-non-runtime-readiness-and-review-hardening",
+    "loopRef": "plan:engineering-decision-rubric-governance",
     "loopRevision": "revision:1",
-    "objectiveRef": "objective:offline-six-mode-readiness",
+    "objectiveRef": "objective:report-only-rubric-adoption",
     "state": "completed",
     "acceptanceState": "accepted",
     "settlementState": "settled",
@@ -75,6 +75,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:cf750fdbd6b240524e9a61c33cc5a6f2c575157d6e2dfa19440a2fea21706e23"
+    "digest": "sha256:ab00e97a8dc50a3c058e6cc2f03e85edd2c8f6c692d64dc0ad8c4177358b10f3"
   }
 }

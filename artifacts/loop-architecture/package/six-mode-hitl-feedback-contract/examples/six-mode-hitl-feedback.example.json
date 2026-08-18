@@ -24,17 +24,17 @@
     "successorActivation": "none"
   },
   "predecessor": {
-    "planRef": "plan:six-mode-non-runtime-readiness-and-review-hardening",
-    "phaseRef": "phase:50-non-runtime-acceptance-and-handoff",
+    "planRef": "plan:engineering-decision-rubric-governance",
+    "phaseRef": "phase:50-independent-validation-and-report-only-adoption",
     "state": "completed_and_settled",
-    "completionRef": "transition:synthetic-predecessor-complete",
+    "completionRef": "transition:synthetic-rubric-predecessor-complete",
     "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "worktreeSettlementRef": "settlement:synthetic-child-complete"
   },
   "target": {
     "routingPolicyRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
     "routingPolicyDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-    "offlineEvaluationRef": "evaluation:synthetic-non-runtime-final",
+    "offlineEvaluationRef": "evaluation:synthetic-accepted-six-mode-source-baseline",
     "offlineEvaluationDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
     "caseSetRevision": "case-set:accepted-1",
     "caseSetDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
@@ -232,6 +232,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:b9947979994cb1d7b3a7ed0150f7fe5508d90c095ac31bd6b8afa140c126135e"
+    "digest": "sha256:c8a38844d7c4fbfa79be4821a1a1fb536392962251a1fca572ddd61499d6ef29"
   }
 }

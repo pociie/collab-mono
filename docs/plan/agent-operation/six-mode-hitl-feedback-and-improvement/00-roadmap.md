@@ -2,10 +2,12 @@
 
 - Plan ID: `six-mode-hitl-feedback-and-improvement`
 - Plan status: `planned`
+- Roadmap revision: `2`
 - Owner: `six-mode-feedback-and-improvement-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
-- Required predecessor: `six-mode-non-runtime-readiness-and-review-hardening/phase-50`
-- Rubric prerequisite: `engineering-decision-rubric-governance/phase-50`
+- Required predecessor: `engineering-decision-rubric-governance/phase-50`
+- Six-mode source baseline: `six-mode-prompt-routing-agent-architecture/phase-10@accepted`
+- Excluded dependency: `six-mode-non-runtime-readiness-and-review-hardening`
 - Selection policy: `separate_follow_up_loop_decision`
 - Routing contract: `artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract`
 - Engineering rubric knowledge: `knowledge:architecture:engineering-decision-rubrics-reuse`
@@ -18,9 +20,10 @@
 
 ## Objective
 
-After a source loop completes and settles, classify any remaining improvement
-gap by loop goal, component target, and owner. Run this plan only when an exact
-generic follow-up-necessity rubric assessment returns
+After the report-only engineering rubric predecessor completes and settles,
+classify any remaining improvement gap against the accepted six-mode source
+baseline by loop goal, component target, and owner. Run this plan only when an
+exact generic follow-up-necessity rubric assessment returns
 `eligible_for_separate_selection`, the report-only router returns
 `select_hitl_feedback_loop` for a privacy-ready user-owned gap, and a separate
 digest-bound decision selects this exact operation, roadmap, and Phase 10
@@ -29,11 +32,19 @@ offline candidate, validate the focused delta and complete regression baseline
 independently, and record an accepted, rejected, deferred, or blocked
 disposition without modifying product runtime or releasing any runtime hold.
 
-This plan is not the predecessor's direct successor. The predecessor declares
-no successor effect; its completion only makes evidence available to the
-follow-up router. Creating a routing recommendation, this plan, or the reusable
-operation does not select a phase, authorize work, create a HITL request, accept
-a response or candidate, or produce a runtime effect.
+This plan is not the six-mode source baseline's direct successor. The accepted
+baseline retains its runtime-integration hold and declares no successor effect;
+it only supplies immutable routing, review, and observability evidence. The
+engineering rubric predecessor supplies the completed assessment framework.
+Creating a routing recommendation, this plan, or the reusable operation does
+not select a phase, authorize work, create a HITL request, accept a response or
+candidate, or produce a runtime effect.
+
+The explicit scope decision excludes
+`six-mode-non-runtime-readiness-and-review-hardening` from this plan. Its plan,
+phase, review, settlement, and transition states are neither prerequisites nor
+acceptance evidence. Reintroducing that dependency requires a new material
+scope decision and a new roadmap revision.
 
 ## Goal Classification And Route
 
@@ -101,9 +112,16 @@ status, or a review recommendation does not advance the plan.
 
 Activation must bind:
 
-- the exact completed predecessor roadmap and Phase 50 transition;
-- the accepted `engineering-decision-rubric-governance/phase-50` transition,
-  report-only rubric contract, and six-mode profile digests;
+- the exact completed and settled
+  `engineering-decision-rubric-governance/phase-50` transition, report-only
+  rubric contract, and six-mode profile digests;
+- the exact accepted
+  `six-mode-prompt-routing-agent-architecture/phase-10` source baseline,
+  candidate commit/tree, independent review receipt, limitations, settlement,
+  successor activation `none`, and unchanged runtime-integration hold;
+- the digest-bound scope decision excluding
+  `six-mode-non-runtime-readiness-and-review-hardening` as a prerequisite or
+  evidence source;
 - one exact follow-up-necessity assessment with activated criteria, facts,
   inference, counterevidence, limitations, alternatives, validity, and
   deterministic validation;
@@ -112,19 +130,23 @@ Activation must bind:
   allowed-task list, and successor activation `none`;
 - a separate current plan-selection decision and guarded readiness decision for
   this exact roadmap and Phase 10 revision;
-- the accepted offline evaluation, review coverage, observability, and handoff
-  candidate digests;
-- the producing child worktree's settlement receipt and immutable contribution;
+- the source baseline's accepted offline evaluation, review coverage,
+  observability, and handoff candidate digests;
+- the engineering-rubric producing worktree's settlement receipt and immutable
+  contribution;
 - current routing, review, prompt-engineering, privacy, worktree, HITL, and
   accepted-outcome join contracts;
 - the current reusable workflow, loop, agent, agent-architecture, skill, hook,
   contract/checker, and knowledge inventory plus an existing-coverage matrix;
 - an exact scope policy and one writer assignment for Phase 10.
 
-If the predecessor remains accepted-but-held, planned, selected, validating,
-blocked, dirty, unsettled, or projection-divergent, Phase 10 remains unselected.
-The same applies when the route is absent, stale, non-eligible, or not followed
-by a separate plan-selection and readiness decision.
+If the engineering rubric predecessor remains accepted-but-held, planned,
+selected, validating, blocked, dirty, unsettled, or projection-divergent, Phase
+10 remains unselected. The same applies when the accepted six-mode source
+baseline drifts, its runtime hold is released, the route is absent, stale, or
+non-eligible, or the route is not followed by a separate plan-selection and
+readiness decision. State from the excluded non-runtime hardening plan does not
+open or close this gate.
 
 ## Engineering Goal And Responsibility
 
@@ -132,8 +154,8 @@ The plan protects the engineering operating model in this order:
 
 1. Tier 0: preserve authority, privacy, semantic correctness, immutable
    evidence, and runtime fences;
-2. Tier 1: converge predecessor, child-worktree, candidate, response, decision,
-   validation, and settlement state;
+2. Tier 1: converge rubric predecessor, source baseline, child-worktree,
+   candidate, response, decision, validation, and settlement state;
 3. Tier 2: improve routing testability, human-review legibility,
    explainability, and source-backed traceability;
 4. Tier 3: reduce repeated questions, avoid unnecessary agent patterns, and
@@ -158,7 +180,7 @@ runs a bounded five-phase sequence with exact checkpoints and stop conditions.
 The primary architecture is `pipeline`:
 
 ```text
-settled predecessor
+settled engineering rubric predecessor + accepted six-mode source baseline
   -> generic follow-up-necessity rubric assessment
   -> goal- and component-classified report-only route
   -> separate plan selection and readiness
@@ -205,7 +227,8 @@ The following are prohibited:
 
 ## Plan-Wide Completion Contract
 
-- every predecessor and worktree settlement edge is exact;
+- every rubric-predecessor, source-baseline, and worktree settlement edge is
+  exact;
 - one bounded feedback record covers only eligible user-owned gaps;
 - privacy notice, consent, opt-out, correction, withdrawal, purpose, and impact
   timing are explicit;
@@ -227,8 +250,8 @@ The following are prohibited:
 
 ## Global Stop Conditions
 
-- predecessor or child-worktree state is incomplete, stale, conflicting, or
-  unowned;
+- rubric-predecessor, source-baseline, or child-worktree state is incomplete,
+  stale, conflicting, or unowned;
 - a question asks for a locally discoverable technical fact;
 - the question purpose, retained representation, expected impact, or opt-out
   route is missing;

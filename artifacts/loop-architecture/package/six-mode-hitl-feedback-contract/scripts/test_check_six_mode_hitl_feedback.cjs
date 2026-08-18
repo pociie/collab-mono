@@ -30,6 +30,16 @@ test('valid sanitized HITL feedback candidate is accepted', () => {
   assert.deepEqual(checkFeedback(loadExample()), []);
 });
 
+test('feedback predecessor is the completed engineering rubric plan', () => {
+  const record = loadExample();
+  assert.equal(record.predecessor.planRef, 'plan:engineering-decision-rubric-governance');
+  assert.equal(
+    record.predecessor.phaseRef,
+    'phase:50-independent-validation-and-report-only-adoption',
+  );
+  assert.equal(record.predecessor.state, 'completed_and_settled');
+});
+
 test('authority or runtime promotion is rejected by schema', () => {
   const record = clone(loadExample());
   record.authorityEffect = 'grant';

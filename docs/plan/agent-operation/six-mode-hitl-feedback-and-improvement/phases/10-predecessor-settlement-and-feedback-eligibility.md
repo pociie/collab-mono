@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-predecessor-settlement-and-feedback-eligibility`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-feedback-intake-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-question-set-privacy-and-decision-scope`
@@ -14,18 +14,25 @@
 
 ## Purpose
 
-Prove that the non-runtime predecessor and its producing child worktree are
-completed, accepted where required, and fully settled; bind the immutable
-evaluation baseline; verify the generic follow-up-necessity rubric assessment,
-already classified follow-up goal, component target, and gap ownership; and
-prove that a separate decision selected this plan without confusing assessment
-or routing with successor or execution authority.
+Prove that the engineering rubric predecessor and its producing worktree are
+completed and fully settled; bind the independently accepted six-mode source
+baseline without releasing its runtime hold; verify the generic
+follow-up-necessity rubric assessment, already classified follow-up goal,
+component target, and gap ownership; and prove that a separate decision selected
+this plan without confusing assessment or routing with successor or execution
+authority.
 
 ## Entry Gate
 
-- the predecessor Phase 50 is completed with successor activation `none`;
-- the engineering rubric prerequisite Phase 50 is completed and its exact
-  contract/profile revisions remain report-only and current;
+- the engineering rubric Phase 50 is completed and settled with successor
+  activation `none`, and its exact contract/profile revisions remain
+  report-only and current;
+- `six-mode-prompt-routing-agent-architecture/phase-10` remains independently
+  accepted at its exact candidate with successor activation `none`, settled
+  resources, and an unchanged runtime-integration hold;
+- the current scope-decision digest excludes
+  `six-mode-non-runtime-readiness-and-review-hardening` as a prerequisite and
+  evidence source;
 - one follow-up-necessity assessment has no failed mandatory criterion and
   returns `eligible_for_separate_selection`;
 - a valid routing record selects this operation as an eligible candidate, names
@@ -33,7 +40,8 @@ or routing with successor or execution authority.
   activation;
 - a separate digest-bound plan-selection decision selects this exact roadmap
   and Phase 10 revision, and guarded readiness is accepted;
-- the final non-runtime candidate and limitations are immutable;
+- the accepted six-mode source-baseline candidate and limitations are
+  immutable;
 - worktree settlement confirms candidate, review, contribution, terminals,
   claims, external effects, descendants, and resources;
 - Git, Orca, phase, Task/Dispatch, review, and delivery projections are either
@@ -43,8 +51,12 @@ or routing with successor or execution authority.
 
 ## Inputs And Evidence
 
-- predecessor roadmap, phases, final candidate, transition, handoff, and
-  settlement receipts;
+- engineering-rubric roadmap, final candidate, Phase 50 transition, handoff,
+  and settlement receipts;
+- accepted six-mode source-baseline candidate, transition, review, limitations,
+  runtime-hold, and settlement receipts;
+- the exact user scope decision and this revision's dependency-reconciliation
+  record;
 - follow-up routing record/digest, goal and gap inventory, separate
   plan-selection decision, and plan-readiness decision;
 - engineering rubric definition, six-mode profile, activated criteria,
@@ -60,7 +72,8 @@ or routing with successor or execution authority.
 
 ## Owned Scope
 
-- bind predecessor and case-set identities and digests;
+- bind rubric-predecessor, six-mode source-baseline, and case-set identities and
+  digests;
 - verify every preclassified gap as discoverable technical fact, user-owned
   fact, policy decision, residual-risk decision, or unavailable external
   evidence and reject route drift;
@@ -83,32 +96,40 @@ or routing with successor or execution authority.
 
 ## Allowed Task Kinds
 
-- one `predecessor_reconciliation_writer` after the separate selection;
+- one `baseline_reconciliation_writer` after the separate selection;
 - read-only source, privacy, worktree, and lifecycle verification;
 - one bounded correction for a changed settlement or identity fingerprint;
 - one transition-only task after exact validation.
 
 ## Execution Contract
 
-Use a pipeline from frozen predecessor and route evidence to state-axis
-reconciliation, rubric and route verification, registered-component coverage,
-scope-policy construction, eligibility inventory, validation, and transition.
-Phase 10 verifies the assessment and route; it does not delete a hard gate,
-invent a missing fact, reclassify an ineligible route into work, or create or
-send a question.
+Use a pipeline from the frozen rubric predecessor, accepted six-mode source
+baseline, and route evidence to state-axis reconciliation, rubric and route
+verification, registered-component coverage, scope-policy construction,
+eligibility inventory, validation, and transition. Phase 10 verifies the
+assessment and route; it does not delete a hard gate, infer completion from the
+excluded non-runtime plan, invent a missing fact, reclassify an ineligible route
+into work, or create or send a question.
 
 ## Observation
 
-Record predecessor revision/digest, candidate and case-set identity, worktree
-and contribution settlement, route identity/digest/outcome, primary and
-impacted goals, plan-selection/readiness refs, state-axis mismatches, gap class, source
-discoverability, user ownership, policy ownership, privacy class, writer paths,
-conflict domains, rubric/profile and assessment revisions, component target,
-existing coverage, inference limitations, and wake conditions.
+Record rubric-predecessor revision/digest, six-mode source-baseline
+revision/digest and hold, candidate and case-set identity, worktree and
+contribution settlement, scope-decision digest, route
+identity/digest/outcome, primary and impacted goals, plan-selection/readiness
+refs, state-axis mismatches, gap class, source discoverability, user ownership,
+policy ownership, privacy class, writer paths, conflict domains, rubric/profile
+and assessment revisions, component target, existing coverage, inference
+limitations, and wake conditions.
 
 ## Completion Contract
 
-- predecessor Phase 50 is completed through an accepted exact transition;
+- engineering rubric Phase 50 is completed and settled through an accepted
+  exact transition;
+- the six-mode source baseline remains accepted, settled, report-only, and
+  runtime-held at the exact bound candidate;
+- the excluded non-runtime hardening plan supplies no prerequisite,
+  disposition, settlement, or acceptance fact;
 - the eligible route, separate plan-selection decision, and readiness decision
   bind this exact plan and phase without successor activation;
 - the rubric definition/profile and assessment bind the same objective,
@@ -126,7 +147,8 @@ existing coverage, inference limitations, and wake conditions.
 
 ## Stop Conditions
 
-Stop on predecessor drift, missing transition, absent/stale/ineligible routing,
+Stop on rubric-predecessor drift, six-mode source-baseline or runtime-hold drift,
+scope-decision drift, missing transition, absent/stale/ineligible routing,
 missing separate plan selection or readiness, dirty/unowned work, unsettled
 descendant, unknown accepted candidate, unresolved external effect, overlapping
 writer path/domain, sensitive evidence, absent gap owner, rubric/profile drift,
@@ -137,16 +159,16 @@ limitation.
 ## HITL Conditions
 
 HITL is not used to repair Phase 10 technical evidence. Require an owning human
-decision only for a material predecessor dispute, residual-risk ownership,
-accepted target replacement, or scope-policy value that cannot be decided by an
-existing contract. Keep the phase blocked until the separate decision packet is
-fresh.
+decision only for a material rubric-predecessor or source-baseline dispute,
+residual-risk ownership, accepted target replacement, dependency reintroduction,
+or scope-policy value that cannot be decided by an existing contract. Keep the
+phase blocked until the separate decision packet is fresh.
 
 ## Worker Settlement
 
-Do not transition while a predecessor, child, descendant, writer, validator,
-contribution, terminal, claim, external effect, or retained-resource axis is
-pending, dirty, unknown, or divergent.
+Do not transition while a rubric predecessor, source baseline, child,
+descendant, writer, validator, contribution, terminal, claim, external effect,
+or retained-resource axis is pending, dirty, unknown, or divergent.
 
 ## Validation
 
@@ -156,9 +178,10 @@ fence, `git diff --check`, and `npm run fitness`.
 
 ## Retry And Replan
 
-Allow one reassessment for a materially changed predecessor or settlement
-digest. An unchanged blocker or rejected fingerprint closes the attempt and
-requires replan rather than another inventory task.
+Allow one reassessment for a materially changed rubric-predecessor,
+source-baseline, scope-decision, or settlement digest. An unchanged blocker or
+rejected fingerprint closes the attempt and requires replan rather than another
+inventory task.
 
 ## Blocked External Policy
 
@@ -169,24 +192,28 @@ Do not translate absence into completion or rejection.
 ## Transition And Successor
 
 Make Phase 20 ready only from a digest-bound transition that names the completed
-predecessor, settled child, routing and selection decisions, primary goal,
-immutable baseline, eligibility inventory, scope policy, validation, and
-resource settlement. It sends no HITL request.
+rubric predecessor, accepted six-mode source baseline and hold, scope decision,
+settled child, routing and selection decisions, primary goal, immutable
+baseline, eligibility inventory, scope policy, validation, and resource
+settlement. It sends no HITL request.
 
 ## Rollback
 
 Supersede only the new eligibility inventory and scope candidate. Preserve the
-predecessor, worktree, review, transition, and settlement history unchanged.
+rubric-predecessor, six-mode source-baseline, worktree, review, transition, and
+settlement history unchanged.
 
 ## Evidence
 
-Evidence includes predecessor and candidate digests, transition refs, state-axis
-matrix, child/descendant settlement, worktree preflight, gap inventory, scope
-policy, validation, and phase transition receipts.
+Evidence includes rubric-predecessor, six-mode source-baseline, scope-decision,
+and candidate digests, transition refs, state-axis matrix, child/descendant
+settlement, worktree preflight, gap inventory, scope policy, validation, and
+phase transition receipts.
 
 ## Outputs
 
-- immutable predecessor and worktree settlement binding;
+- immutable rubric-predecessor, six-mode source-baseline, scope-decision, and
+  worktree-settlement binding;
 - verified goal-classified feedback eligibility and technical-fact inventory;
 - exact follow-up-necessity assessment and component-coverage matrix;
 - successor scope policy and Phase 10 transition or typed blocker.

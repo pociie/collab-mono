@@ -3,9 +3,10 @@
 ## Purpose
 
 `six-mode-hitl-feedback/v1` is a provider-neutral, report-only record for
-collecting bounded user feedback after the accepted six-mode non-runtime work
-and its child worktree have completed and settled, the follow-up router has
-classified an eligible user-owned gap, and a separate decision has selected
+collecting bounded user feedback after the engineering rubric predecessor and
+its producing worktree have completed and settled, an independently accepted
+six-mode source baseline remains bound and runtime-held, the follow-up router
+has classified an eligible user-owned gap, and a separate decision has selected
 this loop and plan. It connects one consolidated question set, a sanitized
 structured response, routing and architecture feedback, an immutable
 candidate-revision proposal, and accepted-outcome population readiness without
@@ -33,10 +34,17 @@ six-mode-hitl-feedback-contract/
 
 The feedback loop remains closed until all of these facts are exact:
 
-- the predecessor non-runtime roadmap and final phase are completed through a
+- the engineering rubric roadmap and final phase are completed through a
   digest-bound transition;
-- the producing child worktree has settled its candidate, validation,
+- the rubric-producing worktree has settled its candidate, validation,
   contribution, terminal, claim, and resource state;
+- the accepted `six-mode-prompt-routing-agent-architecture/phase-10` source
+  baseline remains exact, independently reviewed, settled, report-only, and
+  bound to successor activation `none` and its existing runtime-integration
+  hold;
+- the current plan revision explicitly excludes
+  `six-mode-non-runtime-readiness-and-review-hardening` as a prerequisite and
+  evidence source;
 - a valid `six-mode-follow-up-loop-routing/v1` record has the outcome
   `select_hitl_feedback_loop`, identifies one primary goal, preserves impacted
   goals, and keeps successor activation at `none`;
@@ -49,7 +57,8 @@ The feedback loop remains closed until all of these facts are exact:
   or exhausted without a material evidence change.
 
 Worktree existence, a Codex terminal status, `worker_done`, a passing checker,
-an Orca card, or a pull request is not predecessor completion.
+an Orca card, or a pull request is not rubric-predecessor completion or
+source-baseline acceptance.
 
 The routing record is eligibility evidence, not plan-selection authority. A
 source loop that already declares a direct successor uses that successor and
@@ -122,7 +131,7 @@ transcripts, private reasoning, or runtime handles.
 ## Feedback Application
 
 ```text
-completed predecessor + settled child
+completed rubric predecessor + settled producer + accepted six-mode source baseline
   -> goal-classified report-only follow-up route
   -> separate plan selection and readiness
   -> selected-goal source-gap and question-eligibility review
