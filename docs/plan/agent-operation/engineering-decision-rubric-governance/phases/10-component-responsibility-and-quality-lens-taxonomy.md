@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-component-responsibility-and-quality-lens-taxonomy`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `engineering-rubric-taxonomy-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
@@ -46,6 +46,8 @@ the rubric contract may represent.
 - map stable units for workflow, loop, agent profile, agent architecture,
   skill, hook, contract/checker, knowledge/reference, and dynamic blueprint;
 - record existing owner sources, overlap, gaps, and context-owned extensions.
+- define the closed stimulus, environment, artifact, response, measure, and
+  source fields required for every quality-scenario identity.
 
 ## Non-Scope
 
@@ -75,6 +77,7 @@ candidate criterion kind.
 ## Completion Contract
 
 - every framework criterion maps to an Engineering Operating Model tier;
+- every criterion's scenario ref resolves to one closed scenario record;
 - every component class has one stable owner and explicit must-not-own set;
 - decision layers do not grant one another authority;
 - existing vocabularies are reused or a precise uncovered gap is recorded;

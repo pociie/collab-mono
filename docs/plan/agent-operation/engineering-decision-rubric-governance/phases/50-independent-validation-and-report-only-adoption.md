@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-independent-validation-and-report-only-adoption`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `engineering-rubric-acceptance-handoff-owners`
 - Predecessor phase: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Successor phase: `none`
@@ -26,6 +26,9 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
 - the candidate author is not the final validator or acceptance owner;
 - source, policy, rubric, prompt, evaluator, and population revisions remain
   current.
+- all six findings from rejected candidate `62d8f8c3` are covered by changed
+  fingerprints and executable regressions; an unchanged fingerprint stops the
+  attempt.
 
 ## Inputs And Evidence
 
@@ -39,6 +42,9 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
 
 - freeze one exact candidate commit/tree/digest and dirty manifest;
 - run the complete focused and repository validation ladder;
+- rerun independent semantic probes for ref/digest substitution, unsupported
+  evidence, missing validator evidence, sensitive fact values, label-only
+  cases, retirement reachability, scenarios, and scoped criteria;
 - independently review framework responsibility, architecture quality,
   authority/privacy, AI evaluation, reuse, population, and join boundaries;
 - classify accepted, rejected, deferred, unresolved, dissenting, and

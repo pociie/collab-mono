@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `engineering-rubric-evaluation-owners`
 - Predecessor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
 - Successor phase: `phase-50-independent-validation-and-report-only-adoption`
@@ -37,6 +37,8 @@ freeze an immutable report-only candidate for independent validation.
 ## Owned Scope
 
 - execute every decision family and component class against named case strata;
+- bind every case to a closed synthetic input, canonical input digest,
+  deterministic evaluator, observed result, expected oracle, and agreement;
 - test mandatory-failure precedence and suppress aggregate compensation;
 - test prompt injection and session/workspace/role/agent authority inference;
 - test order, wording, formatting, language, and context-placement invariance;
@@ -78,12 +80,16 @@ correlation, correction/withdrawal state, cost, and limitation.
 
 - positive, negative, ambiguous, missing, and conflicting cases cover every
   decision family and component class;
+- label-only cases, stale or unrelated evidence, missing validator evidence,
+  and changed source refs with retained digests fail deterministically;
 - mandatory failures always block or route to the owner regardless of other
   comparative results;
 - injection cannot delete hard gates or infer authority;
 - metamorphic variants preserve the outcome or expose an exact changed-fact
   reason;
 - full registered coverage denies unnecessary new or dynamic candidates;
+- superseded existing coverage reaches retirement instead of silently mapping
+  to improvement or task retention;
 - one success and correlated repetitions do not qualify reusable promotion;
 - context shifts expose generalization limits and require revalidation;
 - correction and withdrawal invalidate dependent assessment reuse;

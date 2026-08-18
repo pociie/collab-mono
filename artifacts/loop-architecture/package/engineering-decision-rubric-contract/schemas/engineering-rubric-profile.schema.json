@@ -53,7 +53,10 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/id" }
     },
-    "addedCriteria": { "type": "array", "maxItems": 0 },
+    "addedCriteria": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/scopedCriterion" }
+    },
     "mergeRules": {
       "type": "object",
       "additionalProperties": false,
@@ -130,6 +133,59 @@
         "knowledge_reference",
         "dynamic_blueprint"
       ]
+    },
+    "criterionKind": {
+      "enum": ["mandatory", "qualifying", "comparative", "observational"]
+    },
+    "anchorPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unknownPolicy", "conflictPolicy"],
+      "properties": {
+        "unknownPolicy": { "$ref": "#/$defs/id" },
+        "conflictPolicy": { "$ref": "#/$defs/id" }
+      }
+    },
+    "scopedCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parentCriterionId",
+        "scopeRef",
+        "decisionFamily",
+        "tier",
+        "kind",
+        "applicableComponentClasses",
+        "activationSignals",
+        "question",
+        "ownerClass",
+        "requiredEvidenceMethods",
+        "scenarioTemplateRef",
+        "anchorPolicy",
+        "invalidationRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parentCriterionId": { "$ref": "#/$defs/id" },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "decisionFamily": { "$ref": "#/$defs/decisionFamily" },
+        "tier": { "enum": ["tier_0", "tier_1", "tier_2", "tier_3"] },
+        "kind": { "$ref": "#/$defs/criterionKind" },
+        "applicableComponentClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/componentClass" }
+        },
+        "activationSignals": { "$ref": "#/$defs/nonEmptyRefs" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "ownerClass": { "$ref": "#/$defs/id" },
+        "requiredEvidenceMethods": { "$ref": "#/$defs/nonEmptyRefs" },
+        "scenarioTemplateRef": { "$ref": "#/$defs/ref" },
+        "anchorPolicy": { "$ref": "#/$defs/anchorPolicy" },
+        "invalidationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
     },
     "integrity": {
       "type": "object",

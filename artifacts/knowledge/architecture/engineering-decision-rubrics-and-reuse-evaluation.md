@@ -10,7 +10,7 @@
 - Tags: `engineering-rubric, quality-attribute, follow-up-loop, reuse, agent-architecture, evidence, AI-evaluation`
 - Last reviewed: `2026-08-18`
 - Review cadence: `90 days or on engineering operating model, responsibility catalog, AI evaluation, reuse, or rubric-contract change`
-- Content revision: `engineering-decision-rubrics-reuse/v1-draft`
+- Content revision: `engineering-decision-rubrics-reuse/v2-draft`
 - Reuse role: `quality-lens taxonomy, criterion design, decision separation, AI assessment boundary, and reuse-readiness guidance`
 
 ## Summary
@@ -102,9 +102,38 @@ The overall assessment returns a closed disposition such as `blocked`,
 `require_context`, `not_due`, `eligible_report_only`,
 `eligible_for_separate_selection`, `reuse_as_is`, `compose_existing`,
 `improve_existing`, `report_only_candidate`, `retain_task_specific`,
-`candidate_validated`, `candidate_rejected`, or `candidate_deferred`. It
-retains criterion-level results and never derives authority from a sum or
-average.
+`retire_or_supersede_candidate`, `candidate_validated`, `candidate_rejected`,
+or `candidate_deferred`. It retains criterion-level results and never derives
+authority from a sum or average.
+
+## Independent Rejection Findings And Required Controls
+
+The first immutable report-only contract candidate was independently rejected.
+That rejection is retained as engineering evidence, not treated as Phase 50
+completion. A successor candidate must demonstrate all of these controls:
+
+- bind both ref and canonical digest for the loaded rubric, profile, component
+  catalog, prompt contract, and source bundle;
+- break the prompt/profile digest cycle with a documented profile projection,
+  while separately binding the complete prompt-contract digest;
+- allow a favorable anchor only when its evidence resolves to a current,
+  applicable, non-unavailable fact in the exact source bundle;
+- require validator identity and coherent evidence for accepted or rejected
+  independent validation;
+- restrict fact values to typed primitives or bounded codes; prompt content,
+  transcripts, identities, secrets, and session material must never be stored
+  through a generic string;
+- represent every quality scenario and scoped criterion as a closed,
+  source-bound structure;
+- make retirement or supersession reachable from an explicit coverage state;
+- require every adversarial, metamorphic, mode, architecture-pattern,
+  representative-population, reuse, and invalidation case to bind an input
+  digest, deterministic observation, evaluator, and oracle agreement.
+
+Passing declared fixtures is insufficient when these semantic probes fail.
+Conversely, deterministic contract simulations remain non-model-backed and do
+not establish representative population fitness, owner acceptance, promotion,
+or runtime readiness.
 
 ## Engineering Quality Lenses
 
@@ -196,11 +225,12 @@ The AI-backed assessor may:
 - return one closed report-only disposition.
 
 Deterministic validation owns schema shape, required criterion coverage,
-catalog and subject digests, duplicate/conflicting identity checks, mandatory
-failure precedence, privacy exclusions, freshness, and `authorityEffect:
-none`. A human or separately qualified owner retains stakeholder thresholds,
-material policy meaning, residual-risk acceptance, plan selection, promotion,
-and activation.
+ref-and-digest source identity, source-bundle evidence coherence, catalog and
+subject digests, duplicate/conflicting identity checks, mandatory failure
+precedence, privacy exclusions, freshness, executed-case oracle agreement, and
+`authorityEffect: none`. A human or separately qualified owner retains
+stakeholder thresholds, material policy meaning, residual-risk acceptance,
+plan selection, promotion, and activation.
 
 Prompt and evaluator design follow
 `knowledge:ai:prompt-design-quality-engineering`: use an outcome contract,
@@ -240,6 +270,8 @@ Before report-only adoption, include:
 - unchanged rejected fingerprint stopping;
 - accepted-outcome, validation, integration, and settlement joins with partial
   joins suppressing effectiveness and efficiency claims.
+- a negative label-only fixture and a changed-observation fixture that prove
+  coverage labels cannot substitute for executed oracle evidence.
 
 Begin `proposed` or `report_only`. Promotion requires current owner, scope,
 representative pilots, known false-positive and false-negative behavior,

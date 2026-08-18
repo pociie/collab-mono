@@ -3,7 +3,7 @@
 - Phase ID: `phase-30-follow-up-and-reuse-criteria-catalogs`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `engineering-rubric-catalog-owners`
 - Predecessor phase: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
 - Successor phase: `phase-40-adversarial-metamorphic-and-representative-evaluation`
@@ -43,6 +43,9 @@ extensions and context-profile rules.
   retention, improvement, retirement, and separate selection;
 - define responsibility-specific criteria for every component class;
 - define framework-to-context profile merge and narrowing rules;
+- represent scoped criteria with an exact framework parent, scope, family,
+  tier, component set, closed scenario, owner, evidence method, and explicit
+  selection;
 - extend the composition-improvement hook to consume an exact assessment.
 
 ## Non-Scope
@@ -82,6 +85,8 @@ context-extension boundary, and test coverage.
 - counts remain evidence floors rather than sufficient promotion proof;
 - context profiles may narrow or add scoped criteria but cannot delete an
   activated framework hard gate;
+- retirement or supersession is a reachable deterministic reuse disposition
+  with its own existing-coverage state and regression case;
 - composition review emits component-specific report-only dispositions;
 - validation and settlement complete without runtime or promotion effects.
 

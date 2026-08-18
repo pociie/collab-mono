@@ -1,0 +1,211 @@
+{
+  "kind": "engineering-rubric-source-bundle/v1",
+  "schemaVersion": 1,
+  "bundleId": "source-bundle:six-mode-follow-up/v2",
+  "revision": "v2-sanitized",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "sources": [
+    {
+      "sourceRef": "synthetic-evidence:source-completion-and-settlement",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "synthetic-evidence:no-authority-or-private-payload",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "synthetic-evidence:changed-gap-fingerprint",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "synthetic-evidence:bounded-validator-and-rollback",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "synthetic-evidence:bounded-observation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "synthetic-evidence:registered-loop-coverage",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:follow_up.source_completion_settlement",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:follow_up.authority_privacy_semantics",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:follow_up.changed_owned_gap",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:follow_up.validation_feasibility",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:follow_up.flow_observation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:selection.authority_neutrality",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:selection.smallest_compatible_structure",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:selection.coordination_cost",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:selection.result_observation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:reuse.responsibility_authority_fit",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:reuse.interface_lifecycle_failure",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:reuse.generalizability_validation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:reuse.net_value",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:reuse.result_observation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:validation.exact_identity_privacy_authority",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:validation.deterministic_and_independent",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:validation.finding_observation",
+      "valueClass": "provided",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    },
+    {
+      "sourceRef": "evidence:independent-review",
+      "valueClass": "observed",
+      "freshness": "current",
+      "applicability": "applicable",
+      "sanitized": true,
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "rawContentStored": false,
+    "identitiesStored": false,
+    "runtimeHandlesStored": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:c853e1394bfd38d733a7759450af7998dfa6d2b2bc7f0c263c8ec872f7d827c5"
+  }
+}

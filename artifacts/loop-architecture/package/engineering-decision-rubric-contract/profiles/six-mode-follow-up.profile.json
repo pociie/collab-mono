@@ -6,7 +6,7 @@
   "status": "report_only",
   "authorityEffect": "none",
   "rubricRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
-  "rubricDigest": "sha256:f96a8b8e5a7910f06dcbf416cc618e63231409c845c37daa0b341735a283620e",
+  "rubricDigest": "sha256:a2f06bb1d9cd6845f2fddd68d92a473fca971f4dc15f506526e4efa50725a1a6",
   "contextClass": "six_mode_follow_up",
   "consumerRefs": [
     "artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/README.md",
@@ -58,7 +58,7 @@
   },
   "promptContract": {
     "ref": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json",
-    "digest": "sha256:f4d9cba135ee144e9edeeb4affeaaedcc119a2b1a25c3a08cfd350e1d662f093",
+    "digest": "sha256:e0e0faf4e66b53544000639459df22d3860e7b8c9c2b7fe15d8d53c21c9a5450",
     "knowledgeRefs": [
       "knowledge:architecture:engineering-decision-rubrics-reuse",
       "knowledge:ai:prompt-design-quality-engineering"
@@ -83,6 +83,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:5b154be892b27793d4712562d1f92ae6d521682764c2e31fecb04b9c5fb916ea"
+    "digest": "sha256:cac980cab8807aa64229f738a58d6a53e1fd63611f0f45dd033831a0e45e236b"
   }
 }

@@ -2,6 +2,7 @@
 
 - Plan ID: `engineering-decision-rubric-governance`
 - Plan status: `planned`
+- Roadmap revision: `2`
 - Owner: `engineering-rubric-governance-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Selection policy: `separate_plan_selection_and_readiness`
@@ -26,6 +27,13 @@ This roadmap is the reusable framework prerequisite for context plans such as
 the six-mode HITL feedback and improvement roadmap. Merely creating this plan,
 the knowledge page, a schema, a checker, or a passing assessment does not select
 Phase 10 here or in any consumer plan.
+
+Revision 2 responds to the rejected immutable candidate at commit
+`62d8f8c32bc19829cb1f4f1d30a568cb216beaa9`. It requires ref-and-digest
+identity binding, source-bundle evidence coherence, bounded fact values,
+reachable retirement, closed quality scenarios and scoped criteria, and
+executed adversarial/metamorphic oracle evidence before a fresh Phase 50
+review. The rejected candidate grants no transition or adoption effect.
 
 ## Decision Layers
 
@@ -63,6 +71,8 @@ The framework defines:
 - exact facts, derived claims, counterevidence, assumptions, uncertainty,
   applicability, generalizability, freshness, alternatives, validation, and
   integrity;
+- one exact source bundle whose refs, freshness, applicability, and value class
+  agree with every fact used by a favorable anchor;
 - closed report-only outcomes without a universal execution or promotion
   score.
 
@@ -177,6 +187,11 @@ Prohibited surfaces and effects are:
 
 - one closed rubric-definition and assessment schema family is immutable and
   deterministically checked;
+- ref and digest pairs identify the same loaded rubric, profile, catalog,
+  prompt contract, and source bundle, without a circular profile/prompt digest;
+- every supported or independently verified anchor resolves to current,
+  applicable, non-unavailable facts, and terminal independent validation binds
+  a validator and evidence;
 - framework mandatory criteria and local specialization rules are explicit;
 - follow-up necessity, selection, component reuse, and candidate validation
   remain separate;
@@ -192,6 +207,8 @@ Prohibited surfaces and effects are:
 - prompt injection, authority inference, missing/conflicting evidence,
   metamorphic, correction/withdrawal, fingerprint, and partial-join regressions
   pass;
+- every evaluation case binds a closed input digest, deterministic observation,
+  evaluator, and oracle agreement; labels alone never count as execution;
 - one independent disposition keeps adoption report-only or returns a bounded
   revision/blocker;
 - all plan-owned resources settle and no runtime or successor effect occurs.

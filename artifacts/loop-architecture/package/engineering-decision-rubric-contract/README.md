@@ -25,6 +25,7 @@ engineering-decision-rubric-contract/
     engineering-rubric-profile.schema.json
     engineering-rubric-assessment.schema.json
     engineering-rubric-evaluation-cases.schema.json
+    engineering-rubric-source-bundle.schema.json
   vocabularies/
     component-responsibility-catalog.json
     engineering-rubric-definition.json
@@ -34,6 +35,7 @@ engineering-decision-rubric-contract/
     engineering-rubric-assessment.example.json
     engineering-rubric-assessor-prompt-contract.example.json
     engineering-rubric-evaluation-cases.json
+    engineering-rubric-source-bundle.example.json
   scripts/
     check_engineering_decision_rubric.cjs
     test_check_engineering_decision_rubric.cjs
@@ -79,12 +81,23 @@ coverage, and explain alternatives. The exact
 budgets, failure controls, evaluation classes, and privacy boundaries.
 
 The deterministic checker owns schema closure, catalog/profile bindings,
-mandatory criterion coverage, precedence, duplicate identities, exact
-component class, existing-coverage ordering, partial-join metric suppression,
-correction/withdrawal invalidation, privacy exclusions, canonical integrity,
-and `authorityEffect: none`. Humans or existing policy owners retain material
+ref-and-digest source identity, closed quality scenarios, scoped-criterion
+parenting, mandatory criterion coverage, precedence, evidence-to-current-fact
+coherence, independent-validator evidence, duplicate identities, exact
+component class, existing-coverage and retirement ordering, partial-join
+metric suppression, correction/withdrawal invalidation, bounded fact values,
+canonical integrity, executed-case oracle agreement, and
+`authorityEffect: none`. Humans or existing policy owners retain material
 thresholds, disputed meaning, exceptions, residual risk, acceptance, and
 promotion.
+
+The assessment binds one `engineering-rubric-source-bundle/v1`. A favorable
+anchor cannot cite an arbitrary ref: its evidence must resolve to a current,
+applicable, non-unavailable fact whose metadata agrees with that exact bundle.
+Terminal independent validation additionally requires both a validator ref and
+coherent evidence. Prompt specialization uses a non-circular profile projection
+digest that excludes the prompt digest while the profile separately binds the
+complete prompt-contract digest.
 
 ## Component Responsibility
 
@@ -104,6 +117,7 @@ node artifacts/loop-architecture/package/engineering-decision-rubric-contract/sc
   --definition artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json \
   --profile artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json \
   --prompt-contract artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json \
+  --source-bundle artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-source-bundle.example.json \
   --pretty
 
 python3 artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py \
@@ -112,9 +126,12 @@ python3 artifacts/loop-architecture/package/prompt-engineering-contract/scripts/
 
 The fixtures exercise positive, negative, ambiguous, missing-context,
 conflicting, injection, authority-inference, pattern activation/non-activation,
-metamorphic, sanitized replay, correction/withdrawal, fingerprint, and
-accepted-outcome join behavior. They are synthetic contract evidence, not live
-user feedback, runtime calibration, independent acceptance, or promotion.
+metamorphic, sanitized replay, correction/withdrawal, fingerprint, retirement,
+and accepted-outcome join behavior. Every case is closed and binds its
+synthetic input digest, deterministic observation, evaluator, and oracle
+agreement. These executions are deterministic contract simulations, not
+model-backed or live-user evaluation, runtime calibration, independent
+acceptance, or promotion.
 
 ## Lifecycle And Promotion
 

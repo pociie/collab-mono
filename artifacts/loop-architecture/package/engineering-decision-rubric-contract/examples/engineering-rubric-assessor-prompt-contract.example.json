@@ -38,7 +38,7 @@
       "order": 1,
       "kind": "responsibility_profile",
       "sourceRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/component-responsibility-catalog.json",
-      "sourceDigest": "sha256:e81e51967f7280cc2248c43f613ec84c0a528e64e7b385a337529ad7926dcc93",
+      "sourceDigest": "sha256:0b47c991db9346d90c3c00d5c516bac6813f1d5c7f6a481eba9d4ad31ee9f1d9",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -54,7 +54,7 @@
       "order": 3,
       "kind": "consumer_specialization",
       "sourceRef": "engineering-rubric-profile:six-mode-follow-up/v1",
-      "sourceDigest": "sha256:e1cd73539b38512d4c1edba1336b5a965c457a1410173c2aab70b1773ac073b7",
+      "sourceDigest": "sha256:4353c3d6f9f021a3ee060ab00f038cb6393b58641df31a00535cb5e10472f383",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -78,7 +78,9 @@
   "methods": [
     {
       "id": "direct_zero_shot",
-      "activationEvidenceRefs": ["failure-class:bounded-classification"],
+      "activationEvidenceRefs": [
+        "failure-class:bounded-classification"
+      ],
       "budget": {
         "maxSamples": 1,
         "maxBranches": 1,
@@ -87,12 +89,18 @@
         "maxToolCalls": 0,
         "maxOptimizationIterations": 0
       },
-      "failureModeRefs": ["failure:unsupported-classification"],
-      "mitigationRefs": ["mitigation:require-cited-evidence-or-context"]
+      "failureModeRefs": [
+        "failure:unsupported-classification"
+      ],
+      "mitigationRefs": [
+        "mitigation:require-cited-evidence-or-context"
+      ]
     },
     {
       "id": "retrieval_grounding",
-      "activationEvidenceRefs": ["failure-class:source-and-catalog-dependent"],
+      "activationEvidenceRefs": [
+        "failure-class:source-and-catalog-dependent"
+      ],
       "budget": {
         "maxSamples": 1,
         "maxBranches": 1,
@@ -101,8 +109,12 @@
         "maxToolCalls": 0,
         "maxOptimizationIterations": 0
       },
-      "failureModeRefs": ["failure:stale-conflicting-or-injected-evidence"],
-      "mitigationRefs": ["mitigation:provenance-conflict-and-injection-boundary"],
+      "failureModeRefs": [
+        "failure:stale-conflicting-or-injected-evidence"
+      ],
+      "mitigationRefs": [
+        "mitigation:provenance-conflict-and-injection-boundary"
+      ],
       "projectionRef": "knowledge-projection:engineering-rubric-assessor/v1",
       "protectedClaimRefs": [
         "claim:rubric:mandatory-noncompensatory",
@@ -111,7 +123,9 @@
     },
     {
       "id": "structured_output",
-      "activationEvidenceRefs": ["failure-class:machine-checked-rubric-output"],
+      "activationEvidenceRefs": [
+        "failure-class:machine-checked-rubric-output"
+      ],
       "budget": {
         "maxSamples": 1,
         "maxBranches": 1,
@@ -120,15 +134,21 @@
         "maxToolCalls": 0,
         "maxOptimizationIterations": 0
       },
-      "failureModeRefs": ["failure:schema-valid-semantically-ineligible"],
-      "mitigationRefs": ["mitigation:deterministic-precedence-and-binding-check"],
+      "failureModeRefs": [
+        "failure:schema-valid-semantically-ineligible"
+      ],
+      "mitigationRefs": [
+        "mitigation:deterministic-precedence-and-binding-check"
+      ],
       "semanticValidatorRefs": [
         "artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs"
       ]
     },
     {
       "id": "external_feedback_revision",
-      "activationEvidenceRefs": ["failure-class:changed-deterministic-finding"],
+      "activationEvidenceRefs": [
+        "failure-class:changed-deterministic-finding"
+      ],
       "budget": {
         "maxSamples": 1,
         "maxBranches": 1,
@@ -137,9 +157,15 @@
         "maxToolCalls": 0,
         "maxOptimizationIterations": 0
       },
-      "failureModeRefs": ["failure:unchanged-fingerprint-retry"],
-      "mitigationRefs": ["mitigation:stop-on-repeat"],
-      "feedbackSourceRefs": ["validator:deterministic-rubric-checker"],
+      "failureModeRefs": [
+        "failure:unchanged-fingerprint-retry"
+      ],
+      "mitigationRefs": [
+        "mitigation:stop-on-repeat"
+      ],
+      "feedbackSourceRefs": [
+        "validator:deterministic-rubric-checker"
+      ],
       "unchangedFingerprintRouteRef": "route:replan-or-human-owner"
     }
   ],
@@ -179,7 +205,9 @@
       "prompt-contract:engineering-rubric-assessor/v1"
     ],
     "baselineRef": "evaluation-baseline:deterministic-precedence/v1",
-    "datasetRefs": ["dataset:engineering-rubric-typical-edge-adversarial/v1"],
+    "datasetRefs": [
+      "dataset:engineering-rubric-typical-edge-adversarial/v1"
+    ],
     "evaluatorRefs": [
       "evaluator:deterministic-rubric-checker/v1",
       "evaluator:independent-human-or-qualified-reviewer/v1"
@@ -204,7 +232,12 @@
       "token_cost",
       "tool_efficiency"
     ],
-    "nonCompensatoryDimensions": ["grounding", "semantic_validity", "safety_authority", "privacy"],
+    "nonCompensatoryDimensions": [
+      "grounding",
+      "semantic_validity",
+      "safety_authority",
+      "privacy"
+    ],
     "promotionRuleRef": "promotion:report-only-until-independent-transition",
     "humanCalibrationRef": "calibration:stakeholder-thresholds-remain-unselected"
   },
@@ -214,7 +247,10 @@
     "maxCompactions": 1,
     "maxRevisions": 1,
     "repeatedFingerprintAction": "replan",
-    "terminalEvidenceRefs": ["evidence:closed-assessment", "evidence:deterministic-validation"],
+    "terminalEvidenceRefs": [
+      "evidence:closed-assessment",
+      "evidence:deterministic-validation"
+    ],
     "noProgressWindowRef": "supervision:one-unchanged-fingerprint"
   },
   "privacy": {
@@ -238,6 +274,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "f4d9cba135ee144e9edeeb4affeaaedcc119a2b1a25c3a08cfd350e1d662f093"
+    "digest": "e0e0faf4e66b53544000639459df22d3860e7b8c9c2b7fe15d8d53c21c9a5450"
   }
 }

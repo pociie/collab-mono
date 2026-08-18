@@ -3,7 +3,7 @@
 - Phase ID: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `engineering-rubric-contract-owners`
 - Predecessor phase: `phase-10-component-responsibility-and-quality-lens-taxonomy`
 - Successor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
@@ -38,11 +38,17 @@ runtime handles, or authority-bearing state.
 - define rubric-definition and rubric-assessment schemas;
 - bind subject, objective, criteria catalog, evidence, policy, prompt,
   evaluator, and integrity revisions;
+- bind each material source with both its exact ref and canonical digest, use a
+  non-circular profile projection for prompt specialization, and bind one exact
+  sanitized source bundle;
 - separate observed facts, derived claims, counterevidence, assumptions,
   confidence, uncertainty, applicability, alternatives, and limitations;
 - encode mandatory precedence, named anchors, closed dispositions, freshness,
   invalidation, deterministic validation, and independent validation refs;
 - publish checker and synthetic shape/decision fixtures.
+- require favorable anchors and terminal independent validation to resolve to
+  current, applicable, non-unavailable bundle facts; reject free-form fact
+  strings.
 
 ## Non-Scope
 
@@ -78,6 +84,10 @@ decision result, invalidation trigger, validation, and limitations.
 - mandatory criteria cannot carry compensating weights;
 - missing and conflicting evidence remain distinct from fail or pass;
 - facts and derived claims remain distinguishable and source-linked;
+- supported evidence, independent reviewer identity/evidence, and source
+  metadata are coherent with the bound source bundle;
+- changing a ref while retaining a digest fails, and the prompt/profile binding
+  has no stale or circular digest edge;
 - material subject, rubric, policy, prompt, source, evaluator, or relationship
   changes invalidate reuse;
 - no tracked field admits prompt bodies, private reasoning, secrets, identity,
