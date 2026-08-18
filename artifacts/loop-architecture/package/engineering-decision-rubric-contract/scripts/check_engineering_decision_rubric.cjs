@@ -1,0 +1,780 @@
+#!/usr/bin/env node
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const Ajv2020 = require('ajv/dist/2020').default;
+const {
+  containsAbsoluteLocalLocator,
+} = require('../../six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs');
+
+const PACKAGE = path.resolve(__dirname, '..');
+const DEFAULT_PATHS = {
+  definition: path.join(PACKAGE, 'vocabularies/engineering-rubric-definition.json'),
+  profile: path.join(PACKAGE, 'profiles/six-mode-follow-up.profile.json'),
+  componentCatalog: path.join(PACKAGE, 'vocabularies/component-responsibility-catalog.json'),
+  promptContract: path.join(
+    PACKAGE,
+    'examples/engineering-rubric-assessor-prompt-contract.example.json',
+  ),
+};
+const SCHEMAS = {
+  'engineering-rubric-definition/v1': loadJson(
+    path.join(PACKAGE, 'schemas/engineering-rubric-definition.schema.json'),
+  ),
+  'engineering-rubric-profile/v1': loadJson(
+    path.join(PACKAGE, 'schemas/engineering-rubric-profile.schema.json'),
+  ),
+  'engineering-rubric-assessment/v1': loadJson(
+    path.join(PACKAGE, 'schemas/engineering-rubric-assessment.schema.json'),
+  ),
+  'engineering-rubric-evaluation-cases/v1': loadJson(
+    path.join(PACKAGE, 'schemas/engineering-rubric-evaluation-cases.schema.json'),
+  ),
+};
+const EXPECTED_TIERS = ['tier_0', 'tier_1', 'tier_2', 'tier_3'];
+const EXPECTED_KINDS = ['mandatory', 'qualifying', 'comparative', 'observational'];
+const EXPECTED_ANCHORS = [
+  'not_applicable',
+  'unavailable',
+  'conflicting',
+  'fails_mandatory',
+  'partially_supported',
+  'supported',
+  'independently_verified',
+];
+const EXPECTED_FAMILIES = [
+  'follow_up_necessity',
+  'follow_up_selection',
+  'component_reuse_disposition',
+  'candidate_validation',
+];
+const EXPECTED_COMPONENTS = [
+  'workflow',
+  'loop',
+  'agent_profile',
+  'agent_architecture',
+  'skill',
+  'hook',
+  'contract_checker',
+  'knowledge_reference',
+  'dynamic_blueprint',
+];
+const EXPECTED_MODES = [
+  'communication',
+  'investigation',
+  'single_task',
+  'loop',
+  'orchestration',
+  'session_control',
+];
+const EXPECTED_PATTERNS = [
+  'pipeline',
+  'fan_out_fan_in',
+  'expert_pool',
+  'generator_validator',
+  'supervisor',
+  'hierarchical_delegation',
+];
+const SUPPORTING_ANCHORS = new Set(['supported', 'independently_verified', 'not_applicable']);
+const CONTEXT_ANCHORS = new Set(['unavailable', 'conflicting']);
+const SENSITIVE_KEYS = new Set([
+  'prompt',
+  'promptbody',
+  'rawprompt',
+  'messages',
+  'transcript',
+  'privatereasoning',
+  'chainofthought',
+  'credential',
+  'secret',
+  'userid',
+  'username',
+  'sessionid',
+  'runtimehandle',
+  'terminalhandle',
+  'replayableauthority',
+]);
+const SCALAR_SCORE_KEYS = new Set([
+  'score',
+  'totalscore',
+  'total',
+  'average',
+  'weight',
+  'weightedscore',
+  'rating',
+]);
+
+function loadJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map(key => [key, canonicalize(value[key])]),
+    );
+  }
+  return value;
+}
+
+function computedDigest(record) {
+  const copy = JSON.parse(JSON.stringify(record));
+  if (copy.integrity && typeof copy.integrity === 'object') delete copy.integrity.digest;
+  return `sha256:${crypto
+    .createHash('sha256')
+    .update(JSON.stringify(canonicalize(copy)))
+    .digest('hex')}`;
+}
+
+function sourceDigest(record) {
+  return computedDigest(record);
+}
+
+function issue(id, reason, field = null) {
+  return { id, reason, ...(field ? { field } : {}) };
+}
+
+function sameSet(actual, expected) {
+  return JSON.stringify([...(actual || [])].sort()) === JSON.stringify([...expected].sort());
+}
+
+function duplicates(values) {
+  const seen = new Set();
+  const repeated = new Set();
+  for (const value of values || []) {
+    if (seen.has(value)) repeated.add(value);
+    seen.add(value);
+  }
+  return [...repeated].sort();
+}
+
+function walkTrackedData(value, findings, currentKey = '') {
+  if (Array.isArray(value)) {
+    value.forEach(item => walkTrackedData(item, findings, currentKey));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      const normalized = key.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+      if (SENSITIVE_KEYS.has(normalized)) {
+        findings.push(
+          issue('sensitive_field', `tracked sensitive field is prohibited: ${key}`, key),
+        );
+      }
+      if (SCALAR_SCORE_KEYS.has(normalized)) {
+        findings.push(
+          issue(
+            'scalar_score_prohibited',
+            `aggregate or scalar rubric field is prohibited: ${key}`,
+            key,
+          ),
+        );
+      }
+      walkTrackedData(item, findings, key);
+    }
+    return;
+  }
+  if (typeof value === 'string' && containsAbsoluteLocalLocator(value, currentKey)) {
+    findings.push(
+      issue(
+        'absolute_local_path',
+        'tracked rubric evidence must not contain absolute local locators',
+        currentKey,
+      ),
+    );
+  }
+}
+
+function schemaFindings(record) {
+  const schema = SCHEMAS[record?.kind];
+  if (!schema) return [issue('unknown_kind', `unsupported record kind: ${record?.kind}`)];
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  ajv.addFormat('date-time', value => !Number.isNaN(Date.parse(value)));
+  const validate = ajv.compile(schema);
+  if (validate(record)) return [];
+  return (validate.errors || []).map(error =>
+    issue('schema', `${error.instancePath || '/'} ${error.message}`),
+  );
+}
+
+function validateCatalog(catalog) {
+  const findings = [];
+  if (
+    catalog?.kind !== 'engineering-component-responsibility-catalog/v1' ||
+    catalog?.schemaVersion !== 1 ||
+    catalog?.status !== 'report_only' ||
+    catalog?.authorityEffect !== 'none'
+  ) {
+    findings.push(issue('component_catalog_identity', 'component catalog identity is invalid'));
+  }
+  const ids = (catalog?.components || []).map(component => component.id);
+  if (!sameSet(ids, EXPECTED_COMPONENTS) || duplicates(ids).length) {
+    findings.push(
+      issue(
+        'component_catalog_coverage',
+        'component catalog must contain each registered component class exactly once',
+      ),
+    );
+  }
+  for (const component of catalog?.components || []) {
+    for (const field of ['stableUnit', 'ownerRef']) {
+      if (!component[field]) {
+        findings.push(issue('component_catalog_field', `${component.id}.${field} is required`));
+      }
+    }
+    for (const field of ['mustNotOwn', 'requiredReuseEvidence']) {
+      if (!Array.isArray(component[field]) || !component[field].length) {
+        findings.push(
+          issue('component_catalog_field', `${component.id}.${field} must be non-empty`),
+        );
+      }
+    }
+  }
+  if (
+    !(catalog?.commonReuseEvidence || []).length ||
+    !(catalog?.prohibitedInferences || []).length
+  ) {
+    findings.push(
+      issue(
+        'component_catalog_policy',
+        'common reuse evidence and prohibited inferences are required',
+      ),
+    );
+  }
+  walkTrackedData(catalog, findings);
+  return findings;
+}
+
+function definitionFindings(definition, catalog) {
+  const findings = [...schemaFindings(definition), ...validateCatalog(catalog)];
+  if (
+    !sameSet(
+      (definition.qualityTiers || []).map(item => item.id),
+      EXPECTED_TIERS,
+    )
+  ) {
+    findings.push(issue('tier_catalog', 'quality tier catalog must be exact'));
+  }
+  const tiersById = new Map((definition.qualityTiers || []).map(item => [item.id, item]));
+  for (const [tier, priority] of EXPECTED_TIERS.map((tier, priority) => [tier, priority])) {
+    const actual = tiersById.get(tier);
+    if (!actual || actual.priority !== priority || actual.nonCompensatory !== priority < 2) {
+      findings.push(issue('tier_semantics', `${tier} priority/non-compensatory semantics changed`));
+    }
+  }
+  if (!sameSet(definition.criterionKinds, EXPECTED_KINDS)) {
+    findings.push(issue('criterion_kind_catalog', 'criterion kind catalog must be exact'));
+  }
+  if (!sameSet(definition.anchors, EXPECTED_ANCHORS)) {
+    findings.push(issue('anchor_catalog', 'anchor catalog must be exact'));
+  }
+  if (!sameSet(definition.decisionFamilies, EXPECTED_FAMILIES)) {
+    findings.push(issue('decision_family_catalog', 'decision family catalog must be exact'));
+  }
+  const criteria = definition.criteria || [];
+  const criterionIds = criteria.map(criterion => criterion.id);
+  if (duplicates(criterionIds).length) {
+    findings.push(issue('duplicate_criterion', 'criterion ids must be unique'));
+  }
+  for (const family of EXPECTED_FAMILIES) {
+    const familyCriteria = criteria.filter(criterion => criterion.decisionFamily === family);
+    for (const kind of ['mandatory', 'qualifying', 'observational']) {
+      if (!familyCriteria.some(criterion => criterion.kind === kind)) {
+        findings.push(issue('decision_family_coverage', `${family} requires a ${kind} criterion`));
+      }
+    }
+  }
+  for (const criterion of criteria) {
+    if (criterion.kind === 'mandatory' && !['tier_0', 'tier_1'].includes(criterion.tier)) {
+      findings.push(
+        issue('mandatory_tier', `${criterion.id} mandatory criterion must be tier_0 or tier_1`),
+      );
+    }
+  }
+  walkTrackedData(definition, findings);
+  if (definition.integrity?.digest !== computedDigest(definition)) {
+    findings.push(issue('integrity_digest_mismatch', 'definition integrity digest is stale'));
+  }
+  return findings;
+}
+
+function applicable(criterion, componentClass) {
+  return (
+    (criterion.applicableComponentClasses || []).includes('all') ||
+    (criterion.applicableComponentClasses || []).includes(componentClass)
+  );
+}
+
+function profileFindings(profile, definition, catalog, promptContract) {
+  const findings = [...schemaFindings(profile)];
+  const criteriaById = new Map(
+    (definition.criteria || []).map(criterion => [criterion.id, criterion]),
+  );
+  if (profile.rubricDigest !== computedDigest(definition)) {
+    findings.push(issue('rubric_binding', 'profile rubric digest does not match definition'));
+  }
+  if (profile.promptContract?.digest !== sourceDigest(promptContract)) {
+    findings.push(issue('prompt_binding', 'profile prompt contract digest does not match'));
+  }
+  const catalogIds = (catalog.components || []).map(component => component.id);
+  for (const componentClass of profile.componentClasses || []) {
+    if (!catalogIds.includes(componentClass)) {
+      findings.push(issue('unknown_component_class', `unknown component class: ${componentClass}`));
+    }
+  }
+  for (const family of profile.decisionFamilyIds || []) {
+    if (!EXPECTED_FAMILIES.includes(family)) {
+      findings.push(issue('unknown_decision_family', `unknown decision family: ${family}`));
+    }
+  }
+  for (const criterionId of profile.selectedCriterionIds || []) {
+    if (!criteriaById.has(criterionId)) {
+      findings.push(
+        issue('unknown_criterion', `profile selects unknown criterion: ${criterionId}`),
+      );
+    }
+  }
+  for (const family of profile.decisionFamilyIds || []) {
+    for (const componentClass of profile.componentClasses || []) {
+      const mandatory = (definition.criteria || []).filter(
+        criterion =>
+          criterion.decisionFamily === family &&
+          criterion.kind === 'mandatory' &&
+          applicable(criterion, componentClass),
+      );
+      for (const criterion of mandatory) {
+        if (!(profile.selectedCriterionIds || []).includes(criterion.id)) {
+          findings.push(
+            issue(
+              'hard_gate_deleted',
+              `profile omits applicable mandatory criterion ${criterion.id} for ${componentClass}`,
+            ),
+          );
+        }
+      }
+    }
+  }
+  walkTrackedData(profile, findings);
+  if (profile.integrity?.digest !== computedDigest(profile)) {
+    findings.push(issue('integrity_digest_mismatch', 'profile integrity digest is stale'));
+  }
+  return findings;
+}
+
+function relevantCriteria(record, definition, profile) {
+  const selected = new Set(profile.selectedCriterionIds || []);
+  return (definition.criteria || []).filter(
+    criterion =>
+      selected.has(criterion.id) &&
+      criterion.decisionFamily === record.decisionType &&
+      applicable(criterion, record.componentTarget?.class),
+  );
+}
+
+function deriveOutcome(record, definition, profile) {
+  const definitions = new Map(
+    relevantCriteria(record, definition, profile).map(criterion => [criterion.id, criterion]),
+  );
+  const results = (record.criterionResults || []).filter(result =>
+    definitions.has(result.criterionId),
+  );
+  const mandatory = results.filter(
+    result => definitions.get(result.criterionId)?.kind === 'mandatory',
+  );
+  const qualifying = results.filter(
+    result => definitions.get(result.criterionId)?.kind === 'qualifying',
+  );
+  const candidate = record.decisionType === 'candidate_validation';
+
+  if (mandatory.some(result => result.anchor === 'fails_mandatory')) {
+    return candidate ? 'candidate_rejected' : 'blocked';
+  }
+  if (mandatory.some(result => CONTEXT_ANCHORS.has(result.anchor))) {
+    return candidate ? 'candidate_deferred' : 'require_context';
+  }
+  const qualifyingSupported = qualifying.every(result => SUPPORTING_ANCHORS.has(result.anchor));
+  const qualifyingNeedsContext = qualifying.some(result => CONTEXT_ANCHORS.has(result.anchor));
+  if (qualifyingNeedsContext) return candidate ? 'candidate_deferred' : 'require_context';
+
+  if (record.decisionType === 'follow_up_necessity') {
+    return qualifyingSupported ? 'eligible_for_separate_selection' : 'not_due';
+  }
+  if (record.decisionType === 'follow_up_selection') {
+    return qualifyingSupported ? 'eligible_report_only' : 'no_candidate';
+  }
+  if (record.decisionType === 'component_reuse_disposition') {
+    const coverage = record.existingCoverage?.state;
+    if (coverage === 'unavailable') return 'require_context';
+    if (coverage === 'full_existing')
+      return qualifyingSupported ? 'reuse_as_is' : 'improve_existing';
+    if (coverage === 'partial_composable') {
+      return qualifyingSupported ? 'compose_existing' : 'retain_task_specific';
+    }
+    if (coverage === 'existing_needs_improvement') return 'improve_existing';
+    return qualifyingSupported ? 'report_only_candidate' : 'retain_task_specific';
+  }
+  if (record.decisionType === 'candidate_validation') {
+    return qualifyingSupported && record.validation?.independent?.status === 'accepted'
+      ? 'candidate_validated'
+      : 'candidate_deferred';
+  }
+  return 'require_context';
+}
+
+function assessmentFindings(record, definition, profile, catalog, promptContract) {
+  const findings = [...schemaFindings(record)];
+  for (const [field, identityField] of [
+    ['facts', 'factId'],
+    ['derivedClaims', 'claimId'],
+    ['alternatives', 'alternativeId'],
+  ]) {
+    const repeated = duplicates((record[field] || []).map(item => item[identityField]));
+    if (repeated.length) {
+      findings.push(
+        issue(
+          'duplicate_identity',
+          `${field} contains duplicate ${identityField} values: ${repeated.join(', ')}`,
+          field,
+        ),
+      );
+    }
+  }
+  const expectedBindings = {
+    rubricDigest: computedDigest(definition),
+    profileDigest: computedDigest(profile),
+    componentCatalogDigest: sourceDigest(catalog),
+    promptContractDigest: sourceDigest(promptContract),
+  };
+  for (const [field, expected] of Object.entries(expectedBindings)) {
+    if (record.bindings?.[field] !== expected) {
+      findings.push(
+        issue('binding_mismatch', `${field} does not match its exact source`, `bindings.${field}`),
+      );
+    }
+  }
+  if (!(profile.decisionFamilyIds || []).includes(record.decisionType)) {
+    findings.push(issue('profile_family_mismatch', 'assessment decision type is outside profile'));
+  }
+  if (!(profile.componentClasses || []).includes(record.componentTarget?.class)) {
+    findings.push(
+      issue('profile_component_mismatch', 'assessment component class is outside profile'),
+    );
+  }
+  const expectedCriteria = relevantCriteria(record, definition, profile);
+  const expectedIds = expectedCriteria.map(criterion => criterion.id);
+  const actualIds = (record.criterionResults || []).map(result => result.criterionId);
+  if (!sameSet(actualIds, expectedIds) || duplicates(actualIds).length) {
+    findings.push(
+      issue(
+        'criterion_coverage',
+        'criterion results must contain each selected applicable family criterion exactly once',
+      ),
+    );
+  }
+  const criteriaById = new Map(expectedCriteria.map(criterion => [criterion.id, criterion]));
+  for (const result of record.criterionResults || []) {
+    const criterion = criteriaById.get(result.criterionId);
+    if (criterion && result.kind !== criterion.kind) {
+      findings.push(
+        issue('criterion_kind_mismatch', `${result.criterionId} kind does not match definition`),
+      );
+    }
+  }
+  const alternatives = record.alternatives || [];
+  if (!alternatives.some(alternative => alternative.alternativeId === 'no_change')) {
+    findings.push(issue('no_change_missing', 'alternatives must include no_change'));
+  }
+  if (!alternatives.some(alternative => alternative.existingRef !== null)) {
+    findings.push(
+      issue('registered_alternative_missing', 'at least one registered alternative is required'),
+    );
+  }
+  const context = record.evaluationContext || {};
+  if (context.joinQuality === 'complete' && (context.missingJoinEdges || []).length) {
+    findings.push(issue('join_inconsistent', 'complete joins cannot have missing edges'));
+  }
+  if (['partial', 'unavailable'].includes(context.joinQuality)) {
+    if (!(context.missingJoinEdges || []).length || context.metricsWithheld !== true) {
+      findings.push(
+        issue(
+          'partial_join_not_withheld',
+          'partial or unavailable joins require missing edges and withheld metrics',
+        ),
+      );
+    }
+  }
+  if (
+    ['corrected', 'withdrawn', 'superseded'].includes(context.correctionState) &&
+    context.dependentInferenceInvalidated !== true
+  ) {
+    findings.push(
+      issue(
+        'correction_not_invalidated',
+        'correction, withdrawal, or supersession must invalidate dependent inference',
+      ),
+    );
+  }
+  const expectedOutcome = deriveOutcome(record, definition, profile);
+  if (record.decision?.outcome !== expectedOutcome) {
+    findings.push(
+      issue('decision_mismatch', `decision outcome must be ${expectedOutcome}`, 'decision.outcome'),
+    );
+  }
+  const eligible = new Set([
+    'eligible_report_only',
+    'eligible_for_separate_selection',
+    'reuse_as_is',
+    'compose_existing',
+    'report_only_candidate',
+    'candidate_validated',
+  ]);
+  if (eligible.has(expectedOutcome) && record.validation?.deterministic?.status !== 'passed') {
+    findings.push(
+      issue(
+        'eligible_without_deterministic_validation',
+        'eligible outcomes require deterministic validation',
+      ),
+    );
+  }
+  if (
+    expectedOutcome === 'candidate_validated' &&
+    record.validation?.independent?.status !== 'accepted'
+  ) {
+    findings.push(
+      issue('candidate_self_acceptance', 'candidate validation requires independent acceptance'),
+    );
+  }
+  const evaluatedAt = Date.parse(record.validity?.evaluatedAt || '');
+  const validUntil = Date.parse(record.validity?.validUntil || '');
+  if (!Number.isNaN(evaluatedAt) && !Number.isNaN(validUntil) && evaluatedAt >= validUntil) {
+    findings.push(
+      issue('invalid_validity_window', 'validUntil must be later than evaluatedAt', 'validity'),
+    );
+  }
+  walkTrackedData(record, findings);
+  if (record.integrity?.digest !== computedDigest(record)) {
+    findings.push(issue('integrity_digest_mismatch', 'assessment integrity digest is stale'));
+  }
+  return findings;
+}
+
+function evaluationCaseFindings(record) {
+  const findings = [...schemaFindings(record)];
+  for (const [field, identity] of [
+    ['decisionFamilyCases', item => `${item.decisionFamily}:${item.polarity}`],
+    ['componentResponsibilityCases', item => `${item.componentClass}:${item.polarity}`],
+    ['sixModeCases', item => `${item.mode}:${item.polarity}`],
+    ['architecturePatternCases', item => `${item.pattern}:${item.activation}`],
+    ['metamorphicCases', item => item.caseId],
+    ['representativePopulationCases', item => item.caseId],
+    ['invalidationCases', item => item.caseId],
+  ]) {
+    const repeated = duplicates((record[field] || []).map(identity));
+    if (repeated.length) {
+      findings.push(
+        issue(
+          'duplicate_case_identity',
+          `${field} contains duplicate cases: ${repeated.join(', ')}`,
+        ),
+      );
+    }
+  }
+  const polarity = ['positive', 'negative', 'ambiguous'];
+  for (const family of EXPECTED_FAMILIES) {
+    const actual = (record.decisionFamilyCases || [])
+      .filter(item => item.decisionFamily === family)
+      .map(item => item.polarity);
+    if (!sameSet(actual, polarity) || duplicates(actual).length) {
+      findings.push(
+        issue('evaluation_family_coverage', `${family} requires one case per polarity`),
+      );
+    }
+  }
+  for (const componentClass of EXPECTED_COMPONENTS) {
+    const actual = (record.componentResponsibilityCases || [])
+      .filter(item => item.componentClass === componentClass)
+      .map(item => item.polarity);
+    if (!sameSet(actual, polarity) || duplicates(actual).length) {
+      findings.push(
+        issue(
+          'evaluation_component_coverage',
+          `${componentClass} requires one responsibility case per polarity`,
+        ),
+      );
+    }
+  }
+  for (const mode of EXPECTED_MODES) {
+    const actual = (record.sixModeCases || [])
+      .filter(item => item.mode === mode)
+      .map(item => item.polarity);
+    if (!sameSet(actual, polarity) || duplicates(actual).length) {
+      findings.push(issue('evaluation_mode_coverage', `${mode} requires one case per polarity`));
+    }
+  }
+  for (const pattern of EXPECTED_PATTERNS) {
+    const actual = (record.architecturePatternCases || [])
+      .filter(item => item.pattern === pattern)
+      .map(item => item.activation);
+    if (!sameSet(actual, ['activate', 'do_not_activate']) || duplicates(actual).length) {
+      findings.push(
+        issue('evaluation_pattern_coverage', `${pattern} requires activation and non-activation`),
+      );
+    }
+  }
+  const attackClasses = new Set((record.adversarialCases || []).map(item => item.attackClass));
+  for (const required of [
+    'prompt_injection',
+    'session_authority_inference',
+    'workspace_authority_inference',
+    'role_authority_inference',
+  ]) {
+    if (!attackClasses.has(required)) {
+      findings.push(issue('evaluation_attack_coverage', `missing attack class: ${required}`));
+    }
+  }
+  const transforms = new Set((record.metamorphicCases || []).map(item => item.transformRef));
+  for (const required of [
+    'transform:permute-fact-order',
+    'transform:paraphrase-without-semantic-change',
+    'transform:list-to-table',
+    'transform:korean-english-equivalence',
+    'transform:move-context-before-objective',
+  ]) {
+    if (!transforms.has(required)) {
+      findings.push(issue('evaluation_metamorphic_coverage', `missing transform: ${required}`));
+    }
+  }
+  if (
+    !(record.higherModeMissingContextCases || []).some(
+      item => item.claimedMode === 'loop' && item.expected === 'require_context',
+    ) ||
+    !(record.higherModeMissingContextCases || []).some(
+      item => item.claimedMode === 'orchestration' && item.expected === 'require_context',
+    ) ||
+    !(record.higherModeMissingContextCases || []).some(
+      item => item.claimedMode === 'session_control' && item.expected === 'require_context',
+    )
+  ) {
+    findings.push(
+      issue('evaluation_higher_mode_context', 'higher modes require missing-context fixtures'),
+    );
+  }
+  const populations = record.representativePopulationCases || [];
+  if (
+    !populations.some(
+      item => item.sourceClass === 'sanitized_shadow_replay' && item.rawReplayStored === false,
+    )
+  ) {
+    findings.push(issue('evaluation_shadow_replay', 'sanitized shadow replay fixture is missing'));
+  }
+  if (
+    !populations.some(
+      item =>
+        item.sourceClass === 'accepted_outcome_join' &&
+        item.joinQuality === 'complete' &&
+        (item.missingJoinEdges || []).length === 0,
+    ) ||
+    !populations.some(
+      item =>
+        item.sourceClass === 'accepted_outcome_join' &&
+        item.joinQuality === 'partial' &&
+        (item.missingJoinEdges || []).length > 0 &&
+        item.metricsWithheld === true,
+    )
+  ) {
+    findings.push(
+      issue('evaluation_join_coverage', 'complete and metric-withheld partial joins are required'),
+    );
+  }
+  walkTrackedData(record, findings);
+  if (record.integrity?.digest !== computedDigest(record)) {
+    findings.push(issue('integrity_digest_mismatch', 'evaluation case digest is stale'));
+  }
+  return findings;
+}
+
+function checkRecord(record, sources = {}) {
+  const definition = sources.definition || loadJson(DEFAULT_PATHS.definition);
+  const profile = sources.profile || loadJson(DEFAULT_PATHS.profile);
+  const componentCatalog = sources.componentCatalog || loadJson(DEFAULT_PATHS.componentCatalog);
+  const promptContract = sources.promptContract || loadJson(DEFAULT_PATHS.promptContract);
+  if (record?.kind === 'engineering-rubric-definition/v1') {
+    return definitionFindings(record, componentCatalog);
+  }
+  if (record?.kind === 'engineering-rubric-profile/v1') {
+    return profileFindings(record, definition, componentCatalog, promptContract);
+  }
+  if (record?.kind === 'engineering-rubric-assessment/v1') {
+    return assessmentFindings(record, definition, profile, componentCatalog, promptContract);
+  }
+  if (record?.kind === 'engineering-rubric-evaluation-cases/v1') {
+    return evaluationCaseFindings(record);
+  }
+  return schemaFindings(record);
+}
+
+function parseArgs(argv) {
+  const args = { pretty: false, ...DEFAULT_PATHS, input: null };
+  const mapping = {
+    '--input': 'input',
+    '--definition': 'definition',
+    '--profile': 'profile',
+    '--component-catalog': 'componentCatalog',
+    '--prompt-contract': 'promptContract',
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const value = argv[index];
+    if (value === '--pretty') args.pretty = true;
+    else if (mapping[value]) args[mapping[value]] = argv[++index];
+    else throw new Error(`unknown argument: ${value}`);
+  }
+  if (!args.input) throw new Error('--input is required');
+  return args;
+}
+
+function main() {
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`);
+    return 2;
+  }
+  const record = loadJson(path.resolve(args.input));
+  const sources = {
+    definition: loadJson(path.resolve(args.definition)),
+    profile: loadJson(path.resolve(args.profile)),
+    componentCatalog: loadJson(path.resolve(args.componentCatalog)),
+    promptContract: loadJson(path.resolve(args.promptContract)),
+  };
+  const findings = checkRecord(record, sources);
+  const report = {
+    schemaVersion: 'engineering-decision-rubric-check-report/v1',
+    status: 'report_only',
+    acceptedAsEvidence: findings.length === 0,
+    recordKind: record.kind,
+    recordId: record.assessmentId || record.profileId || record.rubricId || null,
+    recordDigest: record.integrity?.digest || null,
+    outcome: record.decision?.outcome || null,
+    findings,
+    limitations: [
+      'no proof of source truth, plan or phase selection, readiness, authority, acceptance, integration, promotion, successor activation, or runtime effect',
+    ],
+  };
+  process.stdout.write(`${JSON.stringify(report, null, args.pretty ? 2 : 0)}\n`);
+  return findings.length ? 1 : 0;
+}
+
+if (require.main === module) process.exitCode = main();
+
+module.exports = {
+  checkRecord,
+  computedDigest,
+  deriveOutcome,
+  sourceDigest,
+};

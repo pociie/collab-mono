@@ -94,6 +94,8 @@ outcomes, or operational effectiveness.
 - [Agent Review Architecture Contract](../agent-review-architecture-contract/README.md)
 - [Prompt Engineering Contract](../prompt-engineering-contract/README.md)
 - [Operational Observability Contract](../operational-observability-contract/README.md)
+- [Six-Mode Follow-Up Loop Routing Contract](../six-mode-follow-up-loop-routing-contract/README.md)
+- [Six-Mode HITL Feedback Contract](../six-mode-hitl-feedback-contract/README.md)
 
 ## Compatibility And Promotion
 
@@ -101,3 +103,11 @@ Version 1 is additive and report-only. Existing runtime and agent-review
 consumers do not adopt it automatically. Any runtime integration requires a
 separately selected runtime phase, representative live evidence, rollback,
 independent acceptance, and an explicit lifecycle transition.
+
+After the final non-runtime phase and its producing child worktree are completed
+and settled, the report-only follow-up router may classify a privacy-ready,
+user-owned improvement gap. Only an eligible route plus a separate plan
+selection and readiness decision may run the HITL operation and use sanitized
+explicit feedback to propose one goal-scoped immutable offline candidate.
+Feedback never mutates an accepted evaluation in place and does not convert
+this contract into runtime calibration or authority.

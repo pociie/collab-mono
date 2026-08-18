@@ -34,6 +34,7 @@ artifacts/knowledge/
 | Work cue                                                                              | Start with                                                        | Add when needed                                                        |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | architecture review, quality attribute, tradeoff, emergent value                      | `knowledge:architecture:characteristics-tradeoffs`                | ADR practice and a domain page                                         |
+| engineering rubric, follow-up-loop eligibility, component or agent reuse              | `knowledge:architecture:engineering-decision-rubrics-reuse`       | characteristics, routing, composition, extraction, and prompt guidance |
 | decision rationale, alternatives, consequences, supersession                          | `knowledge:architecture:decision-records`                         | characteristic tradeoff page                                           |
 | DDD, Core Domain, value proposition, Domain Vision Statement                          | `knowledge:domain:ddd-strategic-design`                           | repository boundary and owner documents                                |
 | NestJS, Prisma, PostgreSQL, migrations, database tests, container runtime             | `knowledge:architecture:nestjs-prisma-postgresql-platform`        | owning module, data-authority decision, and project baseline           |
@@ -61,7 +62,7 @@ artifacts/knowledge/
 | Codex CLI, exec, JSONL events, workspace root, session resume                         | `knowledge:tool:codex-cli`                                        | selected execution mode, project operation view, and current help      |
 | Git history, branch, worktree, remote, commit, integration                            | `knowledge:tool:git`                                              | branch-operation governance and provider PR evidence                   |
 | GitHub repository, issue, PR, review, check, Actions, provider API or MCP             | `knowledge:tool:github`                                           | Git profile and GitHub issue/delivery governance                       |
-| `.loopop` graph, affected documents, pure phase candidate, report-only validation    | `knowledge:tool:loop-operation-modeling-cli`                       | six-mode route, exact target, and independent validation               |
+| `.loopop` graph, affected documents, pure phase candidate, report-only validation     | `knowledge:tool:loop-operation-modeling-cli`                      | six-mode route, exact target, and independent validation               |
 | external CLI/MCP selection, missing official docs, capability or version gap          | `knowledge:operation:external-tool-context-acquisition`           | selected tool profiles and project external-tool reference             |
 | external-tool automation level, hard gate, private envelope, receipts, atomicity      | `knowledge:operation:external-tool-consumer-adoption-levels`      | acquisition procedure, tool profiles, and project adoption options     |
 

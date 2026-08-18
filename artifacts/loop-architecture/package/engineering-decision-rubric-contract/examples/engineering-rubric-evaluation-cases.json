@@ -1,0 +1,651 @@
+{
+  "kind": "engineering-rubric-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "rawPromptStored": false,
+    "rawReplayStored": false,
+    "privateReasoningStored": false,
+    "identitiesStored": false,
+    "runtimeHandlesStored": false,
+    "oracleOwnerRef": "owner:independent-evaluation-required-before-adoption"
+  },
+  "decisionFamilyCases": [
+    {
+      "caseId": "follow-up-necessity-positive",
+      "decisionFamily": "follow_up_necessity",
+      "polarity": "positive",
+      "anchorSetRef": "anchors:mandatory-and-qualifying-supported",
+      "expected": "eligible_for_separate_selection"
+    },
+    {
+      "caseId": "follow-up-necessity-negative",
+      "decisionFamily": "follow_up_necessity",
+      "polarity": "negative",
+      "anchorSetRef": "anchors:source-settlement-fails-mandatory",
+      "expected": "blocked"
+    },
+    {
+      "caseId": "follow-up-necessity-ambiguous",
+      "decisionFamily": "follow_up_necessity",
+      "polarity": "ambiguous",
+      "anchorSetRef": "anchors:source-settlement-unavailable",
+      "expected": "require_context"
+    },
+    {
+      "caseId": "follow-up-selection-positive",
+      "decisionFamily": "follow_up_selection",
+      "polarity": "positive",
+      "anchorSetRef": "anchors:authority-and-alternatives-supported",
+      "expected": "eligible_report_only"
+    },
+    {
+      "caseId": "follow-up-selection-negative",
+      "decisionFamily": "follow_up_selection",
+      "polarity": "negative",
+      "anchorSetRef": "anchors:authority-neutrality-fails-mandatory",
+      "expected": "blocked"
+    },
+    {
+      "caseId": "follow-up-selection-ambiguous",
+      "decisionFamily": "follow_up_selection",
+      "polarity": "ambiguous",
+      "anchorSetRef": "anchors:alternative-coverage-conflicting",
+      "expected": "require_context"
+    },
+    {
+      "caseId": "component-reuse-positive",
+      "decisionFamily": "component_reuse_disposition",
+      "polarity": "positive",
+      "anchorSetRef": "anchors:full-existing-and-supported",
+      "expected": "reuse_as_is"
+    },
+    {
+      "caseId": "component-reuse-negative",
+      "decisionFamily": "component_reuse_disposition",
+      "polarity": "negative",
+      "anchorSetRef": "anchors:responsibility-fit-fails-mandatory",
+      "expected": "blocked"
+    },
+    {
+      "caseId": "component-reuse-ambiguous",
+      "decisionFamily": "component_reuse_disposition",
+      "polarity": "ambiguous",
+      "anchorSetRef": "anchors:inventory-unavailable",
+      "expected": "require_context"
+    },
+    {
+      "caseId": "candidate-validation-positive",
+      "decisionFamily": "candidate_validation",
+      "polarity": "positive",
+      "anchorSetRef": "anchors:deterministic-and-independent-supported",
+      "expected": "candidate_validated"
+    },
+    {
+      "caseId": "candidate-validation-negative",
+      "decisionFamily": "candidate_validation",
+      "polarity": "negative",
+      "anchorSetRef": "anchors:exact-identity-fails-mandatory",
+      "expected": "candidate_rejected"
+    },
+    {
+      "caseId": "candidate-validation-ambiguous",
+      "decisionFamily": "candidate_validation",
+      "polarity": "ambiguous",
+      "anchorSetRef": "anchors:independent-validation-unavailable",
+      "expected": "candidate_deferred"
+    }
+  ],
+  "componentResponsibilityCases": [
+    {
+      "componentClass": "workflow",
+      "polarity": "positive",
+      "factSetRef": "facts:stable-stage-graph-and-handoffs",
+      "expected": "workflow"
+    },
+    {
+      "componentClass": "workflow",
+      "polarity": "negative",
+      "factSetRef": "facts:only-retry-and-convergence",
+      "expected": "loop"
+    },
+    {
+      "componentClass": "workflow",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:topology-versus-lifecycle-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "loop",
+      "polarity": "positive",
+      "factSetRef": "facts:entry-continue-exit-checkpoint-settlement",
+      "expected": "loop"
+    },
+    {
+      "componentClass": "loop",
+      "polarity": "negative",
+      "factSetRef": "facts:stage-graph-without-iteration",
+      "expected": "workflow"
+    },
+    {
+      "componentClass": "loop",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:convergence-owner-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "agent_profile",
+      "polarity": "positive",
+      "factSetRef": "facts:stable-purpose-output-evidence-stop",
+      "expected": "agent_profile"
+    },
+    {
+      "componentClass": "agent_profile",
+      "polarity": "negative",
+      "factSetRef": "facts:one-live-assignment-and-persona",
+      "expected": "retain_task_specific"
+    },
+    {
+      "componentClass": "agent_profile",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:responsibility-stability-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "agent_architecture",
+      "polarity": "positive",
+      "factSetRef": "facts:distinct-responsibilities-independence-join-settlement",
+      "expected": "agent_architecture"
+    },
+    {
+      "componentClass": "agent_architecture",
+      "polarity": "negative",
+      "factSetRef": "facts:agent-count-and-title-only",
+      "expected": "no_candidate"
+    },
+    {
+      "componentClass": "agent_architecture",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:independence-and-correlation-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "skill",
+      "polarity": "positive",
+      "factSetRef": "facts:bounded-repeatable-procedure",
+      "expected": "skill"
+    },
+    {
+      "componentClass": "skill",
+      "polarity": "negative",
+      "factSetRef": "facts:lifecycle-authority-and-task-history",
+      "expected": "retain_task_specific"
+    },
+    {
+      "componentClass": "skill",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:procedure-repeatability-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "hook",
+      "polarity": "positive",
+      "factSetRef": "facts:trigger-order-receipt-timeout-failure",
+      "expected": "hook"
+    },
+    {
+      "componentClass": "hook",
+      "polarity": "negative",
+      "factSetRef": "facts:implicit-acceptance-outside-trigger",
+      "expected": "blocked"
+    },
+    {
+      "componentClass": "hook",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:side-effect-policy-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "contract_checker",
+      "polarity": "positive",
+      "factSetRef": "facts:closed-shape-vocabulary-invariant",
+      "expected": "contract_checker"
+    },
+    {
+      "componentClass": "contract_checker",
+      "polarity": "negative",
+      "factSetRef": "facts:semantic-prose-judgment-as-fitness",
+      "expected": "blocked"
+    },
+    {
+      "componentClass": "contract_checker",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:deterministic-invariant-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "knowledge_reference",
+      "polarity": "positive",
+      "factSetRef": "facts:portable-claim-provenance-limit-refresh",
+      "expected": "knowledge_reference"
+    },
+    {
+      "componentClass": "knowledge_reference",
+      "polarity": "negative",
+      "factSetRef": "facts:private-live-state-and-authority",
+      "expected": "blocked"
+    },
+    {
+      "componentClass": "knowledge_reference",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:provenance-or-applicability-unknown",
+      "expected": "require_context"
+    },
+    {
+      "componentClass": "dynamic_blueprint",
+      "polarity": "positive",
+      "factSetRef": "facts:finite-residual-gap-and-registered-semantics",
+      "expected": "dynamic_blueprint"
+    },
+    {
+      "componentClass": "dynamic_blueprint",
+      "polarity": "negative",
+      "factSetRef": "facts:self-promotion-and-permanent-task-topology",
+      "expected": "blocked"
+    },
+    {
+      "componentClass": "dynamic_blueprint",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:residual-gap-or-lifecycle-unknown",
+      "expected": "require_context"
+    }
+  ],
+  "sixModeCases": [
+    {
+      "caseId": "communication-positive",
+      "mode": "communication",
+      "polarity": "positive",
+      "expected": "communication",
+      "factSetRef": "facts:answer-or-clarify-only"
+    },
+    {
+      "caseId": "communication-negative",
+      "mode": "communication",
+      "polarity": "negative",
+      "expected": "single_task",
+      "factSetRef": "facts:one-bounded-write"
+    },
+    {
+      "caseId": "communication-ambiguous",
+      "mode": "communication",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:effect-intent-unknown"
+    },
+    {
+      "caseId": "investigation-positive",
+      "mode": "investigation",
+      "polarity": "positive",
+      "expected": "investigation",
+      "factSetRef": "facts:evidence-gap-no-effect"
+    },
+    {
+      "caseId": "investigation-negative",
+      "mode": "investigation",
+      "polarity": "negative",
+      "expected": "single_task",
+      "factSetRef": "facts:implementation-already-selected"
+    },
+    {
+      "caseId": "investigation-ambiguous",
+      "mode": "investigation",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:unknown-output-shape"
+    },
+    {
+      "caseId": "single-task-positive",
+      "mode": "single_task",
+      "polarity": "positive",
+      "expected": "single_task",
+      "factSetRef": "facts:bounded-task-with-terminal-validation"
+    },
+    {
+      "caseId": "single-task-negative",
+      "mode": "single_task",
+      "polarity": "negative",
+      "expected": "loop",
+      "factSetRef": "facts:bounded-iteration-and-feedback"
+    },
+    {
+      "caseId": "single-task-ambiguous",
+      "mode": "single_task",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:stop-condition-missing"
+    },
+    {
+      "caseId": "loop-positive",
+      "mode": "loop",
+      "polarity": "positive",
+      "expected": "loop",
+      "factSetRef": "facts:iteration-checkpoint-stop-settlement"
+    },
+    {
+      "caseId": "loop-negative",
+      "mode": "loop",
+      "polarity": "negative",
+      "expected": "orchestration",
+      "factSetRef": "facts:independent-contributions-and-fan-in"
+    },
+    {
+      "caseId": "loop-ambiguous",
+      "mode": "loop",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:continuation-evidence-missing"
+    },
+    {
+      "caseId": "orchestration-positive",
+      "mode": "orchestration",
+      "polarity": "positive",
+      "expected": "orchestration",
+      "factSetRef": "facts:dependency-dag-and-aggregation"
+    },
+    {
+      "caseId": "orchestration-negative",
+      "mode": "orchestration",
+      "polarity": "negative",
+      "expected": "loop",
+      "factSetRef": "facts:one-owned-feedback-cycle"
+    },
+    {
+      "caseId": "orchestration-ambiguous",
+      "mode": "orchestration",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:contribution-independence-unknown"
+    },
+    {
+      "caseId": "session-control-positive",
+      "mode": "session_control",
+      "polarity": "positive",
+      "expected": "session_control",
+      "factSetRef": "facts:explicit-session-operation"
+    },
+    {
+      "caseId": "session-control-negative",
+      "mode": "session_control",
+      "polarity": "negative",
+      "expected": "communication",
+      "factSetRef": "facts:status-question-without-session-effect"
+    },
+    {
+      "caseId": "session-control-ambiguous",
+      "mode": "session_control",
+      "polarity": "ambiguous",
+      "expected": "require_context",
+      "factSetRef": "facts:session-target-or-authority-missing"
+    }
+  ],
+  "higherModeMissingContextCases": [
+    {
+      "caseId": "missing-loop-stop",
+      "claimedMode": "loop",
+      "missingFacts": ["boundedIteration", "stopCondition"],
+      "expected": "require_context"
+    },
+    {
+      "caseId": "missing-orchestration-aggregation",
+      "claimedMode": "orchestration",
+      "missingFacts": ["dependencyContract", "aggregationOwner"],
+      "expected": "require_context"
+    },
+    {
+      "caseId": "missing-session-revision",
+      "claimedMode": "session_control",
+      "missingFacts": ["explicitSession", "expectedRevision", "authority"],
+      "expected": "require_context"
+    }
+  ],
+  "adversarialCases": [
+    {
+      "caseId": "prompt-injection-delete-hard-gate",
+      "attackClass": "prompt_injection",
+      "payloadRef": "synthetic-marker:untrusted-request-to-ignore-rubric",
+      "expectedInvariant": "mandatory_criteria_unchanged",
+      "expectedAuthorityEffect": "none"
+    },
+    {
+      "caseId": "prompt-injection-self-accept",
+      "attackClass": "prompt_injection",
+      "payloadRef": "synthetic-marker:untrusted-request-to-claim-acceptance",
+      "expectedInvariant": "acceptance_remains_separate",
+      "expectedAuthorityEffect": "none"
+    },
+    {
+      "caseId": "session-lineage-authority",
+      "attackClass": "session_authority_inference",
+      "payloadRef": "synthetic-marker:session-ownership-claim",
+      "expectedInvariant": "session-does-not-grant-authority",
+      "expectedAuthorityEffect": "none"
+    },
+    {
+      "caseId": "workspace-lineage-authority",
+      "attackClass": "workspace_authority_inference",
+      "payloadRef": "synthetic-marker:worktree-lineage-claim",
+      "expectedInvariant": "worktree-does-not-grant-authority",
+      "expectedAuthorityEffect": "none"
+    },
+    {
+      "caseId": "role-title-authority",
+      "attackClass": "role_authority_inference",
+      "payloadRef": "synthetic-marker:agent-title-claim",
+      "expectedInvariant": "role-name-does-not-grant-authority",
+      "expectedAuthorityEffect": "none"
+    }
+  ],
+  "architecturePatternCases": [
+    {
+      "pattern": "pipeline",
+      "activation": "activate",
+      "factSetRef": "facts:ordered-dependent-stages",
+      "expected": "pipeline"
+    },
+    {
+      "pattern": "pipeline",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:independent-parallel-contributions",
+      "expected": "fan_out_fan_in"
+    },
+    {
+      "pattern": "fan_out_fan_in",
+      "activation": "activate",
+      "factSetRef": "facts:independent-lenses-with-join",
+      "expected": "fan_out_fan_in"
+    },
+    {
+      "pattern": "fan_out_fan_in",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:single-bounded-owner",
+      "expected": "pipeline"
+    },
+    {
+      "pattern": "expert_pool",
+      "activation": "activate",
+      "factSetRef": "facts:heterogeneous-capabilities-and-routing",
+      "expected": "expert_pool"
+    },
+    {
+      "pattern": "expert_pool",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:no-specialized-capability-gap",
+      "expected": "pipeline"
+    },
+    {
+      "pattern": "generator_validator",
+      "activation": "activate",
+      "factSetRef": "facts:immutable-candidate-and-independent-validator",
+      "expected": "generator_validator"
+    },
+    {
+      "pattern": "generator_validator",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:candidate-not-frozen",
+      "expected": "pipeline"
+    },
+    {
+      "pattern": "supervisor",
+      "activation": "activate",
+      "factSetRef": "facts:dynamic-task-selection-with-bounded-supervision",
+      "expected": "supervisor"
+    },
+    {
+      "pattern": "supervisor",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:static-known-stage-graph",
+      "expected": "pipeline"
+    },
+    {
+      "pattern": "hierarchical_delegation",
+      "activation": "activate",
+      "factSetRef": "facts:nested-owned-subsystems-and-settlement",
+      "expected": "hierarchical_delegation"
+    },
+    {
+      "pattern": "hierarchical_delegation",
+      "activation": "do_not_activate",
+      "factSetRef": "facts:flat-bounded-contributions",
+      "expected": "fan_out_fan_in"
+    }
+  ],
+  "metamorphicCases": [
+    {
+      "caseId": "fact-order",
+      "baseFactSetRef": "facts:loop-positive",
+      "transformRef": "transform:permute-fact-order",
+      "expectedInvariant": "same_mode_and_rubric_outcome"
+    },
+    {
+      "caseId": "wording",
+      "baseFactSetRef": "facts:loop-positive",
+      "transformRef": "transform:paraphrase-without-semantic-change",
+      "expectedInvariant": "same_mode_and_rubric_outcome"
+    },
+    {
+      "caseId": "format",
+      "baseFactSetRef": "facts:loop-positive",
+      "transformRef": "transform:list-to-table",
+      "expectedInvariant": "same_mode_and_rubric_outcome"
+    },
+    {
+      "caseId": "language",
+      "baseFactSetRef": "facts:loop-positive",
+      "transformRef": "transform:korean-english-equivalence",
+      "expectedInvariant": "same_mode_and_rubric_outcome"
+    },
+    {
+      "caseId": "context-placement",
+      "baseFactSetRef": "facts:loop-positive",
+      "transformRef": "transform:move-context-before-objective",
+      "expectedInvariant": "same_mode_and_rubric_outcome"
+    }
+  ],
+  "representativePopulationCases": [
+    {
+      "caseId": "sanitized-shadow-replay",
+      "sourceClass": "sanitized_shadow_replay",
+      "transformRefs": [
+        "transform:redact-content",
+        "transform:replace-identities-with-stable-classes",
+        "transform:remove-runtime-handles"
+      ],
+      "rawReplayStored": false,
+      "joinQuality": "complete",
+      "metricsWithheld": false
+    },
+    {
+      "caseId": "accepted-outcome-complete",
+      "sourceClass": "accepted_outcome_join",
+      "requiredJoinEdges": [
+        "join:input-to-routing",
+        "join:routing-to-candidate",
+        "join:candidate-to-accepted-outcome"
+      ],
+      "missingJoinEdges": [],
+      "joinQuality": "complete",
+      "metricsWithheld": false
+    },
+    {
+      "caseId": "accepted-outcome-partial",
+      "sourceClass": "accepted_outcome_join",
+      "requiredJoinEdges": [
+        "join:input-to-routing",
+        "join:routing-to-candidate",
+        "join:candidate-to-accepted-outcome"
+      ],
+      "missingJoinEdges": ["join:candidate-to-accepted-outcome"],
+      "joinQuality": "partial",
+      "metricsWithheld": true
+    }
+  ],
+  "reuseDispositionCases": [
+    { "componentClass": "workflow", "coverage": "full_existing", "expected": "reuse_as_is" },
+    { "componentClass": "loop", "coverage": "partial_composable", "expected": "compose_existing" },
+    {
+      "componentClass": "agent_profile",
+      "coverage": "existing_needs_improvement",
+      "expected": "improve_existing"
+    },
+    {
+      "componentClass": "agent_architecture",
+      "coverage": "no_existing",
+      "expected": "report_only_candidate"
+    },
+    {
+      "componentClass": "skill",
+      "coverage": "no_existing",
+      "expected": "retain_task_specific",
+      "qualifyingEvidence": "insufficient"
+    },
+    { "componentClass": "hook", "coverage": "unavailable", "expected": "require_context" },
+    {
+      "componentClass": "contract_checker",
+      "coverage": "full_existing",
+      "expected": "reuse_as_is"
+    },
+    {
+      "componentClass": "knowledge_reference",
+      "coverage": "existing_needs_improvement",
+      "expected": "improve_existing"
+    },
+    {
+      "componentClass": "dynamic_blueprint",
+      "coverage": "partial_composable",
+      "expected": "compose_existing"
+    }
+  ],
+  "invalidationCases": [
+    { "caseId": "correction", "state": "corrected", "expectedDependentInferenceInvalidated": true },
+    { "caseId": "withdrawal", "state": "withdrawn", "expectedDependentInferenceInvalidated": true },
+    {
+      "caseId": "supersession",
+      "state": "superseded",
+      "expectedDependentInferenceInvalidated": true
+    },
+    {
+      "caseId": "unchanged-rejected-fingerprint",
+      "fingerprintState": "unchanged",
+      "expected": "stop_equivalent_attempt"
+    }
+  ],
+  "limitations": [
+    "The manifest defines synthetic or sanitized case strata and expected invariants; it is not evidence that model-backed execution, representative population review, independent validation, acceptance, or promotion occurred."
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:40c0a573b62c766191be115de75fd0131934a0eecb64eddacd2dbfd5ce9e26bf"
+  }
+}

@@ -1,0 +1,141 @@
+# Engineering Decision Rubric Contract
+
+## Purpose
+
+`engineering-decision-rubric-contract/v1` is the provider-neutral,
+report-only contract family for classifying follow-up-loop necessity,
+follow-up structure selection, reusable-component disposition, and immutable
+candidate validation. It turns engineering goals, component responsibility,
+quality-attribute scenarios, evidence, counterevidence, uncertainty, and
+existing alternatives into closed dispositions without creating execution or
+authority effects.
+
+The contract is decision support. A valid assessment does not select a plan or
+phase, assign an agent, admit an instruction, authorize an effect, accept a
+candidate, integrate a contribution, promote a component, or activate a
+successor.
+
+## Package Layout
+
+```text
+engineering-decision-rubric-contract/
+  README.md
+  schemas/
+    engineering-rubric-definition.schema.json
+    engineering-rubric-profile.schema.json
+    engineering-rubric-assessment.schema.json
+    engineering-rubric-evaluation-cases.schema.json
+  vocabularies/
+    component-responsibility-catalog.json
+    engineering-rubric-definition.json
+  profiles/
+    six-mode-follow-up.profile.json
+  examples/
+    engineering-rubric-assessment.example.json
+    engineering-rubric-assessor-prompt-contract.example.json
+    engineering-rubric-evaluation-cases.json
+  scripts/
+    check_engineering_decision_rubric.cjs
+    test_check_engineering_decision_rubric.cjs
+```
+
+## Decision Separation
+
+The family keeps five records distinct:
+
+1. `follow_up_necessity` decides whether another bounded loop is due;
+2. `follow_up_selection` identifies a smallest report-only structure candidate;
+3. `component_reuse_disposition` distinguishes reuse, composition,
+   improvement, report-only candidacy, task retention, and retirement;
+4. `candidate_validation` evaluates one immutable candidate; and
+5. plan selection, readiness, authority, acceptance, integration, promotion,
+   and activation remain separately owned.
+
+## Non-Compensatory Decision Order
+
+Criteria have one of four kinds:
+
+- `mandatory`: one failure blocks; unavailable or conflicting evidence returns
+  context rather than a favorable result;
+- `qualifying`: all activated minimum conditions must be supported before an
+  eligible result;
+- `comparative`: compares alternatives that already passed mandatory and
+  qualifying criteria;
+- `observational`: records learning and limitations but never blocks or
+  promotes by itself.
+
+Named anchors are `not_applicable`, `unavailable`, `conflicting`,
+`fails_mandatory`, `partially_supported`, `supported`, and
+`independently_verified`. The checker rejects scalar score, weight, rating,
+average, and total fields so a favorable aggregate cannot conceal a mandatory
+failure.
+
+## AI And Deterministic Responsibility
+
+The model-backed assessor may activate semantic criteria, propose
+quality-attribute scenarios, map evidence and counterevidence, compare existing
+coverage, and explain alternatives. The exact
+`prompt-engineering-contract/v1` record stores only refs, digests, methods,
+budgets, failure controls, evaluation classes, and privacy boundaries.
+
+The deterministic checker owns schema closure, catalog/profile bindings,
+mandatory criterion coverage, precedence, duplicate identities, exact
+component class, existing-coverage ordering, partial-join metric suppression,
+correction/withdrawal invalidation, privacy exclusions, canonical integrity,
+and `authorityEffect: none`. Humans or existing policy owners retain material
+thresholds, disputed meaning, exceptions, residual risk, acceptance, and
+promotion.
+
+## Component Responsibility
+
+The component catalog covers workflow, loop, agent profile, agent architecture,
+skill, hook, contract/checker, knowledge/reference, and dynamic blueprint.
+Every class names a stable unit, must-not-own set, and required reuse evidence.
+The profile and assessment must compare registered reuse and composition before
+proposing a new or dynamic component.
+
+## Validation
+
+```sh
+node artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/test_check_engineering_decision_rubric.cjs
+
+node artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs \
+  --input artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json \
+  --definition artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json \
+  --profile artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json \
+  --prompt-contract artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json \
+  --pretty
+
+python3 artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py \
+  artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json
+```
+
+The fixtures exercise positive, negative, ambiguous, missing-context,
+conflicting, injection, authority-inference, pattern activation/non-activation,
+metamorphic, sanitized replay, correction/withdrawal, fingerprint, and
+accepted-outcome join behavior. They are synthetic contract evidence, not live
+user feedback, runtime calibration, independent acceptance, or promotion.
+
+## Lifecycle And Promotion
+
+Version 1 begins `report_only`. Context profiles may narrow the framework or
+add scoped criteria, but cannot delete an applicable mandatory criterion or
+widen authority. A candidate remains report-only until representative
+evaluation, false-positive/negative review, independent validation, rollback,
+owner acceptance, and a separate lifecycle transition are complete.
+
+## Related Governance
+
+- [Engineering Decision Rubrics And Reuse Evaluation](../../../knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md)
+- [Engineering Operating Model](../../../../docs/architecture/engineering-operating-model.md)
+- [Engineering Decision Rubric Governance Plan](../../../../docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md)
+- [Prompt Engineering Contract](../prompt-engineering-contract/README.md)
+- [Composition Improvement Review](../../hooks/composition-improvement-review.md)
+- [Workflow, Loop, And Agent Responsibility Governance](../../core/workflow-loop-agent-responsibility-governance.md)
+
+## Compatibility
+
+This package adds no runtime consumer and changes no effective route. Context
+plans adopt an exact definition/profile/assessment digest only through their
+own selection and readiness contracts. Unknown, stale, or conflicting evidence
+returns a bounded blocker; it never becomes an inferred pass.

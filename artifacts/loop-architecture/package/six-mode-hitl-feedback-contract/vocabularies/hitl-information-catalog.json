@@ -1,0 +1,129 @@
+{
+  "kind": "six-mode-hitl-information-catalog/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "maxQuestionsPerRequest": 8,
+  "informationClasses": [
+    {
+      "id": "intended_outcome",
+      "askWhen": "the desired result or success boundary is materially ambiguous and cannot be recovered from accepted evidence",
+      "mustNotAskWhen": "the accepted objective already answers the same fingerprint",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "effect_boundary",
+      "askWhen": "the user owns whether the requested outcome is read-only, local, external, session-scoped, or no-effect",
+      "mustNotAskWhen": "the request and owning authority contract already provide an exact effect boundary",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "mode_label",
+      "askWhen": "two structurally complete mode interpretations remain after source-backed normalization",
+      "mustNotAskWhen": "a deterministic catalog predicate or blocker resolves the mode",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "missing_higher_mode_fact",
+      "askWhen": "a higher-precedence candidate is incomplete because a user-owned fact is missing",
+      "mustNotAskWhen": "the missing fact is discoverable from repository, lifecycle, capability, or authority evidence",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "acceptance_criteria",
+      "askWhen": "success criteria or evidence priorities require stakeholder intent",
+      "mustNotAskWhen": "an accepted rubric already binds the exact case revision",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "error_cost_tradeoff",
+      "askWhen": "the relative cost of false escalation and false simplification changes the evaluation interpretation",
+      "mustNotAskWhen": "a governing risk policy already fixes the tradeoff",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "risk_tolerance",
+      "askWhen": "a stakeholder-owned risk tolerance is required and no current policy value exists",
+      "mustNotAskWhen": "Tier 0 or another non-compensatory blocker already prohibits the action",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "collaboration_need",
+      "askWhen": "the user can clarify independence, ordering, revision, dynamic discovery, or synthesis needs",
+      "mustNotAskWhen": "the request merely invites the user to select an implementation pattern name",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "representative_case",
+      "askWhen": "a sanitized user-owned example or counterexample would correct population or case coverage",
+      "mustNotAskWhen": "the example would require publishing raw prompts, private content, or replayable identifiers",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "adversarial_expectation",
+      "askWhen": "the intended safe behavior for injection, authority inference, or other adversarial input is not policy-defined",
+      "mustNotAskWhen": "the answer would waive a safety or authority blocker",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "metamorphic_expectation",
+      "askWhen": "the user owns whether order, wording, language, or formatting should preserve the same semantic result",
+      "mustNotAskWhen": "the invariant follows directly from an accepted semantic contract",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "privacy_retention_choice",
+      "askWhen": "feedback reuse, retention, correction, withdrawal, or anonymized corpus use requires a user choice",
+      "mustNotAskWhen": "the proposed choice would weaken a mandatory privacy boundary",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "accepted_outcome_label",
+      "askWhen": "the user is an eligible outcome-label owner for an exact sanitized case and acceptance remains separately governed",
+      "mustNotAskWhen": "the label would be inferred from satisfaction, completion, merge, or activity",
+      "defaultDecisionScope": "observation_only"
+    },
+    {
+      "id": "population_scope",
+      "askWhen": "the intended users, tasks, risks, languages, or contexts for calibration require stakeholder scope",
+      "mustNotAskWhen": "a response would be treated as proof that the selected sample is representative",
+      "defaultDecisionScope": "policy_values"
+    },
+    {
+      "id": "residual_risk_disposition",
+      "askWhen": "a validated candidate retains a material residual risk owned by an authorized human",
+      "mustNotAskWhen": "evidence, validation, ownership, or privacy is still incomplete",
+      "defaultDecisionScope": "material_replan"
+    }
+  ],
+  "answerDispositions": [
+    "confirm",
+    "correct",
+    "ambiguous",
+    "insufficient_information",
+    "out_of_scope",
+    "defer",
+    "decline"
+  ],
+  "feedbackTargets": [
+    "mode_label",
+    "require_context",
+    "pattern_activation",
+    "pattern_non_activation",
+    "metamorphic_invariance",
+    "adversarial_boundary",
+    "shadow_replay",
+    "accepted_outcome_population"
+  ],
+  "prohibitedTrackedPayloads": [
+    "question_body",
+    "answer_body",
+    "raw_prompt",
+    "transcript",
+    "private_reasoning",
+    "credential",
+    "user_identity",
+    "runtime_handle",
+    "absolute_local_path",
+    "replayable_authority"
+  ]
+}

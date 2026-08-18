@@ -357,6 +357,132 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-019',
+    label: 'six-mode HITL feedback tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/scripts/test_check_six_mode_hitl_feedback.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-020',
+    label: 'six-mode HITL feedback example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/scripts/check_six_mode_hitl_feedback.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/examples/six-mode-hitl-feedback.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-021',
+    label: 'phase plan document tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_plan_documents.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-022',
+    label: 'six-mode follow-up loop routing tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/scripts/test_check_six_mode_follow_up_loop_routing.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-023',
+    label: 'six-mode follow-up loop routing example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/scripts/check_six_mode_follow_up_loop_routing.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/examples/six-mode-follow-up-loop-routing.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-024',
+    label: 'six-mode HITL operation loop package',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/scripts/check_loop_package.py',
+      'artifacts/agent-loop/operation/six-mode-hitl-feedback',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-025',
+    label: 'engineering decision rubric tests',
+    mode: 'strict',
+    command: [
+      'node',
+      '--test',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/test_check_engineering_decision_rubric.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-026',
+    label: 'engineering decision rubric definition',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-027',
+    label: 'engineering decision rubric profile',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-028',
+    label: 'engineering decision rubric assessment',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-029',
+    label: 'engineering rubric assessor prompt contract',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-030',
+    label: 'engineering rubric evaluation cases',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-evaluation-cases.json',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

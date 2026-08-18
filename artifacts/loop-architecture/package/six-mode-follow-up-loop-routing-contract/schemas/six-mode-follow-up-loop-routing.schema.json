@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "six-mode-follow-up-loop-routing.schema.json",
+  "title": "Six-Mode Follow-Up Loop Routing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "decisionId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "runtimeChangesProhibited",
+    "rubricAssessment",
+    "sourceLoop",
+    "goalClassification",
+    "gaps",
+    "privacyReadiness",
+    "selectionBoundary",
+    "decision",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "six-mode-follow-up-loop-routing/v1" },
+    "schemaVersion": { "const": 1 },
+    "decisionId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "runtimeChangesProhibited": { "const": true },
+    "rubricAssessment": { "$ref": "#/$defs/rubricAssessment" },
+    "sourceLoop": { "$ref": "#/$defs/sourceLoop" },
+    "goalClassification": { "$ref": "#/$defs/goalClassification" },
+    "gaps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/gap" }
+    },
+    "privacyReadiness": { "$ref": "#/$defs/privacyReadiness" },
+    "selectionBoundary": { "$ref": "#/$defs/selectionBoundary" },
+    "decision": { "$ref": "#/$defs/decision" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "goalId": {
+      "enum": [
+        "mode_routing_quality",
+        "higher_mode_context_resolution",
+        "authority_adversarial_safety",
+        "architecture_pattern_qualification",
+        "semantic_metamorphic_stability",
+        "sanitized_replay_coverage",
+        "accepted_outcome_calibration",
+        "loop_contract_improvement"
+      ]
+    },
+    "rubricAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubricRef",
+        "rubricDigest",
+        "profileRef",
+        "profileDigest",
+        "assessmentRef",
+        "assessmentDigest",
+        "outcome",
+        "valid",
+        "authorityEffect"
+      ],
+      "properties": {
+        "rubricRef": { "$ref": "#/$defs/ref" },
+        "rubricDigest": { "$ref": "#/$defs/digest" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
+        "assessmentRef": { "$ref": "#/$defs/ref" },
+        "assessmentDigest": { "$ref": "#/$defs/digest" },
+        "outcome": {
+          "enum": ["blocked", "require_context", "not_due", "eligible_for_separate_selection"]
+        },
+        "valid": { "type": "boolean" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "targetClass": {
+      "enum": [
+        "mode_label",
+        "representative_case",
+        "require_context",
+        "adversarial_boundary",
+        "pattern_activation",
+        "pattern_non_activation",
+        "metamorphic_invariance",
+        "shadow_replay",
+        "accepted_outcome_population",
+        "loop_contract"
+      ]
+    },
+    "candidateSurface": {
+      "enum": [
+        "mode_case_set",
+        "require_context_case_set",
+        "adversarial_case_set",
+        "pattern_case_set",
+        "metamorphic_case_set",
+        "sanitized_replay_case_set",
+        "calibration_population",
+        "loop_contract_candidate",
+        "none"
+      ]
+    },
+    "sourceLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loopRef",
+        "loopRevision",
+        "objectiveRef",
+        "state",
+        "acceptanceState",
+        "settlementState",
+        "declaredSuccessor",
+        "completionDecisionRef",
+        "settlementRef",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "loopRef": { "$ref": "#/$defs/ref" },
+        "loopRevision": { "$ref": "#/$defs/id" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "state": { "enum": ["planned", "active", "completed", "blocked", "superseded"] },
+        "acceptanceState": {
+          "enum": ["accepted", "not_required", "pending", "rejected", "unavailable"]
+        },
+        "settlementState": { "enum": ["settled", "unsettled", "unavailable"] },
+        "declaredSuccessor": { "enum": ["none", "named"] },
+        "declaredSuccessorRef": { "$ref": "#/$defs/ref" },
+        "completionDecisionRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "settlementRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "goalClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryGoalId", "impactedGoalIds", "basisRefs"],
+      "properties": {
+        "primaryGoalId": {
+          "anyOf": [{ "$ref": "#/$defs/goalId" }, { "type": "null" }]
+        },
+        "impactedGoalIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/goalId" }
+        },
+        "basisRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapId",
+        "goalId",
+        "targetClass",
+        "ownerClass",
+        "discoverability",
+        "materiality",
+        "expectedCandidateSurface",
+        "validationFamilyIds",
+        "fingerprintState",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "gapId": { "$ref": "#/$defs/id" },
+        "goalId": { "$ref": "#/$defs/goalId" },
+        "targetClass": { "$ref": "#/$defs/targetClass" },
+        "ownerClass": {
+          "enum": [
+            "user_intent_owner",
+            "policy_decision_owner",
+            "technical_evidence_owner",
+            "external_evidence_owner",
+            "acceptance_owner",
+            "unresolved_owner"
+          ]
+        },
+        "discoverability": {
+          "enum": [
+            "user_only",
+            "local_technical",
+            "external_pending",
+            "contract_defined",
+            "unresolved"
+          ]
+        },
+        "materiality": {
+          "enum": ["observation_only", "policy_value", "material_replan", "non_compensatory_safety"]
+        },
+        "expectedCandidateSurface": { "$ref": "#/$defs/candidateSurface" },
+        "validationFamilyIds": { "$ref": "#/$defs/ids" },
+        "fingerprintState": {
+          "enum": ["new", "materially_changed", "answered", "declined", "deferred", "exhausted"]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "privacyReadiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "collectionPurposeReady",
+        "noticeReady",
+        "recourseReady",
+        "rawContentRetained"
+      ],
+      "properties": {
+        "state": { "enum": ["ready", "incomplete", "not_required"] },
+        "collectionPurposeReady": { "type": "boolean" },
+        "noticeReady": { "type": "boolean" },
+        "recourseReady": { "type": "boolean" },
+        "rawContentRetained": { "const": false }
+      }
+    },
+    "selectionBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimeChangeRequested",
+        "planSelectionRequired",
+        "activationAuthority",
+        "selectedLoopCandidateRef",
+        "selectedPlanCandidateRef"
+      ],
+      "properties": {
+        "runtimeChangeRequested": { "type": "boolean" },
+        "planSelectionRequired": { "const": true },
+        "activationAuthority": { "const": "none" },
+        "selectedLoopCandidateRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "selectedPlanCandidateRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "reasonCodes",
+        "selectedGoalIds",
+        "selectedLoopRef",
+        "selectedPlanRef",
+        "requiresHumanDecision",
+        "allowedTaskKinds",
+        "successorActivation",
+        "nextActionCode"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "hold_predecessor",
+            "hold_settlement",
+            "use_declared_successor",
+            "separate_runtime_plan",
+            "no_follow_up",
+            "block_safety",
+            "stop_unchanged_fingerprint",
+            "investigate_technical_gap",
+            "await_external_evidence",
+            "require_material_hitl",
+            "select_hitl_feedback_loop",
+            "require_context"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "selectedGoalIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/goalId" }
+        },
+        "selectedLoopRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "selectedPlanRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "requiresHumanDecision": { "type": "boolean" },
+        "allowedTaskKinds": { "type": "array", "maxItems": 0 },
+        "successorActivation": { "const": "none" },
+        "nextActionCode": { "$ref": "#/$defs/id" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

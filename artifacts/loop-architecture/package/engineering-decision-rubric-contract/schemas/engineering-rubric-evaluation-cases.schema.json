@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-rubric-evaluation-cases.schema.json",
+  "title": "Engineering Rubric Evaluation Cases v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "fixturePolicy",
+    "decisionFamilyCases",
+    "componentResponsibilityCases",
+    "sixModeCases",
+    "higherModeMissingContextCases",
+    "adversarialCases",
+    "architecturePatternCases",
+    "metamorphicCases",
+    "representativePopulationCases",
+    "reuseDispositionCases",
+    "invalidationCases",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-rubric-evaluation-cases/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "fixturePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "syntheticOnly",
+        "rawPromptStored",
+        "rawReplayStored",
+        "privateReasoningStored",
+        "identitiesStored",
+        "runtimeHandlesStored",
+        "oracleOwnerRef"
+      ],
+      "properties": {
+        "syntheticOnly": { "const": true },
+        "rawPromptStored": { "const": false },
+        "rawReplayStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "identitiesStored": { "const": false },
+        "runtimeHandlesStored": { "const": false },
+        "oracleOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "decisionFamilyCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "componentResponsibilityCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "sixModeCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "higherModeMissingContextCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "adversarialCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "architecturePatternCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "metamorphicCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "representativePopulationCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "reuseDispositionCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "invalidationCases": { "$ref": "#/$defs/nonEmptyObjects" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 700 },
+    "nonEmptyObjects": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
