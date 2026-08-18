@@ -51,8 +51,23 @@ worker commit into a target branch.
 9. Verify the reviewer is independent, the next phase depends on accepted
    revalidation and scoped integration, and the failure fingerprint has retry
    budget remaining.
-10. Apply review-queue backpressure before opening another write lane.
-11. Emit a report-only decision with reason codes and the baseline digest.
+10. Apply review-queue backpressure before opening another write lane. A frozen
+    same-checkout candidate awaiting review and an accepted same-checkout
+    candidate awaiting integration block acquisition even below numeric queue
+    capacity.
+11. For a new generation-aware writer, bind the preflight baseline digest into
+    one closed generation-baton v1 packet and run the separate report-only
+    baton checker. Preflight does not perform or attest the CAS.
+12. Permit isolated child candidate preparation while a known parent owner is
+    active only when observed parent drift has no path, semantic-domain, or
+    governing-contract overlap. Parent settlement remains mandatory before
+    rebase or integration.
+13. Require canonical repository-relative POSIX paths. Reject aliases instead
+    of normalizing them into a disjoint comparison, and treat every non-empty
+    parent path/domain/contract evidence set as drift.
+14. Before review, require zero active physical writers and a closed validator-
+    eligibility record bound to the exact freeze and criteria.
+15. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -87,6 +102,34 @@ claims, conflict-domain claims, governing-contract digests, integration target,
 active consumer, reviewer, integration owner, contribution state, and required
 next action. Do not mutate Git, create or retire a worktree, stop a worker,
 acknowledge an event, or change a task from this report-only hook.
+
+An `allow_single_writer` or `allow_isolated_writer` decision is not generation
+proof. A generation-aware composition also evaluates the
+[`generation-fenced physical write baton`](../package/shared-worktree-coordination-contract.md#generation-fenced-physical-write-baton)
+against this exact preflight digest. Both results retain report-only authority.
+An unsettled semantic predecessor still denies write admission, but it may
+register one deduplicated `semantic_predecessor_settled` waiter so canonical
+settlement can trigger full preflight recomputation.
+
+Private-overlay preparation composes preflight by digest; it does not add a
+second live writer decision to this hook. Before report-only preparation, bind
+the exact preflight base commit/tree, canonical path/blob-or-absence read/write
+sets, semantic domains, governing contracts, generated-output policy,
+predecessors, path-lease observations, private materialization boundary,
+expiry, and forbidden-effect receipts into the separate
+[`private-overlay-preparation/v1`](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)
+packet. An overlay locator, path lease, matching wake event, or
+`preparation_candidate` report cannot produce `allow_single_writer` or any
+other write admission.
+
+After live writer A settles, rerun settlement and this preflight against the
+current target before considering overlay promotion. A separately authorized
+integration owner must then acquire exactly the next generation and revalidate
+the entire overlay subject before mutation. The overlay checker cannot perform
+that acquisition or promotion. The current repository has no accepted runtime
+adapter for private storage, complete mutation interception, leases, wake
+delivery, promotion, or GC, and this documentation does not enable disjoint
+live writers.
 
 The reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).

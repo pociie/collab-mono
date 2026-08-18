@@ -252,6 +252,37 @@ design must reference the prompt-engineering contract package. Raw request
 prose may remain in the authorized runtime transport, but it is excluded from
 this tracked packet and generated views.
 
+## External Tool And Session Event Boundary
+
+This contract owns provider-neutral request, intent, conflict and convergence
+semantics. It does not own a provider's command syntax, terminal discovery,
+authentication, retry procedure or mutable runtime handles. Those details stay
+in the selected adapter and its version-matched owner guide. A material use is
+represented by an
+[`external-tool-operation-binding/v1`](tool-adapter-contract/README.md) ref and
+a separate local execution envelope.
+
+A message visible to every terminal or chat in a worktree is an ambient
+observation. It cannot:
+
+- select or replace the receiving session's intent;
+- bind that session to the observed assignment or attempt;
+- trigger ownership discovery, coordinator election or context convergence;
+- acknowledge completion, transfer a claim or admit a physical checkout write;
+- cause the receiver to inspect a mutable checkout as an acceptance subject.
+
+An actionable instruction binds exactly one session, assignment and attempt,
+plus its instruction ref and digest. A lifecycle signal additionally binds the
+exact run and canonical run consumer and requires acknowledgement through that
+consumer. A recipient whose tuple does not match ignores the event and
+preserves its current assignment.
+
+The provider adapter maps normalized events onto its public surface, but it
+must not infer a task, owner or write permission from shared worktree identity,
+terminal presence, message visibility or worker completion. Ownership effects,
+source effects and write-baton transitions remain separately admitted and
+separately receipted.
+
 ## Report-Only Boundary And Promotion
 
 The initial implementation may validate a packet and simulate a route. It

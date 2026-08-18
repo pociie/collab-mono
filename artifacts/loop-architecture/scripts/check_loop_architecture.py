@@ -95,8 +95,13 @@ REQUIRED_PATHS = (
     "package/work-objective-change-contract/vocabularies/work-objective-change-vocabulary.json",
     "package/tool-adapter-contract/README.md",
     "package/tool-adapter-contract/schemas/tool-adapter-manifest.schema.json",
+    "package/tool-adapter-contract/schemas/external-tool-operation-binding.schema.json",
+    "package/tool-adapter-contract/examples/external-tool-operation-binding.ambient-notice.example.json",
+    "package/tool-adapter-contract/examples/external-tool-operation-binding.targeted-lifecycle.example.json",
     "package/tool-adapter-contract/scripts/check_tool_adapter_manifest.py",
     "package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py",
+    "package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py",
+    "package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py",
     "package/operational-observability-contract/README.md",
     "package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
     "package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
@@ -347,6 +352,8 @@ REQUIRED_CONTENT = {
     "package/tool-adapter-contract/README.md": (
         "Procedural Extension Gate",
         "composition layer",
+        "Use, Instruction, And Operation Separation",
+        "external-tool-operation-binding/v1",
     ),
     "package/agent-capability-package/README.md": (
         "artifacts/agents/<context>/",

@@ -104,6 +104,10 @@ artifacts/loop-architecture/
     ai-execution-mode-transition-contract/
     work-objective-change-contract/
     tool-adapter-contract/
+      schemas/external-tool-operation-binding.schema.json
+      examples/external-tool-operation-binding.ambient-notice.example.json
+      examples/external-tool-operation-binding.targeted-lifecycle.example.json
+      scripts/check_external_tool_operation_binding.py
     operational-observability-contract/
     engineering-ubiquitous-language-vocabulary.json
   lifecycle/
@@ -240,8 +244,9 @@ For ordinary loop operation:
     when common loop, runtime, provider, worktree, agent, task, and evidence
     terms must be defined or mapped consistently.
 23. [Tool Integration Governance](./core/tool-integration-governance.md) when an
-    external tool adapter or necessary procedural extension must be selected
-    without coupling common policy to a provider.
+    external tool adapter or necessary procedural extension must be selected,
+    or tool use, provider-owned instructions, operation effects and event
+    recipients must be separated without coupling common policy to a provider.
 24. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
     when repeated Run and worktree evidence may justify a reusable profile,
     loop, or skill.
@@ -361,7 +366,9 @@ For creating or reviewing a context-specific loop package:
     across affected assignments before dependent fan-in.
 22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
-    narrowly justified procedural escape from a declarative model.
+    narrowly justified procedural escape from a declarative model, and when an
+    ambient notice or exact-recipient instruction/lifecycle effect needs a
+    portable `external-tool-operation-binding/v1`.
 23. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no

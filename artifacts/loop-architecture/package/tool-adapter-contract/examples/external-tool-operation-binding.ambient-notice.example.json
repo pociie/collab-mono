@@ -1,0 +1,78 @@
+{
+  "kind": "external-tool-operation-binding/v1",
+  "bindingId": "binding:worktree-ambient-completion-notice:v1",
+  "revision": 1,
+  "status": "report_only",
+  "objectiveRef": "objective:same-worktree-session-routing",
+  "assignmentRef": "assignment:observer-projection",
+  "operationRevisionRef": "operation:ambient-notice:v1",
+  "tool": {
+    "id": "orca",
+    "surface": "runtime",
+    "contextRef": "tool-context:worktree-session-routing:v1",
+    "adapterManifestRef": "adapter:orca-orchestration-report-only",
+    "ownerGuideRef": "knowledge:tool:orca-cli",
+    "ownerGuideRevisionRef": "owner-guide:orca-cli:version-matched",
+    "refreshTriggers": [
+      "provider-version-change",
+      "runtime-capability-change",
+      "session-routing-contract-change"
+    ]
+  },
+  "port": {
+    "ref": "port:work-session-observation",
+    "capability": "runtime_observe"
+  },
+  "event": {
+    "class": "ambient_observation",
+    "scope": "worktree_observers",
+    "actionability": "observation_only",
+    "recipient": {
+      "kind": "observer_group",
+      "ref": "observers:bound-worktree",
+      "sessionRef": null,
+      "assignmentRef": null,
+      "attemptRef": null,
+      "runRef": null
+    },
+    "foreignRecipientDisposition": "ignore_and_preserve_assignment",
+    "acknowledgement": "forbidden",
+    "assignmentEffect": "preserve"
+  },
+  "instruction": {
+    "ownerGuideRequired": true,
+    "instructionRef": null,
+    "instructionDigest": null,
+    "commandBodyEmbedded": false,
+    "rawPromptEmbedded": false
+  },
+  "operation": {
+    "effectClass": "read_only",
+    "exactTargetRequired": false,
+    "exactTargetRef": null,
+    "gateRefs": [],
+    "providerReread": "not_required",
+    "idempotencyKeyRef": null,
+    "fallback": "typed_noop"
+  },
+  "authority": {
+    "authorityEffect": "none",
+    "canWidenAssignment": false,
+    "executionAuthorized": false,
+    "acceptanceAuthorized": false,
+    "ownershipTransferred": false
+  },
+  "evidence": {
+    "preEffectRefs": ["observation:worktree-event-classification"],
+    "postEffectRefs": [],
+    "normalizedResult": true,
+    "providerRefsOpaque": true,
+    "rawOutputRetention": "none"
+  },
+  "privacy": {
+    "portable": true,
+    "credentialsExcluded": true,
+    "mutableLocatorsExcluded": true,
+    "promptAndReasoningExcluded": true
+  }
+}

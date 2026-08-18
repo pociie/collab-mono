@@ -24,6 +24,13 @@ otherwise exception-only and never follow
 merely from a role, model, review, research, ordinary commit, or cross-module
 scope.
 
+Every physical-checkout write is also bound to one monotonic baton generation,
+assignment revision, exact scope digest, baseline commit/tree, preflight digest,
+and semantic-predecessor-set digest. The additive generation-baton checker is
+report-only: it can reject or describe a candidate decision, but it cannot
+acquire a claim, intercept a write, persist a generation, accept a review, or
+integrate source.
+
 Record each exception child with task-root/direct-parent ids, depth, closed
 reason, parent checkpoint ref/HEAD/digest, selected base ref/full commit,
 actual child HEAD, exact path/domain claims, predecessor, validator, and
@@ -132,6 +139,204 @@ output is checkpointed, and generated source is committed only when explicitly
 selected. Ref changes must not transfer anonymous generated files into a branch
 whose ignore rules differ.
 
+## Generation-Fenced Physical Write Baton
+
+The generation-baton v1 packet is a closed, content-free observation contract
+inside this existing owner package. It composes the current preflight and
+settlement evidence rather than replacing their schemas or creating a second
+coordination ledger.
+
+The current baton binds:
+
+```text
+(physicalCheckoutIdentity, generation, assignmentRevision, scopeDigest,
+ baselineCommit, baselineTree, preflightDigest, predecessorSetDigest)
+```
+
+Acquisition observes one bounded compare-and-swap receipt. It requires the
+exact current generation and requests exactly `current + 1`. When multiple
+contenders share that observation, exactly one winner may be reported and each
+loser becomes a deduplicated event waiter. The checker does not perform the CAS;
+an accepted runtime adapter must later prove atomic persistence and mutation
+interception. Continued contention must not spin or repeat a terminal poll.
+
+A held writer presents the same generation and exact scope for every write.
+Missing, stale, future, widened, or mismatched evidence fails before a write
+candidate is reported. Unknown writer inventory, unknown dirty ownership, more
+than one physical writer, changed semantic predecessors, stale preflight, or
+overlapping parent/contract drift fails closed.
+
+Every path in scope, candidate, or parent-drift evidence is a canonical,
+repository-relative POSIX path. The evaluator rejects absolute paths,
+backslashes, `.` or `..` segments, duplicate separators, trailing separators,
+and globs instead of normalizing aliases into equality. Runtime providers must
+resolve filesystem aliases before producing the closed packet; an unresolved
+alias is unknown ownership, not disjointness.
+
+Before release or transfer, the writer freezes one immutable candidate binding
+commit, tree, parent commit, changed paths, semantic domains, governing
+contracts, generation, assignment revision, preflight, predecessors, and
+validation receipts. Post-freeze mutation under the same generation is denied;
+correction requires a new assignment revision, generation, candidate, and
+review subject.
+
+The independent review is read-only and is denied while any physical writer
+remains active. It binds the freeze digest, exact commit/tree/scope/generation,
+criteria revision/digest, validation receipts, and one closed validator-
+eligibility record. Eligibility binds the reviewer, candidate-author assignment,
+freeze, criteria, policy, capability, independence, correlation, and read-only
+mode evidence digests; the review's booleans are consistency facts, never
+sufficient eligibility proof. Its author cannot create or repair the candidate.
+A checker result that the review matches has `authorityEffect: none` and
+`acceptedAsEvidence: false`; the separate validation and integration owners
+retain their decisions.
+
+A frozen candidate waiting for review and a same-checkout accepted candidate
+waiting for integration each block another acquisition even below numeric queue
+capacity. Their exact freeze digests are explicit backlog evidence. A blocked
+assignment records one waiter keyed by assignment revision, named wake
+condition, evidence cursor, and registered generation. An unsettled semantic
+predecessor therefore fences acquire/write while still allowing one deduplicated
+`semantic_predecessor_settled` waiter. Only these events may request admission
+recomputation:
+
+- `baton_generation_advanced`;
+- `semantic_predecessor_settled`;
+- `owner_resolution_recorded`;
+- `review_capacity_available`;
+- `integration_capacity_available`;
+- `parent_coordinator_settled`;
+- `target_or_contract_revalidated`.
+
+Duplicate, stale, out-of-order, unrelated, wrong-assignment, or wrong-cursor
+events leave the waiter closed. A matching event means only “rerun settlement
+and admission”; it never grants a baton, authorizes a write, accepts a review,
+or permits integration.
+
+Active-parent settlement is an integration or rebase predecessor, not a
+blanket blocker to candidate preparation in an already admitted isolated child.
+Preparation may continue only when the current parent owner is known and the
+observed drift is disjoint from every claimed path, semantic domain, and
+governing contract. Any non-empty parent drift path, semantic-domain, or
+contract-id evidence is drift even when target commit/tree/dirty scalars are
+unchanged. Overlap is recomputed from canonical evidence, and a conflicting
+declared overlap flag fails closed. Parent mutation, parent Run consumption,
+rebase, review intended to survive integration, and integration remain fenced
+until the parent settles and the exact target commit/tree/dirty digest and
+contracts are revalidated.
+
+### Correction provenance
+
+The first implementation candidate, commit
+`7f8ad8538d22ce18fed599c5cc6885a29150daf6` / tree
+`5523022a3aa7292748e687c071679f0605897170`, was independently rejected. The
+current work is correction assignment revision 2 and must produce a new commit,
+generation, immutable candidate, validator-eligibility binding, and review
+subject. The rejected commit remains preserved and has no acceptance effect.
+
+### Compatibility and claim-registry provenance
+
+Request coordination v1, preflight v4, settlement v3, and claim-registry v1
+records remain readable. A record without complete generation, immutable
+freeze, exact-review, and event-wake evidence is `legacy_unfenced`; it supports
+read-only investigation or explicit owner reconciliation only.
+
+The unaccepted `d2bb4967` candidate is predecessor evidence, not an imported
+package revision. This slice reuses its observation that claim acquisition
+needs atomic CAS evidence and exact path/fan-in treatment. It does not import
+the candidate's ref-resident registry, policy file, claim/release schemas, or
+mutation script. Generation continuity, immutable freeze/review binding, one
+bounded CAS observation followed by event waiting, parent-drift separation,
+privacy closure, and explicit non-authority supersede the candidate's claim as
+sufficient writer proof. Tree equality with another history is not acceptance.
+
+The closed schema is
+[`generation-fenced-write-baton.schema.json`](../../agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json),
+and the deterministic report-only evaluator is
+[`check_generation_fenced_write_baton.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py).
+
+## Additive Private-Overlay Preparation
+
+The closed
+[`private-overlay-preparation/v1`](../../agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json)
+packet is an additive, report-only preparation contract. It does not alter or
+migrate generation-baton v1, preflight v4, settlement v3, or request-
+coordination v1 evidence. A serialized generation-baton v1 record remains
+readable for its existing purpose, but it is `overlay_unproven` whenever a
+private overlay is required and the complete overlay packet is absent.
+
+An overlay preparer is not a second physical-checkout writer. Its immutable
+subject binds the objective and assignment revisions, base commit/tree, every
+canonical repository-relative path and base blob/mode or explicit absence,
+desired state, exact read/write sets, semantic domains, governing-contract
+path/blob/content SHA-256 values, generated-output policies, predecessors, path
+leases, and their canonical sorted digests. It also binds a content-free opaque
+locator, observed lowercase SHA-256, materialization boundary, absolute expiry,
+invalidation evidence, forbidden-effect receipts, and settlement/GC policy.
+The locator and digest reveal neither overlay bytes nor the runtime-private
+locator-to-storage mapping and grant no authority.
+
+Preparation may describe only assignment-private `private_scratch_tree` or
+`private_git_index` materialization. A private Git index requires its writable
+object directory to be private and may use the shared repository object
+database only as a read-only alternate. The preparer must not address or mutate
+the live checkout, live index, `HEAD`, refs, shared Git objects, shared build or
+package/editor caches, or undeclared generated outputs. Unknown or changed
+effects produce containment; the deterministic
+[`check_private_overlay_preparation.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py)
+never creates storage, writes Git, obtains a baton, promotes, deletes, or
+activates runtime behavior.
+
+Every overlay has a bounded lifetime and is invalidated by objective or
+assignment replacement, base/criteria/contract/predecessor/lease drift,
+locator loss, expiry, or unknown effects. A waiter is unique to the exact
+assignment, lease/predecessor subject, condition, generation, and evidence
+cursor. Duplicate, stale, out-of-order, or unrelated events leave it waiting;
+a matching event requests settlement and admission recomputation only.
+
+After live writer A settles and releases, overlay B re-observes A's generation,
+disposition and release receipt; the exact target commit/tree/dirty digest and
+owner inventories; every bound target path/blob or absence; current contract,
+predecessor and lease state; capacity; and forbidden-effect evidence. The
+report selects exactly one disposition in this precedence:
+
+1. `no_op` when all desired post-images already match and no semantic,
+   contract, generated-effect, rename, textual, or intended-behavior conflict
+   remains;
+2. `fast_forward` when the target is the base or all intervening path/read/
+   domain/contract/generated/predecessor evidence is disjoint;
+3. `stale` when required objects, ancestry, ownership, criteria, or lifecycle
+   evidence is missing or invalid;
+4. `three_way_rebase` only for one complete, deterministic, conflict-free
+   private result; or
+5. `conflict` for textual, rename/delete, read/write, semantic, contract,
+   generated-effect, or intended-behavior collision.
+
+A textual merge cannot compensate for semantic or governing-contract conflict.
+The conflict report preserves opaque subject refs and digests and routes the
+decision to semantic and integration owners. At most one correction may create
+a new immutable assignment/overlay/review subject after an independently
+changed failure fingerprint. A repeated fingerprint, changed criteria, or a
+second rejection stops for replan.
+
+Promotion is never performed by private preparation. It first requires an
+unexpired frozen overlay, independent read-only review by someone other than
+the preparer or integration owner, A-settlement re-observation, and available
+review/integration capacity. A separately authorized owner reruns settlement
+and preflight, acquires exactly the next live-write generation, and revalidates
+all target/binding/effect evidence before mutation. Drift stops or contains the
+generation. Any resulting live candidate is a new immutable generation-baton
+subject and requires a new review; the overlay review is not copied forward.
+
+GC is a separate adapter effect after terminal disposition and requires closed
+review/promotion/recovery/legal-retention predecessors, settled leases and
+predecessors, known locator ownership, current policy, and unchanged live
+surfaces. Unknown private storage disposition remains `gc_unknown`; it never
+authorizes a broad scan or deletion. The repository currently supplies no
+accepted storage, interception, lease, event, promotion, recovery, or GC
+adapter. Disjoint live writers are a separate future path-lease capability and
+are not enabled by this overlay contract.
+
 ## Cross-Worktree Conflict Domains
 
 Ownership is evaluated at two levels:
@@ -207,6 +412,27 @@ not rebind the coordinator run, acknowledge the coordinator inbox, alter the
 task DAG, stage unrelated paths, or infer commit authority from filesystem
 access. After a supervised worker starts, follow-up control uses the structured
 dispatch channel rather than ad hoc terminal input.
+
+External-tool adapters do not become another coordinator. Common coordination
+contracts own assignment, lifecycle, baton and evidence meaning; provider
+owner guides own exact tool-use procedure; the adapter owns provider mapping;
+and the current effect owner owns the local execution envelope and normalized
+receipt. The portable
+[`external-tool-operation-binding/v1`](tool-adapter-contract/README.md) joins
+those refs but has no authority effect.
+
+A worktree-wide or group notification is ambient observation only. All sessions
+except an exactly bound recipient preserve their existing assignments and do
+not acknowledge, inspect, resume, settle or write for the observed task. Worker
+completion is delivered as an actionable lifecycle signal only to the exact
+run consumer, bound by session, assignment, attempt and run. Its acknowledgement
+does not transfer worktree ownership, advance the write-baton generation or
+authorize source mutation; each requires its own current gate and receipt.
+
+Provider terminal enumeration and worktree membership are operational
+observations, never assignment discovery. An adapter that cannot target and
+reconcile the exact lifecycle recipient fails closed or emits a non-actionable
+observation; it must not fall back to an actionable broadcast.
 
 ## Contribution And Integration Protocol
 
@@ -298,3 +524,10 @@ cross-worktree overlap, semantic-domain overlap, contract-drift,
 consumer-conflict, worktree-retirement, and lifecycle-divergence cases; at
 least two successful real runs; no known false-negative ownership collision;
 and an explicit governance decision.
+
+Generation-baton promotion additionally requires an accepted runtime adapter
+that atomically persists generations, intercepts every mutation surface,
+survives process/workspace-manager restart, delivers canonical wake events,
+migrates or reconciles legacy claims, and proves false-negative behavior under
+crash and contention. The v1 schema, examples, and checker do not provide those
+capabilities.
