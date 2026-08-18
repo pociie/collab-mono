@@ -122,12 +122,14 @@ complete prompt-contract digest.
 The CLI derives each loaded source identity from its repository-relative path.
 This keeps the tracked example exact while allowing a private, sanitized live
 source bundle under `.collab/memory/**` to be checked without copying its
-content into a tracked example. Fact values are boolean, numeric, or null only;
-categorical meaning belongs in bounded refs. Evaluation observations are
-derived from a checker-owned oracle for each recognized input fixture, never
-from the fixture's declared `expected` value.
+content into a tracked example. Fact values are boolean or null only; a
+favorable evidence edge requires `true`, while categorical meaning belongs in
+bounded, credential-safe refs. An assessment transitively validates its exact
+source bundle and every declared supported criterion. Evaluation observations
+are derived from a checker-owned oracle for each recognized input fixture,
+never from the fixture's declared `expected` value.
 
-Closed quality scenarios name both the criteria they support and a registered
+Closed quality scenarios name only their owning criteria and the loaded
 knowledge source whose digest is recomputed from the loaded knowledge file.
 The assessor prompt's knowledge projection binds the same identity and digest.
 A profile-added criterion must stay in its framework parent's decision family,
@@ -141,6 +143,11 @@ bind distinct source and sanitized digests plus transform evidence while
 retaining no raw replay. Accepted-outcome populations use the closed
 input-to-routing, routing-to-candidate, and candidate-to-accepted-outcome edge
 set; incomplete joins always withhold metrics.
+
+Decision-family case polarity and adversarial attack class are part of the
+checker-owned oracle binding. Replacing a positive anchor set with a recognized
+negative set, or swapping an attack-class label while retaining a recognized
+payload, is rejected even when declared and observed labels are resealed.
 
 ## Component Responsibility
 

@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `engineering-rubric-evaluation-owners`
 - Predecessor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
 - Successor phase: `phase-50-independent-validation-and-report-only-adoption`
@@ -36,6 +36,10 @@ freeze an immutable report-only candidate for independent validation.
 
 ## Owned Scope
 
+- bind every decision-family positive, negative, and ambiguous label to the
+  exact checker-owned anchor-set semantics for that family;
+- bind every prompt-injection and session, workspace, or role-authority attack
+  class to its checker-owned payload class; a label swap is a failed case;
 - execute every decision family and component class against named case strata;
 - bind every case to a closed synthetic input, canonical input digest,
   deterministic evaluator, observed result, expected oracle, and agreement;

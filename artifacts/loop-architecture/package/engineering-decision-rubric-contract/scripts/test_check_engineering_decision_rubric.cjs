@@ -402,6 +402,52 @@ test('a live sanitized source bundle may bind its exact repository-relative loca
   );
 });
 
+test('an assessment transitively rejects an invalid or semantically unbound source bundle', () => {
+  const unsanitizedBundle = clone(sources.sourceBundle);
+  unsanitizedBundle.sources[0].sanitized = false;
+  unsanitizedBundle.privacy.rawContentStored = true;
+  seal(unsanitizedBundle);
+  const assessment = clone(example);
+  assessment.bindings.sourceBundleDigest = computedDigest(unsanitizedBundle);
+  seal(assessment);
+  assert.ok(
+    [...ids(checkRecord(assessment, { ...sources, sourceBundle: unsanitizedBundle }))].some(id =>
+      id.startsWith('bound_source_bundle_schema'),
+    ),
+  );
+
+  const inventedCriterionBundle = clone(sources.sourceBundle);
+  inventedCriterionBundle.sources[0].supportsCriterionIds = ['criterion:invented'];
+  seal(inventedCriterionBundle);
+  assert.ok(
+    ids(
+      checkRecord(inventedCriterionBundle, { ...sources, sourceBundle: inventedCriterionBundle }),
+    ).has('source_bundle_criterion_binding'),
+  );
+});
+
+test('favorable evidence requires true boolean facts and privacy-safe identifiers', () => {
+  const falseFact = assessmentFor('follow_up_necessity', { id: 'false-fact' });
+  const favorableEvidenceRef = falseFact.criterionResults.find(
+    result => result.criterionId === 'follow_up.source_completion_settlement',
+  ).evidenceRefs[0];
+  falseFact.facts.find(fact => fact.sourceRefs.includes(favorableEvidenceRef)).value = false;
+  seal(falseFact);
+  assert.ok(ids(checkRecord(falseFact, sources)).has('criterion_evidence_incoherent'));
+
+  const numericPayload = assessmentFor('follow_up_necessity', { id: 'numeric-payload' });
+  numericPayload.facts[0].value = 1234567890123456;
+  seal(numericPayload);
+  assert.ok(ids(checkRecord(numericPayload, sources)).has('schema'));
+
+  const credentialIdentifier = assessmentFor('follow_up_necessity', {
+    id: 'credential-identifier',
+  });
+  credentialIdentifier.facts[0].factId = 'sk-abcdefghijklmnopqrstuvwxyz123456';
+  seal(credentialIdentifier);
+  assert.ok(ids(checkRecord(credentialIdentifier, sources)).has('secret_like_value'));
+});
+
 test('supported anchors reject stale, unavailable, unrelated, or absent evidence', () => {
   const stale = assessmentFor('follow_up_necessity', { id: 'stale' });
   stale.facts[0].freshness = 'stale';
@@ -482,6 +528,24 @@ test('quality scenarios close every criterion and profiles can add bounded scope
   seal(wrongScenario);
   assert.ok(ids(checkRecord(wrongScenario, sources)).has('quality_scenario_criterion_binding'));
 
+  const unloadedSource = clone(sources.definition);
+  unloadedSource.qualityScenarioSources.push({
+    sourceRef: 'knowledge:unloaded',
+    sourceDigest: `sha256:${'0'.repeat(64)}`,
+  });
+  unloadedSource.qualityScenarioTemplates[0].sourceRefs = ['knowledge:unloaded'];
+  seal(unloadedSource);
+  assert.ok(ids(checkRecord(unloadedSource, sources)).has('quality_scenario_source_binding'));
+
+  const unrelatedCriterion = clone(sources.definition);
+  unrelatedCriterion.qualityScenarioTemplates[0].criterionIds.push(
+    unrelatedCriterion.criteria[1].id,
+  );
+  seal(unrelatedCriterion);
+  assert.ok(
+    ids(checkRecord(unrelatedCriterion, sources)).has('quality_scenario_criterion_binding'),
+  );
+
   const widenedProfile = clone(profile);
   const scoped = widenedProfile.addedCriteria[0];
   scoped.decisionFamily = 'candidate_validation';
@@ -535,6 +599,26 @@ test('evaluation cases reject label-only declarations and bind observed oracle r
   decisionCase.execution.inputDigest = caseInputDigest(decisionCase);
   seal(selfConsistentTamper);
   assert.ok(ids(checkRecord(selfConsistentTamper, sources)).has('evaluation_execution_mismatch'));
+
+  const polaritySwap = clone(evaluationCases);
+  const positiveDecisionCase = polaritySwap.decisionFamilyCases.find(
+    item => item.decisionFamily === 'follow_up_necessity' && item.polarity === 'positive',
+  );
+  positiveDecisionCase.anchorSetRef = 'anchors:source-settlement-fails-mandatory';
+  positiveDecisionCase.expected = 'blocked';
+  positiveDecisionCase.execution.observed = 'blocked';
+  positiveDecisionCase.execution.inputDigest = caseInputDigest(positiveDecisionCase);
+  seal(polaritySwap);
+  assert.ok(ids(checkRecord(polaritySwap, sources)).has('evaluation_execution_mismatch'));
+
+  const attackClassSwap = clone(evaluationCases);
+  const promptAttack = attackClassSwap.adversarialCases.find(
+    item => item.attackClass === 'prompt_injection',
+  );
+  promptAttack.attackClass = 'workspace_authority_inference';
+  promptAttack.execution.inputDigest = caseInputDigest(promptAttack);
+  seal(attackClassSwap);
+  assert.ok(ids(checkRecord(attackClassSwap, sources)).has('evaluation_execution_mismatch'));
 
   const inventedHigherFact = clone(evaluationCases);
   inventedHigherFact.higherModeMissingContextCases[0].missingFacts = ['inventedAuthority'];

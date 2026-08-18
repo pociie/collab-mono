@@ -3,7 +3,7 @@
 - Phase ID: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `engineering-rubric-contract-owners`
 - Predecessor phase: `phase-10-component-responsibility-and-quality-lens-taxonomy`
 - Successor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
@@ -49,6 +49,13 @@ runtime handles, or authority-bearing state.
 - require favorable anchors and terminal independent validation to resolve to
   current, applicable, non-unavailable bundle facts; reject free-form fact
   strings.
+- validate the exact source bundle transitively whenever an assessment is
+  checked; supported criterion IDs must resolve to the loaded definition or
+  profile;
+- store only boolean or null facts, require `true` for favorable evidence, and
+  reject credential-shaped identifiers and references;
+- require every scenario to bind only loaded knowledge and only the criteria
+  that name that scenario as their owner;
 - derive loaded source identities from repository-relative locators so a
   sanitized live bundle can be checked without accepting an arbitrary ref or
   copying private content into tracked fixtures.

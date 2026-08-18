@@ -8,11 +8,11 @@
   "runtimeChangesProhibited": true,
   "rubricAssessment": {
     "rubricRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
-    "rubricDigest": "sha256:5dfc26566835d0690aaf80911b37be74adfa068a9aa77ed2ba855c9c43199d22",
+    "rubricDigest": "sha256:40a837e46bafa801686a9730763ed4d2e23f84add4a40d08f585432e8fb67513",
     "profileRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json",
-    "profileDigest": "sha256:3e3f75d474668b629123511b2ae60c58c0ae12aad7eb9a212bfa8d2fb3a6c690",
+    "profileDigest": "sha256:0c7add4a1cbcb979f8ccc304c83a21dd8123f32cc0177ca098a0f5cb1373e461",
     "assessmentRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json",
-    "assessmentDigest": "sha256:38352e802918a9549f6766116cf3ff3b9b2e6a12baf706030877a695693f56d8",
+    "assessmentDigest": "sha256:5b54a977179875cf6dd9117d3d923ddbd1f2d0ed5f7190c090ad3ee171722d9d",
     "outcome": "eligible_for_separate_selection",
     "valid": true,
     "authorityEffect": "none"
@@ -75,6 +75,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:34be0edc912f78027dd26409a88614a3f71ec4b7a6c91c2e099061bc6a6719e1"
+    "digest": "sha256:0ffd9abed10cd7999696371509761d8b03c28598ec33b0bad8cabe195d6ad944"
   }
 }

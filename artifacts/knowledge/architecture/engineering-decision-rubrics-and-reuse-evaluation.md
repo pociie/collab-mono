@@ -122,9 +122,10 @@ completion. A successor candidate must demonstrate all of these controls:
   current evidence cannot be substituted for relevant evidence;
 - require validator identity and coherent evidence for accepted or rejected
   independent validation;
-- restrict fact values to typed primitives or bounded codes; prompt content,
-  transcripts, identities, secrets, and session material must never be stored
-  through a generic string;
+- restrict fact values to boolean or null presence assertions, require `true`
+  for favorable evidence, and keep bounded codes in credential-safe refs;
+  prompt content, transcripts, identities, secrets, and session material must
+  never be stored through a generic scalar carrier;
 - represent every quality scenario and scoped criterion as a closed,
   source-bound structure;
 - bind scenarios back to their criterion IDs and keep scoped criteria inside
@@ -139,10 +140,11 @@ completion. A successor candidate must demonstrate all of these controls:
   loaded repository-relative path and its canonical digest matches.
 
 Passing declared fixtures is insufficient when these semantic probes fail.
-The first corrected candidate also proved that a typed string prefix and a
-self-consistent expected/observed edit were insufficient privacy and oracle
-boundaries; the next revision removes string fact values and separates the
-oracle from the declared expectation.
+Successive corrected candidates proved that typed string or numeric carriers,
+favorable `false` facts, and self-consistent expected/observed edits were
+insufficient privacy, polarity, and oracle boundaries. The current revision
+uses boolean/null facts, validates source bundles transitively, and binds
+fixture class labels to checker-owned semantics.
 Conversely, deterministic contract simulations remain non-model-backed and do
 not establish representative population fitness, owner acceptance, promotion,
 or runtime readiness.

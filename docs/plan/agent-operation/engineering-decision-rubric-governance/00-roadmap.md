@@ -2,7 +2,7 @@
 
 - Plan ID: `engineering-decision-rubric-governance`
 - Plan status: `planned`
-- Roadmap revision: `3`
+- Roadmap revision: `4`
 - Owner: `engineering-rubric-governance-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Selection policy: `separate_plan_selection_and_readiness`
@@ -44,6 +44,15 @@ exact repository-relative live source-bundle binding for later HITL work.
 It also binds source evidence roles to criterion IDs, binds each scenario back
 to its criteria, and prevents scoped criteria from crossing the parent family,
 scenario, criticality, or hard-gate boundary.
+
+Revision 4 responds to the independent rejection of candidate
+`38f8c9b952535792c77221140aa46bc80fb1a911`. It transitively validates the
+exact bound source bundle, closes its supported-criterion vocabulary, permits
+only boolean or null facts, requires `true` polarity for favorable evidence,
+rejects credential-shaped identifiers, closes every quality scenario over the
+loaded knowledge source and its owning criteria, and binds decision-family
+polarity and adversarial attack class to checker-owned fixture semantics. The
+rejected candidate and its passing declared tests grant no transition effect.
 
 ## Decision Layers
 

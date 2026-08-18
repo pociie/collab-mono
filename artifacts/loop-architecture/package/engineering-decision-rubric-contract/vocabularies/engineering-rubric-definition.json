@@ -47,7 +47,7 @@
   "qualityScenarioSources": [
     {
       "sourceRef": "knowledge:architecture:engineering-decision-rubrics-reuse",
-      "sourceDigest": "sha256:fe8fa78fd23bded956ff426852e8dd1ce7fb4aa16fdc571d960c5aeee29f67a5"
+      "sourceDigest": "sha256:a63ea0798da1b68ca6f0c8ec7838e1c5442359061177643e8fd9585b8b1e8c50"
     }
   ],
   "qualityScenarioTemplates": [
@@ -530,6 +530,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:5dfc26566835d0690aaf80911b37be74adfa068a9aa77ed2ba855c9c43199d22"
+    "digest": "sha256:40a837e46bafa801686a9730763ed4d2e23f84add4a40d08f585432e8fb67513"
   }
 }

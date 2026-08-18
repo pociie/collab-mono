@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-independent-validation-and-report-only-adoption`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Owner: `engineering-rubric-acceptance-handoff-owners`
 - Predecessor phase: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Successor phase: `none`
@@ -36,6 +36,10 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
 - higher-mode fact names, metamorphic transform receipts, sanitized replay
   receipts, and accepted-outcome join edges are closed before a fresh
   independent review.
+- all four revision-3 findings are covered by changed fingerprints and
+  regressions: transitive source-bundle validation, privacy-safe fact polarity,
+  closed scenario provenance/ownership, and semantic polarity/attack-class
+  label binding.
 
 ## Inputs And Evidence
 
@@ -54,6 +58,10 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
   cases, retirement reachability, knowledge-bound scenarios, bounded scoped
   criteria, higher-mode fact names, metamorphic receipts, sanitized replay,
   and accepted-outcome joins;
+- reseal an invalid source bundle under a valid assessment, use false or
+  encoded fact channels, add unloaded scenario sources or unrelated criteria,
+  and swap decision polarity or attack-class labels; every mutation must be
+  rejected by the fresh candidate;
 - independently review framework responsibility, architecture quality,
   authority/privacy, AI evaluation, reuse, population, and join boundaries;
 - classify accepted, rejected, deferred, unresolved, dissenting, and

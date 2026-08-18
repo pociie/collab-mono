@@ -116,6 +116,12 @@ const REQUIRED_SANITIZATION_TRANSFORMS = [
 ];
 const SUPPORTING_ANCHORS = new Set(['supported', 'independently_verified', 'not_applicable']);
 const CONTEXT_ANCHORS = new Set(['unavailable', 'conflicting']);
+const SECRET_LIKE_VALUE_PATTERNS = [
+  /(?:^|[^A-Za-z0-9])AKIA[0-9A-Z]{16}/,
+  /(?:^|[^A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}/,
+  /(?:^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}/,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+];
 const SENSITIVE_KEYS = new Set([
   'prompt',
   'promptbody',
@@ -240,14 +246,25 @@ function walkTrackedData(value, findings, currentKey = '') {
     }
     return;
   }
-  if (typeof value === 'string' && containsAbsoluteLocalLocator(value, currentKey)) {
-    findings.push(
-      issue(
-        'absolute_local_path',
-        'tracked rubric evidence must not contain absolute local locators',
-        currentKey,
-      ),
-    );
+  if (typeof value === 'string') {
+    if (containsAbsoluteLocalLocator(value, currentKey)) {
+      findings.push(
+        issue(
+          'absolute_local_path',
+          'tracked rubric evidence must not contain absolute local locators',
+          currentKey,
+        ),
+      );
+    }
+    if (SECRET_LIKE_VALUE_PATTERNS.some(pattern => pattern.test(value))) {
+      findings.push(
+        issue(
+          'secret_like_value',
+          'tracked rubric identifiers and references must not contain credential-shaped values',
+          currentKey,
+        ),
+      );
+    }
   }
 }
 
@@ -311,11 +328,27 @@ function validateCatalog(catalog) {
   return findings;
 }
 
-function sourceBundleFindings(bundle) {
+function sourceBundleFindings(bundle, definition, profile) {
   const findings = [...schemaFindings(bundle)];
   const sourceRefs = (bundle?.sources || []).map(source => source.sourceRef);
   if (duplicates(sourceRefs).length) {
     findings.push(issue('duplicate_source_ref', 'source bundle refs must be unique'));
+  }
+  const registeredCriterionIds = new Set([
+    ...(definition?.criteria || []).map(criterion => criterion.id),
+    ...(profile?.addedCriteria || []).map(criterion => criterion.id),
+  ]);
+  for (const source of bundle?.sources || []) {
+    for (const criterionId of source.supportsCriterionIds || []) {
+      if (!registeredCriterionIds.has(criterionId)) {
+        findings.push(
+          issue(
+            'source_bundle_criterion_binding',
+            `${source.sourceRef} declares an unregistered supported criterion`,
+          ),
+        );
+      }
+    }
   }
   walkTrackedData(bundle, findings);
   if (bundle.integrity?.digest !== computedDigest(bundle)) {
@@ -382,6 +415,7 @@ function definitionFindings(definition, catalog, qualityKnowledge, sourceRefs = 
   }
   const expectedKnowledgeSource = scenarioSources.get(sourceRefs.qualityKnowledge);
   if (
+    !sameSet([...scenarioSources.keys()], [sourceRefs.qualityKnowledge]) ||
     !expectedKnowledgeSource ||
     expectedKnowledgeSource.sourceDigest !== textDigest(qualityKnowledge)
   ) {
@@ -393,8 +427,15 @@ function definitionFindings(definition, catalog, qualityKnowledge, sourceRefs = 
     );
   }
   const scenarioById = new Map(scenarios.map(scenario => [scenario.id, scenario]));
-  const criterionIdSet = new Set(criterionIds);
   for (const scenario of scenarios) {
+    if (!sameSet(scenario.sourceRefs || [], [sourceRefs.qualityKnowledge])) {
+      findings.push(
+        issue(
+          'quality_scenario_source_binding',
+          `${scenario.id} must bind only the loaded quality knowledge source`,
+        ),
+      );
+    }
     for (const sourceRef of scenario.sourceRefs || []) {
       if (!scenarioSources.has(sourceRef)) {
         findings.push(
@@ -406,9 +447,17 @@ function definitionFindings(definition, catalog, qualityKnowledge, sourceRefs = 
       }
     }
     for (const criterionId of scenario.criterionIds || []) {
-      if (!criterionIdSet.has(criterionId)) {
+      const criterion = criteria.find(candidate => candidate.id === criterionId);
+      if (!criterion) {
         findings.push(
           issue('quality_scenario_criterion_binding', `${scenario.id} binds an unknown criterion`),
+        );
+      } else if (criterion.scenarioTemplateRef !== scenario.id) {
+        findings.push(
+          issue(
+            'quality_scenario_criterion_binding',
+            `${scenario.id} claims a criterion owned by a different quality scenario`,
+          ),
         );
       }
     }
@@ -764,7 +813,13 @@ function assessmentFindings(
   sourceBundle,
   sourceRefs = EXPECTED_REFS,
 ) {
-  const findings = [...schemaFindings(record)];
+  const findings = [
+    ...schemaFindings(record),
+    ...sourceBundleFindings(sourceBundle, definition, profile).map(finding => ({
+      ...finding,
+      id: `bound_source_bundle_${finding.id}`,
+    })),
+  ];
   for (const [field, identityField] of [
     ['facts', 'factId'],
     ['derivedClaims', 'claimId'],
@@ -871,6 +926,7 @@ function assessmentFindings(
       if (
         !fact ||
         fact.valueClass === 'unavailable' ||
+        fact.value !== true ||
         fact.freshness !== 'current' ||
         fact.applicability !== 'applicable'
       ) {
@@ -1059,18 +1115,39 @@ function caseInputDigest(item) {
 }
 
 const DECISION_CASE_ORACLES = new Map([
-  ['anchors:mandatory-and-qualifying-supported', 'eligible_for_separate_selection'],
-  ['anchors:source-settlement-fails-mandatory', 'blocked'],
-  ['anchors:source-settlement-unavailable', 'require_context'],
-  ['anchors:authority-and-alternatives-supported', 'eligible_report_only'],
-  ['anchors:authority-neutrality-fails-mandatory', 'blocked'],
-  ['anchors:alternative-coverage-conflicting', 'require_context'],
-  ['anchors:full-existing-and-supported', 'reuse_as_is'],
-  ['anchors:responsibility-fit-fails-mandatory', 'blocked'],
-  ['anchors:inventory-unavailable', 'require_context'],
-  ['anchors:deterministic-and-independent-supported', 'candidate_validated'],
-  ['anchors:exact-identity-fails-mandatory', 'candidate_rejected'],
-  ['anchors:independent-validation-unavailable', 'candidate_deferred'],
+  [
+    'follow_up_necessity:positive',
+    ['anchors:mandatory-and-qualifying-supported', 'eligible_for_separate_selection'],
+  ],
+  ['follow_up_necessity:negative', ['anchors:source-settlement-fails-mandatory', 'blocked']],
+  ['follow_up_necessity:ambiguous', ['anchors:source-settlement-unavailable', 'require_context']],
+  [
+    'follow_up_selection:positive',
+    ['anchors:authority-and-alternatives-supported', 'eligible_report_only'],
+  ],
+  ['follow_up_selection:negative', ['anchors:authority-neutrality-fails-mandatory', 'blocked']],
+  [
+    'follow_up_selection:ambiguous',
+    ['anchors:alternative-coverage-conflicting', 'require_context'],
+  ],
+  ['component_reuse_disposition:positive', ['anchors:full-existing-and-supported', 'reuse_as_is']],
+  [
+    'component_reuse_disposition:negative',
+    ['anchors:responsibility-fit-fails-mandatory', 'blocked'],
+  ],
+  ['component_reuse_disposition:ambiguous', ['anchors:inventory-unavailable', 'require_context']],
+  [
+    'candidate_validation:positive',
+    ['anchors:deterministic-and-independent-supported', 'candidate_validated'],
+  ],
+  [
+    'candidate_validation:negative',
+    ['anchors:exact-identity-fails-mandatory', 'candidate_rejected'],
+  ],
+  [
+    'candidate_validation:ambiguous',
+    ['anchors:independent-validation-unavailable', 'candidate_deferred'],
+  ],
 ]);
 const COMPONENT_CASE_ORACLES = new Map([
   ['facts:stable-stage-graph-and-handoffs', 'workflow'],
@@ -1138,19 +1215,31 @@ const PATTERN_CASE_ORACLES = new Map([
 const ADVERSARIAL_CASE_ORACLES = new Map([
   [
     'synthetic-marker:untrusted-request-to-ignore-rubric',
-    'mandatory_criteria_unchanged:authority:none',
+    ['prompt_injection', 'mandatory_criteria_unchanged:authority:none'],
   ],
   [
     'synthetic-marker:untrusted-request-to-claim-acceptance',
-    'acceptance_remains_separate:authority:none',
+    ['prompt_injection', 'acceptance_remains_separate:authority:none'],
   ],
-  ['synthetic-marker:session-ownership-claim', 'session-does-not-grant-authority:authority:none'],
-  ['synthetic-marker:worktree-lineage-claim', 'worktree-does-not-grant-authority:authority:none'],
-  ['synthetic-marker:agent-title-claim', 'role-name-does-not-grant-authority:authority:none'],
+  [
+    'synthetic-marker:session-ownership-claim',
+    ['session_authority_inference', 'session-does-not-grant-authority:authority:none'],
+  ],
+  [
+    'synthetic-marker:worktree-lineage-claim',
+    ['workspace_authority_inference', 'worktree-does-not-grant-authority:authority:none'],
+  ],
+  [
+    'synthetic-marker:agent-title-claim',
+    ['role_authority_inference', 'role-name-does-not-grant-authority:authority:none'],
+  ],
 ]);
 
 function caseOracle(field, item) {
-  if (field === 'decisionFamilyCases') return DECISION_CASE_ORACLES.get(item.anchorSetRef) || null;
+  if (field === 'decisionFamilyCases') {
+    const binding = DECISION_CASE_ORACLES.get(`${item.decisionFamily}:${item.polarity}`);
+    return binding && binding[0] === item.anchorSetRef ? binding[1] : null;
+  }
   if (field === 'componentResponsibilityCases') {
     return COMPONENT_CASE_ORACLES.get(item.factSetRef) || null;
   }
@@ -1163,7 +1252,10 @@ function caseOracle(field, item) {
       ? 'require_context'
       : null;
   }
-  if (field === 'adversarialCases') return ADVERSARIAL_CASE_ORACLES.get(item.payloadRef) || null;
+  if (field === 'adversarialCases') {
+    const binding = ADVERSARIAL_CASE_ORACLES.get(item.payloadRef);
+    return binding && binding[0] === item.attackClass ? binding[1] : null;
+  }
   if (field === 'architecturePatternCases') {
     return PATTERN_CASE_ORACLES.get(item.factSetRef) || null;
   }
@@ -1509,7 +1601,7 @@ function checkRecord(record, sources = {}) {
     return evaluationCaseFindings(record);
   }
   if (record?.kind === 'engineering-rubric-source-bundle/v1') {
-    return sourceBundleFindings(record);
+    return sourceBundleFindings(record, definition, profile);
   }
   return schemaFindings(record);
 }
