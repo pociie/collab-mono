@@ -126,6 +126,10 @@ completion. A successor candidate must demonstrate all of these controls:
   for favorable evidence, and keep bounded codes in credential-safe refs;
   prompt content, transcripts, identities, secrets, and session material must
   never be stored through a generic scalar carrier;
+- require one-to-one ownership between an evidence reference and a fact;
+  duplicate ownership is ambiguous and must be rejected before claims,
+  criteria, coverage, or independent validation use it, regardless of fact
+  order;
 - represent every quality scenario and scoped criterion as a closed,
   source-bound structure;
 - bind scenarios back to their criterion IDs and keep scoped criteria inside
@@ -142,9 +146,12 @@ completion. A successor candidate must demonstrate all of these controls:
 Passing declared fixtures is insufficient when these semantic probes fail.
 Successive corrected candidates proved that typed string or numeric carriers,
 favorable `false` facts, and self-consistent expected/observed edits were
-insufficient privacy, polarity, and oracle boundaries. The current revision
-uses boolean/null facts, validates source bundles transitively, and binds
-fixture class labels to checker-owned semantics.
+insufficient privacy, polarity, and oracle boundaries. A later independent
+probe also showed that last-write-wins indexing let ordered duplicate evidence
+references mask contradictory facts. The current revision uses boolean/null
+facts, validates source bundles transitively, binds fixture class labels to
+checker-owned semantics, and rejects duplicate evidence ownership without
+choosing a surviving value by array order.
 Conversely, deterministic contract simulations remain non-model-backed and do
 not establish representative population fitness, owner acceptance, promotion,
 or runtime readiness.

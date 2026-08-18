@@ -2,7 +2,7 @@
 
 - Plan ID: `engineering-decision-rubric-governance`
 - Plan status: `planned`
-- Roadmap revision: `4`
+- Roadmap revision: `5`
 - Owner: `engineering-rubric-governance-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Selection policy: `separate_plan_selection_and_readiness`
@@ -53,6 +53,14 @@ rejects credential-shaped identifiers, closes every quality scenario over the
 loaded knowledge source and its owning criteria, and binds decision-family
 polarity and adversarial attack class to checker-owned fixture semantics. The
 rejected candidate and its passing declared tests grant no transition effect.
+
+Revision 5 responds to the independent rejection of candidate
+`8c1fa4f972d53354a7a905e097ea6de8ed48ac5f`. It prohibits more than one fact
+from owning the same evidence reference, treats duplicate ownership as
+ambiguous rather than applying last-write-wins, and requires forward and
+reversed contradictory-fact regressions to produce the same rejection. The
+rejected candidate and its otherwise passing 66-case mutation matrix grant no
+transition effect.
 
 ## Decision Layers
 
@@ -211,6 +219,8 @@ Prohibited surfaces and effects are:
 - every supported or independently verified anchor resolves to current,
   applicable, non-unavailable facts, and terminal independent validation binds
   a validator and evidence;
+- every evidence reference resolves to exactly one fact; duplicate ownership
+  is rejected without selecting a value by array order;
 - framework mandatory criteria and local specialization rules are explicit;
 - follow-up necessity, selection, component reuse, and candidate validation
   remain separate;

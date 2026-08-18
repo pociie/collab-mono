@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-independent-validation-and-report-only-adoption`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Owner: `engineering-rubric-acceptance-handoff-owners`
 - Predecessor phase: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Successor phase: `none`
@@ -40,6 +40,9 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
   regressions: transitive source-bundle validation, privacy-safe fact polarity,
   closed scenario provenance/ownership, and semantic polarity/attack-class
   label binding.
+- the revision-4 order-sensitivity finding is covered by a changed fingerprint
+  and forward/reversed duplicate-evidence regressions; both orders must reject
+  and neither may supply favorable or terminal-validation evidence.
 
 ## Inputs And Evidence
 
@@ -62,6 +65,9 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
   encoded fact channels, add unloaded scenario sources or unrelated criteria,
   and swap decision polarity or attack-class labels; every mutation must be
   rejected by the fresh candidate;
+- duplicate a fact evidence reference with contradictory values, permute the
+  facts, and require the same duplicate-ownership and incoherent-evidence
+  rejection in both orders;
 - independently review framework responsibility, architecture quality,
   authority/privacy, AI evaluation, reuse, population, and join boundaries;
 - classify accepted, rejected, deferred, unresolved, dissenting, and

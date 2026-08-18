@@ -14,13 +14,13 @@
   },
   "bindings": {
     "rubricRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
-    "rubricDigest": "sha256:40a837e46bafa801686a9730763ed4d2e23f84add4a40d08f585432e8fb67513",
+    "rubricDigest": "sha256:c91a3b0e769b367e776b30b8790ba7b3850780a31305c3463e4cc749925ea07f",
     "profileRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json",
-    "profileDigest": "sha256:0c7add4a1cbcb979f8ccc304c83a21dd8123f32cc0177ca098a0f5cb1373e461",
+    "profileDigest": "sha256:b18a830d32f31b153fa297b6b854d9074fd5e69a54b9871e3cb8a486ab825769",
     "componentCatalogRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/component-responsibility-catalog.json",
     "componentCatalogDigest": "sha256:0b47c991db9346d90c3c00d5c516bac6813f1d5c7f6a481eba9d4ad31ee9f1d9",
     "promptContractRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json",
-    "promptContractDigest": "sha256:22a7f48f932d0ca0e855b8c5b22b52f542f51ba6510354700e71d3e018217152",
+    "promptContractDigest": "sha256:b9164ae5c49bdd41e541824117d8099cd962506e85069ea6cb76d9ecc42effc1",
     "sourceBundleRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-source-bundle.example.json",
     "sourceBundleDigest": "sha256:c093706be90aaba2d928215b70b442e86adeee53124b28236dcb5f0e3fb22e11"
   },
@@ -229,6 +229,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:5b54a977179875cf6dd9117d3d923ddbd1f2d0ed5f7190c090ad3ee171722d9d"
+    "digest": "sha256:4bf077614e67e0046e1e05857a5829768644cf75e07f74ac7da5c7afaabfca5e"
   }
 }

@@ -114,6 +114,10 @@ anchor cannot cite an arbitrary ref: its evidence must resolve to a current,
 applicable, non-unavailable fact whose metadata agrees with that exact bundle.
 The bundle also names each source's evidence role and supported criterion IDs,
 so swapping in unrelated but current evidence is rejected.
+Each evidence reference may be owned by exactly one fact. Duplicate ownership
+is treated as ambiguous and rejected before evidence can support a claim,
+criterion, coverage result, or independent-validation disposition; fact order
+therefore cannot select which contradictory value survives.
 Terminal independent validation additionally requires both a validator ref and
 coherent evidence. Prompt specialization uses a non-circular profile projection
 digest that excludes the prompt digest while the profile separately binds the

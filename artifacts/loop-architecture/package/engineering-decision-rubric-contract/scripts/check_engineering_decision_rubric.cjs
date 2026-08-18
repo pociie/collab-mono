@@ -887,6 +887,7 @@ function assessmentFindings(
     (sourceBundle.sources || []).map(source => [source.sourceRef, source]),
   );
   const factsByEvidenceRef = new Map();
+  const factsGroupedByEvidenceRef = new Map();
   for (const fact of record.facts || []) {
     for (const sourceRef of fact.sourceRefs || []) {
       const bundled = bundledSources.get(sourceRef);
@@ -911,8 +912,28 @@ function assessmentFindings(
           ),
         );
       }
-      factsByEvidenceRef.set(sourceRef, fact);
+      const groupedFacts = factsGroupedByEvidenceRef.get(sourceRef) || [];
+      groupedFacts.push(fact);
+      factsGroupedByEvidenceRef.set(sourceRef, groupedFacts);
     }
+  }
+  const ambiguousEvidenceRefs = new Set();
+  for (const [sourceRef, groupedFacts] of factsGroupedByEvidenceRef) {
+    if (groupedFacts.length > 1) {
+      ambiguousEvidenceRefs.add(sourceRef);
+      findings.push(
+        issue(
+          'duplicate_fact_evidence_ref',
+          `${sourceRef} is cited by multiple facts: ${groupedFacts
+            .map(fact => fact.factId)
+            .sort()
+            .join(', ')}`,
+          'facts',
+        ),
+      );
+      continue;
+    }
+    factsByEvidenceRef.set(sourceRef, groupedFacts[0]);
   }
   const requireCurrentEvidence = (
     evidenceRefs,
@@ -921,7 +942,9 @@ function assessmentFindings(
     { criterionId = null, role = null } = {},
   ) => {
     for (const evidenceRef of evidenceRefs || []) {
-      const fact = factsByEvidenceRef.get(evidenceRef);
+      const fact = ambiguousEvidenceRefs.has(evidenceRef)
+        ? null
+        : factsByEvidenceRef.get(evidenceRef);
       const bundled = bundledSources.get(evidenceRef);
       if (
         !fact ||

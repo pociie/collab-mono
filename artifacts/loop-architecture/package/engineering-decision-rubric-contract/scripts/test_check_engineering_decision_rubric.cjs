@@ -193,6 +193,47 @@ test('duplicate evidence identities and inverted validity windows are rejected',
   assert.ok(ids(checkRecord(inverted, sources)).has('invalid_validity_window'));
 });
 
+test('duplicate fact evidence references are rejected without order-sensitive masking', () => {
+  for (const family of ['follow_up_necessity', 'candidate_validation']) {
+    const record = assessmentFor(family, {
+      id: `duplicate-ref-${family}`,
+      independentStatus: family === 'candidate_validation' ? 'accepted' : undefined,
+    });
+    const evidenceRef =
+      family === 'candidate_validation'
+        ? record.validation.independent.evidenceRefs[0]
+        : record.criterionResults[0].evidenceRefs[0];
+    const original = record.facts.find(fact => fact.sourceRefs.includes(evidenceRef));
+    const contradictory = {
+      ...clone(original),
+      factId: `${original.factId}-contradiction`,
+      value: false,
+    };
+    record.facts.push(contradictory);
+    seal(record);
+
+    const reversed = clone(record);
+    reversed.facts.reverse();
+    seal(reversed);
+
+    const normalized = candidate =>
+      checkRecord(candidate, sources)
+        .map(finding => `${finding.id}:${finding.path || ''}:${finding.message}`)
+        .sort();
+    const recordFindings = ids(checkRecord(record, sources));
+    assert.ok(recordFindings.has('duplicate_fact_evidence_ref'), family);
+    assert.deepEqual(normalized(record), normalized(reversed), family);
+    assert.ok(
+      [...recordFindings].some(id =>
+        ['criterion_evidence_incoherent', 'independent_validation_evidence_incoherent'].includes(
+          id,
+        ),
+      ),
+      family,
+    );
+  }
+});
+
 test('positive follow-up evidence is only eligible for separate selection', () => {
   const record = assessmentFor('follow_up_necessity');
   assert.equal(record.decision.outcome, 'eligible_for_separate_selection');

@@ -3,7 +3,7 @@
 - Phase ID: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Owner: `engineering-rubric-contract-owners`
 - Predecessor phase: `phase-10-component-responsibility-and-quality-lens-taxonomy`
 - Successor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
@@ -54,6 +54,8 @@ runtime handles, or authority-bearing state.
   profile;
 - store only boolean or null facts, require `true` for favorable evidence, and
   reject credential-shaped identifiers and references;
+- reject duplicate fact ownership of one evidence reference as ambiguous and
+  prevent fact order from choosing a surviving value;
 - require every scenario to bind only loaded knowledge and only the criteria
   that name that scenario as their owner;
 - derive loaded source identities from repository-relative locators so a
@@ -96,6 +98,8 @@ decision result, invalidation trigger, validation, and limitations.
 - facts and derived claims remain distinguishable and source-linked;
 - supported evidence, independent reviewer identity/evidence, and source
   metadata are coherent with the bound source bundle;
+- each evidence reference resolves to exactly one fact before it can support a
+  claim, criterion, coverage result, or independent validation;
 - every favorable criterion, derived claim, coverage claim, and independent
   validation cites a source declared for that exact semantic role;
 - changing a ref while retaining a digest fails, and the prompt/profile binding

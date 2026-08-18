@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Owner: `engineering-rubric-evaluation-owners`
 - Predecessor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
 - Successor phase: `phase-50-independent-validation-and-report-only-adoption`
@@ -50,6 +50,9 @@ freeze an immutable report-only candidate for independent validation.
 - test mandatory-failure precedence and suppress aggregate compensation;
 - test prompt injection and session/workspace/role/agent authority inference;
 - test order, wording, formatting, language, and context-placement invariance;
+- test contradictory facts that share one evidence reference in forward and
+  reversed order; both variants must reject duplicate ownership and expose the
+  same semantic findings;
 - bind metamorphic surface-change and semantic-equivalence digests to a named
   transform validator;
 - bind sanitized source and projection digests to transform evidence without
