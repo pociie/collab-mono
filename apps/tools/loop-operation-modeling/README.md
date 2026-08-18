@@ -44,10 +44,24 @@ No public runtime package export. The package has a closed root `exports` map
 and exposes only its private CLI and package-local build/test commands.
 
 The CLI accepts explicit files only. It never discovers a workspace, starts a
-watcher, or creates a language server:
+watcher, or creates a language server. Its agent-facing surface is:
 
 ```sh
 npm --prefix apps/tools/loop-operation-modeling run build
+npx --no-install collab-loop-model capabilities --json
+npx --no-install collab-loop-model graph inspect \
+  --portable \
+  --target-revision git-object:<exact-commit> \
+  apps/tools/loop-operation-modeling/test-fixtures/valid-plan.loopop \
+  apps/tools/loop-operation-modeling/test-fixtures/valid-phase.loopop \
+  --changed planDoc
+npx --no-install collab-loop-model phase evaluate \
+  --request path/to/phase-evaluation-request.json
+```
+
+The pre-subcommand graph form remains a raw local compatibility surface:
+
+```sh
 node apps/tools/loop-operation-modeling/dist/adapters/inbound/cli.js \
   apps/tools/loop-operation-modeling/test-fixtures/valid-plan.loopop \
   apps/tools/loop-operation-modeling/test-fixtures/valid-phase.loopop \
@@ -74,8 +88,9 @@ Framework-generated files are adapter-owned and reproducible.
 
 Explicit inputs are limited to 64 documents, 256 KiB UTF-8 per document, 4 MiB
 UTF-8 aggregate, and no more changed-document identifiers than admitted
-documents. The CLI checks file metadata before reading and the domain boundary
-checks materialized UTF-8 bytes again.
+documents. A phase request is limited to 64 KiB UTF-8. The CLI checks file
+metadata before reading and rechecks materialized UTF-8 bytes at the domain or
+request boundary.
 
 No Langium LSP module, filesystem workspace manager, watcher, actor runtime, or
 product-runtime entry is composed.

@@ -75,6 +75,7 @@ tool mutation.
 | `knowledge:tool:codex-cli`                   | `system` | current | Codex, CLI, exec, session, resume, workspace, agent                      | [Codex CLI capability profile](tools/codex-cli-capability-profile.md)                                           |
 | `knowledge:tool:git`                         | `system` | current | Git, commit, branch, worktree, remote, delivery                          | [Git capability profile](tools/git-capability-profile.md)                                                       |
 | `knowledge:tool:github`                      | `system` | current | GitHub, CLI, MCP, issue, pull-request, review, Actions, provider         | [GitHub provider, CLI, and MCP capability profile](tools/github-provider-cli-mcp-capability-profile.md)         |
+| `knowledge:tool:loop-operation-modeling-cli` | `system` | current | CLI, Langium, XState, loop-operation, document-graph, phase-candidate   | [Loop operation modeling CLI capability profile](tools/loop-operation-modeling-cli-capability-profile.md)       |
 
 ## Retrieval Rules
 

@@ -27,6 +27,10 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   and `artifacts/loop-architecture/package/prompt-engineering-contract/`; keep
   prompt bodies, private reasoning, transcripts, secrets, and runtime handles
   outside tracked artifacts.
+- After six-mode routing, route explicit `.loopop` graph or report-only phase-candidate
+  inspection through `knowledge:tool:loop-operation-modeling-cli` and
+  `artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/`; its
+  result grants no phase, authority, approval, acceptance, or settlement effect.
 - Route durable people, team, stewardship, and team-knowledge ownership through
   `docs/human-resources/**`; keep current work assignment out of those files.
 - Route work classification, scheduling, reconciliation, and per-work-item

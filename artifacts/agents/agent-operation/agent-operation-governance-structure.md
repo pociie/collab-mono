@@ -11,7 +11,8 @@ artifacts/agents/agent-operation/
 The package owns loop-aware agent roles and skills for context curation,
 Knowledge Projection binding, dynamic-agent composition and validation, safe
 shared-document publication, plan slicing, skill routing, issue execution
-orchestration, and incremental execution across loop packages. Its current
+orchestration, incremental execution, and report-only loop-model inspection
+across loop packages. Its current
 rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -29,6 +30,7 @@ artifacts/agents/agent-operation/
     knowledge-role-validator.yaml
     document-integration-owner.yaml
     execution-bottleneck-inspector.yaml
+    loop-operation-model-inspector.yaml
     plan-slicer.yaml
     skill-router.yaml
     work-orchestration-coordinator.yaml
@@ -37,6 +39,7 @@ artifacts/agents/agent-operation/
     context-engineering/
     planning-and-task-breakdown/
     incremental-implementation/
+    loop-operation-modeling-cli/
     task-assignment/
 ```
 
@@ -138,6 +141,10 @@ When this package is used:
 16. Audit every mapped profile against the core lifecycle and model/cost
     contract. Apply richer persona, knowledge, decision, dynamic-reuse or
     validation fields only as a complete responsibility-triggered bundle.
+17. Bind `loop-operation-model-inspector` only after six-mode routing, exact
+    target selection, and current tool-capability admission. It emits one
+    portable report and cannot build in a read-only lane, mutate phase state,
+    approve, accept, integrate, or settle its own result.
 
 ## Guardrails
 
@@ -166,6 +173,7 @@ Local skills guaranteed by this package:
 - [planning-and-task-breakdown](./skill/planning-and-task-breakdown/SKILL.md)
 - [incremental-implementation](./skill/incremental-implementation/SKILL.md)
 - [task-assignment](./skill/task-assignment/SKILL.md)
+- [loop-operation-modeling-cli](./skill/loop-operation-modeling-cli/SKILL.md)
 
 Skill-local operational references:
 
@@ -173,6 +181,8 @@ Skill-local operational references:
 - [Plan Writing Protocol](./skill/planning-and-task-breakdown/references/plan-writing-protocol.md)
 - [Feature Implementation Workflow](./skill/incremental-implementation/references/feature-implementation-workflow.md)
 - [Task Assignment Operation Protocol](./skill/task-assignment/references/operation-protocol.md)
+- [Loop Operation Modeling CLI Capability Contract](./skill/loop-operation-modeling-cli/references/cli-capability-contract.md)
+- [Loop Operation Modeling Report Interpretation](./skill/loop-operation-modeling-cli/references/report-interpretation.md)
 
 Common loop architecture references:
 

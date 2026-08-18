@@ -1,0 +1,4 @@
+interface:
+  display_name: "Loop Operation Modeling CLI"
+  short_description: "Inspect loop documents and phase candidates"
+  default_prompt: "Use $loop-operation-modeling-cli to inspect explicit loop-operation documents or evaluate a report-only phase candidate."

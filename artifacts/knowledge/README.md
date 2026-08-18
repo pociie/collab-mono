@@ -61,6 +61,7 @@ artifacts/knowledge/
 | Codex CLI, exec, JSONL events, workspace root, session resume                         | `knowledge:tool:codex-cli`                                        | selected execution mode, project operation view, and current help      |
 | Git history, branch, worktree, remote, commit, integration                            | `knowledge:tool:git`                                              | branch-operation governance and provider PR evidence                   |
 | GitHub repository, issue, PR, review, check, Actions, provider API or MCP             | `knowledge:tool:github`                                           | Git profile and GitHub issue/delivery governance                       |
+| `.loopop` graph, affected documents, pure phase candidate, report-only validation    | `knowledge:tool:loop-operation-modeling-cli`                       | six-mode route, exact target, and independent validation               |
 | external CLI/MCP selection, missing official docs, capability or version gap          | `knowledge:operation:external-tool-context-acquisition`           | selected tool profiles and project external-tool reference             |
 | external-tool automation level, hard gate, private envelope, receipts, atomicity      | `knowledge:operation:external-tool-consumer-adoption-levels`      | acquisition procedure, tool profiles, and project adoption options     |
 
