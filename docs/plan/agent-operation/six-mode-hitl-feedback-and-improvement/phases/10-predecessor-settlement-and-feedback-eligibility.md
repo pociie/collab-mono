@@ -3,7 +3,7 @@
 - Phase ID: `phase-10-predecessor-settlement-and-feedback-eligibility`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `six-mode-feedback-intake-owners`
 - Predecessor phase: `none`
 - Successor phase: `phase-20-question-set-privacy-and-decision-scope`
@@ -30,6 +30,9 @@ authority.
 - `six-mode-prompt-routing-agent-architecture/phase-10` remains independently
   accepted at its exact candidate with successor activation `none`, settled
   resources, and an unchanged runtime-integration hold;
+- its offline-evaluation projection remains exactly
+  `structural_skeleton` and retains every later-phase limitation; absence of a
+  complete corpus is an input condition, not a failed prerequisite;
 - the current scope-decision digest excludes
   `six-mode-non-runtime-readiness-and-review-hardening` as a prerequisite and
   evidence source;
@@ -63,8 +66,8 @@ authority.
   evidence/counterevidence, alternatives, limitations, validity, and checker
   result;
 - current registered component inventory and exact coverage comparison;
-- six-mode offline corpus, review coverage, observability scorecard, and
-  limitations;
+- six-mode structural skeleton, routing/review/observability contract
+  bindings, and explicit later-phase limitations;
 - worktree settlement, worktree-request coordination, execution supervision,
   and post-completion reconciliation evidence;
 - six-mode routing, prompt-design, HITL feedback, engineering operating model,
@@ -72,8 +75,8 @@ authority.
 
 ## Owned Scope
 
-- bind rubric-predecessor, six-mode source-baseline, and case-set identities and
-  digests;
+- bind rubric-predecessor, six-mode source-baseline, structural case-set, and
+  limitation identities and digests;
 - verify every preclassified gap as discoverable technical fact, user-owned
   fact, policy decision, residual-risk decision, or unavailable external
   evidence and reject route drift;
@@ -128,6 +131,8 @@ limitations, and wake conditions.
   exact transition;
 - the six-mode source baseline remains accepted, settled, report-only, and
   runtime-held at the exact bound candidate;
+- the structural skeleton is not represented as routing-corpus, review,
+  observation, final acceptance, or calibration evidence;
 - the excluded non-runtime hardening plan supplies no prerequisite,
   disposition, settlement, or acceptance fact;
 - the eligible route, separate plan-selection decision, and readiness decision
@@ -155,6 +160,10 @@ writer path/domain, sensitive evidence, absent gap owner, rubric/profile drift,
 missing activated criterion, unsupported AI inference, incomplete existing
 component discovery, or a mandatory failure represented as a comparative
 limitation.
+
+Also stop if Phase 10 imports a complete-corpus, scope-policy, review,
+settlement, or acceptance fact from the excluded hardening plan. The missing
+complete corpus is resolved only by this plan's Phase 40 candidate.
 
 ## HITL Conditions
 

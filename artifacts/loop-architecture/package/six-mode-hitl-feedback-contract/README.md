@@ -50,7 +50,9 @@ The feedback loop remains closed until all of these facts are exact:
   goals, and keeps successor activation at `none`;
 - a separate digest-bound decision selects this exact operation and roadmap,
   and guarded plan readiness accepts the exact Phase 10 revision;
-- the immutable offline evaluation and case-set revisions are bound;
+- the immutable accepted `structural_skeleton` evaluation and case-set
+  revision are bound with their explicit later-phase limitations; Phase 40,
+  not an excluded predecessor, owns the first complete offline candidate;
 - the user-feedback purpose, expected use, privacy notice, opt-out route, and
   impact timing are declared;
 - the question fingerprint has not already been answered, declined, deferred,

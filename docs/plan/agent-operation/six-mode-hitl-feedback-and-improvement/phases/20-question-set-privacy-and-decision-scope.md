@@ -3,7 +3,7 @@
 - Phase ID: `phase-20-question-set-privacy-and-decision-scope`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-hitl-request-contract-owners`
 - Predecessor phase: `phase-10-predecessor-settlement-and-feedback-eligibility`
 - Successor phase: `phase-30-bounded-hitl-response-and-decision-resolution`
@@ -27,7 +27,8 @@ rediscover technical or lifecycle evidence.
 ## Entry Gate
 
 - Phase 10 is completed and this exact revision is ready;
-- predecessor, case-set, eligibility, and scope-policy digests are unchanged;
+- predecessor structural-case-set, limitation, eligibility, and activation
+  scope-policy digests are unchanged;
 - the route's primary goal, impacted goals, expected candidate surface, and
   validation families remain exact;
 - every proposed question resolves to a user-owned or human-policy-owned gap;

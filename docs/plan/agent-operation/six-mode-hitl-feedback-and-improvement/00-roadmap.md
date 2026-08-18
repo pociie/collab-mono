@@ -2,7 +2,7 @@
 
 - Plan ID: `six-mode-hitl-feedback-and-improvement`
 - Plan status: `planned`
-- Roadmap revision: `2`
+- Roadmap revision: `3`
 - Owner: `six-mode-feedback-and-improvement-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Required predecessor: `engineering-decision-rubric-governance/phase-50`
@@ -130,8 +130,10 @@ Activation must bind:
   allowed-task list, and successor activation `none`;
 - a separate current plan-selection decision and guarded readiness decision for
   this exact roadmap and Phase 10 revision;
-- the source baseline's accepted offline evaluation, review coverage,
-  observability, and handoff candidate digests;
+- the source baseline's accepted structural skeleton, routing/review/
+  observability contract bindings, explicit later-phase limitations, and
+  handoff candidate digests; a complete offline corpus is not an entry
+  prerequisite;
 - the engineering-rubric producing worktree's settlement receipt and immutable
   contribution;
 - current routing, review, prompt-engineering, privacy, worktree, HITL, and
@@ -147,6 +149,13 @@ baseline drifts, its runtime hold is released, the route is absent, stale, or
 non-eligible, or the route is not followed by a separate plan-selection and
 readiness decision. State from the excluded non-runtime hardening plan does not
 open or close this gate.
+
+The accepted source baseline deliberately contains only
+`structural_skeleton` evidence. Phase 10 binds that limitation instead of
+pretending that Phase 20–50 corpus, review, observation, or acceptance evidence
+already exists. Phase 40 owns the first complete non-runtime candidate and a
+plan-owned scope policy. This plan must not import completion or scope-policy
+authority from the excluded hardening plan.
 
 ## Engineering Goal And Responsibility
 

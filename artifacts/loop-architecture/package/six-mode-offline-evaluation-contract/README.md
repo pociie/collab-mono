@@ -88,7 +88,7 @@ outcomes, or operational effectiveness.
 
 ## Relationships
 
-- [Selected supplemental roadmap](../../../../docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md)
+- [Selected HITL improvement roadmap](../../../../docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md)
 - [Pre-Route Workflow Resolution](../../core/pre-route-workflow-resolution.md)
 - [AI Execution Routing Policy](../ai-execution-routing-policy-catalog.json)
 - [Agent Review Architecture Contract](../agent-review-architecture-contract/README.md)
@@ -111,3 +111,9 @@ selection and readiness decision may run the HITL operation and use sanitized
 explicit feedback to propose one goal-scoped immutable offline candidate.
 Feedback never mutates an accepted evaluation in place and does not convert
 this contract into runtime calibration or authority.
+
+The accepted source projection is intentionally a structural skeleton. The
+selected HITL improvement plan may create a new complete candidate only through
+its own digest-bound scope policy and Phase 40 transition. It does not inherit
+plan state, phase state, scope authority, review, settlement, or acceptance
+from `six-mode-non-runtime-readiness-and-review-hardening`.

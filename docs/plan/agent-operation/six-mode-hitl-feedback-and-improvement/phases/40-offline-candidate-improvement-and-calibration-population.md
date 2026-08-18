@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-offline-candidate-improvement-and-calibration-population`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md`
-- Phase revision: `1`
+- Phase revision: `2`
 - Owner: `six-mode-offline-improvement-owners`
 - Predecessor phase: `phase-30-bounded-hitl-response-and-decision-resolution`
 - Successor phase: `phase-50-independent-validation-and-successor-disposition`
@@ -27,6 +27,8 @@ population without changing product runtime or accepted baselines in place.
 - one primary goal, impacted regression goals, expected candidate surface, and
   focused validation families remain bound to the route;
 - the accepted baseline remains immutable;
+- that accepted baseline is a structural skeleton, not complete corpus,
+  review, observation, or acceptance evidence;
 - candidate owner, changed case/policy surfaces, validators, and rollback are
   bound;
 - the primary component target and its responsibility class are bound to the
@@ -50,6 +52,9 @@ population without changing product runtime or accepted baselines in place.
 
 - create one new immutable candidate revision on the expected surface for the
   selected primary goal; never edit an accepted baseline in place;
+- create this plan's own exact non-runtime candidate scope policy and reject
+  every excluded-plan, runtime, root-workspace, or unknown path; do not reuse
+  the excluded hardening plan's scope-policy authority;
 - for `mode_routing_quality`, add or correct six-mode positive, negative, and
   ambiguous cases;
 - for `higher_mode_context_resolution`, add incomplete higher-precedence
@@ -119,6 +124,8 @@ metrics withheld or emitted, validation, and limitations.
 
 - every applied feedback item maps to a new candidate delta and validation, or
   to an explicit rejected/deferred/no-change disposition;
+- the first complete candidate preserves the structural source baseline as its
+  immutable base and does not relabel that skeleton as prior corpus evidence;
 - the candidate changes only the primary goal's expected surface and records
   impacted goals as regression scope rather than extra write scope;
 - all six modes and all six patterns retain positive and negative coverage;
