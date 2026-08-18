@@ -88,6 +88,8 @@
         "profileDigest",
         "assessmentRef",
         "assessmentDigest",
+        "promptContractRef",
+        "promptContractDigest",
         "outcome",
         "valid",
         "authorityEffect"
@@ -99,6 +101,8 @@
         "profileDigest": { "$ref": "#/$defs/digest" },
         "assessmentRef": { "$ref": "#/$defs/ref" },
         "assessmentDigest": { "$ref": "#/$defs/digest" },
+        "promptContractRef": { "$ref": "#/$defs/ref" },
+        "promptContractDigest": { "$ref": "#/$defs/digest" },
         "outcome": {
           "enum": ["blocked", "require_context", "not_due", "eligible_for_separate_selection"]
         },

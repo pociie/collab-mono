@@ -14,6 +14,12 @@ The router consumes one exact, valid generic
 `require_context`, or `not_due` assessment returns `require_context`; the
 router cannot repair or override that prerequisite.
 
+The deterministic checker binds the generic definition, profile, assessment,
+and assessor prompt contract to their repository bytes and verifies that the
+assessment carries the same definition/profile/prompt projection. A re-sealed
+router example with any stale ref or digest is rejected as cross-contract
+drift.
+
 The router never activates a successor. It may recommend the registered
 six-mode HITL feedback loop and its planned roadmap, but the source loop keeps
 `successorActivation: none`. A separate digest-bound plan-selection decision
@@ -92,7 +98,8 @@ settlement facts. Safety and runtime fences cannot be offset by feedback value.
 smallest compatible follow-up candidate. Before work starts, bind:
 
 - the exact routing record and digest;
-- the exact generic rubric definition, profile, and assessment digests;
+- the exact generic rubric definition, profile, assessment, and assessor prompt
+  contract digests;
 - a separate current plan-selection decision;
 - the planned roadmap and Phase 10 digests;
 - source-loop completion and all settlement receipts;

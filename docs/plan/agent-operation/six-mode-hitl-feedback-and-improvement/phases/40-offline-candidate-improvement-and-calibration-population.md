@@ -211,6 +211,41 @@ positive/negative/ambiguous coverage, require-context, adversarial,
 metamorphic, replay, population/join reports, tests, candidate identity,
 transition, and settlement receipts.
 
+### Candidate Revision 1 Evidence Projection
+
+The first-complete report-only candidate is recorded separately from the
+accepted structural skeleton. These records describe the candidate revision;
+they do not mark this phase complete, accept the candidate, promote a reusable
+component, activate Phase 50, or authorize runtime/external effects.
+
+- candidate:
+  `artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.phase-40-candidate.example.json`
+  at
+  `sha256:0acbd4258b3b9abd75c5c97bcd8a47b9f397b502d6386b72a0749161b75ae513`;
+- immutable structural source:
+  `artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.example.json`
+  at
+  `sha256:67a8bccd15cadc1a87b9cabf77b6b8357b2d987bdc08b0d40d1d9a92de51f144`;
+- plan-owned scope policy:
+  `artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/vocabularies/phase-40-non-runtime-candidate-scope-policy.json`
+  at
+  `sha256:e98b511ee5bde4055c641f11927e6b80067f626796e88f0dc4bd6c9b63ddf42a`;
+- seven-family evidence:
+  `artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/phase-40-seven-family-evidence.example.json`
+  at
+  `sha256:e9b6663149a1154f2f95620da21dc91595b74d7a3aac52a424c7248c1a5c8dfe`;
+- sanitized source request fingerprint:
+  `sha256:a7b45301d26388fae283c62f090dfd0c1defe0c7454aadffe9bd073c26075f11`;
+- validated sanitized feedback digest:
+  `sha256:d7e6cc1071fc8d697699c0f7c51969414bc161e7ccd561614b9b97757f1e1b88`.
+
+The evidence matrix makes `mode_routing_quality` the only write goal and
+retains the other seven goals as regression scope. The existing contract
+checker receives a bounded improvement disposition; a new component is not
+proposed. All six accepted-outcome join edges remain partial or unavailable,
+so the label is `insufficient_information`, metric IDs are empty, and the
+runtime hold and `successorActivation: none` remain preserved.
+
 ## Outputs
 
 - new immutable six-mode/architecture offline candidate or explicit no-change;

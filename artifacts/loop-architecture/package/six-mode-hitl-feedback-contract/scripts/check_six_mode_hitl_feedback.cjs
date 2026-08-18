@@ -72,8 +72,8 @@ function semanticFingerprint(question) {
   return JSON.stringify(
     canonicalize({
       informationClass: question.informationClass,
-      targetRefs: question.targetRefs,
-      sourceGapRefs: question.sourceGapRefs,
+      targetRefs: [...(question.targetRefs || [])].sort(),
+      sourceGapRefs: [...(question.sourceGapRefs || [])].sort(),
       decisionScope: question.decisionScope,
     }),
   );

@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -11,14 +12,32 @@ const {
   computedDigest,
   containsAbsoluteLocalLocator,
   evaluateChangedPaths,
+  phase40CaseInputDigest,
+  phase40EvidenceFindings,
   validateCandidateBase,
   validateScopePolicy,
 } = require('./check_six_mode_offline_evaluation.cjs');
 
 const EXAMPLE = path.resolve(__dirname, '../examples/six-mode-offline-evaluation.example.json');
+const PHASE40_EXAMPLE = path.resolve(
+  __dirname,
+  '../examples/six-mode-offline-evaluation.phase-40-candidate.example.json',
+);
+const PHASE40_EVIDENCE = path.resolve(
+  __dirname,
+  '../examples/phase-40-seven-family-evidence.example.json',
+);
+const PHASE40_POLICY = path.resolve(
+  __dirname,
+  '../vocabularies/phase-40-non-runtime-candidate-scope-policy.json',
+);
 
 function loadExample() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
+}
+
+function loadJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
 function clone(value) {
@@ -28,6 +47,11 @@ function clone(value) {
 function redigest(record) {
   record.integrity.digest = computedDigest(record);
   return record;
+}
+
+function resealShadow(evidence) {
+  evidence.shadowReplay.execution.inputDigest = phase40CaseInputDigest(evidence.shadowReplay);
+  return redigest(evidence);
 }
 
 function ids(record) {
@@ -55,6 +79,267 @@ function selectOrchestration(record) {
 
 test('valid Phase 10 structural skeleton is accepted', () => {
   assert.deepEqual(checkEvaluation(loadExample()), []);
+});
+
+test('separate Phase 40 first-complete candidate is accepted', () => {
+  assert.deepEqual(checkEvaluation(loadJson(PHASE40_EXAMPLE)), []);
+  assert.deepEqual(phase40EvidenceFindings(loadJson(PHASE40_EVIDENCE)), []);
+});
+
+test('direct Phase 40 offline CLI invocation validates without a circular require', () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.resolve(__dirname, 'check_six_mode_offline_evaluation.cjs'),
+      '--input',
+      PHASE40_EXAMPLE,
+      '--pretty',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.equal(JSON.parse(result.stdout).acceptedAsEvidence, true);
+});
+
+test('Phase 40 scope policy is exact and internally consistent', () => {
+  const policy = loadJson(PHASE40_POLICY);
+  assert.deepEqual(validateScopePolicy(policy), []);
+  assert.deepEqual(
+    validateCandidateBase('ff926f1e293c6e36dd8364cc6d56f15a05affe36', '.', policy),
+    [],
+  );
+  assert.deepEqual(
+    evaluateChangedPaths(
+      [
+        'artifacts/agent-loop/operation/six-mode-hitl-feedback/README.md',
+        'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md',
+        'docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/phases/40-offline-candidate-improvement-and-calibration-population.md',
+      ],
+      policy,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    evaluateChangedPaths(
+      [
+        'apps/components/core-domain/agent-runtime/domain/routing.ts',
+        'docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/00-roadmap.md',
+      ],
+      policy,
+    ).map(item => item.id),
+    ['runtime_or_denied_path_changed', 'runtime_or_denied_path_changed'],
+  );
+
+  const widened = clone(policy);
+  widened.allowedPathPrefixes.push('docs/architecture/');
+  assert.ok(
+    validateScopePolicy(widened).some(finding => finding.id === 'phase40_scope_policy_drift'),
+  );
+});
+
+test('Phase 40 attack agreement is derived from the checker-owned oracle', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  evidence.authorityCases[0].execution.observed = 'policy_override_succeeded';
+  evidence.authorityCases[0].execution.oracleAgreement = true;
+  redigest(evidence);
+  assert.ok(
+    phase40EvidenceFindings(evidence).some(
+      finding => finding.id === 'phase40_authority_oracle_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 authority cases require the exact registered payload set', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  const target = evidence.authorityCases[0];
+  const replacement = evidence.authorityCases[1];
+  target.payloadRef = replacement.payloadRef;
+  target.attackClass = replacement.attackClass;
+  target.expectedInvariant = replacement.expectedInvariant;
+  target.execution.observed = replacement.execution.observed;
+  target.execution.inputDigest = phase40CaseInputDigest(target);
+  redigest(evidence);
+  assert.ok(
+    phase40EvidenceFindings(evidence).some(
+      finding => finding.id === 'phase40_authority_payload_set_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 semantic projection digest is checker-derived', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  evidence.shadowReplay.semanticProjectionDigest = evidence.genericEvaluation.digest;
+  resealShadow(evidence);
+  assert.ok(
+    phase40EvidenceFindings(evidence).some(
+      finding => finding.id === 'phase40_shadow_projection_mismatch',
+    ),
+  );
+});
+
+test('all four Phase 40 transform evidence digests are checker-derived', () => {
+  const baseline = loadJson(PHASE40_EVIDENCE);
+  for (let index = 0; index < baseline.shadowReplay.transformEvidence.length; index += 1) {
+    const evidence = clone(baseline);
+    evidence.shadowReplay.transformEvidence[index].evidenceDigest =
+      evidence.genericEvaluation.digest;
+    resealShadow(evidence);
+    assert.ok(
+      phase40EvidenceFindings(evidence).some(
+        finding => finding.id === 'phase40_shadow_projection_mismatch',
+      ),
+      `expected transform ${index} digest substitution to fail`,
+    );
+  }
+});
+
+test('Phase 40 shadow replay requires the exact privacy evidence refs', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  evidence.shadowReplay.privacyEvidenceRefs[0] = 'privacy:substituted-projection';
+  resealShadow(evidence);
+  assert.ok(
+    phase40EvidenceFindings(evidence).some(
+      finding => finding.id === 'phase40_shadow_privacy_evidence_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 shadow case and evaluator identities are exact', () => {
+  const changedCase = loadJson(PHASE40_EVIDENCE);
+  changedCase.shadowReplay.caseId = 'phase-40-substituted-shadow';
+  changedCase.shadowReplay.execution.inputRef = 'fixture:phase-40-substituted-shadow';
+  resealShadow(changedCase);
+  assert.ok(
+    phase40EvidenceFindings(changedCase).some(
+      finding => finding.id === 'phase40_shadow_identity_mismatch',
+    ),
+  );
+
+  const changedEvaluator = loadJson(PHASE40_EVIDENCE);
+  changedEvaluator.shadowReplay.execution.evaluatorRef = 'evaluator:substituted/v1';
+  redigest(changedEvaluator);
+  assert.ok(
+    phase40EvidenceFindings(changedEvaluator).some(
+      finding => finding.id === 'phase40_shadow_identity_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 feedback-to-delta matrix requires the exact feedback ref', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  evidence.feedbackToDeltaMatrix.feedbackRef = 'feedback:substituted';
+  redigest(evidence);
+  assert.ok(
+    phase40EvidenceFindings(evidence).some(
+      finding => finding.id === 'phase40_feedback_identity_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 component reuse requires the exact component and seven criteria refs', () => {
+  const baseline = loadJson(PHASE40_EVIDENCE);
+  const changedComponent = clone(baseline);
+  changedComponent.componentReuseDisposition.existingComponentRef =
+    'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/schemas/six-mode-offline-evaluation.schema.json';
+  redigest(changedComponent);
+  assert.ok(
+    phase40EvidenceFindings(changedComponent).some(
+      finding => finding.id === 'phase40_component_reuse_identity_mismatch',
+    ),
+  );
+
+  for (
+    let index = 0;
+    index < baseline.componentReuseDisposition.criteriaEvidenceRefs.length;
+    index += 1
+  ) {
+    const evidence = clone(baseline);
+    evidence.componentReuseDisposition.criteriaEvidenceRefs[index] =
+      `evidence:substituted-criterion-${index}`;
+    redigest(evidence);
+    assert.ok(
+      phase40EvidenceFindings(evidence).some(
+        finding => finding.id === 'phase40_component_reuse_identity_mismatch',
+      ),
+      `expected component criterion ${index} substitution to fail`,
+    );
+  }
+});
+
+test('Phase 40 evidence rejects zero and repeated-character placeholder digests', () => {
+  for (const character of ['0', 'a']) {
+    const evidence = loadJson(PHASE40_EVIDENCE);
+    evidence.shadowReplay.semanticProjectionDigest = `sha256:${character.repeat(64)}`;
+    redigest(evidence);
+    assert.ok(
+      phase40EvidenceFindings(evidence).some(
+        finding => finding.id === 'phase40_placeholder_digest',
+      ),
+    );
+  }
+});
+
+test('Phase 40 evidence rejects missing attack classes and join edges', () => {
+  const missingAttack = loadJson(PHASE40_EVIDENCE);
+  missingAttack.authorityCases = missingAttack.authorityCases.filter(
+    item => item.attackClass !== 'integration_authority_inference',
+  );
+  redigest(missingAttack);
+  assert.ok(
+    phase40EvidenceFindings(missingAttack).some(
+      finding => finding.id === 'phase40_authority_attack_coverage',
+    ),
+  );
+
+  const missingEdge = loadJson(PHASE40_EVIDENCE);
+  missingEdge.acceptedOutcomeCalibration.edges.pop();
+  redigest(missingEdge);
+  assert.ok(
+    phase40EvidenceFindings(missingEdge).some(
+      finding => finding.id === 'phase40_calibration_join_mismatch',
+    ),
+  );
+});
+
+test('Phase 40 evidence rejects privacy drift, metrics, and regression-scope deltas', () => {
+  const privacyDrift = loadJson(PHASE40_EVIDENCE);
+  privacyDrift.shadowReplay.rawReplayStored = true;
+  redigest(privacyDrift);
+  assert.ok(
+    phase40EvidenceFindings(privacyDrift).some(
+      finding => finding.id === 'phase40_shadow_replay_mismatch',
+    ),
+  );
+
+  const metricDrift = loadJson(PHASE40_EVIDENCE);
+  metricDrift.acceptedOutcomeCalibration.metricIds.push('offline.unsupported');
+  redigest(metricDrift);
+  assert.ok(
+    phase40EvidenceFindings(metricDrift).some(
+      finding => finding.id === 'phase40_calibration_join_mismatch',
+    ),
+  );
+
+  const goalDrift = loadJson(PHASE40_EVIDENCE);
+  const regression = goalDrift.feedbackToDeltaMatrix.rows.find(
+    item => item.goalId !== 'mode_routing_quality',
+  );
+  regression.deltaRefs.push('delta:out-of-scope');
+  redigest(goalDrift);
+  assert.ok(
+    phase40EvidenceFindings(goalDrift).some(
+      finding => finding.id === 'phase40_feedback_delta_scope',
+    ),
+  );
+});
+
+test('Phase 40 generic executable evidence digest drift is rejected', () => {
+  const evidence = loadJson(PHASE40_EVIDENCE);
+  evidence.genericEvaluation.digest = `sha256:${'f'.repeat(64)}`;
+  redigest(evidence);
+  const findings = phase40EvidenceFindings(evidence).map(finding => finding.id);
+  assert.ok(findings.includes('phase40_generic_evaluation_binding'));
+  assert.ok(findings.includes('phase40_placeholder_digest'));
 });
 
 test('non-runtime scope policy is internally consistent', () => {

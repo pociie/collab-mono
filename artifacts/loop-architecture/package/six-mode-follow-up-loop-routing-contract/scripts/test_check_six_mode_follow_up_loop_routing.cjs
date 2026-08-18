@@ -46,6 +46,45 @@ test('routing example starts from the completed engineering rubric plan', () => 
   assert.equal(record.sourceLoop.settlementState, 'settled');
 });
 
+test('router binds every canonical generic rubric input and prompt contract', () => {
+  const expected = {
+    rubricDigest: 'sha256:c91a3b0e769b367e776b30b8790ba7b3850780a31305c3463e4cc749925ea07f',
+    profileDigest: 'sha256:b18a830d32f31b153fa297b6b854d9074fd5e69a54b9871e3cb8a486ab825769',
+    assessmentDigest: 'sha256:4bf077614e67e0046e1e05857a5829768644cf75e07f74ac7da5c7afaabfca5e',
+    promptContractDigest: 'sha256:b9164ae5c49bdd41e541824117d8099cd962506e85069ea6cb76d9ecc42effc1',
+  };
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(expected).map(key => [key, copy().rubricAssessment[key]])),
+    expected,
+  );
+});
+
+test('generic rubric definition, profile, assessment, and prompt digest drift is rejected', () => {
+  for (const field of [
+    'rubricDigest',
+    'profileDigest',
+    'assessmentDigest',
+    'promptContractDigest',
+  ]) {
+    const record = align(copy());
+    record.rubricAssessment[field] = `sha256:${'e'.repeat(64)}`;
+    record.integrity.digest = computedDigest(record);
+    assert.ok(
+      findingIds(record).has('rubric_binding_mismatch'),
+      `expected canonical binding drift for ${field}`,
+    );
+  }
+});
+
+test('generic rubric reference drift is rejected even with a re-sealed router record', () => {
+  const record = align(copy());
+  record.rubricAssessment.promptContractRef = 'artifact:substituted-prompt-contract';
+  record.integrity.digest = computedDigest(record);
+  const ids = findingIds(record);
+  assert.ok(ids.has('rubric_binding_mismatch'));
+  assert.ok(ids.has('rubric_cross_contract_drift'));
+});
+
 test('generic rubric assessment must be exact and separately eligible', () => {
   const record = copy();
   record.rubricAssessment.outcome = 'blocked';

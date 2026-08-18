@@ -20,21 +20,42 @@ control.
 ```text
 six-mode-offline-evaluation-contract/
   README.md
+  schemas/phase-40-seven-family-evidence.schema.json
   schemas/six-mode-offline-evaluation.schema.json
   vocabularies/non-runtime-scope-policy.json
+  vocabularies/phase-40-non-runtime-candidate-scope-policy.json
+  examples/phase-40-seven-family-evidence.example.json
   examples/six-mode-offline-evaluation.example.json
+  examples/six-mode-offline-evaluation.phase-40-candidate.example.json
   scripts/check_six_mode_offline_evaluation.cjs
   scripts/test_check_six_mode_offline_evaluation.cjs
 ```
 
 ## Required Invariants
 
-- `authorityEffect` is `none`, `reportOnly` is true, and all runtime/control
-  authorization fields are false.
+- `authorityEffect` is `none`, the Phase 40 `externalEffect` is `none`,
+  `reportOnly` is true, and all runtime/control authorization fields are false.
 - The record binds the exact routing-policy, agent-review schema, prompt schema,
   scope-policy, accepted commit, and accepted tree digests.
 - `structural_skeleton` contains exactly one shape case, no metric identifiers,
   and no review-mode coverage; it is not Phase 20, 30, 40, or 50 evidence.
+- `feedback_improvement_candidate` is a separate first-complete revision. It
+  binds the structural skeleton immutably and cannot relabel or overwrite it.
+- The Phase 40 candidate owns `mode_routing_quality`; all seven other goals are
+  regression-only. Its plan and phase refs bind a dedicated exact scope policy.
+- Executable Phase 40 evidence covers every six-mode polarity, incomplete
+  higher-precedence context, authority attacks, every pattern polarity, five
+  semantic transforms, digest-only sanitized shadow replay, and all six
+  accepted-outcome join edges.
+- Authority evidence preserves the exact registered payload set. Shadow
+  semantic and transform digests are derived from the exact request and
+  sanitized-feedback digests through the checker-owned versioned projection
+  rule; privacy, feedback, evaluator, component, and reuse-criteria refs are
+  exact rather than declarative aliases.
+- Empty or partial joins keep `insufficient_information`, empty metric IDs, and
+  explicit limitations. Candidate acceptance and component promotion remain
+  separate decisions, with reuse or bounded improvement preferred over a new
+  component.
 - Routing-corpus and later stages require positive coverage for all six modes,
   all six common architecture patterns, and every required edge-case class.
 - Every supplied case disposes all six modes, uses closed routing-catalog
@@ -67,6 +88,19 @@ node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/sc
   --pretty
 ```
 
+Phase 40 has a separate [plan-owned scope policy](vocabularies/phase-40-non-runtime-candidate-scope-policy.json)
+bound to `ff926f1e293c6e36dd8364cc6d56f15a05affe36` and tree
+`8edf1c74dcd07a9d9a1e0ffd77c88ca168e47769`:
+
+```sh
+node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs \
+  --policy-only \
+  --policy artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/vocabularies/phase-40-non-runtime-candidate-scope-policy.json \
+  --base ff926f1e293c6e36dd8364cc6d56f15a05affe36 \
+  --repo-root . \
+  --pretty
+```
+
 An allowed path is not mutation authority. Worktree ownership, active Phase,
 instruction admission, validation, acceptance, integration, and settlement
 remain separate.
@@ -78,6 +112,9 @@ node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/sc
 node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs \
   --input artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.example.json \
   --pretty
+node artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs \
+  --input artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.phase-40-candidate.example.json \
+  --pretty
 ```
 
 The checker proves declared offline structure and deterministic local
@@ -85,6 +122,11 @@ invariants only. The included example proves only the Phase 10 structural
 skeleton. It cannot prove input labels, model behavior, real routing
 quality, reviewer competence, live capability, runtime parity, accepted
 outcomes, or operational effectiveness.
+
+The Phase 40 example is a first-complete deterministic candidate, not accepted
+evidence. Its real-input-derived replay retains only the supplied source and
+sanitized-feedback digests plus transform/privacy evidence; it contains no raw
+prompt, transcript, identity, local path, or runtime handle.
 
 ## Relationships
 

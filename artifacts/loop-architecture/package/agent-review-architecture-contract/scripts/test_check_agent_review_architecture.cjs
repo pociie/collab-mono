@@ -59,6 +59,13 @@ test('digest is stable across object key order', () => {
   assert.equal(computedDigest(record), computedDigest(reordered));
 });
 
+test('reviewer binding order does not change deterministic review semantics', () => {
+  const record = clone(loadExample());
+  record.reviewContract.reviewerBindings.reverse();
+  redigest(record);
+  assert.deepEqual(checkArchitecture(record), []);
+});
+
 test('record digest mismatch is rejected', () => {
   const record = clone(loadExample());
   record.integrity.digest = `sha256:${'0'.repeat(64)}`;

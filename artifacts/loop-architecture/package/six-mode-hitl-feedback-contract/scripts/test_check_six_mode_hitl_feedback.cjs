@@ -66,6 +66,21 @@ test('duplicate semantic questions are rejected', () => {
   assert.ok(ids(record).includes('duplicate_question_fingerprint'));
 });
 
+test('semantic question fingerprints are invariant to target and gap ref order', () => {
+  const record = clone(loadExample());
+  record.request.questions[0].targetRefs.push('case:second-equivalent-target');
+  record.request.questions[0].sourceGapRefs.push('gap:second-equivalent-source');
+  const copy = clone(record.request.questions[0]);
+  copy.questionId = 'question:duplicate-reordered-intent';
+  copy.questionRef = 'private-question:duplicate-reordered-intent';
+  copy.targetRefs.reverse();
+  copy.sourceGapRefs.reverse();
+  record.request.questions.push(copy);
+  record.request.maxQuestions = 4;
+  redigest(record);
+  assert.ok(ids(record).includes('duplicate_question_fingerprint'));
+});
+
 test('answered response requires exact question selection coverage', () => {
   const record = clone(loadExample());
   record.response.answeredQuestionIds.pop();

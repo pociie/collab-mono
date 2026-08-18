@@ -10,8 +10,39 @@ const {
 } = require('../../six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
+const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
 const SCHEMA = loadJson(path.join(PACKAGE, 'schemas/six-mode-follow-up-loop-routing.schema.json'));
 const CATALOG = loadJson(path.join(PACKAGE, 'vocabularies/follow-up-loop-goal-catalog.json'));
+const RUBRIC_BINDINGS = {
+  rubric: {
+    ref: 'artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json',
+    path: path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json',
+    ),
+  },
+  profile: {
+    ref: 'artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json',
+    path: path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json',
+    ),
+  },
+  assessment: {
+    ref: 'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json',
+    path: path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json',
+    ),
+  },
+  promptContract: {
+    ref: 'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json',
+    path: path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json',
+    ),
+  },
+};
 const GOALS = new Map(CATALOG.goals.map(goal => [goal.id, goal]));
 const TERMINAL_FINGERPRINTS = new Set(['answered', 'declined', 'deferred', 'exhausted']);
 const SENSITIVE_KEYS = new Set([
@@ -234,6 +265,43 @@ function walkPrivacy(value, findings, currentKey = '') {
 
 function semanticFindings(record) {
   const findings = [];
+  const rubricAssessment = record.rubricAssessment || {};
+  for (const [name, binding] of Object.entries(RUBRIC_BINDINGS)) {
+    const refField = `${name}Ref`;
+    const digestField = `${name}Digest`;
+    const source = loadJson(binding.path);
+    if (
+      rubricAssessment[refField] !== binding.ref ||
+      rubricAssessment[digestField] !== computedDigest(source)
+    ) {
+      findings.push(
+        issue(
+          'rubric_binding_mismatch',
+          `${refField}/${digestField} must match the canonical generic rubric contract`,
+          `rubricAssessment.${refField}`,
+        ),
+      );
+    }
+  }
+  const assessment = loadJson(RUBRIC_BINDINGS.assessment.path);
+  for (const [assessmentField, routerField] of [
+    ['rubricRef', 'rubricRef'],
+    ['rubricDigest', 'rubricDigest'],
+    ['profileRef', 'profileRef'],
+    ['profileDigest', 'profileDigest'],
+    ['promptContractRef', 'promptContractRef'],
+    ['promptContractDigest', 'promptContractDigest'],
+  ]) {
+    if (assessment.bindings?.[assessmentField] !== rubricAssessment[routerField]) {
+      findings.push(
+        issue(
+          'rubric_cross_contract_drift',
+          `${routerField} must match the canonical assessment binding`,
+          `rubricAssessment.${routerField}`,
+        ),
+      );
+    }
+  }
   const gaps = record.gaps || [];
   const goalClassification = record.goalClassification || {};
   const gapIds = gaps.map(gap => gap.gapId);

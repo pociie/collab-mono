@@ -36,11 +36,13 @@
         "routing_corpus_candidate",
         "review_coverage_candidate",
         "observability_candidate",
-        "non_runtime_acceptance_candidate"
+        "non_runtime_acceptance_candidate",
+        "feedback_improvement_candidate"
       ]
     },
     "status": { "const": "candidate" },
     "authorityEffect": { "const": "none" },
+    "externalEffect": { "const": "none" },
     "reportOnly": { "const": true },
     "runtimeIntegrationAuthorized": { "const": false },
     "runtimeCalibrationAuthorized": { "const": false },
@@ -85,11 +87,13 @@
       "additionalProperties": false,
       "required": ["classification", "caseSetRevision", "cases"],
       "properties": {
-        "classification": { "const": "sanitized_synthetic_offline" },
+        "classification": {
+          "enum": ["sanitized_synthetic_offline", "sanitized_composed_offline"]
+        },
         "caseSetRevision": { "$ref": "#/$defs/id" },
         "cases": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/case" }
         }
@@ -100,6 +104,7 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/reviewModeCoverage" }
     },
+    "phase40Candidate": { "$ref": "#/$defs/phase40Candidate" },
     "metrics": {
       "type": "object",
       "additionalProperties": false,
@@ -356,6 +361,73 @@
         }
       }
     },
+    "goal": {
+      "enum": [
+        "mode_routing_quality",
+        "higher_mode_context_resolution",
+        "authority_adversarial_safety",
+        "architecture_pattern_qualification",
+        "semantic_metamorphic_stability",
+        "sanitized_replay_coverage",
+        "accepted_outcome_calibration",
+        "loop_contract_improvement"
+      ]
+    },
+    "phase40Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryGoalId",
+        "regressionGoalIds",
+        "immutableBaseEvaluationRef",
+        "immutableBaseEvaluationDigest",
+        "sevenFamilyEvidenceRef",
+        "sevenFamilyEvidenceDigest",
+        "rubricBindings",
+        "candidateAcceptance",
+        "componentPromotion"
+      ],
+      "properties": {
+        "primaryGoalId": { "const": "mode_routing_quality" },
+        "regressionGoalIds": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/goal" }
+        },
+        "immutableBaseEvaluationRef": { "$ref": "#/$defs/ref" },
+        "immutableBaseEvaluationDigest": { "$ref": "#/$defs/digest" },
+        "sevenFamilyEvidenceRef": { "$ref": "#/$defs/ref" },
+        "sevenFamilyEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "rubricBindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "definitionRef",
+            "definitionDigest",
+            "profileRef",
+            "profileDigest",
+            "assessmentRef",
+            "assessmentDigest",
+            "promptContractRef",
+            "promptContractDigest"
+          ],
+          "properties": {
+            "definitionRef": { "$ref": "#/$defs/ref" },
+            "definitionDigest": { "$ref": "#/$defs/digest" },
+            "profileRef": { "$ref": "#/$defs/ref" },
+            "profileDigest": { "$ref": "#/$defs/digest" },
+            "assessmentRef": { "$ref": "#/$defs/ref" },
+            "assessmentDigest": { "$ref": "#/$defs/digest" },
+            "promptContractRef": { "$ref": "#/$defs/ref" },
+            "promptContractDigest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "candidateAcceptance": { "const": "separate_phase_50_decision_required" },
+        "componentPromotion": { "const": "not_authorized_or_implied" }
+      }
+    },
     "reviewModeCoverage": {
       "type": "object",
       "additionalProperties": false,
@@ -378,5 +450,39 @@
         "runtimePilot": { "const": false }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "evidenceStage": { "const": "feedback_improvement_candidate" } },
+        "required": ["evidenceStage"]
+      },
+      "then": {
+        "required": ["externalEffect", "phase40Candidate"],
+        "properties": {
+          "corpus": {
+            "properties": {
+              "classification": { "const": "sanitized_composed_offline" },
+              "cases": { "maxItems": 0 }
+            }
+          }
+        }
+      },
+      "else": {
+        "allOf": [
+          { "not": { "required": ["phase40Candidate"] } },
+          {
+            "properties": {
+              "corpus": {
+                "properties": {
+                  "classification": { "const": "sanitized_synthetic_offline" },
+                  "cases": { "minItems": 1 }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
 }
