@@ -19,6 +19,71 @@ function walk(directory, predicate) {
 
 const add = (issues, file, message) => issues.push(`${file}: ${message}`);
 
+function nonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function nonEmptyArray(value) {
+  return Array.isArray(value) && value.length > 0;
+}
+
+function validateProjectProfile(profile, file, mapped, catalog) {
+  const issues = [];
+  const metadata = profile?.profile;
+  const role = profile?.role;
+  if (!metadata || typeof metadata !== "object") add(issues, file, "missing profile lifecycle metadata");
+  else {
+    if (!Number.isInteger(metadata.version) || metadata.version < 1) add(issues, file, "profile.version must be a positive integer");
+    if (!["report_only_candidate", "pilot", "active", "deprecated", "retired"].includes(metadata.lifecycle_status)) add(issues, file, `invalid profile.lifecycle_status ${metadata.lifecycle_status}`);
+    if (!nonEmptyString(metadata.owner_ref)) add(issues, file, "profile.owner_ref must be non-empty");
+    if (!nonEmptyArray(metadata.review_triggers) || metadata.review_triggers.some((item) => !nonEmptyString(item))) add(issues, file, "profile.review_triggers must be a non-empty string array");
+    if (!metadata.retirement || typeof metadata.retirement !== "object") add(issues, file, "profile.retirement must be an object");
+    else {
+      if (!("replacement_ref" in metadata.retirement)) add(issues, file, "profile.retirement.replacement_ref must be declared");
+      if (!nonEmptyString(metadata.retirement.removal_gate)) add(issues, file, "profile.retirement.removal_gate must be non-empty");
+    }
+  }
+
+  if (!role || typeof role !== "object") {
+    add(issues, file, "missing role definition");
+    return issues;
+  }
+  for (const field of ["name", "purpose", "output_contract"]) if (!nonEmptyString(role[field])) add(issues, file, `role.${field} must be non-empty`);
+  for (const field of ["required_evidence", "skills", "stop_conditions", "reporting"]) {
+    if (!nonEmptyArray(role[field]) || role[field].some((item) => !nonEmptyString(item))) add(issues, file, `role.${field} must be a non-empty string array`);
+  }
+  const bounds = role.model_cost_bounds;
+  if (!bounds || typeof bounds !== "object") add(issues, file, "missing role.model_cost_bounds");
+  else {
+    for (const field of ["allowed_quality_classes", "allowed_reasoning_efforts", "allowed_service_classes"]) if (!nonEmptyArray(bounds[field])) add(issues, file, `role.model_cost_bounds.${field} must be non-empty`);
+    for (const field of ["max_attempts", "max_automatic_escalations"]) if (!Number.isInteger(bounds[field]) || bounds[field] < 0) add(issues, file, `role.model_cost_bounds.${field} must be a non-negative integer`);
+    if (!nonEmptyString(bounds.cost_envelope_policy_ref)) add(issues, file, "role.model_cost_bounds.cost_envelope_policy_ref must be non-empty");
+  }
+
+  if (role.name !== mapped.agentId) add(issues, file, `role.name must be ${mapped.agentId}`);
+  if (role.output_contract !== mapped.defaultOutputContract) add(issues, file, "role.output_contract conflicts with agent-authority-map.json");
+  const responsibility = (catalog.responsibilities || []).find((item) => item.id === mapped.responsibilityClass);
+  if (!responsibility) add(issues, file, `mapped responsibility ${mapped.responsibilityClass} is absent from the framework catalog`);
+  if (!(catalog.authorityModes || []).includes(mapped.authorityMode)) add(issues, file, `mapped authority mode ${mapped.authorityMode} is absent from the framework catalog`);
+  return issues;
+}
+
+function validateResponsibilityCatalog(catalog, file) {
+  const issues = [];
+  if (catalog.status !== "report_only") add(issues, file, "new responsibility controls must remain report_only");
+  const components = catalog.componentResponsibilityModel;
+  for (const id of ["workflow", "loop", "agent_profile", "runtime_assignment"]) {
+    const component = components?.[id];
+    if (!component || typeof component !== "object") add(issues, file, `missing component responsibility ${id}`);
+    else for (const field of ["owns", "mustNotOwn"]) if (!nonEmptyArray(component[field])) add(issues, file, `${id}.${field} must be non-empty`);
+  }
+  const conformance = catalog.profileConformance;
+  if (conformance?.controlStrength !== "report_only") add(issues, file, "profile conformance must remain report_only");
+  for (const field of ["profile", "role"]) if (!nonEmptyArray(conformance?.coreRequired?.[field])) add(issues, file, `profileConformance.coreRequired.${field} must be non-empty`);
+  if (!nonEmptyArray(conformance?.promotionRequires)) add(issues, file, "profileConformance.promotionRequires must be non-empty");
+  return issues;
+}
+
 function validateLoopDocument(document, file, context) {
   const issues = [];
   const composition = document.agentComposition;
@@ -85,9 +150,10 @@ function validateLoopDocument(document, file, context) {
     }
   }
 
-  for (const binding of bindings) for (const field of ["parentAgentId", "validatorAgentId"]) {
-    if (binding[field] && !bindingIds.has(binding[field])) add(issues, file, `binding ${binding.agentId} references unknown ${field} ${binding[field]}`);
-  }
+  for (const binding of bindings)
+    for (const field of ["parentAgentId", "validatorAgentId"]) {
+      if (binding[field] && !bindingIds.has(binding[field])) add(issues, file, `binding ${binding.agentId} references unknown ${field} ${binding[field]}`);
+    }
   const fixedAgents = document.fixedAgents || document.workflowArchitecture?.fixedAgents || [];
   const fixedBindings = bindings.filter((binding) => binding.activation === "fixed").map((binding) => binding.agentId);
   if (JSON.stringify([...fixedAgents].sort()) !== JSON.stringify([...fixedBindings].sort())) add(issues, file, "fixedAgents must exactly match activation: fixed bindings");
@@ -112,12 +178,15 @@ function checkRepository() {
   const catalog = readJson(catalogRef);
   const authorityMap = readJson(authorityMapRef);
   const issues = [];
+  issues.push(...validateResponsibilityCatalog(catalog, catalogRef));
   if (authorityMap.frameworkCatalogRef !== catalogRef) add(issues, authorityMapRef, "frameworkCatalogRef does not match the common catalog");
 
   const projectProfileFiles = walk(path.join(root, "artifacts/agents"), (value) => {
     const parts = rel(value).split("/");
     return value.endsWith(".yaml") && parts.length === 5 && parts[0] === "artifacts" && parts[1] === "agents" && parts[3] === "agents";
-  }).map(rel).sort();
+  })
+    .map(rel)
+    .sort();
   const mappedProfiles = new Map();
   const mappedAgentIds = new Set();
   for (const mapped of authorityMap.profiles || []) {
@@ -125,10 +194,12 @@ function checkRepository() {
     if (mappedAgentIds.has(mapped.agentId)) add(issues, authorityMapRef, `duplicate agentId ${mapped.agentId}`);
     mappedProfiles.set(mapped.profileRef, mapped);
     mappedAgentIds.add(mapped.agentId);
-    if (!fs.existsSync(path.join(root, mapped.profileRef))) { add(issues, authorityMapRef, `missing profile ${mapped.profileRef}`); continue; }
+    if (!fs.existsSync(path.join(root, mapped.profileRef))) {
+      add(issues, authorityMapRef, `missing profile ${mapped.profileRef}`);
+      continue;
+    }
     const profile = readYaml(mapped.profileRef);
-    if (profile?.role?.name !== mapped.agentId) add(issues, mapped.profileRef, `role.name must be ${mapped.agentId}`);
-    if (profile?.role?.output_contract !== mapped.defaultOutputContract) add(issues, mapped.profileRef, "role.output_contract conflicts with agent-authority-map.json");
+    issues.push(...validateProjectProfile(profile, mapped.profileRef, mapped, catalog));
   }
   for (const profile of projectProfileFiles) if (!mappedProfiles.has(profile)) add(issues, authorityMapRef, `unmapped project profile ${profile}`);
   for (const profile of mappedProfiles.keys()) if (!projectProfileFiles.includes(profile)) add(issues, authorityMapRef, `map entry is not a project agents profile ${profile}`);
@@ -144,7 +215,9 @@ function checkRepository() {
     coordinatorModes: new Set(["local_owner", "coordination_and_integration", "coordination_only"]),
     projectProfiles: mappedProfiles,
   };
-  const loops = walk(path.join(root, "artifacts/agent-loop"), (value) => path.basename(value) === "loop.yaml").map(rel).sort();
+  const loops = walk(path.join(root, "artifacts/agent-loop"), (value) => path.basename(value) === "loop.yaml")
+    .map(rel)
+    .sort();
   for (const file of loops) issues.push(...validateLoopDocument(readYaml(file), file, context));
   return { issues, summary: { loops: loops.length, projectProfiles: projectProfileFiles.length } };
 }
@@ -157,4 +230,9 @@ if (require.main === module) {
   process.exitCode = result.issues.length ? 1 : 0;
 }
 
-module.exports = { checkRepository, validateLoopDocument };
+module.exports = {
+  checkRepository,
+  validateLoopDocument,
+  validateProjectProfile,
+  validateResponsibilityCatalog,
+};

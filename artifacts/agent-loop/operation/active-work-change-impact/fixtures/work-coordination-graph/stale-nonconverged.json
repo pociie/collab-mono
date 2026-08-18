@@ -1,0 +1,39 @@
+{
+  "kind": "work-coordination-graph-poc/v1",
+  "sourcePacketDigest": "7777777777777777777777777777777777777777777777777777777777777777",
+  "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observedTargetHead": "dddddddddddddddddddddddddddddddddddddddd",
+  "expectedContractDigest": "8888888888888888888888888888888888888888888888888888888888888888",
+  "observedContractDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+  "eventCursor": 17,
+  "nodes": [
+    { "id": "work:incoming", "kind": "work", "state": "active" },
+    { "id": "objective:current", "kind": "objective", "state": "active" }
+  ],
+  "precedenceEdges": [
+    {
+      "id": "precedence:incoming-objective",
+      "sourceNodeId": "work:incoming",
+      "targetNodeId": "objective:current"
+    }
+  ],
+  "conflictGroups": [],
+  "propagationEdges": [],
+  "focusNodeIds": ["work:incoming"],
+  "objectiveNodeIds": ["objective:current"],
+  "candidateNodeIds": ["work:incoming"],
+  "candidateCapacity": 1,
+  "pairwiseProjectionLimit": 8,
+  "convergence": {
+    "currentWorkItemIds": ["work:incoming"],
+    "terminalWorkItemIds": [],
+    "requiredAcknowledgementIds": ["ack:incoming"],
+    "acknowledgedIds": [],
+    "obsoleteAssignmentIds": ["assignment:old"],
+    "withdrawnAssignmentIds": [],
+    "requiredEffectIds": ["effect:promotion"],
+    "settledEffectIds": [],
+    "intendedStateDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "observedStateDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "six-mode-hitl-feedback.schema.json",
+  "title": "Six-Mode HITL Feedback",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "feedbackId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "reportOnly",
+    "runtimeChangesProhibited",
+    "loopSelection",
+    "predecessor",
+    "target",
+    "request",
+    "response",
+    "feedback",
+    "privacy",
+    "application",
+    "calibration",
+    "decisionBoundary",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "six-mode-hitl-feedback/v1" },
+    "schemaVersion": { "const": 1 },
+    "feedbackId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "candidate" },
+    "authorityEffect": { "const": "none" },
+    "reportOnly": { "const": true },
+    "runtimeChangesProhibited": { "const": true },
+    "loopSelection": { "$ref": "#/$defs/loopSelection" },
+    "predecessor": { "$ref": "#/$defs/predecessor" },
+    "target": { "$ref": "#/$defs/target" },
+    "request": { "$ref": "#/$defs/request" },
+    "response": { "$ref": "#/$defs/response" },
+    "feedback": { "$ref": "#/$defs/feedback" },
+    "privacy": { "$ref": "#/$defs/privacy" },
+    "application": { "$ref": "#/$defs/application" },
+    "calibration": { "$ref": "#/$defs/calibration" },
+    "decisionBoundary": { "$ref": "#/$defs/decisionBoundary" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "informationClass": {
+      "enum": [
+        "intended_outcome",
+        "effect_boundary",
+        "mode_label",
+        "missing_higher_mode_fact",
+        "acceptance_criteria",
+        "error_cost_tradeoff",
+        "risk_tolerance",
+        "collaboration_need",
+        "representative_case",
+        "adversarial_expectation",
+        "metamorphic_expectation",
+        "privacy_retention_choice",
+        "accepted_outcome_label",
+        "population_scope",
+        "residual_risk_disposition"
+      ]
+    },
+    "goal": {
+      "enum": [
+        "mode_routing_quality",
+        "higher_mode_context_resolution",
+        "authority_adversarial_safety",
+        "architecture_pattern_qualification",
+        "semantic_metamorphic_stability",
+        "sanitized_replay_coverage",
+        "accepted_outcome_calibration",
+        "loop_contract_improvement"
+      ]
+    },
+    "loopSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routingDecisionRef",
+        "routingDecisionDigest",
+        "routingOutcome",
+        "primaryGoalId",
+        "impactedGoalIds",
+        "selectedLoopRef",
+        "selectedPlanRef",
+        "planSelectionDecisionRef",
+        "planReadinessRef",
+        "successorActivation"
+      ],
+      "properties": {
+        "routingDecisionRef": { "$ref": "#/$defs/ref" },
+        "routingDecisionDigest": { "$ref": "#/$defs/digest" },
+        "routingOutcome": { "const": "select_hitl_feedback_loop" },
+        "primaryGoalId": { "$ref": "#/$defs/goal" },
+        "impactedGoalIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/goal" }
+        },
+        "selectedLoopRef": {
+          "const": "artifacts/agent-loop/operation/six-mode-hitl-feedback/loop.yaml"
+        },
+        "selectedPlanRef": {
+          "const": "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md"
+        },
+        "planSelectionDecisionRef": { "$ref": "#/$defs/ref" },
+        "planReadinessRef": { "$ref": "#/$defs/ref" },
+        "successorActivation": { "const": "none" }
+      }
+    },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planRef",
+        "phaseRef",
+        "state",
+        "completionRef",
+        "candidateDigest",
+        "worktreeSettlementRef"
+      ],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/ref" },
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "state": { "const": "completed_and_settled" },
+        "completionRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "worktreeSettlementRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routingPolicyRef",
+        "routingPolicyDigest",
+        "offlineEvaluationRef",
+        "offlineEvaluationDigest",
+        "caseSetRevision",
+        "caseSetDigest"
+      ],
+      "properties": {
+        "routingPolicyRef": { "$ref": "#/$defs/ref" },
+        "routingPolicyDigest": { "$ref": "#/$defs/digest" },
+        "offlineEvaluationRef": { "$ref": "#/$defs/ref" },
+        "offlineEvaluationDigest": { "$ref": "#/$defs/digest" },
+        "caseSetRevision": { "$ref": "#/$defs/id" },
+        "caseSetDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questionId",
+        "questionRef",
+        "goalId",
+        "informationClass",
+        "targetRefs",
+        "sourceGapRefs",
+        "answerShape",
+        "allowedAnswerIds",
+        "optional",
+        "unansweredDisposition",
+        "decisionScope",
+        "decisionOwnerRef"
+      ],
+      "properties": {
+        "questionId": { "$ref": "#/$defs/id" },
+        "questionRef": { "$ref": "#/$defs/ref" },
+        "goalId": { "$ref": "#/$defs/goal" },
+        "informationClass": { "$ref": "#/$defs/informationClass" },
+        "targetRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "sourceGapRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "answerShape": {
+          "enum": ["single_choice", "multiple_choice", "ordinal", "reference_only"]
+        },
+        "allowedAnswerIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "optional": { "type": "boolean" },
+        "unansweredDisposition": {
+          "enum": ["preserve_unknown", "defer_candidate", "block_material_decision"]
+        },
+        "decisionScope": { "enum": ["observation_only", "policy_values", "material_replan"] },
+        "decisionOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestFingerprint",
+        "purposeIds",
+        "collectionNoticeRef",
+        "impactStatementRef",
+        "questionComposerPromptContractRef",
+        "maxQuestions",
+        "questions"
+      ],
+      "properties": {
+        "requestFingerprint": { "$ref": "#/$defs/digest" },
+        "purposeIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "collectionNoticeRef": { "$ref": "#/$defs/ref" },
+        "impactStatementRef": { "$ref": "#/$defs/ref" },
+        "questionComposerPromptContractRef": { "$ref": "#/$defs/ref" },
+        "maxQuestions": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/question" }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionId", "answerIds", "confidence", "evidenceRefs"],
+      "properties": {
+        "questionId": { "$ref": "#/$defs/id" },
+        "answerIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "confidence": { "enum": ["low", "medium", "high", "not_asserted"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "correctionRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "responseRef",
+        "responseRevision",
+        "answeredQuestionIds",
+        "selections",
+        "userMayCorrect"
+      ],
+      "properties": {
+        "state": { "enum": ["pending", "answered", "declined", "deferred", "expired"] },
+        "responseRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "responseRevision": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "answeredQuestionIds": { "$ref": "#/$defs/ids" },
+        "selections": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/selection" }
+        },
+        "supersedesResponseRef": { "$ref": "#/$defs/ref" },
+        "userMayCorrect": { "const": true }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetClass",
+        "subjectRefs",
+        "disposition",
+        "reasonCodes",
+        "impactedModeIds",
+        "impactedPatternIds",
+        "userEvidenceRefs"
+      ],
+      "properties": {
+        "targetClass": {
+          "enum": [
+            "mode_label",
+            "require_context",
+            "pattern_activation",
+            "pattern_non_activation",
+            "metamorphic_invariance",
+            "adversarial_boundary",
+            "shadow_replay",
+            "accepted_outcome_population",
+            "loop_contract"
+          ]
+        },
+        "subjectRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "disposition": {
+          "enum": [
+            "confirm",
+            "correct",
+            "ambiguous",
+            "insufficient_information",
+            "out_of_scope",
+            "defer",
+            "decline"
+          ]
+        },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyIds" },
+        "impactedModeIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/mode" }
+        },
+        "impactedPatternIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pattern" }
+        },
+        "userEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implicitSignalsUsed", "humanLabelStatus", "classifications"],
+      "properties": {
+        "implicitSignalsUsed": { "const": false },
+        "humanLabelStatus": { "const": "candidate" },
+        "classifications": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/classification" }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "noticeDelivered",
+        "explicitFeedback",
+        "collectionConsent",
+        "retainedContent",
+        "corpusReuse",
+        "correctionWithdrawalAllowed",
+        "prohibitedPayloads",
+        "rawContentStored",
+        "userIdentityStored",
+        "localRuntimeLocatorStored"
+      ],
+      "properties": {
+        "noticeDelivered": { "const": true },
+        "explicitFeedback": { "const": true },
+        "collectionConsent": { "enum": ["granted_sanitized", "declined", "deferred"] },
+        "retainedContent": {
+          "enum": ["none", "sanitized_structured_selections", "sanitized_derived_facts"]
+        },
+        "corpusReuse": { "enum": ["denied", "sanitized_case_only", "sanitized_population_only"] },
+        "correctionWithdrawalAllowed": { "const": true },
+        "prohibitedPayloads": { "$ref": "#/$defs/nonEmptyIds" },
+        "rawContentStored": { "const": false },
+        "userIdentityStored": { "const": false },
+        "localRuntimeLocatorStored": { "const": false }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "baselineImmutable",
+        "candidateGoalId",
+        "candidateOwnerRef",
+        "proposalRef",
+        "proposedCaseSetRevision",
+        "validationRefs",
+        "independentReviewRequired",
+        "inPlaceMutation",
+        "decisionPacketRequired",
+        "decisionPacketRef"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": ["no_change", "candidate_revision_proposed", "replan_requested", "blocked"]
+        },
+        "baselineImmutable": { "const": true },
+        "candidateGoalId": { "$ref": "#/$defs/goal" },
+        "candidateOwnerRef": { "$ref": "#/$defs/ref" },
+        "proposalRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "proposedCaseSetRevision": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "validationRefs": { "$ref": "#/$defs/refs" },
+        "independentReviewRequired": { "const": true },
+        "inPlaceMutation": { "const": false },
+        "decisionPacketRequired": { "type": "boolean" },
+        "decisionPacketRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "populationStatus",
+        "populationRef",
+        "samplingFrameRef",
+        "acceptedOutcomeJoin",
+        "requiredEdges",
+        "missingEdges",
+        "metricIds",
+        "limitations"
+      ],
+      "properties": {
+        "populationStatus": { "enum": ["unavailable", "candidate", "eligible"] },
+        "populationRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "samplingFrameRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "acceptedOutcomeJoin": { "enum": ["unavailable", "partial", "exact"] },
+        "requiredEdges": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "routing_decision",
+              "case_revision",
+              "validation",
+              "acceptance",
+              "delivery",
+              "settlement"
+            ]
+          },
+          "allOf": [
+            { "contains": { "const": "routing_decision" } },
+            { "contains": { "const": "case_revision" } },
+            { "contains": { "const": "validation" } },
+            { "contains": { "const": "acceptance" } },
+            { "contains": { "const": "delivery" } },
+            { "contains": { "const": "settlement" } }
+          ]
+        },
+        "missingEdges": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "routing_decision",
+              "case_revision",
+              "validation",
+              "acceptance",
+              "delivery",
+              "settlement"
+            ]
+          }
+        },
+        "metricIds": { "$ref": "#/$defs/ids" },
+        "limitations": { "$ref": "#/$defs/nonEmptyIds" }
+      }
+    },
+    "decisionBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feedbackEffect",
+        "acceptanceEffect",
+        "runtimeIntegrationAuthorized",
+        "runtimeCalibrationAuthorized",
+        "effectiveRouteChanged",
+        "runtimeHold",
+        "successorActivation"
+      ],
+      "properties": {
+        "feedbackEffect": { "const": "observation_or_candidate_proposal_only" },
+        "acceptanceEffect": { "const": "none" },
+        "runtimeIntegrationAuthorized": { "const": false },
+        "runtimeCalibrationAuthorized": { "const": false },
+        "effectiveRouteChanged": { "const": false },
+        "runtimeHold": { "const": "preserved" },
+        "successorActivation": { "const": "none" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

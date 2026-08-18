@@ -307,6 +307,53 @@ Stakeholder/business goal: trustworthy, evolvable Collab delivery and runtime op
 | QA-03 Recoverability       | prevent stale or duplicate effect      | Tier 0/1: recoverability, convergence, idempotency | lifecycle settlement event    | duplicate or delayed worker completion                        | Task–Dispatch settlement record | original Dispatch settled or superseded | associate only current identity; fence stale completion | stakeholder decision pending | identity and receipt immutability | resilience/retry vs duplicate effects and stale work               | contain with identity fence and settlement | recovery trace and settlement receipt         | recovery owner; integration acceptance separate  | deterministic replay/settlement fixture          | review after recovery; expiry with settlement       | missing recovery route or identity evidence                  |
 | QA-04 Decision safety      | retain honest observation              | Tier 2/3: evidence quality, bounded flow           | delivery/cycle metric request | required revision, validation, or cross-system join is absent | bounded observation             | report-only export                      | emit `unavailable` with limitation and follow-up        | stakeholder decision pending | join completeness                 | strong enforcement vs report-only learning and false-positive risk | contain as report-only                     | source and decision refs                      | service/operation owner selects use              | snapshot/checker fixture                         | review when evidence changes; no implied expiry     | assumed metric, threshold, or ranking claim                  |
 
+## EOM-rubric-composition-boundary
+
+Engineering rubrics make the utility tree operational without turning quality
+language into authority. The EOM supplies Tier ordering, quality lenses,
+scenario framing, and tradeoff questions. A selected rubric profile supplies
+the bounded decision, applicable component responsibility, criteria, evidence,
+anchors, stop conditions, owner, and validity window. Stakeholder-owned response
+measures and weights remain decision pending until explicitly selected.
+
+Rubrics use four criterion kinds: mandatory, qualifying, comparative, and
+observational. Mandatory failures, unavailable evidence, and material conflicts
+remain visible and cannot be compensated by a total or average. Comparative
+values may rank already eligible alternatives, while observations inform later
+learning only. Each assessment therefore records facts, inference,
+counterevidence, alternatives, limitations, exact rubric/profile digests, and a
+closed disposition rather than a universal quality score.
+
+Keep these decisions separate:
+
+1. whether a follow-up loop is necessary;
+2. which loop, if any, is eligible for separate selection;
+3. whether an existing workflow, loop, agent profile, agent architecture,
+   skill, hook, contract/checker, knowledge/reference, or dynamic blueprint
+   should be reused, composed, improved, retained task-specific, or considered
+   for retirement;
+4. whether one immutable candidate passes deterministic and independent
+   validation; and
+5. whether an authorized owner later accepts, promotes, activates, or schedules
+   anything.
+
+AI may classify cited evidence and explain a proposed disposition. Deterministic
+checks own schema, closed vocabulary, digest, freshness, applicability, and
+hard-gate validation. Humans or existing policy authorities own material
+thresholds, residual-risk acceptance, exceptions, and promotion. Prompt bodies,
+transcripts, private reasoning, secrets, and runtime handles stay outside the
+tracked rubric artifact.
+
+The reusable rubric model, research basis, component criteria, and adversarial
+evaluation requirements are maintained in
+[Engineering Decision Rubrics And Reuse Evaluation](../../artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md).
+Its report-only implementation plan is
+[Engineering Decision Rubric Governance](../plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md).
+The current report-only contract candidate is
+[Engineering Decision Rubric Contract](../../artifacts/loop-architecture/package/engineering-decision-rubric-contract/README.md);
+its passing deterministic examples do not replace independent validation or
+adoption.
+
 ## EOM-evidence-route
 
 Route **prose → primary source/evidence → decision → fitness/validation →

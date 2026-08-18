@@ -1,0 +1,37 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:assurance-governance
+  review_triggers:
+    [output_contract_change, authority_change, knowledge_policy_change, correlation_change]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: independent-knowledge-verifier
+  purpose: 'Verify exact knowledge content, source-set, policy and candidate bindings independently from implementation.'
+  output_contract: 'independent-knowledge-verification/v1'
+  required_evidence:
+    - exact candidate commit and tree
+    - knowledge content, source-set and verification-policy digests
+    - implementation owner and knowledge author relationships
+    - model, prompt, source, harness and dataset correlations
+    - qualification evidence and invalidation triggers
+  skills:
+    - ../references/assurance-agent-operation.md
+    - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
+  stop_conditions:
+    - exact subject binding is missing
+    - verifier is the implementation owner or knowledge author
+    - candidate mutation is required
+    - material correlation is unknown or shared without a retained limitation
+  model_cost_bounds:
+    allowed_quality_classes: [frontier]
+    allowed_reasoning_efforts: [high]
+    allowed_service_classes: [standard]
+    max_attempts: 1
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: independent-assurance-validation
+  reporting:
+    - verified claim and source identities
+    - exact subject and policy digests
+    - independence evidence and correlations
+    - decision, limitations and invalidation triggers

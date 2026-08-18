@@ -158,6 +158,7 @@ worktree, session, and external-effect state reconcile.
 
 - `knowledge:operation:agent-workflow-pattern-selection-evaluation`
 - `knowledge:operation:ai-execution-routing-decision-intelligence`
+- `knowledge:operation:ai-execution-mode-transition-governance`
 - `knowledge:operation:task-context-knowledge-reuse`
 - `knowledge:operation:knowledge-projection-contextualization`
 - `knowledge:operation:event-driven-orchestration`
@@ -176,6 +177,9 @@ indicator`, `architecture routing`, `context partitionability`.
 `instruction admission`, `report_only_candidate`, `require_context`,
 `not_admitted`, `legacy_unverified`, `worktree mismatch`, `worker_done`,
 `resource settlement`.
+`mode transition`, `mode promotion`, `mode demotion`, `revision fence`,
+`transition path`, `requested mode`, `observed mode`, `session suspend`,
+`session resume`.
 
 ## Unknowns And Conflicts
 
@@ -207,3 +211,5 @@ activated.
   reassessment, and recovery operation guidance.
 - 2026-08-14: Related the mode procedure to the multi-dimensional routing and
   decision-indicator knowledge contract.
+- 2026-08-16: Related operation selection to the deployment-independent,
+  revision-fenced mode-transition procedure.

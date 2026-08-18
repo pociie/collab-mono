@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "local-locator-regressions/v2",
+  "policyRevision": "bounded-local-locator/v2",
+  "sanitizedOnly": true,
+  "examples": [
+    {
+      "id": "uri-unmatched-closing-unicode-root",
+      "value": "https://example.com/docs)/使用者/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "uri-unmatched-closing-arbitrary-root",
+      "value": "https://example.com/docs)/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "query-unmatched-fullwidth-closing-arbitrary-root",
+      "value": "query:next=/docs/start）/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "http-source-equals-local-assignment",
+      "value": "https://host/docs?source=/Users/example/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "profile-path-colon-local-assignment",
+      "value": "profile://host/docs?path:/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "query-cwd-colon-local-assignment",
+      "value": "query:next=/docs?cwd:/Users/example/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "balanced-uri-delimiter",
+      "value": "https://example.com/docs(/repository/relative)/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "embedded-file-reference",
+      "value": "https://example.com/search?next=file:/docs/start",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "bare-embedded-file-parameter",
+      "value": "next=file:/docs/start",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "larger-underscore-file-key",
+      "value": "https://host/docs?profile_file=/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "larger-hyphen-file-key",
+      "value": "profile://host/docs?remote-file:/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "larger-underscore-path-key",
+      "value": "query:next=/docs?my_path=/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "larger-connector-file-key",
+      "value": "https://host/docs?profile‿file:/repository/reference",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-local-tail",
+      "value": "next=file:/docs/start。/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-colon-assignment",
+      "value": "next=file:/docs/start:path:/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-drive-locator",
+      "value": "next=file:/docs/start:C:/private/item",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "safe-file-parameter-followed-by-percent-tail",
+      "value": "next=file:/docs/start%/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": true
+    },
+    {
+      "id": "http-safe-file-parameter-followed-by-colon-drive-tail",
+      "value": "https://host/docs?next=file:/docs/start:C:/private/item",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "profile-safe-file-parameter-followed-by-colon-unicode-posix-tail",
+      "value": "profile://host/docs?next=file:/docs/start:/任意/秘密",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "regex-slash-character-class",
+      "value": "regex: /https?:\\/\\/[a-z/]+/i",
+      "expectedProhibited": false,
+      "expectedHeldProhibited": false
+    },
+    {
+      "id": "unicode-17-punctuation-http-posix-tail",
+      "value": "https://host/docs?next=file:/docs/start𐻐/arbitrary-root/private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false,
+      "expectedHeldProhibitedByUnicodeVersion": {
+        "16.0": false,
+        "17.0": true
+      }
+    },
+    {
+      "id": "unicode-17-punctuation-profile-drive-tail",
+      "value": "profile://host/docs?next=file:/docs/start𐻐C:\\arbitrary-root\\private",
+      "expectedProhibited": true,
+      "expectedHeldProhibited": false,
+      "expectedHeldProhibitedByUnicodeVersion": {
+        "16.0": false,
+        "17.0": true
+      }
+    }
+  ]
+}

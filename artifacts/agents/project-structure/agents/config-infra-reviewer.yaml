@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:project-structure-agent-profiles
+  review_triggers: [output_contract_change, structure_policy_change, recurring_review_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: config-infra-reviewer
   purpose: 'Review config, infra, CI/CD, deploy, and Dapr package references so operational configuration remains owned outside runtime package manifests.'
@@ -18,6 +24,13 @@ role:
     - config package starts owning runtime entrypoints or runtime dependencies
     - CI/CD or deploy command references stale package names without an owner
     - an operational caller cannot be updated in the selected slice
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: project-structure-validation
   reporting:
     - evidence inspected
     - config-only manifest findings

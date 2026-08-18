@@ -32,6 +32,8 @@ invalidCatalogs.openaiModels.aliases['broken-alias'] = 'unknown-model';
 invalidCatalogs.openaiModels.models[0].qualityClass = 'unknown-quality';
 invalidCatalogs.openaiModels.models[0].pricing.standard.short.input = -1;
 invalidCatalogs.modes.operationCatalogRef = 'artifacts/loop-architecture/package/missing.json';
+invalidCatalogs.modes.transitionContractRef = 'artifacts/loop-architecture/package/missing.md';
+invalidCatalogs.operations.transitionContractRef = 'artifacts/loop-architecture/package/missing.md';
 invalidCatalogs.operations.modeProfiles[0].commandCapabilityFamilyIds.push('unknown_family');
 invalidCatalogs.operations.modeProfiles[0].precedence = 1;
 invalidCatalogs.operations.requiredNonCommunicationContextKinds[0] = 'owner_source_refs';
@@ -44,6 +46,7 @@ invalidCatalogs.operations.modeProfiles[3].authorityEffect = 'grant';
 invalidCatalogs.operations.modeProfiles[4].commands = ['git status'];
 invalidCatalogs.operations.modeProfiles[5].selection.conditionalRequirements[0].requires = [];
 invalidCatalogs.operations.routingPolicyRef = 'artifacts/loop-architecture/package/missing.json';
+invalidCatalogs.operations.transitionPolicy.revisionFenceRequired = false;
 invalidCatalogs.routing.authorityEffect = 'grant';
 invalidCatalogs.routing.routingDimensions[0].values = [];
 invalidCatalogs.routing.workPurposeProfiles[0].eligibleModeIds.push('unknown_mode');
@@ -64,6 +67,7 @@ assert.ok(invalidResult.issues.some(issue => issue.includes('references unknown 
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown quality class')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('invalid standard/short/input rate')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('operationCatalogRef')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('transitionContractRef')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown command family')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect fixed precedence')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('minimum non-communication context')));
@@ -76,6 +80,7 @@ assert.ok(
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect conditional requirements')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect context or plan policy')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('routingPolicyRef')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('revision fencing')));
 assert.ok(
   invalidResult.issues.some(issue => issue.includes('routing policy catalog authorityEffect')),
 );

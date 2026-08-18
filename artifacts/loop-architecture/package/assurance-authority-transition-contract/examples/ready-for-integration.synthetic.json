@@ -1,0 +1,152 @@
+{
+  "kind": "assurance-authority-transition/v1",
+  "implementationOwnerRef": "owner:implementation",
+  "candidate": {
+    "commit": "1111111111111111111111111111111111111111",
+    "tree": "2222222222222222222222222222222222222222",
+    "policyRef": "policy:reviewer-eligibility",
+    "policyVersion": "v1.0.0",
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "governingContractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "qualification": {
+    "decision": "ready_for_eligibility_issuance",
+    "pairAdmissionRef": "evidence:pair-admission",
+    "pairAdmissionDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "evidenceRef": "evidence:qualification-report"
+  },
+  "policyApproval": {
+    "decision": "approved",
+    "ownerRef": "owner:external-policy",
+    "authorityBasisRef": "authority:policy-owner",
+    "authorityBasisDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "trustRootRef": "trust-root:consumer-selected",
+    "policyRef": "policy:reviewer-eligibility",
+    "policyVersion": "v1.0.0",
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "permittedIssuerRefs": ["issuer:reviewer-eligibility"],
+    "permittedLenses": ["architecture", "safety"],
+    "redelegationPermitted": false,
+    "scopeRef": "scope:reviewer-transition",
+    "freshness": "current",
+    "receiptRef": "receipt:policy-approval",
+    "receiptDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "issuerDelegation": {
+    "status": "current",
+    "ownerRef": "owner:external-policy",
+    "issuerRef": "issuer:reviewer-eligibility",
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "candidateCommit": "1111111111111111111111111111111111111111",
+    "scopeRef": "scope:reviewer-transition",
+    "lenses": ["architecture", "safety"],
+    "redelegationPermitted": false,
+    "receiptRef": "receipt:issuer-delegation",
+    "receiptDigest": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "reviewerEligibility": [
+    {
+      "lens": "safety",
+      "reviewerRef": "reviewer:safety",
+      "issuerRef": "issuer:reviewer-eligibility",
+      "candidateCommit": "1111111111111111111111111111111111111111",
+      "candidateTree": "2222222222222222222222222222222222222222",
+      "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "pairAdmissionDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "decision": "eligible",
+      "freshness": "current",
+      "limitationIds": [],
+      "receiptRef": "receipt:safety-eligibility",
+      "receiptDigest": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "lens": "architecture",
+      "reviewerRef": "reviewer:architecture",
+      "issuerRef": "issuer:reviewer-eligibility",
+      "candidateCommit": "1111111111111111111111111111111111111111",
+      "candidateTree": "2222222222222222222222222222222222222222",
+      "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "pairAdmissionDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "decision": "eligible",
+      "freshness": "current",
+      "limitationIds": [],
+      "receiptRef": "receipt:architecture-eligibility",
+      "receiptDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "reviews": [
+    {
+      "lens": "safety",
+      "reviewerRef": "reviewer:safety",
+      "eligibilityReceiptDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "binding": {
+        "candidateCommit": "1111111111111111111111111111111111111111",
+        "candidateTree": "2222222222222222222222222222222222222222",
+        "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "decision": "accepted",
+      "methodIds": ["method:examine", "method:test"],
+      "scenarioIds": ["scenario:false-completion", "scenario:recovery"],
+      "findingIds": [],
+      "limitationIds": [],
+      "invalidationTriggerIds": ["trigger:candidate-drift", "trigger:policy-drift"],
+      "receiptRef": "receipt:safety-review",
+      "receiptDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    {
+      "lens": "architecture",
+      "reviewerRef": "reviewer:architecture",
+      "eligibilityReceiptDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "binding": {
+        "candidateCommit": "1111111111111111111111111111111111111111",
+        "candidateTree": "2222222222222222222222222222222222222222",
+        "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "decision": "accepted",
+      "methodIds": ["method:scenario-analysis", "method:tradeoff-analysis"],
+      "scenarioIds": ["scenario:adapter-failure", "scenario:target-drift"],
+      "findingIds": [],
+      "limitationIds": [],
+      "invalidationTriggerIds": ["trigger:architecture-drift", "trigger:dependency-drift"],
+      "receiptRef": "receipt:architecture-review",
+      "receiptDigest": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "riskAcceptance": {
+    "decision": "accepted",
+    "ownerRef": "owner:governance-risk",
+    "authorityBasisRef": "authority:risk-owner",
+    "authorityBasisDigest": "8888888888888888888888888888888888888888888888888888888888888888",
+    "binding": {
+      "candidateCommit": "1111111111111111111111111111111111111111",
+      "candidateTree": "2222222222222222222222222222222222222222",
+      "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "retainedLimitationIds": [],
+    "residualRiskIds": ["risk:synthetic-example-only"],
+    "permittedEffects": ["integration"],
+    "permittedScopeRefs": ["scope:reviewer-transition"],
+    "expiryState": "current",
+    "receiptRef": "receipt:risk-acceptance",
+    "receiptDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+  },
+  "effectRequest": {
+    "kind": "integration",
+    "ownerRef": "owner:integration",
+    "scopeRef": "scope:reviewer-transition",
+    "targetRef": "ref:integration",
+    "expectedTargetCommit": "0000000000000000000000000000000000000000",
+    "planRef": "plan:bounded-integration",
+    "planDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilityEvidenceRef": null,
+    "capabilityEvidenceDigest": null,
+    "preStateObservationRef": null,
+    "preStateObservationDigest": null,
+    "rollbackPlanRef": null,
+    "rollbackPlanDigest": null
+  }
+}

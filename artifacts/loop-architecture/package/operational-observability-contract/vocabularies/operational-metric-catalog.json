@@ -7,6 +7,7 @@
       "architecture_pattern",
       "duration_kind",
       "entity_kind",
+      "execution_mode",
       "field",
       "link_kind",
       "objective_revision",
@@ -463,6 +464,46 @@
       "optionalDimensions": ["outcome"],
       "sourceKinds": ["source_control", "validation"],
       "direction": "lower"
+    },
+    {
+      "id": "coordination.routing_decision_count",
+      "family": "coordination",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["execution_mode", "state"],
+      "optionalDimensions": ["architecture_pattern", "reason_code", "outcome"],
+      "sourceKinds": ["runtime", "orchestration"],
+      "direction": "contextual"
+    },
+    {
+      "id": "coordination.routing_reassessment_count",
+      "family": "coordination",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["reason_code"],
+      "optionalDimensions": ["execution_mode", "architecture_pattern", "outcome"],
+      "sourceKinds": ["runtime", "orchestration"],
+      "direction": "contextual"
+    },
+    {
+      "id": "quality.routing_required_fact_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": ["execution_mode"],
+      "optionalDimensions": ["state", "reason_code"],
+      "sourceKinds": ["runtime", "validation"],
+      "direction": "higher"
+    },
+    {
+      "id": "quality.routing_accepted_outcome_join_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest", "average"],
+      "requiredDimensions": [],
+      "optionalDimensions": ["execution_mode", "architecture_pattern", "outcome", "reason_code"],
+      "sourceKinds": ["runtime", "orchestration", "validation"],
+      "direction": "higher"
     },
     {
       "id": "coordination.pattern_activation_ratio",

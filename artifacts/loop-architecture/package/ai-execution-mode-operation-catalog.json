@@ -4,6 +4,7 @@
   "status": "report_only",
   "contractRef": "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
   "routingPolicyRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+  "transitionContractRef": "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
   "authorityEffect": "none",
   "sourceCatalogRefs": {
     "modes": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
@@ -113,7 +114,11 @@
       "id": "read_only_validation",
       "effectClass": "read_only",
       "capabilityIds": ["validation_execute"],
-      "toolProfileRefs": ["knowledge:tool:git", "knowledge:tool:codex-cli"]
+      "toolProfileRefs": [
+        "knowledge:tool:git",
+        "knowledge:tool:codex-cli",
+        "knowledge:tool:loop-operation-modeling-cli"
+      ]
     },
     {
       "id": "bounded_local_execution",
@@ -155,7 +160,13 @@
   "transitionPolicy": {
     "primaryLadder": ["communication", "investigation", "single_task", "loop", "orchestration"],
     "adjacentPromotionOnly": true,
+    "transitionTargetSemantics": "reassessment_candidates_not_atomic_edges",
+    "primaryPathPolicy": "canonical_adjacent_boundary_path",
+    "revisionFenceRequired": true,
+    "demotionRequiresResourceSettlement": true,
+    "requestedObservedReconciliationRequired": true,
     "sessionControlSeparateBranch": true,
+    "sessionResumePolicy": "resume_saved_primary_then_reclassify",
     "objectiveChangeHookRefs": [
       "artifacts/loop-architecture/hooks/active-work-change-impact-review.md",
       "artifacts/loop-architecture/hooks/work-objective-change-propagation.md"

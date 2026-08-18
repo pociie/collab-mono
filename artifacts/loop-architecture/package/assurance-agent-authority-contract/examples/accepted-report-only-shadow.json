@@ -1,0 +1,201 @@
+{
+  "kind": "assurance-agent-authority/v1",
+  "candidate": {
+    "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+    "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+    "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "implementationOwnerRef": "agent:implementation-owner",
+  "knowledgeAuthorRef": "agent:knowledge-author",
+  "orchestrator": {
+    "agentRef": "agent:orca-orchestrator",
+    "authorityMode": "coordination_only",
+    "workerDoneAuthorityEffect": "none",
+    "taskCompletionAuthorityEffect": "none",
+    "taskRef": "orca:task:assurance-root",
+    "dispatchRef": "orca:dispatch:assurance-root"
+  },
+  "authorityPolicy": {
+    "ref": "authority-policy:reviewer-eligibility:v1",
+    "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "ownerRef": "owner:assurance-authority",
+    "status": "current",
+    "expiryState": "current",
+    "evidenceRef": "evidence:authority-policy-current"
+  },
+  "assignments": {
+    "knowledgeVerifier": {
+      "agentRef": "agent:knowledge-verifier",
+      "profileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "outputContract": "independent-knowledge-verification/v1",
+      "sourceAccess": "read_only",
+      "candidateMutation": "none",
+      "relationToImplementer": "separate",
+      "subject": {
+        "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+        "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+        "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "provenance": {
+        "runtimeIdentityRef": "identity:kv",
+        "assignmentRef": "assignment:kv",
+        "taskRef": "task:kv",
+        "dispatchRef": "dispatch:kv"
+      },
+      "correlations": {
+        "model": "shared",
+        "prompt": "distinct",
+        "sources": "distinct",
+        "harness": "distinct",
+        "dataset": "not_applicable"
+      },
+      "limitationIds": ["limitation:shared-model"]
+    },
+    "eligibilityIssuer": {
+      "agentRef": "agent:eligibility-issuer",
+      "profileRef": "artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml",
+      "responsibilityClass": "qualification_issuer",
+      "authorityMode": "qualification_issuance",
+      "outputContract": "reviewer-eligibility/v1",
+      "sourceAccess": "read_only",
+      "candidateMutation": "none",
+      "relationToImplementer": "separate",
+      "subject": {
+        "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+        "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+        "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "provenance": {
+        "runtimeIdentityRef": "identity:issuer",
+        "assignmentRef": "assignment:issuer",
+        "taskRef": "task:issuer",
+        "dispatchRef": "dispatch:issuer"
+      },
+      "correlations": {
+        "model": "distinct",
+        "prompt": "distinct",
+        "sources": "distinct",
+        "harness": "distinct",
+        "dataset": "not_applicable"
+      },
+      "limitationIds": []
+    },
+    "safetyReviewer": {
+      "agentRef": "agent:safety-reviewer",
+      "profileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "outputContract": "independent-safety-review/v1",
+      "sourceAccess": "read_only",
+      "candidateMutation": "none",
+      "relationToImplementer": "separate",
+      "subject": {
+        "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+        "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+        "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "provenance": {
+        "runtimeIdentityRef": "identity:safety",
+        "assignmentRef": "assignment:safety",
+        "taskRef": "task:safety",
+        "dispatchRef": "dispatch:safety"
+      },
+      "correlations": {
+        "model": "distinct",
+        "prompt": "distinct",
+        "sources": "distinct",
+        "harness": "distinct",
+        "dataset": "distinct"
+      },
+      "limitationIds": []
+    },
+    "architectureReviewer": {
+      "agentRef": "agent:architecture-reviewer",
+      "profileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "outputContract": "independent-architecture-review/v1",
+      "sourceAccess": "read_only",
+      "candidateMutation": "none",
+      "relationToImplementer": "separate",
+      "subject": {
+        "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+        "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+        "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "provenance": {
+        "runtimeIdentityRef": "identity:architecture",
+        "assignmentRef": "assignment:architecture",
+        "taskRef": "task:architecture",
+        "dispatchRef": "dispatch:architecture"
+      },
+      "correlations": {
+        "model": "distinct",
+        "prompt": "distinct",
+        "sources": "distinct",
+        "harness": "distinct",
+        "dataset": "distinct"
+      },
+      "limitationIds": []
+    },
+    "governanceDelegate": {
+      "agentRef": "agent:governance-delegate",
+      "profileRef": "artifacts/agents/assurance/agents/bounded-governance-delegate.yaml",
+      "responsibilityClass": "governance_steward",
+      "authorityMode": "bounded_risk_acceptance",
+      "outputContract": "bounded-governance-decision/v1",
+      "sourceAccess": "read_only",
+      "candidateMutation": "none",
+      "relationToImplementer": "separate",
+      "subject": {
+        "commit": "60ca683ebdb379fa5eeaa65bc89b932fbd01ba4f",
+        "tree": "dc25bb8162b3a26b4cb8f8f6972ca9c4ae77bab6",
+        "policyDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "evidenceBundleDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "provenance": {
+        "runtimeIdentityRef": "identity:governance",
+        "assignmentRef": "assignment:governance",
+        "taskRef": "task:governance",
+        "dispatchRef": "dispatch:governance"
+      },
+      "correlations": {
+        "model": "distinct",
+        "prompt": "distinct",
+        "sources": "distinct",
+        "harness": "distinct",
+        "dataset": "not_applicable"
+      },
+      "limitationIds": []
+    }
+  },
+  "governanceDelegation": {
+    "delegatorRef": "owner:governance",
+    "delegateRef": "agent:governance-delegate",
+    "authorityPolicyRef": "authority-policy:reviewer-eligibility:v1",
+    "authorityPolicyDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "status": "current",
+    "expiryState": "current",
+    "decisionScopes": ["risk_acceptance"],
+    "maximumEnvelope": {
+      "maximumEnforcement": "report_only",
+      "maximumExposure": "shadow",
+      "permittedFailureModes": ["fail_open"],
+      "scopeRef": "scope:work-coordination-assurance"
+    },
+    "evidenceRef": "evidence:governance-delegation-current"
+  },
+  "requestedProfile": {
+    "enforcement": "report_only",
+    "exposure": "shadow",
+    "failureMode": "fail_open",
+    "scopeRef": "scope:work-coordination-assurance"
+  }
+}

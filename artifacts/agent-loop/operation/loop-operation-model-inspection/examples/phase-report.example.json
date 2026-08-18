@@ -1,0 +1,48 @@
+{
+  "kind": "loop-operation-model-report/v1",
+  "schemaVersion": 1,
+  "operation": "phase_candidate_evaluate",
+  "outcome": "allowed_candidate",
+  "authorityEffect": "none",
+  "stateMutationPerformed": false,
+  "runtimeIntegrationAuthorized": false,
+  "targetRevisionRef": "git-object:1111111111111111111111111111111111111111",
+  "candidateFingerprint": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "tool": { "id": "tool:loop-operation-modeling-cli", "version": "0.1.0" },
+  "result": {
+    "candidate": { "from": "planned", "to": "ready" },
+    "admissionAllowed": true,
+    "failures": [],
+    "gateDecisions": [
+      {
+        "kind": "authority",
+        "allowed": true,
+        "evidenceRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "reason": "exact assignment authority evidence is current"
+      },
+      {
+        "kind": "approval",
+        "allowed": true,
+        "evidenceRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "reason": "required approval evidence is present"
+      },
+      {
+        "kind": "settlement",
+        "allowed": true,
+        "evidenceRevision": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "reason": "owned resources are settled"
+      },
+      {
+        "kind": "evidence_freshness",
+        "allowed": true,
+        "evidenceRevision": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "reason": "bound evidence revisions remain current"
+      }
+    ],
+    "topologicallyAllowed": true,
+    "wouldTransition": true,
+    "resultingState": "ready",
+    "emittedActionCount": 0
+  },
+  "limitations": ["candidate_evaluation_only", "canonical_state_unchanged"]
+}

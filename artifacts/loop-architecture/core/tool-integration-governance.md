@@ -21,6 +21,41 @@ Core contracts may contain opaque provider refs and normalized observations.
 They must not require a command name, environment variable, provider session,
 terminal layout, raw API response, or vendor-specific lifecycle state.
 
+## Use, Instruction, And Operation Boundary
+
+Common architecture specifies why a capability is needed, its authority
+ceiling, effect class, target semantics, required gates, normalized evidence
+and failures. Provider-specific owner guides and scoped skills specify how a
+current public surface is used. Adapter manifests specify which capability a
+provider can implement. A portable operation binding joins those references to
+one objective, assignment revision and recipient without copying executable
+procedure into common policy.
+
+The local execution envelope alone may carry mutable provider locators,
+credentials and raw response material. It is retention-scoped and is not a
+portable architecture artifact. The effect owner rereads provider state and
+emits a normalized receipt. Neither the context, manifest, instruction nor
+operation binding grants execution, acceptance, ownership, or source-write
+authority.
+
+External event delivery has this mandatory boundary:
+
+- group and worktree-observer delivery is an ambient observation only; it
+  cannot carry a task instruction, request acknowledgement, rebind a session,
+  trigger owner resolution, or authorize a mutation;
+- a targeted instruction binds one session, assignment and attempt plus an
+  instruction reference and digest;
+- a lifecycle signal binds one exact run consumer and run in addition to the
+  session/assignment/attempt tuple and requires a separate acknowledgement;
+- ownership and source effects use their own event classes, authority gates,
+  exact targets and receipts. Completion visibility is not such a receipt;
+- a foreign recipient ignores the event and preserves its existing assignment.
+
+This prevents adapter-wide broadcast, terminal discovery, worktree membership,
+or message visibility from becoming implicit task selection. The closed
+`external-tool-operation-binding/v1` contract and report-only checker live in
+the [Tool Adapter Contract](../package/tool-adapter-contract/README.md).
+
 ## Port Responsibilities
 
 Every external effect belongs to one capability class:

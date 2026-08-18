@@ -1,0 +1,81 @@
+{
+  "kind": "external-tool-operation-binding/v1",
+  "bindingId": "binding:targeted-worker-completion-delivery:v1",
+  "revision": 1,
+  "status": "report_only",
+  "objectiveRef": "objective:same-worktree-session-routing",
+  "assignmentRef": "assignment:writer-a:revision-1",
+  "operationRevisionRef": "operation:lifecycle-completion:v1",
+  "tool": {
+    "id": "orca",
+    "surface": "runtime",
+    "contextRef": "tool-context:worktree-session-routing:v1",
+    "adapterManifestRef": "adapter:orca-orchestration-report-only",
+    "ownerGuideRef": "knowledge:tool:orca-cli",
+    "ownerGuideRevisionRef": "owner-guide:orca-cli:version-matched",
+    "refreshTriggers": [
+      "provider-version-change",
+      "runtime-capability-change",
+      "dispatch-incarnation-change"
+    ]
+  },
+  "port": {
+    "ref": "port:assignment-lifecycle-delivery",
+    "capability": "completion_signal_send"
+  },
+  "event": {
+    "class": "lifecycle_signal",
+    "scope": "single_recipient",
+    "actionability": "actionable",
+    "recipient": {
+      "kind": "run_consumer",
+      "ref": "run-consumer:bound-coordinator",
+      "sessionRef": "session:coordinator",
+      "assignmentRef": "assignment:writer-a:revision-1",
+      "attemptRef": "attempt:writer-a:1",
+      "runRef": "run:same-worktree-session-routing"
+    },
+    "foreignRecipientDisposition": "ignore_and_preserve_assignment",
+    "acknowledgement": "required",
+    "assignmentEffect": "apply_to_bound_assignment"
+  },
+  "instruction": {
+    "ownerGuideRequired": true,
+    "instructionRef": "instruction:worker-completion-delivery:v1",
+    "instructionDigest": "4ac74f6ecb60ff9cf1a7c14718232461f44e7d44a6ecba451b61e7b159092b89",
+    "commandBodyEmbedded": false,
+    "rawPromptEmbedded": false
+  },
+  "operation": {
+    "effectClass": "orchestration_mutation",
+    "exactTargetRequired": true,
+    "exactTargetRef": "target:bound-run-consumer",
+    "gateRefs": ["gate:live-dispatch-capability", "gate:exact-session-assignment-attempt"],
+    "providerReread": "before_and_after",
+    "idempotencyKeyRef": "idempotency:assignment-attempt-completion",
+    "fallback": "fail_closed"
+  },
+  "authority": {
+    "authorityEffect": "none",
+    "canWidenAssignment": false,
+    "executionAuthorized": false,
+    "acceptanceAuthorized": false,
+    "ownershipTransferred": false
+  },
+  "evidence": {
+    "preEffectRefs": [
+      "receipt:live-capability-observed",
+      "receipt:exact-recipient-binding-observed"
+    ],
+    "postEffectRefs": ["receipt:normalized-delivery-reconciliation"],
+    "normalizedResult": true,
+    "providerRefsOpaque": true,
+    "rawOutputRetention": "none"
+  },
+  "privacy": {
+    "portable": true,
+    "credentialsExcluded": true,
+    "mutableLocatorsExcluded": true,
+    "promptAndReasoningExcluded": true
+  }
+}

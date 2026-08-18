@@ -151,6 +151,13 @@
       "defaultOutputContract": "skill-routing-report"
     },
     {
+      "agentId": "loop-operation-model-inspector",
+      "profileRef": "artifacts/agents/agent-operation/agents/loop-operation-model-inspector.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "loop-operation-model-report/v1"
+    },
+    {
       "agentId": "migration-compatibility-reviewer",
       "profileRef": "artifacts/agents/engineering/agents/migration-compatibility-reviewer.yaml",
       "responsibilityClass": "validator",
@@ -240,6 +247,41 @@
       "responsibilityClass": "specialist",
       "authorityMode": "advisory",
       "defaultOutputContract": "01-shared-manifest-inventory.md"
+    },
+    {
+      "agentId": "independent-knowledge-verifier",
+      "profileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "independent-knowledge-verification/v1"
+    },
+    {
+      "agentId": "reviewer-eligibility-issuer",
+      "profileRef": "artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml",
+      "responsibilityClass": "qualification_issuer",
+      "authorityMode": "qualification_issuance",
+      "defaultOutputContract": "reviewer-eligibility/v1"
+    },
+    {
+      "agentId": "safety-assurance-reviewer",
+      "profileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "independent-safety-review/v1"
+    },
+    {
+      "agentId": "architecture-assurance-reviewer",
+      "profileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "independent-architecture-review/v1"
+    },
+    {
+      "agentId": "bounded-governance-delegate",
+      "profileRef": "artifacts/agents/assurance/agents/bounded-governance-delegate.yaml",
+      "responsibilityClass": "governance_steward",
+      "authorityMode": "bounded_risk_acceptance",
+      "defaultOutputContract": "bounded-governance-decision/v1"
     }
   ],
   "runtimeRule": "loop_binding_then_explicit_session_assignment",

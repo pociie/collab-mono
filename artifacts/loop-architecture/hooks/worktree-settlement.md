@@ -36,6 +36,12 @@ cross-worktree path and semantic-domain conflicts.
    it unresolved.
 8. Record mismatches as closed improvement fingerprints; do not repair state
    during capture.
+9. When generation-baton evidence exists, capture current generation, holder
+   assignment revision, exact scope/preflight/predecessor digests, frozen
+   candidate, closed validator eligibility, exact review subject, frozen-review
+   and accepted-integration backlog digests, waiter key/cursor, and last
+   canonical wake-event sequence. Keep owner proofs and runtime tokens outside
+   tracked evidence.
 
 For `change_ref`, return `require_safe_checkpoint` while a generated effect is
 planned, present, or unknown. The next action must name the recorded removal,
@@ -62,6 +68,17 @@ For a proposed writer:
    delivery until every descendant settles leaf-to-direct-parent; children do
    not push or operate external PRs, though an accepted leaf may vertically
    integrate into its exact direct parent with external delivery disabled.
+7. Do not use an active but known parent as a blanket blocker to candidate
+   preparation in an already admitted isolated child when drift is demonstrably
+   disjoint. Keep parent settlement and target/contract revalidation as
+   mandatory predecessors to rebase and integration, and fence immediately if
+   the drift overlaps an owned path, semantic domain, or governing contract.
+8. Treat non-empty parent drift path, semantic-domain, or governing-contract
+   evidence as drift even when target commit/tree/dirty scalars are unchanged.
+   Recompute overlap from canonical relative paths and exact domain/contract
+   identities; do not trust an alias-normalized or scalar-only classification.
+9. Before exact review, require all physical writers to settle and require
+   validator-eligibility evidence bound to the immutable freeze and criteria.
 
 ## Settle Interruption
 
@@ -140,6 +157,31 @@ Legacy v1 input preserves its prior decision and appends the findings
 prove root-only topology readiness or generated-effect provenance. Version 2
 adds topology but remains compatible-only for generated effects. Version 3 is
 the current input and requires `resources.generatedEffects`.
+
+Settlement v3 does not silently gain generation fields. The separate closed
+generation-baton v1 packet composes its snapshot digest with preflight v4 and
+classifies any older claim evidence without a generation, freeze, exact review,
+and event-wake proof as `legacy_unfenced`.
+
+Settlement v3 also remains byte- and schema-compatible with additive private-
+overlay preparation. The separate overlay packet composes this hook's exact
+snapshot digest and, after writer A releases, re-observes A's generation,
+candidate disposition and release receipt; the current target commit/tree/raw
+dirty digest; active-writer and dirty-owner inventories; every bound path and
+contract state; predecessor, lease and capacity evidence; expiry; and unchanged
+live surfaces. Worker completion, a clean status display, or a wake event does
+not substitute for that re-observation.
+
+Overlay settlement records a terminal disposition plus private scratch/index/
+object/generated-output state, locator invalidation, waiter and lease release,
+process settlement, retained immutable receipts, and unchanged live checkout,
+index, `HEAD`, refs and shared caches. GC remains a separate adapter effect.
+Pending review, promotion, recovery or legal retention denies it; unknown
+locator ownership or private storage outcome is `gc_unknown` and does not
+authorize broad discovery or deletion. The report-only overlay evaluator
+performs no GC, Git mutation, baton acquisition, promotion, acceptance, or
+runtime activation. Disjoint live writers remain a separate future path-lease
+capability.
 
 The hook must not edit source, create a child, transfer ownership, acknowledge
 a Task, stop a terminal, integrate a commit, or remove a worktree.

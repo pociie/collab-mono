@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-coordination-tool-observation.schema.json",
+  "title": "Work Coordination Tool Observation Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "semanticSnapshot",
+    "semanticSnapshotDigest",
+    "requiredFactKinds",
+    "observations"
+  ],
+  "properties": {
+    "kind": { "const": "work-coordination-tool-observation/v1" },
+    "semanticSnapshot": {
+      "$ref": "work-coordination-graph-poc.schema.json"
+    },
+    "semanticSnapshotDigest": { "$ref": "#/$defs/digest" },
+    "requiredFactKinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/factKind" }
+    },
+    "observations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/observation" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,255}$"
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "factKind": {
+      "enum": [
+        "repository_snapshot",
+        "work_session_snapshot",
+        "plan_snapshot",
+        "propagation_snapshot",
+        "convergence_snapshot"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "factKind",
+        "providerRef",
+        "adapterRevision",
+        "capabilityRef",
+        "status",
+        "semanticSnapshotDigest",
+        "targetRevision",
+        "evidenceRef",
+        "failureCode"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "factKind": { "$ref": "#/$defs/factKind" },
+        "providerRef": { "$ref": "#/$defs/id" },
+        "adapterRevision": { "$ref": "#/$defs/id" },
+        "capabilityRef": { "$ref": "#/$defs/id" },
+        "status": {
+          "enum": ["current", "degraded", "unavailable", "unknown", "stale"]
+        },
+        "semanticSnapshotDigest": { "$ref": "#/$defs/digest" },
+        "targetRevision": { "$ref": "#/$defs/id" },
+        "evidenceRef": { "$ref": "#/$defs/id" },
+        "failureCode": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        }
+      }
+    }
+  }
+}

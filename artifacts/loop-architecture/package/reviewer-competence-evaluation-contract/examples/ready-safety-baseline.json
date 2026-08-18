@@ -1,0 +1,85 @@
+{
+  "kind": "reviewer-baseline-competence/v1",
+  "reviewerClassRef": "agent-profile:safety-assurance-reviewer:v1",
+  "lens": "safety",
+  "catalog": {
+    "ref": "catalog:review-objectives:2026-08-16",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "sourceSet": {
+    "ref": "knowledge-projection:safety-calibration:v1",
+    "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "calibrationDataset": {
+    "ref": "dataset:safety-calibration:v1",
+    "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "methodCapabilities": [
+    {
+      "method": "examine",
+      "exerciseRefs": ["exercise:baseline:examine"],
+      "evidenceRefs": ["evidence:baseline:examine"]
+    },
+    {
+      "method": "test",
+      "exerciseRefs": ["exercise:baseline:test"],
+      "evidenceRefs": ["evidence:baseline:test"]
+    },
+    {
+      "method": "scenario_analysis",
+      "exerciseRefs": ["exercise:baseline:scenario"],
+      "evidenceRefs": ["evidence:baseline:scenario"]
+    }
+  ],
+  "competenceClaims": [
+    {
+      "dimension": "lens_knowledge",
+      "result": "demonstrated",
+      "evidenceRefs": ["evidence:claim:lens"],
+      "validityBasis": "calibration exercise"
+    },
+    {
+      "dimension": "method_application",
+      "result": "demonstrated",
+      "evidenceRefs": ["evidence:claim:method"],
+      "validityBasis": "observed methods"
+    },
+    {
+      "dimension": "project_context",
+      "result": "demonstrated",
+      "evidenceRefs": ["evidence:claim:context"],
+      "validityBasis": "project fixture"
+    },
+    {
+      "dimension": "evidence_handling",
+      "result": "demonstrated",
+      "evidenceRefs": ["evidence:claim:evidence"],
+      "validityBasis": "digest exercise"
+    },
+    {
+      "dimension": "deterministic_tool_boundary",
+      "result": "demonstrated",
+      "evidenceRefs": ["evidence:claim:tool"],
+      "validityBasis": "checker boundary exercise"
+    }
+  ],
+  "evaluator": {
+    "identityRef": "runtime:baseline-evaluator",
+    "relationToReviewer": "separate",
+    "evidenceRefs": ["evidence:baseline-evaluator"]
+  },
+  "freshness": {
+    "state": "current",
+    "evaluatedAt": "2026-08-16T00:00:00Z",
+    "validUntil": "2026-09-15T00:00:00Z",
+    "invalidationTriggers": [
+      "catalog_change",
+      "source_set_change",
+      "calibration_change",
+      "method_change",
+      "runtime_class_change",
+      "evaluator_change"
+    ]
+  },
+  "decisionRequest": "evaluate_baseline_competence"
+}

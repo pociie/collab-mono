@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "operation": "acquire",
+  "authority": {
+    "controlStrength": "report_only",
+    "authorityEffect": "none",
+    "acceptedAsEvidence": false
+  },
+  "physicalCheckout": {
+    "identity": "checkout-example",
+    "executionSurface": "isolated_child",
+    "observedHead": "1111111111111111111111111111111111111111",
+    "observedTree": "2222222222222222222222222222222222222222",
+    "dirtyManifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "activeWriterState": "known",
+    "dirtyOwnershipState": "known",
+    "activeWriters": []
+  },
+  "baton": {
+    "state": "available",
+    "generation": 3,
+    "holderAssignmentRevision": null,
+    "scopeDigest": null,
+    "baselineCommit": "1111111111111111111111111111111111111111",
+    "baselineTree": "2222222222222222222222222222222222222222",
+    "preflightDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "predecessorSetDigest": "37f27e437444e1561399e4947ec25b85dd23ce7995b14e7ccdb563e4f29dab8c"
+  },
+  "proposed": {
+    "assignmentRevision": "writer-1/rev-1",
+    "expectedGeneration": 3,
+    "requestedGeneration": 4,
+    "scope": {
+      "writePaths": ["src/owned.ts"],
+      "semanticDomains": ["source:owned"],
+      "baselineCommit": "1111111111111111111111111111111111111111",
+      "baselineTree": "2222222222222222222222222222222222222222",
+      "preflightDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "digest": "2e934254166a67e68697fcc9e179f6b1c84ac707c5e018168f1eaa0e659fd635"
+    },
+    "cas": {
+      "contenders": ["writer-1/rev-1"],
+      "winnerAssignmentRevision": "writer-1/rev-1",
+      "receiptDigest": "f17f7f1bbbefe5f589c305efe09cbdc41ace9da09a16b7b98bf589d1f1760645"
+    }
+  },
+  "governingContracts": [
+    {
+      "id": "shared-worktree-coordination",
+      "expectedDigest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "observedDigest": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  ],
+  "semanticPredecessors": [
+    {
+      "id": "atomic-claim-concepts",
+      "state": "superseded",
+      "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "contractDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "capacity": {
+    "pendingReviews": 0,
+    "reviewCapacity": 1,
+    "pendingIntegrations": 0,
+    "integrationCapacity": 1,
+    "frozenCandidateDigestsAwaitingReview": [],
+    "acceptedCandidateDigestsAwaitingIntegration": []
+  },
+  "reviewCriteria": {
+    "revision": "criteria/v1",
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "validatorEligibility": null,
+  "candidate": null,
+  "review": null,
+  "waiter": {
+    "state": "none",
+    "key": null,
+    "assignmentRevision": null,
+    "condition": null,
+    "evidenceCursor": null,
+    "registeredGeneration": null,
+    "lastEventSequence": 0,
+    "seenEventIds": [],
+    "observedEvent": null
+  },
+  "parent": {
+    "coordinatorState": "active",
+    "expectedTargetCommit": "7777777777777777777777777777777777777777",
+    "observedTargetCommit": "8888888888888888888888888888888888888888",
+    "expectedTargetTree": "9999999999999999999999999999999999999999",
+    "observedTargetTree": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expectedDirtyManifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "observedDirtyManifestDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "pathOrDomainOverlap": false,
+    "driftPaths": [
+      "docs/plan/agent-operation/example/00-roadmap.md",
+      "docs/plan/agent-operation/example/phases/10-entry.md"
+    ],
+    "driftSemanticDomains": [],
+    "driftGoverningContractIds": [],
+    "settlementDigest": null
+  },
+  "compatibility": {
+    "source": "generation_baton_v1",
+    "generationEvidence": true,
+    "candidateFreezeEvidence": true,
+    "exactReviewEvidence": true,
+    "eventWakeEvidence": true
+  },
+  "privacy": {
+    "containsPromptBody": false,
+    "containsTranscript": false,
+    "containsPrivateReasoning": false,
+    "containsSecret": false,
+    "containsRuntimeHandle": false,
+    "containsTerminalIdentifier": false,
+    "containsAbsoluteLocalPath": false
+  },
+  "evidenceRefs": ["git:planning-candidate", "preflight:isolated-child"]
+}

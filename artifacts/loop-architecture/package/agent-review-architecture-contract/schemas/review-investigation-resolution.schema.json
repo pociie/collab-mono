@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-investigation-resolution.schema.json",
+  "title": "Review Investigation And Resolution Packet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "packetId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "reportOnly",
+    "subject",
+    "roles",
+    "reviewLifecycle",
+    "findings",
+    "correction",
+    "revalidation",
+    "decisionBoundary",
+    "privacy",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "review-investigation-resolution/v1" },
+    "schemaVersion": { "const": 1 },
+    "packetId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": {
+      "enum": [
+        "review_observation",
+        "owner_decision_required",
+        "correction_planned",
+        "revalidation_required",
+        "closed"
+      ]
+    },
+    "authorityEffect": { "const": "none" },
+    "reportOnly": { "const": true },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phaseRef",
+        "planRevision",
+        "candidateRef",
+        "candidateIdentity",
+        "architectureRecordRef",
+        "architectureRecordDigest",
+        "policyRefs",
+        "evidenceRefs",
+        "rubricRefs"
+      ],
+      "properties": {
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "planRevision": { "$ref": "#/$defs/id" },
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateIdentity": { "$ref": "#/$defs/candidateIdentity" },
+        "architectureRecordRef": { "$ref": "#/$defs/ref" },
+        "architectureRecordDigest": { "$ref": "#/$defs/digest" },
+        "policyRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "rubricRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateOwnerRef",
+        "reviewerOwnerRef",
+        "solutionDecisionOwnerRef",
+        "correctionOwnerRef",
+        "revalidatorOwnerRef",
+        "acceptanceOwnerRef",
+        "integrationOwnerRef"
+      ],
+      "properties": {
+        "candidateOwnerRef": { "$ref": "#/$defs/ref" },
+        "reviewerOwnerRef": { "$ref": "#/$defs/ref" },
+        "solutionDecisionOwnerRef": { "$ref": "#/$defs/ref" },
+        "correctionOwnerRef": { "$ref": "#/$defs/ref" },
+        "revalidatorOwnerRef": { "$ref": "#/$defs/ref" },
+        "acceptanceOwnerRef": { "$ref": "#/$defs/ref" },
+        "integrationOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "reviewLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRef",
+        "reviewContentState",
+        "runtimeCompletionState",
+        "completionReceiptRef",
+        "resourceSettlementState",
+        "settlementEvidenceRefs",
+        "lifecycleLimitationRefs"
+      ],
+      "properties": {
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "reviewContentState": {
+          "enum": ["complete_no_finding", "complete_with_findings", "partial", "abstained"]
+        },
+        "runtimeCompletionState": {
+          "enum": ["worker_done_received", "local_review_completed", "stopped_without_worker_done"]
+        },
+        "completionReceiptRef": { "$ref": "#/$defs/nullableRef" },
+        "resourceSettlementState": { "enum": ["pending", "settled", "justified_retention"] },
+        "settlementEvidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "lifecycleLimitationRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "retentionOwnerRef": { "$ref": "#/$defs/ref" },
+        "retentionReasonRef": { "$ref": "#/$defs/ref" },
+        "retentionWakeConditionRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "ownerDecisionRef",
+        "newRevisionRequired",
+        "maxRounds",
+        "sameFingerprintLimit",
+        "currentFingerprint",
+        "priorRejectedFingerprints",
+        "nextAction"
+      ],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "ownerDecisionRef": { "$ref": "#/$defs/nullableRef" },
+        "newRevisionRequired": { "const": true },
+        "maxRounds": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "sameFingerprintLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Maximum rejected occurrences of one fingerprint, including the current packet."
+        },
+        "currentFingerprint": {
+          "$ref": "#/$defs/digest",
+          "description": "Must equal subject.candidateIdentity.fingerprint."
+        },
+        "priorRejectedFingerprints": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "nextAction": {
+          "enum": [
+            "owner_decision_required",
+            "candidate_owner_correction",
+            "independent_revalidation",
+            "stop_replan_or_hitl",
+            "close_without_change"
+          ]
+        }
+      }
+    },
+    "revalidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "independent",
+        "exactCandidateRequired",
+        "independentFromRefs",
+        "criterionRefs",
+        "verificationRefs"
+      ],
+      "properties": {
+        "required": { "const": true },
+        "independent": { "const": true },
+        "exactCandidateRequired": { "const": true },
+        "independentFromRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "criterionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "verificationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "decisionBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewOutputEffect",
+        "automaticCorrection",
+        "candidateAcceptanceImplied",
+        "phaseTransitionImplied",
+        "settlementImplied"
+      ],
+      "properties": {
+        "reviewOutputEffect": { "const": "recommendation_only" },
+        "automaticCorrection": { "const": false },
+        "candidateAcceptanceImplied": { "const": false },
+        "phaseTransitionImplied": { "const": false },
+        "settlementImplied": { "const": false }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "rawPromptStored",
+        "transcriptStored",
+        "privateReasoningStored",
+        "credentialStored",
+        "runtimeHandleStored"
+      ],
+      "properties": {
+        "classification": { "const": "sanitized_immutable_artifact" },
+        "rawPromptStored": { "const": false },
+        "transcriptStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialStored": { "const": false },
+        "runtimeHandleStored": { "const": false }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "review_observation" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": {
+              "nextAction": {
+                "enum": ["owner_decision_required", "stop_replan_or_hitl"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "owner_decision_required" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "owner_decision_required" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "correction_planned" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "candidate_owner_correction" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "revalidation_required" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "independent_revalidation" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "closed" } } },
+      "then": {
+        "properties": {
+          "correction": {
+            "properties": { "nextAction": { "const": "close_without_change" } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "candidateIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "commit", "tree", "digest", "fingerprint"],
+      "properties": {
+        "kind": { "enum": ["git_commit_tree", "content_digest"] },
+        "commit": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9a-f]{40,64}$" }]
+        },
+        "tree": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9a-f]{40,64}$" }]
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "fingerprint": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "git_commit_tree" } } },
+          "then": {
+            "properties": {
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
+              "tree": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "content_digest" } } },
+          "then": {
+            "properties": { "commit": { "type": "null" }, "tree": { "type": "null" } }
+          }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "severity",
+        "criterionRef",
+        "classification",
+        "observation",
+        "expected",
+        "evidenceRefs",
+        "reproduction",
+        "rootCause",
+        "impact",
+        "solutionOptions",
+        "recommendedOptionId",
+        "acceptanceTestRefs",
+        "residualRiskRefs",
+        "dispositionRequest"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "severity": { "enum": ["blocker", "critical", "major", "minor", "info"] },
+        "criterionRef": { "$ref": "#/$defs/ref" },
+        "classification": { "$ref": "#/$defs/id" },
+        "observation": { "$ref": "#/$defs/text" },
+        "expected": { "$ref": "#/$defs/text" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "reproduction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preconditionRefs",
+            "steps",
+            "observedResult",
+            "expectedResult",
+            "validationRef"
+          ],
+          "properties": {
+            "preconditionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": { "$ref": "#/$defs/text" }
+            },
+            "observedResult": { "$ref": "#/$defs/text" },
+            "expectedResult": { "$ref": "#/$defs/text" },
+            "validationRef": { "$ref": "#/$defs/ref" }
+          }
+        },
+        "rootCause": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["category", "statement", "causalEvidenceRefs", "confidence", "unknownRefs"],
+          "properties": {
+            "category": { "$ref": "#/$defs/id" },
+            "statement": { "$ref": "#/$defs/text" },
+            "causalEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+            "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+            "unknownRefs": { "$ref": "#/$defs/uniqueRefs" }
+          }
+        },
+        "impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["affectedRefs", "blastRadius", "authorityOrRuntimeEffect"],
+          "properties": {
+            "affectedRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+            "blastRadius": {
+              "enum": ["local", "package", "cross_package", "repository", "external"]
+            },
+            "authorityOrRuntimeEffect": { "const": "none_from_review" }
+          }
+        },
+        "solutionOptions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/solutionOption" }
+        },
+        "recommendedOptionId": { "$ref": "#/$defs/id" },
+        "acceptanceTestRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "residualRiskRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "dispositionRequest": { "enum": ["rework", "accept_with_risk", "clarify", "no_action"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "dispositionRequest": {
+                "enum": ["rework", "accept_with_risk", "clarify"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "solutionOptions": { "minItems": 2 }
+            }
+          }
+        }
+      ]
+    },
+    "solutionOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "summary",
+        "ownerRef",
+        "effectClass",
+        "changeScopeRefs",
+        "constraintRefs",
+        "verificationRefs",
+        "tradeoffRefs",
+        "authorityEffect",
+        "reviewerMayApply",
+        "automaticApplication"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "summary": { "$ref": "#/$defs/text" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "effectClass": {
+          "enum": [
+            "documentation_only",
+            "artifact_contract",
+            "source_candidate",
+            "runtime_candidate"
+          ]
+        },
+        "changeScopeRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "constraintRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "verificationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "tradeoffRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "authorityEffect": { "const": "none" },
+        "reviewerMayApply": { "const": false },
+        "automaticApplication": { "const": false }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "ref": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "nullableRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "uniqueRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  }
+}

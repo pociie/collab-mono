@@ -12,19 +12,35 @@ that a consumer selected current knowledge, observed the chosen CLI/MCP/API
 surface, classified gaps and bound safe target references before use. It does
 not replace the adapter manifest or the runtime-only execution envelope.
 
+The package additionally defines a portable operation binding that separates
+common architectural intent from provider-owned usage instructions and from a
+particular effect attempt. It classifies ambient observations, targeted
+instructions, lifecycle signals, ownership effects, and source effects without
+granting execution, acceptance, or ownership authority.
+
 ## Files
 
 - `schemas/tool-adapter-manifest.schema.json`: adapter and extension shape;
 - `schemas/external-tool-context.schema.json`: task-bound tool-selection,
   evidence, gap, and readiness shape;
+- `schemas/external-tool-operation-binding.schema.json`: provider-neutral use,
+  instruction, recipient, operation, authority, and evidence binding;
 - `examples/orchestration-adapter.example.json`: report-only example;
 - `examples/external-tool-context.example.json`: Orca, Git, and GitHub
   consumer-context example;
 - `examples/external-tool-context.pilot-2026-08-13.json`: sanitized read-only
   pilot bound to one observed Collab-mono candidate;
+- `examples/external-tool-operation-binding.ambient-notice.example.json`:
+  non-actionable worktree-observer projection;
+- `examples/external-tool-operation-binding.targeted-lifecycle.example.json`:
+  exact run-consumer lifecycle delivery projection;
 - `scripts/check_tool_adapter_manifest.py`: deterministic boundary checker;
 - `scripts/check_external_tool_context.py`: semantic readiness, evidence,
   target, and privacy checker;
+- `scripts/check_external_tool_operation_binding.py`: deterministic event,
+  recipient, effect, authority, and privacy checker;
+- `scripts/test_check_external_tool_operation_binding.py`: positive and
+  adversarial operation-binding tests;
 - `../../core/tool-integration-governance.md`: selection and guardrails.
 
 ## Resolution
@@ -84,6 +100,39 @@ evidence, classification, owner, bounded disposition, expiry/refresh trigger,
 and blocking decision. Product source is not required merely to consume a
 documented public surface.
 
+## Use, Instruction, And Operation Separation
+
+External-tool concerns are split across independently owned artifacts:
+
+| Concern            | Owner                                         | Portable responsibility                                                                            |
+| ------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| common contract    | domain/application architecture               | intent, capability, effect, authority ceiling, normalized result and failure semantics             |
+| tool context       | current consumer                              | selected surface, current evidence, gaps, freshness, exact portable target and readiness           |
+| adapter manifest   | composition/adapter owner                     | supported capability, input/output shape, effect class, compatibility and fallback                 |
+| usage instruction  | provider-specific owner guide or scoped skill | exact public command/API procedure, installed-version behavior and provider recovery               |
+| operation binding  | current assignment                            | event class, exact recipient, instruction reference/digest, effect target, gates and evidence refs |
+| execution envelope | local effect owner                            | mutable locator, credential, raw provider result and retention-bounded attempt state               |
+| effect receipt     | effect/authority owner                        | provider reread, normalized outcome, acknowledgement, ownership transfer or source effect          |
+
+`external-tool-operation-binding/v1` is closed, portable, and report-only. It
+references the current tool context, adapter manifest and version-matched owner
+guide, but embeds no provider command or raw prompt. Mutation-bearing
+operations require an exact target, current gate refs, provider reread policy
+and idempotency ref. A separate authority decision still admits the effect.
+
+An event delivered to a group or to worktree observers is an
+`ambient_observation`: it is observation-only, requests no acknowledgement,
+contains no task instruction and preserves every session's existing
+assignment. It cannot select intent, initiate owner discovery, acquire a write
+baton, or converge other chats onto the observed work.
+
+An actionable instruction or lifecycle signal uses `single_recipient` and
+binds the exact session, assignment and attempt. A lifecycle signal also binds
+the exact run consumer and run. Foreign recipients ignore the event and
+preserve their assignments. Ownership changes and source effects remain
+separate event classes with separate receipts; completion visibility cannot be
+reinterpreted as either effect.
+
 ## Check
 
 ```sh
@@ -92,4 +141,9 @@ python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_
 
 python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_context.py \
   --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-context.example.json
+
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py \
+  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-operation-binding.ambient-notice.example.json
+
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py
 ```

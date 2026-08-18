@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "operation-modeling-framework-responsibility-catalog/v1",
+  "authorityEffect": "none",
+  "frameworkProfiles": [
+    {
+      "id": "langium_document_graph",
+      "allowedResponsibilityRefs": [
+        "document.parse",
+        "document.symbol_index",
+        "document.scope",
+        "document.link",
+        "document.reference_index",
+        "document.diagnostic",
+        "document.affected_candidate_query"
+      ]
+    },
+    {
+      "id": "xstate_phase_topology",
+      "allowedResponsibilityRefs": [
+        "topology.legal_states",
+        "topology.legal_edges",
+        "topology.pure_transition",
+        "topology.path_enumeration"
+      ]
+    },
+    {
+      "id": "json_schema_record_shape",
+      "allowedResponsibilityRefs": [
+        "record.closed_shape",
+        "record.scalar_constraints",
+        "record.structural_diagnostic"
+      ]
+    },
+    {
+      "id": "vitest_test_runner",
+      "allowedResponsibilityRefs": [
+        "test.suite_execution",
+        "test.assertion_reporting",
+        "test.coverage_observation",
+        "test.type_assertion_execution"
+      ]
+    },
+    {
+      "id": "property_based_test_generation",
+      "allowedResponsibilityRefs": [
+        "test.input_generation",
+        "test.counterexample_shrinking",
+        "test.seed_replay",
+        "test.coverage_observation"
+      ]
+    }
+  ],
+  "prohibitedFrameworkResponsibilityRefs": [
+    "phase.current_state_authority",
+    "phase.transition_admissibility",
+    "authority.decision",
+    "authority.grant",
+    "approval.decision",
+    "acceptance.decision",
+    "settlement.observation",
+    "settlement.decision",
+    "evidence.freshness_decision",
+    "domain.invariant_decision",
+    "test.oracle_decision",
+    "runtime.canonical_state",
+    "runtime.task_mutation",
+    "runtime.worker_mutation",
+    "git.mutation",
+    "external.effect"
+  ],
+  "requiredDomainPolicyBindings": [
+    {
+      "id": "phase_transition_policy",
+      "ownsResponsibilityRef": "phase.transition_admissibility"
+    },
+    {
+      "id": "authority_policy",
+      "ownsResponsibilityRef": "authority.decision"
+    },
+    {
+      "id": "approval_policy",
+      "ownsResponsibilityRef": "approval.decision"
+    },
+    {
+      "id": "settlement_policy",
+      "ownsResponsibilityRef": "settlement.decision"
+    },
+    {
+      "id": "evidence_freshness_policy",
+      "ownsResponsibilityRef": "evidence.freshness_decision"
+    }
+  ],
+  "requiredDomainModelingPrinciples": [
+    "ubiquitous_language",
+    "immutable_value_objects",
+    "invariant_owning_domain_objects",
+    "explicit_consistency_boundaries",
+    "framework_independent_domain_policies",
+    "application_port_dependency_inversion",
+    "adapter_framework_quarantine",
+    "composition_over_inheritance"
+  ],
+  "requiredUbiquitousLanguageRefs": [
+    "operation_document_graph",
+    "phase_topology",
+    "canonical_phase_state_ownership",
+    "transition_admissibility",
+    "authority_decision",
+    "approval_decision",
+    "settlement_decision",
+    "evidence_freshness",
+    "domain_test_oracle"
+  ],
+  "requiredLimitationRefs": [
+    "framework_installation_not_proven",
+    "tracked_markdown_json_remain_canonical",
+    "framework_projections_are_non_authoritative"
+  ],
+  "requiredTestLayers": [
+    {
+      "id": "domain_invariant",
+      "subjectBoundary": "domain",
+      "collaboratorPolicy": "real_domain_objects",
+      "doublePolicy": "none",
+      "assertionFocus": "observable_domain_outcome"
+    },
+    {
+      "id": "application_use_case",
+      "subjectBoundary": "application",
+      "collaboratorPolicy": "port_fakes",
+      "doublePolicy": "state_based_fake_preferred",
+      "assertionFocus": "use_case_outcome_and_port_effect"
+    },
+    {
+      "id": "adapter_contract",
+      "subjectBoundary": "adapters",
+      "collaboratorPolicy": "provider_contract_fixture",
+      "doublePolicy": "contract_fake_or_sandbox",
+      "assertionFocus": "port_conformance"
+    },
+    {
+      "id": "composition_smoke",
+      "subjectBoundary": "composition",
+      "collaboratorPolicy": "real_wiring",
+      "doublePolicy": "external_effect_boundary_only",
+      "assertionFocus": "wiring_and_boundary"
+    },
+    {
+      "id": "property_and_model",
+      "subjectBoundary": "cross_cutting_test_adapter",
+      "collaboratorPolicy": "domain_oracle_and_generated_input",
+      "doublePolicy": "none",
+      "assertionFocus": "invariant_and_reference_parity"
+    }
+  ],
+  "requiredPipelineStages": [
+    "document_graph",
+    "record_shape",
+    "domain_policy_decisions",
+    "phase_topology",
+    "report_only_candidate",
+    "independent_validation",
+    "owner_decision"
+  ],
+  "excludedPipelineStage": "future_effect_adapter"
+}

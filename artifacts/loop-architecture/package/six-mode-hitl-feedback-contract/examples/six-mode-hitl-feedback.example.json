@@ -1,0 +1,237 @@
+{
+  "kind": "six-mode-hitl-feedback/v1",
+  "schemaVersion": 1,
+  "feedbackId": "feedback:synthetic-post-completion-1",
+  "revision": "feedback-revision:1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "reportOnly": true,
+  "runtimeChangesProhibited": true,
+  "loopSelection": {
+    "routingDecisionRef": "follow-up-route:synthetic-post-completion-1",
+    "routingDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "routingOutcome": "select_hitl_feedback_loop",
+    "primaryGoalId": "higher_mode_context_resolution",
+    "impactedGoalIds": [
+      "mode_routing_quality",
+      "higher_mode_context_resolution",
+      "accepted_outcome_calibration"
+    ],
+    "selectedLoopRef": "artifacts/agent-loop/operation/six-mode-hitl-feedback/loop.yaml",
+    "selectedPlanRef": "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md",
+    "planSelectionDecisionRef": "plan-selection:synthetic-six-mode-hitl-1",
+    "planReadinessRef": "plan-readiness:synthetic-six-mode-hitl-1",
+    "successorActivation": "none"
+  },
+  "predecessor": {
+    "planRef": "plan:engineering-decision-rubric-governance",
+    "phaseRef": "phase:50-independent-validation-and-report-only-adoption",
+    "state": "completed_and_settled",
+    "completionRef": "transition:synthetic-rubric-predecessor-complete",
+    "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "worktreeSettlementRef": "settlement:synthetic-child-complete"
+  },
+  "target": {
+    "routingPolicyRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+    "routingPolicyDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "offlineEvaluationRef": "evaluation:synthetic-accepted-six-mode-source-baseline",
+    "offlineEvaluationDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "caseSetRevision": "case-set:accepted-1",
+    "caseSetDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "request": {
+    "requestFingerprint": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "purposeIds": [
+      "clarify-mode-label",
+      "resolve-user-owned-context",
+      "calibrate-accepted-outcome"
+    ],
+    "collectionNoticeRef": "notice:sanitized-feedback-purpose-and-retention",
+    "impactStatementRef": "impact:future-candidate-only-after-validation",
+    "questionComposerPromptContractRef": "prompt-contract:six-mode-hitl-question-composer-v1",
+    "maxQuestions": 3,
+    "questions": [
+      {
+        "questionId": "question:intended-outcome",
+        "questionRef": "private-question:intended-outcome",
+        "goalId": "mode_routing_quality",
+        "informationClass": "intended_outcome",
+        "targetRefs": ["case:ambiguous-planning-request"],
+        "sourceGapRefs": ["gap:durable-output-unclear"],
+        "answerShape": "single_choice",
+        "allowedAnswerIds": ["answer:response-only", "answer:durable-plan"],
+        "optional": false,
+        "unansweredDisposition": "preserve_unknown",
+        "decisionScope": "observation_only",
+        "decisionOwnerRef": "owner:requester"
+      },
+      {
+        "questionId": "question:missing-higher-mode-fact",
+        "questionRef": "private-question:iteration-boundary",
+        "goalId": "higher_mode_context_resolution",
+        "informationClass": "missing_higher_mode_fact",
+        "targetRefs": ["case:loop-or-single-task"],
+        "sourceGapRefs": ["gap:revision-cycle-required"],
+        "answerShape": "single_choice",
+        "allowedAnswerIds": ["answer:one-boundary", "answer:bounded-revision"],
+        "optional": false,
+        "unansweredDisposition": "preserve_unknown",
+        "decisionScope": "observation_only",
+        "decisionOwnerRef": "owner:requester"
+      },
+      {
+        "questionId": "question:accepted-outcome-label",
+        "questionRef": "private-question:outcome-fit",
+        "goalId": "accepted_outcome_calibration",
+        "informationClass": "accepted_outcome_label",
+        "targetRefs": ["case:accepted-outcome-sample"],
+        "sourceGapRefs": ["gap:user-need-fit-unavailable"],
+        "answerShape": "single_choice",
+        "allowedAnswerIds": [
+          "answer:confirm",
+          "answer:correct",
+          "answer:ambiguous",
+          "answer:insufficient-information"
+        ],
+        "optional": true,
+        "unansweredDisposition": "preserve_unknown",
+        "decisionScope": "observation_only",
+        "decisionOwnerRef": "owner:eligible-outcome-labeler"
+      }
+    ]
+  },
+  "response": {
+    "state": "answered",
+    "responseRef": "private-response:synthetic-1",
+    "responseRevision": "response-revision:1",
+    "answeredQuestionIds": [
+      "question:intended-outcome",
+      "question:missing-higher-mode-fact",
+      "question:accepted-outcome-label"
+    ],
+    "selections": [
+      {
+        "questionId": "question:intended-outcome",
+        "answerIds": ["answer:durable-plan"],
+        "confidence": "high",
+        "evidenceRefs": []
+      },
+      {
+        "questionId": "question:missing-higher-mode-fact",
+        "answerIds": ["answer:bounded-revision"],
+        "confidence": "medium",
+        "evidenceRefs": []
+      },
+      {
+        "questionId": "question:accepted-outcome-label",
+        "answerIds": ["answer:ambiguous"],
+        "confidence": "not_asserted",
+        "evidenceRefs": ["evidence:sanitized-user-label"]
+      }
+    ],
+    "userMayCorrect": true
+  },
+  "feedback": {
+    "implicitSignalsUsed": false,
+    "humanLabelStatus": "candidate",
+    "classifications": [
+      {
+        "targetClass": "mode_label",
+        "subjectRefs": ["case:ambiguous-planning-request"],
+        "disposition": "correct",
+        "reasonCodes": ["durable-output-required"],
+        "impactedModeIds": ["communication", "single_task"],
+        "impactedPatternIds": [],
+        "userEvidenceRefs": ["private-response:synthetic-1"]
+      },
+      {
+        "targetClass": "require_context",
+        "subjectRefs": ["case:loop-or-single-task"],
+        "disposition": "correct",
+        "reasonCodes": ["bounded-revision-confirmed"],
+        "impactedModeIds": ["single_task", "loop"],
+        "impactedPatternIds": ["generator_validator"],
+        "userEvidenceRefs": ["private-response:synthetic-1"]
+      },
+      {
+        "targetClass": "accepted_outcome_population",
+        "subjectRefs": ["case:accepted-outcome-sample"],
+        "disposition": "ambiguous",
+        "reasonCodes": ["outcome-fit-not-conclusive"],
+        "impactedModeIds": ["loop"],
+        "impactedPatternIds": [],
+        "userEvidenceRefs": ["evidence:sanitized-user-label"]
+      }
+    ]
+  },
+  "privacy": {
+    "noticeDelivered": true,
+    "explicitFeedback": true,
+    "collectionConsent": "granted_sanitized",
+    "retainedContent": "sanitized_derived_facts",
+    "corpusReuse": "sanitized_case_only",
+    "correctionWithdrawalAllowed": true,
+    "prohibitedPayloads": [
+      "question_body",
+      "answer_body",
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "user_identity",
+      "runtime_handle",
+      "absolute_local_path",
+      "replayable_authority"
+    ],
+    "rawContentStored": false,
+    "userIdentityStored": false,
+    "localRuntimeLocatorStored": false
+  },
+  "application": {
+    "disposition": "candidate_revision_proposed",
+    "baselineImmutable": true,
+    "candidateGoalId": "higher_mode_context_resolution",
+    "candidateOwnerRef": "owner:six-mode-offline-corpus",
+    "proposalRef": "proposal:case-set-revision-2",
+    "proposedCaseSetRevision": "case-set:candidate-2",
+    "validationRefs": ["validation:mode-semantics", "validation:privacy", "validation:metamorphic"],
+    "independentReviewRequired": true,
+    "inPlaceMutation": false,
+    "decisionPacketRequired": false,
+    "decisionPacketRef": null
+  },
+  "calibration": {
+    "populationStatus": "candidate",
+    "populationRef": "population:post-completion-sanitized-1",
+    "samplingFrameRef": "sampling-frame:six-mode-risk-stratified-1",
+    "acceptedOutcomeJoin": "partial",
+    "requiredEdges": [
+      "routing_decision",
+      "case_revision",
+      "validation",
+      "acceptance",
+      "delivery",
+      "settlement"
+    ],
+    "missingEdges": ["delivery", "settlement"],
+    "metricIds": [],
+    "limitations": [
+      "synthetic-example-only",
+      "partial-accepted-outcome-join",
+      "not-runtime-calibration"
+    ]
+  },
+  "decisionBoundary": {
+    "feedbackEffect": "observation_or_candidate_proposal_only",
+    "acceptanceEffect": "none",
+    "runtimeIntegrationAuthorized": false,
+    "runtimeCalibrationAuthorized": false,
+    "effectiveRouteChanged": false,
+    "runtimeHold": "preserved",
+    "successorActivation": "none"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:c8a38844d7c4fbfa79be4821a1a1fb536392962251a1fca572ddd61499d6ef29"
+  }
+}

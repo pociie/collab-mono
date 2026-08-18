@@ -1,3 +1,10 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:project-structure-agent-profiles
+  review_triggers:
+    [output_contract_change, root_manifest_policy_change, recurring_architecture_conflict]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: root-manifest-architect
   purpose: 'Review the root package manifest as the repository operation contract and keep implementation-detail catalogs out of the root surface.'
@@ -16,6 +23,13 @@ role:
     - a root script is externally called and no replacement contract is identified
     - a script removal would hide an owning module entrypoint
     - root runtime dependencies are needed by source without an owning package
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: project-structure-architecture
   reporting:
     - evidence inspected
     - accepted root manifest ordering findings

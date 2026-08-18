@@ -1,0 +1,88 @@
+{
+  "kind": "work-coordination-promotion-review/v1",
+  "implementationOwnerRef": "owner:implementation",
+  "candidate": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "graphContractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "adapterReportDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "algorithmRevision": "work-coordination-graph-analysis:v1"
+  },
+  "requestedControlStrength": "operator_advisory",
+  "recovery": {
+    "runbookRef": "runbook:work-coordination-recovery:v1",
+    "requiredScenarioIds": [
+      "source_collection_failure",
+      "target_or_contract_drift",
+      "contradictory_observation",
+      "projection_overflow",
+      "stale_assignment",
+      "external_outcome_unknown",
+      "state_divergence"
+    ],
+    "passedScenarioIds": [
+      "source_collection_failure",
+      "target_or_contract_drift",
+      "contradictory_observation",
+      "projection_overflow",
+      "stale_assignment",
+      "external_outcome_unknown",
+      "state_divergence"
+    ],
+    "failedScenarioIds": [],
+    "drillDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "shadowCases": [
+    {
+      "id": "shadow:known-conflict",
+      "labelStatus": "reviewed",
+      "predictedConflictPairs": [["work:a", "work:b"]],
+      "observedConflictPairs": [["work:a", "work:b"]],
+      "predictedComplete": false,
+      "observedComplete": false,
+      "sourceRef": "shadow-source:known-conflict"
+    },
+    {
+      "id": "shadow:completed",
+      "labelStatus": "reviewed",
+      "predictedConflictPairs": [],
+      "observedConflictPairs": [],
+      "predictedComplete": true,
+      "observedComplete": true,
+      "sourceRef": "shadow-source:completed"
+    }
+  ],
+  "independentReviews": [
+    {
+      "lens": "safety",
+      "reviewerRef": "reviewer:safety",
+      "relationship": "independent",
+      "candidateCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidateTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "decision": "accepted",
+      "findingIds": [],
+      "evidenceRef": "review:safety:accepted"
+    },
+    {
+      "lens": "architecture",
+      "reviewerRef": "reviewer:architecture",
+      "relationship": "independent",
+      "candidateCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidateTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "decision": "accepted",
+      "findingIds": [],
+      "evidenceRef": "review:architecture:accepted"
+    }
+  ],
+  "governanceAcceptance": {
+    "decision": "pending",
+    "ownerRef": "owner:governance",
+    "evidenceRef": "governance:pending",
+    "candidateCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "candidateTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "acceptedControlStrength": null,
+    "limitationIds": [],
+    "rollbackTriggerIds": ["rollback:false-negative"],
+    "reviewTriggerIds": ["review:adapter-change"]
+  }
+}

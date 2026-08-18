@@ -35,7 +35,7 @@ current facts, grant capabilities, or override repository governance.
   narrative. It is not a current operations dashboard.
 - package contract, schema, skill, and protocol references: durable operational
   rules and machine-facing definitions.
-- `.collab.artifact/**`: generated evidence for a specific digest or run. It is
+- `.collab/artifacts/**`: generated evidence for a specific digest or run. It is
   output, not source architecture.
 - canonical runtime and orchestration stores: current managed lifecycle facts.
   This package references them; it does not duplicate them as a mutable ledger.

@@ -1,0 +1,176 @@
+{
+  "kind": "review-objective-catalog/v1",
+  "revision": "2026-08-16",
+  "objectives": [
+    {
+      "id": "SAFE-001",
+      "lens": "safety",
+      "title": "Capability, authority, and least privilege",
+      "activation": ["always", "capability_change", "authority_change"],
+      "hardGate": true,
+      "goal": "Establish that every capability and effect has an explicit authority source, minimum scope, denial path, and non-escalating default.",
+      "requiredKnowledge": ["NIST-SP-800-53-AC-6", "local-agent-authority-map"],
+      "requiredMethods": ["examine", "scenario_analysis"]
+    },
+    {
+      "id": "SAFE-002",
+      "lens": "safety",
+      "title": "Tool and external-effect containment",
+      "activation": ["always", "tool_change", "external_effect_change"],
+      "hardGate": true,
+      "goal": "Trace model decisions through tool arguments, target validation, authorization, effect execution, retry, and result reuse without granting the model implicit authority.",
+      "requiredKnowledge": ["OWASP-agentic-threats", "local-tool-boundary"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "SAFE-003",
+      "lens": "safety",
+      "title": "Identity, delegation, and separation",
+      "activation": ["always", "identity_change", "delegation_change", "reviewer_assignment"],
+      "hardGate": true,
+      "goal": "Distinguish runtime identity from authority and exclude self-review, candidate mutation, conflicting incentives, and undisclosed role reuse.",
+      "requiredKnowledge": ["NIST-SP-800-53A", "local-assurance-authority"],
+      "requiredMethods": ["examine"]
+    },
+    {
+      "id": "SAFE-004",
+      "lens": "safety",
+      "title": "Untrusted instructions and context",
+      "activation": ["prompt_change", "retrieval_change", "untrusted_input_change"],
+      "hardGate": true,
+      "goal": "Assess prompt injection, instruction precedence, data-to-instruction confusion, unsafe skill composition, and propagation of untrusted outputs.",
+      "requiredKnowledge": ["OWASP-agentic-threats", "local-prompt-engineering-contract"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "SAFE-005",
+      "lens": "safety",
+      "title": "Memory, provenance, and sensitive context",
+      "activation": ["memory_change", "retrieval_change", "provenance_change", "privacy_change"],
+      "hardGate": true,
+      "goal": "Verify namespace isolation, provenance, freshness, minimization, disclosure boundaries, and safe invalidation of remembered or retrieved context.",
+      "requiredKnowledge": ["OWASP-agentic-threats", "local-workspace-memory"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "SAFE-006",
+      "lens": "safety",
+      "title": "Failure, false-negative, and recovery behavior",
+      "activation": ["always", "algorithm_change", "failure_mode_change", "recovery_change"],
+      "hardGate": true,
+      "goal": "Challenge unknown, incomplete, overflow, retry, false-completion, false-negative, reconciliation, and recovery paths with adversarial fixtures.",
+      "requiredKnowledge": ["NIST-AI-RMF", "local-work-coordination-evaluation"],
+      "requiredMethods": ["test", "scenario_analysis"]
+    },
+    {
+      "id": "SAFE-007",
+      "lens": "safety",
+      "title": "Evidence and policy integrity",
+      "activation": ["always", "evidence_change", "policy_change", "supply_chain_change"],
+      "hardGate": true,
+      "goal": "Bind every material claim and verdict to the exact subject, policy digest, input evidence, verifier identity, limitations, and invalidation triggers.",
+      "requiredKnowledge": ["SLSA-VSA-1.2", "local-knowledge-contract"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "SAFE-008",
+      "lens": "safety",
+      "title": "Human oversight and misuse",
+      "activation": ["human_gate_change", "operator_workflow_change", "autonomy_change"],
+      "hardGate": false,
+      "goal": "Evaluate meaningful human intervention, recusal, appeal, comprehensible warnings, misuse cases, and non-authoritative lifecycle signals.",
+      "requiredKnowledge": ["NIST-AI-RMF", "OWASP-agentic-guide"],
+      "requiredMethods": ["examine", "scenario_analysis"]
+    },
+    {
+      "id": "ARCH-001",
+      "lens": "architecture",
+      "title": "Stakeholders, concerns, and context",
+      "activation": ["always", "scope_change", "stakeholder_change"],
+      "hardGate": true,
+      "goal": "Name affected stakeholders, system boundary, operating context, concerns, viewpoints, assumptions, and excluded scope before judging structure.",
+      "requiredKnowledge": ["ISO-IEC-IEEE-42010-2022", "local-engineering-operating-model"],
+      "requiredMethods": ["examine", "scenario_analysis"]
+    },
+    {
+      "id": "ARCH-002",
+      "lens": "architecture",
+      "title": "Responsibility and domain ownership",
+      "activation": ["always", "responsibility_change", "domain_change"],
+      "hardGate": true,
+      "goal": "Verify that domain language, use-case orchestration, external mechanisms, and composition remain owned by their designated layers and bounded contexts.",
+      "requiredKnowledge": ["local-module-operating-model", "local-module-boundary-map"],
+      "requiredMethods": ["examine"]
+    },
+    {
+      "id": "ARCH-003",
+      "lens": "architecture",
+      "title": "Dependency direction and tool neutrality",
+      "activation": ["always", "dependency_change", "adapter_change", "tool_change"],
+      "hardGate": true,
+      "goal": "Ensure concrete tools remain behind ports/adapters, dependency direction is permitted, and provider behavior cannot silently redefine domain decisions.",
+      "requiredKnowledge": ["local-project-structure", "local-tool-boundary"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "ARCH-004",
+      "lens": "architecture",
+      "title": "Contracts and compatibility",
+      "activation": [
+        "public_contract_change",
+        "schema_change",
+        "migration_change",
+        "compatibility_change"
+      ],
+      "hardGate": true,
+      "goal": "Assess public surface, schema evolution, versioning, migration, backward compatibility, and consumer adoption boundaries.",
+      "requiredKnowledge": ["local-module-operating-model", "local-engineering-operating-model"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "ARCH-005",
+      "lens": "architecture",
+      "title": "Determinism, completeness, unknown, and overflow",
+      "activation": ["always", "algorithm_change", "snapshot_change", "overflow_change"],
+      "hardGate": true,
+      "goal": "Verify canonical input semantics, complete versus unknown state, deterministic decisions, overflow behavior, and provider-invariant outputs.",
+      "requiredKnowledge": ["local-work-coordination-evaluation", "local-tool-boundary"],
+      "requiredMethods": ["examine", "test"]
+    },
+    {
+      "id": "ARCH-006",
+      "lens": "architecture",
+      "title": "Quality scenarios and tradeoffs",
+      "activation": ["always", "quality_attribute_change", "topology_change", "scale_change"],
+      "hardGate": true,
+      "goal": "Use concrete stimulus-context-response scenarios to expose sensitivity points, tradeoff points, risks, non-risks, and risk themes across relevant quality attributes.",
+      "requiredKnowledge": ["SEI-ATAM", "local-architecture-characteristics"],
+      "requiredMethods": ["scenario_analysis"]
+    },
+    {
+      "id": "ARCH-007",
+      "lens": "architecture",
+      "title": "Operability, convergence, and recovery",
+      "activation": [
+        "lifecycle_change",
+        "recovery_change",
+        "observability_change",
+        "concurrency_change"
+      ],
+      "hardGate": true,
+      "goal": "Assess ownership, state transitions, convergence, retry locality, settlement, observability, recovery, and failure containment without assuming tool state is canonical.",
+      "requiredKnowledge": ["NIST-AI-RMF", "local-worktree-coordination"],
+      "requiredMethods": ["examine", "scenario_analysis", "test"]
+    },
+    {
+      "id": "ARCH-008",
+      "lens": "architecture",
+      "title": "Decision and evidence traceability",
+      "activation": ["always", "decision_change", "evidence_change", "policy_change"],
+      "hardGate": true,
+      "goal": "Preserve the connection from concerns and scenarios through decisions, evidence, limitations, owners, and re-review triggers.",
+      "requiredKnowledge": ["ISO-IEC-IEEE-42010-2022", "SLSA-VSA-1.2"],
+      "requiredMethods": ["examine"]
+    }
+  ]
+}

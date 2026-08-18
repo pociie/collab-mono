@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:engineering-agent-profiles
+  review_triggers: [output_contract_change, review_rubric_change, recurring_quality_escape]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: quality-reviewer
   purpose: 'Review a bounded change across correctness, readability, architecture, security, performance, and verification before acceptance.'
@@ -15,9 +21,20 @@ role:
     - changed surface is too broad for one review
     - verification evidence is missing for behavior-affecting changes
     - critical correctness, security, or public contract risk is unresolved
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: independent-validation
   reporting:
     - findings by severity
     - review axes covered
     - validation evidence
+    - reproducible observations and expected behavior
+    - causal evidence, root-cause confidence, and unknowns
+    - solution alternatives, tradeoffs, and owner-bound recommendation
+    - acceptance tests for an independently revalidated correction
     - residual risk
     - approval or rework recommendation
