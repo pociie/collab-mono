@@ -89,7 +89,7 @@ agentComposition:
       commitBoundary: none
       escalationTriggers: [source_conflict, owner_unresolved, privacy_boundary_unknown]
     - agentId: bounded-source-implementer
-      responsibilityClass: builder
+      responsibilityClass: domain_lead
       sourceLayer: project_profile
       profileRef: artifacts/agents/engineering/agents/bounded-source-implementer.yaml
       activation: conditional
@@ -120,13 +120,27 @@ agentComposition:
       commitBoundary: none
       escalationTriggers:
         [candidate_drift, privacy_leak, authority_inference, partial_join_claimed_as_metric]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-goal-scoped-offline-candidate-integrated-and-settled
+      outputContract: bounded-source-integration-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_candidate_integration, commit_set, delivery_settlement]
+      nonAuthority:
+        [candidate_change, candidate_acceptance, residual_risk_acceptance, runtime_change, pr_merge]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [unaccepted_candidate, target_drift, ownership_conflict]
   humanGates:
-    - separate_plan_selection
-    - policy_value
-    - material_replan
-    - residual_risk_acceptance
-    - privacy_retention_exception
-    - runtime_follow_up
+    - product_direction
+    - security_exception
+    - unresolved_user_intent
+    - out_of_envelope_risk_acceptance
+    - pr_merge
 
 executionPolicy:
   contractRef: artifacts/loop-architecture/package/ai-execution-envelope-contract.md
