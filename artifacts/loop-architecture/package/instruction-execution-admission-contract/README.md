@@ -57,6 +57,11 @@ The decisions are:
 None of these decisions authorizes execution. Runtime or provider enforcement
 requires a separately owned promotion, adapter, and effect decision.
 
+A plan `phase_transition` and an AI execution-mode transition are different
+state changes. When both occur, bind the phase chain here and a separate
+[`ai-execution-mode-transition/v1`](../ai-execution-mode-transition-contract/README.md)
+packet. Neither report supplies the other's authority or observation.
+
 ## Common Invariants
 
 Every v1 packet:

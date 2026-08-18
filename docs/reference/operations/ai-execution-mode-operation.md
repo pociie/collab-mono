@@ -413,8 +413,18 @@ The primary promotion ladder is:
 communication -> investigation -> single_task -> loop -> orchestration
 ```
 
-`session_control` suspends and later resumes a named primary mode. For a new
-instruction during `loop` or `orchestration`:
+`session_control` suspends and later resumes a named primary mode.
+
+Mode promotion is a structural transition, not deployment or control-strength
+activation. Use the
+[AI Execution Mode Transition Contract](../../../artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md)
+to bind the current mode/state revision, selected target, complete adjacent
+path, required context/plan/capability/authority/admission/settlement guards,
+and a separate observed-state receipt. Existing catalog `transitionTargets`
+are reassessment candidates, not atomic effect edges. `session_control`
+resumes its saved primary mode before any separate reclassification.
+
+For a new instruction during `loop` or `orchestration`:
 
 1. freeze new affected mutation and snapshot objective/plan revision, target
    HEAD/tree, dirty paths, assignments, dependencies, governing digests,

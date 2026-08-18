@@ -95,6 +95,7 @@ artifacts/loop-architecture/
     github-work-item-contract/
     knowledge-context-contract/
     instruction-execution-admission-contract/
+    ai-execution-mode-transition-contract/
     work-objective-change-contract/
     tool-adapter-contract/
     operational-observability-contract/
@@ -348,6 +349,10 @@ For creating or reviewing a context-specific loop package:
     creating runtime authority. Version 2 composes the exact orchestration
     capability probe and runtime-convergence report; it does not duplicate or
     mutate their lifecycle facts.
+25. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
+    when a selected operating shape changes and the current revision,
+    canonical primary-ladder path or session branch, guards, effect boundary,
+    and observed state must remain distinct without deployment semantics.
 
 For managing loop packages over time:
 

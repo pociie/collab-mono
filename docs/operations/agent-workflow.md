@@ -250,6 +250,14 @@ state, or resource inventory invalidates the wave fence. Keep exact mutable
 selectors in the runtime-local envelope and never store raw prompts,
 transcripts, credentials, or private reasoning in a tracked packet.
 
+When normalized facts change the selected execution mode, also use the
+report-only
+[AI Execution Mode Transition Contract](../../artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md).
+Bind the current state revision, canonical adjacent primary-ladder path or
+saved-primary session branch, required guards, and separate observed state.
+Mode promotion is an operating-shape transition, not deployment, control
+activation, effect authority, phase acceptance, or output acceptance.
+
 ## Lifecycle Hook Gate
 
 Use the provider-neutral
