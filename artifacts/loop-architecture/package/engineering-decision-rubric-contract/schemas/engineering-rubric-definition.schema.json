@@ -16,6 +16,7 @@
     "anchors",
     "decisionFamilies",
     "componentCatalogRef",
+    "qualityScenarioSources",
     "qualityScenarioTemplates",
     "criteria",
     "profileRules",
@@ -65,6 +66,19 @@
       "items": { "$ref": "#/$defs/decisionFamily" }
     },
     "componentCatalogRef": { "$ref": "#/$defs/ref" },
+    "qualityScenarioSources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRef", "sourceDigest"],
+        "properties": {
+          "sourceRef": { "$ref": "#/$defs/ref" },
+          "sourceDigest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
     "qualityScenarioTemplates": {
       "type": "array",
       "minItems": 1,
@@ -102,7 +116,12 @@
       "maxLength": 200,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
     },
-    "ref": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
     "refs": {
       "type": "array",
       "uniqueItems": true,
@@ -162,6 +181,7 @@
         "artifactRef",
         "responseRef",
         "measureRef",
+        "criterionIds",
         "sourceRefs"
       ],
       "properties": {
@@ -172,6 +192,12 @@
         "artifactRef": { "$ref": "#/$defs/ref" },
         "responseRef": { "$ref": "#/$defs/ref" },
         "measureRef": { "$ref": "#/$defs/ref" },
+        "criterionIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
         "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
       }
     },

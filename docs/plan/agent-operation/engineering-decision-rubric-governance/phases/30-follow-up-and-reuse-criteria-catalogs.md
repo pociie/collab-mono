@@ -46,6 +46,9 @@ extensions and context-profile rules.
 - represent scoped criteria with an exact framework parent, scope, family,
   tier, component set, closed scenario, owner, evidence method, and explicit
   selection;
+- prohibit a scoped criterion from crossing its parent family or scenario,
+  increasing parent criticality, or turning a non-mandatory parent into a hard
+  gate;
 - extend the composition-improvement hook to consume an exact assessment.
 
 ## Non-Scope

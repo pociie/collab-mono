@@ -2,7 +2,7 @@
 
 - Plan ID: `engineering-decision-rubric-governance`
 - Plan status: `planned`
-- Roadmap revision: `2`
+- Roadmap revision: `3`
 - Owner: `engineering-rubric-governance-owners`
 - Governing package: `artifacts/loop-architecture/package/harness-phase-contract`
 - Selection policy: `separate_plan_selection_and_readiness`
@@ -34,6 +34,16 @@ identity binding, source-bundle evidence coherence, bounded fact values,
 reachable retirement, closed quality scenarios and scoped criteria, and
 executed adversarial/metamorphic oracle evidence before a fresh Phase 50
 review. The rejected candidate grants no transition or adoption effect.
+
+Revision 3 additionally closes two locally reproduced revision-2 weaknesses:
+typed-string fact values could still carry secret-like tokens, and an
+`expected`/`observed` pair could be changed together because the oracle followed
+the declaration. Revision 3 permits only boolean, numeric, or null fact values,
+derives case observations from checker-owned fixture semantics, and supports an
+exact repository-relative live source-bundle binding for later HITL work.
+It also binds source evidence roles to criterion IDs, binds each scenario back
+to its criteria, and prevents scoped criteria from crossing the parent family,
+scenario, criticality, or hard-gate boundary.
 
 ## Decision Layers
 

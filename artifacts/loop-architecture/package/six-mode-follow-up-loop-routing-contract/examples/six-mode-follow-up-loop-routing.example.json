@@ -8,11 +8,11 @@
   "runtimeChangesProhibited": true,
   "rubricAssessment": {
     "rubricRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
-    "rubricDigest": "sha256:a2f06bb1d9cd6845f2fddd68d92a473fca971f4dc15f506526e4efa50725a1a6",
+    "rubricDigest": "sha256:5dfc26566835d0690aaf80911b37be74adfa068a9aa77ed2ba855c9c43199d22",
     "profileRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json",
-    "profileDigest": "sha256:cac980cab8807aa64229f738a58d6a53e1fd63611f0f45dd033831a0e45e236b",
+    "profileDigest": "sha256:3e3f75d474668b629123511b2ae60c58c0ae12aad7eb9a212bfa8d2fb3a6c690",
     "assessmentRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json",
-    "assessmentDigest": "sha256:861dea2be71d76f14ea05455daa47bbdc560749ec37db0dd2e710a9af4717fc7",
+    "assessmentDigest": "sha256:38352e802918a9549f6766116cf3ff3b9b2e6a12baf706030877a695693f56d8",
     "outcome": "eligible_for_separate_selection",
     "valid": true,
     "authorityEffect": "none"
@@ -27,19 +27,12 @@
     "declaredSuccessor": "none",
     "completionDecisionRef": "decision:source-phase-50-completed",
     "settlementRef": "settlement:source-child-settled",
-    "evidenceRefs": [
-      "evidence:accepted-offline-candidate",
-      "evidence:source-loop-limitations"
-    ]
+    "evidenceRefs": ["evidence:accepted-offline-candidate", "evidence:source-loop-limitations"]
   },
   "goalClassification": {
     "primaryGoalId": "architecture_pattern_qualification",
-    "impactedGoalIds": [
-      "architecture_pattern_qualification"
-    ],
-    "basisRefs": [
-      "gap-inventory:pattern-activation-ambiguity"
-    ]
+    "impactedGoalIds": ["architecture_pattern_qualification"],
+    "basisRefs": ["gap-inventory:pattern-activation-ambiguity"]
   },
   "gaps": [
     {
@@ -50,14 +43,9 @@
       "discoverability": "user_only",
       "materiality": "observation_only",
       "expectedCandidateSurface": "pattern_case_set",
-      "validationFamilyIds": [
-        "pattern_activation",
-        "pattern_non_activation"
-      ],
+      "validationFamilyIds": ["pattern_activation", "pattern_non_activation"],
       "fingerprintState": "new",
-      "evidenceRefs": [
-        "case:ambiguous-collaboration-need"
-      ]
+      "evidenceRefs": ["case:ambiguous-collaboration-need"]
     }
   ],
   "privacyReadiness": {
@@ -76,12 +64,8 @@
   },
   "decision": {
     "outcome": "select_hitl_feedback_loop",
-    "reasonCodes": [
-      "eligible_user_owned_gap"
-    ],
-    "selectedGoalIds": [
-      "architecture_pattern_qualification"
-    ],
+    "reasonCodes": ["eligible_user_owned_gap"],
+    "selectedGoalIds": ["architecture_pattern_qualification"],
     "selectedLoopRef": "artifacts/agent-loop/operation/six-mode-hitl-feedback/loop.yaml",
     "selectedPlanRef": "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md",
     "requiresHumanDecision": true,
@@ -91,6 +75,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:e20946b120acf775ca5b659cbf035ccb6d6f24fd50a4b62e02c6f426a59be555"
+    "digest": "sha256:34be0edc912f78027dd26409a88614a3f71ec4b7a6c91c2e099061bc6a6719e1"
   }
 }

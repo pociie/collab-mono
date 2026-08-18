@@ -3,7 +3,7 @@
 - Phase ID: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `engineering-rubric-evaluation-owners`
 - Predecessor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
 - Successor phase: `phase-50-independent-validation-and-report-only-adoption`
@@ -39,9 +39,17 @@ freeze an immutable report-only candidate for independent validation.
 - execute every decision family and component class against named case strata;
 - bind every case to a closed synthetic input, canonical input digest,
   deterministic evaluator, observed result, expected oracle, and agreement;
+- derive the oracle from a checker-owned recognized input mapping and reject a
+  self-consistent edit of declared expected and observed values;
+- reject invented higher-mode missing-fact labels and require the closed fact
+  vocabulary for `loop`, `orchestration`, and `session_control`;
 - test mandatory-failure precedence and suppress aggregate compensation;
 - test prompt injection and session/workspace/role/agent authority inference;
 - test order, wording, formatting, language, and context-placement invariance;
+- bind metamorphic surface-change and semantic-equivalence digests to a named
+  transform validator;
+- bind sanitized source and projection digests to transform evidence without
+  retaining raw replay content;
 - test registered coverage, unnecessary dynamic creation, task-specific
   retention, reuse context changes, failure, recovery, migration, rollback,
   correction, withdrawal, fingerprint stopping, and partial joins;
@@ -95,6 +103,8 @@ correlation, correction/withdrawal state, cost, and limitation.
 - correction and withdrawal invalidate dependent assessment reuse;
 - unchanged rejected fingerprints stop equivalent attempts;
 - partial joins suppress effectiveness and cost-per-accepted-outcome claims;
+- accepted-outcome joins use only the closed input-routing-candidate-acceptance
+  edge set; invented edges and incomplete joins cannot enter calibration;
 - candidate, evaluation, review, and resources settle.
 
 ## Stop Conditions

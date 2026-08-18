@@ -10,7 +10,7 @@
 - Tags: `engineering-rubric, quality-attribute, follow-up-loop, reuse, agent-architecture, evidence, AI-evaluation`
 - Last reviewed: `2026-08-18`
 - Review cadence: `90 days or on engineering operating model, responsibility catalog, AI evaluation, reuse, or rubric-contract change`
-- Content revision: `engineering-decision-rubrics-reuse/v2-draft`
+- Content revision: `engineering-decision-rubrics-reuse/v3-draft`
 - Reuse role: `quality-lens taxonomy, criterion design, decision separation, AI assessment boundary, and reuse-readiness guidance`
 
 ## Summary
@@ -118,6 +118,8 @@ completion. A successor candidate must demonstrate all of these controls:
   while separately binding the complete prompt-contract digest;
 - allow a favorable anchor only when its evidence resolves to a current,
   applicable, non-unavailable fact in the exact source bundle;
+- bind each source to its evidence role and supported criterion IDs so unrelated
+  current evidence cannot be substituted for relevant evidence;
 - require validator identity and coherent evidence for accepted or rejected
   independent validation;
 - restrict fact values to typed primitives or bounded codes; prompt content,
@@ -125,12 +127,22 @@ completion. A successor candidate must demonstrate all of these controls:
   through a generic string;
 - represent every quality scenario and scoped criterion as a closed,
   source-bound structure;
+- bind scenarios back to their criterion IDs and keep scoped criteria inside
+  the parent family, scenario, criticality, and hard-gate boundary;
 - make retirement or supersession reachable from an explicit coverage state;
 - require every adversarial, metamorphic, mode, architecture-pattern,
   representative-population, reuse, and invalidation case to bind an input
   digest, deterministic observation, evaluator, and oracle agreement.
+- derive the observed oracle from a checker-owned interpretation of the input,
+  not from a mutable `expected` label, and reject an unknown fixture identity;
+- admit a private live source bundle only when its declared ref equals the
+  loaded repository-relative path and its canonical digest matches.
 
 Passing declared fixtures is insufficient when these semantic probes fail.
+The first corrected candidate also proved that a typed string prefix and a
+self-consistent expected/observed edit were insufficient privacy and oracle
+boundaries; the next revision removes string fact values and separates the
+oracle from the declared expectation.
 Conversely, deterministic contract simulations remain non-model-backed and do
 not establish representative population fitness, owner acceptance, promotion,
 or runtime readiness.
@@ -231,6 +243,22 @@ precedence, privacy exclusions, freshness, executed-case oracle agreement, and
 `authorityEffect: none`. A human or separately qualified owner retains
 stakeholder thresholds, material policy meaning, residual-risk acceptance,
 plan selection, promotion, and activation.
+
+Quality-scenario provenance is part of that exact identity. Each closed
+scenario resolves through a registered knowledge projection, and both the
+rubric definition and assessor prompt bind the loaded knowledge digest. A
+context profile may narrow or add a scoped criterion only inside its parent's
+decision family, scenario, component applicability, tier, and criterion-kind
+strength.
+
+Deterministic contract simulation is not representative performance evidence.
+Its higher-mode cases use a closed missing-fact vocabulary; its metamorphic
+receipts prove a changed surface and unchanged semantic projection; and its
+sanitized replay receipts bind source and sanitized digests without retaining
+raw content. Calibration metrics require the complete input-to-routing,
+routing-to-candidate, and candidate-to-accepted-outcome join. Missing or
+invented edges withhold metrics and remain a limitation until independently
+validated live evidence exists.
 
 Prompt and evaluator design follow
 `knowledge:ai:prompt-design-quality-engineering`: use an outcome contract,

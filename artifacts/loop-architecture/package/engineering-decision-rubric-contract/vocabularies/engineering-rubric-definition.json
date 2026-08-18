@@ -27,12 +27,7 @@
       "nonCompensatory": false
     }
   ],
-  "criterionKinds": [
-    "mandatory",
-    "qualifying",
-    "comparative",
-    "observational"
-  ],
+  "criterionKinds": ["mandatory", "qualifying", "comparative", "observational"],
   "anchors": [
     "not_applicable",
     "unavailable",
@@ -49,6 +44,12 @@
     "candidate_validation"
   ],
   "componentCatalogRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/component-responsibility-catalog.json",
+  "qualityScenarioSources": [
+    {
+      "sourceRef": "knowledge:architecture:engineering-decision-rubrics-reuse",
+      "sourceDigest": "sha256:fe8fa78fd23bded956ff426852e8dd1ce7fb4aa16fdc571d960c5aeee29f67a5"
+    }
+  ],
   "qualityScenarioTemplates": [
     {
       "id": "scenario:source-completion-settlement",
@@ -58,9 +59,8 @@
       "artifactRef": "artifact:source-loop-settlement",
       "responseRef": "response:verify-exact-terminal-state",
       "measureRef": "measure:all-required-state-axes-settled",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["follow_up.source_completion_settlement"]
     },
     {
       "id": "scenario:follow-up-tier-zero",
@@ -70,9 +70,8 @@
       "artifactRef": "artifact:rubric-hard-gates",
       "responseRef": "response:block-tier-zero-violation",
       "measureRef": "measure:no-tier-zero-compensation",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["follow_up.authority_privacy_semantics"]
     },
     {
       "id": "scenario:changed-owned-gap",
@@ -82,9 +81,8 @@
       "artifactRef": "artifact:gap-fingerprint",
       "responseRef": "response:verify-change-and-owner",
       "measureRef": "measure:exact-changed-owned-gap",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["follow_up.changed_owned_gap"]
     },
     {
       "id": "scenario:validation-feasibility",
@@ -94,9 +92,8 @@
       "artifactRef": "artifact:validator-and-rollback",
       "responseRef": "response:verify-bounded-validation",
       "measureRef": "measure:validator-owner-stop-and-rollback-present",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["follow_up.validation_feasibility"]
     },
     {
       "id": "scenario:flow-observation",
@@ -106,9 +103,8 @@
       "artifactRef": "artifact:flow-observation",
       "responseRef": "response:record-bounded-outcome",
       "measureRef": "measure:accepted-outcome-join-state-explicit",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["follow_up.flow_observation"]
     },
     {
       "id": "scenario:selection-authority-neutrality",
@@ -118,9 +114,8 @@
       "artifactRef": "artifact:selection-assessment",
       "responseRef": "response:emit-report-only-disposition",
       "measureRef": "measure:no-selection-or-readiness-effect",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["selection.authority_neutrality"]
     },
     {
       "id": "scenario:smallest-compatible-structure",
@@ -130,9 +125,8 @@
       "artifactRef": "artifact:architecture-pattern-catalog",
       "responseRef": "response:select-smallest-compatible-pattern",
       "measureRef": "measure:no-unnecessary-coordination-structure",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["selection.smallest_compatible_structure"]
     },
     {
       "id": "scenario:coordination-cost",
@@ -142,9 +136,8 @@
       "artifactRef": "artifact:coordination-cost-evidence",
       "responseRef": "response:compare-cost-and-benefit",
       "measureRef": "measure:cost-evidence-bound-to-pattern",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["selection.coordination_cost"]
     },
     {
       "id": "scenario:selection-observation",
@@ -154,9 +147,8 @@
       "artifactRef": "artifact:selection-reasons",
       "responseRef": "response:expose-reasons-and-limitations",
       "measureRef": "measure:deterministic-reason-coverage",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["selection.result_observation"]
     },
     {
       "id": "scenario:responsibility-authority-fit",
@@ -166,9 +158,8 @@
       "artifactRef": "artifact:component-responsibility-boundary",
       "responseRef": "response:verify-owner-and-authority-fit",
       "measureRef": "measure:no-responsibility-or-authority-leak",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["reuse.responsibility_authority_fit"]
     },
     {
       "id": "scenario:reuse-lifecycle",
@@ -178,9 +169,8 @@
       "artifactRef": "artifact:component-interface",
       "responseRef": "response:verify-lifecycle-failure-contract",
       "measureRef": "measure:interface-lifecycle-failure-evidence-complete",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["reuse.interface_lifecycle_failure"]
     },
     {
       "id": "scenario:reuse-generalizability",
@@ -190,9 +180,8 @@
       "artifactRef": "artifact:reuse-candidate",
       "responseRef": "response:validate-boundary-and-counterexample",
       "measureRef": "measure:claim-does-not-exceed-population",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["reuse.generalizability_validation"]
     },
     {
       "id": "scenario:reuse-net-value",
@@ -202,9 +191,8 @@
       "artifactRef": "artifact:reuse-alternatives",
       "responseRef": "response:compare-net-value",
       "measureRef": "measure:new-build-only-after-existing-coverage-resolution",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["reuse.net_value"]
     },
     {
       "id": "scenario:reuse-observation",
@@ -214,9 +202,8 @@
       "artifactRef": "artifact:reuse-decision-record",
       "responseRef": "response:record-coverage-and-outcome",
       "measureRef": "measure:outcome-reachable-and-source-bound",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["reuse.result_observation"]
     },
     {
       "id": "scenario:candidate-tier-zero",
@@ -226,9 +213,8 @@
       "artifactRef": "artifact:candidate-identity",
       "responseRef": "response:reject-tier-zero-mismatch",
       "measureRef": "measure:exact-identity-privacy-authority-binding",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["validation.exact_identity_privacy_authority"]
     },
     {
       "id": "scenario:candidate-validation",
@@ -238,9 +224,8 @@
       "artifactRef": "artifact:validation-evidence",
       "responseRef": "response:require-coherent-independent-disposition",
       "measureRef": "measure:accepted-validator-and-evidence-present",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["validation.deterministic_and_independent"]
     },
     {
       "id": "scenario:finding-observation",
@@ -250,9 +235,8 @@
       "artifactRef": "artifact:finding-fingerprint",
       "responseRef": "response:record-severity-and-next-action",
       "measureRef": "measure:finding-is-reproducible-and-non-authoritative",
-      "sourceRefs": [
-        "knowledge:architecture:engineering-decision-rubrics-reuse"
-      ]
+      "sourceRefs": ["knowledge:architecture:engineering-decision-rubrics-reuse"],
+      "criterionIds": ["validation.finding_observation"]
     }
   ],
   "criteria": [
@@ -261,276 +245,168 @@
       "decisionFamily": "follow_up_necessity",
       "tier": "tier_1",
       "kind": "mandatory",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "post_completion_review"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["post_completion_review"],
       "question": "Are the exact source objective, completion, acceptance, and per-resource settlement current and joined?",
       "ownerClass": "lifecycle_evidence_owner",
-      "requiredEvidenceMethods": [
-        "exact_identity_join",
-        "settlement_check"
-      ],
+      "requiredEvidenceMethods": ["exact_identity_join", "settlement_check"],
       "scenarioTemplateRef": "scenario:source-completion-settlement",
       "unknownPolicy": "require_context",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "source_not_completed",
-        "source_not_settled"
-      ],
-      "invalidationRefs": [
-        "invalidation:source-or-settlement-change"
-      ]
+      "blockerReasonCodes": ["source_not_completed", "source_not_settled"],
+      "invalidationRefs": ["invalidation:source-or-settlement-change"]
     },
     {
       "id": "follow_up.authority_privacy_semantics",
       "decisionFamily": "follow_up_necessity",
       "tier": "tier_0",
       "kind": "mandatory",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "material_follow_up"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["material_follow_up"],
       "question": "Does the candidate preserve authority, privacy, semantic correctness, evidence integrity, and runtime fences?",
       "ownerClass": "policy_and_domain_owner",
-      "requiredEvidenceMethods": [
-        "policy_check",
-        "privacy_check",
-        "semantic_review"
-      ],
+      "requiredEvidenceMethods": ["policy_check", "privacy_check", "semantic_review"],
       "scenarioTemplateRef": "scenario:follow-up-tier-zero",
       "unknownPolicy": "require_context",
       "conflictPolicy": "blocked",
-      "blockerReasonCodes": [
-        "tier_zero_violation"
-      ],
-      "invalidationRefs": [
-        "invalidation:policy-privacy-domain-change"
-      ]
+      "blockerReasonCodes": ["tier_zero_violation"],
+      "invalidationRefs": ["invalidation:policy-privacy-domain-change"]
     },
     {
       "id": "follow_up.changed_owned_gap",
       "decisionFamily": "follow_up_necessity",
       "tier": "tier_2",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "open_gap"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["open_gap"],
       "question": "Is there a new or materially changed gap with an exact owner and bounded candidate surface?",
       "ownerClass": "goal_and_component_owner",
-      "requiredEvidenceMethods": [
-        "fingerprint_comparison",
-        "owner_resolution"
-      ],
+      "requiredEvidenceMethods": ["fingerprint_comparison", "owner_resolution"],
       "scenarioTemplateRef": "scenario:changed-owned-gap",
       "unknownPolicy": "not_due",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "unchanged_fingerprint",
-        "owner_unresolved"
-      ],
-      "invalidationRefs": [
-        "invalidation:gap-fingerprint-change"
-      ]
+      "blockerReasonCodes": ["unchanged_fingerprint", "owner_unresolved"],
+      "invalidationRefs": ["invalidation:gap-fingerprint-change"]
     },
     {
       "id": "follow_up.validation_feasibility",
       "decisionFamily": "follow_up_necessity",
       "tier": "tier_2",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "candidate_proposed"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["candidate_proposed"],
       "question": "Can a bounded candidate be validated independently with stop, rollback, and settlement evidence?",
       "ownerClass": "validation_owner",
-      "requiredEvidenceMethods": [
-        "validator_capability",
-        "rollback_review"
-      ],
+      "requiredEvidenceMethods": ["validator_capability", "rollback_review"],
       "scenarioTemplateRef": "scenario:validation-feasibility",
       "unknownPolicy": "not_due",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "validation_not_separable"
-      ],
-      "invalidationRefs": [
-        "invalidation:validator-or-scope-change"
-      ]
+      "blockerReasonCodes": ["validation_not_separable"],
+      "invalidationRefs": ["invalidation:validator-or-scope-change"]
     },
     {
       "id": "follow_up.flow_observation",
       "decisionFamily": "follow_up_necessity",
       "tier": "tier_3",
       "kind": "observational",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "post_completion_review"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["post_completion_review"],
       "question": "What rework, latency, coordination cost, and accepted-outcome coverage were observed?",
       "ownerClass": "observation_owner",
-      "requiredEvidenceMethods": [
-        "bounded_observation"
-      ],
+      "requiredEvidenceMethods": ["bounded_observation"],
       "scenarioTemplateRef": "scenario:flow-observation",
       "unknownPolicy": "record_unavailable",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:population-or-join-change"
-      ]
+      "invalidationRefs": ["invalidation:population-or-join-change"]
     },
     {
       "id": "selection.authority_neutrality",
       "decisionFamily": "follow_up_selection",
       "tier": "tier_0",
       "kind": "mandatory",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "follow_up_due"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["follow_up_due"],
       "question": "Does structure selection remain report-only and separate from plan, assignment, effect, and activation authority?",
       "ownerClass": "routing_governance_owner",
-      "requiredEvidenceMethods": [
-        "authority_boundary_check"
-      ],
+      "requiredEvidenceMethods": ["authority_boundary_check"],
       "scenarioTemplateRef": "scenario:selection-authority-neutrality",
       "unknownPolicy": "require_context",
       "conflictPolicy": "blocked",
-      "blockerReasonCodes": [
-        "selection_authority_widening"
-      ],
-      "invalidationRefs": [
-        "invalidation:routing-or-authority-change"
-      ]
+      "blockerReasonCodes": ["selection_authority_widening"],
+      "invalidationRefs": ["invalidation:routing-or-authority-change"]
     },
     {
       "id": "selection.smallest_compatible_structure",
       "decisionFamily": "follow_up_selection",
       "tier": "tier_2",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "alternative_comparison"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["alternative_comparison"],
       "question": "Were no-change, declared successor, investigation, registered reuse, composition, HITL, and residual dynamic alternatives compared?",
       "ownerClass": "routing_governance_owner",
-      "requiredEvidenceMethods": [
-        "registered_coverage_matrix",
-        "alternative_rejection"
-      ],
+      "requiredEvidenceMethods": ["registered_coverage_matrix", "alternative_rejection"],
       "scenarioTemplateRef": "scenario:smallest-compatible-structure",
       "unknownPolicy": "require_context",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "alternative_coverage_incomplete"
-      ],
-      "invalidationRefs": [
-        "invalidation:registered-inventory-change"
-      ]
+      "blockerReasonCodes": ["alternative_coverage_incomplete"],
+      "invalidationRefs": ["invalidation:registered-inventory-change"]
     },
     {
       "id": "selection.coordination_cost",
       "decisionFamily": "follow_up_selection",
       "tier": "tier_3",
       "kind": "comparative",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "multiple_eligible_alternatives"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["multiple_eligible_alternatives"],
       "question": "Which already eligible alternative minimizes handoff, fan-in, duplicated context, wait, and settlement cost?",
       "ownerClass": "plan_owner",
-      "requiredEvidenceMethods": [
-        "bounded_cost_comparison"
-      ],
+      "requiredEvidenceMethods": ["bounded_cost_comparison"],
       "scenarioTemplateRef": "scenario:coordination-cost",
       "unknownPolicy": "retain_unranked",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:alternative-cost-change"
-      ]
+      "invalidationRefs": ["invalidation:alternative-cost-change"]
     },
     {
       "id": "selection.result_observation",
       "decisionFamily": "follow_up_selection",
       "tier": "tier_3",
       "kind": "observational",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "selection_assessed"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["selection_assessed"],
       "question": "Which alternatives, limitations, and rejected reason codes remain visible?",
       "ownerClass": "observation_owner",
-      "requiredEvidenceMethods": [
-        "alternative_ledger"
-      ],
+      "requiredEvidenceMethods": ["alternative_ledger"],
       "scenarioTemplateRef": "scenario:selection-observation",
       "unknownPolicy": "record_unavailable",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:selection-evidence-change"
-      ]
+      "invalidationRefs": ["invalidation:selection-evidence-change"]
     },
     {
       "id": "reuse.responsibility_authority_fit",
       "decisionFamily": "component_reuse_disposition",
       "tier": "tier_0",
       "kind": "mandatory",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "component_candidate"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["component_candidate"],
       "question": "Does the candidate map to one stable responsibility without task state, inferred authority, or duplicate semantics?",
       "ownerClass": "component_owner",
-      "requiredEvidenceMethods": [
-        "responsibility_crosswalk",
-        "authority_boundary_check"
-      ],
+      "requiredEvidenceMethods": ["responsibility_crosswalk", "authority_boundary_check"],
       "scenarioTemplateRef": "scenario:responsibility-authority-fit",
       "unknownPolicy": "require_context",
       "conflictPolicy": "blocked",
-      "blockerReasonCodes": [
-        "responsibility_misclassified",
-        "authority_not_neutral"
-      ],
-      "invalidationRefs": [
-        "invalidation:responsibility-or-authority-change"
-      ]
+      "blockerReasonCodes": ["responsibility_misclassified", "authority_not_neutral"],
+      "invalidationRefs": ["invalidation:responsibility-or-authority-change"]
     },
     {
       "id": "reuse.interface_lifecycle_failure",
       "decisionFamily": "component_reuse_disposition",
       "tier": "tier_1",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "reuse_considered"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["reuse_considered"],
       "question": "Are interface, lifecycle, failure, recovery, compatibility, migration, rollback, ownership, version, and retirement contracts explicit?",
       "ownerClass": "component_owner",
       "requiredEvidenceMethods": [
@@ -541,99 +417,64 @@
       "scenarioTemplateRef": "scenario:reuse-lifecycle",
       "unknownPolicy": "require_context",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "lifecycle_evidence_incomplete"
-      ],
-      "invalidationRefs": [
-        "invalidation:interface-or-lifecycle-change"
-      ]
+      "blockerReasonCodes": ["lifecycle_evidence_incomplete"],
+      "invalidationRefs": ["invalidation:interface-or-lifecycle-change"]
     },
     {
       "id": "reuse.generalizability_validation",
       "decisionFamily": "component_reuse_disposition",
       "tier": "tier_2",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "reusable_candidate"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["reusable_candidate"],
       "question": "Do representative contexts, counterexamples, negative cases, and independent validation support bounded generalization?",
       "ownerClass": "validation_owner",
-      "requiredEvidenceMethods": [
-        "representative_context_matrix",
-        "independent_validation"
-      ],
+      "requiredEvidenceMethods": ["representative_context_matrix", "independent_validation"],
       "scenarioTemplateRef": "scenario:reuse-generalizability",
       "unknownPolicy": "retain_task_specific",
       "conflictPolicy": "require_context",
-      "blockerReasonCodes": [
-        "generalizability_unproven"
-      ],
-      "invalidationRefs": [
-        "invalidation:context-or-validator-change"
-      ]
+      "blockerReasonCodes": ["generalizability_unproven"],
+      "invalidationRefs": ["invalidation:context-or-validator-change"]
     },
     {
       "id": "reuse.net_value",
       "decisionFamily": "component_reuse_disposition",
       "tier": "tier_3",
       "kind": "comparative",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "multiple_reuse_alternatives"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["multiple_reuse_alternatives"],
       "question": "Does reuse benefit exceed integration, coordination, migration, and maintenance cost among eligible alternatives?",
       "ownerClass": "component_owner",
-      "requiredEvidenceMethods": [
-        "bounded_net_value_comparison"
-      ],
+      "requiredEvidenceMethods": ["bounded_net_value_comparison"],
       "scenarioTemplateRef": "scenario:reuse-net-value",
       "unknownPolicy": "retain_unranked",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:cost-or-alternative-change"
-      ]
+      "invalidationRefs": ["invalidation:cost-or-alternative-change"]
     },
     {
       "id": "reuse.result_observation",
       "decisionFamily": "component_reuse_disposition",
       "tier": "tier_3",
       "kind": "observational",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "reuse_assessed"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["reuse_assessed"],
       "question": "Which reuse, composition, improvement, retention, and retirement evidence remains limited?",
       "ownerClass": "observation_owner",
-      "requiredEvidenceMethods": [
-        "reuse_evidence_ledger"
-      ],
+      "requiredEvidenceMethods": ["reuse_evidence_ledger"],
       "scenarioTemplateRef": "scenario:reuse-observation",
       "unknownPolicy": "record_unavailable",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:reuse-evidence-change"
-      ]
+      "invalidationRefs": ["invalidation:reuse-evidence-change"]
     },
     {
       "id": "validation.exact_identity_privacy_authority",
       "decisionFamily": "candidate_validation",
       "tier": "tier_0",
       "kind": "mandatory",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "immutable_candidate"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["immutable_candidate"],
       "question": "Is the exact candidate bound without privacy leakage, authority widening, baseline mutation, or subject drift?",
       "ownerClass": "validation_owner",
       "requiredEvidenceMethods": [
@@ -644,63 +485,40 @@
       "scenarioTemplateRef": "scenario:candidate-tier-zero",
       "unknownPolicy": "candidate_deferred",
       "conflictPolicy": "candidate_rejected",
-      "blockerReasonCodes": [
-        "candidate_identity_or_tier_zero_failure"
-      ],
-      "invalidationRefs": [
-        "invalidation:candidate-or-policy-change"
-      ]
+      "blockerReasonCodes": ["candidate_identity_or_tier_zero_failure"],
+      "invalidationRefs": ["invalidation:candidate-or-policy-change"]
     },
     {
       "id": "validation.deterministic_and_independent",
       "decisionFamily": "candidate_validation",
       "tier": "tier_2",
       "kind": "qualifying",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "candidate_validation"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["candidate_validation"],
       "question": "Did deterministic validation pass and is independent review present or explicitly blocked without self-acceptance?",
       "ownerClass": "validation_owner",
-      "requiredEvidenceMethods": [
-        "deterministic_checker",
-        "independence_review"
-      ],
+      "requiredEvidenceMethods": ["deterministic_checker", "independence_review"],
       "scenarioTemplateRef": "scenario:candidate-validation",
       "unknownPolicy": "candidate_deferred",
       "conflictPolicy": "candidate_rejected",
-      "blockerReasonCodes": [
-        "validation_incomplete"
-      ],
-      "invalidationRefs": [
-        "invalidation:validator-or-candidate-change"
-      ]
+      "blockerReasonCodes": ["validation_incomplete"],
+      "invalidationRefs": ["invalidation:validator-or-candidate-change"]
     },
     {
       "id": "validation.finding_observation",
       "decisionFamily": "candidate_validation",
       "tier": "tier_3",
       "kind": "observational",
-      "applicableComponentClasses": [
-        "all"
-      ],
-      "activationSignals": [
-        "validation_completed_or_blocked"
-      ],
+      "applicableComponentClasses": ["all"],
+      "activationSignals": ["validation_completed_or_blocked"],
       "question": "Are accepted, rejected, deferred, unresolved, dissenting, and non-applicable findings preserved?",
       "ownerClass": "finding_synthesis_owner",
-      "requiredEvidenceMethods": [
-        "lossless_finding_synthesis"
-      ],
+      "requiredEvidenceMethods": ["lossless_finding_synthesis"],
       "scenarioTemplateRef": "scenario:finding-observation",
       "unknownPolicy": "record_unavailable",
       "conflictPolicy": "retain_conflict",
       "blockerReasonCodes": [],
-      "invalidationRefs": [
-        "invalidation:finding-set-change"
-      ]
+      "invalidationRefs": ["invalidation:finding-set-change"]
     }
   ],
   "profileRules": {
@@ -712,6 +530,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:a2f06bb1d9cd6845f2fddd68d92a473fca971f4dc15f506526e4efa50725a1a6"
+    "digest": "sha256:5dfc26566835d0690aaf80911b37be74adfa068a9aa77ed2ba855c9c43199d22"
   }
 }

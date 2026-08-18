@@ -41,7 +41,7 @@ engineering-decision-rubric-contract/
     test_check_engineering_decision_rubric.cjs
 ```
 
-## Decision Separation
+## Role Separation
 
 The family keeps five records distinct:
 
@@ -52,6 +52,24 @@ The family keeps five records distinct:
 4. `candidate_validation` evaluates one immutable candidate; and
 5. plan selection, readiness, authority, acceptance, integration, promotion,
    and activation remain separately owned.
+
+## Guaranteed And Discovered Evidence
+
+Guaranteed local references are the package schemas, vocabularies, profile,
+checker, and prompt-contract boundary at the exact bound digests. Source facts,
+component coverage, human selections, review outcomes, accepted outcomes, and
+population joins are discovered evidence; they must be supplied through an
+exact source bundle and never inferred from package existence or a passing
+fixture.
+
+## Governance And Guardrails
+
+Governance defines who owns criteria, thresholds, review, lifecycle, and later
+selection or acceptance decisions. Deterministic guardrails enforce closed
+shape, evidence relationships, decision precedence, privacy, integrity, and
+none-effect outputs. A guardrail finding cannot grant governance authority, and
+a governance decision cannot make malformed or privacy-ineligible evidence
+valid.
 
 ## Non-Compensatory Decision Order
 
@@ -94,10 +112,35 @@ promotion.
 The assessment binds one `engineering-rubric-source-bundle/v1`. A favorable
 anchor cannot cite an arbitrary ref: its evidence must resolve to a current,
 applicable, non-unavailable fact whose metadata agrees with that exact bundle.
+The bundle also names each source's evidence role and supported criterion IDs,
+so swapping in unrelated but current evidence is rejected.
 Terminal independent validation additionally requires both a validator ref and
 coherent evidence. Prompt specialization uses a non-circular profile projection
 digest that excludes the prompt digest while the profile separately binds the
 complete prompt-contract digest.
+
+The CLI derives each loaded source identity from its repository-relative path.
+This keeps the tracked example exact while allowing a private, sanitized live
+source bundle under `.collab/memory/**` to be checked without copying its
+content into a tracked example. Fact values are boolean, numeric, or null only;
+categorical meaning belongs in bounded refs. Evaluation observations are
+derived from a checker-owned oracle for each recognized input fixture, never
+from the fixture's declared `expected` value.
+
+Closed quality scenarios name both the criteria they support and a registered
+knowledge source whose digest is recomputed from the loaded knowledge file.
+The assessor prompt's knowledge projection binds the same identity and digest.
+A profile-added criterion must stay in its framework parent's decision family,
+scenario, component applicability, quality tier, and criterion-kind strength;
+it cannot turn a non-mandatory parent into a hard gate.
+
+Higher-mode context cases accept only registered missing-fact names for the
+claimed mode. Metamorphic cases bind distinct surface digests, equal semantic
+projection digests, and a transform-validator identity. Sanitized shadow cases
+bind distinct source and sanitized digests plus transform evidence while
+retaining no raw replay. Accepted-outcome populations use the closed
+input-to-routing, routing-to-candidate, and candidate-to-accepted-outcome edge
+set; incomplete joins always withhold metrics.
 
 ## Component Responsibility
 
@@ -118,6 +161,7 @@ node artifacts/loop-architecture/package/engineering-decision-rubric-contract/sc
   --profile artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json \
   --prompt-contract artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json \
   --source-bundle artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-source-bundle.example.json \
+  --quality-knowledge artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md \
   --pretty
 
 python3 artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py \

@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-independent-validation-and-report-only-adoption`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `engineering-rubric-acceptance-handoff-owners`
 - Predecessor phase: `phase-40-adversarial-metamorphic-and-representative-evaluation`
 - Successor phase: `none`
@@ -29,6 +29,13 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
 - all six findings from rejected candidate `62d8f8c3` are covered by changed
   fingerprints and executable regressions; an unchanged fingerprint stops the
   attempt.
+- all seven revision-2 findings are covered by changed fingerprints and
+  regressions: checker-owned execution oracles, non-string fact values,
+  criterion-role evidence binding, bounded scoped criteria, exact scenario
+  provenance, formatting, and strict loop-package responsibility cues.
+- higher-mode fact names, metamorphic transform receipts, sanitized replay
+  receipts, and accepted-outcome join edges are closed before a fresh
+  independent review.
 
 ## Inputs And Evidence
 
@@ -44,7 +51,9 @@ with report-only adoption, revision, rejection, deferment, or a typed blocker.
 - run the complete focused and repository validation ladder;
 - rerun independent semantic probes for ref/digest substitution, unsupported
   evidence, missing validator evidence, sensitive fact values, label-only
-  cases, retirement reachability, scenarios, and scoped criteria;
+  cases, retirement reachability, knowledge-bound scenarios, bounded scoped
+  criteria, higher-mode fact names, metamorphic receipts, sanitized replay,
+  and accepted-outcome joins;
 - independently review framework responsibility, architecture quality,
   authority/privacy, AI evaluation, reuse, population, and join boundaries;
 - classify accepted, rejected, deferred, unresolved, dissenting, and

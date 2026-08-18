@@ -383,19 +383,14 @@
       "maxLength": 240,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
     },
-    "ref": { "type": "string", "minLength": 1, "maxLength": 700 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
     "boundedFactValue": {
-      "anyOf": [
-        { "type": "boolean" },
-        { "type": "number" },
-        { "type": "null" },
-        {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 160,
-          "pattern": "^(code|state|class|result|ref):[A-Za-z0-9][A-Za-z0-9._/-]*$"
-        }
-      ]
+      "anyOf": [{ "type": "boolean" }, { "type": "number" }, { "type": "null" }]
     },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "refs": {

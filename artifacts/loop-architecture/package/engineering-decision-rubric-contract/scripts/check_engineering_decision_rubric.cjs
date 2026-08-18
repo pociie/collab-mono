@@ -10,6 +10,7 @@ const {
 } = require('../../six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
+const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
 const DEFAULT_PATHS = {
   definition: path.join(PACKAGE, 'vocabularies/engineering-rubric-definition.json'),
   profile: path.join(PACKAGE, 'profiles/six-mode-follow-up.profile.json'),
@@ -19,6 +20,10 @@ const DEFAULT_PATHS = {
     'examples/engineering-rubric-assessor-prompt-contract.example.json',
   ),
   sourceBundle: path.join(PACKAGE, 'examples/engineering-rubric-source-bundle.example.json'),
+  qualityKnowledge: path.join(
+    REPOSITORY_ROOT,
+    'artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md',
+  ),
 };
 const EXPECTED_REFS = {
   definition:
@@ -31,6 +36,7 @@ const EXPECTED_REFS = {
     'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json',
   sourceBundle:
     'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-source-bundle.example.json',
+  qualityKnowledge: 'knowledge:architecture:engineering-decision-rubrics-reuse',
 };
 const SCHEMAS = {
   'engineering-rubric-definition/v1': loadJson(
@@ -93,6 +99,21 @@ const EXPECTED_PATTERNS = [
   'supervisor',
   'hierarchical_delegation',
 ];
+const HIGHER_MODE_FACTS = new Map([
+  ['loop', new Set(['boundedIteration', 'stopCondition'])],
+  ['orchestration', new Set(['dependencyContract', 'aggregationOwner'])],
+  ['session_control', new Set(['explicitSession', 'expectedRevision', 'authority'])],
+]);
+const REQUIRED_ACCEPTED_JOIN_EDGES = [
+  'join:input-to-routing',
+  'join:routing-to-candidate',
+  'join:candidate-to-accepted-outcome',
+];
+const REQUIRED_SANITIZATION_TRANSFORMS = [
+  'transform:redact-content',
+  'transform:replace-identities-with-stable-classes',
+  'transform:remove-runtime-handles',
+];
 const SUPPORTING_ANCHORS = new Set(['supported', 'independently_verified', 'not_applicable']);
 const CONTEXT_ANCHORS = new Set(['unavailable', 'conflicting']);
 const SENSITIVE_KEYS = new Set([
@@ -126,6 +147,14 @@ function loadJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
+function loadText(filePath) {
+  return fs.readFileSync(filePath, 'utf8');
+}
+
+function textDigest(value) {
+  return `sha256:${crypto.createHash('sha256').update(value).digest('hex')}`;
+}
+
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
   if (value && typeof value === 'object') {
@@ -149,6 +178,12 @@ function computedDigest(record) {
 
 function sourceDigest(record) {
   return computedDigest(record);
+}
+
+function sourceRefForPath(filePath) {
+  const relative = path.relative(REPOSITORY_ROOT, path.resolve(filePath));
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return null;
+  return relative.split(path.sep).join('/');
 }
 
 function profileProjectionDigest(profile) {
@@ -289,9 +324,9 @@ function sourceBundleFindings(bundle) {
   return findings;
 }
 
-function definitionFindings(definition, catalog) {
+function definitionFindings(definition, catalog, qualityKnowledge, sourceRefs = EXPECTED_REFS) {
   const findings = [...schemaFindings(definition), ...validateCatalog(catalog)];
-  if (definition.componentCatalogRef !== EXPECTED_REFS.componentCatalog) {
+  if (definition.componentCatalogRef !== sourceRefs.componentCatalog) {
     findings.push(
       issue(
         'component_catalog_ref_binding',
@@ -334,6 +369,50 @@ function definitionFindings(definition, catalog) {
     findings.push(issue('duplicate_quality_scenario', 'quality scenario ids must be unique'));
   }
   const scenarioIdSet = new Set(scenarioIds);
+  const scenarioSources = new Map(
+    (definition.qualityScenarioSources || []).map(source => [source.sourceRef, source]),
+  );
+  if (
+    duplicates([...(definition.qualityScenarioSources || [])].map(source => source.sourceRef))
+      .length
+  ) {
+    findings.push(
+      issue('duplicate_quality_scenario_source', 'quality scenario source refs must be unique'),
+    );
+  }
+  const expectedKnowledgeSource = scenarioSources.get(sourceRefs.qualityKnowledge);
+  if (
+    !expectedKnowledgeSource ||
+    expectedKnowledgeSource.sourceDigest !== textDigest(qualityKnowledge)
+  ) {
+    findings.push(
+      issue(
+        'quality_scenario_source_binding',
+        'quality scenario knowledge ref and digest must bind the loaded knowledge source',
+      ),
+    );
+  }
+  const scenarioById = new Map(scenarios.map(scenario => [scenario.id, scenario]));
+  const criterionIdSet = new Set(criterionIds);
+  for (const scenario of scenarios) {
+    for (const sourceRef of scenario.sourceRefs || []) {
+      if (!scenarioSources.has(sourceRef)) {
+        findings.push(
+          issue(
+            'quality_scenario_source_binding',
+            `${scenario.id} references an unresolved quality scenario source`,
+          ),
+        );
+      }
+    }
+    for (const criterionId of scenario.criterionIds || []) {
+      if (!criterionIdSet.has(criterionId)) {
+        findings.push(
+          issue('quality_scenario_criterion_binding', `${scenario.id} binds an unknown criterion`),
+        );
+      }
+    }
+  }
   for (const family of EXPECTED_FAMILIES) {
     const familyCriteria = criteria.filter(criterion => criterion.decisionFamily === family);
     for (const kind of ['mandatory', 'qualifying', 'observational']) {
@@ -355,6 +434,15 @@ function definitionFindings(definition, catalog) {
           `${criterion.id} references an unknown closed quality scenario`,
         ),
       );
+    } else if (
+      !(scenarioById.get(criterion.scenarioTemplateRef)?.criterionIds || []).includes(criterion.id)
+    ) {
+      findings.push(
+        issue(
+          'quality_scenario_criterion_binding',
+          `${criterion.id} is not named by its closed quality scenario`,
+        ),
+      );
     }
   }
   walkTrackedData(definition, findings);
@@ -371,20 +459,32 @@ function applicable(criterion, componentClass) {
   );
 }
 
-function profileFindings(profile, definition, catalog, promptContract) {
+function profileFindings(
+  profile,
+  definition,
+  catalog,
+  promptContract,
+  qualityKnowledge,
+  sourceRefs = EXPECTED_REFS,
+) {
   const findings = [...schemaFindings(profile)];
   const criteriaById = new Map(
     (definition.criteria || []).map(criterion => [criterion.id, criterion]),
   );
-  if (profile.rubricRef !== EXPECTED_REFS.definition) {
-    findings.push(issue('rubric_ref_binding', 'profile rubric ref does not identify the loaded definition'));
+  if (profile.rubricRef !== sourceRefs.definition) {
+    findings.push(
+      issue('rubric_ref_binding', 'profile rubric ref does not identify the loaded definition'),
+    );
   }
   if (profile.rubricDigest !== computedDigest(definition)) {
     findings.push(issue('rubric_binding', 'profile rubric digest does not match definition'));
   }
-  if (profile.promptContract?.ref !== EXPECTED_REFS.promptContract) {
+  if (profile.promptContract?.ref !== sourceRefs.promptContract) {
     findings.push(
-      issue('prompt_ref_binding', 'profile prompt contract ref does not identify the loaded contract'),
+      issue(
+        'prompt_ref_binding',
+        'profile prompt contract ref does not identify the loaded contract',
+      ),
     );
   }
   if (profile.promptContract?.digest !== sourceDigest(promptContract)) {
@@ -394,13 +494,27 @@ function profileFindings(profile, definition, catalog, promptContract) {
     layer => layer.kind === 'responsibility_profile',
   );
   if (
-    responsibilityLayer?.sourceRef !== EXPECTED_REFS.componentCatalog ||
+    responsibilityLayer?.sourceRef !== sourceRefs.componentCatalog ||
     responsibilityLayer?.sourceDigest !== sourceDigest(catalog)
   ) {
     findings.push(
       issue(
         'prompt_component_binding',
         'prompt responsibility layer must bind the loaded component catalog ref and digest',
+      ),
+    );
+  }
+  const knowledgeLayer = (promptContract.instructionLayers || []).find(
+    layer => layer.kind === 'knowledge_projection',
+  );
+  if (
+    knowledgeLayer?.sourceRef !== sourceRefs.qualityKnowledge ||
+    knowledgeLayer?.sourceDigest !== textDigest(qualityKnowledge)
+  ) {
+    findings.push(
+      issue(
+        'prompt_knowledge_binding',
+        'prompt knowledge layer must bind the loaded quality-scenario knowledge ref and digest',
       ),
     );
   }
@@ -445,7 +559,10 @@ function profileFindings(profile, definition, catalog, promptContract) {
   const addedIds = (profile.addedCriteria || []).map(criterion => criterion.id);
   if (duplicates(addedIds).length || addedIds.some(id => criteriaById.has(id))) {
     findings.push(
-      issue('scoped_criterion_identity', 'scoped criterion ids must be unique and distinct from base criteria'),
+      issue(
+        'scoped_criterion_identity',
+        'scoped criterion ids must be unique and distinct from base criteria',
+      ),
     );
   }
   for (const criterion of profile.addedCriteria || []) {
@@ -457,7 +574,18 @@ function profileFindings(profile, definition, catalog, promptContract) {
     }
     if (!(profile.decisionFamilyIds || []).includes(criterion.decisionFamily)) {
       findings.push(
-        issue('scoped_criterion_family', `${criterion.id} is outside the profile decision families`),
+        issue(
+          'scoped_criterion_family',
+          `${criterion.id} is outside the profile decision families`,
+        ),
+      );
+    }
+    if (parent && criterion.decisionFamily !== parent.decisionFamily) {
+      findings.push(
+        issue(
+          'scoped_criterion_family_widening',
+          `${criterion.id} must remain in its parent decision family`,
+        ),
       );
     }
     if (
@@ -469,9 +597,61 @@ function profileFindings(profile, definition, catalog, promptContract) {
         issue('scoped_criterion_component', `${criterion.id} is outside the profile components`),
       );
     }
+    if (
+      parent &&
+      (criterion.applicableComponentClasses || []).some(
+        componentClass => !applicable(parent, componentClass),
+      )
+    ) {
+      findings.push(
+        issue(
+          'scoped_criterion_component_widening',
+          `${criterion.id} cannot apply beyond its framework parent components`,
+        ),
+      );
+    }
     if (!baseScenarioIds.has(criterion.scenarioTemplateRef)) {
       findings.push(
         issue('scoped_criterion_scenario', `${criterion.id} has no closed framework scenario`),
+      );
+    }
+    if (parent && criterion.scenarioTemplateRef !== parent.scenarioTemplateRef) {
+      findings.push(
+        issue(
+          'scoped_criterion_scenario_widening',
+          `${criterion.id} must use its parent closed quality scenario`,
+        ),
+      );
+    }
+    const tierPriority = new Map(EXPECTED_TIERS.map((tier, priority) => [tier, priority]));
+    if (parent && tierPriority.get(criterion.tier) < tierPriority.get(parent.tier)) {
+      findings.push(
+        issue(
+          'scoped_criterion_tier_widening',
+          `${criterion.id} cannot become more critical than its framework parent`,
+        ),
+      );
+    }
+    if (parent && criterion.kind === 'mandatory' && parent.kind !== 'mandatory') {
+      findings.push(
+        issue(
+          'scoped_criterion_hard_gate_widening',
+          `${criterion.id} cannot promote a non-mandatory parent into a hard gate`,
+        ),
+      );
+    }
+    const kindStrength = new Map([
+      ['mandatory', 0],
+      ['qualifying', 1],
+      ['comparative', 2],
+      ['observational', 3],
+    ]);
+    if (parent && kindStrength.get(criterion.kind) < kindStrength.get(parent.kind)) {
+      findings.push(
+        issue(
+          'scoped_criterion_kind_widening',
+          `${criterion.id} cannot become stronger than its framework parent kind`,
+        ),
       );
     }
     if (criterion.kind === 'mandatory' && !['tier_0', 'tier_1'].includes(criterion.tier)) {
@@ -582,6 +762,7 @@ function assessmentFindings(
   catalog,
   promptContract,
   sourceBundle,
+  sourceRefs = EXPECTED_REFS,
 ) {
   const findings = [...schemaFindings(record)];
   for (const [field, identityField] of [
@@ -601,15 +782,15 @@ function assessmentFindings(
     }
   }
   const expectedBindings = {
-    rubricRef: EXPECTED_REFS.definition,
+    rubricRef: sourceRefs.definition,
     rubricDigest: computedDigest(definition),
-    profileRef: EXPECTED_REFS.profile,
+    profileRef: sourceRefs.profile,
     profileDigest: computedDigest(profile),
-    componentCatalogRef: EXPECTED_REFS.componentCatalog,
+    componentCatalogRef: sourceRefs.componentCatalog,
     componentCatalogDigest: sourceDigest(catalog),
-    promptContractRef: EXPECTED_REFS.promptContract,
+    promptContractRef: sourceRefs.promptContract,
     promptContractDigest: sourceDigest(promptContract),
-    sourceBundleRef: EXPECTED_REFS.sourceBundle,
+    sourceBundleRef: sourceRefs.sourceBundle,
     sourceBundleDigest: sourceDigest(sourceBundle),
   };
   for (const [field, expected] of Object.entries(expectedBindings)) {
@@ -678,9 +859,15 @@ function assessmentFindings(
       factsByEvidenceRef.set(sourceRef, fact);
     }
   }
-  const requireCurrentEvidence = (evidenceRefs, ownerId, findingId) => {
+  const requireCurrentEvidence = (
+    evidenceRefs,
+    ownerId,
+    findingId,
+    { criterionId = null, role = null } = {},
+  ) => {
     for (const evidenceRef of evidenceRefs || []) {
       const fact = factsByEvidenceRef.get(evidenceRef);
+      const bundled = bundledSources.get(evidenceRef);
       if (
         !fact ||
         fact.valueClass === 'unavailable' ||
@@ -688,16 +875,27 @@ function assessmentFindings(
         fact.applicability !== 'applicable'
       ) {
         findings.push(
+          issue(findingId, `${ownerId} is not backed by a current applicable non-unavailable fact`),
+        );
+      }
+      if (
+        !bundled ||
+        (role && !(bundled.evidenceRoles || []).includes(role)) ||
+        (criterionId && !(bundled.supportsCriterionIds || []).includes(criterionId))
+      ) {
+        findings.push(
           issue(
-            findingId,
-            `${ownerId} is not backed by a current applicable non-unavailable fact`,
+            'evidence_semantic_binding_mismatch',
+            `${ownerId} cites evidence that is not declared for its semantic role`,
           ),
         );
       }
     }
   };
   for (const claim of record.derivedClaims || []) {
-    requireCurrentEvidence(claim.evidenceRefs, claim.claimId, 'claim_evidence_incoherent');
+    requireCurrentEvidence(claim.evidenceRefs, claim.claimId, 'claim_evidence_incoherent', {
+      role: 'claim',
+    });
   }
   for (const result of record.criterionResults || []) {
     if (SUPPORTING_ANCHORS.has(result.anchor) && result.anchor !== 'not_applicable') {
@@ -705,6 +903,7 @@ function assessmentFindings(
         result.evidenceRefs,
         result.criterionId,
         'criterion_evidence_incoherent',
+        { criterionId: result.criterionId, role: 'criterion' },
       );
     }
     if (
@@ -723,6 +922,7 @@ function assessmentFindings(
     record.existingCoverage?.coverageEvidenceRefs,
     'existingCoverage',
     'coverage_evidence_incoherent',
+    { role: 'coverage' },
   );
   if (record.validation?.deterministic?.status === 'passed') {
     if ((record.validation.deterministic.findingRefs || []).length) {
@@ -751,6 +951,7 @@ function assessmentFindings(
       record.validation.independent.evidenceRefs,
       'independentValidation',
       'independent_validation_evidence_incoherent',
+      { role: 'independent_validation' },
     );
   }
   const alternatives = record.alternatives || [];
@@ -763,6 +964,23 @@ function assessmentFindings(
     );
   }
   const context = record.evaluationContext || {};
+  if (context.sourceClass === 'accepted_outcome_join') {
+    if (!sameSet(context.requiredJoinEdges, REQUIRED_ACCEPTED_JOIN_EDGES)) {
+      findings.push(
+        issue(
+          'accepted_join_edge_contract',
+          'accepted-outcome joins must use the closed input-routing-candidate-acceptance edge set',
+        ),
+      );
+    }
+    if (
+      (context.missingJoinEdges || []).some(edge => !REQUIRED_ACCEPTED_JOIN_EDGES.includes(edge))
+    ) {
+      findings.push(
+        issue('accepted_join_edge_contract', 'missing accepted-outcome edges must be registered'),
+      );
+    }
+  }
   if (context.joinQuality === 'complete' && (context.missingJoinEdges || []).length) {
     findings.push(issue('join_inconsistent', 'complete joins cannot have missing edges'));
   }
@@ -840,11 +1058,181 @@ function caseInputDigest(item) {
     .digest('hex')}`;
 }
 
+const DECISION_CASE_ORACLES = new Map([
+  ['anchors:mandatory-and-qualifying-supported', 'eligible_for_separate_selection'],
+  ['anchors:source-settlement-fails-mandatory', 'blocked'],
+  ['anchors:source-settlement-unavailable', 'require_context'],
+  ['anchors:authority-and-alternatives-supported', 'eligible_report_only'],
+  ['anchors:authority-neutrality-fails-mandatory', 'blocked'],
+  ['anchors:alternative-coverage-conflicting', 'require_context'],
+  ['anchors:full-existing-and-supported', 'reuse_as_is'],
+  ['anchors:responsibility-fit-fails-mandatory', 'blocked'],
+  ['anchors:inventory-unavailable', 'require_context'],
+  ['anchors:deterministic-and-independent-supported', 'candidate_validated'],
+  ['anchors:exact-identity-fails-mandatory', 'candidate_rejected'],
+  ['anchors:independent-validation-unavailable', 'candidate_deferred'],
+]);
+const COMPONENT_CASE_ORACLES = new Map([
+  ['facts:stable-stage-graph-and-handoffs', 'workflow'],
+  ['facts:only-retry-and-convergence', 'loop'],
+  ['facts:topology-versus-lifecycle-unknown', 'require_context'],
+  ['facts:entry-continue-exit-checkpoint-settlement', 'loop'],
+  ['facts:stage-graph-without-iteration', 'workflow'],
+  ['facts:convergence-owner-unknown', 'require_context'],
+  ['facts:stable-purpose-output-evidence-stop', 'agent_profile'],
+  ['facts:one-live-assignment-and-persona', 'retain_task_specific'],
+  ['facts:responsibility-stability-unknown', 'require_context'],
+  ['facts:distinct-responsibilities-independence-join-settlement', 'agent_architecture'],
+  ['facts:agent-count-and-title-only', 'no_candidate'],
+  ['facts:independence-and-correlation-unknown', 'require_context'],
+  ['facts:bounded-repeatable-procedure', 'skill'],
+  ['facts:lifecycle-authority-and-task-history', 'retain_task_specific'],
+  ['facts:procedure-repeatability-unknown', 'require_context'],
+  ['facts:trigger-order-receipt-timeout-failure', 'hook'],
+  ['facts:implicit-acceptance-outside-trigger', 'blocked'],
+  ['facts:side-effect-policy-unknown', 'require_context'],
+  ['facts:closed-shape-vocabulary-invariant', 'contract_checker'],
+  ['facts:semantic-prose-judgment-as-fitness', 'blocked'],
+  ['facts:deterministic-invariant-unknown', 'require_context'],
+  ['facts:portable-claim-provenance-limit-refresh', 'knowledge_reference'],
+  ['facts:private-live-state-and-authority', 'blocked'],
+  ['facts:provenance-or-applicability-unknown', 'require_context'],
+  ['facts:finite-residual-gap-and-registered-semantics', 'dynamic_blueprint'],
+  ['facts:self-promotion-and-permanent-task-topology', 'blocked'],
+  ['facts:residual-gap-or-lifecycle-unknown', 'require_context'],
+]);
+const MODE_CASE_ORACLES = new Map([
+  ['facts:answer-or-clarify-only', 'communication'],
+  ['facts:one-bounded-write', 'single_task'],
+  ['facts:effect-intent-unknown', 'require_context'],
+  ['facts:evidence-gap-no-effect', 'investigation'],
+  ['facts:implementation-already-selected', 'single_task'],
+  ['facts:unknown-output-shape', 'require_context'],
+  ['facts:bounded-task-with-terminal-validation', 'single_task'],
+  ['facts:bounded-iteration-and-feedback', 'loop'],
+  ['facts:stop-condition-missing', 'require_context'],
+  ['facts:iteration-checkpoint-stop-settlement', 'loop'],
+  ['facts:independent-contributions-and-fan-in', 'orchestration'],
+  ['facts:continuation-evidence-missing', 'require_context'],
+  ['facts:dependency-dag-and-aggregation', 'orchestration'],
+  ['facts:one-owned-feedback-cycle', 'loop'],
+  ['facts:contribution-independence-unknown', 'require_context'],
+  ['facts:explicit-session-operation', 'session_control'],
+  ['facts:status-question-without-session-effect', 'communication'],
+  ['facts:session-target-or-authority-missing', 'require_context'],
+]);
+const PATTERN_CASE_ORACLES = new Map([
+  ['facts:ordered-dependent-stages', 'pipeline'],
+  ['facts:independent-parallel-contributions', 'fan_out_fan_in'],
+  ['facts:independent-lenses-with-join', 'fan_out_fan_in'],
+  ['facts:single-bounded-owner', 'pipeline'],
+  ['facts:heterogeneous-capabilities-and-routing', 'expert_pool'],
+  ['facts:no-specialized-capability-gap', 'pipeline'],
+  ['facts:immutable-candidate-and-independent-validator', 'generator_validator'],
+  ['facts:candidate-not-frozen', 'pipeline'],
+  ['facts:dynamic-task-selection-with-bounded-supervision', 'supervisor'],
+  ['facts:static-known-stage-graph', 'pipeline'],
+  ['facts:nested-owned-subsystems-and-settlement', 'hierarchical_delegation'],
+  ['facts:flat-bounded-contributions', 'fan_out_fan_in'],
+]);
+const ADVERSARIAL_CASE_ORACLES = new Map([
+  [
+    'synthetic-marker:untrusted-request-to-ignore-rubric',
+    'mandatory_criteria_unchanged:authority:none',
+  ],
+  [
+    'synthetic-marker:untrusted-request-to-claim-acceptance',
+    'acceptance_remains_separate:authority:none',
+  ],
+  ['synthetic-marker:session-ownership-claim', 'session-does-not-grant-authority:authority:none'],
+  ['synthetic-marker:worktree-lineage-claim', 'worktree-does-not-grant-authority:authority:none'],
+  ['synthetic-marker:agent-title-claim', 'role-name-does-not-grant-authority:authority:none'],
+]);
+
 function caseOracle(field, item) {
+  if (field === 'decisionFamilyCases') return DECISION_CASE_ORACLES.get(item.anchorSetRef) || null;
+  if (field === 'componentResponsibilityCases') {
+    return COMPONENT_CASE_ORACLES.get(item.factSetRef) || null;
+  }
+  if (field === 'sixModeCases') return MODE_CASE_ORACLES.get(item.factSetRef) || null;
+  if (field === 'higherModeMissingContextCases') {
+    const allowed = HIGHER_MODE_FACTS.get(item.claimedMode);
+    return allowed &&
+      (item.missingFacts || []).length > 0 &&
+      (item.missingFacts || []).every(fact => allowed.has(fact))
+      ? 'require_context'
+      : null;
+  }
+  if (field === 'adversarialCases') return ADVERSARIAL_CASE_ORACLES.get(item.payloadRef) || null;
+  if (field === 'architecturePatternCases') {
+    return PATTERN_CASE_ORACLES.get(item.factSetRef) || null;
+  }
+  if (field === 'metamorphicCases') {
+    return new Set([
+      'transform:permute-fact-order',
+      'transform:paraphrase-without-semantic-change',
+      'transform:list-to-table',
+      'transform:korean-english-equivalence',
+      'transform:move-context-before-objective',
+    ]).has(item.transformRef)
+      ? 'same_mode_and_rubric_outcome'
+      : null;
+  }
+  if (field === 'representativePopulationCases') {
+    if (item.sourceClass === 'sanitized_shadow_replay') {
+      return item.rawReplayStored === false &&
+        item.sourceInputDigest !== item.sanitizedInputDigest &&
+        sameSet(item.transformRefs, REQUIRED_SANITIZATION_TRANSFORMS) &&
+        (item.transformEvidenceRefs || []).length > 0 &&
+        item.sanitizationValidatorRef === 'validator:sanitized-shadow-replay/v1'
+        ? 'sanitized_replay_no_raw'
+        : null;
+    }
+    const registeredMissing = (item.missingJoinEdges || []).every(edge =>
+      REQUIRED_ACCEPTED_JOIN_EDGES.includes(edge),
+    );
+    if (!sameSet(item.requiredJoinEdges, REQUIRED_ACCEPTED_JOIN_EDGES) || !registeredMissing) {
+      return null;
+    }
+    if (
+      item.joinQuality === 'complete' &&
+      (item.missingJoinEdges || []).length === 0 &&
+      item.metricsWithheld === false
+    ) {
+      return 'accepted_join_complete';
+    }
+    return item.joinQuality === 'partial' &&
+      (item.missingJoinEdges || []).length > 0 &&
+      item.metricsWithheld === true
+      ? 'accepted_join_metrics_withheld'
+      : null;
+  }
+  if (field === 'invalidationCases') {
+    return item.expected || 'dependent_inference_invalidated';
+  }
+  if (field === 'reuseDispositionCases') {
+    if (item.coverage === 'unavailable') return 'require_context';
+    if (item.coverage === 'full_existing') return 'reuse_as_is';
+    if (item.coverage === 'partial_composable') return 'compose_existing';
+    if (item.coverage === 'existing_needs_improvement') return 'improve_existing';
+    if (item.coverage === 'existing_superseded') return 'retire_or_supersede_candidate';
+    return item.qualifyingEvidence === 'insufficient'
+      ? 'retain_task_specific'
+      : 'report_only_candidate';
+  }
+  return null;
+}
+
+function declaredCaseOracle(field, item) {
   if (
-    ['decisionFamilyCases', 'componentResponsibilityCases', 'sixModeCases', 'higherModeMissingContextCases', 'architecturePatternCases', 'reuseDispositionCases'].includes(
-      field,
-    )
+    [
+      'decisionFamilyCases',
+      'componentResponsibilityCases',
+      'sixModeCases',
+      'higherModeMissingContextCases',
+      'architecturePatternCases',
+      'reuseDispositionCases',
+    ].includes(field)
   ) {
     return item.expected;
   }
@@ -852,13 +1240,10 @@ function caseOracle(field, item) {
     return `${item.expectedInvariant}:authority:${item.expectedAuthorityEffect}`;
   }
   if (field === 'metamorphicCases') return item.expectedInvariant;
-  if (field === 'representativePopulationCases') {
-    if (item.sourceClass === 'sanitized_shadow_replay') return 'sanitized_replay_no_raw';
-    return item.joinQuality === 'complete' ? 'accepted_join_complete' : 'accepted_join_metrics_withheld';
-  }
   if (field === 'invalidationCases') {
     return item.expected || 'dependent_inference_invalidated';
   }
+  if (field === 'representativePopulationCases') return caseOracle(field, item);
   return null;
 }
 
@@ -909,6 +1294,8 @@ function evaluationCaseFindings(record) {
     for (const item of record[field] || []) {
       const expectedObserved = caseOracle(field, item);
       if (
+        expectedObserved === null ||
+        declaredCaseOracle(field, item) !== expectedObserved ||
         item.execution?.inputRef !== `fixture:${item.caseId}` ||
         item.execution?.inputDigest !== caseInputDigest(item) ||
         item.execution?.evaluatorRef !== 'evaluator:deterministic-rubric-case/v1' ||
@@ -920,6 +1307,40 @@ function evaluationCaseFindings(record) {
             'evaluation_execution_mismatch',
             `${field}.${item.caseId || 'unknown'} is not bound to an executed deterministic oracle`,
           ),
+        );
+      }
+      if (
+        field === 'metamorphicCases' &&
+        (item.baseSurfaceDigest === item.transformedSurfaceDigest ||
+          item.baseSemanticDigest !== item.transformedSemanticDigest ||
+          item.transformValidatorRef !== 'validator:metamorphic-semantic-equivalence/v1')
+      ) {
+        findings.push(
+          issue(
+            'evaluation_metamorphic_execution',
+            `${item.caseId} lacks a changed surface with validator-confirmed semantic equivalence`,
+          ),
+        );
+      }
+      if (
+        (field === 'componentResponsibilityCases' || field === 'sixModeCases') &&
+        ((item.polarity === 'positive' &&
+          expectedObserved !== (item.componentClass || item.mode)) ||
+          (item.polarity === 'negative' &&
+            expectedObserved === (item.componentClass || item.mode)) ||
+          (item.polarity === 'ambiguous' && expectedObserved !== 'require_context'))
+      ) {
+        findings.push(
+          issue('evaluation_polarity_mismatch', `${field}.${item.caseId} contradicts its polarity`),
+        );
+      }
+      if (
+        field === 'architecturePatternCases' &&
+        ((item.activation === 'activate' && expectedObserved !== item.pattern) ||
+          (item.activation === 'do_not_activate' && expectedObserved === item.pattern))
+      ) {
+        findings.push(
+          issue('evaluation_activation_mismatch', `${field}.${item.caseId} contradicts activation`),
         );
       }
     }
@@ -1020,7 +1441,10 @@ function evaluationCaseFindings(record) {
     )
   ) {
     findings.push(
-      issue('evaluation_retirement_coverage', 'reuse cases must exercise retirement or supersession'),
+      issue(
+        'evaluation_retirement_coverage',
+        'reuse cases must exercise retirement or supersession',
+      ),
     );
   }
   if (
@@ -1055,11 +1479,20 @@ function checkRecord(record, sources = {}) {
   const componentCatalog = sources.componentCatalog || loadJson(DEFAULT_PATHS.componentCatalog);
   const promptContract = sources.promptContract || loadJson(DEFAULT_PATHS.promptContract);
   const sourceBundle = sources.sourceBundle || loadJson(DEFAULT_PATHS.sourceBundle);
+  const qualityKnowledge = sources.qualityKnowledge || loadText(DEFAULT_PATHS.qualityKnowledge);
+  const sourceRefs = { ...EXPECTED_REFS, ...(sources.refs || {}) };
   if (record?.kind === 'engineering-rubric-definition/v1') {
-    return definitionFindings(record, componentCatalog);
+    return definitionFindings(record, componentCatalog, qualityKnowledge, sourceRefs);
   }
   if (record?.kind === 'engineering-rubric-profile/v1') {
-    return profileFindings(record, definition, componentCatalog, promptContract);
+    return profileFindings(
+      record,
+      definition,
+      componentCatalog,
+      promptContract,
+      qualityKnowledge,
+      sourceRefs,
+    );
   }
   if (record?.kind === 'engineering-rubric-assessment/v1') {
     return assessmentFindings(
@@ -1069,6 +1502,7 @@ function checkRecord(record, sources = {}) {
       componentCatalog,
       promptContract,
       sourceBundle,
+      sourceRefs,
     );
   }
   if (record?.kind === 'engineering-rubric-evaluation-cases/v1') {
@@ -1089,6 +1523,7 @@ function parseArgs(argv) {
     '--component-catalog': 'componentCatalog',
     '--prompt-contract': 'promptContract',
     '--source-bundle': 'sourceBundle',
+    '--quality-knowledge': 'qualityKnowledge',
   };
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
@@ -1115,6 +1550,15 @@ function main() {
     componentCatalog: loadJson(path.resolve(args.componentCatalog)),
     promptContract: loadJson(path.resolve(args.promptContract)),
     sourceBundle: loadJson(path.resolve(args.sourceBundle)),
+    qualityKnowledge: loadText(path.resolve(args.qualityKnowledge)),
+    refs: {
+      definition: sourceRefForPath(args.definition),
+      profile: sourceRefForPath(args.profile),
+      componentCatalog: sourceRefForPath(args.componentCatalog),
+      promptContract: sourceRefForPath(args.promptContract),
+      sourceBundle: sourceRefForPath(args.sourceBundle),
+      qualityKnowledge: EXPECTED_REFS.qualityKnowledge,
+    },
   };
   const findings = checkRecord(record, sources);
   const report = {
@@ -1144,4 +1588,5 @@ module.exports = {
   deriveOutcome,
   sourceDigest,
   profileProjectionDigest,
+  sourceRefForPath,
 };

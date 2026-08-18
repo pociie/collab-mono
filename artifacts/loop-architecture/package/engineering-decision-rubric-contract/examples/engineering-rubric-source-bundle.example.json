@@ -12,7 +12,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.source_completion_settlement"],
+      "evidenceRoles": ["criterion", "claim"]
     },
     {
       "sourceRef": "synthetic-evidence:no-authority-or-private-payload",
@@ -20,7 +22,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.authority_privacy_semantics"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "synthetic-evidence:changed-gap-fingerprint",
@@ -28,7 +32,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.changed_owned_gap"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "synthetic-evidence:bounded-validator-and-rollback",
@@ -36,7 +42,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.validation_feasibility"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "synthetic-evidence:bounded-observation",
@@ -44,7 +52,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.flow_observation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "synthetic-evidence:registered-loop-coverage",
@@ -52,7 +62,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": [],
+      "evidenceRoles": ["coverage"]
     },
     {
       "sourceRef": "evidence:follow_up.source_completion_settlement",
@@ -60,7 +72,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.source_completion_settlement"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:follow_up.authority_privacy_semantics",
@@ -68,7 +82,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.authority_privacy_semantics"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:follow_up.changed_owned_gap",
@@ -76,7 +92,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.changed_owned_gap"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:follow_up.validation_feasibility",
@@ -84,7 +102,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.validation_feasibility"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:follow_up.flow_observation",
@@ -92,7 +112,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["follow_up.flow_observation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:selection.authority_neutrality",
@@ -100,7 +122,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["selection.authority_neutrality"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:selection.smallest_compatible_structure",
@@ -108,7 +132,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["selection.smallest_compatible_structure"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:selection.coordination_cost",
@@ -116,7 +142,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["selection.coordination_cost"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:selection.result_observation",
@@ -124,7 +152,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["selection.result_observation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:reuse.responsibility_authority_fit",
@@ -132,7 +162,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["reuse.responsibility_authority_fit"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:reuse.interface_lifecycle_failure",
@@ -140,7 +172,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["reuse.interface_lifecycle_failure"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:reuse.generalizability_validation",
@@ -148,7 +182,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["reuse.generalizability_validation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:reuse.net_value",
@@ -156,7 +192,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["reuse.net_value"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:reuse.result_observation",
@@ -164,7 +202,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["reuse.result_observation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:validation.exact_identity_privacy_authority",
@@ -172,7 +212,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["validation.exact_identity_privacy_authority"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:validation.deterministic_and_independent",
@@ -180,7 +222,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["validation.deterministic_and_independent"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:validation.finding_observation",
@@ -188,7 +232,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": ["validation.finding_observation"],
+      "evidenceRoles": ["criterion"]
     },
     {
       "sourceRef": "evidence:independent-review",
@@ -196,7 +242,9 @@
       "freshness": "current",
       "applicability": "applicable",
       "sanitized": true,
-      "authorityEffect": "none"
+      "authorityEffect": "none",
+      "supportsCriterionIds": [],
+      "evidenceRoles": ["independent_validation"]
     }
   ],
   "privacy": {
@@ -206,6 +254,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:c853e1394bfd38d733a7759450af7998dfa6d2b2bc7f0c263c8ec872f7d827c5"
+    "digest": "sha256:c093706be90aaba2d928215b70b442e86adeee53124b28236dcb5f0e3fb22e11"
   }
 }

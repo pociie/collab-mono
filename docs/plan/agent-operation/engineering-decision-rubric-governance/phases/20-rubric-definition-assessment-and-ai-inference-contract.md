@@ -3,7 +3,7 @@
 - Phase ID: `phase-20-rubric-definition-assessment-and-ai-inference-contract`
 - Plan status: `planned`
 - Plan ref: `docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Owner: `engineering-rubric-contract-owners`
 - Predecessor phase: `phase-10-component-responsibility-and-quality-lens-taxonomy`
 - Successor phase: `phase-30-follow-up-and-reuse-criteria-catalogs`
@@ -49,6 +49,9 @@ runtime handles, or authority-bearing state.
 - require favorable anchors and terminal independent validation to resolve to
   current, applicable, non-unavailable bundle facts; reject free-form fact
   strings.
+- derive loaded source identities from repository-relative locators so a
+  sanitized live bundle can be checked without accepting an arbitrary ref or
+  copying private content into tracked fixtures.
 
 ## Non-Scope
 
@@ -86,6 +89,8 @@ decision result, invalidation trigger, validation, and limitations.
 - facts and derived claims remain distinguishable and source-linked;
 - supported evidence, independent reviewer identity/evidence, and source
   metadata are coherent with the bound source bundle;
+- every favorable criterion, derived claim, coverage claim, and independent
+  validation cites a source declared for that exact semantic role;
 - changing a ref while retaining a digest fails, and the prompt/profile binding
   has no stale or circular digest edge;
 - material subject, rubric, policy, prompt, source, evaluator, or relationship

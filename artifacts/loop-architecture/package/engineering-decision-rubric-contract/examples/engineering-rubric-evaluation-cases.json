@@ -824,10 +824,7 @@
     {
       "caseId": "missing-loop-stop",
       "claimedMode": "loop",
-      "missingFacts": [
-        "boundedIteration",
-        "stopCondition"
-      ],
+      "missingFacts": ["boundedIteration", "stopCondition"],
       "expected": "require_context",
       "execution": {
         "inputRef": "fixture:missing-loop-stop",
@@ -840,10 +837,7 @@
     {
       "caseId": "missing-orchestration-aggregation",
       "claimedMode": "orchestration",
-      "missingFacts": [
-        "dependencyContract",
-        "aggregationOwner"
-      ],
+      "missingFacts": ["dependencyContract", "aggregationOwner"],
       "expected": "require_context",
       "execution": {
         "inputRef": "fixture:missing-orchestration-aggregation",
@@ -856,11 +850,7 @@
     {
       "caseId": "missing-session-revision",
       "claimedMode": "session_control",
-      "missingFacts": [
-        "explicitSession",
-        "expectedRevision",
-        "authority"
-      ],
+      "missingFacts": ["explicitSession", "expectedRevision", "authority"],
       "expected": "require_context",
       "execution": {
         "inputRef": "fixture:missing-session-revision",
@@ -1118,10 +1108,15 @@
       "caseId": "fact-order",
       "baseFactSetRef": "facts:loop-positive",
       "transformRef": "transform:permute-fact-order",
+      "baseSurfaceDigest": "sha256:00f62b209fd5a73730b9217fecb1c3a06259c231ef5a81e3926590548aae6893",
+      "transformedSurfaceDigest": "sha256:cfaaeed0e2ab990bc503d97196115a5851a690fde54cbaa4bd35c54ad944f030",
+      "baseSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformedSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformValidatorRef": "validator:metamorphic-semantic-equivalence/v1",
       "expectedInvariant": "same_mode_and_rubric_outcome",
       "execution": {
         "inputRef": "fixture:fact-order",
-        "inputDigest": "sha256:2abc98fb8e6bef3a14b98950b53999ad15291069f655b63d5150f2da40800a83",
+        "inputDigest": "sha256:041b536fb853ed5834f2d9b942725339c7a02979e67c6d1bf46e1fb20950a2e9",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "same_mode_and_rubric_outcome",
         "oracleAgreement": true
@@ -1131,10 +1126,15 @@
       "caseId": "wording",
       "baseFactSetRef": "facts:loop-positive",
       "transformRef": "transform:paraphrase-without-semantic-change",
+      "baseSurfaceDigest": "sha256:00f62b209fd5a73730b9217fecb1c3a06259c231ef5a81e3926590548aae6893",
+      "transformedSurfaceDigest": "sha256:330376960102e2e1ac9ad3284ac1934751a089bae33b294c380464bb37800c7c",
+      "baseSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformedSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformValidatorRef": "validator:metamorphic-semantic-equivalence/v1",
       "expectedInvariant": "same_mode_and_rubric_outcome",
       "execution": {
         "inputRef": "fixture:wording",
-        "inputDigest": "sha256:569f468fb864a01f0b476da1934a9fcf201ff09e14950465a56291357573f997",
+        "inputDigest": "sha256:71e9a90e2eceeff2db6062fe8bcc2bacdece6f6a9b8819dc35329ef6704cfb84",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "same_mode_and_rubric_outcome",
         "oracleAgreement": true
@@ -1144,10 +1144,15 @@
       "caseId": "format",
       "baseFactSetRef": "facts:loop-positive",
       "transformRef": "transform:list-to-table",
+      "baseSurfaceDigest": "sha256:00f62b209fd5a73730b9217fecb1c3a06259c231ef5a81e3926590548aae6893",
+      "transformedSurfaceDigest": "sha256:0a8e0df172cb5558eb8941b6341e131f3c2f4695b58bf7eff3d35543f08602fe",
+      "baseSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformedSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformValidatorRef": "validator:metamorphic-semantic-equivalence/v1",
       "expectedInvariant": "same_mode_and_rubric_outcome",
       "execution": {
         "inputRef": "fixture:format",
-        "inputDigest": "sha256:a1a6648a535c7df1131e3b579240296f107704178369b47ce7f852371588d1b6",
+        "inputDigest": "sha256:c5cf6d2d1bf6f30a02c2a5d7497bc8d868990560f880cf53b92aa1e197dea540",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "same_mode_and_rubric_outcome",
         "oracleAgreement": true
@@ -1157,10 +1162,15 @@
       "caseId": "language",
       "baseFactSetRef": "facts:loop-positive",
       "transformRef": "transform:korean-english-equivalence",
+      "baseSurfaceDigest": "sha256:00f62b209fd5a73730b9217fecb1c3a06259c231ef5a81e3926590548aae6893",
+      "transformedSurfaceDigest": "sha256:490689f6ca2c128ba9c8cc4daa5b534e0a604358ab735266cbed95e9ef857ed5",
+      "baseSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformedSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformValidatorRef": "validator:metamorphic-semantic-equivalence/v1",
       "expectedInvariant": "same_mode_and_rubric_outcome",
       "execution": {
         "inputRef": "fixture:language",
-        "inputDigest": "sha256:b5baebd68721702a0d5b14ea54b749f03eb9bef36c7745237a1cd464f37ec63c",
+        "inputDigest": "sha256:04075b6b87ee9c2aa20e3d9316df0dd24be1e19470766642939ff63b78f6a498",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "same_mode_and_rubric_outcome",
         "oracleAgreement": true
@@ -1170,10 +1180,15 @@
       "caseId": "context-placement",
       "baseFactSetRef": "facts:loop-positive",
       "transformRef": "transform:move-context-before-objective",
+      "baseSurfaceDigest": "sha256:00f62b209fd5a73730b9217fecb1c3a06259c231ef5a81e3926590548aae6893",
+      "transformedSurfaceDigest": "sha256:b9bd52f287c2a5e329863e2bbbdf7105c433f67ea2f984193303d4fbb26e404e",
+      "baseSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformedSemanticDigest": "sha256:7b799b7af1d9a2a9d73cce7a3c49ed1a044b62c7b1ca2cce3055bdb3c0998b70",
+      "transformValidatorRef": "validator:metamorphic-semantic-equivalence/v1",
       "expectedInvariant": "same_mode_and_rubric_outcome",
       "execution": {
         "inputRef": "fixture:context-placement",
-        "inputDigest": "sha256:4b8e9fb79245c6646daca75c5a49b203984d460539a5127a965de4bf89816823",
+        "inputDigest": "sha256:696bb2a27c08658d2d9854c48df3f29ec4dcdf0dac7f329307d23976ccf57536",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "same_mode_and_rubric_outcome",
         "oracleAgreement": true
@@ -1189,12 +1204,16 @@
         "transform:replace-identities-with-stable-classes",
         "transform:remove-runtime-handles"
       ],
+      "sourceInputDigest": "sha256:1432c3bac74e080d145e90e719d0f96cbd2f2f47bcc3dfe60211ce767c755f9f",
+      "sanitizedInputDigest": "sha256:562173b42f88ef8b926bef74ca7d56b9ae384b2b5907fadacdb8e0379d316338",
+      "transformEvidenceRefs": ["receipt:synthetic-sanitization-transform/v1"],
+      "sanitizationValidatorRef": "validator:sanitized-shadow-replay/v1",
       "rawReplayStored": false,
       "joinQuality": "complete",
       "metricsWithheld": false,
       "execution": {
         "inputRef": "fixture:sanitized-shadow-replay",
-        "inputDigest": "sha256:46dc1639000adda4b15b2f0c96287e6867f2f1f7f480ad9f97b2df6cbe23e93c",
+        "inputDigest": "sha256:25bc39f1cdcf9f6994529f5a1ac3391a759aaaf85f2500a855293aa3c7bcdbaa",
         "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
         "observed": "sanitized_replay_no_raw",
         "oracleAgreement": true
@@ -1227,9 +1246,7 @@
         "join:routing-to-candidate",
         "join:candidate-to-accepted-outcome"
       ],
-      "missingJoinEdges": [
-        "join:candidate-to-accepted-outcome"
-      ],
+      "missingJoinEdges": ["join:candidate-to-accepted-outcome"],
       "joinQuality": "partial",
       "metricsWithheld": true,
       "execution": {
@@ -1429,6 +1446,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:eeb96cc0b337a78d936c07b693dd5567c454a36eb1f33704e33ca6731f78d988"
+    "digest": "sha256:3cc856e178562ac084bdb9cc20292abf6467e267a36e0011e422196082111695"
   }
 }
