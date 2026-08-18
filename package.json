@@ -33,7 +33,8 @@
     "apps/web/react",
     "apps/web/metrix-observer",
     "apps/tools/agent-runtime-observer",
-    "apps/tools/design-editor"
+    "apps/tools/design-editor",
+    "apps/tools/loop-operation-modeling"
   ],
   "scripts": {
     "build": "turbo run build",

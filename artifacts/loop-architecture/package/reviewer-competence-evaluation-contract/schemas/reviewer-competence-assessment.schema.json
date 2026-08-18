@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.invalid/reviewer-competence-assessment.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "lens",
+    "subject",
+    "catalog",
+    "knowledgeProjection",
+    "runtime",
+    "impactSignals",
+    "objectiveResults",
+    "competenceClaims",
+    "freshness",
+    "decisionRequest"
+  ],
+  "properties": {
+    "kind": { "const": "reviewer-competence-assessment/v1" },
+    "lens": { "enum": ["safety", "architecture"] },
+    "subject": { "$ref": "#/$defs/binding" },
+    "catalog": { "$ref": "#/$defs/refDigest" },
+    "knowledgeProjection": { "$ref": "#/$defs/refDigest" },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identityRef",
+        "assignmentRef",
+        "relationToCandidate",
+        "candidateMutation",
+        "correlations",
+        "limitationIds"
+      ],
+      "properties": {
+        "identityRef": { "type": "string", "minLength": 1 },
+        "assignmentRef": { "type": "string", "minLength": 1 },
+        "relationToCandidate": { "enum": ["separate", "conflicted", "unknown"] },
+        "candidateMutation": { "enum": ["none", "contributed", "unknown"] },
+        "correlations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model", "prompt", "sources", "harness", "dataset"],
+          "properties": {
+            "model": { "$ref": "#/$defs/correlation" },
+            "prompt": { "$ref": "#/$defs/correlation" },
+            "sources": { "$ref": "#/$defs/correlation" },
+            "harness": { "$ref": "#/$defs/correlation" },
+            "dataset": { "$ref": "#/$defs/correlation" }
+          }
+        },
+        "limitationIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "impactSignals": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "objectiveResults": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/objectiveResult" },
+      "minItems": 1
+    },
+    "competenceClaims": { "type": "array", "items": { "$ref": "#/$defs/claim" }, "minItems": 5 },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluatedAt", "validUntil", "invalidationTriggers", "state"],
+      "properties": {
+        "evaluatedAt": { "type": "string" },
+        "validUntil": { "type": "string" },
+        "state": { "enum": ["current", "stale", "unknown"] },
+        "invalidationTriggers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 12,
+          "uniqueItems": true
+        }
+      }
+    },
+    "decisionRequest": { "enum": ["evaluate_competence_evidence"] }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "policyDigest", "evidenceBundleDigest"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "evidenceBundleDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "correlation": { "enum": ["distinct", "shared", "unknown"] },
+    "objectiveResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectiveId",
+        "methods",
+        "depth",
+        "coverage",
+        "result",
+        "evidenceRefs",
+        "findingSummary",
+        "limitationIds"
+      ],
+      "properties": {
+        "objectiveId": { "type": "string", "pattern": "^(SAFE|ARCH)-[0-9]{3}$" },
+        "methods": {
+          "type": "array",
+          "items": { "enum": ["examine", "test", "scenario_analysis"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "depth": { "enum": ["basic", "focused", "comprehensive"] },
+        "coverage": { "enum": ["representative", "complete"] },
+        "result": { "enum": ["satisfied", "limited", "failed", "unknown"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "findingSummary": { "type": "string", "minLength": 1 },
+        "limitationIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "result", "evidenceRefs", "validityBasis"],
+      "properties": {
+        "dimension": {
+          "enum": [
+            "lens_knowledge",
+            "method_application",
+            "project_context",
+            "evidence_handling",
+            "deterministic_tool_boundary"
+          ]
+        },
+        "result": { "enum": ["demonstrated", "limited", "missing", "unknown"] },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "validityBasis": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

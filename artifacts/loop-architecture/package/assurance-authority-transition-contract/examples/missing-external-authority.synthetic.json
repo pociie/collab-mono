@@ -1,0 +1,84 @@
+{
+  "kind": "assurance-authority-transition/v1",
+  "implementationOwnerRef": "owner:implementation",
+  "candidate": {
+    "commit": "1111111111111111111111111111111111111111",
+    "tree": "2222222222222222222222222222222222222222",
+    "policyRef": "policy:reviewer-eligibility",
+    "policyVersion": "draft",
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "governingContractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "qualification": {
+    "decision": "require_assignment_observation",
+    "pairAdmissionRef": null,
+    "pairAdmissionDigest": null,
+    "evidenceRef": "evidence:current-qualification-report"
+  },
+  "policyApproval": {
+    "decision": "pending",
+    "ownerRef": null,
+    "authorityBasisRef": null,
+    "authorityBasisDigest": null,
+    "trustRootRef": null,
+    "policyRef": "policy:reviewer-eligibility",
+    "policyVersion": "draft",
+    "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "permittedIssuerRefs": [],
+    "permittedLenses": [],
+    "redelegationPermitted": false,
+    "scopeRef": "scope:reviewer-transition",
+    "freshness": "unknown",
+    "receiptRef": null,
+    "receiptDigest": null
+  },
+  "issuerDelegation": {
+    "status": "absent",
+    "ownerRef": null,
+    "issuerRef": null,
+    "policyDigest": null,
+    "candidateCommit": null,
+    "scopeRef": "scope:reviewer-transition",
+    "lenses": [],
+    "redelegationPermitted": false,
+    "receiptRef": null,
+    "receiptDigest": null
+  },
+  "reviewerEligibility": [],
+  "reviews": [],
+  "riskAcceptance": {
+    "decision": "pending",
+    "ownerRef": null,
+    "authorityBasisRef": null,
+    "authorityBasisDigest": null,
+    "binding": {
+      "candidateCommit": "1111111111111111111111111111111111111111",
+      "candidateTree": "2222222222222222222222222222222222222222",
+      "policyDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidenceBundleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "retainedLimitationIds": [],
+    "residualRiskIds": [],
+    "permittedEffects": [],
+    "permittedScopeRefs": [],
+    "expiryState": "unknown",
+    "receiptRef": null,
+    "receiptDigest": null
+  },
+  "effectRequest": {
+    "kind": "none",
+    "ownerRef": null,
+    "scopeRef": "scope:reviewer-transition",
+    "targetRef": null,
+    "expectedTargetCommit": null,
+    "planRef": null,
+    "planDigest": null,
+    "capabilityEvidenceRef": null,
+    "capabilityEvidenceDigest": null,
+    "preStateObservationRef": null,
+    "preStateObservationDigest": null,
+    "rollbackPlanRef": null,
+    "rollbackPlanDigest": null
+  }
+}

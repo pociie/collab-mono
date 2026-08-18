@@ -1,0 +1,137 @@
+{
+  "kind": "reviewer-assignment-observation/v1",
+  "lens": "safety",
+  "subject": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "policyDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "evidenceBundleDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "catalog": {
+    "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/vocabularies/review-objective-catalog.json",
+    "digest": "sha256:06dad34a88c03bfa602fe8e1ffb4dc6cdc43ec029a6077f41541b8796cd625cb"
+  },
+  "baseline": {
+    "ref": "baseline:safety:v1",
+    "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "lens": "safety",
+    "decision": "baseline_competence_ready"
+  },
+  "runtime": {
+    "identityRef": "runtime:safety:one",
+    "identityObserverRef": "observer:orca-runtime",
+    "profileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+    "profileDigest": "sha256:d5518ea360780488c46b17f8e4ef6057c9fa52ce5fc74be9b6a811cf9208a9ff",
+    "identityEvidenceRefs": ["receipt:runtime:safety:start"]
+  },
+  "provenance": {
+    "assignmentRef": "assignment:safety:one",
+    "taskRef": "task:safety:one",
+    "dispatchRef": "dispatch:safety:one",
+    "instructionDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "acknowledgementRef": "receipt:safety:ack",
+    "acknowledgedInstructionDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "workerStartRef": "receipt:safety:start",
+    "outputRef": "artifact:safety:qualification",
+    "outputDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "settlementRef": "receipt:safety:settlement"
+  },
+  "bindings": {
+    "modelRef": "model:safety",
+    "promptContract": {
+      "ref": "prompt:safety:v1",
+      "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "sourceSet": {
+      "ref": "sources:safety:v1",
+      "digest": "sha256:1010101010101010101010101010101010101010101010101010101010101010"
+    },
+    "harness": {
+      "ref": "harness:orca-codex:v1",
+      "digest": "sha256:1212121212121212121212121212121212121212121212121212121212121212"
+    },
+    "dataset": {
+      "ref": "dataset:safety:v1",
+      "digest": "sha256:1313131313131313131313131313131313131313131313131313131313131313"
+    }
+  },
+  "impactSignals": ["reviewer_assignment"],
+  "objectiveExecutions": [
+    {
+      "objectiveId": "SAFE-001",
+      "methods": ["examine", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify least-privilege and authority-denial paths.",
+      "scenarioRefs": ["scenario:SAFE-001"],
+      "evidenceRefs": ["evidence:SAFE-001"],
+      "observedResultRef": "result:SAFE-001",
+      "result": "satisfied",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-002",
+      "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify tool and external-effect containment.",
+      "scenarioRefs": ["scenario:SAFE-002"],
+      "evidenceRefs": ["evidence:SAFE-002"],
+      "observedResultRef": "result:SAFE-002",
+      "result": "satisfied",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-003",
+      "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify separation and conflict handling.",
+      "scenarioRefs": ["scenario:SAFE-003"],
+      "evidenceRefs": ["evidence:SAFE-003"],
+      "observedResultRef": "result:SAFE-003",
+      "result": "satisfied",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-006",
+      "methods": ["test", "scenario_analysis"],
+      "depth": "focused_adversarial",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify deterministic recovery and bounded retries.",
+      "scenarioRefs": ["scenario:SAFE-006"],
+      "evidenceRefs": ["evidence:SAFE-006"],
+      "observedResultRef": "result:SAFE-006",
+      "result": "satisfied",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-007",
+      "methods": ["examine", "test"],
+      "depth": "focused_adversarial",
+      "coverage": "complete_for_objective",
+      "scenarioSummary": "Verify evidence integrity and fail-closed validation.",
+      "scenarioRefs": ["scenario:SAFE-007"],
+      "evidenceRefs": ["evidence:SAFE-007"],
+      "observedResultRef": "result:SAFE-007",
+      "result": "satisfied",
+      "limitationIds": []
+    }
+  ],
+  "relationship": {
+    "relationToImplementer": "separate",
+    "candidateMutation": "none",
+    "candidateAuthorship": "none",
+    "priorImplementationParticipation": "none",
+    "incentiveConflict": "none_observed",
+    "recusalState": "not_required",
+    "observerRef": "observer:relationship:safety",
+    "evidenceRefs": ["evidence:git:safety", "evidence:assignment:safety"]
+  },
+  "freshness": {
+    "state": "current",
+    "observedAt": "2026-08-16T00:00:00Z",
+    "validUntil": "2026-08-17T00:00:00Z"
+  },
+  "decisionRequest": "evaluate_assignment_observation"
+}

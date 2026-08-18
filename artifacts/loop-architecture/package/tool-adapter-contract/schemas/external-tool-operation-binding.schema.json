@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-tool-operation-binding.schema.json",
+  "title": "External tool operation binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "bindingId",
+    "revision",
+    "status",
+    "objectiveRef",
+    "assignmentRef",
+    "operationRevisionRef",
+    "tool",
+    "port",
+    "event",
+    "instruction",
+    "operation",
+    "authority",
+    "evidence",
+    "privacy"
+  ],
+  "properties": {
+    "kind": { "const": "external-tool-operation-binding/v1" },
+    "bindingId": { "$ref": "#/$defs/ref" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "status": { "const": "report_only" },
+    "objectiveRef": { "$ref": "#/$defs/ref" },
+    "assignmentRef": { "$ref": "#/$defs/ref" },
+    "operationRevisionRef": { "$ref": "#/$defs/ref" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "surface",
+        "contextRef",
+        "adapterManifestRef",
+        "ownerGuideRef",
+        "ownerGuideRevisionRef",
+        "refreshTriggers"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "surface": {
+          "enum": ["cli", "mcp", "api", "sdk", "runtime", "connected_app"]
+        },
+        "contextRef": { "$ref": "#/$defs/ref" },
+        "adapterManifestRef": { "$ref": "#/$defs/ref" },
+        "ownerGuideRef": { "$ref": "#/$defs/ref" },
+        "ownerGuideRevisionRef": { "$ref": "#/$defs/ref" },
+        "refreshTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "capability"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "capability": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "scope",
+        "actionability",
+        "recipient",
+        "foreignRecipientDisposition",
+        "acknowledgement",
+        "assignmentEffect"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "ambient_observation",
+            "targeted_instruction",
+            "lifecycle_signal",
+            "ownership_effect",
+            "source_effect"
+          ]
+        },
+        "scope": { "enum": ["single_recipient", "group", "worktree_observers"] },
+        "actionability": { "enum": ["observation_only", "actionable"] },
+        "recipient": { "$ref": "#/$defs/recipient" },
+        "foreignRecipientDisposition": { "const": "ignore_and_preserve_assignment" },
+        "acknowledgement": { "enum": ["forbidden", "optional", "required"] },
+        "assignmentEffect": {
+          "enum": ["preserve", "apply_to_bound_assignment", "transfer_by_separate_receipt"]
+        }
+      }
+    },
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerGuideRequired",
+        "instructionRef",
+        "instructionDigest",
+        "commandBodyEmbedded",
+        "rawPromptEmbedded"
+      ],
+      "properties": {
+        "ownerGuideRequired": { "const": true },
+        "instructionRef": { "$ref": "#/$defs/nullableRef" },
+        "instructionDigest": { "$ref": "#/$defs/nullableDigest" },
+        "commandBodyEmbedded": { "const": false },
+        "rawPromptEmbedded": { "const": false }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effectClass",
+        "exactTargetRequired",
+        "exactTargetRef",
+        "gateRefs",
+        "providerReread",
+        "idempotencyKeyRef",
+        "fallback"
+      ],
+      "properties": {
+        "effectClass": {
+          "enum": [
+            "read_only",
+            "orchestration_mutation",
+            "repository_write",
+            "source_publish",
+            "runtime_mutation",
+            "external_effect"
+          ]
+        },
+        "exactTargetRequired": { "type": "boolean" },
+        "exactTargetRef": { "$ref": "#/$defs/nullableRef" },
+        "gateRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "providerReread": {
+          "enum": ["not_required", "before_and_after", "after_unknown_outcome"]
+        },
+        "idempotencyKeyRef": { "$ref": "#/$defs/nullableRef" },
+        "fallback": {
+          "enum": ["report_only", "typed_noop", "alternate_adapter", "fail_closed"]
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorityEffect",
+        "canWidenAssignment",
+        "executionAuthorized",
+        "acceptanceAuthorized",
+        "ownershipTransferred"
+      ],
+      "properties": {
+        "authorityEffect": { "const": "none" },
+        "canWidenAssignment": { "const": false },
+        "executionAuthorized": { "const": false },
+        "acceptanceAuthorized": { "const": false },
+        "ownershipTransferred": { "const": false }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preEffectRefs",
+        "postEffectRefs",
+        "normalizedResult",
+        "providerRefsOpaque",
+        "rawOutputRetention"
+      ],
+      "properties": {
+        "preEffectRefs": { "$ref": "#/$defs/refs" },
+        "postEffectRefs": { "$ref": "#/$defs/refs" },
+        "normalizedResult": { "const": true },
+        "providerRefsOpaque": { "const": true },
+        "rawOutputRetention": { "enum": ["none", "policy_bounded"] }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portable",
+        "credentialsExcluded",
+        "mutableLocatorsExcluded",
+        "promptAndReasoningExcluded"
+      ],
+      "properties": {
+        "portable": { "const": true },
+        "credentialsExcluded": { "const": true },
+        "mutableLocatorsExcluded": { "const": true },
+        "promptAndReasoningExcluded": { "const": true }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nullableRef": {
+      "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+    },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "nullableDigest": {
+      "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "sessionRef", "assignmentRef", "attemptRef", "runRef"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "observer_group",
+            "session",
+            "assignment",
+            "attempt",
+            "run_consumer",
+            "external_target"
+          ]
+        },
+        "ref": { "$ref": "#/$defs/ref" },
+        "sessionRef": { "$ref": "#/$defs/nullableRef" },
+        "assignmentRef": { "$ref": "#/$defs/nullableRef" },
+        "attemptRef": { "$ref": "#/$defs/nullableRef" },
+        "runRef": { "$ref": "#/$defs/nullableRef" }
+      }
+    }
+  }
+}

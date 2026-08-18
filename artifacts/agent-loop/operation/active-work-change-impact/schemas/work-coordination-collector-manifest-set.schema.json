@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/schemas/work-coordination-collector-manifest-set.schema.json",
+  "title": "Work Coordination Collector Manifest Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "targetHead",
+    "collectionContractDigest",
+    "requiredCollectionKinds",
+    "manifests"
+  ],
+  "properties": {
+    "kind": { "const": "work-coordination-collector-manifest-set/v1" },
+    "targetHead": { "$ref": "#/$defs/commit" },
+    "collectionContractDigest": { "$ref": "#/$defs/digest" },
+    "requiredCollectionKinds": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/collectionKind" }
+    },
+    "manifests": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/manifest" }
+    }
+  },
+  "$defs": {
+    "safeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "commit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
+    "collectionKind": {
+      "enum": [
+        "nodeCollection",
+        "precedenceCollection",
+        "conflictCollection",
+        "propagationCollection",
+        "convergenceCollection"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "providerRef",
+        "collectionKinds",
+        "completenessClaim",
+        "sourceRevisionBinding",
+        "coverageMode",
+        "failureStatuses",
+        "duplicatePolicy",
+        "retryPolicy",
+        "orderingPolicy",
+        "rawOutputPolicy",
+        "effectAuthority",
+        "evidenceRef"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeId" },
+        "revision": { "$ref": "#/$defs/safeId" },
+        "providerRef": { "$ref": "#/$defs/safeId" },
+        "collectionKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/collectionKind" }
+        },
+        "completenessClaim": { "const": "complete_or_unknown" },
+        "sourceRevisionBinding": { "const": "exact" },
+        "coverageMode": { "const": "closed_node_set" },
+        "failureStatuses": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "enum": ["partial", "unknown", "stale", "unavailable"] }
+        },
+        "duplicatePolicy": { "const": "idempotent_by_observation_id" },
+        "retryPolicy": { "const": "changed_fingerprint_only" },
+        "orderingPolicy": { "const": "monotonic_cursor_with_rebuild" },
+        "rawOutputPolicy": { "const": "excluded" },
+        "effectAuthority": { "const": "none" },
+        "evidenceRef": { "$ref": "#/$defs/safeId" }
+      }
+    }
+  }
+}

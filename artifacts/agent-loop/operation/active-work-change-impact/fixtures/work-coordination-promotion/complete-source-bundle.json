@@ -1,0 +1,135 @@
+{
+  "kind": "work-coordination-canonical-source-bundle/v1",
+  "sourcePacketDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expectedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "observedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "eventCursor": 7,
+  "collectionContractDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "collectorRevision": "collector:canonical-fixture:v1",
+  "nodeCollection": {
+    "status": "complete",
+    "sourceRefs": ["evidence:nodes:7"],
+    "coveredNodeIds": [
+      "work:base",
+      "work:incoming",
+      "work:peer",
+      "objective:current",
+      "coordinator:root",
+      "session:writer"
+    ],
+    "missingNodeIds": [],
+    "items": [
+      { "id": "work:base", "kind": "work", "state": "completed" },
+      { "id": "work:incoming", "kind": "work", "state": "planned" },
+      { "id": "work:peer", "kind": "work", "state": "planned" },
+      { "id": "objective:current", "kind": "objective", "state": "active" },
+      { "id": "coordinator:root", "kind": "coordinator", "state": "active" },
+      { "id": "session:writer", "kind": "session", "state": "active" }
+    ]
+  },
+  "precedenceCollection": {
+    "status": "complete",
+    "sourceRefs": ["evidence:precedence:7"],
+    "coveredNodeIds": [
+      "work:base",
+      "work:incoming",
+      "work:peer",
+      "objective:current",
+      "coordinator:root",
+      "session:writer"
+    ],
+    "missingNodeIds": [],
+    "items": [
+      {
+        "id": "precedence:base-incoming",
+        "sourceNodeId": "work:base",
+        "targetNodeId": "work:incoming"
+      },
+      {
+        "id": "precedence:incoming-objective",
+        "sourceNodeId": "work:incoming",
+        "targetNodeId": "objective:current"
+      }
+    ]
+  },
+  "conflictCollection": {
+    "status": "complete",
+    "sourceRefs": ["evidence:conflicts:7"],
+    "coveredNodeIds": [
+      "work:base",
+      "work:incoming",
+      "work:peer",
+      "objective:current",
+      "coordinator:root",
+      "session:writer"
+    ],
+    "missingNodeIds": [],
+    "items": [
+      {
+        "id": "conflict:incoming-peer",
+        "kind": "write_semantic_domain",
+        "memberNodeIds": ["work:incoming", "work:peer"]
+      }
+    ]
+  },
+  "propagationCollection": {
+    "status": "complete",
+    "sourceRefs": ["evidence:propagation:7"],
+    "coveredNodeIds": [
+      "work:base",
+      "work:incoming",
+      "work:peer",
+      "objective:current",
+      "coordinator:root",
+      "session:writer"
+    ],
+    "missingNodeIds": [],
+    "items": [
+      {
+        "id": "propagation:root-writer",
+        "kind": "advertise",
+        "sourceNodeId": "coordinator:root",
+        "targetNodeId": "session:writer"
+      }
+    ]
+  },
+  "convergenceCollection": {
+    "status": "complete",
+    "sourceRefs": ["evidence:convergence:7"],
+    "coveredNodeIds": [
+      "work:base",
+      "work:incoming",
+      "work:peer",
+      "objective:current",
+      "coordinator:root",
+      "session:writer"
+    ],
+    "missingNodeIds": [],
+    "data": {
+      "currentWorkItemIds": [],
+      "terminalWorkItemIds": [],
+      "requiredAcknowledgementIds": ["ack:incoming"],
+      "acknowledgedIds": ["ack:incoming"],
+      "obsoleteAssignmentIds": [],
+      "withdrawnAssignmentIds": [],
+      "requiredEffectIds": [],
+      "settledEffectIds": [],
+      "intendedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "observedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  "focusNodeIds": ["work:incoming"],
+  "objectiveNodeIds": ["objective:current"],
+  "candidateNodeIds": ["work:incoming", "work:peer"],
+  "candidateCapacity": 2,
+  "overflowPolicy": {
+    "maxNodes": 64,
+    "maxPrecedenceEdges": 128,
+    "maxConflictGroups": 64,
+    "maxConflictGroupMembers": 16,
+    "maxPairwiseProjectionCount": 256,
+    "maxPropagationEdges": 128
+  }
+}

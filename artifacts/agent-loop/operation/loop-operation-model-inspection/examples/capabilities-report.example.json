@@ -1,0 +1,22 @@
+{
+  "kind": "loop-operation-model-report/v1",
+  "schemaVersion": 1,
+  "operation": "capabilities",
+  "outcome": "ready",
+  "authorityEffect": "none",
+  "stateMutationPerformed": false,
+  "runtimeIntegrationAuthorized": false,
+  "tool": { "id": "tool:loop-operation-modeling-cli", "version": "0.1.0" },
+  "result": {
+    "commands": ["capabilities", "graph_inspect", "phase_candidate_evaluate"],
+    "limits": {
+      "maxDocuments": 64,
+      "maxDocumentBytes": 262144,
+      "maxAggregateBytes": 4194304,
+      "maxPhaseRequestBytes": 65536
+    },
+    "effectClass": "read_only",
+    "preparedExecutableRequired": true
+  },
+  "limitations": ["no_workspace_discovery", "no_runtime_integration"]
+}

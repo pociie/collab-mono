@@ -42,6 +42,11 @@ must still bind an outcome, exact decision scopes, non-authority, claims,
 validator, commit boundary, delegation budget, and human gates. Work-area names
 do not grant filesystem, shell, MCP, commit, deployment, or integration access.
 
+Each work-area profile also declares a report-only lifecycle owner, review and
+retirement triggers, and provider-neutral model/cost bounds. These fields make
+the reusable responsibility reviewable; they do not select the Workflow, own
+the Loop, or materialize a runtime assignment.
+
 `back` and `front` may write only after a bounded runtime assignment grants an
 exact claim. `test` cannot accept its own implementation. Advisory roles cannot
 write source or create external effects without a separately accepted binding.

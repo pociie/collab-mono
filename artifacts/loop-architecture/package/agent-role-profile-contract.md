@@ -32,6 +32,13 @@ artifacts/agents/<context>/
 
 ## Required Profile Semantics
 
+Profile conformance has two levels. The **core responsibility contract** applies
+to every reusable project profile. A **conditional operating contract** applies
+when the profile selects or transforms reusable knowledge, authors a dynamic
+blueprint, validates material output, issues qualification, or accepts
+delegated residual risk. Do not copy every optional field into every role, but
+do not publish a partial conditional bundle.
+
 Each role profile should state:
 
 - `profile.version`: monotonically increasing profile contract version;
@@ -70,6 +77,50 @@ For roles that select, transform, or act on reusable knowledge, also state:
 
 These fields describe behavior and evidence needs. They do not grant authority;
 the authority map, loop binding, and runtime assignment remain controlling.
+
+### Core responsibility invariants
+
+The core fields together must prove:
+
+- exactly one stable responsibility and output contract;
+- lifecycle ownership, review triggers, and a retirement route;
+- bounded evidence and skill inputs;
+- explicit stopping and reporting behavior;
+- provider-neutral model, attempt, escalation, and cost bounds;
+- consistency with the responsibility class, default authority mode, and
+  output contract in the project authority map.
+
+The profile does not repeat the complete framework responsibility catalog or a
+loop binding. Framework `owns` and `mustNotOwn` meanings remain canonical in
+`agent-responsibility-catalog.json`; the consuming loop narrows decision scope,
+non-authority, delegation, commit, validator, escalation, and human gates.
+
+### Conditional operating invariants
+
+| Responsibility behavior                                               | Complete conditional bundle                                                                                                            |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| selects or transforms reusable knowledge, or makes material tradeoffs | `persona`, `instruction_contract`, `knowledge_use`, `decision_policy`, `validation_contract`                                           |
+| authors a dynamic-agent blueprint                                     | the knowledge/decision bundle plus `dynamic_reuse` and an independent validator                                                        |
+| validates material output                                             | `validation_contract` with independence, rubric/output, and acceptance-owner boundary                                                  |
+| issues qualification or accepts delegated residual risk               | external authority/delegation evidence, exact subject/scope/expiry, conflict rules, receipt, invalidation, revocation, and re-issuance |
+
+Persona, knowledge, decision scoring, tools, and model class have
+`authorityEffect: none`. A partial conditional bundle is not "best effort";
+it is an unresolved profile-design finding because omitted axes can be
+mistaken for implied authority or acceptance.
+
+For a profile that issues qualification or accepts delegated residual risk,
+also state:
+
+- the required external authority-policy or delegation evidence;
+- the exact subject, decision scope, maximum envelope and expiry bindings;
+- self-issuance, self-delegation, candidate-mutation and outcome conflicts;
+- receipt output, invalidation, revocation and re-issuance conditions;
+- which external owner receives out-of-envelope or unresolved decisions.
+
+These profiles must remain registered, report-only candidates. They cannot be
+dynamically synthesized, widened by a user runtime selection, or activated by
+an orchestrator completion event.
 
 ## Recommended YAML Shape
 
@@ -234,6 +285,12 @@ Projection, not the whole store. Dynamic task instances use the
 `dynamic-agent-composition-contract` once implemented and remain runtime state
 unless published as sanitized examples.
 
+Use
+[Workflow, Loop, And Agent Responsibility Governance](../core/workflow-loop-agent-responsibility-governance.md)
+to keep profile responsibility separate from workflow topology, loop
+lifecycle, runtime assignment, validation, acceptance, integration, and
+settlement.
+
 Use discovered source paths in a role profile only as categories, such as
 `current tests` or `package exports`, rather than as mandatory files.
 
@@ -255,6 +312,15 @@ binding and runtime assignment resolve them.
 
 Role profile validation starts report-only.
 
-A package may add deterministic checks for role profile shape when the schema is
-stable, but those checks should not block existing loop operation until the
-lifecycle hardening process accepts them.
+The project composition checker audits mapped project profiles for the core
+responsibility contract:
+
+```sh
+node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+```
+
+Conditional-bundle semantics remain human-reviewed until representative
+profiles and runtime materialization prove a stable deterministic rule. Neither
+the core checker nor a conditional review should block existing loop operation
+until lifecycle hardening accepts a versioned strict gate with migration,
+false-positive review, runtime parity, rollback, and owner approval.

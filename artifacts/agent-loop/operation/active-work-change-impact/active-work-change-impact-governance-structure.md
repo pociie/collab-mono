@@ -14,13 +14,32 @@ artifacts/agent-loop/operation/active-work-change-impact/
   active-work-change-impact-governance-structure.md
   schemas/active-work-change-impact.schema.json
   schemas/active-work-change-impact-human-view.schema.json
+  schemas/worktree-request-coordination.schema.json
+  schemas/work-coordination-graph-poc.schema.json
+  schemas/work-coordination-tool-observation.schema.json
   scripts/active_work_change_impact.py
   scripts/test_active_work_change_impact.py
+  scripts/worktree_request_coordination.py
+  scripts/test_worktree_request_coordination.py
+  scripts/work_coordination_graph.py
+  scripts/work_coordination_graph_cli.py
+  scripts/work_coordination_tool_boundary.py
+  scripts/work_coordination_tool_boundary_cli.py
+  scripts/work_coordination_shadow_replay.py
+  scripts/test_work_coordination_graph.py
+  scripts/test_work_coordination_tool_boundary.py
   scripts/render_active_work_change_impact_human_view.py
   scripts/test_render_active_work_change_impact_human_view.py
   fixtures/human-view/
     phase2-blocked.input.json
     phase2-blocked.expected.md
+  fixtures/work-coordination-graph/
+    shadow-suite.json
+    valid-ready.json
+    conflict-chain.json
+    invalid-cycle.json
+    stale-nonconverged.json
+    valid-tool-observation.json
   human-view/
     README.md
     source-ledger.md
@@ -38,6 +57,8 @@ artifacts/agent-loop/operation/active-work-change-impact/
 - `artifacts/loop-architecture/hooks/shared-worktree-preflight.md`
 - `artifacts/loop-architecture/hooks/plan-readiness-review.md`
 - `artifacts/loop-architecture/core/runtime-work-session-governance.md`
+- `artifacts/loop-architecture/package/worktree-request-coordination-contract.md`
+- `artifacts/loop-architecture/package/work-coordination-tool-boundary-contract.md`
 
 ## Discovered Evidence
 
@@ -67,6 +88,87 @@ an allowed decision.
 
 ## Workflow
 
+### Request Ingress — Coordinate Before Impact Fan-out
+
+When a new user session supplies the request, first build the closed worktree
+request-coordination packet. Bind the request to the current session set,
+target HEAD, governing contract, selected plan and dedicated-loop objective.
+Classify path, semantic-domain, mutable-resource and objective conflicts. The
+result determines whether the request can remain read-only, becomes a
+successor, prepares a private candidate, needs an isolated child, is withdrawn,
+or must enter impact review and HITL replan. Candidate admission also verifies
+intent sequence/propagation path, read/write conflicts, candidate boundary,
+running-state origin and fan-in capacity.
+
+The evaluator also derives a report-only typed conflict graph from the sealed
+packet. Connected components expose the complete coordination/replan group;
+deterministic coloring and candidate-capacity chunking propose conflict-free
+preparation waves. These projections do not replace plan readiness, ownership,
+candidate or execution admission.
+
+### Graph POC And Shadow Evaluation
+
+The optional graph POC consumes a separate closed, sanitized snapshot and fully
+recomputes precedence, conflict, propagation and convergence projections. It
+rejects stale target/contract bindings, dangling endpoints, forbidden self-loops,
+cycles and bounded pairwise overflow before returning candidate waves. A shadow
+runner compares committed safety expectations with exact analyzer output and emits
+only a report-only receipt.
+
+POC and replay success are represented-case evidence, not runtime adoption,
+production edge completeness or independent acceptance. Direct shared-checkout
+writes remain denied; no POC result may dispatch, assign, integrate or declare plan
+completion.
+
+### External-Tool Observation Boundary
+
+The graph domain kernel contains no CLI, filesystem, process, network, clock,
+environment or provider SDK dependency. File transport lives in a sibling inbound
+adapter. Git, Orca, Codex, GitHub and project-record adapters may contribute only
+closed observations bound to the same normalized semantic snapshot digest.
+
+The tool boundary requires current evidence for every declared fact kind before
+invoking the kernel. Missing, stale, degraded, unavailable, contradictory or
+digest-mismatched evidence returns `tool_evidence_unavailable`; it may not invent
+nodes/edges, use an arbitrary-shell fallback or override graph rejection. Provider
+metadata has a separate evidence digest and cannot alter semantic graph results.
+
+This pre-step is report-only. It does not send the prompt or implement the
+returned disposition.
+
+### Promotion Evidence And Review
+
+Before proposing stronger control, collect normalized node, precedence,
+conflict, propagation and convergence facts into the canonical source bundle.
+First validate a collector-manifest set with exactly one responsibility owner
+per required collection, complete-or-unknown semantics, exact revision binding,
+closed coverage and explicit failure/deduplication/retry/ordering policies.
+The pure adapter materializes a graph snapshot only when every required
+collection is complete against its revision-bound contract and every overflow
+dimension remains within bounds. Partial, unknown, stale, unavailable or
+uncovered collections and overflow emit a closed report with no snapshot.
+
+Run the promotion review only against one exact committed candidate/tree. Known
+shadow conflict false negatives, false completion, failed recovery scenarios,
+reviewer self/duplication, lens gaps, candidate mismatch and insufficient
+governance strength remain non-compensable. The included accepted fixture is
+synthetic checker evidence; it is not an independent review, recovery drill or
+governance acceptance for this working tree. Runtime activation always requires
+a separate selected plan and effect owner.
+
+The deterministic recovery runner injects the seven catalog scenarios into the
+pure package components. A passing receipt proves represented containment only
+and retains `productionIncidentRecoveryProven: false`; production drill evidence
+remains a separate gate.
+
+The v1 promotion review is historical/replay evidence after shadow and recovery
+checks. Its boolean reviewer relationship and scalar control strength cannot
+satisfy promotion. New candidates also use the provider-neutral Assurance And
+Control Transition Contract to validate reviewer eligibility,
+candidate/policy/evidence bindings, current governance authority, the permitted
+control envelope and desired/installed/observed state. That checker is likewise
+report-only and cannot appoint, accept or activate.
+
 ### Phase 0 — Freeze Baseline
 
 Capture request, target, dirty state, assignment set and governing-contract
@@ -95,8 +197,11 @@ existing authority contracts permit those effects.
 
 - Initial strength: report-only.
 - Checker exit status: nonzero for decisions that require action or block.
-- Promotion: fixture-complete validation, two real report-only runs, no known
-  ownership false negative, rollback path and governance approval.
+- Promotion: complete-or-unknown canonical collection, bounded overflow,
+  sanitized real-history shadow evidence with no hard false negative, passed
+  recovery drills, separately accepted exact-candidate safety and architecture
+  reviews, explicit governance control-strength acceptance, runtime capability
+  evidence, rollback path and a separate activation plan.
 - No waiver converts `block_safety` into ordinary approval.
 
 ## Human Operational Projection
@@ -118,10 +223,37 @@ authority.
 ```sh
 python3 -m unittest \
   artifacts/agent-loop/operation/active-work-change-impact/scripts/test_active_work_change_impact.py \
+  artifacts/agent-loop/operation/active-work-change-impact/scripts/test_worktree_request_coordination.py \
   artifacts/agent-loop/operation/active-work-change-impact/scripts/test_render_active_work_change_impact_human_view.py
 
 python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py \
   --input <packet.json> --format markdown
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/worktree_request_coordination.py \
+  --input <coordination-packet.json> --format markdown
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_graph_cli.py \
+  --input <graph-snapshot.json> --format markdown
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_tool_boundary_cli.py \
+  --input <tool-observation-envelope.json>
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_shadow_replay.py \
+  --input artifacts/agent-loop/operation/active-work-change-impact/fixtures/work-coordination-graph/shadow-suite.json \
+  --format markdown
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_snapshot_adapter_cli.py \
+  --input <canonical-source-bundle.json>
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_collector_manifest_cli.py \
+  --input <collector-manifest-set.json>
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_recovery_drill_cli.py \
+  --source-bundle <canonical-source-bundle.json> \
+  --tool-envelope <tool-observation-envelope.json>
+
+python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_promotion_review_cli.py \
+  --input <exact-candidate-promotion-review.json>
 
 python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/render_active_work_change_impact_human_view.py \
   --input <human-view-envelope.json>
@@ -131,4 +263,6 @@ python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/render_
 
 Report packet digest, primary decision, reason codes, affected assignments,
 missing acknowledgements, unresolved owners, human-decision freshness and next
-action. Do not report private reasoning or secret values.
+action. For same-worktree ingress also report graph revision, typed conflict
+edges, connected components and advisory candidate waves. Do not report private
+reasoning or secret values.

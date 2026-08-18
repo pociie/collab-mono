@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-rubric-assessment.schema.json",
+  "title": "Engineering Rubric Assessment v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "assessmentId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "decisionType",
+    "subject",
+    "bindings",
+    "componentTarget",
+    "facts",
+    "derivedClaims",
+    "criterionResults",
+    "alternatives",
+    "existingCoverage",
+    "evaluationContext",
+    "decision",
+    "validation",
+    "validity",
+    "privacy",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-rubric-assessment/v1" },
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "decisionType": { "$ref": "#/$defs/decisionFamily" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subjectRef", "subjectRevision", "subjectDigest", "objectiveRef"],
+      "properties": {
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "subjectRevision": { "$ref": "#/$defs/id" },
+        "subjectDigest": { "$ref": "#/$defs/digest" },
+        "objectiveRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubricRef",
+        "rubricDigest",
+        "profileRef",
+        "profileDigest",
+        "componentCatalogRef",
+        "componentCatalogDigest",
+        "promptContractRef",
+        "promptContractDigest",
+        "sourceBundleRef",
+        "sourceBundleDigest"
+      ],
+      "properties": {
+        "rubricRef": { "$ref": "#/$defs/ref" },
+        "rubricDigest": { "$ref": "#/$defs/digest" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
+        "componentCatalogRef": { "$ref": "#/$defs/ref" },
+        "componentCatalogDigest": { "$ref": "#/$defs/digest" },
+        "promptContractRef": { "$ref": "#/$defs/ref" },
+        "promptContractDigest": { "$ref": "#/$defs/digest" },
+        "sourceBundleRef": { "$ref": "#/$defs/ref" },
+        "sourceBundleDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "componentTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "targetRef", "responsibilityOwnerRef"],
+      "properties": {
+        "class": { "$ref": "#/$defs/componentClass" },
+        "targetRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "responsibilityOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factId", "valueClass", "value", "sourceRefs", "freshness", "applicability"],
+        "properties": {
+          "factId": { "$ref": "#/$defs/id" },
+          "valueClass": { "enum": ["observed", "provided", "unavailable"] },
+          "value": { "$ref": "#/$defs/boundedFactValue" },
+          "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "freshness": { "enum": ["current", "stale", "unknown"] },
+          "applicability": { "enum": ["applicable", "not_applicable", "uncertain"] }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "valueClass": { "const": "unavailable" } } },
+            "then": { "properties": { "value": { "type": "null" } } }
+          }
+        ]
+      }
+    },
+    "derivedClaims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claimId",
+          "evidenceRefs",
+          "counterEvidenceRefs",
+          "assumptionRefs",
+          "confidence",
+          "uncertainty",
+          "applicability",
+          "generalizabilityBoundary"
+        ],
+        "properties": {
+          "claimId": { "$ref": "#/$defs/id" },
+          "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "counterEvidenceRefs": { "$ref": "#/$defs/refs" },
+          "assumptionRefs": { "$ref": "#/$defs/refs" },
+          "confidence": { "enum": ["low", "medium", "high"] },
+          "uncertainty": { "enum": ["none", "bounded", "material", "unknown"] },
+          "applicability": { "enum": ["exact_subject", "bounded_population", "analogy"] },
+          "generalizabilityBoundary": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "criterionResults": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterionId",
+          "kind",
+          "activated",
+          "anchor",
+          "evidenceRefs",
+          "counterEvidenceRefs",
+          "limitationRefs",
+          "ownerRef",
+          "invalidationRefs"
+        ],
+        "properties": {
+          "criterionId": { "$ref": "#/$defs/id" },
+          "kind": { "$ref": "#/$defs/criterionKind" },
+          "activated": { "const": true },
+          "anchor": { "$ref": "#/$defs/anchor" },
+          "evidenceRefs": { "$ref": "#/$defs/refs" },
+          "counterEvidenceRefs": { "$ref": "#/$defs/refs" },
+          "limitationRefs": { "$ref": "#/$defs/refs" },
+          "ownerRef": { "$ref": "#/$defs/ref" },
+          "invalidationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "anchor": { "enum": ["supported", "independently_verified"] }
+              }
+            },
+            "then": { "properties": { "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" } } }
+          }
+        ]
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alternativeId", "existingRef", "coverage", "eligible", "reasonCodes"],
+        "properties": {
+          "alternativeId": { "$ref": "#/$defs/id" },
+          "existingRef": {
+            "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+          },
+          "coverage": { "enum": ["full", "partial", "none", "unavailable"] },
+          "eligible": { "type": "boolean" },
+          "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "existingCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "inventoryRef",
+        "inventoryDigest",
+        "targetRefs",
+        "coverageEvidenceRefs"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "full_existing",
+            "partial_composable",
+            "existing_needs_improvement",
+            "existing_superseded",
+            "no_existing",
+            "unavailable"
+          ]
+        },
+        "inventoryRef": { "$ref": "#/$defs/ref" },
+        "inventoryDigest": { "$ref": "#/$defs/digest" },
+        "targetRefs": { "$ref": "#/$defs/refs" },
+        "coverageEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "evaluationContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceClass",
+        "transformRefs",
+        "joinQuality",
+        "requiredJoinEdges",
+        "missingJoinEdges",
+        "metricsWithheld",
+        "correctionState",
+        "dependentInferenceInvalidated"
+      ],
+      "properties": {
+        "sourceClass": {
+          "enum": ["synthetic", "sanitized_shadow_replay", "accepted_outcome_join"]
+        },
+        "transformRefs": { "$ref": "#/$defs/refs" },
+        "joinQuality": { "enum": ["complete", "partial", "unavailable"] },
+        "requiredJoinEdges": { "$ref": "#/$defs/nonEmptyRefs" },
+        "missingJoinEdges": { "$ref": "#/$defs/refs" },
+        "metricsWithheld": { "type": "boolean" },
+        "correctionState": {
+          "enum": ["original", "corrected", "withdrawn", "superseded"]
+        },
+        "dependentInferenceInvalidated": { "type": "boolean" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "reasonCodes",
+        "nextActionCode",
+        "allowedTaskKinds",
+        "successorActivation",
+        "effects"
+      ],
+      "properties": {
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" },
+        "nextActionCode": { "$ref": "#/$defs/id" },
+        "allowedTaskKinds": { "type": "array", "maxItems": 0 },
+        "successorActivation": { "const": "none" },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planSelection",
+            "phaseReadiness",
+            "assignment",
+            "authority",
+            "acceptance",
+            "integration",
+            "promotion",
+            "runtime"
+          ],
+          "properties": {
+            "planSelection": { "const": "none" },
+            "phaseReadiness": { "const": "none" },
+            "assignment": { "const": "none" },
+            "authority": { "const": "none" },
+            "acceptance": { "const": "none" },
+            "integration": { "const": "none" },
+            "promotion": { "const": "none" },
+            "runtime": { "const": "none" }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deterministic", "independent"],
+      "properties": {
+        "deterministic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checkerRef", "status", "findingRefs"],
+          "properties": {
+            "checkerRef": { "$ref": "#/$defs/ref" },
+            "status": { "enum": ["passed", "failed"] },
+            "findingRefs": { "$ref": "#/$defs/refs" }
+          }
+        },
+        "independent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "validatorRef", "evidenceRefs", "correlationLimitations"],
+          "properties": {
+            "status": { "enum": ["not_run", "blocked", "accepted", "rejected"] },
+            "validatorRef": {
+              "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+            },
+            "evidenceRefs": { "$ref": "#/$defs/refs" },
+            "correlationLimitations": { "$ref": "#/$defs/refs" }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "status": { "enum": ["accepted", "rejected"] } }
+              },
+              "then": {
+                "properties": {
+                  "validatorRef": { "$ref": "#/$defs/ref" },
+                  "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+                }
+              }
+            },
+            {
+              "if": { "properties": { "status": { "const": "not_run" } } },
+              "then": {
+                "properties": {
+                  "validatorRef": { "type": "null" },
+                  "evidenceRefs": { "maxItems": 0 }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluatedAt", "validUntil", "invalidationRefs"],
+      "properties": {
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "validUntil": { "type": "string", "format": "date-time" },
+        "invalidationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promptBodiesStored",
+        "transcriptsStored",
+        "privateReasoningStored",
+        "identitiesStored",
+        "runtimeHandlesStored",
+        "rawReplayStored"
+      ],
+      "properties": {
+        "promptBodiesStored": { "const": false },
+        "transcriptsStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "identitiesStored": { "const": false },
+        "runtimeHandlesStored": { "const": false },
+        "rawReplayStored": { "const": false }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
+    "boundedFactValue": {
+      "anyOf": [{ "type": "boolean" }, { "type": "null" }]
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "decisionFamily": {
+      "enum": [
+        "follow_up_necessity",
+        "follow_up_selection",
+        "component_reuse_disposition",
+        "candidate_validation"
+      ]
+    },
+    "componentClass": {
+      "enum": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "skill",
+        "hook",
+        "contract_checker",
+        "knowledge_reference",
+        "dynamic_blueprint"
+      ]
+    },
+    "criterionKind": {
+      "enum": ["mandatory", "qualifying", "comparative", "observational"]
+    },
+    "anchor": {
+      "enum": [
+        "not_applicable",
+        "unavailable",
+        "conflicting",
+        "fails_mandatory",
+        "partially_supported",
+        "supported",
+        "independently_verified"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "blocked",
+        "require_context",
+        "not_due",
+        "eligible_report_only",
+        "eligible_for_separate_selection",
+        "reuse_as_is",
+        "compose_existing",
+        "improve_existing",
+        "report_only_candidate",
+        "retain_task_specific",
+        "retire_or_supersede_candidate",
+        "no_candidate",
+        "candidate_validated",
+        "candidate_rejected",
+        "candidate_deferred"
+      ]
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

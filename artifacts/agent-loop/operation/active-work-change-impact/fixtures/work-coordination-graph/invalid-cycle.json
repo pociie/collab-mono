@@ -1,0 +1,59 @@
+{
+  "kind": "work-coordination-graph-poc/v1",
+  "sourcePacketDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+  "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expectedContractDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+  "observedContractDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+  "eventCursor": 13,
+  "nodes": [
+    { "id": "work:incoming", "kind": "work", "state": "planned" },
+    { "id": "objective:current", "kind": "objective", "state": "active" },
+    { "id": "coordinator:root", "kind": "coordinator", "state": "active" },
+    { "id": "session:writer", "kind": "session", "state": "active" }
+  ],
+  "precedenceEdges": [
+    {
+      "id": "precedence:incoming-objective",
+      "sourceNodeId": "work:incoming",
+      "targetNodeId": "objective:current"
+    },
+    {
+      "id": "precedence:objective-incoming",
+      "sourceNodeId": "objective:current",
+      "targetNodeId": "work:incoming"
+    }
+  ],
+  "conflictGroups": [],
+  "propagationEdges": [
+    {
+      "id": "propagation:root-writer",
+      "kind": "advertise",
+      "sourceNodeId": "coordinator:root",
+      "targetNodeId": "session:writer"
+    },
+    {
+      "id": "propagation:writer-root",
+      "kind": "replace",
+      "sourceNodeId": "session:writer",
+      "targetNodeId": "coordinator:root"
+    }
+  ],
+  "focusNodeIds": ["work:incoming"],
+  "objectiveNodeIds": ["objective:current"],
+  "candidateNodeIds": ["work:incoming"],
+  "candidateCapacity": 1,
+  "pairwiseProjectionLimit": 8,
+  "convergence": {
+    "currentWorkItemIds": [],
+    "terminalWorkItemIds": [],
+    "requiredAcknowledgementIds": [],
+    "acknowledgedIds": [],
+    "obsoleteAssignmentIds": [],
+    "withdrawnAssignmentIds": [],
+    "requiredEffectIds": [],
+    "settledEffectIds": [],
+    "intendedStateDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+    "observedStateDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "instruction-execution-admission-matrix/v1",
-  "catalogDigest": "sha256:ed22cc2b36e239dcecee961a9aee878201ed0b18bb8bf6694932ac4fe21bf3a4",
+  "catalogDigest": "sha256:4d2a6642d49c0f7fe44f4a221e38845d1aa165b2d64f52e2b2e4d65f08f63375",
   "cases": [
     {
       "caseId": "communication-positive",

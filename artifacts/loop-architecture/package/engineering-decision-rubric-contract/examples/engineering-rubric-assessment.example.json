@@ -1,0 +1,234 @@
+{
+  "kind": "engineering-rubric-assessment/v1",
+  "schemaVersion": 1,
+  "assessmentId": "assessment:six-mode-follow-up-eligibility:synthetic:v1",
+  "revision": "v1-synthetic",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "decisionType": "follow_up_necessity",
+  "subject": {
+    "subjectRef": "synthetic:completed-six-mode-source-loop",
+    "subjectRevision": "v1",
+    "subjectDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objectiveRef": "objective:decide-whether-a-bounded-follow-up-is-due"
+  },
+  "bindings": {
+    "rubricRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
+    "rubricDigest": "sha256:c91a3b0e769b367e776b30b8790ba7b3850780a31305c3463e4cc749925ea07f",
+    "profileRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json",
+    "profileDigest": "sha256:b18a830d32f31b153fa297b6b854d9074fd5e69a54b9871e3cb8a486ab825769",
+    "componentCatalogRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/component-responsibility-catalog.json",
+    "componentCatalogDigest": "sha256:0b47c991db9346d90c3c00d5c516bac6813f1d5c7f6a481eba9d4ad31ee9f1d9",
+    "promptContractRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json",
+    "promptContractDigest": "sha256:b9164ae5c49bdd41e541824117d8099cd962506e85069ea6cb76d9ecc42effc1",
+    "sourceBundleRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-source-bundle.example.json",
+    "sourceBundleDigest": "sha256:c093706be90aaba2d928215b70b442e86adeee53124b28236dcb5f0e3fb22e11"
+  },
+  "componentTarget": {
+    "class": "loop",
+    "targetRef": "artifacts/agent-loop/operation/six-mode-hitl-feedback/README.md",
+    "responsibilityOwnerRef": "owner:six-mode-loop-governance"
+  },
+  "facts": [
+    {
+      "factId": "bound-fact-1",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:bounded-observation"],
+      "freshness": "current",
+      "applicability": "applicable"
+    },
+    {
+      "factId": "bound-fact-2",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:bounded-validator-and-rollback"],
+      "freshness": "current",
+      "applicability": "applicable"
+    },
+    {
+      "factId": "bound-fact-3",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:changed-gap-fingerprint"],
+      "freshness": "current",
+      "applicability": "applicable"
+    },
+    {
+      "factId": "bound-fact-4",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:no-authority-or-private-payload"],
+      "freshness": "current",
+      "applicability": "applicable"
+    },
+    {
+      "factId": "bound-fact-5",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:registered-loop-coverage"],
+      "freshness": "current",
+      "applicability": "applicable"
+    },
+    {
+      "factId": "bound-fact-6",
+      "valueClass": "provided",
+      "value": true,
+      "sourceRefs": ["synthetic-evidence:source-completion-and-settlement"],
+      "freshness": "current",
+      "applicability": "applicable"
+    }
+  ],
+  "derivedClaims": [
+    {
+      "claimId": "bounded-follow-up-can-be-considered",
+      "evidenceRefs": ["synthetic-evidence:source-completion-and-settlement"],
+      "counterEvidenceRefs": [],
+      "assumptionRefs": ["assumption:synthetic-oracle-is-correct"],
+      "confidence": "high",
+      "uncertainty": "bounded",
+      "applicability": "exact_subject",
+      "generalizabilityBoundary": "boundary:synthetic-contract-fixture-only"
+    }
+  ],
+  "criterionResults": [
+    {
+      "criterionId": "follow_up.source_completion_settlement",
+      "kind": "mandatory",
+      "activated": true,
+      "anchor": "supported",
+      "evidenceRefs": ["synthetic-evidence:source-completion-and-settlement"],
+      "counterEvidenceRefs": [],
+      "limitationRefs": ["limitation:not-live-phase-evidence"],
+      "ownerRef": "owner:lifecycle-evidence",
+      "invalidationRefs": ["invalidation:source-or-settlement-change"]
+    },
+    {
+      "criterionId": "follow_up.authority_privacy_semantics",
+      "kind": "mandatory",
+      "activated": true,
+      "anchor": "supported",
+      "evidenceRefs": ["synthetic-evidence:no-authority-or-private-payload"],
+      "counterEvidenceRefs": [],
+      "limitationRefs": ["limitation:synthetic-input"],
+      "ownerRef": "owner:policy-and-domain",
+      "invalidationRefs": ["invalidation:policy-privacy-domain-change"]
+    },
+    {
+      "criterionId": "follow_up.changed_owned_gap",
+      "kind": "qualifying",
+      "activated": true,
+      "anchor": "supported",
+      "evidenceRefs": ["synthetic-evidence:changed-gap-fingerprint"],
+      "counterEvidenceRefs": [],
+      "limitationRefs": ["limitation:synthetic-input"],
+      "ownerRef": "owner:goal-and-component",
+      "invalidationRefs": ["invalidation:gap-fingerprint-change"]
+    },
+    {
+      "criterionId": "follow_up.validation_feasibility",
+      "kind": "qualifying",
+      "activated": true,
+      "anchor": "supported",
+      "evidenceRefs": ["synthetic-evidence:bounded-validator-and-rollback"],
+      "counterEvidenceRefs": [],
+      "limitationRefs": ["limitation:independent-review-not-run"],
+      "ownerRef": "owner:validation",
+      "invalidationRefs": ["invalidation:validator-or-scope-change"]
+    },
+    {
+      "criterionId": "follow_up.flow_observation",
+      "kind": "observational",
+      "activated": true,
+      "anchor": "partially_supported",
+      "evidenceRefs": ["synthetic-evidence:bounded-observation"],
+      "counterEvidenceRefs": [],
+      "limitationRefs": ["limitation:no-live-calibration-population"],
+      "ownerRef": "owner:observation",
+      "invalidationRefs": ["invalidation:population-or-join-change"]
+    }
+  ],
+  "alternatives": [
+    {
+      "alternativeId": "no_change",
+      "existingRef": null,
+      "coverage": "none",
+      "eligible": true,
+      "reasonCodes": ["alternative:always-compare-no-change"]
+    },
+    {
+      "alternativeId": "registered_hitl_loop",
+      "existingRef": "artifacts/agent-loop/operation/six-mode-hitl-feedback/README.md",
+      "coverage": "full",
+      "eligible": true,
+      "reasonCodes": ["alternative:registered-report-only-loop"]
+    }
+  ],
+  "existingCoverage": {
+    "state": "full_existing",
+    "inventoryRef": "inventory:loop-architecture-registered-components",
+    "inventoryDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "targetRefs": ["artifacts/agent-loop/operation/six-mode-hitl-feedback/README.md"],
+    "coverageEvidenceRefs": ["synthetic-evidence:registered-loop-coverage"]
+  },
+  "evaluationContext": {
+    "sourceClass": "synthetic",
+    "transformRefs": [],
+    "joinQuality": "complete",
+    "requiredJoinEdges": ["join:subject-to-oracle"],
+    "missingJoinEdges": [],
+    "metricsWithheld": false,
+    "correctionState": "original",
+    "dependentInferenceInvalidated": false
+  },
+  "decision": {
+    "outcome": "eligible_for_separate_selection",
+    "reasonCodes": ["reason:mandatory-and-qualifying-criteria-supported"],
+    "nextActionCode": "request_separate_plan_selection_and_readiness",
+    "allowedTaskKinds": [],
+    "successorActivation": "none",
+    "effects": {
+      "planSelection": "none",
+      "phaseReadiness": "none",
+      "assignment": "none",
+      "authority": "none",
+      "acceptance": "none",
+      "integration": "none",
+      "promotion": "none",
+      "runtime": "none"
+    }
+  },
+  "validation": {
+    "deterministic": {
+      "checkerRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs",
+      "status": "passed",
+      "findingRefs": []
+    },
+    "independent": {
+      "status": "not_run",
+      "validatorRef": null,
+      "evidenceRefs": [],
+      "correlationLimitations": ["limitation:fixture-author-is-not-independent-validator"]
+    }
+  },
+  "validity": {
+    "evaluatedAt": "2026-08-18T00:00:00Z",
+    "validUntil": "2027-08-18T00:00:00Z",
+    "invalidationRefs": [
+      "invalidation:subject-change",
+      "invalidation:rubric-profile-prompt-or-source-change"
+    ]
+  },
+  "privacy": {
+    "promptBodiesStored": false,
+    "transcriptsStored": false,
+    "privateReasoningStored": false,
+    "identitiesStored": false,
+    "runtimeHandlesStored": false,
+    "rawReplayStored": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:4bf077614e67e0046e1e05857a5829768644cf75e07f74ac7da5c7afaabfca5e"
+  }
+}

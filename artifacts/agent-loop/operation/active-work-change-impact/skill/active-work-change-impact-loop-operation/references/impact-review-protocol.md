@@ -16,6 +16,60 @@ terminal count alone. Canonicalize active assignments by id and sort each
 assignment's paths and conflict domains before deriving the assignment-set
 digest; reject a baseline that does not match that current digest.
 
+For a request entering through another session in the same worktree, also
+capture the selected loop objective and plan revision, mutable-resource claims,
+request digest and classification evidence. Run the package's
+`worktree_request_coordination.py` before contacting source-writing lanes.
+Read-only requests may proceed against the frozen baseline. A second writer is
+never admitted merely because output paths appear disjoint. Capture read/write
+footprints, intent origin/sequence and propagation path. It requires a private
+candidate overlay or enforced write broker and one integration owner; otherwise
+route it to an isolated child or serialize it.
+
+Treat `allow_shared_candidate_preparation` as a simulated report-only outcome
+until a promoted candidate capability exists. Reject stale sequences and
+propagation loops. On read/write conflict, preserve candidates, withdraw the
+stale assignment and auto-rebase only if intended delta and acceptance remain
+equivalent.
+
+Treat `graphAnalysis` as a derived report-only projection. Confirm its revision,
+typed edge causes, connected components and capacity-bounded waves, but never
+use a wave number as assignment or execution authority. Rebuild it whenever
+the packet/session-set digest, target, candidate capacity or footprint changes.
+
+For code-level graph evaluation, use the separate
+`work-coordination-graph-poc/v1` snapshot and the package shadow runner. The
+snapshot contains stable ids, typed edges, revisions, digests and bounded
+settlement sets only. Fail closed on target/contract drift, dangling endpoints,
+forbidden self-loops, cycle or projection overflow. A passing fixture suite proves
+only those represented inputs; it neither proves production edge collection nor
+authorizes a worker wave.
+
+When external tools supply graph facts, first construct
+`work-coordination-tool-observation/v1`. Require current repository, work-session,
+plan, propagation and convergence facts selected for the snapshot, with every
+observation bound to the same locally recomputed semantic digest. Tool/provider
+identity belongs only to the evidence digest. Missing, stale, degraded,
+unavailable, contradictory or digest-mismatched evidence stops before graph
+analysis. Do not parse raw provider output in the domain kernel, silently switch
+to an undeclared tool, or let a successful command override graph rejection.
+
+For promotion evidence, transform admitted observations into
+`work-coordination-canonical-source-bundle/v1`. Every required collection must
+name its revision-bound sources, coverage and missing ids. Run the canonical
+adapter before the graph kernel and stop if it emits no snapshot. Then use the
+recovery runbook and promotion-review protocol to bind labeled shadow outcomes,
+real drills, distinct independent safety/architecture reviewers and explicit
+governance strength to the exact commit/tree. Do not submit the synthetic
+accepted fixture as real evidence.
+
+If the worktree is dedicated to one agent loop, classify the request as
+supporting, successor-only, material goal change or unknown. Unknown and
+material changes remain closed until the request-coordination contract's goal
+decision conditions are met. After approval, use the objective-change contract
+to propagate the accepted revision; do not broadcast an unbound replacement
+prompt.
+
 ## Consultation
 
 For a supervised worker, address its stable Dispatch rather than sending raw

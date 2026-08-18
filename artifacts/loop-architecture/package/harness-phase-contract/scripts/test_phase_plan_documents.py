@@ -15,6 +15,54 @@ SELECTED_PLAN = ROOT / "docs" / "plan" / "harness" / "phase-transition-stabiliza
 
 
 class PhasePlanDocumentsTest(unittest.TestCase):
+    def test_planned_successor_has_no_selected_or_completed_phase(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            phase_dir = target / "phases"
+            phase_dir.mkdir()
+            roadmap = (
+                SELECTED_PLAN / "phase-transition-stabilization-roadmap.md"
+            ).read_text(encoding="utf-8").replace(
+                "Plan status: `completed`", "Plan status: `planned`", 1
+            )
+            (target / "sample-roadmap.md").write_text(roadmap, encoding="utf-8")
+            for source in (SELECTED_PLAN / "phases").glob("*.md"):
+                text = source.read_text(encoding="utf-8").replace(
+                    "Plan status: `completed`", "Plan status: `planned`", 1
+                )
+                (phase_dir / source.name).write_text(text, encoding="utf-8")
+            report = validate_plan(target)
+            self.assertTrue(report["acceptedAsEvidence"], report["findings"])
+            self.assertEqual(report["roadmapStatus"], "planned")
+            self.assertEqual(report["selectedPhaseIds"], [])
+
+    def test_planned_successor_rejects_selected_phase(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            phase_dir = target / "phases"
+            phase_dir.mkdir()
+            roadmap = (
+                SELECTED_PLAN / "phase-transition-stabilization-roadmap.md"
+            ).read_text(encoding="utf-8").replace(
+                "Plan status: `completed`", "Plan status: `planned`", 1
+            )
+            (target / "sample-roadmap.md").write_text(roadmap, encoding="utf-8")
+            for source in (SELECTED_PLAN / "phases").glob("*.md"):
+                text = source.read_text(encoding="utf-8").replace(
+                    "Plan status: `completed`", "Plan status: `planned`", 1
+                )
+                if source.name == "phase-3-shadow-adoption.md":
+                    text = text.replace(
+                        "Plan status: `planned`", "Plan status: `selected`", 1
+                    )
+                (phase_dir / source.name).write_text(text, encoding="utf-8")
+            report = validate_plan(target)
+            self.assertFalse(report["acceptedAsEvidence"])
+            self.assertIn(
+                "planned_roadmap_selected_phase",
+                {item["id"] for item in report["findings"]},
+            )
+
     def test_completed_plan_is_consistent(self) -> None:
         report = validate_plan(SELECTED_PLAN)
         self.assertTrue(report["acceptedAsEvidence"], report["findings"])

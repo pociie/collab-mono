@@ -1,0 +1,472 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/worktree-request-coordination.schema.json",
+  "title": "Worktree Request Coordination Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "request",
+    "controlPlane",
+    "baseline",
+    "workflow",
+    "sessions",
+    "proposedWork",
+    "parallelWritePolicy",
+    "safety",
+    "coordinationPacketDigest",
+    "humanDecision"
+  ],
+  "properties": {
+    "kind": { "const": "worktree-request-coordination/v1" },
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "request": { "$ref": "#/$defs/request" },
+    "controlPlane": { "$ref": "#/$defs/controlPlane" },
+    "baseline": { "$ref": "#/$defs/baseline" },
+    "workflow": { "$ref": "#/$defs/workflow" },
+    "sessions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/session" }
+    },
+    "proposedWork": { "$ref": "#/$defs/proposedWork" },
+    "parallelWritePolicy": { "$ref": "#/$defs/parallelWritePolicy" },
+    "safety": { "$ref": "#/$defs/safety" },
+    "coordinationPacketDigest": { "$ref": "#/$defs/digest" },
+    "humanDecision": { "$ref": "#/$defs/humanDecision" }
+  },
+  "$defs": {
+    "safeRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]*$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$))[A-Za-z0-9][A-Za-z0-9._/@#:-]*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "safeRefArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/safeRef" }
+    },
+    "pathArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/path" }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "digest", "originSessionRef", "receivedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "originSessionRef": { "$ref": "#/$defs/safeRef" },
+        "receivedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "controlPlane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentNodeRef",
+        "originatorRef",
+        "intentRef",
+        "intentSequence",
+        "priorSelectedSequence",
+        "propagationPath",
+        "withdrawal",
+        "replayCursorRef",
+        "candidateMode",
+        "candidateBaseDigest",
+        "candidateDeltaDigest"
+      ],
+      "properties": {
+        "currentNodeRef": { "$ref": "#/$defs/safeRef" },
+        "originatorRef": { "$ref": "#/$defs/safeRef" },
+        "intentRef": { "$ref": "#/$defs/safeRef" },
+        "intentSequence": { "type": "integer", "minimum": 1 },
+        "priorSelectedSequence": { "type": "integer", "minimum": 0 },
+        "propagationPath": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/safeRef" }
+        },
+        "withdrawal": { "type": "boolean" },
+        "replayCursorRef": { "$ref": "#/$defs/safeRef" },
+        "candidateMode": {
+          "enum": ["private_overlay", "enforced_write_broker", "direct_shared_checkout"]
+        },
+        "candidateBaseDigest": { "$ref": "#/$defs/digest" },
+        "candidateDeltaDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repositoryId",
+        "worktreeId",
+        "integrationTargetRef",
+        "expectedTargetHead",
+        "observedTargetHead",
+        "dirtyStateDigest",
+        "dirtyPaths",
+        "governingContractDigest",
+        "sessionSetDigest",
+        "observedAt"
+      ],
+      "properties": {
+        "repositoryId": { "$ref": "#/$defs/safeRef" },
+        "worktreeId": { "$ref": "#/$defs/safeRef" },
+        "integrationTargetRef": { "$ref": "#/$defs/safeRef" },
+        "expectedTargetHead": { "$ref": "#/$defs/commit" },
+        "observedTargetHead": { "$ref": "#/$defs/commit" },
+        "dirtyStateDigest": { "$ref": "#/$defs/digest" },
+        "dirtyPaths": { "$ref": "#/$defs/pathArray" },
+        "governingContractDigest": { "$ref": "#/$defs/digest" },
+        "sessionSetDigest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dedicatedLoop"],
+      "properties": {
+        "dedicatedLoop": { "type": "boolean" },
+        "loopRef": { "$ref": "#/$defs/safeRef" },
+        "objectiveRef": { "$ref": "#/$defs/safeRef" },
+        "objectiveRevision": { "$ref": "#/$defs/safeRef" },
+        "objectiveDigest": { "$ref": "#/$defs/digest" },
+        "planRef": { "$ref": "#/$defs/safeRef" },
+        "planRevision": { "$ref": "#/$defs/safeRef" },
+        "planDigest": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "dedicatedLoop": { "const": true } },
+            "required": ["dedicatedLoop"]
+          },
+          "then": {
+            "properties": {
+              "loopRef": {},
+              "objectiveRef": {},
+              "objectiveRevision": {},
+              "objectiveDigest": {},
+              "planRef": {},
+              "planRevision": {},
+              "planDigest": {}
+            },
+            "required": [
+              "loopRef",
+              "objectiveRef",
+              "objectiveRevision",
+              "objectiveDigest",
+              "planRef",
+              "planRevision",
+              "planDigest"
+            ]
+          }
+        }
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tracking",
+        "access",
+        "state",
+        "readPaths",
+        "writePaths",
+        "readDomains",
+        "conflictDomains",
+        "mutableResources"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeRef" },
+        "tracking": { "enum": ["tracked", "untracked"] },
+        "access": { "enum": ["read_only", "writer"] },
+        "state": { "enum": ["working", "waiting", "checkpointed", "completed", "unknown"] },
+        "ownerRef": { "$ref": "#/$defs/safeRef" },
+        "checkpointRef": { "$ref": "#/$defs/safeRef" },
+        "candidateReceipt": { "$ref": "#/$defs/candidateReceipt" },
+        "readPaths": { "$ref": "#/$defs/pathArray" },
+        "writePaths": { "$ref": "#/$defs/pathArray" },
+        "readDomains": { "$ref": "#/$defs/safeRefArray" },
+        "conflictDomains": { "$ref": "#/$defs/safeRefArray" },
+        "mutableResources": { "$ref": "#/$defs/safeRefArray" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "access": { "const": "read_only" } },
+            "required": ["access"]
+          },
+          "then": {
+            "properties": {
+              "writePaths": { "type": "array", "maxItems": 0 },
+              "conflictDomains": { "type": "array", "maxItems": 0 },
+              "mutableResources": { "type": "array", "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "evidenceRefs"],
+      "properties": {
+        "method": { "enum": ["deterministic", "model_assisted", "human_supplied"] },
+        "evidenceRefs": { "$ref": "#/$defs/safeRefArray" },
+        "promptContractRef": { "$ref": "#/$defs/safeRef" },
+        "promptContractDigest": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "method": { "const": "model_assisted" } },
+            "required": ["method"]
+          },
+          "then": {
+            "properties": {
+              "promptContractRef": {},
+              "promptContractDigest": {}
+            },
+            "required": ["promptContractRef", "promptContractDigest"]
+          }
+        }
+      ]
+    },
+    "planBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bound"],
+      "properties": {
+        "bound": { "type": "boolean" },
+        "planRef": { "$ref": "#/$defs/safeRef" },
+        "planRevision": { "$ref": "#/$defs/safeRef" },
+        "planDigest": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "bound": { "const": true } },
+            "required": ["bound"]
+          },
+          "then": {
+            "properties": {
+              "planRef": {},
+              "planRevision": {},
+              "planDigest": {}
+            },
+            "required": ["planRef", "planRevision", "planDigest"]
+          }
+        }
+      ]
+    },
+    "proposedWork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "access",
+        "readPaths",
+        "writePaths",
+        "readDomains",
+        "conflictDomains",
+        "mutableResources",
+        "objectiveImpact",
+        "classification",
+        "planBinding"
+      ],
+      "properties": {
+        "access": { "enum": ["read_only", "writer"] },
+        "readPaths": { "$ref": "#/$defs/pathArray" },
+        "writePaths": { "$ref": "#/$defs/pathArray" },
+        "readDomains": { "$ref": "#/$defs/safeRefArray" },
+        "conflictDomains": { "$ref": "#/$defs/safeRefArray" },
+        "mutableResources": { "$ref": "#/$defs/safeRefArray" },
+        "objectiveImpact": {
+          "enum": [
+            "none",
+            "supports_current",
+            "successor_only",
+            "scope_change",
+            "dependency_change",
+            "acceptance_change",
+            "objective_replacement",
+            "unknown"
+          ]
+        },
+        "classification": { "$ref": "#/$defs/classification" },
+        "planBinding": { "$ref": "#/$defs/planBinding" },
+        "candidateReservation": { "$ref": "#/$defs/candidateReceipt" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "access": { "const": "read_only" } },
+            "required": ["access"]
+          },
+          "then": {
+            "properties": {
+              "writePaths": { "type": "array", "maxItems": 0 },
+              "conflictDomains": { "type": "array", "maxItems": 0 },
+              "mutableResources": { "type": "array", "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "candidateReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateRef",
+        "footprintDigest",
+        "baseDigest",
+        "deltaDigest",
+        "state",
+        "capabilityRef"
+      ],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/safeRef" },
+        "footprintDigest": { "$ref": "#/$defs/digest" },
+        "baseDigest": { "$ref": "#/$defs/digest" },
+        "deltaDigest": { "$ref": "#/$defs/digest" },
+        "state": {
+          "enum": ["preparing", "prepared", "reserved", "stale", "conflicted", "withdrawn"]
+        },
+        "capabilityRef": { "$ref": "#/$defs/safeRef" }
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "evidenceRefs"],
+      "properties": {
+        "level": {
+          "enum": ["report_only", "cooperative", "enforced", "unavailable"]
+        },
+        "capabilityRef": { "$ref": "#/$defs/safeRef" },
+        "evidenceRefs": { "$ref": "#/$defs/safeRefArray" }
+      }
+    },
+    "dirtyAttribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "observedDirtyDigest", "attributedPaths"],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "observedDirtyDigest": { "$ref": "#/$defs/digest" },
+        "attributedPaths": { "$ref": "#/$defs/pathArray" }
+      }
+    },
+    "parallelWritePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "coordinatorRef",
+        "candidateCapacity",
+        "integrationOwnerRef",
+        "integrationMode",
+        "enforcement",
+        "dirtyAttribution",
+        "serializedCommandClasses"
+      ],
+      "properties": {
+        "mode": { "enum": ["serialized_only", "shared_candidate_writers"] },
+        "coordinatorRef": { "$ref": "#/$defs/safeRef" },
+        "candidateCapacity": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "integrationOwnerRef": { "$ref": "#/$defs/safeRef" },
+        "integrationMode": {
+          "enum": ["transactional_promotion", "isolated_contributions"]
+        },
+        "enforcement": { "$ref": "#/$defs/enforcement" },
+        "dirtyAttribution": { "$ref": "#/$defs/dirtyAttribution" },
+        "serializedCommandClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "git_index",
+              "git_refs",
+              "dependency_graph",
+              "code_generation",
+              "migration",
+              "root_formatter"
+            ]
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blockingReasonCodes"],
+      "properties": {
+        "blockingReasonCodes": { "$ref": "#/$defs/safeRefArray" }
+      }
+    },
+    "humanDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "decision": { "enum": ["approve_goal_replan", "defer_request", "reject_request"] },
+        "decisionRef": { "$ref": "#/$defs/safeRef" },
+        "reviewedPacketDigest": { "$ref": "#/$defs/digest" },
+        "reviewedRequestDigest": { "$ref": "#/$defs/digest" },
+        "reviewedObjectiveDigest": { "$ref": "#/$defs/digest" },
+        "reviewedTargetHead": { "$ref": "#/$defs/commit" },
+        "reviewedSessionSetDigest": { "$ref": "#/$defs/digest" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "required": { "const": true } },
+            "required": ["required"]
+          },
+          "then": {
+            "properties": {
+              "decision": {},
+              "decisionRef": {},
+              "reviewedPacketDigest": {},
+              "reviewedRequestDigest": {},
+              "reviewedObjectiveDigest": {},
+              "reviewedTargetHead": {},
+              "reviewedSessionSetDigest": {}
+            },
+            "required": [
+              "decision",
+              "decisionRef",
+              "reviewedPacketDigest",
+              "reviewedRequestDigest",
+              "reviewedObjectiveDigest",
+              "reviewedTargetHead",
+              "reviewedSessionSetDigest"
+            ]
+          },
+          "else": { "maxProperties": 1 }
+        }
+      ]
+    }
+  }
+}

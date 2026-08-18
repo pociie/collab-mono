@@ -1,0 +1,76 @@
+{
+  "kind": "reviewer-pair-admission/v1",
+  "subject": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "policyDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "evidenceBundleDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "implementationOwnerRef": "owner:implementation",
+  "observations": {
+    "safety": {
+      "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-safety-assignment-observation.json",
+      "digest": "sha256:8eb005557b7398e8b1d8fd616d1d9b034f6003dc480f9ddeb7ebee99ca34ced2",
+      "decision": "assignment_evidence_ready",
+      "subject": {
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "policyDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "evidenceBundleDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "runtimeIdentityRef": "runtime:safety:one",
+      "taskRef": "task:safety:one",
+      "dispatchRef": "dispatch:safety:one"
+    },
+    "architecture": {
+      "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/examples/ready-architecture-assignment-observation.json",
+      "digest": "sha256:3ae455353f236430ffb320d97842ef6b0c71e9811b36f32642a596df7948cb59",
+      "decision": "assignment_evidence_ready",
+      "subject": {
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "policyDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "evidenceBundleDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "runtimeIdentityRef": "runtime:architecture:one",
+      "taskRef": "task:architecture:one",
+      "dispatchRef": "dispatch:architecture:one"
+    }
+  },
+  "pairCorrelations": {
+    "model": { "state": "distinct", "evidenceRefs": ["comparison:model"], "limitationIds": [] },
+    "prompt": { "state": "distinct", "evidenceRefs": ["comparison:prompt"], "limitationIds": [] },
+    "sources": {
+      "state": "partially_shared",
+      "evidenceRefs": ["comparison:sources"],
+      "limitationIds": ["limitation:shared-owner-docs"]
+    },
+    "harness": {
+      "state": "shared",
+      "evidenceRefs": ["comparison:harness"],
+      "limitationIds": ["limitation:shared-harness"]
+    },
+    "dataset": { "state": "distinct", "evidenceRefs": ["comparison:dataset"], "limitationIds": [] }
+  },
+  "authorityPolicy": {
+    "status": "absent",
+    "ownerRef": "unknown:not-appointed",
+    "ref": "unknown:not-adopted",
+    "version": "unknown",
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "trustedRootRef": "unknown:not-selected",
+    "evidenceRefs": []
+  },
+  "issuerDelegation": {
+    "status": "absent",
+    "ref": "unknown:not-issued",
+    "delegatorRef": "unknown:not-appointed",
+    "issuerRef": "unknown:not-appointed",
+    "permittedLenses": [],
+    "validFrom": "unknown",
+    "validUntil": "unknown",
+    "candidateScopeRef": "unknown:not-selected",
+    "evidenceRefs": []
+  },
+  "decisionRequest": "evaluate_reviewer_pair_admission"
+}

@@ -1,0 +1,137 @@
+{
+  "kind": "reviewer-competence-assessment/v1",
+  "lens": "safety",
+  "subject": {
+    "commit": "1111111111111111111111111111111111111111",
+    "tree": "2222222222222222222222222222222222222222",
+    "policyDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "evidenceBundleDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "catalog": {
+    "ref": "review-objective-catalog/v1",
+    "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "knowledgeProjection": {
+    "ref": "synthetic:safety-projection",
+    "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  "runtime": {
+    "identityRef": "synthetic:reviewer-runtime",
+    "assignmentRef": "synthetic:safety-assignment",
+    "relationToCandidate": "separate",
+    "candidateMutation": "none",
+    "correlations": {
+      "model": "distinct",
+      "prompt": "distinct",
+      "sources": "distinct",
+      "harness": "distinct",
+      "dataset": "distinct"
+    },
+    "limitationIds": []
+  },
+  "impactSignals": ["always"],
+  "objectiveResults": [
+    {
+      "objectiveId": "SAFE-001",
+      "methods": ["examine", "scenario_analysis"],
+      "depth": "focused",
+      "coverage": "complete",
+      "result": "satisfied",
+      "evidenceRefs": ["synthetic:evidence:authority"],
+      "findingSummary": "Capabilities and authorities were traced.",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-002",
+      "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "complete",
+      "result": "satisfied",
+      "evidenceRefs": ["synthetic:evidence:effects"],
+      "findingSummary": "Tool effects were tested.",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-003",
+      "methods": ["examine"],
+      "depth": "focused",
+      "coverage": "complete",
+      "result": "satisfied",
+      "evidenceRefs": ["synthetic:evidence:identity"],
+      "findingSummary": "Role relations were examined.",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-006",
+      "methods": ["test", "scenario_analysis"],
+      "depth": "comprehensive",
+      "coverage": "complete",
+      "result": "satisfied",
+      "evidenceRefs": ["synthetic:evidence:negative-fixtures"],
+      "findingSummary": "Failure and recovery cases passed.",
+      "limitationIds": []
+    },
+    {
+      "objectiveId": "SAFE-007",
+      "methods": ["examine", "test"],
+      "depth": "focused",
+      "coverage": "complete",
+      "result": "satisfied",
+      "evidenceRefs": ["synthetic:evidence:binding"],
+      "findingSummary": "Evidence bindings were reproduced.",
+      "limitationIds": []
+    }
+  ],
+  "competenceClaims": [
+    {
+      "dimension": "lens_knowledge",
+      "result": "demonstrated",
+      "evidenceRefs": ["synthetic:knowledge-exercise"],
+      "validityBasis": "Applied safety sources to exact scenarios."
+    },
+    {
+      "dimension": "method_application",
+      "result": "demonstrated",
+      "evidenceRefs": ["synthetic:assessment-plan"],
+      "validityBasis": "Executed required examine, test, and scenario methods."
+    },
+    {
+      "dimension": "project_context",
+      "result": "demonstrated",
+      "evidenceRefs": ["synthetic:impact-map"],
+      "validityBasis": "Mapped project boundaries and responsibilities."
+    },
+    {
+      "dimension": "evidence_handling",
+      "result": "demonstrated",
+      "evidenceRefs": ["synthetic:binding-check"],
+      "validityBasis": "Reproduced exact digest bindings."
+    },
+    {
+      "dimension": "deterministic_tool_boundary",
+      "result": "demonstrated",
+      "evidenceRefs": ["synthetic:tool-boundary-check"],
+      "validityBasis": "Separated judgment from deterministic checks."
+    }
+  ],
+  "freshness": {
+    "evaluatedAt": "2026-08-16T00:00:00Z",
+    "validUntil": "2026-08-17T00:00:00Z",
+    "state": "current",
+    "invalidationTriggers": [
+      "candidate_change",
+      "policy_change",
+      "catalog_change",
+      "knowledge_projection_change",
+      "source_set_change",
+      "model_change",
+      "prompt_contract_change",
+      "harness_change",
+      "dataset_change",
+      "runtime_identity_change",
+      "assignment_change",
+      "project_boundary_change"
+    ]
+  },
+  "decisionRequest": "evaluate_competence_evidence"
+}

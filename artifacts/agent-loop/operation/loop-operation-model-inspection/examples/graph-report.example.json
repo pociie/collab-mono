@@ -1,0 +1,26 @@
+{
+  "kind": "loop-operation-model-report/v1",
+  "schemaVersion": 1,
+  "operation": "graph_inspect",
+  "outcome": "clear",
+  "authorityEffect": "none",
+  "stateMutationPerformed": false,
+  "runtimeIntegrationAuthorized": false,
+  "targetRevisionRef": "git-object:1111111111111111111111111111111111111111",
+  "candidateFingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tool": { "id": "tool:loop-operation-modeling-cli", "version": "0.1.0" },
+  "result": {
+    "projectionCompleteness": "complete",
+    "documents": [
+      {
+        "id": "planDoc",
+        "imports": [],
+        "symbols": [{ "id": "delivery", "kind": "plan", "documentId": "planDoc" }]
+      }
+    ],
+    "references": [],
+    "diagnostics": [],
+    "affectedDocumentIds": []
+  },
+  "limitations": ["explicit_documents_only", "report_only_candidate"]
+}

@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "private-overlay-preparation/v1",
+  "operation": "prepare",
+  "authority": {
+    "controlStrength": "report_only",
+    "authorityEffect": "none",
+    "acceptedAsEvidence": false,
+    "runtimeAdapterAccepted": false,
+    "disjointLiveWritersEnabled": false
+  },
+  "subject": {
+    "objectiveRevision": "objective-private-overlay-v1",
+    "assignmentRevision": "assignment-private-overlay-v1",
+    "overlayRevision": 1,
+    "criteriaRevision": "criteria-private-overlay-v1",
+    "baseCommit": "2c72ee1ee56e32898d79e7217a4e07f6df08c39e",
+    "baseTree": "aa93a11706d460d8c95d65440ab270f372b0b620"
+  },
+  "bindings": {
+    "pathBindings": [
+      {
+        "baseBlob": null,
+        "baseMode": null,
+        "baseState": "absent",
+        "desiredBlob": "1111111111111111111111111111111111111111",
+        "desiredMode": "100644",
+        "desiredState": "blob",
+        "path": "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json",
+        "role": "write"
+      },
+      {
+        "baseBlob": "03626c286c69d12f70b1e42ac4ff168a7cb079d4",
+        "baseMode": "100644",
+        "baseState": "blob",
+        "desiredBlob": "03626c286c69d12f70b1e42ac4ff168a7cb079d4",
+        "desiredMode": "100644",
+        "desiredState": "blob",
+        "path": "artifacts/loop-architecture/package/shared-worktree-coordination-contract.md",
+        "role": "read"
+      }
+    ],
+    "pathBindingSetDigest": "681e1b2a0a5833dc9ce7e837f1175e590093f1a5d7c6bf0dcc33cc8ee1b23b74",
+    "readSet": ["artifacts/loop-architecture/package/shared-worktree-coordination-contract.md"],
+    "readSetDigest": "eeb2a3dfde5dd2b8892d7b82ee0aecebcfdc6dc0c09bfd88f07fb7cc6314e5b5",
+    "writeSet": [
+      "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json"
+    ],
+    "writeSetDigest": "3c53a10b548325f70136d6642ffcfe87d5daf200addbbf61e5f52aa1392a1df0",
+    "semanticDomains": ["coordination:private-overlay"],
+    "semanticDomainDigest": "1db8c432d2c342f90857a27a1677fe39dad0270110726a3ebd9b3fe438c5cd43",
+    "governingContracts": [
+      {
+        "blob": "03626c286c69d12f70b1e42ac4ff168a7cb079d4",
+        "contentDigest": "2beaf554294005e5abe5e7b13649bec72998859edf1d857beffa721effb2dbbe",
+        "id": "contract:shared-worktree-coordination/v1",
+        "path": "artifacts/loop-architecture/package/shared-worktree-coordination-contract.md"
+      }
+    ],
+    "governingContractSetDigest": "b04c13b80c0aecc11b8d2ea8b8c2cff615e469083c84018f0e7a1129209d3fcd",
+    "generatedOutputPolicies": [],
+    "generatedOutputPolicyDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "predecessors": [
+      {
+        "evidenceDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "id": "predecessor:accepted-generation-v1",
+        "state": "settled"
+      }
+    ],
+    "predecessorSetDigest": "130fa748ce395c57c76681f8770b040ae2fc12ae90f0bca45deeafbf9b7dd79f",
+    "pathLeases": [
+      {
+        "evidenceDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "id": "lease:overlay-write-set",
+        "state": "released",
+        "writeSetDigest": "3c53a10b548325f70136d6642ffcfe87d5daf200addbbf61e5f52aa1392a1df0"
+      }
+    ],
+    "pathLeaseSetDigest": "7b62f6c5c4aae380454288fd496126d68db383a9544194d1fb15bc5de951a72a"
+  },
+  "overlay": {
+    "locator": "overlay:example001",
+    "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "observedDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "state": "frozen",
+    "createdAt": "2026-08-18T00:00:00Z",
+    "observedAt": "2026-08-18T00:05:00Z",
+    "expiresAt": "2026-08-18T01:00:00Z",
+    "maximumLifetimeSeconds": 7200,
+    "materialization": {
+      "mode": "private_scratch_tree",
+      "privateRootRef": "private-root:example001",
+      "privateIndex": false,
+      "privateWritableObjectDirectory": false,
+      "sharedObjectDatabaseReadOnly": true,
+      "liveWorktreeAddressed": false,
+      "boundaryEvidenceComplete": true
+    },
+    "invalidation": {
+      "objectiveSelected": true,
+      "assignmentCurrent": true,
+      "baseCurrent": true,
+      "contractsCurrent": true,
+      "criteriaCurrent": true,
+      "predecessorsCurrent": true,
+      "leasesCurrent": true,
+      "locatorResolvable": true,
+      "unknownEffect": false
+    }
+  },
+  "effects": {
+    "liveCheckout": "unchanged",
+    "liveIndex": "unchanged",
+    "head": "unchanged",
+    "refs": "unchanged",
+    "sharedObjects": "unchanged",
+    "sharedCaches": "unchanged",
+    "undeclaredGeneratedOutputs": "none",
+    "declaredGeneratedOutputsPrivate": true
+  },
+  "wake": { "waiter": null, "events": [] },
+  "reobservation": null,
+  "promotion": {
+    "requested": false,
+    "newGenerationAcquired": false,
+    "previousGeneration": null,
+    "acquiredGeneration": null,
+    "revalidatedUnderGeneration": false,
+    "targetBindingsCurrent": false,
+    "liveMutationObserved": false,
+    "liveCandidateFreezeDigest": null
+  },
+  "review": {
+    "present": false,
+    "reviewerId": null,
+    "preparerId": "agent:overlay-preparer",
+    "integrationOwnerId": "agent:integration-owner",
+    "readOnly": true,
+    "authoredOrRepairedCandidate": false,
+    "subjectDigest": null,
+    "currentSubjectDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "criteriaDigest": "148a6b1b6849364c31cb05db39ce5606b15e3805429b5cda9ca48efb1075262a",
+    "currentCriteriaDigest": "148a6b1b6849364c31cb05db39ce5606b15e3805429b5cda9ca48efb1075262a",
+    "targetRevisionMatches": false,
+    "eligibility": {
+      "authorizedMode": "read_only",
+      "policyDigest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "capabilityDigest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "correlationDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "evidenceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "recordDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "gc": {
+    "requested": false,
+    "terminalState": "not_terminal",
+    "pendingReview": false,
+    "pendingPromotion": false,
+    "pendingRecovery": false,
+    "pendingLegalRetention": false,
+    "predecessorsSettled": true,
+    "locatorOwnerKnown": true,
+    "policyCurrent": true,
+    "outcome": "not_requested",
+    "receiptDigest": null,
+    "resources": {
+      "privateScratch": "retained",
+      "privateIndex": "not_applicable",
+      "privateObjects": "not_applicable",
+      "generatedOutputs": "not_applicable",
+      "waiterReleased": true,
+      "leaseReleased": true,
+      "processesSettled": true,
+      "liveSurfacesUnchanged": true
+    }
+  },
+  "compatibility": {
+    "generationBatonV1Present": true,
+    "overlayEvidenceRequired": true,
+    "overlayEvidencePresent": true,
+    "legacyClassification": "not_applicable"
+  },
+  "correction": {
+    "attempt": 0,
+    "maximumCorrections": 1,
+    "rejectionCount": 0,
+    "failedInvariant": "not_applicable",
+    "failedOperation": "prepare",
+    "evaluatorRevision": "private-overlay-evaluator/v1",
+    "failureFingerprint": null,
+    "priorFailureFingerprint": null,
+    "criteriaUnchanged": true,
+    "originalCandidateImmutable": true
+  },
+  "privacy": {
+    "containsOverlayContent": false,
+    "containsStorageMapping": false,
+    "containsPromptOrTranscript": false,
+    "containsSecret": false,
+    "containsRuntimeHandle": false,
+    "containsAbsoluteLocalPath": false
+  },
+  "evidenceRefs": ["receipt:example-effect-boundary-v1"]
+}

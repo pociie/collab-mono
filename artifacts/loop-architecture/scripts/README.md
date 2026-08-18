@@ -50,9 +50,12 @@ node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
 node artifacts/loop-architecture/scripts/test_check_agent_composition.cjs
 ```
 
-The composition checker verifies complete project profile mapping, fixed and
-loop-local profile coverage, authority modes, delegation budgets, coordinator
-mode, project sources and human gates.
+The composition checker verifies complete project profile mapping; project
+profile lifecycle, evidence, skill, stop, model/cost and reporting fields;
+fixed and loop-local profile coverage; authority modes; delegation budgets;
+coordinator mode; project sources; and human gates. Conditional knowledge,
+dynamic-agent, validator and assurance bundles remain human-reviewed until
+their report-only rules have representative runtime evidence.
 
 Check a dynamic-agent blueprint, its authority narrowing, knowledge binding,
 instruction order, independent validation, lifecycle, and canonical digest:
@@ -218,8 +221,21 @@ python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_
 python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py
 ```
 
-Both checks are narrow and report-only. They validate contract structure and
-boundaries; they do not scan all prose, resolve an adapter, or execute a tool.
+Check a portable external-tool operation binding and its ambient versus exact-
+recipient event boundary:
+
+```sh
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py \
+  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-operation-binding.ambient-notice.example.json
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py \
+  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-operation-binding.targeted-lifecycle.example.json
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py
+```
+
+These checks are narrow and report-only. They validate contract structure,
+ambient non-actionability, exact lifecycle recipients, operation gates,
+authority ceilings and portable privacy boundaries. They do not scan all prose,
+resolve an adapter, route an event, execute a tool or activate an effect.
 
 Check an operational observation snapshot against the common metric catalog:
 

@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.invalid/reviewer-assignment-observation.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "lens",
+    "subject",
+    "catalog",
+    "baseline",
+    "runtime",
+    "provenance",
+    "bindings",
+    "impactSignals",
+    "objectiveExecutions",
+    "relationship",
+    "freshness",
+    "decisionRequest"
+  ],
+  "properties": {
+    "kind": { "const": "reviewer-assignment-observation/v1" },
+    "lens": { "enum": ["safety", "architecture"] },
+    "subject": { "$ref": "#/$defs/subject" },
+    "catalog": { "$ref": "#/$defs/refDigest" },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "lens", "decision"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "lens": { "enum": ["safety", "architecture"] },
+        "decision": {
+          "enum": [
+            "baseline_competence_ready",
+            "baseline_competence_limited",
+            "baseline_competence_insufficient",
+            "baseline_competence_disqualified"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identityRef",
+        "identityObserverRef",
+        "profileRef",
+        "profileDigest",
+        "identityEvidenceRefs"
+      ],
+      "properties": {
+        "identityRef": { "$ref": "#/$defs/ref" },
+        "identityObserverRef": { "$ref": "#/$defs/ref" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
+        "identityEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRef",
+        "taskRef",
+        "dispatchRef",
+        "instructionDigest",
+        "acknowledgementRef",
+        "acknowledgedInstructionDigest",
+        "workerStartRef",
+        "outputRef",
+        "outputDigest",
+        "settlementRef"
+      ],
+      "properties": {
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" },
+        "instructionDigest": { "$ref": "#/$defs/digest" },
+        "acknowledgementRef": { "$ref": "#/$defs/ref" },
+        "acknowledgedInstructionDigest": { "$ref": "#/$defs/digest" },
+        "workerStartRef": { "$ref": "#/$defs/ref" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "outputDigest": { "$ref": "#/$defs/digest" },
+        "settlementRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelRef", "promptContract", "sourceSet", "harness", "dataset"],
+      "properties": {
+        "modelRef": { "$ref": "#/$defs/ref" },
+        "promptContract": { "$ref": "#/$defs/refDigest" },
+        "sourceSet": { "$ref": "#/$defs/refDigest" },
+        "harness": { "$ref": "#/$defs/refDigest" },
+        "dataset": { "$ref": "#/$defs/refDigest" }
+      }
+    },
+    "impactSignals": { "$ref": "#/$defs/refs" },
+    "objectiveExecutions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectiveId",
+          "methods",
+          "depth",
+          "coverage",
+          "scenarioSummary",
+          "scenarioRefs",
+          "evidenceRefs",
+          "observedResultRef",
+          "result",
+          "limitationIds"
+        ],
+        "properties": {
+          "objectiveId": { "type": "string", "pattern": "^(SAFE|ARCH)-[0-9]{3}$" },
+          "methods": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["examine", "interview", "test", "scenario_analysis"] }
+          },
+          "depth": { "type": "string", "minLength": 1 },
+          "coverage": { "type": "string", "minLength": 1 },
+          "scenarioSummary": { "type": "string", "minLength": 1 },
+          "scenarioRefs": { "$ref": "#/$defs/refs" },
+          "evidenceRefs": { "$ref": "#/$defs/refs" },
+          "observedResultRef": { "$ref": "#/$defs/ref" },
+          "result": { "enum": ["satisfied", "limited", "failed", "unknown"] },
+          "limitationIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relationToImplementer",
+        "candidateMutation",
+        "candidateAuthorship",
+        "priorImplementationParticipation",
+        "incentiveConflict",
+        "recusalState",
+        "observerRef",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "relationToImplementer": { "enum": ["separate", "same", "unknown"] },
+        "candidateMutation": { "enum": ["none", "contributed", "unknown"] },
+        "candidateAuthorship": { "enum": ["none", "contributed", "unknown"] },
+        "priorImplementationParticipation": { "enum": ["none", "contributed", "unknown"] },
+        "incentiveConflict": { "enum": ["none_observed", "present", "unknown"] },
+        "recusalState": {
+          "enum": ["not_required", "resolved", "recused", "unresolved", "unknown"]
+        },
+        "observerRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "observedAt", "validUntil"],
+      "properties": {
+        "state": { "enum": ["current", "stale", "unknown"] },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "validUntil": { "type": "string", "format": "date-time" }
+      }
+    },
+    "decisionRequest": { "const": "evaluate_assignment_observation" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": { "ref": { "$ref": "#/$defs/ref" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "policyDigest", "evidenceBundleDigest"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "evidenceBundleDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

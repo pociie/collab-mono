@@ -47,6 +47,7 @@ artifacts/loop-architecture/
     agent-composition-governance.md
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
+    workflow-loop-agent-responsibility-governance.md
     ai-execution-governance.md
     ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
@@ -76,8 +77,14 @@ artifacts/loop-architecture/
     worktree-lifecycle-recovery-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
+    agent-review-architecture-contract/
+      schemas/review-investigation-resolution.schema.json
+      scripts/check_review_investigation_resolution.cjs
+      scripts/compute_review_candidate_fingerprint.cjs
+    six-mode-offline-evaluation-contract/
     agent-capability-package/
     agent-composition-binding-contract.md
+    assurance-agent-authority-contract/
     dynamic-agent-composition-contract/
     dynamic-loop-composition-contract/
     runtime-artifact-bundle-contract/
@@ -94,8 +101,13 @@ artifacts/loop-architecture/
     github-work-item-contract/
     knowledge-context-contract/
     instruction-execution-admission-contract/
+    ai-execution-mode-transition-contract/
     work-objective-change-contract/
     tool-adapter-contract/
+      schemas/external-tool-operation-binding.schema.json
+      examples/external-tool-operation-binding.ambient-notice.example.json
+      examples/external-tool-operation-binding.targeted-lifecycle.example.json
+      scripts/check_external_tool_operation_binding.py
     operational-observability-contract/
     engineering-ubiquitous-language-vocabulary.json
   lifecycle/
@@ -165,6 +177,10 @@ For ordinary loop operation:
    discovery, or improvement metrics before execution.
 6. [Agent Composition Governance](./core/agent-composition-governance.md) when
    a loop needs reusable role profiles, skill binding, or role promotion rules.
+   Use
+   [Workflow, Loop, And Agent Responsibility Governance](./core/workflow-loop-agent-responsibility-governance.md)
+   when control flow, lifecycle, reusable responsibility, runtime assignment,
+   validation, acceptance, integration, or settlement could be conflated.
 7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
    when framework defaults, project profiles, loop-local agents and user
    runtime selection must resolve into one authority-bounded composition.
@@ -228,8 +244,9 @@ For ordinary loop operation:
     when common loop, runtime, provider, worktree, agent, task, and evidence
     terms must be defined or mapped consistently.
 23. [Tool Integration Governance](./core/tool-integration-governance.md) when an
-    external tool adapter or necessary procedural extension must be selected
-    without coupling common policy to a provider.
+    external tool adapter or necessary procedural extension must be selected,
+    or tool use, provider-owned instructions, operation effects and event
+    recipients must be separated without coupling common policy to a provider.
 24. [Agent And Loop Extraction Governance](./core/agent-loop-extraction-governance.md)
     when repeated Run and worktree evidence may justify a reusable profile,
     loop, or skill.
@@ -265,6 +282,20 @@ For creating or reviewing a context-specific loop package:
 6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
    when a loop resolves framework, project, local and user configuration into
    provider-neutral responsibility and authority bindings.
+   Use the
+   [Agent Review Architecture Contract](./package/agent-review-architecture-contract/README.md)
+   when a loop must select the smallest viable deterministic, single-reviewer,
+   multi-lens, evaluator-optimizer, quorum, or qualified-assurance structure
+   while keeping recommendation, acceptance, integration and settlement
+   separate. Use its `review-investigation-resolution/v1` companion when a
+   reviewer must turn an actionable finding into reproducible evidence, causal
+   analysis, solution alternatives, an owner-bound recommendation, acceptance
+   tests, and a distinct revalidation handoff without becoming the writer or
+   approval authority.
+   Use the
+   [Six-Mode Offline Evaluation Contract](./package/six-mode-offline-evaluation-contract/README.md)
+   when accepted routing and review contracts need sanitized deterministic
+   corpus coverage, a runtime-path fence, and explicitly non-runtime metrics.
    Use the
    [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
    when registered profiles do not cover one bounded responsibility and the
@@ -335,7 +366,9 @@ For creating or reviewing a context-specific loop package:
     across affected assignments before dependent fan-in.
 22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
-    narrowly justified procedural escape from a declarative model.
+    narrowly justified procedural escape from a declarative model, and when an
+    ambient notice or exact-recipient instruction/lifecycle effect needs a
+    portable `external-tool-operation-binding/v1`.
 23. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
@@ -347,6 +380,10 @@ For creating or reviewing a context-specific loop package:
     creating runtime authority. Version 2 composes the exact orchestration
     capability probe and runtime-convergence report; it does not duplicate or
     mutate their lifecycle facts.
+25. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
+    when a selected operating shape changes and the current revision,
+    canonical primary-ladder path or session branch, guards, effect boundary,
+    and observed state must remain distinct without deployment semantics.
 
 For managing loop packages over time:
 

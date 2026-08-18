@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "phase-topology-reference/v1",
+  "sourceRef": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_transition_record_report.py",
+  "sourceSha256": "f6fa021fc5b6955918033c2d679ee7113b559e6b28fb0e390e09f2f125f3c522",
+  "states": [
+    "planned",
+    "ready",
+    "executing",
+    "candidate",
+    "validating",
+    "accepted",
+    "integrated",
+    "blocked_external",
+    "replan_required",
+    "completed",
+    "superseded"
+  ],
+  "transitions": [
+    ["planned", "ready"],
+    ["ready", "executing"],
+    ["executing", "candidate"],
+    ["executing", "blocked_external"],
+    ["executing", "replan_required"],
+    ["candidate", "validating"],
+    ["validating", "accepted"],
+    ["validating", "executing"],
+    ["validating", "blocked_external"],
+    ["validating", "replan_required"],
+    ["accepted", "integrated"],
+    ["accepted", "completed"],
+    ["accepted", "replan_required"],
+    ["integrated", "completed"],
+    ["blocked_external", "ready"],
+    ["blocked_external", "executing"],
+    ["blocked_external", "replan_required"],
+    ["replan_required", "superseded"]
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "kind": "agent-review-architecture/v1",
+  "schemaVersion": 1,
+  "architectureId": "agent-review:multi-lens-example",
+  "revision": "revision:1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "reportOnly": true,
+  "subject": {
+    "objective": "Review one immutable loop architecture candidate across evidence quality and architecture boundaries.",
+    "phaseRef": "phase:review-candidate",
+    "riskClass": "high",
+    "candidateOwnerRef": "owner:candidate",
+    "candidateRef": "candidate:commit-tree-policy-evidence",
+    "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "candidateBindingPolicy": "exact_before_activation",
+    "policyDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "evidenceBundleDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "rubricSetDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "policyRefs": ["policy:loop-architecture"],
+    "evidenceRefs": ["evidence:candidate-bundle"]
+  },
+  "selection": {
+    "executionMode": "orchestration",
+    "reviewMode": "multi_lens_review",
+    "primaryPattern": "fan_out_fan_in",
+    "nestedPatterns": [],
+    "executionWrapperPatterns": [],
+    "reviewerSelectionEvidenceRef": null,
+    "activationSignals": ["multiple_independent_lenses", "material_architecture_change"],
+    "simplestBaseline": "Deterministic contract and link checks run before any model-backed review.",
+    "selectedReason": "Evidence provenance and architecture fitness require distinct rubrics and outputs before one lossless synthesis.",
+    "rejectedCandidates": [
+      {
+        "reviewMode": "single_independent_reviewer",
+        "reason": "One reviewer would combine two material lenses and obscure coverage and dissent."
+      },
+      {
+        "reviewMode": "panel_quorum",
+        "reason": "The decision needs complete lens evidence rather than a vote threshold."
+      }
+    ]
+  },
+  "reviewContract": {
+    "rubricRefs": ["rubric:evidence-quality", "rubric:architecture-fitness"],
+    "requiredEvidenceRefs": ["evidence:candidate-bundle", "evidence:validation-results"],
+    "reviewerBindings": [
+      {
+        "bindingId": "binding:source-evidence-reviewer",
+        "reviewerOwnerRef": "owner:source-evidence-reviewer",
+        "lens": "source_evidence",
+        "responsibilityClass": "validator",
+        "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+        "dynamicBlueprintRef": null,
+        "outputContract": "source-evidence-review-report",
+        "outputArtifactRef": "artifact:review/source-evidence",
+        "authorityMode": "independent_validation",
+        "modelBacked": true,
+        "promptEngineeringContractRef": "prompt-contract:source-evidence-review",
+        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance", "owner:integration"],
+        "correlationPolicy": "disclose_and_limit",
+        "correlationEvidenceRefs": ["correlation:model-prompt-source/source-evidence"],
+        "mayMutateCandidate": false
+      },
+      {
+        "bindingId": "binding:quality-reviewer",
+        "reviewerOwnerRef": "owner:architecture-quality-reviewer",
+        "lens": "architecture_quality",
+        "responsibilityClass": "validator",
+        "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+        "dynamicBlueprintRef": null,
+        "outputContract": "quality-review-report",
+        "outputArtifactRef": "artifact:review/architecture-quality",
+        "authorityMode": "independent_validation",
+        "modelBacked": true,
+        "promptEngineeringContractRef": "prompt-contract:architecture-quality-review",
+        "independentFromRefs": ["owner:candidate", "owner:phase-acceptance", "owner:integration"],
+        "correlationPolicy": "disclose_and_limit",
+        "correlationEvidenceRefs": ["correlation:model-prompt-source/architecture-quality"],
+        "mayMutateCandidate": false
+      }
+    ],
+    "correlationMatrixRef": "artifact:review/correlation-matrix",
+    "aggregation": {
+      "rule": "all_inputs_required",
+      "conflictPolicy": "stop_for_owner",
+      "synthesisOwnerRef": "owner:review-synthesis",
+      "requiredInputPolicy": "all_lenses",
+      "dissentRetention": true,
+      "quorumPolicy": null
+    }
+  },
+  "correction": {
+    "enabled": false,
+    "maxRounds": 0,
+    "maxSameFingerprint": 2,
+    "repeatedFingerprintPolicy": "stop_replan_or_hitl",
+    "feedbackReturnRef": "owner:candidate",
+    "candidateMutationOwnerRef": "owner:candidate",
+    "newRevisionRequired": true,
+    "reviewerMutationAllowed": false
+  },
+  "decisionBoundary": {
+    "reviewOutputEffect": "recommendation_only",
+    "acceptanceOwnerRef": "owner:phase-acceptance",
+    "acceptanceContractRef": "contract:phase-acceptance",
+    "integrationOwnerRef": "owner:integration",
+    "integrationContractRef": "contract:slice-delivery"
+  },
+  "assurance": {
+    "required": false,
+    "competenceContractRefs": [],
+    "authorityContractRefs": [],
+    "transitionContractRefs": []
+  },
+  "runtimePolicy": {
+    "executionSurface": "codex_subagent",
+    "executionSurfaceCapabilityRef": "capability-probe:codex-subagent/review-v1",
+    "queueCapacity": 2,
+    "maxConcurrentReviewers": 2,
+    "fanInTimeoutSeconds": 900,
+    "contextRequestLimit": 1,
+    "unavailableReviewerPolicy": "stop",
+    "partialCompletionPolicy": "retain_and_stop",
+    "costEnvelopeRef": "cost-envelope:independent-review"
+  },
+  "lifecycle": {
+    "entryConditions": ["candidate_frozen", "reviewers_bound", "preflight_accepted"],
+    "invalidationTriggers": [
+      "candidate_drift",
+      "rubric_drift",
+      "assignment_drift",
+      "correlation_drift"
+    ],
+    "stopConditions": [
+      "missing_required_lens",
+      "candidate_mutation",
+      "unknown_correlation",
+      "retry_exhausted"
+    ],
+    "settlementRef": "artifacts/loop-architecture/hooks/worktree-settlement.md"
+  },
+  "observability": {
+    "workflowPatternContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
+    "workflowPatternContractDigest": "sha256:28478dc1dac629d38f226487ed91134d174df05eec3ab19d62e496f1706c7100",
+    "operationalObservationContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
+    "operationalObservationContractDigest": "sha256:391e195c609bf947324f193e68b57ed185ba5c1e19d7c48ec615b46dc77a2acc",
+    "requiredMetricIds": [
+      "coordination.review_queue_depth",
+      "coordination.fan_in_wait_seconds",
+      "quality.first_pass_validation_ratio",
+      "quality.acceptance_evidence_coverage_ratio",
+      "quality.rework_amplification_ratio",
+      "flow.accepted_output_cycle_seconds",
+      "coordination.pattern_activation_ratio",
+      "coordination.completion_delivery_acceptance_ratio",
+      "quality.pattern_selection_evidence_coverage_ratio",
+      "quality.pattern_output_contract_coverage_ratio",
+      "quality.pattern_accepted_outcome_ratio",
+      "quality.pattern_convergence_ratio",
+      "quality.pattern_join_coverage_ratio",
+      "cost.accepted_criterion_token_count"
+    ],
+    "requiredJoinRefs": [
+      "taskAcceptance",
+      "acceptanceContribution",
+      "contributionDelivery",
+      "deliverySettlement"
+    ],
+    "calibrationRefs": ["calibration:finding-disposition", "calibration:escaped-defect-review"]
+  },
+  "privacy": {
+    "artifactRoot": ".collab/artifacts/<work-id>/<run-id>/reviews/",
+    "prohibitedPayloads": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "runtime_handle"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:52a687a9459c72a0bd6a1202c2c9a24851e1f09f5f8f4a41aecea183f9c0d588"
+  }
+}

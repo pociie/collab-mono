@@ -464,6 +464,17 @@ function validateCatalogs(catalogs) {
   if (modes.operationCatalogRef !== operationCatalogRef) {
     issues.push(`mode catalog operationCatalogRef must resolve to ${operationCatalogRef}`);
   }
+  const transitionContractRef =
+    'artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md';
+  if (modes.transitionContractRef !== transitionContractRef) {
+    issues.push(`mode catalog transitionContractRef must resolve to ${transitionContractRef}`);
+  }
+  if (operations.transitionContractRef !== transitionContractRef) {
+    issues.push(`mode operation transitionContractRef must resolve to ${transitionContractRef}`);
+  }
+  if (!fs.existsSync(path.resolve(REPOSITORY_ROOT, transitionContractRef))) {
+    issues.push(`mode transition contract does not resolve: ${transitionContractRef}`);
+  }
 
   const expectedSourceCatalogRefs = {
     modes: 'artifacts/loop-architecture/package/ai-execution-mode-catalog.json',
@@ -924,10 +935,16 @@ function validateCatalogs(catalogs) {
       'orchestration',
     ]) ||
     transitionPolicy.adjacentPromotionOnly !== true ||
-    transitionPolicy.sessionControlSeparateBranch !== true
+    transitionPolicy.transitionTargetSemantics !== 'reassessment_candidates_not_atomic_edges' ||
+    transitionPolicy.primaryPathPolicy !== 'canonical_adjacent_boundary_path' ||
+    transitionPolicy.revisionFenceRequired !== true ||
+    transitionPolicy.demotionRequiresResourceSettlement !== true ||
+    transitionPolicy.requestedObservedReconciliationRequired !== true ||
+    transitionPolicy.sessionControlSeparateBranch !== true ||
+    transitionPolicy.sessionResumePolicy !== 'resume_saved_primary_then_reclassify'
   ) {
     issues.push(
-      'mode operation transition policy must preserve the adjacent primary ladder and session branch',
+      'mode operation transition policy must preserve candidate-target semantics, canonical adjacent paths, revision fencing, settlement, reconciliation, and the saved-primary session branch',
     );
   }
   for (const hookRef of [

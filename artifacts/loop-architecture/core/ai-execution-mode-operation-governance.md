@@ -140,6 +140,35 @@ bind those projections. An empty chain is valid only for same-projection
 `pre_execution` with an explicit not-applicable predecessor. Roadmap plan
 revision is not a phase-projection comparison field.
 
+## Mode Transition And Promotion
+
+Mode selection and mode transition are separate decisions. Selection answers
+which structural shape the normalized facts require. Transition answers
+whether the current revision may move to that selected shape and, after a
+separately authorized effect, whether the new shape was observed.
+
+Use the report-only
+[AI Execution Mode Transition Contract](../package/ai-execution-mode-transition-contract/README.md)
+for this boundary. Its primary ladder is:
+
+```text
+communication -> investigation -> single_task -> loop -> orchestration
+```
+
+Promotion records every adjacent boundary even when one macrostep requests a
+farther target. The intermediate vertices are evidence boundaries, not claims
+that useful work executed in every mode. Demotion records the reverse path and
+requires affected resources to settle. `session_control` is an orthogonal
+suspend/resume branch and returns to the saved primary mode before a separate
+reclassification.
+
+The catalog field `transitionTargets` lists possible reassessment candidates;
+it is not an atomic executable-edge list. Every transition binds expected and
+observed source revisions, rejects stale requests, and keeps requested,
+selected, effected and observed state distinct. The checker remains
+`report_only`, has `authorityEffect: none`, and cannot select or effect a live
+mode.
+
 ## Mode Profiles
 
 ### Communication
@@ -319,7 +348,9 @@ communication -> investigation -> single_task -> loop -> orchestration
 
 Active promotion is adjacent so that each newly required context, capability,
 budget, and evidence boundary is evaluated. `session_control` is a separate
-branch that suspends and later resumes a named primary mode.
+branch that suspends and later resumes a named primary mode. Materialize the
+canonical path and revision fence through the mode-transition contract before
+any separately authorized mode effect.
 
 When a new instruction arrives during active work:
 
@@ -376,9 +407,9 @@ multi-agent pattern while the consumer runtime profile lacks
 promote to an operating shape whose effective capability policy supports it;
 never infer activation from catalog compatibility.
 
-Promotion to enforcement requires shadow comparisons, false-positive review,
-runtime parity for every enforced field, an owner decision, migration, and a
-rollback path.
+Promotion of an operating shape is not promotion of a report-only checker to
+runtime enforcement. Enforcement remains a separately owned lifecycle and is
+outside this transition contract.
 
 ## Stop Conditions
 

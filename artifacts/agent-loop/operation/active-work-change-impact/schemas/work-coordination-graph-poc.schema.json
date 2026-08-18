@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-coordination-graph-poc.schema.json",
+  "title": "Work Coordination Graph POC Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "sourcePacketDigest",
+    "expectedTargetHead",
+    "observedTargetHead",
+    "expectedContractDigest",
+    "observedContractDigest",
+    "eventCursor",
+    "nodes",
+    "precedenceEdges",
+    "conflictGroups",
+    "propagationEdges",
+    "focusNodeIds",
+    "objectiveNodeIds",
+    "candidateNodeIds",
+    "candidateCapacity",
+    "pairwiseProjectionLimit",
+    "convergence"
+  ],
+  "properties": {
+    "kind": { "const": "work-coordination-graph-poc/v1" },
+    "sourcePacketDigest": { "$ref": "#/$defs/digest" },
+    "expectedTargetHead": { "$ref": "#/$defs/commitId" },
+    "observedTargetHead": { "$ref": "#/$defs/commitId" },
+    "expectedContractDigest": { "$ref": "#/$defs/digest" },
+    "observedContractDigest": { "$ref": "#/$defs/digest" },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "nodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "precedenceEdges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/precedenceEdge" }
+    },
+    "conflictGroups": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/conflictGroup" }
+    },
+    "propagationEdges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/propagationEdge" }
+    },
+    "focusNodeIds": { "$ref": "#/$defs/idSet" },
+    "objectiveNodeIds": { "$ref": "#/$defs/idSet" },
+    "candidateNodeIds": { "$ref": "#/$defs/idSet" },
+    "candidateCapacity": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "pairwiseProjectionLimit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "convergence": { "$ref": "#/$defs/convergence" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,255}$"
+    },
+    "idSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commitId": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]+$"
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "state"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": ["work", "objective", "coordinator", "session", "effect"]
+        },
+        "state": {
+          "enum": ["planned", "active", "completed", "withdrawn", "unknown"]
+        }
+      }
+    },
+    "precedenceEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sourceNodeId", "targetNodeId"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "sourceNodeId": { "$ref": "#/$defs/id" },
+        "targetNodeId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "conflictGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "memberNodeIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": {
+          "enum": [
+            "write_path",
+            "read_write_path",
+            "write_semantic_domain",
+            "read_write_domain",
+            "mutable_resource",
+            "generated_output",
+            "authority",
+            "target",
+            "objective"
+          ]
+        },
+        "memberNodeIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "propagationEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "sourceNodeId", "targetNodeId"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["advertise", "replace", "withdraw"] },
+        "sourceNodeId": { "$ref": "#/$defs/id" },
+        "targetNodeId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentWorkItemIds",
+        "terminalWorkItemIds",
+        "requiredAcknowledgementIds",
+        "acknowledgedIds",
+        "obsoleteAssignmentIds",
+        "withdrawnAssignmentIds",
+        "requiredEffectIds",
+        "settledEffectIds",
+        "intendedStateDigest",
+        "observedStateDigest"
+      ],
+      "properties": {
+        "currentWorkItemIds": { "$ref": "#/$defs/idSet" },
+        "terminalWorkItemIds": { "$ref": "#/$defs/idSet" },
+        "requiredAcknowledgementIds": { "$ref": "#/$defs/idSet" },
+        "acknowledgedIds": { "$ref": "#/$defs/idSet" },
+        "obsoleteAssignmentIds": { "$ref": "#/$defs/idSet" },
+        "withdrawnAssignmentIds": { "$ref": "#/$defs/idSet" },
+        "requiredEffectIds": { "$ref": "#/$defs/idSet" },
+        "settledEffectIds": { "$ref": "#/$defs/idSet" },
+        "intendedStateDigest": { "$ref": "#/$defs/digest" },
+        "observedStateDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
