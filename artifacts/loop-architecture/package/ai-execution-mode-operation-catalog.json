@@ -114,7 +114,11 @@
       "id": "read_only_validation",
       "effectClass": "read_only",
       "capabilityIds": ["validation_execute"],
-      "toolProfileRefs": ["knowledge:tool:git", "knowledge:tool:codex-cli"]
+      "toolProfileRefs": [
+        "knowledge:tool:git",
+        "knowledge:tool:codex-cli",
+        "knowledge:tool:loop-operation-modeling-cli"
+      ]
     },
     {
       "id": "bounded_local_execution",

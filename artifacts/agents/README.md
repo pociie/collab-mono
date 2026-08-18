@@ -54,6 +54,15 @@ project profile by framework responsibility and default authority. A loop must
 still supply its own outcome, activation, decision scopes, non-authority,
 delegation budget, validator and escalation triggers.
 
+Every mapped project profile declares the core responsibility contract from
+the [Agent Role Profile Contract](../loop-architecture/package/agent-role-profile-contract.md):
+lifecycle owner, review and retirement triggers, one purpose and output,
+evidence, skills, stops, provider-neutral model/cost bounds, and reporting.
+Roles that select reusable knowledge, author dynamic blueprints, validate
+material output, issue qualification, or accept bounded risk also require the
+complete conditional bundle for that behavior. The report-only composition
+checker audits core shape; it does not activate a profile or grant authority.
+
 ## Use From Agent Loops
 
 An agent loop names only the project packages it needs in `projectSources` and
@@ -121,3 +130,6 @@ risk-acceptance effect.
 - Do not create a dynamic agent from an ad hoc prompt; record a coverage gap,
   inherited archetype, narrowed authority, Projection binding, independent
   validator, and expiry in a versioned blueprint.
+- Do not let a profile absorb Workflow control flow, Loop lifecycle, runtime
+  assignment, independent acceptance, integration, or settlement merely to
+  make one role appear end-to-end.

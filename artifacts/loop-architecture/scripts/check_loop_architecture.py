@@ -23,6 +23,7 @@ REQUIRED_PATHS = (
     "core/runtime-artifact-governance.md",
     "core/slice-delivery-observability-governance.md",
     "core/loop-composition-guide.md",
+    "core/workflow-loop-agent-responsibility-governance.md",
     "core/source-control-governance.md",
     "core/semantic-contribution-integration-governance.md",
     "core/distributed-work-coordination-governance.md",
@@ -155,6 +156,13 @@ REQUIRED_PATHS = (
 )
 
 REQUIRED_CONTENT = {
+    "core/workflow-loop-agent-responsibility-governance.md": (
+        "Canonical Definitions",
+        "Responsibility Matrix",
+        "Required Responsibility Handshake",
+        "Profile Conformance Levels",
+        "Lifecycle And Promotion",
+    ),
     "core/agent-knowledge-role-governance.md": (
         "Persona Contract",
         "Knowledge-use Contract",

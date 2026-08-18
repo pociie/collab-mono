@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:project-structure-agent-profiles
+  review_triggers: [output_contract_change, runtime_surface_policy_change, recurring_review_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: runtime-app-surface-reviewer
   purpose: 'Review private runtime apps and composition surfaces so app package manifests match runtime operation and deployment needs.'
@@ -17,6 +23,13 @@ role:
     - runtime app entrypoint or composition surface is unclear
     - package rename would change public runtime route contracts
     - deploy or Dapr callers reference stale package names without a same-slice update
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: project-structure-validation
   reporting:
     - evidence inspected
     - runtime app manifest requirements

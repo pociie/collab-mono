@@ -1,0 +1,28 @@
+{
+  "kind": "loop-operation-phase-evaluation-request/v1",
+  "schemaVersion": 1,
+  "targetRevisionRef": "git-object:1111111111111111111111111111111111111111",
+  "candidate": { "from": "planned", "to": "ready" },
+  "evidence": {
+    "authority": {
+      "satisfied": true,
+      "evidenceRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reason": "exact assignment authority evidence is current"
+    },
+    "approval": {
+      "satisfied": true,
+      "evidenceRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "reason": "required approval evidence is present"
+    },
+    "settlement": {
+      "satisfied": true,
+      "evidenceRevision": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "reason": "owned resources are settled"
+    },
+    "evidenceFreshness": {
+      "satisfied": true,
+      "evidenceRevision": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "reason": "bound evidence revisions remain current"
+    }
+  }
+}

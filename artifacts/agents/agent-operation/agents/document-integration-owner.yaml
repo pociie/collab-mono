@@ -1,3 +1,10 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    [output_contract_change, publication_boundary_change, recurring_integration_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: document-integration-owner
   purpose: 'Publish an accepted assignment-owned document revision into exact source-controlled targets without changing its content.'
@@ -18,6 +25,13 @@ role:
     - publication needs a content edit or an undeclared target
     - temporary materialization, digest verification, or post-publication validation fails
     - staging contains paths outside the accepted publication intent
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 1
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: bounded-document-integration
   reporting:
     - publication intent and accepted handoff refs
     - target claim and base-digest result

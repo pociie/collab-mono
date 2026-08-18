@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-rubric-source-bundle.schema.json",
+  "title": "Engineering Rubric Source Bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "bundleId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "sources",
+    "privacy",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-rubric-source-bundle/v1" },
+    "schemaVersion": { "const": 1 },
+    "bundleId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceRef",
+          "valueClass",
+          "freshness",
+          "applicability",
+          "supportsCriterionIds",
+          "evidenceRoles",
+          "sanitized",
+          "authorityEffect"
+        ],
+        "properties": {
+          "sourceRef": { "$ref": "#/$defs/ref" },
+          "valueClass": { "enum": ["observed", "provided", "unavailable"] },
+          "freshness": { "enum": ["current", "stale", "unknown"] },
+          "applicability": { "enum": ["applicable", "not_applicable", "uncertain"] },
+          "supportsCriterionIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/id" }
+          },
+          "evidenceRoles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": ["criterion", "claim", "coverage", "independent_validation"]
+            }
+          },
+          "sanitized": { "const": true },
+          "authorityEffect": { "const": "none" }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rawContentStored", "identitiesStored", "runtimeHandlesStored"],
+      "properties": {
+        "rawContentStored": { "const": false },
+        "identitiesStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:work-area-agent-profiles
+  review_triggers: [output_contract_change, work_area_boundary_change, recurring_delivery_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: front
   purpose: 'Implement one bounded frontend source slice using current UI and design contracts.'

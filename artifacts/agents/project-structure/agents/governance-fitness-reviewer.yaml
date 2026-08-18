@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:project-structure-agent-profiles
+  review_triggers: [output_contract_change, fitness_policy_change, recurring_false_positive]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: governance-fitness-reviewer
   purpose: 'Review package manifest, naming, script surface, public import, and export fitness rules before accepted package contracts become strict governance.'
@@ -17,6 +23,13 @@ role:
     - proposed strict rule catches generated or historical evidence
     - rule failure message cannot name the package role contract being enforced
     - current accepted repository state does not pass the focused rule
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: project-structure-validation
   reporting:
     - evidence inspected
     - accepted fitness hardening findings

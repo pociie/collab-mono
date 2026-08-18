@@ -151,6 +151,13 @@
       "defaultOutputContract": "skill-routing-report"
     },
     {
+      "agentId": "loop-operation-model-inspector",
+      "profileRef": "artifacts/agents/agent-operation/agents/loop-operation-model-inspector.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "loop-operation-model-report/v1"
+    },
+    {
       "agentId": "migration-compatibility-reviewer",
       "profileRef": "artifacts/agents/engineering/agents/migration-compatibility-reviewer.yaml",
       "responsibilityClass": "validator",

@@ -1,0 +1,167 @@
+schema: harness-loop/v1
+id: loop-operation-model-inspection
+status: report_only
+
+planMatching:
+  pathHints:
+    - apps/tools/loop-operation-modeling
+    - artifacts/loop-architecture
+    - artifacts/agent-loop/operation
+  titleHints:
+    - Loop Operation Modeling
+    - Operation Document Graph
+    - Phase Candidate Evaluation
+    - Langium XState CLI
+  sourceSectionHints:
+    - Document Graph
+    - Phase Candidate
+    - Validation
+    - CLI
+
+frameworkRefs:
+  - artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  - artifacts/loop-architecture/package/agent-composition-binding-contract.md
+  - artifacts/loop-architecture/package/tool-adapter-contract/README.md
+  - artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/loop-operation-model-inspection/loop-operation-model-inspection-governance-structure.md
+  skill: artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: loop-operation-model-inspection-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: loop-operation-model-inspection-settled
+      outputContract: loop-operation-model-inspection-synthesis
+      decisionScopes: [pre_route_binding, capability_resolution, report_routing, settlement]
+      nonAuthority:
+        [source_write, phase_transition, authority_grant, approval, acceptance, integration_commit]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 2, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [route_unresolved, capability_unproven, target_drift, output_invalid, settlement_unknown]
+    - agentId: loop-operation-model-inspector
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/loop-operation-model-inspector.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: exact-loop-operation-candidate-inspected
+      outputContract: loop-operation-model-report/v1
+      parentAgentId: loop-operation-model-inspection-coordinator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [document_graph_inspection, affected_candidate_query, phase_candidate_evaluation]
+      nonAuthority:
+        [source_write, phase_transition, authority_grant, approval, acceptance, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [capability_unproven, target_drift, invalid_input, invalid_output]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: loop-operation-model-report-independently-validated
+      outputContract: quality-review-report
+      parentAgentId: loop-operation-model-inspection-coordinator
+      decisionScopes: [report_contract, reproducibility, privacy, residual_risk]
+      nonAuthority: [source_change, candidate_acceptance, phase_transition, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [candidate_changed, report_invalid, privacy_failure, critical_finding]
+    - agentId: document-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/document-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-portable-report-handed-off
+      outputContract: shared-document-publication-report
+      parentAgentId: loop-operation-model-inspection-coordinator
+      decisionScopes: [portable_report_integrity, report_handoff, source_package_settlement]
+      nonAuthority:
+        [candidate_mutation, phase_transition, candidate_acceptance, source_commit, runtime_integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [report_unvalidated, source_path_present, target_drift, settlement_unknown]
+  humanGates:
+    [authority_expansion, public_contract_break, product_direction, unresolved_user_intent]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: conditional
+  profileDetail: inferred
+  preferredPatterns: [pipeline, generator_validator]
+
+selection:
+  routeFirst: true
+  eligibleModes: [investigation, single_task, loop, orchestration]
+  ineligibleModes: [communication, session_control]
+  requiredSignals:
+    - explicit_operation_document_graph_question
+    - explicit_phase_candidate_question
+  fallback: report_capability_gap
+
+tooling:
+  knowledgeRef: knowledge:tool:loop-operation-modeling-cli
+  adapterManifestRef: artifacts/agent-loop/operation/loop-operation-model-inspection/tool-adapter-manifest.json
+  requiredCapabilities: [artifact_read, validation_execute]
+  effectClass: read_only
+  exactTargetRequired: true
+  rawOutputRetention: none
+  runtimeIntegrationAuthorized: false
+
+workflow:
+  stages:
+    - pre_route
+    - context_and_target_binding
+    - capability_admission
+    - report_only_inspection
+    - independent_validation
+    - portable_handoff
+    - settlement
+  activationEvidence:
+    - exact mode decision and target revision
+    - current tool profile and adapter manifest
+    - prepared executable capability report
+    - inspector assignment with bounded inputs
+  completionEvidence:
+    - portable loop-operation-model-report/v1
+    - independent validation bound to the same fingerprint
+    - handoff or explicit rejection
+    - resource and generated-output settlement
+
+outputs:
+  expected:
+    - routing and capability decision
+    - portable model report or typed capability gap
+    - independent quality review
+    - accepted, rejected, deferred, and unresolved disposition
+    - settlement and invalidation triggers
+
+guardrails:
+  - no_workspace_discovery
+  - no_read_only_auto_build
+  - no_absolute_paths_in_portable_output
+  - no_framework_authority_or_acceptance
+  - no_phase_state_mutation
+  - no_runtime_integration
+  - no_self_validation_or_self_acceptance
+  - no_repeated_unchanged_capability_attempt
+
+controlStrength: report_only

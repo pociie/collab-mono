@@ -1,6 +1,110 @@
 {
   "schemaVersion": 1,
   "status": "report_only",
+  "componentResponsibilityModel": {
+    "workflow": {
+      "owns": [
+        "stage_graph",
+        "typed_handoffs",
+        "branch_and_fan_in_rules",
+        "stage_validation_and_failure_transitions"
+      ],
+      "mustNotOwn": [
+        "reusable_agent_responsibility",
+        "live_assignment_state",
+        "unbounded_iteration",
+        "final_acceptance_or_settlement"
+      ]
+    },
+    "loop": {
+      "owns": [
+        "entry_continue_exit",
+        "iteration_and_retry_budget",
+        "checkpoint_recovery_convergence",
+        "validation_acceptance_integration_order",
+        "settlement_and_improvement"
+      ],
+      "mustNotOwn": [
+        "product_direction",
+        "agent_profile_semantics",
+        "implicit_authority_from_completion",
+        "mutable_state_in_reusable_artifacts"
+      ]
+    },
+    "agent_profile": {
+      "owns": [
+        "bounded_purpose",
+        "output_contract",
+        "evidence_and_skill_requirements",
+        "stop_and_reporting_contract",
+        "provider_neutral_model_cost_bounds"
+      ],
+      "mustNotOwn": [
+        "workflow_graph",
+        "global_loop_lifecycle",
+        "live_worker_or_claim",
+        "tool_write_commit_or_integration_grant",
+        "self_acceptance"
+      ]
+    },
+    "runtime_assignment": {
+      "owns": [
+        "exact_task_and_phase",
+        "authority_intersection",
+        "capabilities_and_claims",
+        "validator_and_expiry",
+        "runtime_provenance"
+      ],
+      "mustNotOwn": [
+        "reusable_profile_promotion",
+        "authority_widening",
+        "automatic_acceptance",
+        "provider_identity_as_ownership"
+      ]
+    }
+  },
+  "profileConformance": {
+    "controlStrength": "report_only",
+    "coreRequired": {
+      "profile": ["version", "lifecycle_status", "owner_ref", "review_triggers", "retirement"],
+      "role": [
+        "name",
+        "purpose",
+        "output_contract",
+        "required_evidence",
+        "skills",
+        "stop_conditions",
+        "model_cost_bounds",
+        "reporting"
+      ]
+    },
+    "conditionalBundles": {
+      "knowledge_or_decision_role": [
+        "persona",
+        "instruction_contract",
+        "knowledge_use",
+        "decision_policy",
+        "validation_contract"
+      ],
+      "dynamic_agent_author": ["dynamic_reuse", "validation_contract"],
+      "material_validator": ["validation_contract"],
+      "qualification_or_risk_role": [
+        "external_authority_evidence",
+        "subject_scope_expiry",
+        "conflict_rules",
+        "receipt_and_revocation"
+      ]
+    },
+    "promotionRequires": [
+      "mapped_profile_migration_or_expiring_grandfather_record",
+      "representative_runtime_pilots",
+      "document_runtime_parity",
+      "false_positive_and_false_negative_review",
+      "rollback_evidence",
+      "independent_validation",
+      "owner_accepted_transition"
+    ]
+  },
   "contractMergeOrder": [
     "framework_default",
     "project_profile",

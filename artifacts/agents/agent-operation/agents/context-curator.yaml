@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers: [output_contract_change, context_policy_change, recurring_selection_failure]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: context-curator
   purpose: 'Select the smallest useful context packet before a loop slice starts or changes direction.'
@@ -16,6 +22,13 @@ role:
     - required source boundary cannot be identified
     - context conflicts cannot be resolved from source evidence
     - selected evidence would depend on hidden conversation history
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: context-curation
   reporting:
     - context boundary used
     - evidence loaded

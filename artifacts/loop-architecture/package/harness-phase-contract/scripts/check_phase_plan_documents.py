@@ -25,7 +25,7 @@ REQUIRED_HEADINGS = (
 )
 SELECTED_STATUSES = {"selected"}
 KNOWN_STATUSES = SELECTED_STATUSES | {"planned", "completed", "superseded"}
-KNOWN_ROADMAP_STATUSES = {"active", "completed"}
+KNOWN_ROADMAP_STATUSES = {"planned", "active", "completed"}
 
 
 def metadata(text: str) -> dict[str, str]:
@@ -51,7 +51,7 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
     if roadmap and roadmap_status not in KNOWN_ROADMAP_STATUSES:
         add(
             "unknown_roadmap_status",
-            f"roadmap Plan status must be active or completed, found {roadmap_status!r}",
+            f"roadmap Plan status must be planned, active, or completed, found {roadmap_status!r}",
         )
 
     phase_dir = plan_dir / "phases"
@@ -100,6 +100,22 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
         if roadmap and path.name not in roadmap_text:
             add("phase_missing_from_roadmap", f"{path.name} is not linked by the roadmap")
 
+    if roadmap_status == "planned":
+        if selected_ids:
+            add(
+                "planned_roadmap_selected_phase",
+                f"planned roadmap must not select a phase contract: {selected_ids}",
+            )
+        nonplanned_ids = sorted(
+            phase_id
+            for phase_id, (_, values) in phases.items()
+            if values.get("Plan status") not in {"planned", "superseded"}
+        )
+        if nonplanned_ids:
+            add(
+                "planned_roadmap_nonplanned_phase",
+                f"planned roadmap contains active or completed phase contracts: {nonplanned_ids}",
+            )
     if roadmap_status == "active" and len(selected_ids) != 1:
         add(
             "selected_phase_count",

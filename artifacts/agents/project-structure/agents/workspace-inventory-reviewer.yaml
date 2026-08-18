@@ -1,3 +1,9 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:project-structure-agent-profiles
+  review_triggers: [output_contract_change, workspace_policy_change, recurring_inventory_gap]
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: workspace-inventory-reviewer
   purpose: 'Inventory every non-generated package manifest and classify it by workspace role before package contract decisions fan out.'
@@ -15,6 +21,13 @@ role:
     - a non-generated package manifest is outside root workspace coverage
     - generated manifests cannot be separated from source manifests
     - package role cannot be classified from current repository evidence
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: project-structure-validation
   reporting:
     - evidence inspected
     - complete manifest inventory

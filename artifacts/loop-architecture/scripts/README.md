@@ -50,9 +50,12 @@ node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
 node artifacts/loop-architecture/scripts/test_check_agent_composition.cjs
 ```
 
-The composition checker verifies complete project profile mapping, fixed and
-loop-local profile coverage, authority modes, delegation budgets, coordinator
-mode, project sources and human gates.
+The composition checker verifies complete project profile mapping; project
+profile lifecycle, evidence, skill, stop, model/cost and reporting fields;
+fixed and loop-local profile coverage; authority modes; delegation budgets;
+coordinator mode; project sources; and human gates. Conditional knowledge,
+dynamic-agent, validator and assurance bundles remain human-reviewed until
+their report-only rules have representative runtime evidence.
 
 Check a dynamic-agent blueprint, its authority narrowing, knowledge binding,
 instruction order, independent validation, lifecycle, and canonical digest:

@@ -47,6 +47,7 @@ artifacts/loop-architecture/
     agent-composition-governance.md
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
+    workflow-loop-agent-responsibility-governance.md
     ai-execution-governance.md
     ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
@@ -76,6 +77,11 @@ artifacts/loop-architecture/
     worktree-lifecycle-recovery-contract.md
     loop-phase-workflow-candidate.md
     agent-role-profile-contract.md
+    agent-review-architecture-contract/
+      schemas/review-investigation-resolution.schema.json
+      scripts/check_review_investigation_resolution.cjs
+      scripts/compute_review_candidate_fingerprint.cjs
+    six-mode-offline-evaluation-contract/
     agent-capability-package/
     agent-composition-binding-contract.md
     assurance-agent-authority-contract/
@@ -167,6 +173,10 @@ For ordinary loop operation:
    discovery, or improvement metrics before execution.
 6. [Agent Composition Governance](./core/agent-composition-governance.md) when
    a loop needs reusable role profiles, skill binding, or role promotion rules.
+   Use
+   [Workflow, Loop, And Agent Responsibility Governance](./core/workflow-loop-agent-responsibility-governance.md)
+   when control flow, lifecycle, reusable responsibility, runtime assignment,
+   validation, acceptance, integration, or settlement could be conflated.
 7. [Agent Configuration Governance](./core/agent-configuration-governance.md)
    when framework defaults, project profiles, loop-local agents and user
    runtime selection must resolve into one authority-bounded composition.
@@ -267,6 +277,20 @@ For creating or reviewing a context-specific loop package:
 6. [Agent Composition Binding Contract](./package/agent-composition-binding-contract.md)
    when a loop resolves framework, project, local and user configuration into
    provider-neutral responsibility and authority bindings.
+   Use the
+   [Agent Review Architecture Contract](./package/agent-review-architecture-contract/README.md)
+   when a loop must select the smallest viable deterministic, single-reviewer,
+   multi-lens, evaluator-optimizer, quorum, or qualified-assurance structure
+   while keeping recommendation, acceptance, integration and settlement
+   separate. Use its `review-investigation-resolution/v1` companion when a
+   reviewer must turn an actionable finding into reproducible evidence, causal
+   analysis, solution alternatives, an owner-bound recommendation, acceptance
+   tests, and a distinct revalidation handoff without becoming the writer or
+   approval authority.
+   Use the
+   [Six-Mode Offline Evaluation Contract](./package/six-mode-offline-evaluation-contract/README.md)
+   when accepted routing and review contracts need sanitized deterministic
+   corpus coverage, a runtime-path fence, and explicitly non-runtime metrics.
    Use the
    [Dynamic Agent Composition Contract](./package/dynamic-agent-composition-contract/README.md)
    when registered profiles do not cover one bounded responsibility and the
