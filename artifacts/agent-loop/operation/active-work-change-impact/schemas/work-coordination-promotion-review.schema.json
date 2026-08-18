@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-coordination-promotion-review.schema.json",
+  "title": "Work Coordination Promotion Review Packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "implementationOwnerRef",
+    "candidate",
+    "requestedControlStrength",
+    "recovery",
+    "shadowCases",
+    "independentReviews",
+    "governanceAcceptance"
+  ],
+  "properties": {
+    "kind": { "const": "work-coordination-promotion-review/v1" },
+    "implementationOwnerRef": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "requestedControlStrength": { "$ref": "#/$defs/controlStrength" },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runbookRef",
+        "requiredScenarioIds",
+        "passedScenarioIds",
+        "failedScenarioIds",
+        "drillDigest"
+      ],
+      "properties": {
+        "runbookRef": { "$ref": "#/$defs/id" },
+        "requiredScenarioIds": { "$ref": "#/$defs/nonemptyIdSet" },
+        "passedScenarioIds": { "$ref": "#/$defs/idSet" },
+        "failedScenarioIds": { "$ref": "#/$defs/idSet" },
+        "drillDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "shadowCases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/shadowCase" }
+    },
+    "independentReviews": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/review" }
+    },
+    "governanceAcceptance": { "$ref": "#/$defs/governance" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,255}$"
+    },
+    "idSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "nonemptyIdSet": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]+$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "tree",
+        "graphContractDigest",
+        "adapterReportDigest",
+        "algorithmRevision"
+      ],
+      "properties": {
+        "commit": { "$ref": "#/$defs/commit" },
+        "tree": { "$ref": "#/$defs/commit" },
+        "graphContractDigest": { "$ref": "#/$defs/digest" },
+        "adapterReportDigest": { "$ref": "#/$defs/digest" },
+        "algorithmRevision": { "$ref": "#/$defs/id" }
+      }
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "shadowCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "labelStatus",
+        "predictedConflictPairs",
+        "observedConflictPairs",
+        "predictedComplete",
+        "observedComplete",
+        "sourceRef"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "labelStatus": { "enum": ["reviewed", "unknown"] },
+        "predictedConflictPairs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pair" }
+        },
+        "observedConflictPairs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pair" }
+        },
+        "predictedComplete": { "type": "boolean" },
+        "observedComplete": { "type": ["boolean", "null"] },
+        "sourceRef": { "$ref": "#/$defs/id" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lens",
+        "reviewerRef",
+        "relationship",
+        "candidateCommit",
+        "candidateTree",
+        "decision",
+        "findingIds",
+        "evidenceRef"
+      ],
+      "properties": {
+        "lens": { "enum": ["safety", "architecture"] },
+        "reviewerRef": { "$ref": "#/$defs/id" },
+        "relationship": { "enum": ["independent", "implementation_owner"] },
+        "candidateCommit": { "$ref": "#/$defs/commit" },
+        "candidateTree": { "$ref": "#/$defs/commit" },
+        "decision": {
+          "enum": ["accepted", "accepted_with_limitations", "revise", "rejected", "pending"]
+        },
+        "findingIds": { "$ref": "#/$defs/idSet" },
+        "evidenceRef": { "$ref": "#/$defs/id" }
+      }
+    },
+    "controlStrength": {
+      "enum": [
+        "report_only",
+        "shadow_observation",
+        "operator_advisory",
+        "cooperative_gate",
+        "hard_gate"
+      ]
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "ownerRef",
+        "evidenceRef",
+        "candidateCommit",
+        "candidateTree",
+        "acceptedControlStrength",
+        "limitationIds",
+        "rollbackTriggerIds",
+        "reviewTriggerIds"
+      ],
+      "properties": {
+        "decision": { "enum": ["pending", "accepted", "rejected", "expired"] },
+        "ownerRef": { "$ref": "#/$defs/id" },
+        "evidenceRef": { "$ref": "#/$defs/id" },
+        "candidateCommit": { "$ref": "#/$defs/commit" },
+        "candidateTree": { "$ref": "#/$defs/commit" },
+        "acceptedControlStrength": {
+          "oneOf": [{ "$ref": "#/$defs/controlStrength" }, { "type": "null" }]
+        },
+        "limitationIds": { "$ref": "#/$defs/idSet" },
+        "rollbackTriggerIds": { "$ref": "#/$defs/nonemptyIdSet" },
+        "reviewTriggerIds": { "$ref": "#/$defs/nonemptyIdSet" }
+      }
+    }
+  }
+}

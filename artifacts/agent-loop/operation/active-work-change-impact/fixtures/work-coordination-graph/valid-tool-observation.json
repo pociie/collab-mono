@@ -1,0 +1,128 @@
+{
+  "kind": "work-coordination-tool-observation/v1",
+  "semanticSnapshot": {
+    "kind": "work-coordination-graph-poc/v1",
+    "sourcePacketDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "observedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expectedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "observedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "eventCursor": 7,
+    "nodes": [
+      { "id": "work:base", "kind": "work", "state": "completed" },
+      { "id": "work:incoming", "kind": "work", "state": "planned" },
+      { "id": "work:peer", "kind": "work", "state": "planned" },
+      { "id": "objective:current", "kind": "objective", "state": "active" },
+      { "id": "coordinator:root", "kind": "coordinator", "state": "active" },
+      { "id": "session:writer", "kind": "session", "state": "active" }
+    ],
+    "precedenceEdges": [
+      {
+        "id": "precedence:base-incoming",
+        "sourceNodeId": "work:base",
+        "targetNodeId": "work:incoming"
+      },
+      {
+        "id": "precedence:incoming-objective",
+        "sourceNodeId": "work:incoming",
+        "targetNodeId": "objective:current"
+      }
+    ],
+    "conflictGroups": [],
+    "propagationEdges": [
+      {
+        "id": "propagation:root-writer",
+        "kind": "advertise",
+        "sourceNodeId": "coordinator:root",
+        "targetNodeId": "session:writer"
+      }
+    ],
+    "focusNodeIds": ["work:incoming"],
+    "objectiveNodeIds": ["objective:current"],
+    "candidateNodeIds": ["work:incoming", "work:peer"],
+    "candidateCapacity": 2,
+    "pairwiseProjectionLimit": 16,
+    "convergence": {
+      "currentWorkItemIds": [],
+      "terminalWorkItemIds": [],
+      "requiredAcknowledgementIds": ["ack:incoming"],
+      "acknowledgedIds": ["ack:incoming"],
+      "obsoleteAssignmentIds": [],
+      "withdrawnAssignmentIds": [],
+      "requiredEffectIds": [],
+      "settledEffectIds": [],
+      "intendedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "observedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+  "requiredFactKinds": [
+    "repository_snapshot",
+    "work_session_snapshot",
+    "plan_snapshot",
+    "propagation_snapshot",
+    "convergence_snapshot"
+  ],
+  "observations": [
+    {
+      "id": "observation:repository",
+      "factKind": "repository_snapshot",
+      "providerRef": "provider:git",
+      "adapterRevision": "adapter:git:v1",
+      "capabilityRef": "capability:status-and-head",
+      "status": "current",
+      "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+      "targetRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidenceRef": "evidence:repository:7",
+      "failureCode": null
+    },
+    {
+      "id": "observation:sessions",
+      "factKind": "work_session_snapshot",
+      "providerRef": "provider:orca",
+      "adapterRevision": "adapter:orca:v1",
+      "capabilityRef": "capability:worktree-terminal-state",
+      "status": "current",
+      "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+      "targetRevision": "cursor:7",
+      "evidenceRef": "evidence:sessions:7",
+      "failureCode": null
+    },
+    {
+      "id": "observation:plan",
+      "factKind": "plan_snapshot",
+      "providerRef": "provider:project-record",
+      "adapterRevision": "adapter:plan-record:v1",
+      "capabilityRef": "capability:selected-plan-read",
+      "status": "current",
+      "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+      "targetRevision": "plan:revision:7",
+      "evidenceRef": "evidence:plan:7",
+      "failureCode": null
+    },
+    {
+      "id": "observation:propagation",
+      "factKind": "propagation_snapshot",
+      "providerRef": "provider:codex-session",
+      "adapterRevision": "adapter:codex-session:v1",
+      "capabilityRef": "capability:message-receipt-read",
+      "status": "current",
+      "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+      "targetRevision": "cursor:7",
+      "evidenceRef": "evidence:propagation:7",
+      "failureCode": null
+    },
+    {
+      "id": "observation:convergence",
+      "factKind": "convergence_snapshot",
+      "providerRef": "provider:runtime-observer",
+      "adapterRevision": "adapter:runtime-observer:v1",
+      "capabilityRef": "capability:settlement-read",
+      "status": "current",
+      "semanticSnapshotDigest": "63524cc05abb26dff5540a779b3f31bbea5d15a7609301fad3a5426dc7467c78",
+      "targetRevision": "cursor:7",
+      "evidenceRef": "evidence:convergence:7",
+      "failureCode": null
+    }
+  ]
+}

@@ -24,7 +24,7 @@ integration, or source-changing authority.
 `docs/plan/**` is planning history / 계획 이력. It may explain why a slice was
 chosen, but it is not current operational state. Durable protocol belongs in
 this package and generated run evidence belongs under
-`.collab.artifact/active-work-change-impact/<digest>/`.
+`.collab/artifacts/active-work-change-impact/<digest>/`.
 
 ## Fixed Reading Order
 
@@ -115,7 +115,7 @@ python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/render_
 Write stdout, when a run owner chooses to persist it, to:
 
 ```text
-.collab.artifact/active-work-change-impact/<digest>/human-view.md
+.collab/artifacts/active-work-change-impact/<digest>/human-view.md
 ```
 
 Generated runtime output is not committed. The illustrative Phase 2 fixture is

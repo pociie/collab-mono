@@ -1,0 +1,55 @@
+{
+  "kind": "work-coordination-graph-poc/v1",
+  "sourcePacketDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expectedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observedTargetHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expectedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "observedContractDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "eventCursor": 7,
+  "nodes": [
+    { "id": "work:base", "kind": "work", "state": "completed" },
+    { "id": "work:incoming", "kind": "work", "state": "planned" },
+    { "id": "work:peer", "kind": "work", "state": "planned" },
+    { "id": "objective:current", "kind": "objective", "state": "active" },
+    { "id": "coordinator:root", "kind": "coordinator", "state": "active" },
+    { "id": "session:writer", "kind": "session", "state": "active" }
+  ],
+  "precedenceEdges": [
+    {
+      "id": "precedence:base-incoming",
+      "sourceNodeId": "work:base",
+      "targetNodeId": "work:incoming"
+    },
+    {
+      "id": "precedence:incoming-objective",
+      "sourceNodeId": "work:incoming",
+      "targetNodeId": "objective:current"
+    }
+  ],
+  "conflictGroups": [],
+  "propagationEdges": [
+    {
+      "id": "propagation:root-writer",
+      "kind": "advertise",
+      "sourceNodeId": "coordinator:root",
+      "targetNodeId": "session:writer"
+    }
+  ],
+  "focusNodeIds": ["work:incoming"],
+  "objectiveNodeIds": ["objective:current"],
+  "candidateNodeIds": ["work:incoming", "work:peer"],
+  "candidateCapacity": 2,
+  "pairwiseProjectionLimit": 16,
+  "convergence": {
+    "currentWorkItemIds": [],
+    "terminalWorkItemIds": [],
+    "requiredAcknowledgementIds": ["ack:incoming"],
+    "acknowledgedIds": ["ack:incoming"],
+    "obsoleteAssignmentIds": [],
+    "withdrawnAssignmentIds": [],
+    "requiredEffectIds": [],
+    "settledEffectIds": [],
+    "intendedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "observedStateDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+}

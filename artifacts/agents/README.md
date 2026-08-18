@@ -37,6 +37,9 @@ and the
   incremental execution.
 - [engineering](./engineering/engineering-loop-governance-structure.md):
   source evidence, migration compatibility and quality validation.
+- [assurance](./assurance/assurance-agent-governance-structure.md):
+  independent knowledge verification, reviewer-eligibility issuance,
+  safety/architecture review and bounded governance delegation.
 - [project-structure](./project-structure/project-structure-governance-structure.md):
   repository structure and manifest responsibility review.
 - [refactor](./refactor/refactor-loop-governance-structure.md): reusable
@@ -97,6 +100,12 @@ Chat-originated engineering work binds the minimized
 `worktree-loop-delivery-owner`. The former emits
 `work-execution-binding/v1`; the latter owns one top-level Task Root through
 Draft PR delivery. Delegated children remain contribution-only.
+
+An assurance DAG additionally binds separate verifier, issuer, safety reviewer,
+architecture reviewer and governance-delegate assignments. The coordinator may
+route those assignments and their decision gates, but its Task or worker
+completion events have no qualification, review, phase-acceptance or
+risk-acceptance effect.
 
 ## Guardrails
 

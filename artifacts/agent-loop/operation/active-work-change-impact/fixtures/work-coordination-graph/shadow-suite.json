@@ -1,0 +1,53 @@
+{
+  "kind": "work-coordination-graph-shadow-suite/v1",
+  "cases": [
+    {
+      "id": "valid-ready-and-objective-impact",
+      "inputRef": "valid-ready.json",
+      "expect": {
+        "valid": true,
+        "findingCodes": [],
+        "readyFrontier": ["work:incoming", "work:peer"],
+        "affectedObjectiveNodeIds": ["objective:current"],
+        "candidateWaves": [["work:incoming", "work:peer"]],
+        "convergenceComplete": true
+      }
+    },
+    {
+      "id": "transitive-conflict-component",
+      "inputRef": "conflict-chain.json",
+      "expect": {
+        "valid": true,
+        "findingCodes": [],
+        "readyFrontier": ["work:a", "work:b", "work:c"],
+        "affectedObjectiveNodeIds": [],
+        "candidateWaves": [["work:b"], ["work:a", "work:c"]],
+        "convergenceComplete": true
+      }
+    },
+    {
+      "id": "precedence-and-propagation-cycle",
+      "inputRef": "invalid-cycle.json",
+      "expect": {
+        "valid": false,
+        "findingCodes": ["precedence_cycle", "propagation_loop"],
+        "readyFrontier": [],
+        "affectedObjectiveNodeIds": ["objective:current"],
+        "candidateWaves": [],
+        "convergenceComplete": false
+      }
+    },
+    {
+      "id": "stale-and-nonconverged",
+      "inputRef": "stale-nonconverged.json",
+      "expect": {
+        "valid": false,
+        "findingCodes": ["governing_contract_drift", "target_head_drift"],
+        "readyFrontier": [],
+        "affectedObjectiveNodeIds": ["objective:current"],
+        "candidateWaves": [],
+        "convergenceComplete": false
+      }
+    }
+  ]
+}

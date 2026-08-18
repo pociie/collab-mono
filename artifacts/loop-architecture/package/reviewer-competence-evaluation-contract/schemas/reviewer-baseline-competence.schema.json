@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.invalid/reviewer-baseline-competence.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "reviewerClassRef",
+    "lens",
+    "catalog",
+    "sourceSet",
+    "calibrationDataset",
+    "methodCapabilities",
+    "competenceClaims",
+    "evaluator",
+    "freshness",
+    "decisionRequest"
+  ],
+  "properties": {
+    "kind": { "const": "reviewer-baseline-competence/v1" },
+    "reviewerClassRef": { "$ref": "#/$defs/ref" },
+    "lens": { "enum": ["safety", "architecture"] },
+    "catalog": { "$ref": "#/$defs/refDigest" },
+    "sourceSet": { "$ref": "#/$defs/refDigest" },
+    "calibrationDataset": { "$ref": "#/$defs/refDigest" },
+    "methodCapabilities": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["method", "exerciseRefs", "evidenceRefs"],
+        "properties": {
+          "method": { "enum": ["examine", "interview", "test", "scenario_analysis"] },
+          "exerciseRefs": { "$ref": "#/$defs/refs" },
+          "evidenceRefs": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "competenceClaims": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/claim" }
+    },
+    "evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identityRef", "relationToReviewer", "evidenceRefs"],
+      "properties": {
+        "identityRef": { "$ref": "#/$defs/ref" },
+        "relationToReviewer": { "enum": ["separate", "self", "unknown"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evaluatedAt", "validUntil", "invalidationTriggers"],
+      "properties": {
+        "state": { "enum": ["current", "stale", "unknown"] },
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "validUntil": { "type": "string", "format": "date-time" },
+        "invalidationTriggers": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "decisionRequest": { "const": "evaluate_baseline_competence" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": { "ref": { "$ref": "#/$defs/ref" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "result", "evidenceRefs", "validityBasis"],
+      "properties": {
+        "dimension": {
+          "enum": [
+            "lens_knowledge",
+            "method_application",
+            "project_context",
+            "evidence_handling",
+            "deterministic_tool_boundary"
+          ]
+        },
+        "result": { "enum": ["demonstrated", "limited", "missing", "unknown"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "validityBasis": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

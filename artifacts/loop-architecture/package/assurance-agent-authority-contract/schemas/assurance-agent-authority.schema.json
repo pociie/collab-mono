@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assurance-agent-authority.schema.json",
+  "title": "Assurance Agent Authority Admission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "candidate",
+    "implementationOwnerRef",
+    "knowledgeAuthorRef",
+    "orchestrator",
+    "authorityPolicy",
+    "assignments",
+    "governanceDelegation",
+    "requestedProfile"
+  ],
+  "properties": {
+    "kind": { "const": "assurance-agent-authority/v1" },
+    "candidate": { "$ref": "#/$defs/subject" },
+    "implementationOwnerRef": { "$ref": "#/$defs/ref" },
+    "knowledgeAuthorRef": { "$ref": "#/$defs/ref" },
+    "orchestrator": { "$ref": "#/$defs/orchestrator" },
+    "authorityPolicy": { "$ref": "#/$defs/authorityPolicy" },
+    "assignments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeVerifier",
+        "eligibilityIssuer",
+        "safetyReviewer",
+        "architectureReviewer",
+        "governanceDelegate"
+      ],
+      "properties": {
+        "knowledgeVerifier": { "$ref": "#/$defs/assignment" },
+        "eligibilityIssuer": { "$ref": "#/$defs/assignment" },
+        "safetyReviewer": { "$ref": "#/$defs/assignment" },
+        "architectureReviewer": { "$ref": "#/$defs/assignment" },
+        "governanceDelegate": { "$ref": "#/$defs/assignment" }
+      }
+    },
+    "governanceDelegation": { "$ref": "#/$defs/delegation" },
+    "requestedProfile": { "$ref": "#/$defs/profile" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "policyDigest", "evidenceBundleDigest"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "tree": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "evidenceBundleDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "orchestrator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agentRef",
+        "authorityMode",
+        "workerDoneAuthorityEffect",
+        "taskCompletionAuthorityEffect",
+        "taskRef",
+        "dispatchRef"
+      ],
+      "properties": {
+        "agentRef": { "$ref": "#/$defs/ref" },
+        "authorityMode": { "const": "coordination_only" },
+        "workerDoneAuthorityEffect": { "const": "none" },
+        "taskCompletionAuthorityEffect": { "const": "none" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "authorityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "ownerRef", "status", "expiryState", "evidenceRef"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["current", "stale", "unknown"] },
+        "expiryState": { "enum": ["current", "expired", "unknown"] },
+        "evidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "correlations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "prompt", "sources", "harness", "dataset"],
+      "properties": {
+        "model": { "$ref": "#/$defs/correlation" },
+        "prompt": { "$ref": "#/$defs/correlation" },
+        "sources": { "$ref": "#/$defs/correlation" },
+        "harness": { "$ref": "#/$defs/correlation" },
+        "dataset": { "$ref": "#/$defs/correlation" }
+      }
+    },
+    "correlation": { "enum": ["distinct", "shared", "unknown", "not_applicable"] },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeIdentityRef", "assignmentRef", "taskRef", "dispatchRef"],
+      "properties": {
+        "runtimeIdentityRef": { "$ref": "#/$defs/ref" },
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agentRef",
+        "profileRef",
+        "responsibilityClass",
+        "authorityMode",
+        "outputContract",
+        "sourceAccess",
+        "candidateMutation",
+        "relationToImplementer",
+        "subject",
+        "provenance",
+        "correlations",
+        "limitationIds"
+      ],
+      "properties": {
+        "agentRef": { "$ref": "#/$defs/ref" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "responsibilityClass": {
+          "enum": ["validator", "qualification_issuer", "governance_steward"]
+        },
+        "authorityMode": {
+          "enum": ["independent_validation", "qualification_issuance", "bounded_risk_acceptance"]
+        },
+        "outputContract": { "$ref": "#/$defs/ref" },
+        "sourceAccess": { "enum": ["read_only", "write"] },
+        "candidateMutation": { "enum": ["none", "contributed", "unknown"] },
+        "relationToImplementer": { "enum": ["separate", "same", "unknown"] },
+        "subject": { "$ref": "#/$defs/subject" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "correlations": { "$ref": "#/$defs/correlations" },
+        "limitationIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enforcement", "exposure", "failureMode", "scopeRef"],
+      "properties": {
+        "enforcement": {
+          "enum": ["report_only", "warning", "strict_local_gate", "hard_workflow_gate"]
+        },
+        "exposure": { "enum": ["synthetic", "historical_replay", "shadow", "canary", "full"] },
+        "failureMode": { "enum": ["fail_open", "defer_to_human", "fail_closed"] },
+        "scopeRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delegatorRef",
+        "delegateRef",
+        "authorityPolicyRef",
+        "authorityPolicyDigest",
+        "status",
+        "expiryState",
+        "decisionScopes",
+        "maximumEnvelope",
+        "evidenceRef"
+      ],
+      "properties": {
+        "delegatorRef": { "$ref": "#/$defs/ref" },
+        "delegateRef": { "$ref": "#/$defs/ref" },
+        "authorityPolicyRef": { "$ref": "#/$defs/ref" },
+        "authorityPolicyDigest": { "$ref": "#/$defs/digest" },
+        "status": { "enum": ["current", "stale", "unknown"] },
+        "expiryState": { "enum": ["current", "expired", "unknown"] },
+        "decisionScopes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["risk_acceptance"] },
+          "minItems": 1
+        },
+        "maximumEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximumEnforcement",
+            "maximumExposure",
+            "permittedFailureModes",
+            "scopeRef"
+          ],
+          "properties": {
+            "maximumEnforcement": { "const": "report_only" },
+            "maximumExposure": { "const": "shadow" },
+            "permittedFailureModes": { "type": "array", "const": ["fail_open"] },
+            "scopeRef": { "$ref": "#/$defs/ref" }
+          }
+        },
+        "evidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}
