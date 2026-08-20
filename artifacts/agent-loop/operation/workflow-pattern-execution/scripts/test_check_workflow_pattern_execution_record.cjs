@@ -468,6 +468,32 @@ test('worker_done cannot be reused as acceptance evidence', () => {
   assert.ok(ids(record).includes('worker_done_as_acceptance'));
 });
 
+test('runtime terminal completion cannot be sufficient lifecycle acceptance evidence', () => {
+  const source = loadJson(EXAMPLE);
+  for (const runtimeCompletionRef of [
+    source.completionEvidence.workerDoneRefs[0],
+    source.pattern.lanes[0].dispatchEvidence.workerDoneAcceptanceRef,
+    source.waves[0].completionReceiptRef,
+    source.lifecycle.completed.evidenceRefs[0],
+  ]) {
+    const record = clone(source);
+    record.validation.evidenceRefs = [runtimeCompletionRef];
+    record.lifecycle.accepted.evidenceRefs = [runtimeCompletionRef];
+    redigest(record);
+    assert.ok(
+      ids(record).includes('runtime_completion_as_acceptance'),
+      `expected ${runtimeCompletionRef} to be rejected as acceptance evidence`,
+    );
+  }
+});
+
+test('lifecycle acceptance evidence must be allowed by the validation contract', () => {
+  const record = clone(loadJson(EXAMPLE));
+  record.lifecycle.accepted.evidenceRefs = ['evidence:uncontracted-acceptance:r2'];
+  redigest(record);
+  assert.ok(ids(record).includes('acceptance_evidence_not_allowed'));
+});
+
 test('generator-validator rejects an unbounded revision loop', () => {
   const record = patternFor('generator_validator');
   delete record.pattern.maxRevisions;
@@ -540,6 +566,38 @@ test('settlement covers declared runtime and claim resources', () => {
   );
   redigest(record);
   assert.ok(ids(record).includes('settlement_inventory_incomplete'));
+});
+
+test('settled Task and worker resources bind their declared activation owner', () => {
+  const cases = [
+    {
+      record: loadJson(EXAMPLE),
+      resourceRef: 'task:authority-lane:r2',
+      mismatchedOwnerRef: 'owner:lifecycle-lane',
+    },
+    {
+      record: loadJson(EXAMPLE),
+      resourceRef: 'worker:lifecycle-lane:r2',
+      mismatchedOwnerRef: 'owner:authority-lane',
+    },
+    {
+      record: patternFor('supervisor'),
+      resourceRef: 'task:supervisor-discovered:r2',
+      mismatchedOwnerRef: 'owner:supervisor-synthesis',
+    },
+  ];
+  for (const testCase of cases) {
+    const record = clone(testCase.record);
+    const resource = record.settlement.resources.find(
+      candidate => candidate.resourceRef === testCase.resourceRef,
+    );
+    resource.ownerRef = testCase.mismatchedOwnerRef;
+    redigest(record);
+    assert.ok(
+      ids(record).includes('settlement_owner_mismatch'),
+      `expected ${testCase.resourceRef} owner mismatch to be rejected`,
+    );
+  }
 });
 
 test('retained resources require a sanitized retained-reason ref', () => {
@@ -687,6 +745,25 @@ test('hierarchical delegation rejects depth beyond the declared bound', () => {
   });
   redigest(record);
   assert.ok(ids(record).includes('hierarchy_depth_exceeded'));
+});
+
+test('hierarchical delegation rejects collapsed local synthesis identities', () => {
+  const record = patternFor('hierarchical_delegation');
+  const sharedSynthesisRef = record.pattern.levels[0].localSynthesisRef;
+  const collapsedSynthesisRef = record.pattern.levels[1].localSynthesisRef;
+  record.pattern.levels[0].childSynthesisRefs = [sharedSynthesisRef];
+  record.pattern.levels[1].localSynthesisRef = sharedSynthesisRef;
+  record.input.exactOutputRefs = record.input.exactOutputRefs.filter(
+    ref => ref !== collapsedSynthesisRef,
+  );
+  record.completionEvidence.requiredOutputRefs =
+    record.completionEvidence.requiredOutputRefs.filter(ref => ref !== collapsedSynthesisRef);
+  record.completionEvidence.presentOutputRefs = record.completionEvidence.presentOutputRefs.filter(
+    ref => ref !== collapsedSynthesisRef,
+  );
+  record.waves[0].outputRefs = [sharedSynthesisRef];
+  redigest(record);
+  assert.ok(ids(record).includes('hierarchy_local_synthesis_alias'));
 });
 
 for (const [label, unsafeRef] of [

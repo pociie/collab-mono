@@ -669,6 +669,13 @@ function hierarchyFindings(pattern) {
   );
   addDuplicates(
     findings,
+    levels.map(level => level?.localSynthesisRef),
+    'hierarchy_local_synthesis_alias',
+    '$.pattern.levels',
+    'hierarchy local synthesis refs',
+  );
+  addDuplicates(
+    findings,
     levels.flatMap(level => level?.subareaRefs || []),
     'hierarchy_subarea_overlap',
     '$.pattern.levels',
@@ -1006,16 +1013,34 @@ function validationAndSettlementFindings(record) {
   );
   const missingResources = [];
   const mismatchedResources = [];
+  const mismatchedOwnerResources = [];
   for (const expected of declaredResourceExpectations(record)) {
     const observed = settlementByRef.get(expected.resourceRef);
     if (!observed) missingResources.push(expected.resourceRef);
     else if (observed.kind !== expected.kind) mismatchedResources.push(expected.resourceRef);
+    else if (
+      ['task', 'worker'].includes(expected.kind) &&
+      observed.ownerRef !== expected.ownerRef
+    ) {
+      mismatchedOwnerResources.push(
+        `${expected.resourceRef} (expected ${expected.ownerRef}, observed ${observed.ownerRef})`,
+      );
+    }
   }
   if (missingResources.length || mismatchedResources.length) {
     findings.push(
       issue(
         'settlement_inventory_incomplete',
         `settlement must cover every declared runtime and claim resource; missing=${missingResources.join(', ') || 'none'}; kindMismatch=${mismatchedResources.join(', ') || 'none'}`,
+        '$.settlement.resources',
+      ),
+    );
+  }
+  if (mismatchedOwnerResources.length) {
+    findings.push(
+      issue(
+        'settlement_owner_mismatch',
+        `settled Task and worker resources must bind their declared activation owner: ${mismatchedOwnerResources.join(', ')}`,
         '$.settlement.resources',
       ),
     );
@@ -1045,6 +1070,35 @@ function lifecycleFindings(record) {
   const settlement = record.settlement || {};
   const workerDoneRefs = new Set(completion.workerDoneRefs || []);
   const acceptanceRefs = [validation.validatorDecisionRef, ...(validation.evidenceRefs || [])];
+  const acceptedLifecycleRefs = lifecycle.accepted?.evidenceRefs || [];
+  const allowedAcceptanceRefs = new Set(acceptanceRefs.filter(Boolean));
+  const probe = record.input?.capabilityLifecycleProbe || {};
+  const runtimeCompletionRefs = new Set(
+    [
+      ...(completion.workerDoneRefs || []),
+      ...(completion.presentOutputRefs || []),
+      ...(completion.terminalClassificationRefs || []),
+      ...(lifecycle.completed?.evidenceRefs || []),
+      ...(record.waves || []).map(wave => wave?.completionReceiptRef),
+      probe.outputDeliveryReceiptRef,
+      probe.workerDoneAcceptanceRef,
+      probe.dispatchClosureRef,
+      probe.terminalDispositionRef,
+      probe.resourceDispositionRef,
+      ...(record.pattern?.lanes || []).flatMap(lane => {
+        const dispatch = lane?.dispatchEvidence || {};
+        return [
+          dispatch.outputDeliveryReceiptRef,
+          dispatch.workerDoneRef,
+          dispatch.workerDoneAcceptanceRef,
+          dispatch.dispatchClosureRef,
+          dispatch.terminalDispositionRef,
+          ...(dispatch.resourceDispositionRefs || []),
+        ];
+      }),
+      ...(settlement.resources || []).map(resource => resource?.receiptRef),
+    ].filter(Boolean),
+  );
 
   const monotonicViolations = [];
   if (
@@ -1084,6 +1138,36 @@ function lifecycleFindings(record) {
         'worker_done_as_acceptance',
         'worker_done evidence must not be reused as validator or acceptance evidence',
         '$.validation',
+      ),
+    );
+  }
+  const invalidLifecycleAcceptanceRefs = acceptedLifecycleRefs.filter(
+    ref => !allowedAcceptanceRefs.has(ref) && !runtimeCompletionRefs.has(ref),
+  );
+  const lifecycleRuntimeCompletionRefs = acceptedLifecycleRefs.filter(ref =>
+    runtimeCompletionRefs.has(ref),
+  );
+  const validationRuntimeCompletionRefs = acceptanceRefs.filter(ref =>
+    runtimeCompletionRefs.has(ref),
+  );
+  if (
+    lifecycle.accepted?.state === 'accepted' &&
+    (lifecycleRuntimeCompletionRefs.length || validationRuntimeCompletionRefs.length)
+  ) {
+    findings.push(
+      issue(
+        'runtime_completion_as_acceptance',
+        'accepted lifecycle evidence must be a distinct validator decision or validation artifact allowed by the validation contract; worker_done and runtime terminal-completion receipts are insufficient',
+        '$.lifecycle.accepted.evidenceRefs',
+      ),
+    );
+  }
+  if (lifecycle.accepted?.state === 'accepted' && invalidLifecycleAcceptanceRefs.length) {
+    findings.push(
+      issue(
+        'acceptance_evidence_not_allowed',
+        `accepted lifecycle evidence must be allowed by the validation contract: ${invalidLifecycleAcceptanceRefs.join(', ')}`,
+        '$.lifecycle.accepted.evidenceRefs',
       ),
     );
   }

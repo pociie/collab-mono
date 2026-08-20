@@ -74,7 +74,8 @@ This package owns reusable, pattern-specific rules for:
 - independent validation whose owner is distinct from synthesis and every
   contributing owner, with complete `independentFromRefs` coverage;
 - observation joins and data-quality limitations;
-- terminal, claim, Task, Dispatch, worker, and other resource settlement;
+- terminal, claim, Task, Dispatch, worker, and other resource settlement, with
+  every Task and worker bound to its declared activation owner;
 - the validated handoff to a registered session-slice delivery adapter.
 
 It does not own pattern selection, reusable coverage-gap decisions,
@@ -122,14 +123,14 @@ or execution evidence.
 
 ## Pattern Contracts
 
-| Pattern                   | Required activation and operation evidence                                                                                                                                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pipeline`                | at least two ordered stages, explicit output-to-input edges, `terminalOutputRef` equal to the final ordered stage output, validation and delivery bound to that terminal output, stop-at-invalid-stage, completed-prefix checkpoint |
-| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention      |
-| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                      |
-| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                                  |
-| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set, unique Task and Task-output refs, and one settlement entry for every declared Task                                 |
-| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, local synthesis, escalation, and exact child-to-parent synthesis coverage                                          |
+| Pattern                   | Required activation and operation evidence                                                                                                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline`                | at least two ordered stages, explicit output-to-input edges, `terminalOutputRef` equal to the final ordered stage output, validation and delivery bound to that terminal output, stop-at-invalid-stage, completed-prefix checkpoint                                     |
+| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, lane-owner-bound Task/worker settlement, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
+| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                                                          |
+| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                                                                      |
+| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set, unique Task and Task-output refs, and one settlement entry for every declared Task                                                                     |
+| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, pairwise-distinct local synthesis refs, escalation, and exact child-to-parent synthesis coverage                                                       |
 
 Every pattern preserves failures, blocked/deferred work, missing evidence, and
 dissent. Outer synthesis cannot relabel a failed nested output as success.
@@ -144,15 +145,20 @@ states bound to separate evidence:
 - completion requires every pattern-declared output to appear exactly in both
   `input.exactOutputRefs` and `completionEvidence.requiredOutputRefs`, then to
   be present or have a typed terminal classification;
-- acceptance requires an independent validator decision on the exact output;
+- acceptance requires an independent accepted validator decision on the exact
+  output; lifecycle acceptance evidence may contain only that decision or
+  validation artifacts allowed by its contract and distinct from runtime
+  completion;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate ref, digest, and output refs plus per-resource settlement.
 
 The state chain is monotonic: positive `completed`, `accepted`, or `converged`
 evidence is invalid when any earlier state is negative or absent.
 
-Task creation, `input_accepted`, terminal presence, `worker_done`, commit
-existence, or an Orca card status never implies a later state.
+Task creation, `input_accepted`, terminal presence, `worker_done`,
+`worker_done` acceptance, wave completion, terminal/resource disposition,
+commit existence, or an Orca card status never implies a later state or serves
+as lifecycle acceptance evidence.
 
 A typed terminal classification is a pattern-owned non-output disposition
 (`rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`)

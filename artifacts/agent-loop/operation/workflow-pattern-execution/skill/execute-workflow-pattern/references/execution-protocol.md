@@ -59,7 +59,8 @@ contracts remain intact.
   concurrency cap.
 - Predeclare the aggregation rule and synthesis owner before activation.
 - Record Task/Dispatch acknowledgement, terminal and resource disposition for
-  every lane.
+  every lane. Each settled lane Task and worker must repeat that lane's
+  declared activation owner.
 - Classify every lane as `accepted`, `rejected`, `deferred`, `blocked`,
   `failed`, or `unresolved`; retain dissent and missing evidence.
 - Rerun fan-in after a changed required lane output. Do not relabel partial
@@ -89,7 +90,8 @@ contracts remain intact.
 - Require a dynamic assignment rule, bounded worker and Task counts,
   interruption policy, and final aggregation owner.
 - Require unique `taskRef` and Task `outputRef` values. Settle every declared
-  Task independently; one aliased settlement entry cannot cover two Tasks.
+  Task independently under the declared supervisor activation owner; one
+  aliased or owner-mismatched settlement entry cannot cover a Task.
 - Freeze the discovered Task set at checkpoints and preserve failed,
   cancelled, blocked, and undispatched Tasks.
 - Static known lanes remain fan-out/fan-in rather than supervision.
@@ -104,6 +106,9 @@ contracts remain intact.
 - Each owner enumerates exactly its immediate child synthesis refs before local
   synthesis, and the final synthesis identifies the root synthesis. Retain leaf
   refs and dissent through every parent.
+- Require `localSynthesisRef` values to be pairwise distinct across all levels;
+  consistently collapsing output contracts or waves does not create distinct
+  local synthesis.
 - Task parentage or worktree lineage alone does not establish hierarchy.
 
 ## Handoffs And Completion
@@ -127,8 +132,11 @@ output.
 Acceptance requires an independent validator decision bound to the exact
 candidate, digest, output refs, and criteria revision. The validator owner must
 be distinct from synthesis and every contributing owner, and
-`independentFromRefs` must cover all of them. `worker_done` cannot be used as
-the validator decision or acceptance evidence.
+`independentFromRefs` must cover all of them. Lifecycle acceptance evidence must
+be a validator decision or validation artifact allowed by that contract and
+distinct from runtime completion; `worker_done`, its acceptance receipt, wave
+completion, and terminal/resource disposition cannot be the validator decision
+or acceptance evidence.
 
 Lifecycle states are monotonic: a negative or absent earlier state cannot
 coexist with a positive later state. Post-validation delivery repeats the exact
@@ -149,6 +157,7 @@ checkpoint, recovery, and final-report semantics.
 Settle every declared Task, Dispatch, worker, terminal, read/write/resource
 claim, process, port, effect, and other task-owned resource independently. The
 settlement inventory must cover each declared resource exactly by ref and kind.
+Every settled Task and worker must also repeat its declared activation owner.
 An explicit retained disposition requires an owner, sanitized portable reason
 ref, wake condition, and receipt. Unknown disposition keeps convergence false.
 
