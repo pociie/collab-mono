@@ -564,6 +564,58 @@ test('fan-out rejects aliased Task and Dispatch refs across lanes', () => {
   assert.ok(findings.includes('aliased_dispatch'));
 });
 
+test('every pattern-declared output remains in the exact and required output contracts', () => {
+  for (const outputRef of [
+    'output:authority-lane-packet:r2',
+    'output:contract-review-synthesis:r2',
+  ]) {
+    const record = clone(loadJson(EXAMPLE));
+    record.input.exactOutputRefs = record.input.exactOutputRefs.filter(ref => ref !== outputRef);
+    record.completionEvidence.requiredOutputRefs =
+      record.completionEvidence.requiredOutputRefs.filter(ref => ref !== outputRef);
+    record.completionEvidence.presentOutputRefs =
+      record.completionEvidence.presentOutputRefs.filter(ref => ref !== outputRef);
+    redigest(record);
+    assert.ok(
+      ids(record).includes('declared_output_contract_mismatch'),
+      `expected ${outputRef} omission to be rejected`,
+    );
+  }
+});
+
+test('a typed terminal classification may account for a required non-present lane output', () => {
+  const record = clone(loadJson(EXAMPLE));
+  record.completionEvidence.presentOutputRefs = record.completionEvidence.presentOutputRefs.filter(
+    ref => ref !== 'output:lifecycle-lane-packet:r2',
+  );
+  redigest(record);
+  assert.deepEqual(checkRecord(record), []);
+});
+
+test('pipeline terminal output is the final ordered stage output used by validation and delivery', () => {
+  const record = patternFor('pipeline');
+  const earlierOutputRef = record.pattern.stages[0].outputRef;
+  record.pattern.terminalOutputRef = earlierOutputRef;
+  record.validation.candidateRef = earlierOutputRef;
+  record.validation.outputRefs = [earlierOutputRef];
+  record.deliveryHandoff.validatedCandidateRef = earlierOutputRef;
+  record.deliveryHandoff.validatedOutputRefs = [earlierOutputRef];
+  redigest(record);
+  assert.ok(ids(record).includes('pipeline_terminal_output_mismatch'));
+});
+
+test('supervisor rejects aliased Task and Task output refs despite one settlement entry', () => {
+  const record = patternFor('supervisor');
+  record.pattern.tasks.push({
+    ...clone(record.pattern.tasks[0]),
+    assignmentRef: 'assignment:supervisor-second-discovered',
+  });
+  redigest(record);
+  const findings = ids(record);
+  assert.ok(findings.includes('aliased_task'));
+  assert.ok(findings.includes('aliased_output'));
+});
+
 test('generator-validator rejects repeated unchanged rejected candidate fingerprints', () => {
   const record = patternFor('generator_validator');
   const rejected = {

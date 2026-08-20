@@ -66,7 +66,9 @@ This package owns reusable, pattern-specific rules for:
 - revision-bound inter-role handoffs and acknowledgements;
 - lossless aggregation, fan-in, dissent, and incomplete-result classification;
 - checkpoint, recovery, retry-fingerprint, and stop policies;
-- completion evidence tied to declared outputs;
+- completion evidence that exactly mirrors every pattern-declared output in the
+  input and required-output contracts, then accounts for each output as present
+  or with a typed non-output terminal classification;
 - monotonic lifecycle evidence that never permits a negative or absent earlier
   state beside a positive later state;
 - independent validation whose owner is distinct from synthesis and every
@@ -120,14 +122,14 @@ or execution evidence.
 
 ## Pattern Contracts
 
-| Pattern                   | Required activation and operation evidence                                                                                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pipeline`                | at least two ordered stages, explicit output-to-input edges, stop-at-invalid-stage, completed-prefix checkpoint                                                                                                                |
-| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
-| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                 |
-| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                             |
-| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set                                                                                                                |
-| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, local synthesis, escalation, and exact child-to-parent synthesis coverage                                     |
+| Pattern                   | Required activation and operation evidence                                                                                                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline`                | at least two ordered stages, explicit output-to-input edges, `terminalOutputRef` equal to the final ordered stage output, validation and delivery bound to that terminal output, stop-at-invalid-stage, completed-prefix checkpoint |
+| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention      |
+| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                      |
+| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                                  |
+| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set, unique Task and Task-output refs, and one settlement entry for every declared Task                                 |
+| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, local synthesis, escalation, and exact child-to-parent synthesis coverage                                          |
 
 Every pattern preserves failures, blocked/deferred work, missing evidence, and
 dissent. Outer synthesis cannot relabel a failed nested output as success.
@@ -139,7 +141,9 @@ states bound to separate evidence:
 
 - selection comes from accepted pre-route evidence;
 - activation requires pattern-specific materialization and capability evidence;
-- completion requires every declared output or a terminal classification;
+- completion requires every pattern-declared output to appear exactly in both
+  `input.exactOutputRefs` and `completionEvidence.requiredOutputRefs`, then to
+  be present or have a typed terminal classification;
 - acceptance requires an independent validator decision on the exact output;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate ref, digest, and output refs plus per-resource settlement.
@@ -149,6 +153,15 @@ evidence is invalid when any earlier state is negative or absent.
 
 Task creation, `input_accepted`, terminal presence, `worker_done`, commit
 existence, or an Orca card status never implies a later state.
+
+A typed terminal classification is a pattern-owned non-output disposition
+(`rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`)
+with the exact completion ref `classification:<subjectRef>:<disposition>`.
+Fan-out lane, generator-attempt, and supervisor-Task classifications may account
+for their corresponding declared outputs this way. An `accepted` disposition,
+pipeline stage output, specialist output, synthesis output, or hierarchy local
+synthesis must be present; a free-standing classification ref cannot hide a
+missing output.
 
 ## Prompt Quality Boundary
 
@@ -207,8 +220,9 @@ Stop or return to pre-route resolution on unknown patterns, stale candidates,
 missing aggregation, aliased Task/Dispatch/worker/terminal/output refs, claim overlap, absent Task
 acknowledgement, unbounded iteration/delegation, missing dissent, self-
 validation, worker completion used as acceptance, unresolved delivery adapter,
-an incomplete settlement inventory, an unsafe retained-reason ref, or
-unsettled resources. Do not promote this checker into the central strict
+an output-contract mismatch, a pipeline terminal that is not the final ordered
+stage output, an incomplete settlement inventory, an unsafe retained-reason
+ref, or unsettled resources. Do not promote this checker into the central strict
 governance gate without separate lifecycle hardening, representative pilots,
 migration, rollback, false-positive review, and owner acceptance.
 
@@ -223,9 +237,10 @@ settlement with sanitized retention reasons; findings; and exact next
 owner/action.
 
 The committed reference fixture demonstrates repeatable fan-out/fan-in with one
-immutable input digest, two bounded lanes, explicit claims, complete delivery
-and settlement receipts, predeclared lossless fan-in, independent validation,
-and a post-validation delivery handoff.
+immutable input digest, two bounded lanes, explicit claims, every lane and
+synthesis output declared, required, and present, complete delivery and
+settlement receipts, predeclared lossless fan-in, independent validation, and a
+post-validation delivery handoff.
 
 ## Update Rules
 

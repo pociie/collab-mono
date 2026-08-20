@@ -45,6 +45,8 @@ contracts remain intact.
 ### `pipeline`
 
 - Require at least two ordered stages and explicit output-to-input edges.
+- Require `terminalOutputRef` to equal the final ordered stage output; bind
+  validation and post-validation delivery to that exact terminal output.
 - Stop at the earliest invalid stage and preserve the completed prefix.
 - Resume from the earliest invalidated stage after input, contract, or
   validation recheck.
@@ -86,6 +88,8 @@ contracts remain intact.
 
 - Require a dynamic assignment rule, bounded worker and Task counts,
   interruption policy, and final aggregation owner.
+- Require unique `taskRef` and Task `outputRef` values. Settle every declared
+  Task independently; one aliased settlement entry cannot cover two Tasks.
 - Freeze the discovered Task set at checkpoints and preserve failed,
   cancelled, blocked, and undispatched Tasks.
 - Static known lanes remain fan-out/fan-in rather than supervision.
@@ -109,7 +113,17 @@ and revision, send acceptance or typed rejection, receiver acknowledgement,
 canonical reconciliation, and fallback/supersession. A send attempt or terminal
 echo is not delivery.
 
-Completion requires every declared output or a terminal classification.
+Every pattern-declared output must appear exactly in both
+`input.exactOutputRefs` and `completionEvidence.requiredOutputRefs`. Each must
+then be present or have a typed non-output terminal classification whose ref is
+`classification:<subjectRef>:<disposition>` and whose pattern-owned disposition
+is `rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`.
+Only fan-out lanes, generator attempts, and supervisor Tasks expose such typed
+classifications; accepted outputs, pipeline stages, specialist outputs,
+synthesis outputs, and hierarchy local syntheses must be present. A
+classification ref without a pattern binding cannot account for a missing
+output.
+
 Acceptance requires an independent validator decision bound to the exact
 candidate, digest, output refs, and criteria revision. The validator owner must
 be distinct from synthesis and every contributing owner, and

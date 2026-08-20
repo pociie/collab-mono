@@ -39,6 +39,14 @@ const DELIVERY_ADAPTERS = Object.freeze({
   supervisor: 'delivery.supervisor.v1',
   hierarchical_delegation: 'delivery.hierarchical-delegation.v1',
 });
+const NON_OUTPUT_TERMINAL_DISPOSITIONS = new Set([
+  'rejected',
+  'deferred',
+  'blocked',
+  'failed',
+  'unresolved',
+  'undispatched',
+]);
 
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -461,6 +469,16 @@ function pipelineFindings(pattern) {
       );
     }
   }
+  const finalStageOutputRef = stages.at(-1)?.outputRef;
+  if (finalStageOutputRef && pattern.terminalOutputRef !== finalStageOutputRef) {
+    findings.push(
+      issue(
+        'pipeline_terminal_output_mismatch',
+        'pipeline terminalOutputRef must equal the final ordered stage output used by validation and delivery',
+        '$.pattern.terminalOutputRef',
+      ),
+    );
+  }
   return findings;
 }
 
@@ -571,6 +589,7 @@ function generatorValidatorFindings(pattern) {
 
 function supervisorFindings(pattern) {
   const findings = [];
+  const tasks = Array.isArray(pattern.tasks) ? pattern.tasks : [];
   if (
     !Number.isInteger(pattern.workerCap) ||
     pattern.workerCap < 1 ||
@@ -587,7 +606,7 @@ function supervisorFindings(pattern) {
       ),
     );
   }
-  if ((pattern.tasks || []).length > Number(pattern.maxTasks)) {
+  if (tasks.length > Number(pattern.maxTasks)) {
     findings.push(
       issue(
         'supervisor_task_budget_exceeded',
@@ -596,6 +615,20 @@ function supervisorFindings(pattern) {
       ),
     );
   }
+  addDuplicates(
+    findings,
+    tasks.map(task => task?.taskRef),
+    'aliased_task',
+    '$.pattern.tasks',
+    'supervisor Task refs',
+  );
+  addDuplicates(
+    findings,
+    tasks.map(task => task?.outputRef),
+    'aliased_output',
+    '$.pattern.tasks',
+    'supervisor Task output refs',
+  );
   return findings;
 }
 
@@ -718,6 +751,97 @@ function patternOutputRef(pattern) {
   if (pattern?.patternId === 'supervisor') return pattern.synthesisOutputRef;
   if (pattern?.patternId === 'hierarchical_delegation') return pattern.finalSynthesisRef;
   return undefined;
+}
+
+function declaredPatternOutputRefs(pattern) {
+  let refs = [];
+  if (pattern?.patternId === 'pipeline') {
+    refs = (pattern.stages || []).map(stage => stage?.outputRef);
+  } else if (pattern?.patternId === 'fan_out_fan_in') {
+    refs = [
+      ...(pattern.lanes || []).map(lane => lane?.outputRef),
+      pattern.aggregation?.synthesisOutputRef,
+    ];
+  } else if (pattern?.patternId === 'expert_pool') {
+    refs = [pattern.specialistOutputRef];
+  } else if (pattern?.patternId === 'generator_validator') {
+    refs = (pattern.attempts || []).map(attempt => attempt?.candidateRef);
+  } else if (pattern?.patternId === 'supervisor') {
+    refs = [...(pattern.tasks || []).map(task => task?.outputRef), pattern.synthesisOutputRef];
+  } else if (pattern?.patternId === 'hierarchical_delegation') {
+    refs = [
+      ...(pattern.levels || []).map(level => level?.localSynthesisRef),
+      pattern.finalSynthesisRef,
+    ];
+  }
+  return [...new Set(refs.filter(Boolean))];
+}
+
+function terminallyClassifiedOutputRefs(record) {
+  const pattern = record.pattern || {};
+  const terminalClassificationRefs = new Set(
+    record.completionEvidence?.terminalClassificationRefs || [],
+  );
+  const classifiedOutputs = new Set();
+  const addWhenBound = (subjectRef, disposition, outputRef) => {
+    if (
+      subjectRef &&
+      outputRef &&
+      NON_OUTPUT_TERMINAL_DISPOSITIONS.has(disposition) &&
+      terminalClassificationRefs.has(`classification:${subjectRef}:${disposition}`)
+    ) {
+      classifiedOutputs.add(outputRef);
+    }
+  };
+
+  if (pattern.patternId === 'fan_out_fan_in') {
+    const lanesByRef = new Map((pattern.lanes || []).map(lane => [lane?.laneRef, lane]));
+    for (const classification of pattern.aggregation?.classifications || []) {
+      const lane = lanesByRef.get(classification?.subjectRef);
+      addWhenBound(classification?.subjectRef, classification?.disposition, lane?.outputRef);
+    }
+  } else if (pattern.patternId === 'generator_validator') {
+    for (const attempt of pattern.attempts || []) {
+      addWhenBound(attempt?.candidateRef, attempt?.decision, attempt?.candidateRef);
+    }
+  } else if (pattern.patternId === 'supervisor') {
+    for (const task of pattern.tasks || []) {
+      addWhenBound(task?.taskRef, task?.disposition, task?.outputRef);
+    }
+  }
+  return classifiedOutputs;
+}
+
+function outputContractFindings(record) {
+  const findings = [];
+  const declaredOutputs = declaredPatternOutputRefs(record.pattern);
+  const exactOutputs = record.input?.exactOutputRefs || [];
+  const requiredOutputs = record.completionEvidence?.requiredOutputRefs || [];
+  if (!sameValues(declaredOutputs, exactOutputs) || !sameValues(declaredOutputs, requiredOutputs)) {
+    findings.push(
+      issue(
+        'declared_output_contract_mismatch',
+        'every pattern-declared output must appear exactly in input.exactOutputRefs and completionEvidence.requiredOutputRefs',
+        '$.completionEvidence.requiredOutputRefs',
+      ),
+    );
+  }
+
+  const presentOutputs = new Set(record.completionEvidence?.presentOutputRefs || []);
+  const classifiedOutputs = terminallyClassifiedOutputRefs(record);
+  const unaccountedOutputs = declaredOutputs.filter(
+    ref => !presentOutputs.has(ref) && !classifiedOutputs.has(ref),
+  );
+  if (unaccountedOutputs.length) {
+    findings.push(
+      issue(
+        'declared_output_unaccounted',
+        `pattern-declared outputs require a present output or typed terminal classification: ${unaccountedOutputs.join(', ')}`,
+        '$.completionEvidence',
+      ),
+    );
+  }
+  return findings;
 }
 
 function contributingOwnerRefs(pattern) {
@@ -965,7 +1089,10 @@ function lifecycleFindings(record) {
   }
   if (lifecycle.completed?.state === 'completed') {
     const present = new Set(completion.presentOutputRefs || []);
-    const missing = (completion.requiredOutputRefs || []).filter(ref => !present.has(ref));
+    const classified = terminallyClassifiedOutputRefs(record);
+    const missing = (completion.requiredOutputRefs || []).filter(
+      ref => !present.has(ref) && !classified.has(ref),
+    );
     if (missing.length) {
       findings.push(
         issue(
@@ -1127,6 +1254,7 @@ function semanticFindings(record) {
   }
 
   findings.push(...validationAndSettlementFindings(record));
+  findings.push(...outputContractFindings(record));
   findings.push(...lifecycleFindings(record));
   const observedDigest = record.integrity?.digest;
   const expectedDigest = computedDigest(record);
