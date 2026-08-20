@@ -35,8 +35,8 @@ function isPortableSourceRecordRef(ref) {
   if (typeof ref !== 'string' || !ref) return false;
   if (
     ref.startsWith('/') ||
-    ref.startsWith('~/') ||
-    /^[A-Za-z]:[\\/]/.test(ref) ||
+    ref.startsWith('~') ||
+    /^[A-Za-z]:/.test(ref) ||
     ref.startsWith('\\\\') ||
     /^(?:file|local):/i.test(ref) ||
     ref.includes('\\')
@@ -340,6 +340,13 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       classificationRef: `classification:${outputRef}:${state}`,
     };
   });
+  const outputEntryByRef = new Map(outputEntries.map(entry => [entry.outputRef, entry]));
+  for (const unit of executionUnits) {
+    const unitEntries = unit.declaredOutputRefs.map(ref => outputEntryByRef.get(ref));
+    unit.state = unitEntries.every(entry => entry?.state === 'present')
+      ? 'completed'
+      : 'classified';
+  }
   return {
     kind: 'workflow-pattern-execution-record/v2',
     schemaVersion: 2,

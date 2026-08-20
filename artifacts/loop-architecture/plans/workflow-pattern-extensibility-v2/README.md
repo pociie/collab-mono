@@ -61,6 +61,15 @@ criteria require re-routing.
   acknowledged; selection and capability evidence cannot stand in for
   acceptance evidence; and supervisor worker caps count correlated
   orchestration worker resources rather than assignee labels alone.
+- Independent validation and acceptance evidence cannot self-attest with any
+  semantically known input, runtime, output, handoff, present/classification,
+  or candidate ref; external validator evidence remains a distinct typed ref.
+- Delivery adapter ancestry is an exact ordered acyclic child-to-root lineage,
+  not unordered membership. Dynamic blueprint stacks admit canonical kernel IDs
+  directly as well as the closed compatibility aliases.
+- Portable refs reject Windows drive-relative and every tilde-user form before
+  migration or v2 propagation. Unit states, output accounting, and lifecycle
+  completion remain joined while legitimate terminal classifications stay valid.
 
 ## Scope And Compatibility
 
@@ -109,6 +118,13 @@ phase acceptance, integration, or convergence.
   self-declared unit-only
   settlement, missing Task/Dispatch/worker/terminal/claim coverage, and
   resource owner/disposition drift.
+- Acceptance non-reuse adversaries include exact input, unit, output,
+  `presentEvidenceRef`, `handoff:1`, validation candidate, and delivery
+  candidate identities while preserving a distinct external validator ref.
+- Delivery lineage tests accept the exact child→moderated-debate→baseline chain
+  and reject child→baseline→moderated-debate; completed lifecycle and present
+  output tests reject pending/active units, and classified units require
+  non-present typed accounting.
 - Every canonical kernel has a v2 example checked through version dispatch.
 - A deterministic local pipeline validates without prompt or worker receipts.
 - Blocked/classified accounting validates without fabricated present output.
@@ -118,9 +134,10 @@ phase acceptance, integration, or convergence.
   rejects invalid v1 and non-portable source refs, preserves deferred
   non-present output accounting without fabricated evidence, and remains
   non-accepted while strategy context is missing.
-- Dynamic blueprints resolve every schema-valid legacy alias to kernels plus
-  modifiers with no registry-only aliases and only through the pinned canonical
-  kernel-registry ref.
+- Dynamic blueprints pass canonical kernel IDs through unchanged and resolve
+  every schema-valid legacy alias to kernels plus modifiers. The schema is the
+  exact union of canonical IDs and compatibility aliases, with no arbitrary or
+  registry-only values, and aliases use only the pinned canonical registry ref.
 - Generated pattern and execution-strategy views have no source drift.
 - Focused checks, loop registry/link checks, `git diff --check`, and
   `npm run fitness` pass or report exact unrelated baseline failures.

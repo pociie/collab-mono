@@ -6,7 +6,8 @@ contracts, schemas, fixtures, and checkers under `artifacts/**`.
 Complete when six closed canonical kernels resolve config, validator,
 selection, lifecycle/accounting, modes, adapter, responsibilities, and v2
 examples; federated strategies and late-bound responsibility profiles validate;
-and delivery parent extension is cycle-safe and non-weakening.
+and delivery parent extension is non-weakening and resolves as one exact
+ordered, acyclic child-to-root lineage.
 Strategy, profile, and adapter IDs are unique; schema, example, and other local
 refs remain repository-contained; third-party bindings resolve exactly.
 Stored profiles use only `registered` or `third_party`, dynamic profiles remain

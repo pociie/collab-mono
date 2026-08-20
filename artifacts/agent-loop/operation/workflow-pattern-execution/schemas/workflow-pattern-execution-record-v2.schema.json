@@ -140,7 +140,10 @@
           "assigneeRef": { "$ref": "#/$defs/ref" },
           "inputRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
           "declaredOutputRefs": { "$ref": "#/$defs/refs" },
-          "state": { "enum": ["pending", "active", "completed", "classified"] },
+          "state": {
+            "description": "Unit/output join state: completed units own only present outputs; classified units own only kernel-allowed non-present terminal classifications; pending or active units cannot own present outputs. A completed lifecycle cannot retain pending or active units.",
+            "enum": ["pending", "active", "completed", "classified"]
+          },
           "strategyEvidenceRefs": {
             "type": "array",
             "uniqueItems": true,
@@ -195,6 +198,7 @@
             "properties": {
               "outputRef": { "$ref": "#/$defs/ref" },
               "state": {
+                "description": "Output-accounting state joined to its declaring execution unit. present cannot belong to a pending, active, or classified unit; a completed unit cannot own a non-present state; and classified units require the exact non-present classificationRef.",
                 "enum": [
                   "present",
                   "rejected",

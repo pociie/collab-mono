@@ -6,7 +6,9 @@ registry-derived documentation projections.
 Complete when every validated blueprint pattern stack translates to canonical
 kernels plus modifiers, canonical patterns are clearly bounded from extensions,
 an execution-strategy view exists, and editorial overrides contain prose only.
-The v1 `patternStack` enum and compatibility alias registry must be bijective.
+The v1 `patternStack` enum must equal the union of canonical kernel IDs and the
+compatibility alias registry. Canonical IDs pass through unchanged; aliases
+resolve with modifiers and arbitrary IDs remain invalid.
 The compatibility vocabulary resolves only through its exact pinned canonical
 kernel-registry ref; traversal and unrelated registry refs are invalid.
 

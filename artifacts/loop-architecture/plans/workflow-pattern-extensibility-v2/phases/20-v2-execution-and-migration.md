@@ -17,8 +17,12 @@ supervisor and hierarchical handoffs follow their declared topology. Migration
 validates v1 first, rejects non-portable source refs before propagation,
 preserves a valid non-present terminal classification with complete v2
 accounting, and cannot invent or accept projected evidence. Acceptance evidence
-cannot reuse any per-unit Task, Dispatch, worker, terminal, claim, receipt, or
-declared runtime-resource identity.
+cannot reuse any semantically known input, runtime, output, handoff,
+present/classification, candidate, per-unit Task, Dispatch, worker, terminal,
+claim, receipt, or declared runtime-resource identity. Delivery resolves exact
+ordered acyclic child-to-root adapter lineage. Completed lifecycle has no
+pending/active unit, present output belongs to no pending/active unit, and a
+classified unit has only kernel-allowed non-present output accounting.
 
 Validate with execution positive, negative, seam, and migration tests. Stop on
 v1 readability regression or invariant weakening. Roll back v2 dispatch while

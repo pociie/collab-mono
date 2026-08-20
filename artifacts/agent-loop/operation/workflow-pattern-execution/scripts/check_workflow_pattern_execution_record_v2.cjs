@@ -60,28 +60,35 @@ function requireCanonicalTerminalCandidate(record, candidateRefs, id, reason, po
     return [issue(id, reason, pointer)];
   return [];
 }
-function refsFromStrategyEvidence(evidence) {
+function refsFromSemanticRecord(record) {
   const refs = [];
-  function visit(value, key = '') {
+  function visit(value, key = '', pointer = '$') {
     if (Array.isArray(value)) {
-      for (const item of value) visit(item, key);
+      for (const [index, item] of value.entries()) visit(item, key, `${pointer}.${index}`);
       return;
     }
     if (value && typeof value === 'object') {
-      for (const [childKey, childValue] of Object.entries(value)) visit(childValue, childKey);
+      for (const [childKey, childValue] of Object.entries(value))
+        visit(childValue, childKey, `${pointer}.${childKey}`);
       return;
     }
-    if (typeof value === 'string' && /Refs?$/i.test(key)) refs.push(value);
+    if (
+      typeof value === 'string' &&
+      /Refs?$/i.test(key) &&
+      !(key === 'evidenceRef' && pointer.startsWith('$.validation.decisionEvidence.')) &&
+      !pointer.startsWith('$.lifecycle.accepted.evidenceRefs.')
+    )
+      refs.push(value);
   }
-  visit(evidence);
+  visit(record);
   return refs;
 }
 function isPortableTrackedRef(ref) {
   if (typeof ref !== 'string' || !ref) return false;
   if (
     ref.startsWith('/') ||
-    ref.startsWith('~/') ||
-    /^[A-Za-z]:[\\/]/.test(ref) ||
+    ref.startsWith('~') ||
+    /^[A-Za-z]:/.test(ref) ||
     ref.startsWith('\\\\') ||
     /^(?:file|local):/i.test(ref) ||
     ref.includes('\\')
@@ -103,7 +110,7 @@ function portableTrackedRefFindings(value, pointer = '$', key = '') {
     return [
       issue(
         'non_portable_tracked_ref',
-        'tracked refs must not use absolute, home-relative, Windows, file:, local:, backslash, or traversing identities',
+        'tracked refs must not use absolute, tilde-user, Windows absolute/UNC/drive-relative, file:, local:, backslash, or traversing identities',
         pointer,
       ),
     ];
@@ -1021,6 +1028,48 @@ function semanticFindings(record, records = registries()) {
     predecessorReached = predecessorReached && positive;
   }
   const accountingByOutput = new Map(entries.map(entry => [entry.outputRef, entry]));
+  for (const unit of record.executionUnits || []) {
+    const unitEntries = (unit.declaredOutputRefs || [])
+      .map(ref => accountingByOutput.get(ref))
+      .filter(Boolean);
+    const presentOutputs = unitEntries.filter(entry => entry.state === 'present');
+    const classifiedOutputs = unitEntries.filter(entry => entry.state !== 'present');
+    if (['pending', 'active'].includes(unit.state) && presentOutputs.length)
+      findings.push(
+        issue(
+          'nonterminal_unit_has_present_output',
+          `${unit.unitRef}: ${presentOutputs.map(entry => entry.outputRef).join(', ')}`,
+          '$.executionUnits',
+        ),
+      );
+    if (unit.state === 'completed' && classifiedOutputs.length)
+      findings.push(
+        issue(
+          'completed_unit_has_classified_output',
+          `${unit.unitRef}: ${classifiedOutputs.map(entry => entry.outputRef).join(', ')}`,
+          '$.executionUnits',
+        ),
+      );
+    if (unit.state === 'classified' && presentOutputs.length)
+      findings.push(
+        issue(
+          'classified_unit_has_present_output',
+          `${unit.unitRef}: ${presentOutputs.map(entry => entry.outputRef).join(', ')}`,
+          '$.executionUnits',
+        ),
+      );
+  }
+  if (
+    lifecycle.completed?.state === 'completed' &&
+    (record.executionUnits || []).some(unit => ['pending', 'active'].includes(unit.state))
+  )
+    findings.push(
+      issue(
+        'completed_lifecycle_has_nonterminal_unit',
+        'completed lifecycle cannot contain pending or active execution units',
+        '$.lifecycle.completed',
+      ),
+    );
   for (const lifecycleState of ['completed', 'accepted', 'converged']) {
     if (
       kernel.outputAccounting.requiresPresentOutputFor.includes(lifecycleState) &&
@@ -1118,22 +1167,7 @@ function semanticFindings(record, records = registries()) {
           '$.validation.decisionEvidence',
         ),
       );
-  const runtimeReceiptRefs = new Set(
-    [
-      ...(execution.capabilityEvidenceRefs || []),
-      ...refsFromStrategyEvidence(execution.evidence),
-      ...(record.executionUnits || []).flatMap(unit => unit.strategyEvidenceRefs || []),
-      ...(record.executionUnits || []).map(unit => unit.unitRef),
-      record.declaredResourceUniverse?.universeRef,
-      record.declaredResourceUniverse?.bindingRef,
-      ...(record.declaredResourceUniverse?.resources || []).map(item => item.resourceRef),
-      record.settlement?.resourceUniverseRef,
-      ...(record.settlement?.resources || []).flatMap(item => [item.resourceRef, item.evidenceRef]),
-      ...(lifecycle.selected?.evidenceRefs || []),
-      ...(lifecycle.activated?.evidenceRefs || []),
-      ...(lifecycle.completed?.evidenceRefs || []),
-    ].filter(Boolean),
-  );
+  const runtimeReceiptRefs = new Set(refsFromSemanticRecord(record));
   const reusedValidationRefs = [
     ...decisionEvidenceRefs,
     ...(lifecycle.accepted?.evidenceRefs || []),
@@ -1227,10 +1261,7 @@ function semanticFindings(record, records = registries()) {
       );
     }
     const chainIds = chain.map(item => item.adapterId);
-    if (
-      !sameValues(chainIds, record.deliveryResolution.resolvedParentChain) ||
-      chainIds[0] !== record.deliveryResolution.resolvedParentChain?.[0]
-    )
+    if (!sameOrder(chainIds, record.deliveryResolution.resolvedParentChain))
       findings.push(
         issue(
           'delivery_parent_chain_mismatch',

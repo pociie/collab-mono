@@ -180,6 +180,18 @@ completion, and terminal/resource disposition receipts cannot be the validator
 decision or acceptance evidence.
 Selection evidence and execution-strategy `capabilityEvidenceRefs` are equally
 ineligible for reuse as validator decisions or lifecycle acceptance evidence.
+The same non-reuse rule covers every semantically known record, profile,
+assignment, input, execution-unit, output, present/classification evidence,
+handoff, candidate, lifecycle, resource, settlement, and strategy/runtime ref;
+independent external validator evidence remains eligible only when it has its
+own distinct typed identity.
+
+Join every execution-unit state to its declared output accounting. `completed`
+units have only present outputs, `classified` units have only non-present typed
+classifications, pending or active units cannot own present outputs, and a
+positive completed lifecycle contains no pending or active units. These joins
+preserve legitimate blocked, deferred, failed, unresolved, undispatched, and
+cancelled classifications where the selected kernel permits them.
 
 Lifecycle states are monotonic: a negative or absent earlier state cannot
 coexist with a positive later state. Post-validation delivery repeats the exact
@@ -195,8 +207,9 @@ observability contract. Withhold cost-per-accepted-outcome metrics unless the
 usage→session→Dispatch→Task→phase→pattern→accepted-output→delivery/settlement
 join is exact.
 
-After independent validation, resolve the matching adapter and its checked
-parent chain in the v2 delivery registry. A context adapter may extend one
+After independent validation, resolve the matching adapter and its exact
+ordered, acyclic child-to-root parent chain in the v2 delivery registry. A
+reordered chain is invalid even when its members are unchanged. A context adapter may extend one
 canonical parent without executor changes, but it must preserve the same kernel,
 execution surface, protected invariants, and exact candidate identity. The
 adapter owns contribution, commit, checkpoint, recovery, and final-report

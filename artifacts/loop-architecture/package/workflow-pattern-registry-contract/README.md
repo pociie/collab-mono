@@ -51,6 +51,10 @@ owns v2 record validation; runtimes own actual capabilities and effects.
 - Reject unknown kernels, provider-as-pattern identities, unresolved refs,
   duplicate strategy/profile/adapter IDs, repository-escaping refs, parent
   cycles, kernel/surface mismatch, and invariant weakening.
+- Resolve every delivery adapter lineage as the exact ordered, acyclic
+  child-to-root chain. Set membership is insufficient: a reordered child,
+  baseline, and intermediate parent chain is invalid even when it names the
+  same adapters.
 - Resolve registered and third-party responsibility profiles to the exact
   registry source kind, kernel, slot set, and assignees without editing a
   kernel descriptor. Reject duplicate slot bindings. Dynamic profiles remain

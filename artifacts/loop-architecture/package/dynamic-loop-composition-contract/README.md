@@ -12,12 +12,14 @@ reusable agents and optional dynamic-agent blueprints, narrowed authority,
 worktree placement, material instruction contracts, independent validation,
 termination bounds, expiry, and promotion disposition.
 
-Version 1 `patternStack` values resolve through the compatibility-only
+Version 1 `patternStack` accepts exactly the closed canonical kernel IDs plus
+the compatibility aliases in
 `vocabularies/pattern-alias-resolution.json`. Canonical IDs pass through
-unchanged; historical aliases resolve to one canonical kernel plus explicit
-composition modifiers. The schema enum and alias-registry key set are
-bijective: every schema-valid v1 alias resolves and the registry may not add an
-alias that the v1 schema rejects. The alias vocabulary is trusted only when its
+unchanged with no composition modifier; historical aliases resolve to one
+canonical kernel plus explicit composition modifiers. The schema enum must
+equal the union of the current kernel-registry IDs and alias-registry keys, so
+it admits neither arbitrary IDs nor a registry entry that the schema rejects.
+The alias vocabulary is trusted only when its
 `kernelRegistryRef` exactly equals the repository-relative canonical kernel
 registry path; traversal and unrelated registry refs fail both schema and
 semantic checking rather than influencing resolution. An unknown alias or

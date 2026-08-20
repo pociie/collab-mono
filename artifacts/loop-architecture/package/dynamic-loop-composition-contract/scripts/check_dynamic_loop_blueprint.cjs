@@ -117,21 +117,22 @@ function patternResolutionFindings(
       ),
     );
   const kernelIds = new Set((kernels.kernels || []).map(item => item.kernelId));
-  const schemaAliases = new Set(schema.properties.patternStack.items.enum || []);
+  const schemaPatternIds = new Set(schema.properties.patternStack.items.enum || []);
   const registryAliases = new Set((aliases.aliases || []).map(item => item.legacyAlias));
+  const allowedPatternIds = new Set([...kernelIds, ...registryAliases]);
   const duplicateAliases = aliases.aliases
     .map(item => item.legacyAlias)
     .filter((id, index, all) => all.indexOf(id) !== index);
   if (duplicateAliases.length) {
     findings.push(issue('duplicate_pattern_alias', duplicateAliases.join(', '), '$.patternStack'));
   }
-  const missingAliases = [...schemaAliases].filter(id => !registryAliases.has(id));
-  const extraneousAliases = [...registryAliases].filter(id => !schemaAliases.has(id));
-  if (missingAliases.length || extraneousAliases.length) {
+  const schemaOnlyIds = [...schemaPatternIds].filter(id => !allowedPatternIds.has(id));
+  const registryOnlyIds = [...allowedPatternIds].filter(id => !schemaPatternIds.has(id));
+  if (schemaOnlyIds.length || registryOnlyIds.length) {
     findings.push(
       issue(
         'pattern_alias_set_mismatch',
-        `missing=[${missingAliases.join(', ')}] extraneous=[${extraneousAliases.join(', ')}]`,
+        `schemaOnly=[${schemaOnlyIds.join(', ')}] registryOnly=[${registryOnlyIds.join(', ')}]`,
         '$.patternStack',
       ),
     );

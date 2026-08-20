@@ -11,7 +11,7 @@ const {
   reportFor,
 } = require('./check_workflow_pattern_execution_record.cjs');
 const { buildExamples } = require('./build_v2_examples.cjs');
-const { digestRefs } = require('./check_workflow_pattern_execution_record_v2.cjs');
+const { checkRecordV2, digestRefs } = require('./check_workflow_pattern_execution_record_v2.cjs');
 const { executionPlan } = require('./execute_workflow_pattern_v2.cjs');
 const { migrateV1ToV2 } = require('./migrate_workflow_pattern_execution_v1_to_v2.cjs');
 const {
@@ -145,6 +145,44 @@ test('selection and capability evidence cannot be reused as acceptance evidence'
   }
 });
 
+test('known input, runtime, output, handoff, and candidate refs cannot self-attest validation', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ];
+  const semanticallyKnownRefs = [
+    source.recordRef,
+    source.responsibilityBindings.profileRef,
+    source.executionUnits[0].unitRef,
+    source.executionUnits[0].assigneeRef,
+    source.executionUnits[0].inputRefs[0],
+    source.executionUnits[0].declaredOutputRefs[0],
+    source.handoffs[0].handoffRef,
+    source.handoffs[0].fromUnitRef,
+    source.handoffs[0].payloadRefs[0],
+    source.outputAccounting.entries[0].outputRef,
+    source.outputAccounting.entries[0].presentEvidenceRef,
+    source.validation.candidateRefs[0],
+    source.deliveryResolution.candidateRefs[0],
+  ];
+  assert.ok(semanticallyKnownRefs.includes('handoff:1'));
+  for (const evidenceRef of new Set(semanticallyKnownRefs)) {
+    const record = clone(source);
+    acceptAndConverge(record, record.validation.candidateRefs, evidenceRef);
+    assert.ok(
+      ids(record).includes('validation_runtime_receipt_reuse'),
+      `${evidenceRef}: ${JSON.stringify(ids(record))}`,
+    );
+  }
+  const externalEvidence = clone(source);
+  acceptAndConverge(
+    externalEvidence,
+    externalEvidence.validation.candidateRefs,
+    'evidence:independent-validator:external',
+  );
+  assert.deepEqual(checkRecord(externalEvidence), []);
+});
+
 test('every orchestration unit receipt identity is ineligible as validator evidence', () => {
   const source =
     examples()[
@@ -223,6 +261,35 @@ test('fan-out lane classification remains valid while synthesis stays present', 
   assert.deepEqual(checkRecord(record), []);
 });
 
+test('execution-unit state agrees with output accounting and completed lifecycle', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ];
+  for (const state of ['pending', 'active']) {
+    const record = clone(source);
+    record.executionUnits[0].state = state;
+    const findingIds = ids(record);
+    assert.ok(findingIds.includes('nonterminal_unit_has_present_output'), state);
+    assert.ok(findingIds.includes('completed_lifecycle_has_nonterminal_unit'), state);
+  }
+
+  const classifiedWithPresentOutput = clone(source);
+  classifiedWithPresentOutput.executionUnits[0].state = 'classified';
+  assert.ok(ids(classifiedWithPresentOutput).includes('classified_unit_has_present_output'));
+
+  const completedWithClassification = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/generator-validator.example.json'
+    ],
+  );
+  const entry = completedWithClassification.outputAccounting.entries[0];
+  entry.state = 'blocked';
+  delete entry.presentEvidenceRef;
+  entry.classificationRef = `classification:${entry.outputRef}:blocked`;
+  assert.ok(ids(completedWithClassification).includes('completed_unit_has_classified_output'));
+});
+
 test('fan-out synthesis cannot be replaced by a classification', () => {
   const record = clone(
     examples()[
@@ -295,6 +362,40 @@ test('moderated debate resolves through its generator-validator parent without f
   ]);
 });
 
+test('delivery adapter lineage is the exact ordered acyclic child-to-root chain', () => {
+  const values = registries();
+  const moderated = values.delivery.adapters.find(
+    adapter => adapter.adapterId === 'delivery.context.moderated_debate.v1',
+  );
+  const child = {
+    ...clone(moderated),
+    adapterId: 'delivery.context.child-debate.v1',
+    parentAdapterId: moderated.adapterId,
+  };
+  values.delivery.adapters.push(child);
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/moderated-debate.example.json'
+    ],
+  );
+  record.deliveryResolution.adapterId = child.adapterId;
+  record.deliveryResolution.resolvedParentChain = [
+    child.adapterId,
+    moderated.adapterId,
+    moderated.parentAdapterId,
+  ];
+  assert.deepEqual(checkRecordV2(record, values), []);
+
+  record.deliveryResolution.resolvedParentChain = [
+    child.adapterId,
+    moderated.parentAdapterId,
+    moderated.adapterId,
+  ];
+  assert.ok(
+    checkRecordV2(record, values).some(item => item.id === 'delivery_parent_chain_mismatch'),
+  );
+});
+
 test('delivery adapter surface mismatch is rejected', () => {
   const record = clone(
     examples()[
@@ -341,6 +442,11 @@ test('v1 migration preserves a valid deferred non-present fan-out lane', () => {
     classificationRef: `classification:${deferredLane.outputRef}:deferred`,
   });
   assert.equal(migrated.outputAccounting.complete, true);
+  assert.equal(
+    migrated.executionUnits.find(unit => unit.declaredOutputRefs.includes(deferredLane.outputRef))
+      .state,
+    'classified',
+  );
   assert.equal(JSON.stringify(migrated).includes('/-1'), false);
   assert.deepEqual(checkRecord(migrated), []);
 });
@@ -351,6 +457,17 @@ test('migration and v2 checking reject non-portable source record refs', () => {
   const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, sourceRef), 'utf8'));
   for (const nonPortableRef of [
     '/Users/example/private/pipeline.example.json',
+    '~/private/pipeline.example.json',
+    '~alice/private/pipeline.example.json',
+    '~alice',
+    'C:private\\pipeline.example.json',
+    'C:private/pipeline.example.json',
+    'C:\\private\\pipeline.example.json',
+    'C:/private/pipeline.example.json',
+    '\\\\server\\private\\pipeline.example.json',
+    'file:private/pipeline.example.json',
+    'local:private/pipeline.example.json',
+    'private\\pipeline.example.json',
     '../peer-worktree/pipeline.example.json',
   ])
     assert.throws(
@@ -358,12 +475,20 @@ test('migration and v2 checking reject non-portable source record refs', () => {
       /sourceRecordRef must be a portable tracked ref/,
     );
 
-  const migrated = migrateV1ToV2(source, sourceRef);
-  migrated.migration.sourceRecordRef = '/Users/example/private/pipeline.example.json';
-  migrated.declaredResourceUniverse.bindingRef =
-    '../peer-worktree/pipeline.example.json#/settlement/resources';
-  const findingIds = ids(migrated);
-  assert.ok(findingIds.includes('non_portable_tracked_ref'));
+  for (const nonPortableRef of [
+    '/Users/example/private/pipeline.example.json',
+    '~alice/private/pipeline.example.json',
+    'C:private/pipeline.example.json',
+    '\\\\server\\private\\pipeline.example.json',
+    'file:private/pipeline.example.json',
+    'local:private/pipeline.example.json',
+    'private\\pipeline.example.json',
+    '../peer-worktree/pipeline.example.json',
+  ]) {
+    const migrated = migrateV1ToV2(source, sourceRef);
+    migrated.migration.sourceRecordRef = nonPortableRef;
+    assert.ok(ids(migrated).includes('non_portable_tracked_ref'), nonPortableRef);
+  }
 });
 
 test('all six v1 compatibility fixtures migrate to readable v2 records', () => {

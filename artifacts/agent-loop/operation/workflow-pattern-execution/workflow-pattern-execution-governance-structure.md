@@ -24,8 +24,9 @@ compatibility-only; deterministic migration first validates v1, retains the
 portable source ref/digest, references rather than invents present-output
 evidence, preserves valid non-present terminal classifications as classified
 v2 accounting, and returns non-accepted `require_context` when strategy proof
-is absent. Absolute, home-relative, Windows, `file:`, `local:`, backslash, and
-traversing source refs are rejected before migration can propagate them.
+is absent. Unix absolute, every tilde-user form, Windows absolute, UNC and
+drive-relative forms, `file:`, `local:`, backslash, and traversing source refs
+are rejected before migration can propagate them.
 
 `status` is `report_only` and `authorityEffect` is `none`. A valid record proves
 declared structure and local invariants only. It never activates a worker,
@@ -185,14 +186,19 @@ states bound to separate evidence:
   refs, and capability payload validation through the selected strategy schema;
 - completion requires every execution-unit `declaredOutputRefs` value to appear
   exactly once in `outputAccounting.entries`, then to be present or have a
-  kernel-allowed typed terminal classification;
+  kernel-allowed typed terminal classification. A `completed` unit has only
+  present outputs; a `classified` unit has only non-present classified outputs;
+  pending or active units cannot own present outputs; and positive lifecycle
+  completion cannot retain a pending or active unit;
 - acceptance requires an independent accepted validator decision on the exact
   candidate refs/digest and criteria revision; each `decisionEvidence` item is
   typed and identity-bound, `independentFromRefs` covers all non-validator
-  owners, and lifecycle acceptance evidence resolves only to those typed refs
-  without reusing any orchestration unit identity, Task, Dispatch, worker,
-  terminal, claim, capability, lifecycle, resource-universe, settlement, or
-  other runtime receipt/resource ref;
+  owners, and lifecycle acceptance evidence resolves only to those typed refs.
+  Validator and lifecycle acceptance evidence cannot reuse any semantically
+  known record, profile, assignment, input, execution-unit, output,
+  present/classification evidence, handoff, candidate, strategy/capability,
+  lifecycle, resource-universe, settlement, Task, Dispatch, worker, terminal,
+  claim, or other runtime receipt/resource ref;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate refs and digest plus a distinct binding and digest for
   `declaredResourceUniverse`; settlement must match every declared resource's
@@ -235,9 +241,9 @@ credentials, mutable runtime handles, and absolute local paths remain outside
 tracked artifacts.
 
 Prompt contract and Knowledge Projection refs fail closed when expressed as a
-Unix absolute path, home-relative path, Windows drive or UNC path, `file:` URI,
-or `local:` scheme. Stable repository-relative paths and `knowledge:` refs
-remain portable.
+Unix absolute path, any tilde-user path, Windows absolute, UNC or drive-relative
+path, `file:` URI, `local:` scheme, backslash path, or traversing path. Stable
+repository-relative paths and `knowledge:` refs remain portable.
 
 ## Guaranteed Local References
 
@@ -276,11 +282,12 @@ settlement evidence.
 Stop or return to pre-route resolution on unknown patterns, stale candidates,
 missing aggregation, aliased Task/Dispatch/worker/terminal/output refs, absent
 per-unit orchestration receipts, unbounded iteration/delegation, self-validation,
-runtime receipt or resource-identity reuse as validation, non-portable tracked
-refs, unresolved delivery adapter, an
-output-contract mismatch, a pipeline terminal that is not the final ordered
-stage output, an incomplete or self-bound resource universe, owner/disposition
-drift, an unsafe retained-reason ref, or unsettled resources. Do not promote this checker into the central strict
+semantic input/runtime/output/handoff/candidate ref reuse as validation,
+non-portable tracked refs, unresolved or reordered delivery adapter lineage, an
+execution-unit/output/lifecycle state mismatch, an output-contract mismatch, a
+pipeline terminal that is not the final ordered stage output, an incomplete or
+self-bound resource universe, owner/disposition drift, an unsafe retained-reason
+ref, or unsettled resources. Do not promote this checker into the central strict
 governance gate without separate lifecycle hardening, representative pilots,
 migration, rollback, false-positive review, and owner acceptance.
 

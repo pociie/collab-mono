@@ -63,7 +63,34 @@ test('legacy aliases resolve to canonical kernels plus modifiers', () => {
   assert.ok(resolved.every(item => item.compositionModifiers.length > 0));
 });
 
-test('blueprint schema and alias registry sets are bijective', () => {
+test('canonical kernel ids pass through patternStack without aliases', () => {
+  const blueprint = loadJson(EXAMPLE);
+  const canonical = [
+    'pipeline',
+    'fan_out_fan_in',
+    'expert_pool',
+    'generator_validator',
+    'supervisor',
+    'hierarchical_delegation',
+  ];
+  blueprint.patternStack = canonical;
+  redigest(blueprint);
+  assert.deepEqual(checkBlueprint(blueprint), []);
+  assert.deepEqual(
+    resolvePatternStack(canonical).map(item => ({
+      kernelId: item.kernelId,
+      compositionModifiers: item.compositionModifiers,
+      resolution: item.resolution,
+    })),
+    canonical.map(kernelId => ({
+      kernelId,
+      compositionModifiers: [],
+      resolution: 'canonical',
+    })),
+  );
+});
+
+test('blueprint schema is the exact union of canonical kernels and compatibility aliases', () => {
   const blueprint = loadJson(EXAMPLE);
   const aliases = loadJson(path.join(PACKAGE, 'vocabularies/pattern-alias-resolution.json'));
   const schema = loadJson(path.join(PACKAGE, 'schemas/dynamic-loop-blueprint.schema.json'));
@@ -95,7 +122,9 @@ test('unknown aliases make a blueprint untranslatable', () => {
   const blueprint = loadJson(EXAMPLE);
   blueprint.patternStack.push('orca_provider_pattern');
   redigest(blueprint);
-  assert.ok(checkBlueprint(blueprint).some(item => item.id === 'untranslatable_pattern_stack'));
+  const findingIds = checkBlueprint(blueprint).map(item => item.id);
+  assert.ok(findingIds.includes('schema'));
+  assert.ok(findingIds.includes('untranslatable_pattern_stack'));
 });
 
 for (const fixtureName of ['invalid-covered-loop.patch.json', 'invalid-cycle.patch.json']) {
