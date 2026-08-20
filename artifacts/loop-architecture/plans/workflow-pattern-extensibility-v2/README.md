@@ -70,6 +70,18 @@ criteria require re-routing.
 - Portable refs reject Windows drive-relative and every tilde-user form before
   migration or v2 propagation. Unit states, output accounting, and lifecycle
   completion remain joined while legitimate terminal classifications stay valid.
+- Candidate-owned validation exclusion now uses explicit typed identity
+  collection across registry/semantic-validator/policy/strategy/delivery/
+  profile/kernel/slot/parent-chain IDs and all record, resource, input, output,
+  handoff, candidate, lifecycle, and runtime identities. It does not use field
+  suffixes, and distinct typed external validation evidence remains valid.
+- Delivery reaches `delivered` only with exact independent accepted validation
+  and reached acceptance/convergence; pending, ready, skipped, failed, and
+  blocked remain non-delivery dispositions. Lifecycle slots accept only their
+  own reached state or `not_reached` in one monotone prefix. Unit and output
+  states form a full join: pending/active units have pending incomplete
+  accounting, classified units have valid non-present classifications, and
+  completed units have present outputs.
 
 ## Scope And Compatibility
 
@@ -121,6 +133,19 @@ phase acceptance, integration, or convergence.
 - Acceptance non-reuse adversaries include exact input, unit, output,
   `presentEvidenceRef`, `handoff:1`, validation candidate, and delivery
   candidate identities while preserving a distinct external validator ref.
+- Parameterized acceptance non-reuse adversaries cover every explicit identity
+  class, including all three registry refs, semantic validator, policy,
+  strategy, adapter, profile, kernel, slot, parent chain, candidate digest,
+  lifecycle evidence, resources, and all Orca runtime identity families.
+- Six-kernel delivery matrices reject `delivered` beside pending validation or
+  not-reached acceptance and accept exact independent accepted/converged
+  evidence; pending, ready, skipped, failed, and blocked dispositions remain
+  schema-valid. Full cross-slot lifecycle mutations reject every reached state
+  in every foreign slot and every non-prefix reach.
+- Six-kernel unit/output matrices require pending entries plus incomplete
+  accounting for pending/active units, present entries for completed units, and
+  kernel-valid non-present entries for classified units while retaining valid
+  mixed fan-out and supervisor cases.
 - Delivery lineage tests accept the exact child→moderated-debate→baseline chain
   and reject child→baseline→moderated-debate; completed lifecycle and present
   output tests reject pending/active units, and classified units require

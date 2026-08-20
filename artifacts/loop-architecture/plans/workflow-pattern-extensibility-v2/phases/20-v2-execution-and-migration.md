@@ -17,12 +17,19 @@ supervisor and hierarchical handoffs follow their declared topology. Migration
 validates v1 first, rejects non-portable source refs before propagation,
 preserves a valid non-present terminal classification with complete v2
 accounting, and cannot invent or accept projected evidence. Acceptance evidence
-cannot reuse any semantically known input, runtime, output, handoff,
-present/classification, candidate, per-unit Task, Dispatch, worker, terminal,
-claim, receipt, or declared runtime-resource identity. Delivery resolves exact
-ordered acyclic child-to-root adapter lineage. Completed lifecycle has no
-pending/active unit, present output belongs to no pending/active unit, and a
-classified unit has only kernel-allowed non-present output accounting.
+cannot reuse the explicitly collected typed identity set: registry,
+semantic-validator, policy, strategy, delivery, profile, kernel, slot,
+parent-chain, ref, resource, input, output, handoff, candidate, lifecycle, and
+runtime identities are covered without suffix heuristics. Delivery resolves
+exact ordered acyclic child-to-root adapter lineage and reaches `delivered`
+only after exact independent accepted validation plus accepted/converged
+lifecycle evidence; pending validation cannot deliver, while typed
+non-delivery outcomes remain valid. Every lifecycle slot admits only its own
+reached state or `not_reached` and all reached states form a monotone prefix.
+Completed units own present outputs, classified units own valid non-present
+terminal classifications, and pending/active units own only pending output
+entries with incomplete accounting; mixed fan-out/supervisor accounting stays
+valid.
 
 Validate with execution positive, negative, seam, and migration tests. Stop on
 v1 readability regression or invariant weakening. Roll back v2 dispatch while

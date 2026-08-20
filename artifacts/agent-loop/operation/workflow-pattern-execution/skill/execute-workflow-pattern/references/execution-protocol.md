@@ -182,20 +182,30 @@ Selection evidence and execution-strategy `capabilityEvidenceRefs` are equally
 ineligible for reuse as validator decisions or lifecycle acceptance evidence.
 The same non-reuse rule covers every semantically known record, profile,
 assignment, input, execution-unit, output, present/classification evidence,
-handoff, candidate, lifecycle, resource, settlement, and strategy/runtime ref;
-independent external validator evidence remains eligible only when it has its
-own distinct typed identity.
+handoff, candidate, lifecycle, resource, settlement, and strategy/runtime ref.
+Collect these through their explicit typed fields, including registry,
+semantic-validator, policy, strategy, delivery, profile, kernel, slot, and
+parent-chain IDs; do not infer identity ownership from a `Ref`/`Refs` suffix.
+Independent typed validator and lifecycle-acceptance evidence remains eligible
+only when its own identity is absent from that candidate-owned set.
 
 Join every execution-unit state to its declared output accounting. `completed`
 units have only present outputs, `classified` units have only non-present typed
-classifications, pending or active units cannot own present outputs, and a
-positive completed lifecycle contains no pending or active units. These joins
-preserve legitimate blocked, deferred, failed, unresolved, undispatched, and
-cancelled classifications where the selected kernel permits them.
+classifications, and pending or active units have only evidence-free `pending`
+output entries and force incomplete accounting. A positive completed lifecycle
+contains no pending or active units. These joins preserve legitimate mixed
+fan-out/supervisor terminal accounting and blocked, deferred, failed,
+unresolved, undispatched, or cancelled classifications where the selected
+kernel permits them.
 
-Lifecycle states are monotonic: a negative or absent earlier state cannot
-coexist with a positive later state. Post-validation delivery repeats the exact
-validated candidate ref, digest, and output refs; any substitution is invalid.
+Every lifecycle slot permits only its identically named reached state or
+`not_reached`; reached states form a monotone prefix with no later reached slot
+after a gap. Post-validation delivery repeats the exact validated candidate
+ref, digest, and output refs; any substitution is invalid. `delivered` also
+requires exact independent accepted validation, typed acceptance evidence, and
+reached acceptance and convergence. Pending validation or not-reached
+acceptance cannot be delivered; pending, ready, skipped, failed, and blocked
+remain non-delivery outcomes.
 Execution planning and checker-evidence eligibility additionally require
 `lifecycle.selected.state=selected` with nonempty evidence; strategy resolution
 alone never establishes selection.

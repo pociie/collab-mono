@@ -60,28 +60,272 @@ function requireCanonicalTerminalCandidate(record, candidateRefs, id, reason, po
     return [issue(id, reason, pointer)];
   return [];
 }
-function refsFromSemanticRecord(record) {
-  const refs = [];
-  function visit(value, key = '', pointer = '$') {
-    if (Array.isArray(value)) {
-      for (const [index, item] of value.entries()) visit(item, key, `${pointer}.${index}`);
-      return;
-    }
-    if (value && typeof value === 'object') {
-      for (const [childKey, childValue] of Object.entries(value))
-        visit(childValue, childKey, `${pointer}.${childKey}`);
-      return;
-    }
-    if (
-      typeof value === 'string' &&
-      /Refs?$/i.test(key) &&
-      !(key === 'evidenceRef' && pointer.startsWith('$.validation.decisionEvidence.')) &&
-      !pointer.startsWith('$.lifecycle.accepted.evidenceRefs.')
-    )
-      refs.push(value);
+function semanticIdentityEntries(record) {
+  const entries = [];
+  const add = (identityClass, value, pointer) => {
+    if (typeof value === 'string' && value) entries.push({ identityClass, value, pointer });
+  };
+  const addMany = (identityClass, values, pointer) => {
+    for (const [index, value] of (values || []).entries())
+      add(identityClass, value, `${pointer}.${index}`);
+  };
+
+  add('record_ref', record.recordRef, '$.recordRef');
+  for (const field of ['objectiveRef', 'objectiveRevision', 'phaseRef', 'phaseRevision'])
+    add('objective_ref', record.objective?.[field], `$.objective.${field}`);
+
+  add('kernel_id', record.pattern?.kernelId, '$.pattern.kernelId');
+  add('registry_id', record.pattern?.registryRef, '$.pattern.registryRef');
+  add('schema_ref', record.pattern?.configSchemaRef, '$.pattern.configSchemaRef');
+  add(
+    'semantic_validator_id',
+    record.pattern?.semanticValidatorId,
+    '$.pattern.semanticValidatorId',
+  );
+  addMany(
+    'composition_modifier_id',
+    record.pattern?.compositionModifiers,
+    '$.pattern.compositionModifiers',
+  );
+  const config = record.pattern?.config || {};
+  addMany('unit_ref', config.stages, '$.pattern.config.stages');
+  add('output_ref', config.terminalOutputRef, '$.pattern.config.terminalOutputRef');
+  add('policy_id', config.stopPolicy, '$.pattern.config.stopPolicy');
+  addMany('unit_ref', config.lanes, '$.pattern.config.lanes');
+  add('policy_id', config.aggregationRule, '$.pattern.config.aggregationRule');
+  addMany('capability_id', config.candidateCapabilities, '$.pattern.config.candidateCapabilities');
+  add('capability_id', config.selectedCapability, '$.pattern.config.selectedCapability');
+  add('route_ref', config.selectedRouteReasonRef, '$.pattern.config.selectedRouteReasonRef');
+  for (const [index, reason] of (config.rejectedCandidateReasons || []).entries()) {
+    add(
+      'capability_id',
+      reason.capabilityRef,
+      `$.pattern.config.rejectedCandidateReasons.${index}.capabilityRef`,
+    );
+    add(
+      'route_ref',
+      reason.reasonRef,
+      `$.pattern.config.rejectedCandidateReasons.${index}.reasonRef`,
+    );
   }
-  visit(record);
-  return refs;
+  add('policy_id', config.fallbackPolicy, '$.pattern.config.fallbackPolicy');
+  add('criteria_ref', config.criteriaRef, '$.pattern.config.criteriaRef');
+  add(
+    'policy_id',
+    config.unchangedFingerprintPolicy,
+    '$.pattern.config.unchangedFingerprintPolicy',
+  );
+  add('assignment_ref', config.assignmentRuleRef, '$.pattern.config.assignmentRuleRef');
+  add('policy_id', config.interruptionPolicy, '$.pattern.config.interruptionPolicy');
+  add('task_set_ref', config.frozenTaskSetRef, '$.pattern.config.frozenTaskSetRef');
+  addMany('task_ref', config.discoveredTaskRefs, '$.pattern.config.discoveredTaskRefs');
+  add('owner_ref', config.aggregationOwnerRef, '$.pattern.config.aggregationOwnerRef');
+  add('policy_id', config.escalationPolicyRef, '$.pattern.config.escalationPolicyRef');
+
+  const strategy = record.executionStrategy || {};
+  add('registry_id', strategy.registryRef, '$.executionStrategy.registryRef');
+  add('strategy_id', strategy.strategyId, '$.executionStrategy.strategyId');
+  add(
+    'execution_surface_id',
+    strategy.executionSurfaceCategory,
+    '$.executionStrategy.executionSurfaceCategory',
+  );
+  add('schema_ref', strategy.evidenceSchemaRef, '$.executionStrategy.evidenceSchemaRef');
+  addMany(
+    'capability_ref',
+    strategy.capabilityEvidenceRefs,
+    '$.executionStrategy.capabilityEvidenceRefs',
+  );
+  addMany('context_ref', strategy.missingContext, '$.executionStrategy.missingContext');
+  const strategyEvidence = strategy.evidence || {};
+  addMany(
+    'runtime_receipt_ref',
+    strategyEvidence.commandReceiptRefs,
+    '$.executionStrategy.evidence.commandReceiptRefs',
+  );
+  addMany(
+    'runtime_output_digest_ref',
+    strategyEvidence.outputDigestRefs,
+    '$.executionStrategy.evidence.outputDigestRefs',
+  );
+  addMany(
+    'runtime_receipt_ref',
+    strategyEvidence.delegationReceiptRefs,
+    '$.executionStrategy.evidence.delegationReceiptRefs',
+  );
+  addMany(
+    'runtime_receipt_ref',
+    strategyEvidence.resultReceiptRefs,
+    '$.executionStrategy.evidence.resultReceiptRefs',
+  );
+  addMany(
+    'runtime_receipt_ref',
+    strategyEvidence.settlementReceiptRefs,
+    '$.executionStrategy.evidence.settlementReceiptRefs',
+  );
+  const receiptFields = [
+    ['unit_ref', 'unitRef'],
+    ['owner_ref', 'ownerRef'],
+    ['runtime_task_ref', 'taskRef'],
+    ['runtime_dispatch_ref', 'dispatchRef'],
+    ['runtime_worker_ref', 'workerRef'],
+    ['runtime_terminal_ref', 'terminalRef'],
+    ['runtime_receipt_ref', 'taskAcknowledgementRef'],
+    ['runtime_receipt_ref', 'outputDeliveryRef'],
+    ['runtime_receipt_ref', 'workerDoneAcceptanceRef'],
+    ['runtime_receipt_ref', 'dispatchClosureRef'],
+    ['runtime_receipt_ref', 'terminalDispositionRef'],
+  ];
+  for (const [index, receipt] of (strategyEvidence.unitReceipts || []).entries()) {
+    for (const [identityClass, field] of receiptFields)
+      add(
+        identityClass,
+        receipt[field],
+        `$.executionStrategy.evidence.unitReceipts.${index}.${field}`,
+      );
+    addMany(
+      'runtime_claim_ref',
+      receipt.claimRefs,
+      `$.executionStrategy.evidence.unitReceipts.${index}.claimRefs`,
+    );
+    addMany(
+      'runtime_receipt_ref',
+      receipt.claimDispositionRefs,
+      `$.executionStrategy.evidence.unitReceipts.${index}.claimDispositionRefs`,
+    );
+  }
+
+  add(
+    'profile_id',
+    record.responsibilityBindings?.profileRef,
+    '$.responsibilityBindings.profileRef',
+  );
+  for (const [index, assignment] of (record.responsibilityBindings?.assignments || []).entries()) {
+    add('slot_id', assignment.slotId, `$.responsibilityBindings.assignments.${index}.slotId`);
+    add(
+      'responsibility_class_id',
+      assignment.responsibilityClass,
+      `$.responsibilityBindings.assignments.${index}.responsibilityClass`,
+    );
+    addMany(
+      'assignee_ref',
+      assignment.assigneeRefs,
+      `$.responsibilityBindings.assignments.${index}.assigneeRefs`,
+    );
+  }
+
+  for (const [index, unit] of (record.executionUnits || []).entries()) {
+    const pointer = `$.executionUnits.${index}`;
+    add('unit_ref', unit.unitRef, `${pointer}.unitRef`);
+    add('unit_kind_id', unit.unitKind, `${pointer}.unitKind`);
+    add('slot_id', unit.slotId, `${pointer}.slotId`);
+    add('assignee_ref', unit.assigneeRef, `${pointer}.assigneeRef`);
+    addMany('input_ref', unit.inputRefs, `${pointer}.inputRefs`);
+    addMany('output_ref', unit.declaredOutputRefs, `${pointer}.declaredOutputRefs`);
+    addMany('strategy_evidence_ref', unit.strategyEvidenceRefs, `${pointer}.strategyEvidenceRefs`);
+    add('candidate_digest', unit.candidateDigest, `${pointer}.candidateDigest`);
+    add('fingerprint_ref', unit.fingerprintRef, `${pointer}.fingerprintRef`);
+    add('criteria_revision', unit.criteriaRevision, `${pointer}.criteriaRevision`);
+    // validatorEvidenceRefs are external validation evidence, not candidate-owned identities.
+    add('assignment_ref', unit.assignmentEvidenceRef, `${pointer}.assignmentEvidenceRef`);
+    add('task_set_ref', unit.taskSetRef, `${pointer}.taskSetRef`);
+    add('parent_unit_ref', unit.parentUnitRef, `${pointer}.parentUnitRef`);
+    add('subarea_ref', unit.subareaRef, `${pointer}.subareaRef`);
+  }
+  for (const [index, handoff] of (record.handoffs || []).entries()) {
+    const pointer = `$.handoffs.${index}`;
+    add('handoff_ref', handoff.handoffRef, `${pointer}.handoffRef`);
+    add('unit_ref', handoff.fromUnitRef, `${pointer}.fromUnitRef`);
+    add('unit_ref', handoff.toUnitRef, `${pointer}.toUnitRef`);
+    addMany('handoff_payload_ref', handoff.payloadRefs, `${pointer}.payloadRefs`);
+  }
+
+  add('policy_id', record.outputAccounting?.policyId, '$.outputAccounting.policyId');
+  for (const [index, entry] of (record.outputAccounting?.entries || []).entries()) {
+    const pointer = `$.outputAccounting.entries.${index}`;
+    add('output_ref', entry.outputRef, `${pointer}.outputRef`);
+    add('output_evidence_ref', entry.presentEvidenceRef, `${pointer}.presentEvidenceRef`);
+    add('classification_ref', entry.classificationRef, `${pointer}.classificationRef`);
+  }
+  for (const slot of ['selected', 'activated', 'completed', 'converged'])
+    addMany(
+      'lifecycle_evidence_ref',
+      record.lifecycle?.[slot]?.evidenceRefs,
+      `$.lifecycle.${slot}.evidenceRefs`,
+    );
+
+  add('validator_ref', record.validation?.validatorRef, '$.validation.validatorRef');
+  addMany('candidate_ref', record.validation?.candidateRefs, '$.validation.candidateRefs');
+  add('candidate_digest', record.validation?.candidateDigest, '$.validation.candidateDigest');
+  add('criteria_ref', record.validation?.criteriaRef, '$.validation.criteriaRef');
+  add('criteria_revision', record.validation?.criteriaRevision, '$.validation.criteriaRevision');
+  addMany(
+    'independent_owner_ref',
+    record.validation?.independentFromRefs,
+    '$.validation.independentFromRefs',
+  );
+  // decisionEvidence and accepted lifecycle evidence are external validation evidence.
+
+  add('registry_id', record.deliveryResolution?.registryRef, '$.deliveryResolution.registryRef');
+  add('delivery_id', record.deliveryResolution?.adapterId, '$.deliveryResolution.adapterId');
+  addMany(
+    'parent_chain_id',
+    record.deliveryResolution?.resolvedParentChain,
+    '$.deliveryResolution.resolvedParentChain',
+  );
+  add(
+    'execution_surface_id',
+    record.deliveryResolution?.executionSurfaceCategory,
+    '$.deliveryResolution.executionSurfaceCategory',
+  );
+  addMany(
+    'candidate_ref',
+    record.deliveryResolution?.candidateRefs,
+    '$.deliveryResolution.candidateRefs',
+  );
+  add(
+    'candidate_digest',
+    record.deliveryResolution?.candidateDigest,
+    '$.deliveryResolution.candidateDigest',
+  );
+
+  const universe = record.declaredResourceUniverse || {};
+  add('resource_universe_ref', universe.universeRef, '$.declaredResourceUniverse.universeRef');
+  add('resource_binding_ref', universe.bindingRef, '$.declaredResourceUniverse.bindingRef');
+  add(
+    'resource_universe_digest',
+    universe.universeDigest,
+    '$.declaredResourceUniverse.universeDigest',
+  );
+  for (const [index, resource] of (universe.resources || []).entries()) {
+    const pointer = `$.declaredResourceUniverse.resources.${index}`;
+    add('resource_ref', resource.resourceRef, `${pointer}.resourceRef`);
+    add('resource_kind_id', resource.kind, `${pointer}.kind`);
+    add('owner_ref', resource.ownerRef, `${pointer}.ownerRef`);
+  }
+  add(
+    'resource_universe_ref',
+    record.settlement?.resourceUniverseRef,
+    '$.settlement.resourceUniverseRef',
+  );
+  add(
+    'resource_universe_digest',
+    record.settlement?.resourceUniverseDigest,
+    '$.settlement.resourceUniverseDigest',
+  );
+  for (const [index, resource] of (record.settlement?.resources || []).entries()) {
+    const pointer = `$.settlement.resources.${index}`;
+    add('resource_ref', resource.resourceRef, `${pointer}.resourceRef`);
+    add('resource_kind_id', resource.kind, `${pointer}.kind`);
+    add('owner_ref', resource.ownerRef, `${pointer}.ownerRef`);
+    add('settlement_evidence_ref', resource.evidenceRef, `${pointer}.evidenceRef`);
+    add('retained_reason_ref', resource.retainedReason, `${pointer}.retainedReason`);
+    add('wake_condition_ref', resource.wakeCondition, `${pointer}.wakeCondition`);
+  }
+  add('migration_ref', record.migration?.sourceRecordRef, '$.migration.sourceRecordRef');
+  add('migration_digest', record.migration?.sourceRecordDigest, '$.migration.sourceRecordDigest');
+  add('migration_id', record.migration?.migrationId, '$.migration.migrationId');
+  return entries;
 }
 function isPortableTrackedRef(ref) {
   if (typeof ref !== 'string' || !ref) return false;
@@ -980,6 +1224,11 @@ function semanticFindings(record, records = registries()) {
         findings.push(
           issue('invalid_present_output', entry.outputRef, '$.outputAccounting.entries'),
         );
+    } else if (entry.state === 'pending') {
+      if (entry.presentEvidenceRef || entry.classificationRef)
+        findings.push(
+          issue('invalid_pending_output', entry.outputRef, '$.outputAccounting.entries'),
+        );
     } else {
       if (
         entry.presentEvidenceRef ||
@@ -1002,30 +1251,43 @@ function semanticFindings(record, records = registries()) {
         );
     }
   }
-  if (
-    record.outputAccounting?.complete !==
-    entries.every(
-      entry =>
-        entry.state === 'present' ||
-        kernel.outputAccounting.classificationStates.includes(entry.state),
-    )
-  )
+  const hasNonterminalUnit = (record.executionUnits || []).some(unit =>
+    ['pending', 'active'].includes(unit.state),
+  );
+  const accountingIsTerminal = entries.every(
+    entry =>
+      entry.state === 'present' ||
+      kernel.outputAccounting.classificationStates.includes(entry.state),
+  );
+  if (record.outputAccounting?.complete !== (accountingIsTerminal && !hasNonterminalUnit))
     findings.push(
       issue(
         'output_complete_flag_mismatch',
-        'complete must reflect state-conditional accounting',
+        'complete requires terminal kernel-valid accounting and no pending or active unit',
         '$.outputAccounting.complete',
       ),
     );
 
   const lifecycle = record.lifecycle || {};
   const order = ['selected', 'activated', 'completed', 'accepted', 'converged'];
-  let predecessorReached = true;
+  let earlierSlotNotReached = false;
   for (const key of order) {
+    const state = lifecycle[key]?.state;
     const positive = lifecycle[key]?.state === key;
-    if (positive && (!predecessorReached || !(lifecycle[key]?.evidenceRefs || []).length))
+    if (![key, 'not_reached'].includes(state))
+      findings.push(
+        issue(
+          'lifecycle_slot_state_mismatch',
+          `${key} may be only ${key} or not_reached`,
+          `$.lifecycle.${key}.state`,
+        ),
+      );
+    if (
+      (positive && (earlierSlotNotReached || !(lifecycle[key]?.evidenceRefs || []).length)) ||
+      (state === 'not_reached' && (lifecycle[key]?.evidenceRefs || []).length)
+    )
       findings.push(issue('non_monotonic_lifecycle', key, `$.lifecycle.${key}`));
-    predecessorReached = predecessorReached && positive;
+    if (!positive) earlierSlotNotReached = true;
   }
   const accountingByOutput = new Map(entries.map(entry => [entry.outputRef, entry]));
   for (const unit of record.executionUnits || []) {
@@ -1033,7 +1295,10 @@ function semanticFindings(record, records = registries()) {
       .map(ref => accountingByOutput.get(ref))
       .filter(Boolean);
     const presentOutputs = unitEntries.filter(entry => entry.state === 'present');
-    const classifiedOutputs = unitEntries.filter(entry => entry.state !== 'present');
+    const pendingOutputs = unitEntries.filter(entry => entry.state === 'pending');
+    const classifiedOutputs = unitEntries.filter(
+      entry => !['present', 'pending'].includes(entry.state),
+    );
     if (['pending', 'active'].includes(unit.state) && presentOutputs.length)
       findings.push(
         issue(
@@ -1042,19 +1307,42 @@ function semanticFindings(record, records = registries()) {
           '$.executionUnits',
         ),
       );
-    if (unit.state === 'completed' && classifiedOutputs.length)
+    if (
+      ['pending', 'active'].includes(unit.state) &&
+      (classifiedOutputs.length ||
+        pendingOutputs.length + presentOutputs.length + classifiedOutputs.length !==
+          unitEntries.length)
+    )
       findings.push(
         issue(
-          'completed_unit_has_classified_output',
-          `${unit.unitRef}: ${classifiedOutputs.map(entry => entry.outputRef).join(', ')}`,
+          'nonterminal_unit_has_terminal_output',
+          `${unit.unitRef}: pending or active units require pending output accounting only`,
           '$.executionUnits',
         ),
       );
-    if (unit.state === 'classified' && presentOutputs.length)
+    if (
+      unit.state === 'completed' &&
+      (classifiedOutputs.length ||
+        pendingOutputs.length ||
+        presentOutputs.length !== unitEntries.length)
+    )
+      findings.push(
+        issue(
+          'completed_unit_has_classified_output',
+          `${unit.unitRef}: completed units require present output accounting only`,
+          '$.executionUnits',
+        ),
+      );
+    if (
+      unit.state === 'classified' &&
+      (presentOutputs.length ||
+        pendingOutputs.length ||
+        classifiedOutputs.length !== unitEntries.length)
+    )
       findings.push(
         issue(
           'classified_unit_has_present_output',
-          `${unit.unitRef}: ${presentOutputs.map(entry => entry.outputRef).join(', ')}`,
+          `${unit.unitRef}: classified units require non-present terminal classifications only`,
           '$.executionUnits',
         ),
       );
@@ -1086,7 +1374,7 @@ function semanticFindings(record, records = registries()) {
   }
   if (kernel.outputAccounting.requiresPresentOutputFor.includes('synthesis')) {
     const classifiedSynthesis = (record.executionUnits || [])
-      .filter(unit => unit.unitKind === 'synthesis')
+      .filter(unit => unit.unitKind === 'synthesis' && !['pending', 'active'].includes(unit.state))
       .flatMap(unit => unit.declaredOutputRefs)
       .filter(ref => accountingByOutput.get(ref)?.state !== 'present');
     if (classifiedSynthesis.length)
@@ -1101,7 +1389,7 @@ function semanticFindings(record, records = registries()) {
   if (
     kernel.kernelId === 'hierarchical_delegation' &&
     (record.executionUnits || [])
-      .filter(unit => unit.unitKind === 'subtree')
+      .filter(unit => unit.unitKind === 'subtree' && !['pending', 'active'].includes(unit.state))
       .flatMap(unit => unit.declaredOutputRefs)
       .some(ref => accountingByOutput.get(ref)?.state !== 'present')
   )
@@ -1167,11 +1455,12 @@ function semanticFindings(record, records = registries()) {
           '$.validation.decisionEvidence',
         ),
       );
-  const runtimeReceiptRefs = new Set(refsFromSemanticRecord(record));
+  const candidateOwnedIdentityEntries = semanticIdentityEntries(record);
+  const candidateOwnedIdentities = new Set(candidateOwnedIdentityEntries.map(entry => entry.value));
   const reusedValidationRefs = [
     ...decisionEvidenceRefs,
     ...(lifecycle.accepted?.evidenceRefs || []),
-  ].filter(ref => runtimeReceiptRefs.has(ref));
+  ].filter(ref => candidateOwnedIdentities.has(ref));
   if (reusedValidationRefs.length)
     findings.push(
       issue(
@@ -1304,6 +1593,43 @@ function semanticFindings(record, records = registries()) {
         '$.deliveryResolution.candidateRefs',
       ),
     );
+  if (record.deliveryResolution?.disposition === 'delivered') {
+    const validationIdentityIsExact =
+      record.validation?.decision === 'accepted' &&
+      Boolean(record.validation.criteriaRef) &&
+      Boolean(record.validation.criteriaRevision) &&
+      record.validation.candidateDigest === digestRefs(record.validation.candidateRefs) &&
+      decisionEvidence.length > 0 &&
+      decisionEvidence.every(
+        evidence =>
+          evidence.validatorRef === record.validation.validatorRef &&
+          evidence.candidateDigest === record.validation.candidateDigest &&
+          evidence.criteriaRevision === record.validation.criteriaRevision,
+      );
+    const validationIsIndependent =
+      (!validatorAssignment.length ||
+        validatorAssignment.includes(record.validation?.validatorRef)) &&
+      independentOwners.every(ref => record.validation?.independentFromRefs?.includes(ref)) &&
+      !record.validation?.independentFromRefs?.includes(record.validation?.validatorRef) &&
+      reusedValidationRefs.length === 0;
+    const acceptedEvidenceIsExact =
+      lifecycle.accepted?.state === 'accepted' &&
+      (lifecycle.accepted.evidenceRefs || []).length > 0 &&
+      lifecycle.accepted.evidenceRefs.every(ref => decisionEvidenceRefs.includes(ref));
+    if (
+      !validationIdentityIsExact ||
+      !validationIsIndependent ||
+      !acceptedEvidenceIsExact ||
+      lifecycle.converged?.state !== 'converged'
+    )
+      findings.push(
+        issue(
+          'delivery_before_accepted_validation',
+          'delivered requires exact independent accepted validation plus accepted and converged lifecycle evidence',
+          '$.deliveryResolution.disposition',
+        ),
+      );
+  }
   const universe = record.declaredResourceUniverse || {};
   const declaredResources = universe.resources || [];
   const declaredResourceRefs = declaredResources.map(item => item.resourceRef);

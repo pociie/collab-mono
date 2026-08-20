@@ -56,9 +56,30 @@ function acceptAndConverge(record, candidateRefs, evidenceRef = 'evidence:valida
   ];
   record.lifecycle.accepted = { state: 'accepted', evidenceRefs: [evidenceRef] };
   record.lifecycle.converged = { state: 'converged', evidenceRefs: ['evidence:converged'] };
+  if (record.pattern.kernelId === 'generator_validator') {
+    const acceptedAttempt = record.executionUnits.at(-1);
+    acceptedAttempt.validatorDecision = 'accepted';
+    acceptedAttempt.validatorEvidenceRefs = [evidenceRef];
+  }
   record.deliveryResolution.candidateRefs = candidateRefs;
   record.deliveryResolution.candidateDigest = digest;
   record.deliveryResolution.disposition = 'delivered';
+}
+function canonicalV2Examples() {
+  const values = examples();
+  return registries().kernels.kernels.map(kernel => [kernel, values[kernel.canonicalV2ExampleRef]]);
+}
+function resetAfterActivation(record) {
+  for (const key of ['completed', 'accepted', 'converged'])
+    record.lifecycle[key] = { state: 'not_reached', evidenceRefs: [] };
+  record.validation.decision = 'pending';
+  record.validation.decisionEvidence = [];
+  record.deliveryResolution.disposition = 'pending';
+}
+function terminalCandidateUnit(record) {
+  return record.executionUnits.find(unit =>
+    record.validation.candidateRefs.every(ref => unit.declaredOutputRefs.includes(ref)),
+  );
 }
 
 test('version dispatch keeps a v1 fixture readable', () => {
@@ -183,6 +204,62 @@ test('known input, runtime, output, handoff, and candidate refs cannot self-atte
   assert.deepEqual(checkRecord(externalEvidence), []);
 });
 
+test('every typed candidate-owned semantic identity class is ineligible as validation evidence', () => {
+  const pipeline =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ];
+  const supervisor =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ];
+  const receipt = supervisor.executionStrategy.evidence.unitReceipts[0];
+  const identityCases = [
+    ['pattern registry id', pipeline.pattern.registryRef],
+    ['strategy registry id', pipeline.executionStrategy.registryRef],
+    ['delivery registry id', pipeline.deliveryResolution.registryRef],
+    ['semantic validator id', pipeline.pattern.semanticValidatorId],
+    ['policy id', pipeline.outputAccounting.policyId],
+    ['strategy id', pipeline.executionStrategy.strategyId],
+    ['delivery id', pipeline.deliveryResolution.adapterId],
+    ['profile id', pipeline.responsibilityBindings.profileRef],
+    ['kernel id', pipeline.pattern.kernelId],
+    ['slot id', pipeline.responsibilityBindings.assignments[0].slotId],
+    ['parent-chain id', pipeline.deliveryResolution.resolvedParentChain[0]],
+    ['generic ref', pipeline.objective.objectiveRef],
+    ['resource identity', pipeline.declaredResourceUniverse.resources[0].resourceRef],
+    ['input identity', pipeline.executionUnits[0].inputRefs[0]],
+    ['output identity', pipeline.executionUnits[0].declaredOutputRefs[0]],
+    ['handoff identity', pipeline.handoffs[0].handoffRef],
+    ['candidate ref', pipeline.validation.candidateRefs[0]],
+    ['candidate digest', pipeline.validation.candidateDigest],
+    ['lifecycle identity', pipeline.lifecycle.completed.evidenceRefs[0]],
+    ['runtime Task identity', receipt.taskRef],
+    ['runtime Dispatch identity', receipt.dispatchRef],
+    ['runtime worker identity', receipt.workerRef],
+    ['runtime terminal identity', receipt.terminalRef],
+    ['runtime claim identity', receipt.claimRefs[0]],
+    ['runtime receipt identity', receipt.workerDoneAcceptanceRef],
+  ];
+  for (const [identityClass, evidenceRef] of identityCases) {
+    const source = identityClass.startsWith('runtime ') ? supervisor : pipeline;
+    const record = clone(source);
+    acceptAndConverge(record, record.validation.candidateRefs, evidenceRef);
+    assert.ok(
+      ids(record).includes('validation_runtime_receipt_reuse'),
+      `${identityClass}: ${evidenceRef}: ${JSON.stringify(ids(record))}`,
+    );
+  }
+
+  const externalEvidence = clone(pipeline);
+  acceptAndConverge(
+    externalEvidence,
+    externalEvidence.validation.candidateRefs,
+    'evidence:typed-independent-validation:external',
+  );
+  assert.deepEqual(checkRecord(externalEvidence), []);
+});
+
 test('every orchestration unit receipt identity is ineligible as validator evidence', () => {
   const source =
     examples()[
@@ -259,6 +336,84 @@ test('fan-out lane classification remains valid while synthesis stays present', 
   entry.classificationRef = `classification:${entry.outputRef}:blocked`;
   lane.state = 'classified';
   assert.deepEqual(checkRecord(record), []);
+});
+
+test('supervisor mixed classified Task and present synthesis output remains valid', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ],
+  );
+  const task = record.executionUnits.find(unit => unit.unitKind === 'task');
+  const entry = record.outputAccounting.entries.find(
+    item => item.outputRef === task.declaredOutputRefs[0],
+  );
+  entry.state = 'cancelled';
+  delete entry.presentEvidenceRef;
+  entry.classificationRef = `classification:${entry.outputRef}:cancelled`;
+  task.state = 'classified';
+  assert.deepEqual(checkRecord(record), []);
+});
+
+test('all six kernel policies enforce the exact unit-output state join', () => {
+  for (const [kernel, source] of canonicalV2Examples()) {
+    for (const unitState of ['pending', 'active']) {
+      const record = clone(source);
+      resetAfterActivation(record);
+      const unit = terminalCandidateUnit(record);
+      unit.state = unitState;
+      for (const outputRef of unit.declaredOutputRefs) {
+        const entry = record.outputAccounting.entries.find(item => item.outputRef === outputRef);
+        entry.state = 'pending';
+        delete entry.presentEvidenceRef;
+        delete entry.classificationRef;
+      }
+      record.outputAccounting.complete = false;
+      assert.deepEqual(checkRecord(record), [], `${kernel.kernelId}:${unitState}:pending`);
+
+      const classified = clone(record);
+      const classifiedUnit = terminalCandidateUnit(classified);
+      for (const outputRef of classifiedUnit.declaredOutputRefs) {
+        const entry = classified.outputAccounting.entries.find(
+          item => item.outputRef === outputRef,
+        );
+        entry.state = kernel.outputAccounting.classificationStates[0];
+        entry.classificationRef = `classification:${entry.outputRef}:${entry.state}`;
+      }
+      classified.outputAccounting.complete = true;
+      const classifiedFindingIds = ids(classified);
+      assert.ok(
+        classifiedFindingIds.includes('nonterminal_unit_has_terminal_output'),
+        `${kernel.kernelId}:${unitState}: ${JSON.stringify(classifiedFindingIds)}`,
+      );
+      assert.ok(
+        classifiedFindingIds.includes('output_complete_flag_mismatch'),
+        `${kernel.kernelId}:${unitState}: ${JSON.stringify(classifiedFindingIds)}`,
+      );
+    }
+
+    const completed = clone(source);
+    resetAfterActivation(completed);
+    const completedUnit = terminalCandidateUnit(completed);
+    for (const outputRef of completedUnit.declaredOutputRefs) {
+      const entry = completed.outputAccounting.entries.find(item => item.outputRef === outputRef);
+      entry.state = kernel.outputAccounting.classificationStates[0];
+      delete entry.presentEvidenceRef;
+      entry.classificationRef = `classification:${entry.outputRef}:${entry.state}`;
+    }
+    assert.ok(
+      ids(completed).includes('completed_unit_has_classified_output'),
+      `${kernel.kernelId}:completed`,
+    );
+
+    const classified = clone(source);
+    resetAfterActivation(classified);
+    terminalCandidateUnit(classified).state = 'classified';
+    assert.ok(
+      ids(classified).includes('classified_unit_has_present_output'),
+      `${kernel.kernelId}:classified`,
+    );
+  }
 });
 
 test('execution-unit state agrees with output accounting and completed lifecycle', () => {
@@ -708,6 +863,87 @@ test('delivery preserves the exact validated candidate digest', () => {
   );
   record.deliveryResolution.candidateDigest = `sha256:${'0'.repeat(64)}`;
   assert.ok(ids(record).includes('delivery_candidate_identity_mismatch'));
+});
+
+test('all six kernels reject delivered before exact independent acceptance and convergence', () => {
+  for (const [kernel, source] of canonicalV2Examples()) {
+    const premature = clone(source);
+    premature.deliveryResolution.disposition = 'delivered';
+    assert.ok(
+      ids(premature).includes('delivery_before_accepted_validation'),
+      `${kernel.kernelId}:pending validation`,
+    );
+
+    const accepted = clone(source);
+    acceptAndConverge(
+      accepted,
+      accepted.validation.candidateRefs,
+      `evidence:independent-validation:${kernel.kernelId}`,
+    );
+    assert.deepEqual(checkRecord(accepted), [], `${kernel.kernelId}:delivered`);
+
+    const notAccepted = clone(accepted);
+    notAccepted.lifecycle.accepted = { state: 'not_reached', evidenceRefs: [] };
+    notAccepted.lifecycle.converged = { state: 'not_reached', evidenceRefs: [] };
+    assert.ok(
+      ids(notAccepted).includes('delivery_before_accepted_validation'),
+      `${kernel.kernelId}:not-reached acceptance`,
+    );
+
+    const notConverged = clone(accepted);
+    notConverged.lifecycle.converged = { state: 'not_reached', evidenceRefs: [] };
+    assert.ok(
+      ids(notConverged).includes('delivery_before_accepted_validation'),
+      `${kernel.kernelId}:not-reached convergence`,
+    );
+
+    for (const disposition of ['pending', 'ready', 'skipped', 'failed', 'blocked']) {
+      const nonDelivery = clone(source);
+      nonDelivery.deliveryResolution.disposition = disposition;
+      assert.deepEqual(checkRecord(nonDelivery), [], `${kernel.kernelId}:${disposition}`);
+    }
+  }
+});
+
+test('lifecycle slots accept only their own reached state or not_reached', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ];
+  const slots = ['selected', 'activated', 'completed', 'accepted', 'converged'];
+  for (const slot of slots)
+    for (const foreignReachedState of slots.filter(candidate => candidate !== slot)) {
+      const record = clone(source);
+      record.lifecycle[slot] = {
+        state: foreignReachedState,
+        evidenceRefs: [`evidence:foreign:${slot}:${foreignReachedState}`],
+      };
+      assert.ok(
+        ids(record).includes('lifecycle_slot_state_mismatch'),
+        `${slot}:${foreignReachedState}: ${JSON.stringify(ids(record))}`,
+      );
+    }
+});
+
+test('lifecycle reached states form one monotone prefix', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ];
+  const slots = ['selected', 'activated', 'completed', 'accepted', 'converged'];
+  for (let reachedIndex = 1; reachedIndex < slots.length; reachedIndex += 1) {
+    const record = clone(source);
+    for (const slot of slots) record.lifecycle[slot] = { state: 'not_reached', evidenceRefs: [] };
+    const reachedSlot = slots[reachedIndex];
+    record.lifecycle[reachedSlot] = {
+      state: reachedSlot,
+      evidenceRefs: [`evidence:${reachedSlot}`],
+    };
+    assert.ok(
+      ids(record).includes('non_monotonic_lifecycle'),
+      `${reachedSlot}: ${JSON.stringify(ids(record))}`,
+    );
+  }
 });
 
 test('settlement owner and disposition must equal the external resource declaration', () => {

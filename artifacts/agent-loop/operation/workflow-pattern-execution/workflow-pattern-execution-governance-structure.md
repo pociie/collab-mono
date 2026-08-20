@@ -188,24 +188,33 @@ states bound to separate evidence:
   exactly once in `outputAccounting.entries`, then to be present or have a
   kernel-allowed typed terminal classification. A `completed` unit has only
   present outputs; a `classified` unit has only non-present classified outputs;
-  pending or active units cannot own present outputs; and positive lifecycle
-  completion cannot retain a pending or active unit;
+  pending or active units have only evidence-free `pending` output entries and
+  force `outputAccounting.complete=false`; and positive lifecycle completion
+  cannot retain a pending or active unit;
 - acceptance requires an independent accepted validator decision on the exact
   candidate refs/digest and criteria revision; each `decisionEvidence` item is
   typed and identity-bound, `independentFromRefs` covers all non-validator
   owners, and lifecycle acceptance evidence resolves only to those typed refs.
-  Validator and lifecycle acceptance evidence cannot reuse any semantically
-  known record, profile, assignment, input, execution-unit, output,
-  present/classification evidence, handoff, candidate, strategy/capability,
-  lifecycle, resource-universe, settlement, Task, Dispatch, worker, terminal,
-  claim, or other runtime receipt/resource ref;
+  Validator and lifecycle acceptance evidence cannot reuse any candidate-owned
+  semantic identity. The checker collects that set by typed fields rather than
+  name suffix: every registry/schema/semantic-validator/policy/strategy/
+  delivery/profile/kernel/slot/parent-chain ID; objective, assignment, input,
+  execution-unit, output, handoff, candidate and digest; non-acceptance
+  lifecycle evidence; resource-universe/settlement identity; and Task,
+  Dispatch, worker, terminal, claim, or other runtime receipt/resource ref.
+  Typed decision evidence, generator validator evidence, and accepted-lifecycle
+  evidence remain external only when their distinct identities are absent from
+  that candidate-owned set;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate refs and digest plus a distinct binding and digest for
   `declaredResourceUniverse`; settlement must match every declared resource's
   ref, kind, owner, and expected disposition, and derive `overall=settled`.
 
-The state chain is monotonic: positive `completed`, `accepted`, or `converged`
-evidence is invalid when any earlier state is negative or absent.
+Each lifecycle slot accepts exactly its own reached state or `not_reached`:
+`selected`, `activated`, `completed`, `accepted`, and `converged` cannot appear
+in any other slot. Reached states form one monotone prefix; once one slot is
+`not_reached`, no later slot may be reached, and only reached states carry
+evidence.
 An execution report is executable or accepted as checker evidence only when
 `lifecycle.selected.state=selected` also carries nonempty selection evidence;
 a selected strategy cannot substitute for lifecycle selection.
@@ -214,6 +223,14 @@ Task creation, placement or Task-acknowledgement receipts, `input_accepted`,
 terminal presence, `worker_done`, `worker_done` acceptance, wave completion,
 terminal/resource disposition, commit existence, or an Orca card status never
 implies a later state or serves as lifecycle acceptance evidence.
+
+`deliveryResolution.disposition=delivered` is valid only after the exact
+candidate refs/digest and criteria revision have an identity-bound, independent
+accepted validator decision, lifecycle acceptance cites that typed decision,
+and lifecycle convergence is reached. Pending validation or `not_reached`
+acceptance therefore cannot be delivered. `pending`, `ready`, `skipped`,
+`failed`, and `blocked` preserve non-delivery outcomes without manufacturing a
+successful transition.
 
 A typed terminal classification is a pattern-owned non-output disposition
 (`rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`)

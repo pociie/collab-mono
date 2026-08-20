@@ -141,7 +141,7 @@
           "inputRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
           "declaredOutputRefs": { "$ref": "#/$defs/refs" },
           "state": {
-            "description": "Unit/output join state: completed units own only present outputs; classified units own only kernel-allowed non-present terminal classifications; pending or active units cannot own present outputs. A completed lifecycle cannot retain pending or active units.",
+            "description": "Exact unit/output join state: completed units own only present outputs; classified units own only kernel-allowed non-present terminal classifications; pending or active units own only pending output entries and force outputAccounting.complete=false. A completed lifecycle cannot retain pending or active units.",
             "enum": ["pending", "active", "completed", "classified"]
           },
           "strategyEvidenceRefs": {
@@ -198,8 +198,9 @@
             "properties": {
               "outputRef": { "$ref": "#/$defs/ref" },
               "state": {
-                "description": "Output-accounting state joined to its declaring execution unit. present cannot belong to a pending, active, or classified unit; a completed unit cannot own a non-present state; and classified units require the exact non-present classificationRef.",
+                "description": "Output-accounting state joined to its declaring execution unit. pending is the only valid state for outputs of pending or active units and carries no evidence/classification ref; present belongs only to completed units; all other values are terminal non-present classifications owned only by classified units with the exact classificationRef.",
                 "enum": [
+                  "pending",
                   "present",
                   "rejected",
                   "deferred",
@@ -215,7 +216,10 @@
             }
           }
         },
-        "complete": { "type": "boolean" }
+        "complete": {
+          "description": "True only when every output entry is terminal and kernel-valid and no declaring execution unit is pending or active.",
+          "type": "boolean"
+        }
       }
     },
     "lifecycle": {
@@ -223,11 +227,11 @@
       "additionalProperties": false,
       "required": ["selected", "activated", "completed", "accepted", "converged"],
       "properties": {
-        "selected": { "$ref": "#/$defs/lifecycleState" },
-        "activated": { "$ref": "#/$defs/lifecycleState" },
-        "completed": { "$ref": "#/$defs/lifecycleState" },
-        "accepted": { "$ref": "#/$defs/lifecycleState" },
-        "converged": { "$ref": "#/$defs/lifecycleState" }
+        "selected": { "$ref": "#/$defs/lifecycleSelectedState" },
+        "activated": { "$ref": "#/$defs/lifecycleActivatedState" },
+        "completed": { "$ref": "#/$defs/lifecycleCompletedState" },
+        "accepted": { "$ref": "#/$defs/lifecycleAcceptedState" },
+        "converged": { "$ref": "#/$defs/lifecycleConvergedState" }
       }
     },
     "validation": {
@@ -281,7 +285,10 @@
         "executionSurfaceCategory": { "$ref": "#/$defs/ref" },
         "candidateRefs": { "$ref": "#/$defs/refs" },
         "candidateDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
-        "disposition": { "enum": ["pending", "ready", "delivered", "blocked"] }
+        "disposition": {
+          "description": "Delivery transition result. delivered is semantically valid only after exact independent accepted validation and an accepted/converged lifecycle; pending, ready, skipped, failed, and blocked preserve non-delivery outcomes.",
+          "enum": ["pending", "ready", "delivered", "skipped", "failed", "blocked"]
+        }
       }
     },
     "declaredResourceUniverse": {
@@ -390,23 +397,48 @@
     "resourceKind": {
       "enum": ["task", "dispatch", "worker", "terminal", "claim", "process", "other"]
     },
-    "lifecycleState": {
+    "lifecycleSelectedState": {
       "type": "object",
       "additionalProperties": false,
       "required": ["state", "evidenceRefs"],
       "properties": {
-        "state": {
-          "enum": [
-            "not_reached",
-            "selected",
-            "activated",
-            "completed",
-            "accepted",
-            "converged",
-            "blocked",
-            "failed"
-          ]
-        },
+        "state": { "enum": ["not_reached", "selected"] },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "lifecycleActivatedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["not_reached", "activated"] },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "lifecycleCompletedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["not_reached", "completed"] },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "lifecycleAcceptedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["not_reached", "accepted"] },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+    "lifecycleConvergedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["not_reached", "converged"] },
         "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
       }
     }
