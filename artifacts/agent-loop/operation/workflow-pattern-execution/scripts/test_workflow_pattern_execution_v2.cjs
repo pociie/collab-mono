@@ -563,6 +563,69 @@ test('delivery adapter surface mismatch is rejected', () => {
   assert.ok(ids(record).includes('delivery_adapter_surface_mismatch'));
 });
 
+test('delivery adapter descendants inherit every restricted ancestor surface', () => {
+  const values = registries();
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/moderated-debate.example.json'
+    ],
+  );
+  const moderated = values.delivery.adapters.find(
+    adapter => adapter.adapterId === 'delivery.context.moderated_debate.v1',
+  );
+  const child = {
+    ...clone(moderated),
+    adapterId: 'delivery.context.moderated_debate_child.v1',
+    parentAdapterId: moderated.adapterId,
+    executionSurfaceCategory: 'any',
+  };
+  values.delivery.adapters.push(child);
+  record.deliveryResolution.adapterId = child.adapterId;
+  record.deliveryResolution.resolvedParentChain = [
+    child.adapterId,
+    moderated.adapterId,
+    moderated.parentAdapterId,
+  ];
+  record.executionStrategy = {
+    ...record.executionStrategy,
+    strategyId: 'strategy.local.coordinator/v1',
+    executionSurfaceCategory: 'local_coordinator',
+    capabilitySchemaRef:
+      'artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/strategy-capabilities.schema.json#/$defs/local_coordinator',
+    evidenceSchemaRef:
+      'artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator',
+    evidence: { coordinatorRef: 'coordinator:moderated-debate' },
+  };
+  record.deliveryResolution.executionSurfaceCategory = 'local_coordinator';
+  assert.ok(
+    checkRecordV2(record, values).some(item => item.id === 'delivery_adapter_surface_mismatch'),
+  );
+  assert.equal(executionPlan(record, values).executable, false);
+});
+
+test('kernel requiredStates decide whether classified accounting can be complete', () => {
+  for (const [kernel, source] of canonicalV2Examples()) {
+    const record = clone(source);
+    resetAfterActivation(record);
+    const unit = terminalCandidateUnit(record);
+    unit.state = 'classified';
+    for (const outputRef of unit.declaredOutputRefs) {
+      const entry = record.outputAccounting.entries.find(item => item.outputRef === outputRef);
+      entry.state = kernel.outputAccounting.classificationStates[0];
+      delete entry.presentEvidenceRef;
+      entry.classificationRef = `classification:${entry.outputRef}:${entry.state}`;
+    }
+    record.outputAccounting.complete = true;
+    const findingIds = ids(record);
+    if (kernel.outputAccounting.requiredStates.includes('classified'))
+      assert.equal(findingIds.includes('output_complete_flag_mismatch'), false, kernel.kernelId);
+    else {
+      assert.ok(findingIds.includes('output_complete_flag_mismatch'), kernel.kernelId);
+      assert.equal(executionPlan(record).executable, false, kernel.kernelId);
+    }
+  }
+});
+
 test('v1 migration is deterministic, source-bound, and requires strategy context', () => {
   const sourceRef =
     'artifacts/agent-loop/operation/workflow-pattern-execution/examples/pipeline.example.json';

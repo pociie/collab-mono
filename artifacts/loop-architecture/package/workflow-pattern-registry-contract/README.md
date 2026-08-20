@@ -54,7 +54,12 @@ owns v2 record validation; runtimes own actual capabilities and effects.
 - Resolve every delivery adapter lineage as the exact ordered, acyclic
   child-to-root chain. Set membership is insufficient: a reordered child,
   baseline, and intermediate parent chain is invalid even when it names the
-  same adapters.
+  same adapters. A child may narrow an `any` parent to one execution surface,
+  but it cannot broaden or replace a restricted parent's surface.
+- Interpret each kernel's output `requiredStates` as the exact categories that
+  may make accounting complete. `classificationStates` supplies the closed
+  classification vocabulary only when `classified` is one of those required
+  categories; it does not independently make a classification complete.
 - Resolve registered and third-party responsibility profiles to the exact
   registry source kind, kernel, slot set, and assignees without editing a
   kernel descriptor. Reject duplicate slot bindings. Dynamic profiles remain

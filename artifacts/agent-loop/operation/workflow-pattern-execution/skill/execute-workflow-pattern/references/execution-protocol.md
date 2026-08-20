@@ -162,6 +162,9 @@ Every execution-unit-declared output must appear exactly once in v2
 non-output terminal classification whose ref is
 `classification:<subjectRef>:<disposition>` and whose pattern-owned disposition
 is `rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`.
+Accounting is complete only when every entry's `present` or `classified`
+category appears in the selected kernel's `requiredStates`; a disposition's
+presence in `classificationStates` does not by itself make it complete.
 Only fan-out lanes, generator attempts, and supervisor Tasks expose such typed
 classifications; accepted outputs, pipeline stages, specialist outputs,
 synthesis outputs, and hierarchy local syntheses must be present. A
@@ -221,7 +224,9 @@ After independent validation, resolve the matching adapter and its exact
 ordered, acyclic child-to-root parent chain in the v2 delivery registry. A
 reordered chain is invalid even when its members are unchanged. A context adapter may extend one
 canonical parent without executor changes, but it must preserve the same kernel,
-execution surface, protected invariants, and exact candidate identity. The
+protected invariants, exact candidate identity, and every restricted execution
+surface in its ancestry. It may narrow an `any` parent but cannot broaden or
+replace a restricted parent surface. The
 adapter owns contribution, commit, checkpoint, recovery, and final-report
 semantics.
 

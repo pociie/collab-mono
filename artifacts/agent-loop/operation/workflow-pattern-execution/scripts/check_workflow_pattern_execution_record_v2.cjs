@@ -1254,16 +1254,20 @@ function semanticFindings(record, records = registries()) {
   const hasNonterminalUnit = (record.executionUnits || []).some(unit =>
     ['pending', 'active'].includes(unit.state),
   );
-  const accountingIsTerminal = entries.every(
-    entry =>
-      entry.state === 'present' ||
-      kernel.outputAccounting.classificationStates.includes(entry.state),
-  );
-  if (record.outputAccounting?.complete !== (accountingIsTerminal && !hasNonterminalUnit))
+  const accountingSatisfiesPolicy = entries.every(entry => {
+    const accountingState = entry.state === 'present' ? 'present' : 'classified';
+    return (
+      entry.state !== 'pending' &&
+      kernel.outputAccounting.classificationStates.includes(entry.state) ===
+        (accountingState === 'classified') &&
+      kernel.outputAccounting.requiredStates.includes(accountingState)
+    );
+  });
+  if (record.outputAccounting?.complete !== (accountingSatisfiesPolicy && !hasNonterminalUnit))
     findings.push(
       issue(
         'output_complete_flag_mismatch',
-        'complete requires terminal kernel-valid accounting and no pending or active unit',
+        'complete requires every entry category in kernel requiredStates and no pending or active unit',
         '$.outputAccounting.complete',
       ),
     );
@@ -1558,15 +1562,16 @@ function semanticFindings(record, records = registries()) {
           '$.deliveryResolution.resolvedParentChain',
         ),
       );
-    if (
-      execution.resolution === 'selected' &&
-      adapter.executionSurfaceCategory !== 'any' &&
-      adapter.executionSurfaceCategory !== execution.executionSurfaceCategory
-    )
+    const incompatibleSurfaceAdapter = chain.find(
+      item =>
+        item.executionSurfaceCategory !== 'any' &&
+        item.executionSurfaceCategory !== execution.executionSurfaceCategory,
+    );
+    if (execution.resolution === 'selected' && incompatibleSurfaceAdapter)
       findings.push(
         issue(
           'delivery_adapter_surface_mismatch',
-          `${adapter.executionSurfaceCategory} != ${execution.executionSurfaceCategory}`,
+          `${incompatibleSurfaceAdapter.adapterId}:${incompatibleSurfaceAdapter.executionSurfaceCategory} != ${execution.executionSurfaceCategory}`,
           '$.deliveryResolution.executionSurfaceCategory',
         ),
       );

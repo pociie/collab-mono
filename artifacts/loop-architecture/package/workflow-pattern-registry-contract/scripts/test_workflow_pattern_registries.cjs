@@ -33,6 +33,17 @@ test('delivery kernel mismatch fails closed', () => {
   value.delivery.adapters.at(-1).kernelId = 'pipeline';
   assert.ok(ids(value).includes('adapter_kernel_mismatch'));
 });
+test('delivery children cannot weaken a restricted parent surface', () => {
+  const value = clone();
+  const parent = value.delivery.adapters.at(-1);
+  value.delivery.adapters.push({
+    ...structuredClone(parent),
+    adapterId: 'delivery.context.moderated_debate_child.v1',
+    parentAdapterId: parent.adapterId,
+    executionSurfaceCategory: 'any',
+  });
+  assert.ok(ids(value).includes('adapter_surface_weakening'));
+});
 test('strategy invariant weakening fails closed', () => {
   const value = clone();
   value.strategies.strategies[0].preservesInvariants.pop();

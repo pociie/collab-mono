@@ -186,7 +186,9 @@ states bound to separate evidence:
   refs, and capability payload validation through the selected strategy schema;
 - completion requires every execution-unit `declaredOutputRefs` value to appear
   exactly once in `outputAccounting.entries`, then to be present or have a
-  kernel-allowed typed terminal classification. A `completed` unit has only
+  kernel-allowed typed terminal classification. Accounting becomes complete
+  only when every entry category is listed in the kernel's `requiredStates`;
+  `classificationStates` alone does not grant completeness. A `completed` unit has only
   present outputs; a `classified` unit has only non-present classified outputs;
   pending or active units have only evidence-free `pending` output entries and
   force `outputAccounting.complete=false`; and positive lifecycle completion

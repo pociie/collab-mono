@@ -316,6 +316,17 @@ function semanticFindings(records) {
             `$.adapters.${index}`,
           ),
         );
+      else if (
+        parent.executionSurfaceCategory !== 'any' &&
+        adapter.executionSurfaceCategory !== parent.executionSurfaceCategory
+      )
+        findings.push(
+          issue(
+            'adapter_surface_weakening',
+            `${adapter.executionSurfaceCategory} does not preserve ${parent.executionSurfaceCategory}`,
+            `$.adapters.${index}.executionSurfaceCategory`,
+          ),
+        );
     }
     const visited = new Set([adapter.adapterId]);
     let cursor = adapter;
