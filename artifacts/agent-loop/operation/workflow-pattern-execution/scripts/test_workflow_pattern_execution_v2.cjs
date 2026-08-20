@@ -5,7 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { checkRecord, reportFor } = require('./check_workflow_pattern_execution_record.cjs');
+const {
+  checkRecord,
+  computedDigest: computedV1Digest,
+  reportFor,
+} = require('./check_workflow_pattern_execution_record.cjs');
 const { buildExamples } = require('./build_v2_examples.cjs');
 const { digestRefs } = require('./check_workflow_pattern_execution_record_v2.cjs');
 const { executionPlan } = require('./execute_workflow_pattern_v2.cjs');
@@ -137,6 +141,26 @@ test('selection and capability evidence cannot be reused as acceptance evidence'
     assert.ok(
       ids(record).includes('validation_runtime_receipt_reuse'),
       `${evidenceRef}: ${JSON.stringify(ids(record))}`,
+    );
+  }
+});
+
+test('every orchestration unit receipt identity is ineligible as validator evidence', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ];
+  const receipt = source.executionStrategy.evidence.unitReceipts[0];
+  const runtimeRefs = Object.entries(receipt).flatMap(([key, value]) =>
+    /Refs?$/.test(key) ? (Array.isArray(value) ? value : [value]) : [],
+  );
+  assert.ok(runtimeRefs.includes(receipt.workerRef));
+  for (const runtimeRef of runtimeRefs) {
+    const record = clone(source);
+    acceptAndConverge(record, record.validation.candidateRefs, runtimeRef);
+    assert.ok(
+      ids(record).includes('validation_runtime_receipt_reuse'),
+      `${runtimeRef}: ${JSON.stringify(ids(record))}`,
     );
   }
 });
@@ -294,6 +318,52 @@ test('v1 migration is deterministic, source-bound, and requires strategy context
   assert.equal(first.executionStrategy.resolution, 'require_context');
   assert.equal(reportFor('<migration>', first).executable, false);
   assert.deepEqual(checkRecord(first), []);
+});
+
+test('v1 migration preserves a valid deferred non-present fan-out lane', () => {
+  const sourceRef =
+    'artifacts/agent-loop/operation/workflow-pattern-execution/examples/fan-out-fan-in.example.json';
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, sourceRef), 'utf8'));
+  const deferredLane = source.pattern.lanes.find(item => item.laneRef === 'lane:lifecycle');
+  source.completionEvidence.presentOutputRefs = source.completionEvidence.presentOutputRefs.filter(
+    ref => ref !== deferredLane.outputRef,
+  );
+  source.integrity.digest = computedV1Digest(source);
+  assert.deepEqual(checkRecord(source), []);
+
+  const migrated = migrateV1ToV2(source, sourceRef);
+  const entry = migrated.outputAccounting.entries.find(
+    item => item.outputRef === deferredLane.outputRef,
+  );
+  assert.deepEqual(entry, {
+    outputRef: deferredLane.outputRef,
+    state: 'deferred',
+    classificationRef: `classification:${deferredLane.outputRef}:deferred`,
+  });
+  assert.equal(migrated.outputAccounting.complete, true);
+  assert.equal(JSON.stringify(migrated).includes('/-1'), false);
+  assert.deepEqual(checkRecord(migrated), []);
+});
+
+test('migration and v2 checking reject non-portable source record refs', () => {
+  const sourceRef =
+    'artifacts/agent-loop/operation/workflow-pattern-execution/examples/pipeline.example.json';
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, sourceRef), 'utf8'));
+  for (const nonPortableRef of [
+    '/Users/example/private/pipeline.example.json',
+    '../peer-worktree/pipeline.example.json',
+  ])
+    assert.throws(
+      () => migrateV1ToV2(source, nonPortableRef),
+      /sourceRecordRef must be a portable tracked ref/,
+    );
+
+  const migrated = migrateV1ToV2(source, sourceRef);
+  migrated.migration.sourceRecordRef = '/Users/example/private/pipeline.example.json';
+  migrated.declaredResourceUniverse.bindingRef =
+    '../peer-worktree/pipeline.example.json#/settlement/resources';
+  const findingIds = ids(migrated);
+  assert.ok(findingIds.includes('non_portable_tracked_ref'));
 });
 
 test('all six v1 compatibility fixtures migrate to readable v2 records', () => {

@@ -9,8 +9,9 @@ This report-only package separates four responsibilities:
   and teach a kernel;
 - `execution-strategies.json` federates provider/context adapters without
   turning them into patterns;
-- `responsibility-profiles.json` resolves reusable, dynamic, or third-party
-  assignments against kernel-owned responsibility slots; and
+- `responsibility-profiles.json` stores reusable registered and third-party
+  assignments against kernel-owned responsibility slots; late-bound dynamic
+  assignments remain execution-record data rather than registry entries; and
 - `delivery-adapters.json` resolves canonical delivery semantics and checked
   context extensions by parent chain.
 
@@ -52,8 +53,10 @@ owns v2 record validation; runtimes own actual capabilities and effects.
   cycles, kernel/surface mismatch, and invariant weakening.
 - Resolve registered and third-party responsibility profiles to the exact
   registry source kind, kernel, slot set, and assignees without editing a
-  kernel descriptor. Dynamic profiles remain late-bound and cannot collide
-  with a registered profile ID.
+  kernel descriptor. Reject duplicate slot bindings. Dynamic profiles remain
+  late-bound outside the registry and cannot collide with a registered profile
+  ID; `resolutionSources` advertises the three consumer resolution paths, not
+  three permissible stored profile kinds.
 - Keep this package report-only until a separate promotion decision accepts
   stronger control.
 

@@ -43,10 +43,26 @@ test('adapter invariant weakening fails closed', () => {
   value.delivery.adapters.at(-1).preservesInvariants.pop();
   assert.ok(ids(value).includes('adapter_invariant_weakening'));
 });
-test('dynamic and third-party profile sources remain admissible', () => {
+test('registry profiles forbid late-bound dynamic source kinds', () => {
   const value = clone();
   value.responsibilities.profiles[0].sourceKind = 'dynamic';
-  assert.deepEqual(checkRegistries(value), []);
+  assert.ok(ids(value).includes('registry_profile_source_kind_invalid'));
+});
+test('duplicate responsibility profile slot bindings fail closed', () => {
+  const exact = clone();
+  exact.responsibilities.profiles[0].bindings.push(
+    structuredClone(exact.responsibilities.profiles[0].bindings[0]),
+  );
+  const exactFindingIds = ids(exact);
+  assert.ok(exactFindingIds.includes('schema'));
+  assert.ok(exactFindingIds.includes('duplicate_profile_slot_binding'));
+
+  const semantic = clone();
+  semantic.responsibilities.profiles[0].bindings.push({
+    slotId: semantic.responsibilities.profiles[0].bindings[0].slotId,
+    assigneeRefs: ['responsibility:different-assignee'],
+  });
+  assert.ok(ids(semantic).includes('duplicate_profile_slot_binding'));
 });
 test('responsibility separation is checked', () => {
   const value = clone();

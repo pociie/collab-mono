@@ -31,6 +31,33 @@ function sourceDigest(value) {
     .update(JSON.stringify(canonicalize(value)))
     .digest('hex')}`;
 }
+function isPortableSourceRecordRef(ref) {
+  if (typeof ref !== 'string' || !ref) return false;
+  if (
+    ref.startsWith('/') ||
+    ref.startsWith('~/') ||
+    /^[A-Za-z]:[\\/]/.test(ref) ||
+    ref.startsWith('\\\\') ||
+    /^(?:file|local):/i.test(ref) ||
+    ref.includes('\\')
+  )
+    return false;
+  return !ref.split('#', 1)[0].split('/').includes('..');
+}
+function classifiedOutputState(record, outputRef) {
+  const pattern = record.pattern || {};
+  if (pattern.patternId === 'fan_out_fan_in') {
+    const lane = (pattern.lanes || []).find(item => item.outputRef === outputRef);
+    return (pattern.aggregation?.classifications || []).find(
+      item => item.subjectRef === lane?.laneRef,
+    )?.disposition;
+  }
+  if (pattern.patternId === 'generator_validator')
+    return (pattern.attempts || []).find(item => item.candidateRef === outputRef)?.decision;
+  if (pattern.patternId === 'supervisor')
+    return (pattern.tasks || []).find(item => item.outputRef === outputRef)?.disposition;
+  return null;
+}
 function ownersFor(record, slotId) {
   const pattern = record.pattern || {};
   const values =
@@ -259,6 +286,8 @@ function handoffsFor(patternId, units) {
 function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
   if (record.kind !== 'workflow-pattern-execution-record/v1')
     throw new Error('migration requires workflow-pattern-execution-record/v1');
+  if (!isPortableSourceRecordRef(sourceRecordRef))
+    throw new Error('sourceRecordRef must be a portable tracked ref');
   const v1Findings = checkRecordV1(record);
   if (v1Findings.length)
     throw new Error(
@@ -294,6 +323,23 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
     .createHash('sha256')
     .update(JSON.stringify(declaredResources))
     .digest('hex')}`;
+  const outputEntries = outputs.map(outputRef => {
+    const index = record.completionEvidence.presentOutputRefs.indexOf(outputRef);
+    if (index >= 0)
+      return {
+        outputRef,
+        state: 'present',
+        presentEvidenceRef: `${sourceRecordRef}#/completionEvidence/presentOutputRefs/${index}`,
+      };
+    const state = classifiedOutputState(record, outputRef);
+    if (!state || !kernel.outputAccounting.classificationStates.includes(state))
+      throw new Error(`v1 output cannot be represented by v2 accounting: ${outputRef}`);
+    return {
+      outputRef,
+      state,
+      classificationRef: `classification:${outputRef}:${state}`,
+    };
+  });
   return {
     kind: 'workflow-pattern-execution-record/v2',
     schemaVersion: 2,
@@ -330,16 +376,11 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
     handoffs: handoffsFor(kernel.kernelId, executionUnits),
     outputAccounting: {
       policyId: kernel.outputAccounting.policyId,
-      entries: outputs.map(outputRef => {
-        const index = record.completionEvidence.presentOutputRefs.indexOf(outputRef);
-        return {
-          outputRef,
-          state: 'present',
-          presentEvidenceRef: `${sourceRecordRef}#/completionEvidence/presentOutputRefs/${index}`,
-        };
-      }),
-      complete: outputs.every(outputRef =>
-        record.completionEvidence.presentOutputRefs.includes(outputRef),
+      entries: outputEntries,
+      complete: outputEntries.every(
+        entry =>
+          entry.state === 'present' ||
+          kernel.outputAccounting.classificationStates.includes(entry.state),
       ),
     },
     lifecycle: {
@@ -422,4 +463,4 @@ function main(argv) {
   return 0;
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { migrateV1ToV2, sourceDigest };
+module.exports = { isPortableSourceRecordRef, migrateV1ToV2, sourceDigest };

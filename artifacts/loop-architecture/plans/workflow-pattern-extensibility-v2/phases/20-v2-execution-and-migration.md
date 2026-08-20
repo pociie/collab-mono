@@ -14,7 +14,11 @@ digest identity, and externally bound owner/disposition-consistent resource
 settlement are non-optional. Pipeline delivery is terminal-output-only;
 fan-out lanes have distinct owners; expert routes remain specialist-owned;
 supervisor and hierarchical handoffs follow their declared topology. Migration
-validates v1 first and cannot invent or accept projected evidence.
+validates v1 first, rejects non-portable source refs before propagation,
+preserves a valid non-present terminal classification with complete v2
+accounting, and cannot invent or accept projected evidence. Acceptance evidence
+cannot reuse any per-unit Task, Dispatch, worker, terminal, claim, receipt, or
+declared runtime-resource identity.
 
 Validate with execution positive, negative, seam, and migration tests. Stop on
 v1 readability regression or invariant weakening. Roll back v2 dispatch while

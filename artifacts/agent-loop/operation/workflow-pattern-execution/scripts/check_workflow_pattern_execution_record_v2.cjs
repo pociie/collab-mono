@@ -60,7 +60,7 @@ function requireCanonicalTerminalCandidate(record, candidateRefs, id, reason, po
     return [issue(id, reason, pointer)];
   return [];
 }
-function receiptRefsFromStrategyEvidence(evidence) {
+function refsFromStrategyEvidence(evidence) {
   const refs = [];
   function visit(value, key = '') {
     if (Array.isArray(value)) {
@@ -71,16 +71,43 @@ function receiptRefsFromStrategyEvidence(evidence) {
       for (const [childKey, childValue] of Object.entries(value)) visit(childValue, childKey);
       return;
     }
-    if (
-      typeof value === 'string' &&
-      /(ReceiptRefs?|DispositionRefs?|AcceptanceRefs?|DeliveryRefs?|ClosureRefs?|AcknowledgementRefs?)$/i.test(
-        key,
-      )
-    )
-      refs.push(value);
+    if (typeof value === 'string' && /Refs?$/i.test(key)) refs.push(value);
   }
   visit(evidence);
   return refs;
+}
+function isPortableTrackedRef(ref) {
+  if (typeof ref !== 'string' || !ref) return false;
+  if (
+    ref.startsWith('/') ||
+    ref.startsWith('~/') ||
+    /^[A-Za-z]:[\\/]/.test(ref) ||
+    ref.startsWith('\\\\') ||
+    /^(?:file|local):/i.test(ref) ||
+    ref.includes('\\')
+  )
+    return false;
+  const pathPart = ref.split('#', 1)[0];
+  return !pathPart.split('/').includes('..');
+}
+function portableTrackedRefFindings(value, pointer = '$', key = '') {
+  if (Array.isArray(value))
+    return value.flatMap((item, index) =>
+      portableTrackedRefFindings(item, `${pointer}.${index}`, key),
+    );
+  if (value && typeof value === 'object')
+    return Object.entries(value).flatMap(([childKey, childValue]) =>
+      portableTrackedRefFindings(childValue, `${pointer}.${childKey}`, childKey),
+    );
+  if (typeof value === 'string' && /Refs?$/.test(key) && !isPortableTrackedRef(value))
+    return [
+      issue(
+        'non_portable_tracked_ref',
+        'tracked refs must not use absolute, home-relative, Windows, file:, local:, backslash, or traversing identities',
+        pointer,
+      ),
+    ];
+  return [];
 }
 function schemaFindings(record) {
   const validate = new Ajv2020({ allErrors: true, strict: false }).compile(SCHEMA);
@@ -557,7 +584,10 @@ function patternSpecificFindings(record, kernel) {
   return findings;
 }
 function semanticFindings(record, records = registries()) {
-  const findings = checkRegistries(records).map(item => ({ ...item, id: `registry_${item.id}` }));
+  const findings = [
+    ...portableTrackedRefFindings(record),
+    ...checkRegistries(records).map(item => ({ ...item, id: `registry_${item.id}` })),
+  ];
   const kernel = records.kernels.kernels.find(item => item.kernelId === record.pattern?.kernelId);
   if (!kernel) {
     findings.push(
@@ -1088,15 +1118,22 @@ function semanticFindings(record, records = registries()) {
           '$.validation.decisionEvidence',
         ),
       );
-  const runtimeReceiptRefs = new Set([
-    ...(execution.capabilityEvidenceRefs || []),
-    ...receiptRefsFromStrategyEvidence(execution.evidence),
-    ...(record.executionUnits || []).flatMap(unit => unit.strategyEvidenceRefs || []),
-    ...(record.settlement?.resources || []).map(item => item.evidenceRef),
-    ...(lifecycle.selected?.evidenceRefs || []),
-    ...(lifecycle.activated?.evidenceRefs || []),
-    ...(lifecycle.completed?.evidenceRefs || []),
-  ]);
+  const runtimeReceiptRefs = new Set(
+    [
+      ...(execution.capabilityEvidenceRefs || []),
+      ...refsFromStrategyEvidence(execution.evidence),
+      ...(record.executionUnits || []).flatMap(unit => unit.strategyEvidenceRefs || []),
+      ...(record.executionUnits || []).map(unit => unit.unitRef),
+      record.declaredResourceUniverse?.universeRef,
+      record.declaredResourceUniverse?.bindingRef,
+      ...(record.declaredResourceUniverse?.resources || []).map(item => item.resourceRef),
+      record.settlement?.resourceUniverseRef,
+      ...(record.settlement?.resources || []).flatMap(item => [item.resourceRef, item.evidenceRef]),
+      ...(lifecycle.selected?.evidenceRefs || []),
+      ...(lifecycle.activated?.evidenceRefs || []),
+      ...(lifecycle.completed?.evidenceRefs || []),
+    ].filter(Boolean),
+  );
   const reusedValidationRefs = [
     ...decisionEvidenceRefs,
     ...(lifecycle.accepted?.evidenceRefs || []),

@@ -76,6 +76,21 @@ test('blueprint schema and alias registry sets are bijective', () => {
   );
 });
 
+test('alias resolution accepts only the pinned canonical kernel registry', () => {
+  const blueprint = loadJson(EXAMPLE);
+  const source = loadJson(path.join(PACKAGE, 'vocabularies/pattern-alias-resolution.json'));
+  for (const kernelRegistryRef of [
+    '../workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json',
+    'artifacts/loop-architecture/package/unrelated/registries/workflow-pattern-kernels.json',
+  ]) {
+    const aliases = clone(source);
+    aliases.kernelRegistryRef = kernelRegistryRef;
+    const findingIds = patternResolutionFindings(blueprint, aliases).map(item => item.id);
+    assert.ok(findingIds.includes('pattern_alias_registry_schema'));
+    assert.ok(findingIds.includes('untrusted_pattern_alias_kernel_registry_ref'));
+  }
+});
+
 test('unknown aliases make a blueprint untranslatable', () => {
   const blueprint = loadJson(EXAMPLE);
   blueprint.patternStack.push('orca_provider_pattern');

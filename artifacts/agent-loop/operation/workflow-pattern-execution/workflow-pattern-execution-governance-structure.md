@@ -21,8 +21,11 @@ execution strategy/evidence, late-bound responsibility slots, generic execution
 units and handoffs, state-conditional output accounting, lifecycle, validation,
 delivery resolution, and settlement. The v1 schema, reader, and fixtures remain
 compatibility-only; deterministic migration first validates v1, retains the
-source ref/digest, references rather than invents present-output evidence, and
-returns non-accepted `require_context` when strategy proof is absent.
+portable source ref/digest, references rather than invents present-output
+evidence, preserves valid non-present terminal classifications as classified
+v2 accounting, and returns non-accepted `require_context` when strategy proof
+is absent. Absolute, home-relative, Windows, `file:`, `local:`, backslash, and
+traversing source refs are rejected before migration can propagate them.
 
 `status` is `report_only` and `authorityEffect` is `none`. A valid record proves
 declared structure and local invariants only. It never activates a worker,
@@ -144,10 +147,13 @@ delivery.
 
 The loop manifest keeps `fixedAgents` empty. Kernels own reusable responsibility
 classes, cardinality, and separation constraints, while assignments resolve
-late through registered, dynamic, or third-party profiles. Runtime bindings are
-conditional and revision-bound; a profile name is not assignment, capability,
-authority, or execution evidence. Registered and third-party bindings must
-resolve exactly; a dynamic profile cannot collide with a registry identity.
+late through registered, dynamic, or third-party profiles. The registry stores
+only reusable `registered` and `third_party` profiles; `dynamic` identifies a
+late-bound execution-record profile that is deliberately absent from the
+registry. Runtime bindings are conditional and revision-bound; a profile name
+is not assignment, capability, authority, or execution evidence. Registered
+and third-party bindings must resolve exactly, slot IDs must be unique, and a
+dynamic profile cannot collide with a registry identity.
 
 Execution strategies are separately federated and namespaced. A strategy binds
 an execution-surface category, supported kernels, capability/evidence schemas,
@@ -184,7 +190,9 @@ states bound to separate evidence:
   candidate refs/digest and criteria revision; each `decisionEvidence` item is
   typed and identity-bound, `independentFromRefs` covers all non-validator
   owners, and lifecycle acceptance evidence resolves only to those typed refs
-  without reusing selection, capability, runtime, or settlement receipts;
+  without reusing any orchestration unit identity, Task, Dispatch, worker,
+  terminal, claim, capability, lifecycle, resource-universe, settlement, or
+  other runtime receipt/resource ref;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate refs and digest plus a distinct binding and digest for
   `declaredResourceUniverse`; settlement must match every declared resource's
@@ -203,7 +211,9 @@ implies a later state or serves as lifecycle acceptance evidence.
 
 A typed terminal classification is a pattern-owned non-output disposition
 (`rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`)
-with the exact completion ref `classification:<subjectRef>:<disposition>`.
+with the exact v2 accounting ref `classification:<outputRef>:<disposition>`;
+the pattern-specific lane, attempt, or Task subject supplies that output-state
+binding.
 Fan-out lane, generator-attempt, and supervisor-Task classifications may account
 for their corresponding declared outputs this way. An `accepted` disposition,
 pipeline stage output, specialist output, synthesis output, or hierarchy local
@@ -266,7 +276,8 @@ settlement evidence.
 Stop or return to pre-route resolution on unknown patterns, stale candidates,
 missing aggregation, aliased Task/Dispatch/worker/terminal/output refs, absent
 per-unit orchestration receipts, unbounded iteration/delegation, self-validation,
-runtime receipt reuse as validation, unresolved delivery adapter, an
+runtime receipt or resource-identity reuse as validation, non-portable tracked
+refs, unresolved delivery adapter, an
 output-contract mismatch, a pipeline terminal that is not the final ordered
 stage output, an incomplete or self-bound resource universe, owner/disposition
 drift, an unsafe retained-reason ref, or unsettled resources. Do not promote this checker into the central strict

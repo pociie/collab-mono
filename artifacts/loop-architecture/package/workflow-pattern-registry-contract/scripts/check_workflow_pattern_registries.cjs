@@ -218,6 +218,14 @@ function semanticFindings(records) {
   for (const duplicate of duplicates(profiles.map(item => item.profileId)))
     findings.push(issue('duplicate_profile', duplicate, '$.profiles'));
   for (const [index, profile] of profiles.entries()) {
+    if (!['registered', 'third_party'].includes(profile.sourceKind))
+      findings.push(
+        issue(
+          'registry_profile_source_kind_invalid',
+          `${profile.profileId}:${profile.sourceKind}`,
+          `$.profiles.${index}.sourceKind`,
+        ),
+      );
     const kernel = kernels.find(item => item.kernelId === profile.kernelId);
     if (!kernel) {
       findings.push(
@@ -229,6 +237,14 @@ function semanticFindings(records) {
     const bindings = new Map(
       (profile.bindings || []).map(binding => [binding.slotId, binding.assigneeRefs || []]),
     );
+    for (const duplicate of duplicates((profile.bindings || []).map(binding => binding.slotId)))
+      findings.push(
+        issue(
+          'duplicate_profile_slot_binding',
+          `${profile.profileId}:${duplicate}`,
+          `$.profiles.${index}.bindings`,
+        ),
+      );
     for (const [slotId, slot] of slots) {
       const assignees = bindings.get(slotId) || [];
       const validCount =

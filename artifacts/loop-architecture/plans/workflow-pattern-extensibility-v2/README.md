@@ -103,7 +103,8 @@ phase acceptance, integration, or convergence.
   undeclared validation/delivery candidates for fan-out, expert, supervisor,
   and hierarchy, and rejected or blocked topology-required handoffs.
 - Accepted/converged adversaries reject typed validation evidence that reuses
-  selection, capability, or runtime receipts, delivery digest substitution,
+  selection, capability, or any Task/Dispatch/worker/terminal/claim/unit/runtime
+  receipt or resource identity, delivery digest substitution,
   supervisor worker-label aliasing across distinct correlated worker resources,
   self-declared unit-only
   settlement, missing Task/Dispatch/worker/terminal/claim coverage, and
@@ -114,10 +115,12 @@ phase acceptance, integration, or convergence.
 - `moderated_debate` extends `generator_validator` and executes through the v2
   executor without framework code changes.
 - V1 fixtures remain readable; migration is deterministic, source-bound,
-  rejects invalid v1, and remains non-accepted while strategy context is
-  missing.
+  rejects invalid v1 and non-portable source refs, preserves deferred
+  non-present output accounting without fabricated evidence, and remains
+  non-accepted while strategy context is missing.
 - Dynamic blueprints resolve every schema-valid legacy alias to kernels plus
-  modifiers with no registry-only aliases.
+  modifiers with no registry-only aliases and only through the pinned canonical
+  kernel-registry ref.
 - Generated pattern and execution-strategy views have no source drift.
 - Focused checks, loop registry/link checks, `git diff --check`, and
   `npm run fitness` pass or report exact unrelated baseline failures.

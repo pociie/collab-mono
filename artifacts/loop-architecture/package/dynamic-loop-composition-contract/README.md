@@ -17,8 +17,12 @@ Version 1 `patternStack` values resolve through the compatibility-only
 unchanged; historical aliases resolve to one canonical kernel plus explicit
 composition modifiers. The schema enum and alias-registry key set are
 bijective: every schema-valid v1 alias resolves and the registry may not add an
-alias that the v1 schema rejects. An unknown alias or target fails validation, so no
-validated blueprint remains untranslatable to workflow-pattern execution.
+alias that the v1 schema rejects. The alias vocabulary is trusted only when its
+`kernelRegistryRef` exactly equals the repository-relative canonical kernel
+registry path; traversal and unrelated registry refs fail both schema and
+semantic checking rather than influencing resolution. An unknown alias or
+target fails validation, so no validated blueprint remains untranslatable to
+workflow-pattern execution.
 Provider and execution-strategy identities are never aliases or kernels.
 
 ## Lifecycle

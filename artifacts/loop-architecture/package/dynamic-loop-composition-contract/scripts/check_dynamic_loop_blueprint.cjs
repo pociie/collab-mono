@@ -25,6 +25,8 @@ const KERNELS = JSON.parse(
     'utf8',
   ),
 );
+const TRUSTED_KERNEL_REGISTRY_REF =
+  'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json';
 const INSTRUCTION_LAYERS = [
   'framework_boundary',
   'reusable_loop',
@@ -106,6 +108,14 @@ function patternResolutionFindings(
       ),
     );
   }
+  if (aliases.kernelRegistryRef !== TRUSTED_KERNEL_REGISTRY_REF)
+    findings.push(
+      issue(
+        'untrusted_pattern_alias_kernel_registry_ref',
+        'compatibility aliases must resolve only through the pinned canonical kernel registry',
+        '$.kernelRegistryRef',
+      ),
+    );
   const kernelIds = new Set((kernels.kernels || []).map(item => item.kernelId));
   const schemaAliases = new Set(schema.properties.patternStack.items.enum || []);
   const registryAliases = new Set((aliases.aliases || []).map(item => item.legacyAlias));
@@ -389,6 +399,7 @@ function main(argv) {
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = {
+  TRUSTED_KERNEL_REGISTRY_REF,
   checkBlueprint,
   computedDigest,
   patternResolutionFindings,
