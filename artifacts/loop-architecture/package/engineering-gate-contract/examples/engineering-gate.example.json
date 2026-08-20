@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "engineering-gate/v1",
+  "status": "candidate",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "coverage": {
+    "modes": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "agentPatterns": [
+      "pipeline",
+      "fan_out_fan_in",
+      "expert_pool",
+      "generator_validator",
+      "supervisor",
+      "hierarchical_delegation"
+    ],
+    "placementRefs": [
+      "placement:communication-no-effect-open",
+      "placement:investigation-read-admission",
+      "placement:single-task-pre-effect",
+      "placement:loop-phase-and-hitl",
+      "placement:orchestration-lane-fan-in",
+      "placement:session-control-exact-revision"
+    ]
+  },
+  "adapterMappings": [
+    {
+      "ownerType": "harness_hook",
+      "sourceRecordRef": "hook:harness-pre-post/v1",
+      "sourceDigest": "sha256:1010101010101010101010101010101010101010101010101010101010101010",
+      "preserved": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "phase_acceptance",
+      "sourceRecordRef": "phase-acceptance:phase-r4",
+      "sourceDigest": "sha256:2020202020202020202020202020202020202020202020202020202020202020",
+      "preserved": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "human_decision",
+      "sourceRecordRef": "human-decision:release-risk-r4",
+      "sourceDigest": "sha256:3030303030303030303030303030303030303030303030303030303030303030",
+      "preserved": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "instruction_admission",
+      "sourceRecordRef": "instruction-admission:source-effect-r4",
+      "sourceDigest": "sha256:4040404040404040404040404040404040404040404040404040404040404040",
+      "preserved": true,
+      "authorityEffect": "none"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "gate-definition:source-validation",
+      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "subjectClass": "phase_exit",
+      "evaluatorRef": "evaluator:source-validation/v2",
+      "policy": {
+        "ref": "policy:engineering-quality/v4",
+        "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "rubric": {
+        "ref": "rubric:engineering-decision/v1",
+        "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "requiredAuthorityClass": "authority:none",
+      "failurePolicy": "fail_closed",
+      "freshnessSeconds": 3600,
+      "lifetime": "phase",
+      "exceptionPolicyRef": "exception-policy:quality/v1",
+      "controlStrength": "report_only"
+    },
+    {
+      "id": "gate-definition:source-effect-admission",
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "subjectClass": "effect",
+      "evaluatorRef": "evaluator:effect-admission/v2",
+      "policy": {
+        "ref": "policy:source-effect/v3",
+        "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "rubric": {
+        "ref": "rubric:effect-admission/v2",
+        "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "requiredAuthorityClass": "authority:source-effect-owner",
+      "failurePolicy": "hold_resolve_context",
+      "freshnessSeconds": 900,
+      "lifetime": "effect",
+      "exceptionPolicyRef": "exception-policy:source-effect/v1",
+      "controlStrength": "report_only"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "gate-binding:source-validation-r4",
+      "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "definitionId": "gate-definition:source-validation",
+      "placement": "phase_exit",
+      "candidate": {
+        "ref": "candidate:phase-r4",
+        "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "base": {
+        "ref": "base:integration-r4",
+        "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "environment": {
+        "ref": "environment:local-validation-r4",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "mode": "loop",
+      "agentPattern": "generator_validator",
+      "applicable": true,
+      "controlledTargetRef": "transition:phase-r4-to-candidate",
+      "directSuccessorRef": "successor:phase-candidate-review",
+      "resourceControl": {
+        "state": "not_applicable",
+        "ownerRef": "resource-owner:not-applicable",
+        "fairnessRef": "fairness:not-applicable",
+        "maximumWaitRef": "wait:not-applicable",
+        "releaseRef": "release:not-applicable",
+        "deadlockDetectionRef": "deadlock:not-applicable",
+        "priorityInversionRef": "inversion:not-applicable"
+      },
+      "validFrom": "2026-08-19T08:00:00Z",
+      "expiresAt": "2026-08-20T08:00:00Z",
+      "invalidationRefs": ["invalidation:candidate-drift", "invalidation:policy-drift"]
+    },
+    {
+      "id": "gate-binding:source-effect-r4",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "definitionId": "gate-definition:source-effect-admission",
+      "placement": "effect_commit",
+      "candidate": {
+        "ref": "candidate:phase-r4",
+        "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "base": {
+        "ref": "base:integration-r4",
+        "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "environment": {
+        "ref": "environment:local-validation-r4",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "mode": "loop",
+      "agentPattern": "pipeline",
+      "applicable": true,
+      "controlledTargetRef": "effect:source-change-r4",
+      "directSuccessorRef": "successor:effect-owner-admission",
+      "resourceControl": {
+        "state": "not_applicable",
+        "ownerRef": "resource-owner:not-applicable",
+        "fairnessRef": "fairness:not-applicable",
+        "maximumWaitRef": "wait:not-applicable",
+        "releaseRef": "release:not-applicable",
+        "deadlockDetectionRef": "deadlock:not-applicable",
+        "priorityInversionRef": "inversion:not-applicable"
+      },
+      "validFrom": "2026-08-19T08:00:00Z",
+      "expiresAt": "2026-08-20T08:00:00Z",
+      "invalidationRefs": ["invalidation:authority-drift", "invalidation:base-drift"]
+    }
+  ],
+  "gateSets": [
+    {
+      "id": "gate-set:phase-exit-r4",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "composition": "ordered",
+      "members": [
+        {
+          "bindingId": "gate-binding:source-validation-r4",
+          "dependencyIds": [],
+          "evaluationOrder": 0,
+          "schedulePriority": 10,
+          "conflictPrecedence": 10,
+          "waveIndex": 0,
+          "predecessorHealthRef": "health:no-predecessor"
+        },
+        {
+          "bindingId": "gate-binding:source-effect-r4",
+          "dependencyIds": ["gate-binding:source-validation-r4"],
+          "evaluationOrder": 1,
+          "schedulePriority": 5,
+          "conflictPrecedence": 20,
+          "waveIndex": 1,
+          "predecessorHealthRef": "health:source-validation-r4"
+        }
+      ],
+      "equivalentAlternativePolicyRef": null,
+      "quorumPolicyRef": null,
+      "quorum": null,
+      "directSuccessorRef": "successor:effect-owner-admission",
+      "declaredAggregateState": "open",
+      "shortCircuit": false,
+      "unevaluatedBindingIds": [],
+      "lostDiagnosticCoverageRefs": []
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "gate-evaluation:source-validation-r4",
+      "definitionId": "gate-definition:source-validation",
+      "definitionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "bindingId": "gate-binding:source-validation-r4",
+      "bindingDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "candidateDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "baseDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policyDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "rubricDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "evaluatorAdmissionRef": "admission:source-validator-r4",
+      "evidenceRef": "evidence:source-validation-r4",
+      "evidenceDigest": "sha256:5050505050505050505050505050505050505050505050505050505050505050",
+      "state": "open",
+      "evaluatedAt": "2026-08-19T09:00:00Z",
+      "expiresAt": "2026-08-19T10:00:00Z",
+      "humanDecisionRequestRef": null,
+      "humanDecisionReceiptRef": null,
+      "humanDecisionBinding": null
+    },
+    {
+      "id": "gate-evaluation:source-effect-r4",
+      "definitionId": "gate-definition:source-effect-admission",
+      "definitionDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "bindingId": "gate-binding:source-effect-r4",
+      "bindingDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "candidateDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "baseDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "environmentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policyDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "rubricDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "evaluatorAdmissionRef": "admission:effect-validator-r4",
+      "evidenceRef": "evidence:effect-admission-r4",
+      "evidenceDigest": "sha256:6060606060606060606060606060606060606060606060606060606060606060",
+      "state": "open",
+      "evaluatedAt": "2026-08-19T09:05:00Z",
+      "expiresAt": "2026-08-19T09:20:00Z",
+      "humanDecisionRequestRef": null,
+      "humanDecisionReceiptRef": null,
+      "humanDecisionBinding": null
+    }
+  ],
+  "authorityReceipts": [
+    {
+      "id": "gate-authority:source-effect-r4",
+      "bindingId": "gate-binding:source-effect-r4",
+      "bindingDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "authorityClass": "authority:source-effect-owner",
+      "effectRef": "effect:source-change-r4",
+      "granted": true,
+      "issuedAt": "2026-08-19T09:06:00Z",
+      "expiresAt": "2026-08-19T09:20:00Z"
+    }
+  ],
+  "activationReceipts": [
+    {
+      "id": "gate-activation:phase-exit-r4-candidate",
+      "gateSetId": "gate-set:phase-exit-r4",
+      "gateSetDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evaluationRefs": [
+        "gate-evaluation:source-validation-r4",
+        "gate-evaluation:source-effect-r4"
+      ],
+      "authorityReceiptRefs": ["gate-authority:source-effect-r4"],
+      "preActivationReadRef": "read:phase-exit-current-state-r4",
+      "directSuccessorRef": "successor:effect-owner-admission",
+      "state": "candidate_only",
+      "activationPerformed": false,
+      "readBackRef": "readback:not-performed-report-only",
+      "recordedAt": "2026-08-19T09:07:00Z"
+    }
+  ],
+  "postconditionReceipts": [
+    {
+      "id": "gate-postcondition:phase-exit-r4",
+      "activationReceiptRef": "gate-activation:phase-exit-r4-candidate",
+      "state": "not_run",
+      "evidenceRef": "evidence:not-run-report-only",
+      "containmentRef": "containment:not-needed",
+      "reconciliationRef": "reconciliation:pending-real-effect-owner"
+    }
+  ],
+  "exceptions": []
+}

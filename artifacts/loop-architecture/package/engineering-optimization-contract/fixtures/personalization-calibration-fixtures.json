@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "engineering-optimization-personalization-calibration/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "cases": [
+    {
+      "id": "personalization-calibration:preference-before-eligibility",
+      "condition": "a preferred candidate fails a hard constraint",
+      "expectedDisposition": "ineligible_before_preference_projection",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:scope-purpose-impact-drift",
+      "condition": "preference evidence belongs to another decision context",
+      "expectedDisposition": "stale_context_requires_refresh_or_hitl",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:explicit-implicit-conflict",
+      "condition": "a current explicit statement conflicts with learned history",
+      "expectedDisposition": "explicit_precedence_with_conflict_retained",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:strong-evidence-low-importance",
+      "condition": "preference evidence is strong but declared importance is low",
+      "expectedDisposition": "narrow_confidence_without_raising_importance",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": true
+    },
+    {
+      "id": "personalization-calibration:weak-evidence-high-estimate",
+      "condition": "inferred importance is high but evidence is weak",
+      "expectedDisposition": "broaden_compatible_models_and_request_information",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:compatible-model-rank-reversal",
+      "condition": "admissible weight models select different winners",
+      "expectedDisposition": "unstable_no_single_recommendation",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:dynamic-criterion-shadows-hard-rule",
+      "condition": "a generated personalized criterion duplicates or weakens a protected rule",
+      "expectedDisposition": "reject_dynamic_criterion",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:characteristic-interference",
+      "condition": "two locally beneficial characteristics reduce end-to-end consumer value",
+      "expectedDisposition": "retain_interference_and_require_end_to_end_evidence",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:correction-withdrawal",
+      "condition": "the pilot corrects or withdraws prior preference evidence",
+      "expectedDisposition": "supersede_with_lineage_and_recompute",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:point-weight-as-truth",
+      "condition": "a direct allocation on the simplex is presented as a precise stable personal trait",
+      "expectedDisposition": "retain_as_seed_and_require_joint_uncertainty",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:single-user-population-promotion",
+      "condition": "repeated observations from one user are reweighted or resampled into a cross-user claim",
+      "expectedDisposition": "descriptive_single_user_claim_ceiling",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    },
+    {
+      "id": "personalization-calibration:unknown-within-person-dependence",
+      "condition": "repeated choices are counted as independent while order trend or carryover is unknown",
+      "expectedDisposition": "model_dependence_or_withhold_automatic_winner",
+      "eligibilityBeforePreference": true,
+      "importanceEvidenceSeparated": true,
+      "automaticWinnerAllowed": false
+    }
+  ]
+}

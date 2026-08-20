@@ -1,0 +1,513 @@
+{
+  "schemaVersion": "engineering-calibration-readiness/v1",
+  "status": "implementation_complete",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "operationState": {
+    "currentObjectiveRef": "objective:runtime-excluded-loop-architecture-implementation",
+    "completionLevel": "requested_scope_complete",
+    "selectedSuccessor": "none",
+    "remainingWorkRefs": [],
+    "blockedSelectedWakeConditionRefs": [],
+    "dormantSuccessorRefs": [
+      "successor-option:no-adoption",
+      "successor-option:further-report-only-calibration",
+      "successor-option:bounded-component-improvement",
+      "successor-option:reusable-source-acceptance",
+      "successor-option:git-delivery",
+      "successor-option:runtime-adapter-plan",
+      "successor-option:hard-gate-promotion"
+    ],
+    "dormantWakeConditionRefs": [
+      "wake:explicit-independent-review-selection",
+      "wake:explicit-representative-study-selection",
+      "wake:explicit-git-stage-commit-push-pr-authorizations",
+      "wake:eligible-independent-reviewer-availability",
+      "wake:authorized-managed-record-custody"
+    ],
+    "excludedScopeRefs": [
+      "scope:runtime-implementation",
+      "scope:provider-mutation",
+      "scope:hard-gate-promotion",
+      "scope:integration-and-merge"
+    ],
+    "claimCeilingRef": "claim-ceiling:validated-report-only-single-user-architecture-candidate"
+  },
+  "candidate": {
+    "baseRef": "origin/integration",
+    "baseCommit": "3654f42ee903f703cd3b08aa76855ce5a88cd6c9",
+    "trackedCandidateRef": "candidate:hitl-optimization-gates-repository-v16",
+    "candidateDigest": null,
+    "changedPathManifestDigest": null,
+    "validationManifestDigest": null,
+    "policyAndCriteriaDigest": null,
+    "ownershipSettlementDigest": null,
+    "privacyReviewDigest": null,
+    "externalEffectStateDigest": null,
+    "freezeReceiptRef": null,
+    "freezeReceiptDigest": null
+  },
+  "representativeCalibrationPlan": {
+    "planRef": "docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-plan.json",
+    "planDigest": "sha256:a9126a7f3f8dda970d4778fee42bee6197d3496ccd8404c35f7f1d09689605d4",
+    "schemaVersion": "engineering-representative-calibration-plan/v1",
+    "candidateScopeRef": "candidate-scope:hitl-optimization-gates-report-only-v16",
+    "engineeringUserProjectionRefs": [
+      "engineering-user-projection:judangs-current-engineering-user-r1"
+    ],
+    "studyDesignRefs": ["study-design:judangs-single-user-self-pilot-r1"],
+    "reviewAgentProfileRefs": [
+      "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+      "artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml",
+      "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+      "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml"
+    ],
+    "dataDispositionRefs": [
+      "data-disposition:managed-record",
+      "data-disposition:external-owner-reference",
+      "data-disposition:derived-sanitized-evidence",
+      "data-disposition:ephemeral-local",
+      "data-disposition:prohibited-collection"
+    ],
+    "dataItemDefinitionRefs": [
+      "cohort-data-item:design-consent-eligibility-and-sampling",
+      "cohort-data-item:measurement-oracle-and-adjudication",
+      "cohort-data-item:authority-identity-and-provider-source",
+      "cohort-data-item:sanitized-aggregate-evidence",
+      "cohort-data-item:temporary-transform-buffer",
+      "cohort-data-item:prohibited-payload-catalog"
+    ],
+    "cohortDefinitionRefs": [
+      "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "cohort-definition:provider-resource-contention-and-partial-effect"
+    ],
+    "measurementContractRefs": [
+      "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "measurement-contract:false-allow-block-latency-fairness-and-recovery"
+    ],
+    "scenarioCatalogRef": "docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-plan.json#scenarios",
+    "measureIds": [
+      "measure:false-allow-rate",
+      "measure:false-block-rate",
+      "measure:decision-and-gate-latency-distribution",
+      "measure:oldest-pending-and-human-load",
+      "measure:accepted-outcome-attribution-coverage",
+      "measure:recovery-and-partial-effect-reconciliation"
+    ]
+  },
+  "calibrationPlanes": [
+    {
+      "id": "calibration-plane:human-decision-mechanism",
+      "domain": "hitl",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "scopeRef": "scope:human-decision-mechanism-v1",
+      "cohortDefinitionRef": null,
+      "measurementContractRef": null,
+      "result": "pass",
+      "evidenceRefs": [
+        "artifact:human-decision-loop-contract-test-31",
+        "artifact:human-decision-compatibility-fixtures-v1"
+      ],
+      "scenarioRefs": [
+        "scenario:purpose-result-mismatch",
+        "scenario:affirmative-without-authority",
+        "scenario:candidate-or-subject-drift",
+        "scenario:successor-activation-attempt",
+        "scenario:sensitive-interaction-publication",
+        "scenario:silence-or-timeout",
+        "scenario:declared-no-answer-disposition",
+        "scenario:mandatory-rubric-failure",
+        "scenario:unverifiable-recommendation",
+        "scenario:reviewer-fatigue",
+        "scenario:inaccessible-interaction",
+        "scenario:conflicting-reviewers",
+        "scenario:correction-appeal-revocation-expiry-lineage",
+        "scenario:accepted-with-limitations-lineage",
+        "scenario:six-mode-owner-parity",
+        "scenario:engineering-gate-owner-parity"
+      ],
+      "limitationRefs": [
+        "limitation:no-representative-human-cohort",
+        "limitation:no-attention-or-accessibility-baseline"
+      ]
+    },
+    {
+      "id": "calibration-plane:personalized-optimization-mechanism",
+      "domain": "optimization",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "scopeRef": "scope:personalized-optimization-mechanism-v1",
+      "cohortDefinitionRef": null,
+      "measurementContractRef": null,
+      "result": "pass",
+      "evidenceRefs": [
+        "artifact:engineering-optimization-contract-test-31",
+        "artifact:personalization-calibration-fixtures-v1"
+      ],
+      "scenarioRefs": [
+        "scenario:hard-failure-precedes-preference",
+        "scenario:protected-criterion-weight",
+        "scenario:normalized-utility-scale",
+        "scenario:complete-objective-model",
+        "scenario:scope-purpose-impact-drift",
+        "scenario:explicit-implicit-conflict",
+        "scenario:strong-evidence-low-importance",
+        "scenario:weak-evidence-high-estimate",
+        "scenario:possible-winner-and-compatible-model-rank-reversal",
+        "scenario:dynamic-criterion-hard-rule-shadow",
+        "scenario:characteristic-interference",
+        "scenario:correction-or-withdrawal",
+        "scenario:weak-causal-join",
+        "scenario:tail-or-queue-scope-collapse"
+      ],
+      "limitationRefs": [
+        "limitation:no-consented-representative-pilot-cohort",
+        "limitation:no-metric-owner-sample-adequacy",
+        "limitation:no-runtime-accepted-outcome-join"
+      ]
+    },
+    {
+      "id": "calibration-plane:engineering-gate-mechanism",
+      "domain": "gate",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "scopeRef": "scope:engineering-gate-mechanism-v1",
+      "cohortDefinitionRef": null,
+      "measurementContractRef": null,
+      "result": "pass",
+      "evidenceRefs": [
+        "artifact:engineering-gate-contract-test-41",
+        "artifact:engineering-gate-adapter-compatibility-v1"
+      ],
+      "scenarioRefs": [
+        "scenario:candidate-base-policy-drift",
+        "scenario:sealed-applicability",
+        "scenario:priority-over-deny",
+        "scenario:authority-missing-or-mismatched",
+        "scenario:dependency-cycle-or-order-inversion",
+        "scenario:stale-hitl-resume",
+        "scenario:qualified-any-of",
+        "scenario:quorum-count-eligibility-independence-veto-and-tie",
+        "scenario:correlated-evidence",
+        "scenario:safe-closed-short-circuit",
+        "scenario:activation-fence-drift",
+        "scenario:resource-lock-conflict",
+        "scenario:unhealthy-progressive-wave",
+        "scenario:evaluator-unavailable",
+        "scenario:expired-exception",
+        "scenario:partial-activation",
+        "scenario:unique-current-receipts",
+        "scenario:postcondition-failure",
+        "scenario:existing-owner-positive-receipt"
+      ],
+      "limitationRefs": [
+        "limitation:no-provider-runtime-parity",
+        "limitation:no-queue-lock-wave-cohort",
+        "limitation:no-partial-effect-runtime-cohort"
+      ]
+    },
+    {
+      "id": "calibration-plane:architecture-composition",
+      "domain": "architecture_composition",
+      "evidenceClass": "repository_fitness",
+      "representative": false,
+      "scopeRef": "scope:architecture-composition-v1",
+      "cohortDefinitionRef": null,
+      "measurementContractRef": null,
+      "result": "pass",
+      "evidenceRefs": [
+        "artifact:engineering-calibration-readiness-contract-test-34",
+        "artifact:engineering-independent-review-input-contract-test-13",
+        "artifact:engineering-representative-calibration-plan-contract-test-43",
+        "artifact:engineering-calibration-bundle-contract-test-28",
+        "artifact:tracked-calibration-bundle-closure",
+        "artifact:loop-architecture-strict-check",
+        "artifact:loop-registry-check",
+        "artifact:central-governance-fitness",
+        "artifact:worktree-settlement"
+      ],
+      "scenarioRefs": [
+        "scenario:rubric-owner-reference",
+        "scenario:reviewer-competence-owner-reference",
+        "scenario:assurance-transition-owner-reference",
+        "scenario:deterministic-versus-representative-evidence",
+        "scenario:exact-external-freeze",
+        "scenario:readiness-plan-digest-reference-and-leaf-scenario-closure",
+        "scenario:report-only-activation-boundary",
+        "scenario:disposition-separation-and-unselected-successor"
+      ],
+      "limitationRefs": [
+        "limitation:same-writer-and-validator",
+        "limitation:no-independent-exact-candidate-verdict"
+      ]
+    },
+    {
+      "id": "calibration-plane:hitl-representative-cohort",
+      "domain": "hitl",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "scopeRef": "scope:human-review-operation-v1",
+      "cohortDefinitionRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "scenarioRefs": [
+        "scenario:representative-human-correctness-and-reliance",
+        "scenario:representative-accessibility-fatigue-and-correction"
+      ],
+      "limitationRefs": [
+        "limitation:no-representative-human-cohort",
+        "limitation:no-attention-or-accessibility-baseline"
+      ]
+    },
+    {
+      "id": "calibration-plane:optimization-representative-cohort",
+      "domain": "optimization",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "scopeRef": "scope:pilot-preference-and-outcome-v1",
+      "cohortDefinitionRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "scenarioRefs": [
+        "scenario:representative-pilot-preference-correction",
+        "scenario:representative-causal-outcome-and-tail-distribution"
+      ],
+      "limitationRefs": [
+        "limitation:no-consented-representative-pilot-cohort",
+        "limitation:no-metric-owner-sample-adequacy",
+        "limitation:no-runtime-accepted-outcome-join"
+      ]
+    },
+    {
+      "id": "calibration-plane:gate-representative-cohort",
+      "domain": "gate",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "scopeRef": "scope:gate-provider-resource-and-recovery-v1",
+      "cohortDefinitionRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "scenarioRefs": [
+        "scenario:representative-provider-parity",
+        "scenario:representative-queue-lock-wave-and-recovery"
+      ],
+      "limitationRefs": [
+        "limitation:no-provider-runtime-parity",
+        "limitation:no-queue-lock-wave-cohort",
+        "limitation:no-partial-effect-runtime-cohort"
+      ]
+    },
+    {
+      "id": "calibration-plane:architecture-independent-review",
+      "domain": "architecture_composition",
+      "evidenceClass": "independent_review",
+      "representative": false,
+      "scopeRef": "scope:exact-report-only-architecture-candidate-v1",
+      "cohortDefinitionRef": null,
+      "measurementContractRef": null,
+      "result": "not_started",
+      "evidenceRefs": [],
+      "scenarioRefs": [
+        "scenario:eligible-independent-exact-candidate-review",
+        "scenario:mandatory-finding-closure-before-acceptance"
+      ],
+      "limitationRefs": ["limitation:no-independent-exact-candidate-verdict"]
+    }
+  ],
+  "operationalMeasures": [
+    {
+      "id": "measure:false-allow-rate",
+      "status": "unavailable",
+      "ownerRef": "owner:independent-calibration",
+      "scopeRef": "scope:human-and-gate-decision-cohort-v1",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "unit": "rate",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-representative-decision-cohort"]
+    },
+    {
+      "id": "measure:false-block-rate",
+      "status": "unavailable",
+      "ownerRef": "owner:independent-calibration",
+      "scopeRef": "scope:human-and-gate-decision-cohort-v1",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "unit": "rate",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-representative-decision-cohort"]
+    },
+    {
+      "id": "measure:decision-and-gate-latency-distribution",
+      "status": "unavailable",
+      "ownerRef": "owner:operational-observability",
+      "scopeRef": "scope:decision-and-gate-latency-v1",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "unit": "distribution",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-operational-latency-cohort"]
+    },
+    {
+      "id": "measure:oldest-pending-and-human-load",
+      "status": "unavailable",
+      "ownerRef": "owner:human-decision-operation",
+      "scopeRef": "scope:human-review-queue-and-load-v1",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "unit": "distribution",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-representative-human-operation"]
+    },
+    {
+      "id": "measure:accepted-outcome-attribution-coverage",
+      "status": "unavailable",
+      "ownerRef": "owner:operational-observability",
+      "scopeRef": "scope:accepted-outcome-attribution-v1",
+      "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "unit": "ratio",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-runtime-accepted-outcome-join"]
+    },
+    {
+      "id": "measure:recovery-and-partial-effect-reconciliation",
+      "status": "unavailable",
+      "ownerRef": "owner:effect-and-recovery",
+      "scopeRef": "scope:gate-partial-effect-and-recovery-v1",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "unit": "rate",
+      "populationRef": null,
+      "windowRef": null,
+      "denominatorRef": null,
+      "coverageRef": null,
+      "evidenceRef": null,
+      "evidenceDigest": null,
+      "limitationRefs": ["limitation:no-runtime-partial-effect-cohort"]
+    }
+  ],
+  "review": {
+    "status": "not_started",
+    "candidateDigest": null,
+    "reviewInputRef": null,
+    "reviewInputDigest": null,
+    "criteriaDigest": null,
+    "reviewerEligibilityRef": null,
+    "reviewerEligibilityDigest": null,
+    "reviewerIndependenceEvidenceRef": null,
+    "reviewerIndependenceEvidenceDigest": null,
+    "reviewerAdmission": null,
+    "independentFromWriter": false,
+    "startedAt": null,
+    "completedAt": null,
+    "verdictRef": null,
+    "verdictDigest": null,
+    "findingRefs": [],
+    "mandatoryFindingRefs": [],
+    "unresolvedMandatoryFindingRefs": []
+  },
+  "assuranceOwnerRefs": {
+    "rubricRef": "contract:engineering-decision-rubric",
+    "reviewerCompetenceRef": "contract:reviewer-competence-evaluation",
+    "authorityTransitionRef": "contract:assurance-authority-transition",
+    "controlTransitionRef": "contract:assurance-control-transition"
+  },
+  "dispositions": {
+    "reportOnlySourceCandidate": "implementation_complete",
+    "sourceIntegration": "none",
+    "runtimeAdapterAdoption": "none",
+    "hardGatePromotion": "none",
+    "externalDelivery": "none",
+    "automaticSuccessor": "none"
+  },
+  "successorOptions": [
+    {
+      "id": "successor-option:no-adoption",
+      "ownerRef": "owner:architecture-disposition",
+      "entryGateRef": "gate:independent-review-rejection",
+      "verificationRef": "verification:retained-rejection-evidence",
+      "rollbackRef": "rollback:no-effect",
+      "selected": false
+    },
+    {
+      "id": "successor-option:further-report-only-calibration",
+      "ownerRef": "owner:calibration",
+      "entryGateRef": "gate:named-missing-cohort",
+      "verificationRef": "verification:bounded-representative-scenario",
+      "rollbackRef": "rollback:stop-at-sample-limit",
+      "selected": false
+    },
+    {
+      "id": "successor-option:bounded-component-improvement",
+      "ownerRef": "owner:specialized-component",
+      "entryGateRef": "gate:owner-preserving-correction",
+      "verificationRef": "verification:owner-contract-and-regression",
+      "rollbackRef": "rollback:reviewed-revert",
+      "selected": false
+    },
+    {
+      "id": "successor-option:reusable-source-acceptance",
+      "ownerRef": "owner:architecture-assurance-control",
+      "entryGateRef": "gate:exact-independent-verdict",
+      "verificationRef": "verification:separate-source-acceptance-receipt",
+      "rollbackRef": "rollback:superseding-decision-or-reviewed-revert",
+      "selected": false
+    },
+    {
+      "id": "successor-option:git-delivery",
+      "ownerRef": "owner:worktree-loop-delivery",
+      "entryGateRef": "gate:separate-stage-commit-push-pr-authorizations",
+      "verificationRef": "verification:exact-head-target-draft-pr-and-provider-reread",
+      "rollbackRef": "rollback:provider-owned-pr-close-or-superseding-commit",
+      "selected": false
+    },
+    {
+      "id": "successor-option:runtime-adapter-plan",
+      "ownerRef": "owner:runtime-and-specialized-adapter",
+      "entryGateRef": "gate:accepted-source-and-separate-runtime-plan",
+      "verificationRef": "verification:provider-parity-shadow-and-reconciliation",
+      "rollbackRef": "rollback:adapter-owned-inverse-or-kill-switch",
+      "selected": false
+    },
+    {
+      "id": "successor-option:hard-gate-promotion",
+      "ownerRef": "owner:policy-authority-effect-and-gate",
+      "entryGateRef": "gate:accepted-source-runtime-cohort-and-separate-promotion",
+      "verificationRef": "verification:false-allow-block-recovery-and-postcondition",
+      "rollbackRef": "rollback:explicit-depromotion-and-effect-reconciliation",
+      "selected": false
+    }
+  ],
+  "invalidationRefs": [
+    "invalidation:base-candidate-or-path-drift",
+    "invalidation:validation-policy-or-rubric-drift",
+    "invalidation:reviewer-owner-independence-or-privacy-drift",
+    "invalidation:readiness-plan-review-input-bundle-drift"
+  ]
+}

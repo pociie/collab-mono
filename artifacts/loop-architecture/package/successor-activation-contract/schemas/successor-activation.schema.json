@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "successor-activation.schema.json",
+  "title": "Successor Activation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "controlStrength",
+    "authorityEffect",
+    "objective",
+    "request",
+    "successor",
+    "architecture",
+    "persona",
+    "effectAuthorizations",
+    "stageGates",
+    "recurrenceGuards"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "successor-activation/v1" },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "revision", "completionLevel", "manifestRef"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "completionLevel": {
+          "enum": [
+            "requested_scope_complete",
+            "candidate_validated",
+            "external_claim_validated",
+            "adopted"
+          ]
+        },
+        "manifestRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent", "evidenceRef", "requestedOutcomeRefs"],
+      "properties": {
+        "intent": {
+          "enum": [
+            "inspect_status",
+            "generic_continue",
+            "explicit_outcome",
+            "explicit_successor_selection"
+          ]
+        },
+        "evidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "requestedOutcomeRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "successor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "id",
+        "selectionEvidenceRef",
+        "executionRevisionRef",
+        "remainingWorkRefs",
+        "blockedWakeConditionRefs"
+      ],
+      "properties": {
+        "state": {
+          "enum": ["no_selection", "selection_candidate", "selected", "blocked_selected"]
+        },
+        "id": { "$ref": "#/$defs/nullableRef" },
+        "selectionEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "executionRevisionRef": { "$ref": "#/$defs/nullableRef" },
+        "remainingWorkRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "blockedWakeConditionRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryPattern", "coordinatorProfileRef", "actorBindings", "roleSeparation"],
+      "properties": {
+        "primaryPattern": {
+          "enum": [
+            "deterministic_router",
+            "pipeline",
+            "generator_validator",
+            "fan_out_fan_in",
+            "bounded_handoff"
+          ]
+        },
+        "coordinatorProfileRef": { "$ref": "#/$defs/ref" },
+        "actorBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "agentId",
+              "profileRef",
+              "role",
+              "activation",
+              "authorityMode",
+              "effectScopes",
+              "nonAuthority"
+            ],
+            "properties": {
+              "agentId": { "type": "string", "pattern": "^[a-z][a-z0-9-]+$" },
+              "profileRef": { "$ref": "#/$defs/ref" },
+              "role": {
+                "enum": [
+                  "coordinator",
+                  "persona_curator",
+                  "session_facilitator",
+                  "collection_curator",
+                  "custody_verifier",
+                  "eligibility_issuer",
+                  "independent_reviewer",
+                  "acceptance_owner",
+                  "delivery_owner",
+                  "runtime_effect_owner"
+                ]
+              },
+              "activation": { "enum": ["active", "conditional", "dormant"] },
+              "authorityMode": { "type": "string", "minLength": 1 },
+              "effectScopes": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "nonAuthority": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "roleSeparation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidateWriterRef",
+            "eligibilityIssuerRef",
+            "independentReviewerRefs",
+            "acceptanceOwnerRef"
+          ],
+          "properties": {
+            "candidateWriterRef": { "$ref": "#/$defs/nullableRef" },
+            "eligibilityIssuerRef": { "$ref": "#/$defs/nullableRef" },
+            "independentReviewerRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            },
+            "acceptanceOwnerRef": { "$ref": "#/$defs/nullableRef" }
+          }
+        }
+      }
+    },
+    "persona": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "subjectRef",
+        "evidenceClass",
+        "consentRef",
+        "mayAnswerForHuman",
+        "claimCeiling"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "engineering_user_projection",
+            "synthetic_persona",
+            "observed_self_pilot"
+          ]
+        },
+        "subjectRef": { "$ref": "#/$defs/nullableRef" },
+        "evidenceClass": {
+          "enum": ["none", "declared_preference", "synthetic_simulation", "observed_human_response"]
+        },
+        "consentRef": { "$ref": "#/$defs/nullableRef" },
+        "mayAnswerForHuman": { "const": false },
+        "claimCeiling": {
+          "enum": [
+            "not_applicable",
+            "declared_single_user",
+            "synthetic_only",
+            "descriptive_single_user"
+          ]
+        }
+      }
+    },
+    "effectAuthorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collection",
+        "gitStage",
+        "gitCommit",
+        "gitPush",
+        "pullRequestCreate",
+        "runtime",
+        "providerMutation",
+        "hardGatePromotion"
+      ],
+      "properties": {
+        "collection": { "$ref": "#/$defs/effectAuthorization" },
+        "gitStage": { "$ref": "#/$defs/effectAuthorization" },
+        "gitCommit": { "$ref": "#/$defs/effectAuthorization" },
+        "gitPush": { "$ref": "#/$defs/effectAuthorization" },
+        "pullRequestCreate": { "$ref": "#/$defs/effectAuthorization" },
+        "runtime": { "$ref": "#/$defs/effectAuthorization" },
+        "providerMutation": { "$ref": "#/$defs/effectAuthorization" },
+        "hardGatePromotion": { "$ref": "#/$defs/effectAuthorization" }
+      }
+    },
+    "stageGates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "state", "ownerRef", "authorizationRef", "evidenceRefs"],
+        "properties": {
+          "id": {
+            "enum": [
+              "collection",
+              "persona_observation",
+              "freeze",
+              "independent_review",
+              "git_delivery",
+              "runtime",
+              "provider_mutation",
+              "hard_gate_promotion"
+            ]
+          },
+          "state": {
+            "enum": ["dormant", "ready", "selected", "blocked", "completed", "not_applicable"]
+          },
+          "ownerRef": { "$ref": "#/$defs/ref" },
+          "authorizationRef": { "$ref": "#/$defs/nullableRef" },
+          "evidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          }
+        }
+      }
+    },
+    "recurrenceGuards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "genericContinueDoesNotSelect",
+        "plannedDoesNotMeanUnfinished",
+        "dormantDoesNotMeanRemaining",
+        "freezeConsumerBound",
+        "externalEvidenceLimitsClaimsOnly",
+        "explicitEffectAuthorizationRequired"
+      ],
+      "properties": {
+        "genericContinueDoesNotSelect": { "const": true },
+        "plannedDoesNotMeanUnfinished": { "const": true },
+        "dormantDoesNotMeanRemaining": { "const": true },
+        "freezeConsumerBound": { "const": true },
+        "externalEvidenceLimitsClaimsOnly": { "const": true },
+        "explicitEffectAuthorizationRequired": { "const": true }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "nullableRef": { "type": ["string", "null"], "minLength": 1 },
+    "effectAuthorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorized", "authorityRef"],
+      "properties": {
+        "authorized": { "type": "boolean" },
+        "authorityRef": { "$ref": "#/$defs/nullableRef" }
+      }
+    }
+  }
+}

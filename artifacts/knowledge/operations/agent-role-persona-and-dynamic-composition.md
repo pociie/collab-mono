@@ -10,7 +10,7 @@
 - Tags: `agent-role, persona, instructions, authority, knowledge-use, orchestration, dynamic-agent, tradeoff`
 - Last reviewed: `2026-08-12`
 - Review cadence: `180 days or on agent-role, projection, composition, or runtime-assignment contract change`
-- Content revision: `agent-role-persona-dynamic-composition/v1`
+- Content revision: `agent-role-persona-dynamic-composition/v2`
 - Reuse role: `portable agent-definition axes, orchestration selection criteria, and dynamic synthesis procedure`
 
 ## Summary
@@ -42,17 +42,19 @@ a durable artifact.
 
 ## Knowledge Claims
 
-| Claim ID                                         | Epistemic kind | Reusable roles        | Statement                                                                                                                                                                                                | Confidence | Source refs                                                                                         |
-| ------------------------------------------------ | -------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| `claim:agent-role:definition-axes`               | inference      | rule, interface       | Responsibility, authority, persona, instructions, knowledge use, capabilities, outputs, validation, and lifecycle answer different operational questions and should be represented separately.           | high       | `source:openai:agents`, `source:local:agent-configuration`, `source:local:projection-governance`    |
-| `claim:agent-role:persona-no-authority`          | inference      | constraint, risk      | Role-playing or persona can stabilize communication and cooperation, but neither proves expertise nor grants tool, decision, write, validation, or integration authority.                                | high       | `source:camel`, `source:local:agent-configuration`                                                  |
-| `claim:agent-role:workflow-first`                | inference      | procedure, rationale  | Deterministic routing should be preferred when the sequence and checks are known; adaptive LLM routing is justified when decomposition or destination cannot be specified economically in advance.       | high       | `source:anthropic:effective-agents`, `source:openai:orchestration`, `source:google:adk`             |
-| `claim:agent-role:manager-versus-handoff`        | fact           | decision, procedure   | Manager-style composition keeps one agent in control while calling specialists; a handoff transfers active control to the receiving specialist, so the choice changes ownership and context behavior.    | high       | `source:openai:orchestration`, `source:openai:handoffs`                                             |
-| `claim:agent-role:structured-collaboration`      | inference      | rule, rationale       | Distinct responsibilities, structured outputs, procedures, and validation reduce ambiguity compared with unconstrained multi-agent conversation.                                                         | medium     | `source:metagpt`, `source:autogen`, `source:local:evidence-validation`                              |
-| `claim:agent-role:dynamic-coverage-gap`          | inference      | constraint, procedure | A dynamic agent should exist only for a named coverage gap and should inherit a reusable responsibility archetype instead of receiving an unconstrained one-off persona prompt.                          | medium     | `source:agentverse`, `source:local:agent-composition`                                               |
-| `claim:agent-role:knowledge-before-instructions` | inference      | procedure, constraint | Task instructions should be assembled after task semantics, authority, and a bounded Knowledge Projection are resolved, so retrieved text remains evidence rather than hidden instruction or permission. | high       | `source:openai:dynamic-instructions`, `source:react`, `source:local:projection-governance`          |
-| `claim:agent-role:independent-validation`        | inference      | constraint, risk      | A material agent output or dynamic blueprint needs validation independent of its author; guardrails and evaluator roles provide checks but do not replace the authorized acceptance owner.               | high       | `source:openai:guardrails`, `source:anthropic:effective-agents`, `source:local:evidence-validation` |
-| `claim:agent-role:ephemeral-by-default`          | inference      | rule, risk            | A synthesized task agent should expire by default; promotion to a reusable profile requires repeated distinct evidence, a stable output contract, owner acceptance, and rollback.                        | high       | `source:local:agent-composition`, `source:local:agent-extraction`                                   |
+| Claim ID                                         | Epistemic kind | Reusable roles        | Statement                                                                                                                                                                                                   | Confidence | Source refs                                                                                         |
+| ------------------------------------------------ | -------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `claim:agent-role:definition-axes`               | inference      | rule, interface       | Responsibility, authority, persona, instructions, knowledge use, capabilities, outputs, validation, and lifecycle answer different operational questions and should be represented separately.              | high       | `source:openai:agents`, `source:local:agent-configuration`, `source:local:projection-governance`    |
+| `claim:agent-role:persona-no-authority`          | inference      | constraint, risk      | Role-playing or persona can stabilize communication and cooperation, but neither proves expertise nor grants tool, decision, write, validation, or integration authority.                                   | high       | `source:camel`, `source:local:agent-configuration`                                                  |
+| `claim:agent-role:workflow-first`                | inference      | procedure, rationale  | Deterministic routing should be preferred when the sequence and checks are known; adaptive LLM routing is justified when decomposition or destination cannot be specified economically in advance.          | high       | `source:anthropic:effective-agents`, `source:openai:orchestration`, `source:google:adk`             |
+| `claim:agent-role:manager-versus-handoff`        | fact           | decision, procedure   | Manager-style composition keeps one agent in control while calling specialists; a handoff transfers active control to the receiving specialist, so the choice changes ownership and context behavior.       | high       | `source:openai:orchestration`, `source:openai:handoffs`                                             |
+| `claim:agent-role:structured-collaboration`      | inference      | rule, rationale       | Distinct responsibilities, structured outputs, procedures, and validation reduce ambiguity compared with unconstrained multi-agent conversation.                                                            | medium     | `source:metagpt`, `source:autogen`, `source:local:evidence-validation`                              |
+| `claim:agent-role:dynamic-coverage-gap`          | inference      | constraint, procedure | A dynamic agent should exist only for a named coverage gap and should inherit a reusable responsibility archetype instead of receiving an unconstrained one-off persona prompt.                             | medium     | `source:agentverse`, `source:local:agent-composition`                                               |
+| `claim:agent-role:knowledge-before-instructions` | inference      | procedure, constraint | Task instructions should be assembled after task semantics, authority, and a bounded Knowledge Projection are resolved, so retrieved text remains evidence rather than hidden instruction or permission.    | high       | `source:openai:dynamic-instructions`, `source:react`, `source:local:projection-governance`          |
+| `claim:agent-role:independent-validation`        | inference      | constraint, risk      | A material agent output or dynamic blueprint needs validation independent of its author; guardrails and evaluator roles provide checks but do not replace the authorized acceptance owner.                  | high       | `source:openai:guardrails`, `source:anthropic:effective-agents`, `source:local:evidence-validation` |
+| `claim:agent-role:ephemeral-by-default`          | inference      | rule, risk            | A synthesized task agent should expire by default; promotion to a reusable profile requires repeated distinct evidence, a stable output contract, owner acceptance, and rollback.                           | high       | `source:local:agent-composition`, `source:local:agent-extraction`                                   |
+| `claim:agent-role:persona-evidence-boundary`     | inference      | constraint, interface | A persona can project declared preferences and interaction style, but synthetic persona output is not observed human evidence and an agent must not answer for the represented user.                        | high       | `source:camel`, `source:local:agent-configuration`, `source:local:successor-activation`             |
+| `claim:agent-role:successor-owned-handoff`       | inference      | rule, procedure       | Post-completion execution should use a deterministic successor coordinator and separately owned effect stages; one successor persona must not collapse selection, authority, effect, review, or acceptance. | high       | `source:openai:orchestration`, `source:openai:handoffs`, `source:local:successor-activation`        |
 
 ## Sources And Provenance
 
@@ -75,6 +77,7 @@ a durable artifact.
 | `source:local:projection-governance` | owner-document   | [Knowledge Contextualization Governance](../../loop-architecture/core/knowledge-contextualization-governance.md)                       | current branch                 | knowledge and authority claims                                               | Projection has no authority effect.                                            |
 | `source:local:evidence-validation`   | owner-document   | [Evidence cross-validation](./evidence-cross-validation-agent-pattern.md)                                                              | current branch                 | validation and collaboration claims                                          | Agent count does not prove independence.                                       |
 | `source:local:agent-extraction`      | owner-document   | [Agent and loop extraction governance](../../loop-architecture/core/agent-loop-extraction-governance.md)                               | current branch                 | lifecycle claim                                                              | Promotion still requires owner acceptance.                                     |
+| `source:local:successor-activation`  | owner-document   | [Successor Activation Contract](../../loop-architecture/package/successor-activation-contract/README.md)                               | current branch                 | successor and persona evidence-boundary claims                               | Report-only; no runtime or effect authority.                                   |
 
 ## Verification Record
 
@@ -152,6 +155,41 @@ latency, or capability—not by the belief that more model opinions create truth
 11. On completion, expire it or create a report-only promotion proposal; never
     promote from one successful run.
 
+## Persona Evidence Classes
+
+Keep the represented person, the persona projection, and the executing agent as
+three different identities.
+
+| Evidence class               | What it can support                                            | What it cannot support                                |
+| ---------------------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
+| declared preference          | task-scoped personalization and communication defaults         | stable latent trait, consent, comprehension, approval |
+| synthetic persona simulation | adversarial and counterfactual scenario coverage               | observed user behavior or human reliability           |
+| observed self-pilot response | descriptive within-person evidence under the selected protocol | representative or new-user claims                     |
+
+An engineering-user persona records source, scope, purpose, impact, validity,
+consent treatment, uncertainty, correction, and claim ceiling. An agent may use
+it to choose presentation or compare eligible options. It may not manufacture a
+missing response, infer permission, qualify itself, or accept its own output.
+
+## Post-Completion Successor Composition
+
+Use a deterministic successor coordinator when an already completed objective
+receives another request. `inspect_status` and `generic_continue` preserve no
+selection. An explicit outcome can identify one candidate lane, but the lane is
+selected only by a new revision with its owner and authority evidence.
+
+Compose registered roles by bounded handoff:
+
+- persona curator and distinct validator for user-context projection;
+- collection curator, custody verifier, human owner, and facilitator for a
+  self-pilot;
+- eligibility issuer and independent review lenses for assurance;
+- top-level worktree delivery owner for separately authorized Git effects;
+- separately planned effect owners for runtime, provider, and hard-gate work.
+
+The coordinator owns routing and fan-in only. It does not inherit the effect or
+acceptance authority of a downstream role.
+
 ## Instruction Assembly
 
 An instruction packet should be reconstructable as ordered references:
@@ -220,3 +258,6 @@ output, approve writes/tools, promote a profile, or override owner policy.
 - `agent-role-persona-dynamic-composition/v1`: established orthogonal agent
   definition axes, Knowledge Projection binding, orchestration selection, and
   dynamic synthesis/lifecycle guidance.
+- `agent-role-persona-dynamic-composition/v2`: separated represented person,
+  persona projection, and executing agent; added declared/synthetic/observed
+  evidence classes and reusable post-completion successor composition.

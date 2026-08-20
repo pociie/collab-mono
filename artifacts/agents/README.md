@@ -37,6 +37,13 @@ and the
   incremental execution.
 - [engineering](./engineering/engineering-loop-governance-structure.md):
   source evidence, migration compatibility and quality validation.
+- [evidence-governance](./evidence-governance/evidence-governance-structure.md):
+  representative collection-readiness curation and content-free managed-record
+  custody metadata validation before owner authorization.
+- [successor-governance](./successor-governance/successor-governance-structure.md):
+  explicit post-completion successor classification, bounded actor composition,
+  non-impersonating engineering-user persona projection, and actual self-pilot
+  response facilitation.
 - [assurance](./assurance/assurance-agent-governance-structure.md):
   independent knowledge verification, reviewer-eligibility issuance,
   safety/architecture review and bounded governance delegation.
@@ -115,6 +122,22 @@ architecture reviewer and governance-delegate assignments. The coordinator may
 route those assignments and their decision gates, but its Task or worker
 completion events have no qualification, review, phase-acceptance or
 risk-acceptance effect.
+
+A representative-calibration operation first binds the separate
+`representative-collection-readiness-curator` and
+`managed-record-custody-verifier` profiles. The curator proposes a minimized
+closed scope and the verifier checks custody metadata; neither may issue the
+collection-owner decision, start observation, provision storage, qualify a
+reviewer, or publish evidence. After an owner decision and an exact freeze, the
+operation reuses the assurance DAG rather than creating a calibration-specific
+reviewer.
+
+Post-completion work first reuses the `successor-activation-coordinator`. It
+distinguishes status inspection and generic continuation from an explicit
+outcome, then composes the smallest existing persona, collection, assurance,
+or delivery profiles. The coordinator cannot select itself as an effect owner,
+and a persona profile cannot answer for a human or establish reviewer
+independence.
 
 ## Guardrails
 

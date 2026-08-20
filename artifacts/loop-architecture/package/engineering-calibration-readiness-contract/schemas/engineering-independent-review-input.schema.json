@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-independent-review-input.schema.json",
+  "title": "Engineering Independent Review Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "controlStrength",
+    "authorityEffect",
+    "capturedAt",
+    "candidate",
+    "phaseAdmission",
+    "criteriaAndPolicy",
+    "validation",
+    "settlement",
+    "reviewSuccessor",
+    "dispositions",
+    "invalidationRefs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-independent-review-input/v1" },
+    "status": { "enum": ["pre_phase_advisory_snapshot", "exact_snapshot_recorded"] },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "capturedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "candidate": { "$ref": "#/$defs/candidate" },
+    "phaseAdmission": { "$ref": "#/$defs/phaseAdmission" },
+    "criteriaAndPolicy": { "$ref": "#/$defs/criteriaAndPolicy" },
+    "validation": { "$ref": "#/$defs/validation" },
+    "settlement": { "$ref": "#/$defs/settlement" },
+    "reviewSuccessor": { "$ref": "#/$defs/reviewSuccessor" },
+    "dispositions": { "$ref": "#/$defs/dispositions" },
+    "invalidationRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 1000 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "nullableRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+    "nullableDigest": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateRef",
+        "repositoryRef",
+        "worktreeRef",
+        "baseRef",
+        "baseCommit",
+        "headCommit",
+        "branchRef",
+        "changedPathCount",
+        "markdownPathCount",
+        "otherPathCount",
+        "dirtyManifestDigest",
+        "changedPathManifestDigest",
+        "candidateContentDigest",
+        "candidateContentManifestRef",
+        "candidateContentManifestDigest",
+        "candidateDigestAlgorithmRef",
+        "candidateDigestAlgorithmDigest",
+        "settlementManifestRef",
+        "settlementManifestDigest"
+      ],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "repositoryRef": { "$ref": "#/$defs/ref" },
+        "worktreeRef": { "$ref": "#/$defs/ref" },
+        "baseRef": { "$ref": "#/$defs/ref" },
+        "baseCommit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "headCommit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "branchRef": { "$ref": "#/$defs/ref" },
+        "changedPathCount": { "type": "integer", "minimum": 1 },
+        "markdownPathCount": { "type": "integer", "minimum": 0 },
+        "otherPathCount": { "type": "integer", "minimum": 0 },
+        "dirtyManifestDigest": { "$ref": "#/$defs/digest" },
+        "changedPathManifestDigest": { "$ref": "#/$defs/digest" },
+        "candidateContentDigest": { "$ref": "#/$defs/digest" },
+        "candidateContentManifestRef": { "$ref": "#/$defs/ref" },
+        "candidateContentManifestDigest": { "$ref": "#/$defs/digest" },
+        "candidateDigestAlgorithmRef": { "$ref": "#/$defs/ref" },
+        "candidateDigestAlgorithmDigest": { "$ref": "#/$defs/digest" },
+        "settlementManifestRef": { "$ref": "#/$defs/ref" },
+        "settlementManifestDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "phaseAdmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "predecessorPhaseId",
+        "predecessorAcceptanceRef",
+        "predecessorAcceptanceDigest",
+        "phaseTransitionRef",
+        "phaseTransitionDigest",
+        "phaseResourceSettlementRef",
+        "phaseResourceSettlementDigest",
+        "limitationRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["not_admitted", "admitted"] },
+        "predecessorPhaseId": { "$ref": "#/$defs/nullableRef" },
+        "predecessorAcceptanceRef": { "$ref": "#/$defs/nullableRef" },
+        "predecessorAcceptanceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "phaseTransitionRef": { "$ref": "#/$defs/nullableRef" },
+        "phaseTransitionDigest": { "$ref": "#/$defs/nullableDigest" },
+        "phaseResourceSettlementRef": { "$ref": "#/$defs/nullableRef" },
+        "phaseResourceSettlementDigest": { "$ref": "#/$defs/nullableDigest" },
+        "limitationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "criteriaAndPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roadmapRef",
+        "roadmapDigest",
+        "phasePlanRef",
+        "phasePlanDigest",
+        "calibrationManifestRef",
+        "calibrationManifestDigest",
+        "representativeCalibrationPlanRef",
+        "representativeCalibrationPlanDigest",
+        "readinessSchemaRef",
+        "readinessSchemaDigest",
+        "reviewCriteriaRef",
+        "reviewCriteriaDigest",
+        "policyManifestRef",
+        "policyManifestDigest",
+        "privacyReviewRef",
+        "privacyReviewDigest"
+      ],
+      "properties": {
+        "roadmapRef": { "$ref": "#/$defs/ref" },
+        "roadmapDigest": { "$ref": "#/$defs/digest" },
+        "phasePlanRef": { "$ref": "#/$defs/ref" },
+        "phasePlanDigest": { "$ref": "#/$defs/digest" },
+        "calibrationManifestRef": { "$ref": "#/$defs/ref" },
+        "calibrationManifestDigest": { "$ref": "#/$defs/digest" },
+        "representativeCalibrationPlanRef": { "$ref": "#/$defs/ref" },
+        "representativeCalibrationPlanDigest": { "$ref": "#/$defs/digest" },
+        "representativeCalibrationRunRef": { "$ref": "#/$defs/ref" },
+        "representativeCalibrationRunDigest": { "$ref": "#/$defs/digest" },
+        "readinessSchemaRef": { "$ref": "#/$defs/ref" },
+        "readinessSchemaDigest": { "$ref": "#/$defs/digest" },
+        "reviewCriteriaRef": { "$ref": "#/$defs/ref" },
+        "reviewCriteriaDigest": { "$ref": "#/$defs/digest" },
+        "policyManifestRef": { "$ref": "#/$defs/ref" },
+        "policyManifestDigest": { "$ref": "#/$defs/digest" },
+        "privacyReviewRef": { "$ref": "#/$defs/ref" },
+        "privacyReviewDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "validationCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "status",
+        "resultRef",
+        "resultDigest",
+        "commandRef",
+        "commandDigest",
+        "environmentDigest",
+        "exitCode",
+        "outputDigest",
+        "limitationRefs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^validation:[a-z0-9][a-z0-9._-]+$"
+        },
+        "category": {
+          "enum": [
+            "contract_suite",
+            "format_and_parse",
+            "repository_fitness",
+            "privacy",
+            "settlement",
+            "external_effect_state",
+            "environment_limitation"
+          ]
+        },
+        "status": { "enum": ["pass", "fail", "unavailable"] },
+        "resultRef": { "$ref": "#/$defs/nullableRef" },
+        "resultDigest": { "$ref": "#/$defs/nullableDigest" },
+        "commandRef": { "$ref": "#/$defs/nullableRef" },
+        "commandDigest": { "$ref": "#/$defs/nullableDigest" },
+        "environmentDigest": { "$ref": "#/$defs/nullableDigest" },
+        "exitCode": { "oneOf": [{ "type": "null" }, { "type": "integer" }] },
+        "outputDigest": { "$ref": "#/$defs/nullableDigest" },
+        "limitationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestRef", "manifestDigest", "checks"],
+      "properties": {
+        "manifestRef": { "$ref": "#/$defs/ref" },
+        "manifestDigest": { "$ref": "#/$defs/digest" },
+        "checks": {
+          "type": "array",
+          "minItems": 6,
+          "items": { "$ref": "#/$defs/validationCheck" }
+        }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "writerState",
+        "candidateMutationAuthorityReleased",
+        "activeCandidateWriterCount",
+        "ownerRef",
+        "ownershipDigest",
+        "externalEffects",
+        "generatedEffects",
+        "sourceMutationAfterCapture"
+      ],
+      "properties": {
+        "decision": { "enum": ["pre_freeze_advisory", "freeze_ready"] },
+        "writerState": { "enum": ["writer_active", "writer_settled"] },
+        "candidateMutationAuthorityReleased": { "type": "boolean" },
+        "activeCandidateWriterCount": { "type": "integer", "minimum": 0 },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "ownershipDigest": { "$ref": "#/$defs/digest" },
+        "externalEffects": { "const": "none" },
+        "generatedEffects": { "const": "none" },
+        "sourceMutationAfterCapture": { "const": false }
+      }
+    },
+    "reviewSuccessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "status",
+        "reviewerEligibilityRef",
+        "reviewerIndependenceEvidenceRef",
+        "verdictRef"
+      ],
+      "properties": {
+        "mode": { "const": "read_only_exact_candidate_review" },
+        "status": { "enum": ["not_admitted", "not_started"] },
+        "reviewerEligibilityRef": { "type": "null" },
+        "reviewerIndependenceEvidenceRef": { "type": "null" },
+        "verdictRef": { "type": "null" }
+      }
+    },
+    "dispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportOnlySourceCandidate",
+        "sourceIntegration",
+        "runtimeAdapterAdoption",
+        "hardGatePromotion",
+        "externalDelivery",
+        "automaticSuccessor"
+      ],
+      "properties": {
+        "reportOnlySourceCandidate": {
+          "enum": ["pre_phase_advisory", "pending_independent_review"]
+        },
+        "sourceIntegration": { "const": "none" },
+        "runtimeAdapterAdoption": { "const": "none" },
+        "hardGatePromotion": { "const": "none" },
+        "externalDelivery": { "const": "none" },
+        "automaticSuccessor": { "const": "none" }
+      }
+    }
+  }
+}

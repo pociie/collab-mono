@@ -78,6 +78,30 @@ Do not start from a fixed phase list.
     authority, partial completion, recovery, and metric semantics.
 12. Keep the result report-only unless lifecycle hardening accepts enforcement.
 
+## Completion And Successor Resolution
+
+Before treating a phase, review, collection activity, freeze, delivery, or
+runtime path as next work, apply
+[Completion And Successor Governance](completion-and-successor-governance.md).
+Record the current requested-scope completion level first. Classify every
+successor as selected, dormant, excluded, blocked-selected, or completed.
+
+Only a selected successor may extend the current execution graph. The existence
+of a stronger future claim or an external entry gate does not make a completed
+implementation scope incomplete. If a roadmap remained planned while an
+out-of-band candidate was built, reconcile it as one implementation candidate;
+do not fabricate prior transitions or repeatedly request them as unfinished
+work.
+
+Before successor dispatch, apply the
+[Successor Activation Contract](../package/successor-activation-contract/README.md).
+Route status inspection and generic continuation to `no_selection`. Route an
+explicit outcome to the reusable successor coordinator, which must preserve
+stage-specific owners, persona evidence class, role incompatibilities, and
+effect authorizations. A persona may specialize communication and evidence
+projection but cannot answer for a human, create consent, prove reviewer
+independence, or widen authority.
+
 Phase names from previous reports are examples. They are not canonical phases.
 
 ## Routing Decision Packet

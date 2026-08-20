@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "engineering-optimization-criterion-catalog/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "protectedCriterionFamilies": [
+    "authority",
+    "safety",
+    "privacy",
+    "provenance",
+    "recoverability",
+    "policy",
+    "semantic_integrity"
+  ],
+  "optimizationObjectiveFamilies": [
+    "quality",
+    "reliability",
+    "latency",
+    "cost",
+    "throughput",
+    "human_load",
+    "context_load",
+    "maintainability",
+    "observability",
+    "accessibility",
+    "learning_value"
+  ],
+  "opposingCharacteristicPairs": [
+    ["speed", "assurance"],
+    ["automation", "human_control"],
+    ["standardization", "exploration"],
+    ["utilization", "slack"],
+    ["context_compression", "completeness"],
+    ["personalization", "team_legibility"],
+    ["immediate_delivery", "capability_growth"]
+  ],
+  "relationshipKinds": ["reinforcing", "enabling", "interfering", "independent"],
+  "requiredCounterSignals": [
+    "quality_regression",
+    "tail_regression",
+    "queue_growth",
+    "human_overload",
+    "shifted_cost",
+    "rebound",
+    "gaming",
+    "recovery_loss"
+  ]
+}

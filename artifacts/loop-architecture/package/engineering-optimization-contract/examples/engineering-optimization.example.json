@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "engineering-optimization/v1",
+  "status": "candidate",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "context": {
+    "id": "optimization-context:pilot-a-refactor-r4",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "pilotRef": "pilot:a",
+    "objectiveRef": "objective:refactor-r4",
+    "objectiveDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "scope": "phase",
+    "purpose": "choose an eligible refactor route with durable maintenance value",
+    "impact": {
+      "riskTier": "medium",
+      "blastRadius": "multi_module",
+      "reversibility": "bounded",
+      "costBearerRefs": ["stakeholder:maintainers", "stakeholder:operators"],
+      "externalityRefs": ["externality:review-queue"]
+    },
+    "environmentRef": "environment:integration-r4",
+    "evaluatedAt": "2026-08-19T09:00:00Z",
+    "horizon": "six months after accepted delivery",
+    "decisionOwnerRef": "owner:engineering-decision",
+    "acceptanceOwnerRef": "owner:phase-acceptance",
+    "effectOwnerRef": "owner:source-effect"
+  },
+  "criteria": [
+    {
+      "id": "criterion:safety",
+      "kind": "hard_constraint",
+      "direction": "pass",
+      "unit": "boolean",
+      "scaleRef": "scale:verified-pass",
+      "utilityScaleRef": null,
+      "minimum": null,
+      "evidenceClass": "independently_verified",
+      "counterSignalRef": "signal:safety-regression"
+    },
+    {
+      "id": "criterion:maintainability",
+      "kind": "optimization_objective",
+      "direction": "maximize",
+      "unit": "anchor",
+      "scaleRef": "scale:maintainability-0-10",
+      "utilityScaleRef": "utility-scale:maintainability-zero-to-one/v1",
+      "minimum": null,
+      "evidenceClass": "observed",
+      "counterSignalRef": "signal:change-amplification"
+    },
+    {
+      "id": "criterion:delivery-speed",
+      "kind": "optimization_objective",
+      "direction": "maximize",
+      "unit": "anchor",
+      "scaleRef": "scale:speed-0-10",
+      "utilityScaleRef": "utility-scale:delivery-speed-zero-to-one/v1",
+      "minimum": null,
+      "evidenceClass": "observed",
+      "counterSignalRef": "signal:rework"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "candidate:bounded-module-route",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "declaredEligible": true,
+      "performance": [
+        {
+          "criterionId": "criterion:safety",
+          "value": null,
+          "utilityValue": null,
+          "passed": true,
+          "uncertainty": null,
+          "evidenceRef": "evidence:safety-a"
+        },
+        {
+          "criterionId": "criterion:maintainability",
+          "value": 9,
+          "utilityValue": 0.9,
+          "passed": null,
+          "uncertainty": [0.8, 0.9],
+          "evidenceRef": "evidence:maintainability-a"
+        },
+        {
+          "criterionId": "criterion:delivery-speed",
+          "value": 6,
+          "utilityValue": 0.6,
+          "passed": null,
+          "uncertainty": [0.6, 0.8],
+          "evidenceRef": "evidence:speed-a"
+        }
+      ]
+    },
+    {
+      "id": "candidate:fast-cross-boundary-route",
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "declaredEligible": true,
+      "performance": [
+        {
+          "criterionId": "criterion:safety",
+          "value": null,
+          "utilityValue": null,
+          "passed": true,
+          "uncertainty": null,
+          "evidenceRef": "evidence:safety-b"
+        },
+        {
+          "criterionId": "criterion:maintainability",
+          "value": 7,
+          "utilityValue": 0.7,
+          "passed": null,
+          "uncertainty": [0.7, 0.8],
+          "evidenceRef": "evidence:maintainability-b"
+        },
+        {
+          "criterionId": "criterion:delivery-speed",
+          "value": 8,
+          "utilityValue": 0.8,
+          "passed": null,
+          "uncertainty": [0.7, 0.9],
+          "evidenceRef": "evidence:speed-b"
+        }
+      ]
+    }
+  ],
+  "preferencePolicy": {
+    "utilityScale": "normalized_zero_to_one_higher_is_better",
+    "minimumEvidenceStrengthForAutomaticWinner": 0.7,
+    "maximumImportanceIntervalWidthForAutomaticWinner": 0.2,
+    "samePrecedenceConflictDisposition": "preserve_and_request_information",
+    "weakEvidenceDisposition": "human_decision_required"
+  },
+  "preferenceInference": {
+    "weightGeometry": "simplex",
+    "elicitationDesign": "mixed",
+    "estimator": "smaa_weight_space",
+    "pointEstimateRole": "seed_or_summary_not_truth",
+    "participantCount": 1,
+    "observationCount": 8,
+    "dependenceModel": "within_person_correlated",
+    "effectiveInformationRef": "effective-information:pilot-a-block-adjusted-r4",
+    "orderControlRef": "order-control:counterbalanced-pairs-r4",
+    "carryoverControlRef": "carryover-control:separated-task-blocks-r4",
+    "jointUncertaintyRef": "uncertainty:simplex-compatible-region-r4",
+    "sensitivityRef": "sensitivity:rank-acceptability-and-switch-points-r4",
+    "targetPopulationRef": null,
+    "generalizationClaim": "descriptive_single_user"
+  },
+  "preferenceEvidence": [
+    {
+      "id": "preference:pilot-a-maintainability-r4",
+      "criterionId": "criterion:maintainability",
+      "contextDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "active",
+      "sourceClass": "task_specific_statement",
+      "importance": [0.6, 0.7],
+      "evidenceStrength": [0.8, 0.9],
+      "consentRef": "consent:pilot-a-r4",
+      "observedAt": "2026-08-19T08:00:00Z",
+      "expiresAt": "2026-09-19T08:00:00Z",
+      "correctionOf": null
+    },
+    {
+      "id": "preference:pilot-a-speed-r4",
+      "criterionId": "criterion:delivery-speed",
+      "contextDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "active",
+      "sourceClass": "task_specific_statement",
+      "importance": [0.3, 0.4],
+      "evidenceStrength": [0.8, 0.9],
+      "consentRef": "consent:pilot-a-r4",
+      "observedAt": "2026-08-19T08:00:00Z",
+      "expiresAt": "2026-09-19T08:00:00Z",
+      "correctionOf": null
+    }
+  ],
+  "compatibleModels": [
+    {
+      "id": "preference-model:lower-maintenance",
+      "weights": {
+        "criterion:maintainability": 0.6,
+        "criterion:delivery-speed": 0.4
+      }
+    },
+    {
+      "id": "preference-model:upper-maintenance",
+      "weights": {
+        "criterion:maintainability": 0.7,
+        "criterion:delivery-speed": 0.3
+      }
+    }
+  ],
+  "tradeoffPairs": [
+    {
+      "leftCriterionId": "criterion:maintainability",
+      "rightCriterionId": "criterion:delivery-speed",
+      "swingRef": "swing:two-anchor-points",
+      "vetoRegionRef": "veto:no-safety-or-floor-trade",
+      "costBearerRef": "stakeholder:maintainers",
+      "switchPointRef": "switch:maintenance-speed-r4",
+      "regretRef": "regret:bounded-module-route-r4",
+      "equivalenceRef": "equivalence:none-r4"
+    }
+  ],
+  "dynamicCriteria": [],
+  "robustAssessment": {
+    "eligibleCandidateIds": [
+      "candidate:bounded-module-route",
+      "candidate:fast-cross-boundary-route"
+    ],
+    "paretoCandidateIds": ["candidate:bounded-module-route", "candidate:fast-cross-boundary-route"],
+    "modelWinners": {
+      "preference-model:lower-maintenance": "candidate:bounded-module-route",
+      "preference-model:upper-maintenance": "candidate:bounded-module-route"
+    },
+    "preferenceConflictRefs": [],
+    "preferenceEvidenceAdequate": true,
+    "recommendedCandidateId": "candidate:bounded-module-route",
+    "necessaryWinner": true,
+    "possibleWinnerIds": ["candidate:bounded-module-route"],
+    "rankReversalObserved": false
+  },
+  "experiment": {
+    "claimStrength": "attributable",
+    "designClass": "controlled_experiment",
+    "unitOfAnalysisRef": "unit:accepted-change",
+    "baselineRef": "baseline:current-route",
+    "treatmentRef": "treatment:bounded-module-route",
+    "assignmentRef": "assignment:blocked-pairwise",
+    "expectedLossRef": "loss:slower-first-change-and-review-load",
+    "confounderRefs": ["confounder:change-complexity", "confounder:reviewer-availability"],
+    "primaryOutcomeRef": "outcome:accepted-change-lead-time",
+    "guardrailOutcomeRefs": ["outcome:regression-rate", "outcome:review-queue"],
+    "adequacyRef": "adequacy:minimum-useful-effect-and-power",
+    "missingDataPolicyRef": "missing-data:hold-attribution",
+    "interimLookPolicyRef": "interim:bounded-scheduled-looks",
+    "stoppingRuleRef": "rule:min-useful-effect-and-adequacy",
+    "rollbackRef": "rollback:route-r4",
+    "acceptedOutcomeJoin": {
+      "complete": true,
+      "edgeRefs": [
+        "join:input-to-routing",
+        "join:routing-to-candidate",
+        "join:candidate-to-accepted-outcome"
+      ]
+    }
+  },
+  "distributionEvidence": {
+    "scope": "phase",
+    "denominatorRef": "denominator:accepted-change",
+    "signalRefs": ["p50", "p95", "p99", "max", "oldest_pending", "queue_depth"],
+    "coverageRef": "coverage:phase-r4-distribution"
+  },
+  "characteristicCompositions": [
+    {
+      "relation": "reinforcing",
+      "criterionIds": ["criterion:maintainability", "criterion:safety"],
+      "consumerRef": "stakeholder:future-maintainers",
+      "emergentValueRef": "value:safe-delegable-change",
+      "counterLossRef": "loss:slower-first-change",
+      "endToEndEvidenceRefs": ["evidence:accepted-change-chain", "evidence:recovery-chain"],
+      "doubleCountControlRef": "control:no-component-score-sum"
+    }
+  ],
+  "disposition": "robust_recommendation"
+}
