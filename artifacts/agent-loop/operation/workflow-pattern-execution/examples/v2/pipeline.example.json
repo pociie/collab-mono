@@ -28,6 +28,11 @@
     "executionSurfaceCategory": "local_coordinator",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "workspaceRead": true,
+      "artifactWrite": true,
+      "commandExecute": true
+    },
     "budget": {
       "maxExecutionUnits": 16,
       "maxConcurrentUnits": 1,
@@ -150,6 +155,9 @@
   "validation": {
     "validatorRef": "responsibility:validator",
     "candidateRefs": ["output:stage:collect", "output:stage:transform", "output:stage:publish"],
+    "candidateDigest": "sha256:c5170cdb8bb95abf62e1c3d09b4846887b4d568922952727631e0278070daa6d",
+    "criteriaRef": "criteria:pipeline",
+    "criteriaRevision": "criteria-revision:pipeline:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -162,22 +170,30 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": [
+      "resource:stage:collect",
+      "resource:stage:transform",
+      "resource:stage:publish"
+    ],
     "resources": [
       {
         "resourceRef": "resource:stage:collect",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:stage_owner",
         "disposition": "settled",
         "evidenceRef": "settlement:stage:collect"
       },
       {
         "resourceRef": "resource:stage:transform",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:stage_owner",
         "disposition": "settled",
         "evidenceRef": "settlement:stage:transform"
       },
       {
         "resourceRef": "resource:stage:publish",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:stage_owner",
         "disposition": "settled",
         "evidenceRef": "settlement:stage:publish"
       }

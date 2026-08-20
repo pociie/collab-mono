@@ -212,3 +212,177 @@ test('adapter registry negative seam is visible to record validation', () => {
     checkRecordV2(record, values).some(item => item.id === 'registry_unknown_adapter_parent'),
   );
 });
+
+test('canonical fan-out lanes consume one shared input and hand off only to synthesis', () => {
+  const record =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json'
+    ];
+  const lanes = record.executionUnits.filter(unit => unit.unitKind === 'lane');
+  const synthesis = record.executionUnits.find(unit => unit.unitKind === 'synthesis');
+  assert.ok(
+    lanes.every(unit => JSON.stringify(unit.inputRefs) === JSON.stringify(lanes[0].inputRefs)),
+  );
+  assert.deepEqual(
+    synthesis.inputRefs,
+    lanes.flatMap(unit => unit.declaredOutputRefs),
+  );
+  assert.ok(
+    record.handoffs.every(
+      handoff =>
+        lanes.some(unit => unit.unitRef === handoff.fromUnitRef) &&
+        handoff.toUnitRef === synthesis.unitRef,
+    ),
+  );
+});
+
+const kernelAdversaries = [
+  {
+    kernel: 'pipeline',
+    ref: 'pipeline.example.json',
+    expected: 'pipeline_stage_mismatch',
+    mutate(record) {
+      record.executionUnits.reverse();
+    },
+  },
+  {
+    kernel: 'fan_out_fan_in',
+    ref: 'fan-out-fan-in.example.json',
+    expected: 'fan_out_shared_input_mismatch',
+    mutate(record) {
+      const lanes = record.executionUnits.filter(unit => unit.unitKind === 'lane');
+      lanes[1].inputRefs = lanes[0].declaredOutputRefs;
+    },
+  },
+  {
+    kernel: 'expert_pool',
+    ref: 'expert-pool.example.json',
+    expected: 'expert_route_evidence_mismatch',
+    mutate(record) {
+      record.pattern.config.rejectedCandidateReasons = [];
+    },
+  },
+  {
+    kernel: 'generator_validator',
+    ref: 'generator-validator.example.json',
+    expected: 'generator_unchanged_fingerprint_repeated',
+    mutate(record) {
+      const attempt = clone(record.executionUnits[0]);
+      attempt.unitRef = 'attempt:2';
+      attempt.attemptRevision = 1;
+      attempt.declaredOutputRefs = ['output:attempt:2'];
+      record.executionUnits.push(attempt);
+      record.outputAccounting.entries.push({
+        outputRef: 'output:attempt:2',
+        state: 'present',
+        presentEvidenceRef: 'evidence:output:attempt:2',
+      });
+      record.settlement.declaredResourceRefs.push('resource:attempt:2');
+      record.settlement.resources.push({
+        resourceRef: 'resource:attempt:2',
+        kind: 'execution_unit',
+        ownerRef: 'responsibility:generator',
+        disposition: 'settled',
+        evidenceRef: 'settlement:attempt:2',
+      });
+    },
+  },
+  {
+    kernel: 'supervisor',
+    ref: 'supervisor.example.json',
+    expected: 'supervisor_dynamic_task_set_mismatch',
+    mutate(record) {
+      delete record.executionUnits.find(unit => unit.unitKind === 'task').assignmentEvidenceRef;
+    },
+  },
+  {
+    kernel: 'hierarchical_delegation',
+    ref: 'hierarchical-delegation.example.json',
+    expected: 'hierarchy_topology_mismatch',
+    mutate(record) {
+      record.executionUnits.find(unit => unit.depth === 2).parentUnitRef = null;
+    },
+  },
+];
+
+for (const adversary of kernelAdversaries) {
+  test(`${adversary.kernel} semantic validator rejects its adversarial topology`, () => {
+    const record = clone(
+      examples()[
+        `artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/${adversary.ref}`
+      ],
+    );
+    adversary.mutate(record);
+    assert.ok(ids(record).includes(adversary.expected), JSON.stringify(ids(record)));
+  });
+}
+
+test('selected strategy requires nonempty schema-valid capability evidence', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ],
+  );
+  record.executionStrategy.capabilityEvidenceRefs = [];
+  record.executionStrategy.capabilityEvidence = {};
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('strategy_capability_evidence_missing'));
+  assert.ok(findingIds.includes('strategy_capability_schema'));
+});
+
+test('validation candidate digest and criteria revision are exact invariants', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  record.validation.candidateDigest = `sha256:${'0'.repeat(64)}`;
+  record.validation.criteriaRevision = null;
+  assert.ok(ids(record).includes('validation_identity_mismatch'));
+});
+
+test('convergence rejects unknown resources even when overall claims settled', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  record.lifecycle.accepted = { state: 'accepted', evidenceRefs: ['evidence:accepted'] };
+  record.lifecycle.converged = { state: 'converged', evidenceRefs: ['evidence:converged'] };
+  record.validation.decision = 'accepted';
+  record.validation.decisionEvidenceRefs = ['evidence:validation'];
+  record.deliveryResolution.disposition = 'delivered';
+  record.settlement.resources[0].disposition = 'unknown';
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('settlement_overall_mismatch'));
+  assert.ok(findingIds.includes('convergence_without_settlement'));
+});
+
+test('third-party responsibility profile bindings must resolve exactly', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/moderated-debate.example.json'
+    ],
+  );
+  record.responsibilityBindings.assignments.find(item => item.slotId === 'validator').assigneeRefs =
+    ['responsibility:generic-validator'];
+  assert.ok(ids(record).includes('responsibility_profile_mismatch'));
+});
+
+test('migration rejects invalid v1 and never promotes compatibility output as accepted evidence', () => {
+  const sourceRef =
+    'artifacts/agent-loop/operation/workflow-pattern-execution/examples/pipeline.example.json';
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, sourceRef), 'utf8'));
+  const invalid = clone(source);
+  invalid.deliveryHandoff.validatedCandidateRef = 'output:not-the-validated-candidate';
+  assert.throws(() => migrateV1ToV2(invalid, sourceRef), /v1 source validation failed/);
+
+  const migrated = migrateV1ToV2(source, sourceRef);
+  assert.equal(reportFor('<migration>', migrated).acceptedAsEvidence, false);
+  assert.equal(JSON.stringify(migrated).includes('legacy-present:'), false);
+  assert.ok(
+    migrated.outputAccounting.entries.every(entry =>
+      entry.presentEvidenceRef.includes('#/completionEvidence/presentOutputRefs/'),
+    ),
+  );
+});

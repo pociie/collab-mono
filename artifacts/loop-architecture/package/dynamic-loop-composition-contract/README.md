@@ -15,7 +15,9 @@ termination bounds, expiry, and promotion disposition.
 Version 1 `patternStack` values resolve through the compatibility-only
 `vocabularies/pattern-alias-resolution.json`. Canonical IDs pass through
 unchanged; historical aliases resolve to one canonical kernel plus explicit
-composition modifiers. An unknown alias or target fails validation, so no
+composition modifiers. The schema enum and alias-registry key set are
+bijective: every schema-valid v1 alias resolves and the registry may not add an
+alias that the v1 schema rejects. An unknown alias or target fails validation, so no
 validated blueprint remains untranslatable to workflow-pattern execution.
 Provider and execution-strategy identities are never aliases or kernels.
 

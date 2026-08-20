@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '../../../../..');
 const KERNEL_REGISTRY_REF =
@@ -23,6 +24,9 @@ function registries() {
     delivery: JSON.parse(
       fs.readFileSync(path.resolve(ROOT, base, 'delivery-adapters.json'), 'utf8'),
     ),
+    responsibilities: JSON.parse(
+      fs.readFileSync(path.resolve(ROOT, base, 'responsibility-profiles.json'), 'utf8'),
+    ),
   };
 }
 const CONFIGS = Object.freeze({
@@ -38,6 +42,13 @@ const CONFIGS = Object.freeze({
   expert_pool: {
     candidateCapabilities: ['capability:schema', 'capability:migration'],
     selectedCapability: 'capability:schema',
+    selectedRouteReasonRef: 'route-reason:schema-selected',
+    rejectedCandidateReasons: [
+      {
+        capabilityRef: 'capability:migration',
+        reasonRef: 'route-reason:migration-not-selected',
+      },
+    ],
     fallbackPolicy: 'require_context',
   },
   generator_validator: {
@@ -50,6 +61,9 @@ const CONFIGS = Object.freeze({
     workerCap: 2,
     taskCap: 3,
     interruptionPolicy: 'freeze_dynamic_task_set',
+    frozenTaskSetRef: 'task-set:supervisor:frozen:r1',
+    discoveredTaskRefs: ['task:discovered-1', 'task:discovered-2'],
+    aggregationOwnerRef: 'responsibility:supervisor',
   },
   hierarchical_delegation: {
     maxDepth: 2,
@@ -115,14 +129,31 @@ function evidenceFor(strategy) {
     resourceDispositionRefs: ['receipt:resource-settlement'],
   };
 }
-function assignmentsFor(kernel) {
+function capabilityFor(strategy) {
+  if (strategy.executionSurfaceCategory === 'local_coordinator')
+    return { workspaceRead: true, artifactWrite: true, commandExecute: true };
+  if (strategy.executionSurfaceCategory === 'delegated_subagent')
+    return { delegate: true, resultDelivery: true, settlement: true };
+  return {
+    taskDispatch: true,
+    workerAcknowledgement: true,
+    completionDelivery: true,
+    resourceSettlement: true,
+  };
+}
+function digestRefs(refs) {
+  return `sha256:${crypto.createHash('sha256').update(JSON.stringify(refs)).digest('hex')}`;
+}
+function assignmentsFor(kernel, profile) {
+  const profileBindings = new Map((profile?.bindings || []).map(item => [item.slotId, item]));
   return kernel.responsibilitySlots.map(slot => ({
     slotId: slot.slotId,
     responsibilityClass: slot.responsibilityClass,
     assigneeRefs:
-      slot.cardinality === 'two_or_more'
+      profileBindings.get(slot.slotId)?.assigneeRefs ||
+      (slot.cardinality === 'two_or_more'
         ? [`responsibility:${slot.slotId}:1`, `responsibility:${slot.slotId}:2`]
-        : [`responsibility:${slot.slotId}`],
+        : [`responsibility:${slot.slotId}`]),
   }));
 }
 function unitKind(kernelId, unitRef) {
@@ -131,6 +162,10 @@ function unitKind(kernelId, unitRef) {
 function buildExample(kernel, records, options = {}) {
   const strategy = options.strategy || strategyFor(kernel.kernelId, records);
   const shapes = UNIT_SHAPES[kernel.kernelId];
+  const profile = records.responsibilities.profiles.find(
+    item => item.profileId === options.profileRef,
+  );
+  const assignments = assignmentsFor(kernel, profile);
   const executionUnits = shapes.map(([unitRef, slotId], index) => ({
     unitRef,
     unitKind: unitKind(kernel.kernelId, unitRef),
@@ -140,6 +175,42 @@ function buildExample(kernel, records, options = {}) {
     state: 'completed',
     strategyEvidenceRefs: ['evidence:strategy'],
   }));
+  if (kernel.kernelId === 'fan_out_fan_in') {
+    const lanes = executionUnits.filter(unit => unit.unitKind === 'lane');
+    const synthesis = executionUnits.find(unit => unit.unitKind === 'synthesis');
+    for (const lane of lanes) lane.inputRefs = ['input:canonical-v2'];
+    synthesis.inputRefs = lanes.flatMap(unit => unit.declaredOutputRefs);
+  }
+  if (kernel.kernelId === 'generator_validator') {
+    const attempt = executionUnits[0];
+    attempt.attemptRevision = 0;
+    attempt.candidateDigest = digestRefs(attempt.declaredOutputRefs);
+    attempt.fingerprintRef = 'fingerprint:attempt:1';
+    attempt.criteriaRevision = `criteria-revision:${kernel.kernelId}:v1`;
+    attempt.validatorDecision = 'pending';
+    attempt.validatorEvidenceRefs = [];
+  }
+  if (kernel.kernelId === 'supervisor') {
+    const tasks = executionUnits.filter(unit => unit.unitKind === 'task');
+    const synthesis = executionUnits.find(unit => unit.unitKind === 'synthesis');
+    for (const task of tasks) {
+      task.inputRefs = ['input:canonical-v2'];
+      task.assignmentEvidenceRef = `assignment-evidence:${task.unitRef}`;
+      task.taskSetRef = CONFIGS.supervisor.frozenTaskSetRef;
+    }
+    synthesis.inputRefs = tasks.flatMap(unit => unit.declaredOutputRefs);
+  }
+  if (kernel.kernelId === 'hierarchical_delegation') {
+    const [child, root] = executionUnits;
+    child.inputRefs = ['input:canonical-v2'];
+    child.parentUnitRef = root.unitRef;
+    child.depth = 2;
+    child.subareaRef = 'subarea:child';
+    root.inputRefs = child.declaredOutputRefs;
+    root.parentUnitRef = null;
+    root.depth = 1;
+    root.subareaRef = 'subarea:root';
+  }
   const outputRefs = executionUnits.flatMap(unit => unit.declaredOutputRefs);
   const adapterId = options.adapterId || kernel.baselineDeliveryAdapterId;
   const adapter = records.delivery.adapters.find(item => item.adapterId === adapterId);
@@ -172,6 +243,7 @@ function buildExample(kernel, records, options = {}) {
       executionSurfaceCategory: strategy.executionSurfaceCategory,
       evidenceSchemaRef: strategy.evidenceSchemaRef,
       capabilityEvidenceRefs: ['capability:verified'],
+      capabilityEvidence: capabilityFor(strategy),
       budget: {
         maxExecutionUnits: strategy.budgets.maxExecutionUnits,
         maxConcurrentUnits: strategy.budgets.maxConcurrentUnits,
@@ -182,16 +254,27 @@ function buildExample(kernel, records, options = {}) {
     responsibilityBindings: {
       profileRef: options.profileRef || `responsibility-profile:example:${kernel.kernelId}/v1`,
       sourceKind: options.sourceKind || 'dynamic',
-      assignments: assignmentsFor(kernel),
+      assignments,
     },
     executionUnits,
-    handoffs: executionUnits.slice(1).map((unit, index) => ({
-      handoffRef: `handoff:${index + 1}`,
-      fromUnitRef: executionUnits[index].unitRef,
-      toUnitRef: unit.unitRef,
-      payloadRefs: executionUnits[index].declaredOutputRefs,
-      state: 'acknowledged',
-    })),
+    handoffs:
+      kernel.kernelId === 'fan_out_fan_in'
+        ? executionUnits
+            .filter(unit => unit.unitKind === 'lane')
+            .map((unit, index) => ({
+              handoffRef: `handoff:lane:${index + 1}:to-synthesis`,
+              fromUnitRef: unit.unitRef,
+              toUnitRef: 'synthesis:fan-in',
+              payloadRefs: unit.declaredOutputRefs,
+              state: 'acknowledged',
+            }))
+        : executionUnits.slice(1).map((unit, index) => ({
+            handoffRef: `handoff:${index + 1}`,
+            fromUnitRef: executionUnits[index].unitRef,
+            toUnitRef: unit.unitRef,
+            payloadRefs: executionUnits[index].declaredOutputRefs,
+            state: 'acknowledged',
+          })),
     outputAccounting: {
       policyId: kernel.outputAccounting.policyId,
       entries: outputRefs.map(outputRef => ({
@@ -209,8 +292,13 @@ function buildExample(kernel, records, options = {}) {
       converged: { state: 'not_reached', evidenceRefs: [] },
     },
     validation: {
-      validatorRef: 'responsibility:validator',
+      validatorRef:
+        assignments.find(item => item.slotId === 'validator')?.assigneeRefs[0] ||
+        'responsibility:validator',
       candidateRefs: outputRefs,
+      candidateDigest: digestRefs(outputRefs),
+      criteriaRef: `criteria:${kernel.kernelId}`,
+      criteriaRevision: `criteria-revision:${kernel.kernelId}:v1`,
       decision: 'pending',
       decisionEvidenceRefs: [],
     },
@@ -223,12 +311,17 @@ function buildExample(kernel, records, options = {}) {
       disposition: 'pending',
     },
     settlement: {
-      resources: executionUnits.map(unit => ({
-        resourceRef: `resource:${unit.unitRef}`,
-        kind: 'execution_unit',
-        disposition: 'settled',
-        evidenceRef: `settlement:${unit.unitRef}`,
-      })),
+      declaredResourceRefs: executionUnits.map(unit => `resource:${unit.unitRef}`),
+      resources: executionUnits.map(unit => {
+        const assignment = assignments.find(item => item.slotId === unit.slotId);
+        return {
+          resourceRef: `resource:${unit.unitRef}`,
+          kind: 'execution_unit',
+          ownerRef: assignment.assigneeRefs[0],
+          disposition: 'settled',
+          evidenceRef: `settlement:${unit.unitRef}`,
+        };
+      }),
       overall: 'settled',
     },
   };

@@ -42,9 +42,12 @@ owns v2 record validation; runtimes own actual capabilities and effects.
 ## Guardrails
 
 - Reject unknown kernels, provider-as-pattern identities, unresolved refs,
-  parent cycles, kernel/surface mismatch, and invariant weakening.
-- Resolve registered, dynamic, and third-party responsibility profiles without
-  editing a kernel descriptor.
+  duplicate strategy/profile/adapter IDs, repository-escaping refs, parent
+  cycles, kernel/surface mismatch, and invariant weakening.
+- Resolve registered and third-party responsibility profiles to the exact
+  registry source kind, kernel, slot set, and assignees without editing a
+  kernel descriptor. Dynamic profiles remain late-bound and cannot collide
+  with a registered profile ID.
 - Keep this package report-only until a separate promotion decision accepts
   stronger control.
 

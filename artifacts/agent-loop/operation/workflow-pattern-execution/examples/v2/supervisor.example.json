@@ -19,7 +19,10 @@
       "assignmentRuleRef": "rule:runtime-gap-discovery",
       "workerCap": 2,
       "taskCap": 3,
-      "interruptionPolicy": "freeze_dynamic_task_set"
+      "interruptionPolicy": "freeze_dynamic_task_set",
+      "frozenTaskSetRef": "task-set:supervisor:frozen:r1",
+      "discoveredTaskRefs": ["task:discovered-1", "task:discovered-2"],
+      "aggregationOwnerRef": "responsibility:supervisor"
     },
     "compositionModifiers": []
   },
@@ -30,6 +33,12 @@
     "executionSurfaceCategory": "orchestration_runtime",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "taskDispatch": true,
+      "workerAcknowledgement": true,
+      "completionDelivery": true,
+      "resourceSettlement": true
+    },
     "budget": {
       "maxExecutionUnits": 64,
       "maxConcurrentUnits": 16,
@@ -71,22 +80,26 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:task:discovered-1"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assignmentEvidenceRef": "assignment-evidence:task:discovered-1",
+      "taskSetRef": "task-set:supervisor:frozen:r1"
     },
     {
       "unitRef": "task:discovered-2",
       "unitKind": "task",
       "slotId": "worker",
-      "inputRefs": ["output:task:discovered-1"],
+      "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:task:discovered-2"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assignmentEvidenceRef": "assignment-evidence:task:discovered-2",
+      "taskSetRef": "task-set:supervisor:frozen:r1"
     },
     {
       "unitRef": "synthesis:supervisor",
       "unitKind": "synthesis",
       "slotId": "supervisor",
-      "inputRefs": ["output:task:discovered-2"],
+      "inputRefs": ["output:task:discovered-1", "output:task:discovered-2"],
       "declaredOutputRefs": ["output:synthesis:supervisor"],
       "state": "completed",
       "strategyEvidenceRefs": ["evidence:strategy"]
@@ -158,6 +171,9 @@
       "output:task:discovered-2",
       "output:synthesis:supervisor"
     ],
+    "candidateDigest": "sha256:ea953068b8a608c260910c5ab53872ce4d45e760e591d94e28c1d8d750689856",
+    "criteriaRef": "criteria:supervisor",
+    "criteriaRevision": "criteria-revision:supervisor:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -174,22 +190,30 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": [
+      "resource:task:discovered-1",
+      "resource:task:discovered-2",
+      "resource:synthesis:supervisor"
+    ],
     "resources": [
       {
         "resourceRef": "resource:task:discovered-1",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:worker",
         "disposition": "settled",
         "evidenceRef": "settlement:task:discovered-1"
       },
       {
         "resourceRef": "resource:task:discovered-2",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:worker",
         "disposition": "settled",
         "evidenceRef": "settlement:task:discovered-2"
       },
       {
         "resourceRef": "resource:synthesis:supervisor",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:supervisor",
         "disposition": "settled",
         "evidenceRef": "settlement:synthesis:supervisor"
       }

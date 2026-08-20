@@ -19,6 +19,7 @@
     "resolutionSources": { "type": "array", "const": ["registered", "dynamic", "third_party"] },
     "profiles": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
         "type": "object",
         "additionalProperties": false,

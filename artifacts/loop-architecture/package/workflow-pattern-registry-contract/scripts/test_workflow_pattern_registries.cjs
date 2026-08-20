@@ -54,3 +54,24 @@ test('responsibility separation is checked', () => {
     value.responsibilities.profiles[0].bindings[0].assigneeRefs;
   assert.ok(ids(value).includes('profile_separation_violation'));
 });
+test('strategy, profile, and adapter IDs are unique registry identities', () => {
+  const value = clone();
+  value.strategies.strategies.push(structuredClone(value.strategies.strategies[0]));
+  value.responsibilities.profiles.push(structuredClone(value.responsibilities.profiles[0]));
+  value.delivery.adapters.push(structuredClone(value.delivery.adapters[0]));
+  const findingIds = ids(value);
+  assert.ok(findingIds.includes('duplicate_strategy'));
+  assert.ok(findingIds.includes('duplicate_profile'));
+  assert.ok(findingIds.includes('duplicate_adapter'));
+});
+test('absolute and path-traversing schema refs fail repository containment', () => {
+  const absolute = clone();
+  absolute.strategies.strategies[0].capabilitySchemaRef =
+    '/Users/judangs/orca/workspaces/collab-mono/workflow-pattern-extensibility/artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/strategy-capabilities.schema.json#/$defs/local_coordinator';
+  assert.ok(ids(absolute).includes('unresolved_strategy_schema'));
+
+  const traversal = clone();
+  traversal.strategies.strategies[0].evidenceSchemaRef =
+    '../workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator';
+  assert.ok(ids(traversal).includes('unresolved_strategy_schema'));
+});

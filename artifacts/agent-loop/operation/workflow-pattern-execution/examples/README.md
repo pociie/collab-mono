@@ -24,4 +24,9 @@ reader and migration tests. They must not be projected as canonical guidance.
 The v2 pipeline proves deterministic local execution without prompt or worker
 receipts; v2 classified outcomes do not fabricate present output. The
 [moderated-debate seam](v2/moderated-debate.example.json) is a context adapter
-extension over `generator_validator`, not a provider or seventh pattern.
+whose third-party responsibility bindings resolve exactly through the profile
+registry. Every selected strategy includes schema-valid capability evidence,
+validation binds candidate digest and criteria revision, and settlement binds
+the complete declared resource set to owners and consistent dispositions. The
+moderated-debate seam is an extension over `generator_validator`, not a
+provider or seventh pattern.

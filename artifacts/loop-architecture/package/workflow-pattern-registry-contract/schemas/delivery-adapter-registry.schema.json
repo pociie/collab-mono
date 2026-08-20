@@ -17,7 +17,12 @@
     "status": { "const": "report_only" },
     "authorityEffect": { "const": "none" },
     "protectedInvariants": { "$ref": "#/$defs/strings" },
-    "adapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/adapter" } }
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/adapter" }
+    }
   },
   "$defs": {
     "strings": {

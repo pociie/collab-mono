@@ -29,6 +29,12 @@
     "executionSurfaceCategory": "orchestration_runtime",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "taskDispatch": true,
+      "workerAcknowledgement": true,
+      "completionDelivery": true,
+      "resourceSettlement": true
+    },
     "budget": {
       "maxExecutionUnits": 64,
       "maxConcurrentUnits": 16,
@@ -48,17 +54,17 @@
       {
         "slotId": "generator",
         "responsibilityClass": "contribution",
-        "assigneeRefs": ["responsibility:generator"]
+        "assigneeRefs": ["responsibility:bounded-debaters"]
       },
       {
         "slotId": "validator",
         "responsibilityClass": "validation",
-        "assigneeRefs": ["responsibility:validator"]
+        "assigneeRefs": ["responsibility:moderator-validator"]
       },
       {
         "slotId": "delivery_owner",
         "responsibilityClass": "integration",
-        "assigneeRefs": ["responsibility:delivery_owner"]
+        "assigneeRefs": ["responsibility:integration-owner"]
       }
     ]
   },
@@ -70,7 +76,13 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:attempt:1"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "attemptRevision": 0,
+      "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
+      "fingerprintRef": "fingerprint:attempt:1",
+      "criteriaRevision": "criteria-revision:generator_validator:v1",
+      "validatorDecision": "pending",
+      "validatorEvidenceRefs": []
     }
   ],
   "handoffs": [],
@@ -108,8 +120,11 @@
     }
   },
   "validation": {
-    "validatorRef": "responsibility:validator",
+    "validatorRef": "responsibility:moderator-validator",
     "candidateRefs": ["output:attempt:1"],
+    "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
+    "criteriaRef": "criteria:generator_validator",
+    "criteriaRevision": "criteria-revision:generator_validator:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -125,10 +140,12 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": ["resource:attempt:1"],
     "resources": [
       {
         "resourceRef": "resource:attempt:1",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:bounded-debaters",
         "disposition": "settled",
         "evidenceRef": "settlement:attempt:1"
       }

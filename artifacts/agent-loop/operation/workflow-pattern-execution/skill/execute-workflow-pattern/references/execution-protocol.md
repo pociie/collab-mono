@@ -44,7 +44,8 @@ schemes. Preserve stable repository-relative and `knowledge:` refs.
 ## Strategy Capability And Evidence
 
 Before activation, validate capability and execution evidence through the
-selected strategy schemas. Orca orchestration requires distinct worker-side
+selected strategy schemas, and retain at least one capability-evidence ref plus
+the schema-valid capability payload for a selected strategy. Orca orchestration requires distinct worker-side
 Task acknowledgement, bounded output delivery, Dispatch closure, and resource
 disposition. A local deterministic pipeline requires none of those provider
 receipts. `input_accepted` proves transport only when transport is selected.
@@ -68,6 +69,9 @@ contracts remain intact.
 ### `fan_out_fan_in`
 
 - Freeze one immutable shared input ref and digest for every lane.
+- Each lane consumes that shared input directly. Lane-to-lane input edges and
+  lane-to-lane handoffs are invalid; each lane hands its declared output
+  directly to the single synthesis unit.
 - Require at least two distinct bounded lanes, unique Task, Dispatch, worker,
   terminal, owner, and output refs, explicit read/write/resource claims, and a
   concurrency cap.
@@ -175,7 +179,10 @@ claim, process, port, effect, and other task-owned resource independently. The
 settlement inventory must cover each declared resource exactly by ref and kind.
 Every settled Task and worker must also repeat its declared activation owner.
 An explicit retained disposition requires an owner, sanitized portable reason
-ref, wake condition, and receipt. Unknown disposition keeps convergence false.
+ref, wake condition, and receipt. `settlement.overall` is derived: any unknown
+resource makes it `unknown`, otherwise any retained resource makes it
+`retained`, and only an all-settled inventory is `settled`. Unknown disposition
+keeps convergence false.
 
 ## Deterministic Check
 
@@ -184,11 +191,15 @@ node artifacts/agent-loop/operation/workflow-pattern-execution/scripts/check_wor
   --pretty <record.json>
 ```
 
-The checker is report-only. It does not execute the pattern, validate semantic
-quality, accept outputs, acknowledge messages, settle resources, or perform
-delivery.
+The checker is report-only. It validates the declared six-kernel topology and
+evidence invariants, but it does not execute the pattern, prove real-world
+semantic quality, accept outputs, acknowledge messages, settle resources, or
+perform delivery.
 
 Version dispatch keeps `workflow-pattern-execution-record/v1` readable. New
 records use v2. Migrate v1 deterministically with the source record ref/digest;
-if its execution strategy cannot be proven, preserve `require_context` and do
-not infer activation or later lifecycle states.
+validate v1 before projection, reject an invalid source, and point migrated
+present-output evidence back to the validated v1 field rather than inventing a
+receipt. If its execution strategy or criteria revision cannot be proven,
+preserve `require_context`; the migration remains readable but is not accepted
+as v2 evidence and cannot infer activation or later lifecycle states.

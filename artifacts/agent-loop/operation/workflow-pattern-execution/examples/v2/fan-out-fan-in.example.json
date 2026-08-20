@@ -29,6 +29,12 @@
     "executionSurfaceCategory": "orchestration_runtime",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "taskDispatch": true,
+      "workerAcknowledgement": true,
+      "completionDelivery": true,
+      "resourceSettlement": true
+    },
     "budget": {
       "maxExecutionUnits": 64,
       "maxConcurrentUnits": 16,
@@ -76,7 +82,7 @@
       "unitRef": "lane:compatibility",
       "unitKind": "lane",
       "slotId": "lane_owner",
-      "inputRefs": ["output:lane:correctness"],
+      "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:lane:compatibility"],
       "state": "completed",
       "strategyEvidenceRefs": ["evidence:strategy"]
@@ -85,7 +91,7 @@
       "unitRef": "synthesis:fan-in",
       "unitKind": "synthesis",
       "slotId": "fan_in_owner",
-      "inputRefs": ["output:lane:compatibility"],
+      "inputRefs": ["output:lane:correctness", "output:lane:compatibility"],
       "declaredOutputRefs": ["output:synthesis:fan-in"],
       "state": "completed",
       "strategyEvidenceRefs": ["evidence:strategy"]
@@ -93,14 +99,14 @@
   ],
   "handoffs": [
     {
-      "handoffRef": "handoff:1",
+      "handoffRef": "handoff:lane:1:to-synthesis",
       "fromUnitRef": "lane:correctness",
-      "toUnitRef": "lane:compatibility",
+      "toUnitRef": "synthesis:fan-in",
       "payloadRefs": ["output:lane:correctness"],
       "state": "acknowledged"
     },
     {
-      "handoffRef": "handoff:2",
+      "handoffRef": "handoff:lane:2:to-synthesis",
       "fromUnitRef": "lane:compatibility",
       "toUnitRef": "synthesis:fan-in",
       "payloadRefs": ["output:lane:compatibility"],
@@ -157,6 +163,9 @@
       "output:lane:compatibility",
       "output:synthesis:fan-in"
     ],
+    "candidateDigest": "sha256:7168634e32bc974c58df18189df83ed2e5061a4ef6c55e565d89a918882a2115",
+    "criteriaRef": "criteria:fan_out_fan_in",
+    "criteriaRevision": "criteria-revision:fan_out_fan_in:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -173,22 +182,30 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": [
+      "resource:lane:correctness",
+      "resource:lane:compatibility",
+      "resource:synthesis:fan-in"
+    ],
     "resources": [
       {
         "resourceRef": "resource:lane:correctness",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:lane_owner:1",
         "disposition": "settled",
         "evidenceRef": "settlement:lane:correctness"
       },
       {
         "resourceRef": "resource:lane:compatibility",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:lane_owner:1",
         "disposition": "settled",
         "evidenceRef": "settlement:lane:compatibility"
       },
       {
         "resourceRef": "resource:synthesis:fan-in",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:fan_in_owner",
         "disposition": "settled",
         "evidenceRef": "settlement:synthesis:fan-in"
       }

@@ -7,6 +7,7 @@ const Ajv2020 = require('ajv/dist/2020').default;
 
 const PACKAGE = path.resolve(__dirname, '..');
 const ROOT = path.resolve(PACKAGE, '../../../..');
+const REAL_ROOT = fs.realpathSync(ROOT);
 const REFS = Object.freeze({
   kernels:
     'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json',
@@ -32,8 +33,31 @@ const EXPECTED_KERNELS = Object.freeze([
   'hierarchical_delegation',
 ]);
 
+function repositoryPath(ref) {
+  if (
+    typeof ref !== 'string' ||
+    !ref ||
+    path.posix.isAbsolute(ref) ||
+    path.win32.isAbsolute(ref) ||
+    ref.includes('\\')
+  )
+    throw new Error(`repository ref must be relative: ${String(ref)}`);
+  if (ref.split('/').includes('..')) throw new Error(`repository ref contains traversal: ${ref}`);
+  const normalized = path.normalize(ref);
+  if (normalized === '..' || normalized.startsWith(`..${path.sep}`))
+    throw new Error(`repository ref escapes root: ${ref}`);
+  const resolved = path.resolve(ROOT, normalized);
+  if (resolved !== ROOT && !resolved.startsWith(`${ROOT}${path.sep}`))
+    throw new Error(`repository ref escapes root: ${ref}`);
+  if (fs.existsSync(resolved)) {
+    const real = fs.realpathSync(resolved);
+    if (real !== REAL_ROOT && !real.startsWith(`${REAL_ROOT}${path.sep}`))
+      throw new Error(`repository ref resolves outside root: ${ref}`);
+  }
+  return resolved;
+}
 function load(ref) {
-  return JSON.parse(fs.readFileSync(path.resolve(ROOT, ref), 'utf8'));
+  return JSON.parse(fs.readFileSync(repositoryPath(ref), 'utf8'));
 }
 function issue(id, reason, pointer = '$') {
   return { severity: 'issue', id, pointer, reason };
@@ -72,6 +96,13 @@ function resolveSchemaRef(ref) {
     .split('/')
     .reduce((value, token) => value?.[token.replaceAll('~1', '/').replaceAll('~0', '~')], record);
 }
+function repositoryRefExists(ref) {
+  try {
+    return fs.existsSync(repositoryPath(splitRef(ref).file));
+  } catch {
+    return false;
+  }
+}
 function registries() {
   return Object.fromEntries(Object.entries(REFS).map(([name, ref]) => [name, load(ref)]));
 }
@@ -109,7 +140,7 @@ function semanticFindings(records) {
           `$.kernels.${index}.configSchemaRef`,
         ),
       );
-    if (!fs.existsSync(path.resolve(ROOT, kernel.canonicalV2ExampleRef)))
+    if (!repositoryRefExists(kernel.canonicalV2ExampleRef))
       findings.push(
         issue(
           'missing_canonical_v2_example',
@@ -132,6 +163,8 @@ function semanticFindings(records) {
   }
   const protectedInvariants = records.kernels.protectedInvariants || [];
   const strategies = records.strategies.strategies || [];
+  for (const duplicate of duplicates(strategies.map(item => item.strategyId)))
+    findings.push(issue('duplicate_strategy', duplicate, '$.strategies'));
   const strategyIds = new Set(strategies.map(item => item.strategyId));
   for (const [index, strategy] of strategies.entries()) {
     if (!strategy.strategyId.startsWith(`strategy.${strategy.namespace}.`))
@@ -172,7 +205,7 @@ function semanticFindings(records) {
         );
       }
     }
-    if (!fs.existsSync(path.resolve(ROOT, strategy.canonicalExampleRef)))
+    if (!repositoryRefExists(strategy.canonicalExampleRef))
       findings.push(
         issue(
           'missing_strategy_example',
@@ -182,6 +215,8 @@ function semanticFindings(records) {
       );
   }
   const profiles = records.responsibilities.profiles || [];
+  for (const duplicate of duplicates(profiles.map(item => item.profileId)))
+    findings.push(issue('duplicate_profile', duplicate, '$.profiles'));
   for (const [index, profile] of profiles.entries()) {
     const kernel = kernels.find(item => item.kernelId === profile.kernelId);
     if (!kernel) {
@@ -228,6 +263,8 @@ function semanticFindings(records) {
   }
   const deliveryProtected = records.delivery.protectedInvariants || [];
   const adapters = records.delivery.adapters || [];
+  for (const duplicate of duplicates(adapters.map(item => item.adapterId)))
+    findings.push(issue('duplicate_adapter', duplicate, '$.adapters'));
   const adapterById = new Map(adapters.map(adapter => [adapter.adapterId, adapter]));
   for (const [index, adapter] of adapters.entries()) {
     if (!kernelIds.includes(adapter.kernelId))
@@ -313,5 +350,6 @@ module.exports = {
   checkRegistries,
   registries,
   reportFor,
+  repositoryPath,
   resolveSchemaRef,
 };

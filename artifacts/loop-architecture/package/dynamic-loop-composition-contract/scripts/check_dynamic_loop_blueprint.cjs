@@ -89,10 +89,15 @@ function resolvePatternStack(patternStack, aliases = ALIASES, kernels = KERNELS)
   });
 }
 
-function patternResolutionFindings(blueprint) {
+function patternResolutionFindings(
+  blueprint,
+  aliases = ALIASES,
+  kernels = KERNELS,
+  schema = SCHEMA,
+) {
   const findings = [];
   const validateAliases = new Ajv2020({ allErrors: true, strict: false }).compile(ALIAS_SCHEMA);
-  if (!validateAliases(ALIASES)) {
+  if (!validateAliases(aliases)) {
     findings.push(
       issue(
         'pattern_alias_registry_schema',
@@ -101,14 +106,27 @@ function patternResolutionFindings(blueprint) {
       ),
     );
   }
-  const kernelIds = new Set((KERNELS.kernels || []).map(item => item.kernelId));
-  const duplicateAliases = ALIASES.aliases
+  const kernelIds = new Set((kernels.kernels || []).map(item => item.kernelId));
+  const schemaAliases = new Set(schema.properties.patternStack.items.enum || []);
+  const registryAliases = new Set((aliases.aliases || []).map(item => item.legacyAlias));
+  const duplicateAliases = aliases.aliases
     .map(item => item.legacyAlias)
     .filter((id, index, all) => all.indexOf(id) !== index);
   if (duplicateAliases.length) {
     findings.push(issue('duplicate_pattern_alias', duplicateAliases.join(', '), '$.patternStack'));
   }
-  for (const alias of ALIASES.aliases) {
+  const missingAliases = [...schemaAliases].filter(id => !registryAliases.has(id));
+  const extraneousAliases = [...registryAliases].filter(id => !schemaAliases.has(id));
+  if (missingAliases.length || extraneousAliases.length) {
+    findings.push(
+      issue(
+        'pattern_alias_set_mismatch',
+        `missing=[${missingAliases.join(', ')}] extraneous=[${extraneousAliases.join(', ')}]`,
+        '$.patternStack',
+      ),
+    );
+  }
+  for (const alias of aliases.aliases) {
     if (!kernelIds.has(alias.kernelId)) {
       findings.push(
         issue(
@@ -119,7 +137,7 @@ function patternResolutionFindings(blueprint) {
       );
     }
   }
-  const unresolved = resolvePatternStack(blueprint.patternStack).filter(
+  const unresolved = resolvePatternStack(blueprint.patternStack, aliases, kernels).filter(
     item => item.resolution === 'unresolved',
   );
   if (unresolved.length) {
@@ -370,4 +388,10 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { checkBlueprint, computedDigest, reportFor, resolvePatternStack };
+module.exports = {
+  checkBlueprint,
+  computedDigest,
+  patternResolutionFindings,
+  reportFor,
+  resolvePatternStack,
+};

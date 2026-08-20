@@ -66,6 +66,7 @@
         "executionSurfaceCategory",
         "evidenceSchemaRef",
         "capabilityEvidenceRefs",
+        "capabilityEvidence",
         "budget",
         "evidence"
       ],
@@ -80,6 +81,7 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/ref" }
         },
+        "capabilityEvidence": { "type": ["object", "null"] },
         "budget": { "type": ["object", "null"] },
         "evidence": { "type": ["object", "null"] },
         "missingContext": {
@@ -140,7 +142,22 @@
             "type": "array",
             "uniqueItems": true,
             "items": { "$ref": "#/$defs/ref" }
-          }
+          },
+          "attemptRevision": { "type": "integer", "minimum": 0 },
+          "candidateDigest": { "$ref": "#/$defs/digest" },
+          "fingerprintRef": { "$ref": "#/$defs/ref" },
+          "criteriaRevision": { "$ref": "#/$defs/ref" },
+          "validatorDecision": { "enum": ["pending", "accepted", "rejected", "blocked"] },
+          "validatorEvidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          },
+          "assignmentEvidenceRef": { "$ref": "#/$defs/ref" },
+          "taskSetRef": { "$ref": "#/$defs/ref" },
+          "parentUnitRef": { "type": ["string", "null"] },
+          "depth": { "type": "integer", "minimum": 1 },
+          "subareaRef": { "$ref": "#/$defs/ref" }
         }
       }
     },
@@ -209,10 +226,21 @@
     "validation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["validatorRef", "candidateRefs", "decision", "decisionEvidenceRefs"],
+      "required": [
+        "validatorRef",
+        "candidateRefs",
+        "candidateDigest",
+        "criteriaRef",
+        "criteriaRevision",
+        "decision",
+        "decisionEvidenceRefs"
+      ],
       "properties": {
         "validatorRef": { "$ref": "#/$defs/ref" },
         "candidateRefs": { "$ref": "#/$defs/refs" },
+        "candidateDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "criteriaRef": { "$ref": "#/$defs/ref" },
+        "criteriaRevision": { "type": ["string", "null"] },
         "decision": { "enum": ["pending", "accepted", "rejected", "blocked"] },
         "decisionEvidenceRefs": {
           "type": "array",
@@ -244,20 +272,36 @@
     "settlement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resources", "overall"],
+      "required": ["declaredResourceRefs", "resources", "overall"],
       "properties": {
+        "declaredResourceRefs": { "$ref": "#/$defs/refs" },
         "resources": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["resourceRef", "kind", "disposition", "evidenceRef"],
+            "required": ["resourceRef", "kind", "ownerRef", "disposition", "evidenceRef"],
             "properties": {
               "resourceRef": { "$ref": "#/$defs/ref" },
               "kind": { "$ref": "#/$defs/ref" },
+              "ownerRef": { "$ref": "#/$defs/ref" },
               "disposition": { "enum": ["settled", "retained", "unknown"] },
-              "evidenceRef": { "$ref": "#/$defs/ref" }
-            }
+              "evidenceRef": { "$ref": "#/$defs/ref" },
+              "retainedReason": { "$ref": "#/$defs/ref" },
+              "wakeCondition": { "$ref": "#/$defs/ref" }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "disposition": { "const": "retained" } } },
+                "then": { "required": ["retainedReason", "wakeCondition"] },
+                "else": {
+                  "not": {
+                    "anyOf": [{ "required": ["retainedReason"] }, { "required": ["wakeCondition"] }]
+                  }
+                }
+              }
+            ]
           }
         },
         "overall": { "enum": ["settled", "retained", "unknown"] }
@@ -276,6 +320,7 @@
   },
   "$defs": {
     "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "refs": {
       "type": "array",
       "minItems": 1,

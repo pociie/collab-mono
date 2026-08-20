@@ -40,6 +40,19 @@ criteria require re-routing.
   output-accounting semantics across unrelated patterns.
 - Documentation projections must derive protocol/example truth from registries;
   editorial overrides may only add keyed prose.
+- Canonical fan-out must preserve independent lanes with one shared input and
+  direct lane-to-synthesis handoffs; all six kernels need adversarial semantic
+  topology coverage.
+- Selected strategies need schema-valid capability evidence, accepted
+  validation needs exact candidate digest and criteria revision, and
+  convergence needs a complete owner-bound resource inventory whose overall
+  state is derived from every disposition.
+- The dynamic v1 schema and compatibility alias registry must expose the same
+  alias set, third-party profiles must resolve exactly, and all registry IDs
+  and repository refs must fail closed on collision or escape.
+- Migration validates its v1 source first, points to source evidence rather
+  than fabricating receipts, and never promotes a `require_context` projection
+  as accepted v2 evidence.
 
 ## Scope And Compatibility
 
@@ -69,15 +82,22 @@ phase acceptance, integration, or convergence.
 - Registry schema plus semantic checks cover all six kernels and all strategy,
   responsibility, and delivery refs.
 - Positive and negative tests reject unknown kernels/parents, cycles, adapter
-  mismatch, invariant weakening, provider-as-pattern, unresolvable profiles,
-  and invalid provider evidence.
+  mismatch, invariant weakening, provider-as-pattern, duplicate registry IDs,
+  repository-escaping refs, unresolvable profiles, and invalid provider or
+  capability evidence.
+- Kernel-specific adversaries cover reversed pipeline order, serialized
+  fan-out input, missing expert route reasons, repeated generator fingerprint,
+  unfrozen supervisor assignment, and invalid hierarchy parent/depth topology.
 - Every canonical kernel has a v2 example checked through version dispatch.
 - A deterministic local pipeline validates without prompt or worker receipts.
 - Blocked/classified accounting validates without fabricated present output.
 - `moderated_debate` extends `generator_validator` and executes through the v2
   executor without framework code changes.
-- V1 fixtures remain readable and migration is deterministic and source-bound.
-- Dynamic blueprints resolve legacy aliases to kernels plus modifiers.
+- V1 fixtures remain readable; migration is deterministic, source-bound,
+  rejects invalid v1, and remains non-accepted while strategy context is
+  missing.
+- Dynamic blueprints resolve every schema-valid legacy alias to kernels plus
+  modifiers with no registry-only aliases.
 - Generated pattern and execution-strategy views have no source drift.
 - Focused checks, loop registry/link checks, `git diff --check`, and
   `npm run fitness` pass or report exact unrelated baseline failures.

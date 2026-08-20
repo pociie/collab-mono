@@ -8,6 +8,7 @@ const test = require('node:test');
 const {
   checkBlueprint,
   computedDigest,
+  patternResolutionFindings,
   resolvePatternStack,
 } = require('./check_dynamic_loop_blueprint.cjs');
 
@@ -39,12 +40,40 @@ test('valid example is accepted', () => {
 });
 
 test('legacy aliases resolve to canonical kernels plus modifiers', () => {
-  const resolved = resolvePatternStack(['deterministic_sequence', 'evaluator_optimizer']);
+  const aliases = [
+    'deterministic_sequence',
+    'parallel_fanout_fanin',
+    'manager_workers',
+    'bounded_handoff',
+    'evaluator_optimizer',
+    'bounded_orchestrator_workers',
+  ];
+  const resolved = resolvePatternStack(aliases);
   assert.deepEqual(
     resolved.map(item => item.kernelId),
-    ['pipeline', 'generator_validator'],
+    [
+      'pipeline',
+      'fan_out_fan_in',
+      'supervisor',
+      'expert_pool',
+      'generator_validator',
+      'hierarchical_delegation',
+    ],
   );
   assert.ok(resolved.every(item => item.compositionModifiers.length > 0));
+});
+
+test('blueprint schema and alias registry sets are bijective', () => {
+  const blueprint = loadJson(EXAMPLE);
+  const aliases = loadJson(path.join(PACKAGE, 'vocabularies/pattern-alias-resolution.json'));
+  const schema = loadJson(path.join(PACKAGE, 'schemas/dynamic-loop-blueprint.schema.json'));
+  assert.deepEqual(patternResolutionFindings(blueprint), []);
+  aliases.aliases.pop();
+  assert.ok(
+    patternResolutionFindings(blueprint, aliases, undefined, schema).some(
+      item => item.id === 'pattern_alias_set_mismatch',
+    ),
+  );
 });
 
 test('unknown aliases make a blueprint untranslatable', () => {

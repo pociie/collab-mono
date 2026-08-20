@@ -20,8 +20,9 @@ Version 2 is the active writing contract. It separates pattern configuration,
 execution strategy/evidence, late-bound responsibility slots, generic execution
 units and handoffs, state-conditional output accounting, lifecycle, validation,
 delivery resolution, and settlement. The v1 schema, reader, and fixtures remain
-compatibility-only; deterministic migration retains the source ref/digest and
-returns `require_context` when strategy proof is absent.
+compatibility-only; deterministic migration first validates v1, retains the
+source ref/digest, references rather than invents present-output evidence, and
+returns non-accepted `require_context` when strategy proof is absent.
 
 `status` is `report_only` and `authorityEffect` is `none`. A valid record proves
 declared structure and local invariants only. It never activates a worker,
@@ -145,7 +146,8 @@ The loop manifest keeps `fixedAgents` empty. Kernels own reusable responsibility
 classes, cardinality, and separation constraints, while assignments resolve
 late through registered, dynamic, or third-party profiles. Runtime bindings are
 conditional and revision-bound; a profile name is not assignment, capability,
-authority, or execution evidence.
+authority, or execution evidence. Registered and third-party bindings must
+resolve exactly; a dynamic profile cannot collide with a registry identity.
 
 Execution strategies are separately federated and namespaced. A strategy binds
 an execution-surface category, supported kernels, capability/evidence schemas,
@@ -155,14 +157,14 @@ settlement. Provider identity is strategy metadata, never a pattern.
 
 ## Pattern Contracts
 
-| Pattern                   | Required activation and operation evidence                                                                                                                                                                                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pipeline`                | at least two ordered stages, explicit output-to-input edges, `terminalOutputRef` equal to the final ordered stage output, validation and delivery bound to that terminal output, stop-at-invalid-stage, completed-prefix checkpoint                                     |
-| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, lane-owner-bound Task/worker settlement, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
-| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                                                          |
-| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                                                                      |
-| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set, unique Task and Task-output refs, and one settlement entry for every declared Task                                                                     |
-| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, pairwise-distinct local synthesis refs, escalation, and exact child-to-parent synthesis coverage                                                       |
+| Pattern                   | Required activation and operation evidence                                                                                                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline`                | at least two ordered stages, explicit output-to-input edges, `terminalOutputRef` equal to the final ordered stage output, validation and delivery bound to that terminal output, stop-at-invalid-stage, completed-prefix checkpoint |
+| `fan_out_fan_in`          | one immutable shared input consumed directly by at least two distinct bounded lanes, lane-to-synthesis handoffs only, unique output refs, concurrency cap, predeclared aggregation, complete classification, dissent retention      |
+| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                      |
+| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                                  |
+| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set, unique Task and Task-output refs, and one settlement entry for every declared Task                                 |
+| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, pairwise-distinct local synthesis refs, escalation, and exact child-to-parent synthesis coverage                   |
 
 Every pattern preserves failures, blocked/deferred work, missing evidence, and
 dissent. Outer synthesis cannot relabel a failed nested output as success.
@@ -173,16 +175,18 @@ dissent. Outer synthesis cannot relabel a failed nested output as success.
 states bound to separate evidence:
 
 - selection comes from accepted pre-route evidence;
-- activation requires pattern-specific materialization and capability evidence;
+- activation requires pattern-specific materialization, nonempty capability
+  refs, and capability payload validation through the selected strategy schema;
 - completion requires every pattern-declared output to appear exactly in both
   `input.exactOutputRefs` and `completionEvidence.requiredOutputRefs`, then to
   be present or have a typed terminal classification;
 - acceptance requires an independent accepted validator decision on the exact
-  output; lifecycle acceptance evidence may contain only that decision or
+  candidate refs/digest and criteria revision; lifecycle acceptance evidence may contain only that decision or
   validation artifacts allowed by its contract and distinct from runtime
   completion;
 - convergence requires the delivery handoff to repeat the exact validated
-  candidate ref, digest, and output refs plus per-resource settlement.
+  candidate identity plus bijective declared-resource coverage, bound owners,
+  and an all-settled resource inventory whose derived overall is `settled`.
 
 The state chain is monotonic: positive `completed`, `accepted`, or `converged`
 evidence is invalid when any earlier state is negative or absent.

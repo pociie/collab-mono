@@ -17,7 +17,12 @@
     "status": { "const": "report_only" },
     "authorityEffect": { "const": "none" },
     "protectedInvariants": { "$ref": "#/$defs/strings" },
-    "strategies": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/strategy" } }
+    "strategies": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/strategy" }
+    }
   },
   "$defs": {
     "strings": {
@@ -49,8 +54,8 @@
           "enum": ["local_coordinator", "delegated_subagent", "orchestration_runtime"]
         },
         "supportedKernelIds": { "$ref": "#/$defs/strings" },
-        "capabilitySchemaRef": { "type": "string", "minLength": 1 },
-        "evidenceSchemaRef": { "type": "string", "minLength": 1 },
+        "capabilitySchemaRef": { "$ref": "#/$defs/repoRef" },
+        "evidenceSchemaRef": { "$ref": "#/$defs/repoRef" },
         "budgets": {
           "type": "object",
           "additionalProperties": false,
@@ -76,8 +81,12 @@
         },
         "preservesInvariants": { "$ref": "#/$defs/strings" },
         "providerBinding": { "type": ["string", "null"] },
-        "canonicalExampleRef": { "type": "string", "minLength": 1 }
+        "canonicalExampleRef": { "$ref": "#/$defs/repoRef" }
       }
+    },
+    "repoRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+"
     }
   }
 }

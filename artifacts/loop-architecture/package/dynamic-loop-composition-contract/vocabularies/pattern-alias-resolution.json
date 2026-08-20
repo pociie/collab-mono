@@ -11,24 +11,29 @@
       "compositionModifiers": ["modifier:deterministic"]
     },
     {
+      "legacyAlias": "parallel_fanout_fanin",
+      "kernelId": "fan_out_fan_in",
+      "compositionModifiers": ["modifier:shared_immutable_input"]
+    },
+    {
+      "legacyAlias": "manager_workers",
+      "kernelId": "supervisor",
+      "compositionModifiers": ["modifier:frozen_dynamic_task_set"]
+    },
+    {
+      "legacyAlias": "bounded_handoff",
+      "kernelId": "expert_pool",
+      "compositionModifiers": ["modifier:capability_routed_handoff"]
+    },
+    {
       "legacyAlias": "evaluator_optimizer",
       "kernelId": "generator_validator",
       "compositionModifiers": ["modifier:bounded_feedback_revision"]
     },
     {
-      "legacyAlias": "multi_lens_review",
-      "kernelId": "fan_out_fan_in",
-      "compositionModifiers": ["modifier:distinct_review_lenses"]
-    },
-    {
-      "legacyAlias": "panel_quorum",
-      "kernelId": "fan_out_fan_in",
-      "compositionModifiers": ["modifier:quorum"]
-    },
-    {
-      "legacyAlias": "qualified_assurance_chain",
-      "kernelId": "pipeline",
-      "compositionModifiers": ["modifier:nested_fan_out_fan_in"]
+      "legacyAlias": "bounded_orchestrator_workers",
+      "kernelId": "hierarchical_delegation",
+      "compositionModifiers": ["modifier:bounded_multi_level_ownership"]
     }
   ]
 }

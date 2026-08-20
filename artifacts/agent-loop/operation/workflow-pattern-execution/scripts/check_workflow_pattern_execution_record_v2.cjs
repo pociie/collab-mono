@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const Ajv2020 = require('ajv/dist/2020').default;
 const {
   checkRegistries,
@@ -41,6 +42,15 @@ function duplicateValues(values) {
 }
 function sameValues(a, b) {
   return JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+}
+function sameOrder(a, b) {
+  return JSON.stringify(a || []) === JSON.stringify(b || []);
+}
+function digestRefs(refs) {
+  return `sha256:${crypto
+    .createHash('sha256')
+    .update(JSON.stringify(refs || []))
+    .digest('hex')}`;
 }
 function schemaFindings(record) {
   const validate = new Ajv2020({ allErrors: true, strict: false }).compile(SCHEMA);
@@ -87,12 +97,16 @@ function patternSpecificFindings(record, kernel) {
   const findings = [];
   const config = record.pattern.config || {};
   const units = record.executionUnits || [];
+  const handoffs = record.handoffs || [];
   if (kernel.kernelId === 'pipeline') {
+    const stages = units.filter(unit => unit.unitKind === 'stage');
+    const stageOutputs = new Set(stages.flatMap(unit => unit.declaredOutputRefs));
     if (
-      !sameValues(
+      !sameOrder(
         config.stages,
-        units.filter(unit => unit.unitKind === 'stage').map(unit => unit.unitRef),
-      )
+        stages.map(unit => unit.unitRef),
+      ) ||
+      stages.length !== units.length
     )
       findings.push(
         issue(
@@ -101,10 +115,56 @@ function patternSpecificFindings(record, kernel) {
           '$.executionUnits',
         ),
       );
+    for (const [index, stage] of stages.entries()) {
+      if (index === 0) {
+        if (!stage.inputRefs.length || stage.inputRefs.some(ref => stageOutputs.has(ref)))
+          findings.push(
+            issue(
+              'pipeline_first_stage_input_mismatch',
+              'first stage must consume external input rather than a stage output',
+              `$.executionUnits.${index}.inputRefs`,
+            ),
+          );
+      } else if (!sameOrder(stage.inputRefs, stages[index - 1].declaredOutputRefs)) {
+        findings.push(
+          issue(
+            'pipeline_edge_mismatch',
+            `${stages[index - 1].unitRef}->${stage.unitRef}`,
+            `$.executionUnits.${index}.inputRefs`,
+          ),
+        );
+      }
+    }
+    const expected = stages.slice(1).map((stage, index) => ({
+      from: stages[index].unitRef,
+      to: stage.unitRef,
+      payload: stages[index].declaredOutputRefs,
+    }));
+    const observed = handoffs.map(item => ({
+      from: item.fromUnitRef,
+      to: item.toUnitRef,
+      payload: item.payloadRefs,
+    }));
+    if (!sameOrder(expected, observed))
+      findings.push(
+        issue(
+          'pipeline_handoff_topology_mismatch',
+          'pipeline handoffs must be exactly the ordered adjacent stage edges',
+          '$.handoffs',
+        ),
+      );
   }
   if (kernel.kernelId === 'fan_out_fan_in') {
-    const lanes = units.filter(unit => unit.unitKind === 'lane').map(unit => unit.unitRef);
-    if (!sameValues(config.lanes, lanes) || !units.some(unit => unit.unitKind === 'synthesis'))
+    const laneUnits = units.filter(unit => unit.unitKind === 'lane');
+    const synthesisUnits = units.filter(unit => unit.unitKind === 'synthesis');
+    if (
+      !sameOrder(
+        config.lanes,
+        laneUnits.map(unit => unit.unitRef),
+      ) ||
+      synthesisUnits.length !== 1 ||
+      laneUnits.length + 1 !== units.length
+    )
       findings.push(
         issue(
           'fan_out_shape_mismatch',
@@ -112,28 +172,141 @@ function patternSpecificFindings(record, kernel) {
           '$.executionUnits',
         ),
       );
+    const sharedInput = laneUnits[0]?.inputRefs || [];
+    if (
+      !sharedInput.length ||
+      laneUnits.some(unit => !sameOrder(unit.inputRefs, sharedInput)) ||
+      sharedInput.some(ref => laneUnits.some(unit => unit.declaredOutputRefs.includes(ref)))
+    )
+      findings.push(
+        issue(
+          'fan_out_shared_input_mismatch',
+          'every lane must consume the same immutable non-lane input',
+          '$.executionUnits',
+        ),
+      );
+    const laneOutputs = laneUnits.flatMap(unit => unit.declaredOutputRefs);
+    if (!sameOrder(synthesisUnits[0]?.inputRefs, laneOutputs))
+      findings.push(
+        issue(
+          'fan_in_input_mismatch',
+          'synthesis must consume every lane output directly',
+          '$.executionUnits',
+        ),
+      );
+    const expected = laneUnits.map(unit => ({
+      from: unit.unitRef,
+      to: synthesisUnits[0]?.unitRef,
+      payload: unit.declaredOutputRefs,
+    }));
+    const observed = handoffs.map(item => ({
+      from: item.fromUnitRef,
+      to: item.toUnitRef,
+      payload: item.payloadRefs,
+    }));
+    if (!sameOrder(expected, observed))
+      findings.push(
+        issue(
+          'fan_out_handoff_topology_mismatch',
+          'fan-out handoffs must be independent lane-to-synthesis edges only',
+          '$.handoffs',
+        ),
+      );
   }
-  if (
-    kernel.kernelId === 'expert_pool' &&
-    !config.candidateCapabilities.includes(config.selectedCapability)
-  )
-    findings.push(
-      issue(
-        'selected_capability_unknown',
-        config.selectedCapability,
-        '$.pattern.config.selectedCapability',
-      ),
+  if (kernel.kernelId === 'expert_pool') {
+    if (!config.candidateCapabilities.includes(config.selectedCapability))
+      findings.push(
+        issue(
+          'selected_capability_unknown',
+          config.selectedCapability,
+          '$.pattern.config.selectedCapability',
+        ),
+      );
+    const rejected = config.rejectedCandidateReasons || [];
+    const expectedRejected = config.candidateCapabilities.filter(
+      capability => capability !== config.selectedCapability,
     );
-  if (kernel.kernelId === 'generator_validator' && !units.some(unit => unit.unitKind === 'attempt'))
-    findings.push(
-      issue(
-        'generator_attempt_missing',
-        'generator-validator requires at least one attempt unit',
-        '$.executionUnits',
-      ),
-    );
+    if (
+      !config.selectedRouteReasonRef ||
+      !sameValues(
+        expectedRejected,
+        rejected.map(item => item.capabilityRef),
+      ) ||
+      rejected.some(item => !item.reasonRef) ||
+      units.filter(unit => unit.unitKind === 'route').length !== 1 ||
+      units.length !== 1
+    )
+      findings.push(
+        issue(
+          'expert_route_evidence_mismatch',
+          'expert pool requires one selected route and a reason for every rejected capability',
+          '$.pattern.config',
+        ),
+      );
+  }
+  if (kernel.kernelId === 'generator_validator') {
+    const attempts = units.filter(unit => unit.unitKind === 'attempt');
+    if (!attempts.length || attempts.length !== units.length)
+      findings.push(
+        issue(
+          'generator_attempt_missing',
+          'generator-validator requires attempt units only',
+          '$.executionUnits',
+        ),
+      );
+    if (attempts.length > config.maxRevisions + 1)
+      findings.push(
+        issue(
+          'generator_revision_limit_exceeded',
+          `${attempts.length} attempts exceed ${config.maxRevisions} revisions`,
+          '$.executionUnits',
+        ),
+      );
+    for (const [index, attempt] of attempts.entries()) {
+      if (record.executionStrategy?.resolution !== 'selected') continue;
+      if (
+        attempt.attemptRevision !== index ||
+        attempt.candidateDigest !== digestRefs(attempt.declaredOutputRefs) ||
+        attempt.criteriaRevision !== record.validation?.criteriaRevision ||
+        !attempt.fingerprintRef ||
+        !attempt.validatorDecision ||
+        (attempt.validatorDecision !== 'pending' && !(attempt.validatorEvidenceRefs || []).length)
+      )
+        findings.push(
+          issue(
+            'generator_attempt_evidence_mismatch',
+            `attempt ${index} must bind revision, candidate, criteria, fingerprint, and validator evidence`,
+            `$.executionUnits.${index}`,
+          ),
+        );
+    }
+    const acceptedAttempts = attempts.filter(item => item.validatorDecision === 'accepted');
+    if (
+      acceptedAttempts.length > 1 ||
+      (acceptedAttempts.length === 1 && record.validation?.decision !== 'accepted') ||
+      (record.validation?.decision === 'accepted' &&
+        (attempts.at(-1)?.validatorDecision !== 'accepted' ||
+          attempts.at(-1)?.candidateDigest !== record.validation?.candidateDigest))
+    )
+      findings.push(
+        issue(
+          'generator_validation_decision_mismatch',
+          'the latest accepted attempt and top-level validation decision must identify the same candidate',
+          '$.validation',
+        ),
+      );
+    if (duplicateValues(attempts.map(item => item.fingerprintRef)).length)
+      findings.push(
+        issue(
+          'generator_unchanged_fingerprint_repeated',
+          config.unchangedFingerprintPolicy,
+          '$.executionUnits',
+        ),
+      );
+  }
   if (kernel.kernelId === 'supervisor') {
     const tasks = units.filter(unit => unit.unitKind === 'task');
+    const synthesis = units.filter(unit => unit.unitKind === 'synthesis');
     if (tasks.length > config.taskCap)
       findings.push(
         issue(
@@ -142,18 +315,86 @@ function patternSpecificFindings(record, kernel) {
           '$.executionUnits',
         ),
       );
+    if (
+      !sameOrder(
+        config.discoveredTaskRefs,
+        tasks.map(unit => unit.unitRef),
+      ) ||
+      synthesis.length !== 1 ||
+      tasks.length + 1 !== units.length ||
+      tasks.some(
+        unit =>
+          !unit.assignmentEvidenceRef ||
+          unit.taskSetRef !== config.frozenTaskSetRef ||
+          (record.executionStrategy?.resolution === 'selected' &&
+            !unit.strategyEvidenceRefs.length),
+      ) ||
+      !sameOrder(
+        synthesis[0]?.inputRefs,
+        tasks.flatMap(unit => unit.declaredOutputRefs),
+      )
+    )
+      findings.push(
+        issue(
+          'supervisor_dynamic_task_set_mismatch',
+          'supervisor tasks must be dynamically assigned, frozen, and synthesized exactly once',
+          '$.executionUnits',
+        ),
+      );
+    const supervisorRefs = record.responsibilityBindings?.assignments?.find(
+      item => item.slotId === 'supervisor',
+    )?.assigneeRefs;
+    if (!(supervisorRefs || []).includes(config.aggregationOwnerRef))
+      findings.push(
+        issue(
+          'supervisor_aggregation_owner_mismatch',
+          config.aggregationOwnerRef,
+          '$.pattern.config.aggregationOwnerRef',
+        ),
+      );
   }
-  if (
-    kernel.kernelId === 'hierarchical_delegation' &&
-    units.filter(unit => unit.unitKind === 'subtree').length < 2
-  )
-    findings.push(
-      issue(
-        'hierarchy_levels_missing',
-        'hierarchy requires at least two subtree units',
-        '$.executionUnits',
-      ),
-    );
+  if (kernel.kernelId === 'hierarchical_delegation') {
+    const subtrees = units.filter(unit => unit.unitKind === 'subtree');
+    const byRef = new Map(subtrees.map(unit => [unit.unitRef, unit]));
+    const roots = subtrees.filter(unit => unit.parentUnitRef === null);
+    const childrenByParent = new Map();
+    for (const unit of subtrees) {
+      if (unit.parentUnitRef !== null) {
+        const siblings = childrenByParent.get(unit.parentUnitRef) || [];
+        siblings.push(unit);
+        childrenByParent.set(unit.parentUnitRef, siblings);
+      }
+    }
+    if (
+      subtrees.length < 2 ||
+      subtrees.length !== units.length ||
+      roots.length !== 1 ||
+      roots[0]?.depth !== 1 ||
+      subtrees.some(
+        unit =>
+          !unit.subareaRef ||
+          unit.depth > config.maxDepth ||
+          (unit.parentUnitRef !== null &&
+            (!byRef.has(unit.parentUnitRef) ||
+              byRef.get(unit.parentUnitRef).depth + 1 !== unit.depth)),
+      ) ||
+      duplicateValues(subtrees.map(unit => unit.subareaRef)).length ||
+      [...childrenByParent.values()].some(children => children.length > config.maxChildren) ||
+      subtrees.some(unit => {
+        const childOutputs = (childrenByParent.get(unit.unitRef) || []).flatMap(
+          child => child.declaredOutputRefs,
+        );
+        return childOutputs.length && !sameOrder(unit.inputRefs, childOutputs);
+      })
+    )
+      findings.push(
+        issue(
+          'hierarchy_topology_mismatch',
+          'hierarchy requires one root, bounded parent/depth/branch edges, unique subareas, and child-first local synthesis',
+          '$.executionUnits',
+        ),
+      );
+  }
   return findings;
 }
 function semanticFindings(record, records = registries()) {
@@ -207,6 +448,7 @@ function semanticFindings(record, records = registries()) {
     if (
       !record.migration ||
       execution.strategyId !== null ||
+      execution.capabilityEvidence !== null ||
       execution.evidence !== null ||
       !(execution.missingContext || []).length
     )
@@ -256,6 +498,22 @@ function semanticFindings(record, records = registries()) {
         );
       findings.push(
         ...validateAgainstRef(
+          execution.capabilityEvidence,
+          strategy.capabilitySchemaRef,
+          'strategy_capability_schema',
+          '$.executionStrategy.capabilityEvidence',
+        ),
+      );
+      if (!(execution.capabilityEvidenceRefs || []).length)
+        findings.push(
+          issue(
+            'strategy_capability_evidence_missing',
+            strategy.strategyId,
+            '$.executionStrategy.capabilityEvidenceRefs',
+          ),
+        );
+      findings.push(
+        ...validateAgainstRef(
           execution.evidence,
           strategy.evidenceSchemaRef,
           'strategy_evidence_schema',
@@ -280,6 +538,18 @@ function semanticFindings(record, records = registries()) {
         );
     }
   }
+
+  if (
+    execution.resolution === 'selected' &&
+    (record.executionUnits || []).some(unit => !(unit.strategyEvidenceRefs || []).length)
+  )
+    findings.push(
+      issue(
+        'unit_strategy_evidence_missing',
+        'selected execution requires strategy evidence for every unit',
+        '$.executionUnits',
+      ),
+    );
 
   const assignments = record.responsibilityBindings?.assignments || [];
   const assignmentBySlot = new Map(assignments.map(item => [item.slotId, item]));
@@ -331,14 +601,18 @@ function semanticFindings(record, records = registries()) {
           '$.responsibilityBindings.assignments',
         ),
       );
-  if (record.responsibilityBindings?.sourceKind === 'registered') {
+  if (['registered', 'third_party'].includes(record.responsibilityBindings?.sourceKind)) {
     const profile = records.responsibilities.profiles.find(
       item => item.profileId === record.responsibilityBindings.profileRef,
     );
-    if (!profile || profile.kernelId !== kernel.kernelId) {
+    if (
+      !profile ||
+      profile.kernelId !== kernel.kernelId ||
+      profile.sourceKind !== record.responsibilityBindings.sourceKind
+    ) {
       findings.push(
         issue(
-          'unresolved_registered_responsibility_profile',
+          'unresolved_responsibility_profile',
           record.responsibilityBindings.profileRef,
           '$.responsibilityBindings.profileRef',
         ),
@@ -351,13 +625,26 @@ function semanticFindings(record, records = registries()) {
       if (JSON.stringify(observed) !== JSON.stringify(profile.bindings)) {
         findings.push(
           issue(
-            'registered_responsibility_profile_mismatch',
-            'registered assignments must equal the resolved profile',
+            'responsibility_profile_mismatch',
+            'registered and third-party assignments must equal the resolved profile',
             '$.responsibilityBindings.assignments',
           ),
         );
       }
     }
+  } else if (
+    record.responsibilityBindings?.sourceKind === 'dynamic' &&
+    records.responsibilities.profiles.some(
+      item => item.profileId === record.responsibilityBindings.profileRef,
+    )
+  ) {
+    findings.push(
+      issue(
+        'dynamic_profile_collides_with_registry',
+        record.responsibilityBindings.profileRef,
+        '$.responsibilityBindings.profileRef',
+      ),
+    );
   }
   const unitRefs = (record.executionUnits || []).map(unit => unit.unitRef);
   for (const duplicate of duplicateValues(unitRefs))
@@ -519,6 +806,19 @@ function semanticFindings(record, records = registries()) {
       ),
     );
   if (
+    execution.resolution === 'selected' &&
+    (!record.validation?.criteriaRef ||
+      !record.validation?.criteriaRevision ||
+      record.validation?.candidateDigest !== digestRefs(record.validation?.candidateRefs))
+  )
+    findings.push(
+      issue(
+        'validation_identity_mismatch',
+        'selected validation must bind exact candidate refs, digest, criteria, and criteria revision',
+        '$.validation',
+      ),
+    );
+  if (
     record.validation?.decision === 'accepted' &&
     (!(record.validation.decisionEvidenceRefs || []).length ||
       lifecycle.accepted?.state !== 'accepted')
@@ -619,9 +919,58 @@ function semanticFindings(record, records = registries()) {
         '$.deliveryResolution.candidateRefs',
       ),
     );
+  const resources = record.settlement?.resources || [];
+  const resourceRefs = resources.map(item => item.resourceRef);
+  if (!sameValues(record.settlement?.declaredResourceRefs, resourceRefs))
+    findings.push(
+      issue(
+        'settlement_resource_coverage_mismatch',
+        'declared resources and resource dispositions must be bijective',
+        '$.settlement',
+      ),
+    );
+  for (const duplicate of duplicateValues(resourceRefs))
+    findings.push(issue('duplicate_settlement_resource', duplicate, '$.settlement.resources'));
+  const allAssignees = new Set(assignments.flatMap(item => item.assigneeRefs || []));
+  for (const resource of resources) {
+    if (execution.resolution === 'selected' && !allAssignees.has(resource.ownerRef))
+      findings.push(
+        issue(
+          'settlement_owner_unbound',
+          `${resource.resourceRef}:${resource.ownerRef}`,
+          '$.settlement.resources',
+        ),
+      );
+    if (
+      execution.resolution === 'selected' &&
+      resource.kind === 'execution_unit' &&
+      resource.resourceRef.startsWith('resource:')
+    ) {
+      const unit = unitByRef.get(resource.resourceRef.slice('resource:'.length));
+      const unitOwners = assignmentBySlot.get(unit?.slotId)?.assigneeRefs || [];
+      if (!unit || !unitOwners.includes(resource.ownerRef))
+        findings.push(
+          issue('settlement_unit_owner_mismatch', resource.resourceRef, '$.settlement.resources'),
+        );
+    }
+  }
+  const expectedOverall = resources.some(item => item.disposition === 'unknown')
+    ? 'unknown'
+    : resources.some(item => item.disposition === 'retained')
+      ? 'retained'
+      : 'settled';
+  if (record.settlement?.overall !== expectedOverall)
+    findings.push(
+      issue(
+        'settlement_overall_mismatch',
+        `overall must be ${expectedOverall}`,
+        '$.settlement.overall',
+      ),
+    );
   if (
     lifecycle.converged?.state === 'converged' &&
     (record.settlement?.overall !== 'settled' ||
+      resources.some(item => item.disposition !== 'settled') ||
       record.deliveryResolution?.disposition !== 'delivered')
   )
     findings.push(
@@ -647,10 +996,11 @@ function reportForV2(file, record, records = registries()) {
     file,
     readable: true,
     executable: findings.length === 0 && record.executionStrategy?.resolution === 'selected',
-    acceptedAsEvidence: findings.length === 0,
+    acceptedAsEvidence:
+      findings.length === 0 && record.executionStrategy?.resolution === 'selected',
     kernelId: record.pattern?.kernelId || null,
     strategyId: record.executionStrategy?.strategyId || null,
     findings,
   };
 }
-module.exports = { checkRecordV2, reportForV2, resolveAdapterChain };
+module.exports = { checkRecordV2, digestRefs, reportForV2, resolveAdapterChain };

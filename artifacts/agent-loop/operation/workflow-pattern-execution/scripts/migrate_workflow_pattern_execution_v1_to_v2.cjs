@@ -7,6 +7,7 @@ const path = require('node:path');
 const {
   registries,
 } = require('../../../../loop-architecture/package/workflow-pattern-registry-contract/scripts/check_workflow_pattern_registries.cjs');
+const { checkRecordV1 } = require('./check_workflow_pattern_execution_record.cjs');
 
 const KERNEL_REGISTRY_REF =
   'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json';
@@ -40,7 +41,7 @@ function ownersFor(record, slotId) {
       router: [pattern.routerOwnerRef || record.input?.assignmentSetRef],
       specialist: [pattern.selectedSpecialistRef],
       generator: [pattern.generatorRef],
-      supervisor: [pattern.supervisorRef],
+      supervisor: [pattern.aggregationOwnerRef || pattern.supervisorRef],
       worker: (pattern.tasks || []).map(item => item.ownerRef || item.workerRef),
       parent_lead: [pattern.rootOwnerRef],
       child_lead: (pattern.levels || [])
@@ -69,6 +70,15 @@ function configFor(patternId, pattern) {
       selectedCapability:
         pattern.candidates.find(item => item.specialistRef === pattern.selectedSpecialistRef)
           ?.capabilityRef || pattern.candidates[0].capabilityRef,
+      selectedRouteReasonRef: pattern.candidates.find(
+        item => item.specialistRef === pattern.selectedSpecialistRef,
+      )?.routeReasonRef,
+      rejectedCandidateReasons: pattern.candidates
+        .filter(item => item.specialistRef !== pattern.selectedSpecialistRef)
+        .map(item => ({
+          capabilityRef: item.capabilityRef,
+          reasonRef: item.routeReasonRef,
+        })),
       fallbackPolicy: 'require_context',
     };
   if (patternId === 'generator_validator')
@@ -87,6 +97,9 @@ function configFor(patternId, pattern) {
       workerCap: pattern.workerCap,
       taskCap: pattern.maxTasks,
       interruptionPolicy: 'freeze_dynamic_task_set',
+      frozenTaskSetRef: `task-set:migrated:${pattern.supervisorRef}`,
+      discoveredTaskRefs: pattern.tasks.map(item => item.taskRef),
+      aggregationOwnerRef: pattern.aggregationOwnerRef || pattern.supervisorRef,
     };
   return {
     maxDepth: pattern.maxDepth,
@@ -96,52 +109,138 @@ function configFor(patternId, pattern) {
   };
 }
 function unitsFor(record, patternId) {
-  const outputs = [...record.input.exactOutputRefs];
   const pattern = record.pattern;
-  let refs = [];
-  let slots = [];
-  let kinds = [];
   if (patternId === 'pipeline') {
-    refs = pattern.stages.map(item => item.stageRef);
-    slots = refs.map(() => 'stage_owner');
-    kinds = refs.map(() => 'stage');
-  } else if (patternId === 'fan_out_fan_in') {
-    refs = [...pattern.lanes.map(item => item.laneRef), 'synthesis:migrated-fan-in'];
-    slots = [...pattern.lanes.map(() => 'lane_owner'), 'fan_in_owner'];
-    kinds = [...pattern.lanes.map(() => 'lane'), 'synthesis'];
-  } else if (patternId === 'expert_pool') {
-    refs = ['route:migrated-specialist'];
-    slots = ['specialist'];
-    kinds = ['route'];
-  } else if (patternId === 'generator_validator') {
-    refs = (pattern.attempts || []).map((_, index) => `attempt:${index + 1}`);
-    slots = refs.map(() => 'generator');
-    kinds = refs.map(() => 'attempt');
-  } else if (patternId === 'supervisor') {
-    refs = [...(pattern.tasks || []).map(item => item.taskRef), 'synthesis:migrated-supervisor'];
-    slots = [...(pattern.tasks || []).map(() => 'worker'), 'supervisor'];
-    kinds = [...(pattern.tasks || []).map(() => 'task'), 'synthesis'];
-  } else {
-    refs = (pattern.levels || []).map((item, index) => item.levelRef || `subtree:${index + 1}`);
-    slots = refs.map((_, index) => (index === refs.length - 1 ? 'parent_lead' : 'child_lead'));
-    kinds = refs.map(() => 'subtree');
-  }
-  if (!refs.length) refs = ['unit:migrated'];
-  return refs
-    .map((unitRef, index) => ({
-      unitRef,
-      unitKind: kinds[index] || kinds.at(-1) || 'stage',
-      slotId: slots[index] || slots.at(-1) || 'stage_owner',
-      inputRefs: index ? [`output:${refs[index - 1]}`] : ['input:migrated-v1'],
-      declaredOutputRefs: index === refs.length - 1 ? outputs.slice(index) : [outputs[index]],
+    return pattern.stages.map(item => ({
+      unitRef: item.stageRef,
+      unitKind: 'stage',
+      slotId: 'stage_owner',
+      inputRefs: item.inputRefs,
+      declaredOutputRefs: [item.outputRef],
       state: 'pending',
       strategyEvidenceRefs: [],
-    }))
-    .filter(unit => unit.declaredOutputRefs.length);
+    }));
+  }
+  if (patternId === 'fan_out_fan_in') {
+    const lanes = pattern.lanes.map(item => ({
+      unitRef: item.laneRef,
+      unitKind: 'lane',
+      slotId: 'lane_owner',
+      inputRefs: [item.inputRef],
+      declaredOutputRefs: [item.outputRef],
+      state: 'pending',
+      strategyEvidenceRefs: [],
+    }));
+    return [
+      ...lanes,
+      {
+        unitRef: 'synthesis:migrated-fan-in',
+        unitKind: 'synthesis',
+        slotId: 'fan_in_owner',
+        inputRefs: lanes.flatMap(item => item.declaredOutputRefs),
+        declaredOutputRefs: [pattern.aggregation.synthesisOutputRef],
+        state: 'pending',
+        strategyEvidenceRefs: [],
+      },
+    ];
+  }
+  if (patternId === 'expert_pool')
+    return [
+      {
+        unitRef: 'route:migrated-specialist',
+        unitKind: 'route',
+        slotId: 'specialist',
+        inputRefs: ['input:migrated-v1'],
+        declaredOutputRefs: [pattern.specialistOutputRef],
+        state: 'pending',
+        strategyEvidenceRefs: [],
+      },
+    ];
+  if (patternId === 'generator_validator')
+    return pattern.attempts.map((item, index) => ({
+      unitRef: `attempt:${index + 1}`,
+      unitKind: 'attempt',
+      slotId: 'generator',
+      inputRefs: index ? [pattern.attempts[index - 1].candidateRef] : ['input:migrated-v1'],
+      declaredOutputRefs: [item.candidateRef],
+      state: 'pending',
+      strategyEvidenceRefs: [],
+    }));
+  if (patternId === 'supervisor') {
+    const tasks = pattern.tasks.map(item => ({
+      unitRef: item.taskRef,
+      unitKind: 'task',
+      slotId: 'worker',
+      inputRefs: ['input:migrated-v1'],
+      declaredOutputRefs: [item.outputRef],
+      state: 'pending',
+      strategyEvidenceRefs: [],
+      assignmentEvidenceRef: item.assignmentRef,
+      taskSetRef: `task-set:migrated:${pattern.supervisorRef}`,
+    }));
+    return [
+      ...tasks,
+      {
+        unitRef: 'synthesis:migrated-supervisor',
+        unitKind: 'synthesis',
+        slotId: 'supervisor',
+        inputRefs: tasks.flatMap(item => item.declaredOutputRefs),
+        declaredOutputRefs: [pattern.synthesisOutputRef],
+        state: 'pending',
+        strategyEvidenceRefs: [],
+      },
+    ];
+  }
+  const levelByOwner = new Map(pattern.levels.map(item => [item.ownerRef, item]));
+  return [...pattern.levels]
+    .sort((left, right) => right.level - left.level)
+    .map(item => ({
+      unitRef: `subtree:${item.ownerRef}`,
+      unitKind: 'subtree',
+      slotId: item.parentOwnerRef === null ? 'parent_lead' : 'child_lead',
+      inputRefs: item.childSynthesisRefs.length ? item.childSynthesisRefs : ['input:migrated-v1'],
+      declaredOutputRefs: [item.localSynthesisRef],
+      state: 'pending',
+      strategyEvidenceRefs: [],
+      parentUnitRef:
+        item.parentOwnerRef === null
+          ? null
+          : `subtree:${levelByOwner.get(item.parentOwnerRef).ownerRef}`,
+      depth: item.level,
+      subareaRef: item.subareaRefs[0],
+    }));
+}
+function handoffsFor(patternId, units) {
+  if (patternId === 'pipeline')
+    return units.slice(1).map((unit, index) => ({
+      handoffRef: `handoff:migrated:pipeline:${index + 1}`,
+      fromUnitRef: units[index].unitRef,
+      toUnitRef: unit.unitRef,
+      payloadRefs: units[index].declaredOutputRefs,
+      state: 'acknowledged',
+    }));
+  if (patternId === 'fan_out_fan_in') {
+    const synthesis = units.find(unit => unit.unitKind === 'synthesis');
+    return units
+      .filter(unit => unit.unitKind === 'lane')
+      .map((unit, index) => ({
+        handoffRef: `handoff:migrated:lane:${index + 1}:to-synthesis`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: synthesis.unitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
+  }
+  return [];
 }
 function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
   if (record.kind !== 'workflow-pattern-execution-record/v1')
     throw new Error('migration requires workflow-pattern-execution-record/v1');
+  const v1Findings = checkRecordV1(record);
+  if (v1Findings.length)
+    throw new Error(
+      `v1 source validation failed: ${[...new Set(v1Findings.map(item => item.id))].join(', ')}`,
+    );
   const kernel = records.kernels.kernels.find(item => item.kernelId === record.pattern.patternId);
   if (!kernel) throw new Error(`unknown v1 pattern: ${record.pattern.patternId}`);
   const assignments = kernel.responsibilitySlots.map(slot => ({
@@ -176,6 +275,7 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       executionSurfaceCategory: null,
       evidenceSchemaRef: null,
       capabilityEvidenceRefs: [],
+      capabilityEvidence: null,
       budget: null,
       evidence: null,
       missingContext: ['context:execution-strategy-not-provable-from-v1'],
@@ -186,15 +286,20 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       assignments,
     },
     executionUnits,
-    handoffs: [],
+    handoffs: handoffsFor(kernel.kernelId, executionUnits),
     outputAccounting: {
       policyId: kernel.outputAccounting.policyId,
-      entries: outputs.map(outputRef => ({
-        outputRef,
-        state: 'present',
-        presentEvidenceRef: `legacy-present:${outputRef}`,
-      })),
-      complete: true,
+      entries: outputs.map(outputRef => {
+        const index = record.completionEvidence.presentOutputRefs.indexOf(outputRef);
+        return {
+          outputRef,
+          state: 'present',
+          presentEvidenceRef: `${sourceRecordRef}#/completionEvidence/presentOutputRefs/${index}`,
+        };
+      }),
+      complete: outputs.every(outputRef =>
+        record.completionEvidence.presentOutputRefs.includes(outputRef),
+      ),
     },
     lifecycle: {
       selected: { state: 'selected', evidenceRefs: record.lifecycle.selected.evidenceRefs },
@@ -207,7 +312,10 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       validatorRef:
         assignments.find(item => item.slotId === 'validator')?.assigneeRefs[0] ||
         record.validation.validatorOwnerRef,
-      candidateRefs: outputs,
+      candidateRefs: record.validation.outputRefs,
+      candidateDigest: record.validation.candidateDigest,
+      criteriaRef: record.validation.criteriaRef,
+      criteriaRevision: null,
       decision: 'pending',
       decisionEvidenceRefs: [],
     },
@@ -216,15 +324,23 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       adapterId: kernel.baselineDeliveryAdapterId,
       resolvedParentChain: [kernel.baselineDeliveryAdapterId],
       executionSurfaceCategory: 'unresolved',
-      candidateRefs: outputs,
+      candidateRefs: record.validation.outputRefs,
       disposition: 'pending',
     },
     settlement: {
+      declaredResourceRefs: (record.settlement.resources || []).map(item => item.resourceRef),
       resources: (record.settlement.resources || []).map(item => ({
         resourceRef: item.resourceRef,
         kind: item.kind,
+        ownerRef: item.ownerRef,
         disposition: item.disposition,
         evidenceRef: item.receiptRef,
+        ...(item.disposition === 'retained'
+          ? {
+              retainedReason: item.retainedReasonRef,
+              wakeCondition: item.wakeConditionRef,
+            }
+          : {}),
       })),
       overall: record.settlement.overall,
     },

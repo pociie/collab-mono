@@ -7,6 +7,10 @@ Complete when all-six examples execute, local deterministic work needs no model
 receipts, classified terminal outcomes need no fabricated output, provider
 evidence follows the selected strategy, and migration is deterministic with
 source ref/digest plus `require_context` where strategy proof is absent.
+Each kernel's semantic validator rejects its topology-specific adversary;
+selected strategy capability evidence, validation digest/criteria revision,
+and owner-bound resource settlement are non-optional. Migration validates v1
+first and cannot invent or accept projected evidence.
 
 Validate with execution positive, negative, seam, and migration tests. Stop on
 v1 readability regression or invariant weakening. Roll back v2 dispatch while

@@ -29,6 +29,11 @@
     "executionSurfaceCategory": "local_coordinator",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "workspaceRead": true,
+      "artifactWrite": true,
+      "commandExecute": true
+    },
     "budget": {
       "maxExecutionUnits": 16,
       "maxConcurrentUnits": 1,
@@ -68,7 +73,13 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:attempt:1"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "attemptRevision": 0,
+      "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
+      "fingerprintRef": "fingerprint:attempt:1",
+      "criteriaRevision": "criteria-revision:generator_validator:v1",
+      "validatorDecision": "pending",
+      "validatorEvidenceRefs": []
     }
   ],
   "handoffs": [],
@@ -108,6 +119,9 @@
   "validation": {
     "validatorRef": "responsibility:validator",
     "candidateRefs": ["output:attempt:1"],
+    "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
+    "criteriaRef": "criteria:generator_validator",
+    "criteriaRevision": "criteria-revision:generator_validator:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -120,10 +134,12 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": ["resource:attempt:1"],
     "resources": [
       {
         "resourceRef": "resource:attempt:1",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:generator",
         "disposition": "settled",
         "evidenceRef": "settlement:attempt:1"
       }

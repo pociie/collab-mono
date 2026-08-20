@@ -18,6 +18,13 @@
     "config": {
       "candidateCapabilities": ["capability:schema", "capability:migration"],
       "selectedCapability": "capability:schema",
+      "selectedRouteReasonRef": "route-reason:schema-selected",
+      "rejectedCandidateReasons": [
+        {
+          "capabilityRef": "capability:migration",
+          "reasonRef": "route-reason:migration-not-selected"
+        }
+      ],
       "fallbackPolicy": "require_context"
     },
     "compositionModifiers": []
@@ -29,6 +36,11 @@
     "executionSurfaceCategory": "local_coordinator",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "workspaceRead": true,
+      "artifactWrite": true,
+      "commandExecute": true
+    },
     "budget": {
       "maxExecutionUnits": 16,
       "maxConcurrentUnits": 1,
@@ -108,6 +120,9 @@
   "validation": {
     "validatorRef": "responsibility:validator",
     "candidateRefs": ["output:route:selected-specialist"],
+    "candidateDigest": "sha256:d2bcd86a72db03b43badacae63619c11e6aa1ac458544c5298bb0289b57b8f1e",
+    "criteriaRef": "criteria:expert_pool",
+    "criteriaRevision": "criteria-revision:expert_pool:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -120,10 +135,12 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": ["resource:route:selected-specialist"],
     "resources": [
       {
         "resourceRef": "resource:route:selected-specialist",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:specialist",
         "disposition": "settled",
         "evidenceRef": "settlement:route:selected-specialist"
       }

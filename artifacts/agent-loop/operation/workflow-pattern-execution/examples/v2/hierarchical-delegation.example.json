@@ -30,6 +30,12 @@
     "executionSurfaceCategory": "orchestration_runtime",
     "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
     "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "taskDispatch": true,
+      "workerAcknowledgement": true,
+      "completionDelivery": true,
+      "resourceSettlement": true
+    },
     "budget": {
       "maxExecutionUnits": 64,
       "maxConcurrentUnits": 16,
@@ -71,7 +77,10 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:subtree:child"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "parentUnitRef": "subtree:root",
+      "depth": 2,
+      "subareaRef": "subarea:child"
     },
     {
       "unitRef": "subtree:root",
@@ -80,7 +89,10 @@
       "inputRefs": ["output:subtree:child"],
       "declaredOutputRefs": ["output:subtree:root"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "parentUnitRef": null,
+      "depth": 1,
+      "subareaRef": "subarea:root"
     }
   ],
   "handoffs": [
@@ -133,6 +145,9 @@
   "validation": {
     "validatorRef": "responsibility:validator",
     "candidateRefs": ["output:subtree:child", "output:subtree:root"],
+    "candidateDigest": "sha256:3a4b38b6dd1d1d84619ccd0e55eb9c9d6909bcb48ab0135934ea7d59f5553ac0",
+    "criteriaRef": "criteria:hierarchical_delegation",
+    "criteriaRevision": "criteria-revision:hierarchical_delegation:v1",
     "decision": "pending",
     "decisionEvidenceRefs": []
   },
@@ -145,16 +160,19 @@
     "disposition": "pending"
   },
   "settlement": {
+    "declaredResourceRefs": ["resource:subtree:child", "resource:subtree:root"],
     "resources": [
       {
         "resourceRef": "resource:subtree:child",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:child_lead",
         "disposition": "settled",
         "evidenceRef": "settlement:subtree:child"
       },
       {
         "resourceRef": "resource:subtree:root",
         "kind": "execution_unit",
+        "ownerRef": "responsibility:parent_lead",
         "disposition": "settled",
         "evidenceRef": "settlement:subtree:root"
       }
