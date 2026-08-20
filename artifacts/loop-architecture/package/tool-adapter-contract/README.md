@@ -25,7 +25,15 @@ granting execution, acceptance, or ownership authority.
   evidence, gap, and readiness shape;
 - `schemas/external-tool-operation-binding.schema.json`: provider-neutral use,
   instruction, recipient, operation, authority, and evidence binding;
+- `schemas/tool-adapter-qualification.schema.json`: exact-revision lifecycle
+  qualification with stage evidence, stop provenance, archive/release
+  separation, normalized failure and no authority effect;
 - `examples/orchestration-adapter.example.json`: report-only example;
+- `examples/orca-orchestration-pilot-adapter.example.json`: granular,
+  exact-version pilot binding for separately admitted Orca execution;
+- `examples/orca-orchestration-qualification.failed.example.json`: sanitized
+  closed-unsuccessful Phase 3 observation that preserves failed and unknown
+  stages without inferring provider fault;
 - `examples/external-tool-context.example.json`: Orca, Git, and GitHub
   consumer-context example;
 - `examples/external-tool-context.pilot-2026-08-13.json`: sanitized read-only
@@ -35,6 +43,8 @@ granting execution, acceptance, or ownership authority.
 - `examples/external-tool-operation-binding.targeted-lifecycle.example.json`:
   exact run-consumer lifecycle delivery projection;
 - `scripts/check_tool_adapter_manifest.py`: deterministic boundary checker;
+- `scripts/check_tool_adapter_qualification.py`: lifecycle, evidence, privacy,
+  root-cause and authority checker;
 - `scripts/check_external_tool_context.py`: semantic readiness, evidence,
   target, and privacy checker;
 - `scripts/check_external_tool_operation_binding.py`: deterministic event,
@@ -74,6 +84,34 @@ release effects. A runtime adapter must bind the missing mutating capabilities,
 exact installed-version fingerprint, freshness triggers, and typed
 `lifecycle_rejected`/`release_rejected` outcomes before a completion probe can
 be verified.
+
+## Qualification Record
+
+`tool-adapter-qualification/v1` evaluates one exact adapter revision and target
+class. It is a portable report, not runtime state or an activation receipt.
+Required lifecycle stages are named explicitly and every stage has exactly one
+of `verified`, `failed`, `unknown`, or `not_applicable`.
+
+Qualification keeps these observations independent:
+
+- process start, provider session report, protocol initialization, capability
+  negotiation, agent readiness and input acceptance;
+- exact instruction-digest acknowledgement, execution, output validation and
+  completion signal;
+- Dispatch closure, evidence archive and resource release;
+- coordinator/provider/worker/external stop provenance;
+- confirmed, suspected or unproven root cause;
+- common failure category and provider-specific detail code.
+
+`qualified` and `qualified_with_limitations` require every declared required
+stage to be verified. `closed_unsuccessful` requires a terminal observation
+with at least one failed or unknown required stage. `incomplete` preserves a
+non-terminal or otherwise insufficient observation. Resource release never
+implies output capture or archive success.
+
+Portable records contain sanitized refs only. Raw prompts, transcripts,
+private reasoning, secrets, credentials, local absolute paths, runtime handles,
+and raw provider payloads remain in policy-bounded private evidence.
 
 ## External Tool Context Gate
 
@@ -139,11 +177,21 @@ reinterpreted as either effect.
 python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_tool_adapter_manifest.py \
   --input artifacts/loop-architecture/package/tool-adapter-contract/examples/orchestration-adapter.example.json
 
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_tool_adapter_manifest.py \
+  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-pilot-adapter.example.json
+
+python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_tool_adapter_qualification.py \
+  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-qualification.failed.example.json
+
 python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_context.py \
   --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-context.example.json
 
 python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py \
   --input artifacts/loop-architecture/package/tool-adapter-contract/examples/external-tool-operation-binding.ambient-notice.example.json
 
-python3 artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py
+python3 -m unittest \
+  artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py \
+  artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_qualification.py \
+  artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_context.py \
+  artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py
 ```

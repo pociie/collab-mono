@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-adapter-qualification.schema.json",
+  "title": "Tool adapter qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "qualificationId",
+    "adapterRef",
+    "adapterRevision",
+    "targetClass",
+    "observedAt",
+    "status",
+    "requiredStages",
+    "stages",
+    "stop",
+    "rootCause",
+    "providerFailureConfirmed",
+    "evidencePolicy",
+    "fallback",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "tool-adapter-qualification/v1" },
+    "qualificationId": { "$ref": "#/$defs/ref" },
+    "adapterRef": { "$ref": "#/$defs/ref" },
+    "adapterRevision": { "type": "integer", "minimum": 1 },
+    "targetClass": { "$ref": "#/$defs/ref" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "status": {
+      "enum": ["qualified", "qualified_with_limitations", "closed_unsuccessful", "incomplete"]
+    },
+    "requiredStages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/stageName" }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initiatedBy", "terminal", "reasonCode"],
+      "properties": {
+        "initiatedBy": { "enum": ["none", "provider", "coordinator", "worker", "external"] },
+        "terminal": { "type": "boolean" },
+        "reasonCode": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "rootCause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "owner", "code"],
+      "properties": {
+        "status": { "enum": ["confirmed", "suspected", "unproven"] },
+        "owner": { "enum": ["provider", "coordinator", "worker", "external", "unknown"] },
+        "code": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "providerFailureConfirmed": { "type": "boolean" },
+    "evidencePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rawEvidence", "portableProjection", "archiveResult"],
+      "properties": {
+        "rawEvidence": { "const": "private_only" },
+        "portableProjection": { "const": "sanitized" },
+        "archiveResult": { "$ref": "#/$defs/stageResult" }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "reasonCodes"],
+      "properties": {
+        "selected": {
+          "enum": ["report_only", "typed_noop", "alternate_adapter", "fail_closed", "none"]
+        },
+        "reasonCodes": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "stageName": {
+      "enum": [
+        "process_started",
+        "session_reported",
+        "protocol_initialized",
+        "capabilities_negotiated",
+        "agent_ready",
+        "input_accepted",
+        "task_acknowledged",
+        "executing",
+        "output_verified",
+        "completion_observed",
+        "dispatch_closed",
+        "evidence_archived",
+        "resource_released"
+      ]
+    },
+    "stageResult": { "enum": ["verified", "failed", "unknown", "not_applicable"] },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "detailCode"],
+      "properties": {
+        "category": {
+          "enum": [
+            "unsupported",
+            "degraded",
+            "authority_missing",
+            "stale_revision",
+            "timeout",
+            "cancelled",
+            "retry_exhausted",
+            "invalid_input",
+            "invalid_output",
+            "external_outcome_unknown",
+            "lifecycle_rejected",
+            "release_rejected",
+            "capability_unproven"
+          ]
+        },
+        "detailCode": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,95}$" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "result", "evidenceRefs"],
+      "properties": {
+        "stage": { "$ref": "#/$defs/stageName" },
+        "result": { "$ref": "#/$defs/stageResult" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "failure": { "$ref": "#/$defs/failure" }
+      }
+    }
+  }
+}

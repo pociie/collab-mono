@@ -166,6 +166,51 @@ availability; it cannot manufacture product guarantees. Unknown atomicity,
 idempotency, acknowledgement, destructive recovery, target identity, or
 authority fails closed when the operation depends on it.
 
+## Adapter Qualification Boundary
+
+Before an adapter is used for a material workflow, qualify the exact adapter
+revision and target class through the provider-neutral
+`tool-adapter-qualification/v1` contract. Qualification observes capability;
+it does not grant ownership, phase, effect, approval, acceptance, integration,
+promotion, or settlement authority.
+
+Every provider qualification document uses the same sections:
+
+1. **Identity**: provider, public surface, installed version/fingerprint,
+   owner guide and official-document evidence;
+2. **Capability mapping**: common capability to exact provider operation,
+   required inputs, observable outputs, and unsupported behavior;
+3. **Readiness model**: process, session, protocol, capability negotiation,
+   agent readiness and input-acceptance boundaries;
+4. **Deadline and retry**: stage-specific deadlines, liveness checkpoints,
+   retry fingerprint, stop owner and cancellation meaning;
+5. **Evidence and retention**: raw/private evidence, sanitized portable
+   projection, pre-release capture and archive verification;
+6. **Failure normalization**: common failure category, provider detail code,
+   root-cause certainty and proof of provider responsibility;
+7. **Fallback**: report-only, typed no-op, alternate adapter or fail-closed;
+8. **Validation and promotion**: fixtures, degraded/unknown cases,
+   independent validation, rollback and named promotion owner.
+
+Each lifecycle stage is independently `verified`, `failed`, `unknown`, or
+`not_applicable`. A wait timeout is a checkpoint unless a stage deadline and
+failure policy say otherwise. Input transport acceptance is not Task
+acknowledgement; output is not completion; completion is not Dispatch closure;
+closure is not evidence archive; archive is not resource release. Later stages
+never repair missing earlier evidence.
+
+Common contracts own this vocabulary and the authority exclusions. Provider
+adapters own volatile CLI/API/MCP syntax, authentication, version matching,
+provider detail codes and response mapping. Internal engineering tools may
+inspect and evaluate the boundary through read-only application ports. Skills
+route agents to those tools and current owner guides; they must not duplicate
+the policy or turn a diagnostic result into permission.
+
+The durable project convention is documented in
+[Tool adapter qualification](../../../docs/reference/operations/tool-adapter-qualification.md).
+The closed schema, semantic checker and fixtures live beside the adapter
+manifest in the Tool Adapter Contract.
+
 ## Promotion And Fitness
 
 New adapters and procedural extensions start report-only. Promotion requires

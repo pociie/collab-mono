@@ -34,7 +34,8 @@
     "apps/web/metrix-observer",
     "apps/tools/agent-runtime-observer",
     "apps/tools/design-editor",
-    "apps/tools/loop-operation-modeling"
+    "apps/tools/loop-operation-modeling",
+    "apps/tools/tool-surface-doctor"
   ],
   "scripts": {
     "build": "turbo run build",
