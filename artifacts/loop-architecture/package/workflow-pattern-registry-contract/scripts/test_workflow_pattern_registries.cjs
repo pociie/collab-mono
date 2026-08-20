@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { checkRegistries, registries } = require('./check_workflow_pattern_registries.cjs');
+
+function clone() {
+  return structuredClone(registries());
+}
+function ids(records) {
+  return checkRegistries(records).map(item => item.id);
+}
+
+test('registries validate the six-kernel contract', () => assert.deepEqual(checkRegistries(), []));
+test('provider identity cannot become a pattern', () => {
+  const value = clone();
+  value.kernels.kernels[0].kernelId = 'orca_worker';
+  assert.ok(ids(value).includes('provider_as_pattern'));
+});
+test('unknown adapter parents fail closed', () => {
+  const value = clone();
+  value.delivery.adapters.at(-1).parentAdapterId = 'delivery.missing';
+  assert.ok(ids(value).includes('unknown_adapter_parent'));
+});
+test('delivery parent cycles fail closed', () => {
+  const value = clone();
+  value.delivery.adapters[3].parentAdapterId = 'delivery.context.moderated_debate.v1';
+  assert.ok(ids(value).includes('adapter_cycle'));
+});
+test('delivery kernel mismatch fails closed', () => {
+  const value = clone();
+  value.delivery.adapters.at(-1).kernelId = 'pipeline';
+  assert.ok(ids(value).includes('adapter_kernel_mismatch'));
+});
+test('strategy invariant weakening fails closed', () => {
+  const value = clone();
+  value.strategies.strategies[0].preservesInvariants.pop();
+  assert.ok(ids(value).includes('strategy_invariant_weakening'));
+});
+test('adapter invariant weakening fails closed', () => {
+  const value = clone();
+  value.delivery.adapters.at(-1).preservesInvariants.pop();
+  assert.ok(ids(value).includes('adapter_invariant_weakening'));
+});
+test('dynamic and third-party profile sources remain admissible', () => {
+  const value = clone();
+  value.responsibilities.profiles[0].sourceKind = 'dynamic';
+  assert.deepEqual(checkRegistries(value), []);
+});
+test('responsibility separation is checked', () => {
+  const value = clone();
+  value.responsibilities.profiles[0].bindings[1].assigneeRefs =
+    value.responsibilities.profiles[0].bindings[0].assigneeRefs;
+  assert.ok(ids(value).includes('profile_separation_violation'));
+});

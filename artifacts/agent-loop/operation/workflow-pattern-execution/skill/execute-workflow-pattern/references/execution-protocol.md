@@ -12,9 +12,22 @@ Reassess through pre-route resolution when the objective, effect, iteration,
 contribution graph, capability, lifecycle readiness, material source conflict,
 or session action changes. Do not revise the selected pattern silently.
 
+## Kernel, Strategy, And Responsibility Resolution
+
+Resolve the closed canonical kernel descriptor from the kernel registry. Resolve
+its responsibility slots through a registered, dynamic, or third-party profile
+without editing the kernel. Resolve a separately namespaced execution strategy
+whose surface, supported kernels, capability/evidence schemas, budgets, and
+fallback are compatible. Provider or runtime identity is strategy metadata and
+must never become a pattern.
+
+Use generic execution units and handoffs in v2. A deterministic local strategy
+needs only its local command/output evidence. Subagent and orchestration
+receipts are required only when their selected strategy schema requires them.
+
 ## Prompt Contract Binding
 
-For every materially distinct model-backed consumer or stage:
+Only for every materially distinct model-backed consumer or stage:
 
 1. bind one `prompt-engineering-contract/v1` ref and digest;
 2. bind one role-scoped Knowledge Projection;
@@ -28,12 +41,13 @@ Reject contract and Knowledge Projection refs expressed as Unix absolute or
 home-relative paths, Windows drive or UNC paths, `file:` URIs, or `local:`
 schemes. Preserve stable repository-relative and `knowledge:` refs.
 
-## Capability Probe
+## Strategy Capability And Evidence
 
-Before activation, require distinct evidence for exact placement, worker-side
-Task acknowledgement and acknowledged instruction digest, bounded output
-delivery, `worker_done` acceptance, Dispatch closure, terminal disposition,
-and resource disposition. `input_accepted` proves transport only.
+Before activation, validate capability and execution evidence through the
+selected strategy schemas. Orca orchestration requires distinct worker-side
+Task acknowledgement, bounded output delivery, Dispatch closure, and resource
+disposition. A local deterministic pipeline requires none of those provider
+receipts. `input_accepted` proves transport only when transport is selected.
 
 A failed or unchanged capability fingerprint closes equivalent dispatches for
 the current revision. Use the declared coordinator-only or alternate-adapter
@@ -118,9 +132,9 @@ and revision, send acceptance or typed rejection, receiver acknowledgement,
 canonical reconciliation, and fallback/supersession. A send attempt or terminal
 echo is not delivery.
 
-Every pattern-declared output must appear exactly in both
-`input.exactOutputRefs` and `completionEvidence.requiredOutputRefs`. Each must
-then be present or have a typed non-output terminal classification whose ref is
+Every execution-unit-declared output must appear exactly once in v2
+`outputAccounting.entries`. Each must then be present or have a typed
+non-output terminal classification whose ref is
 `classification:<subjectRef>:<disposition>` and whose pattern-owned disposition
 is `rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`.
 Only fan-out lanes, generator attempts, and supervisor Tasks expose such typed
@@ -149,10 +163,12 @@ observability contract. Withhold cost-per-accepted-outcome metrics unless the
 usage→session→Dispatch→Task→phase→pattern→accepted-output→delivery/settlement
 join is exact.
 
-After independent validation, resolve the matching adapter in
-`artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json`
-and hand off the exact candidate. The adapter owns contribution, commit,
-checkpoint, recovery, and final-report semantics.
+After independent validation, resolve the matching adapter and its checked
+parent chain in the v2 delivery registry. A context adapter may extend one
+canonical parent without executor changes, but it must preserve the same kernel,
+execution surface, protected invariants, and exact candidate identity. The
+adapter owns contribution, commit, checkpoint, recovery, and final-report
+semantics.
 
 Settle every declared Task, Dispatch, worker, terminal, read/write/resource
 claim, process, port, effect, and other task-owned resource independently. The
@@ -171,3 +187,8 @@ node artifacts/agent-loop/operation/workflow-pattern-execution/scripts/check_wor
 The checker is report-only. It does not execute the pattern, validate semantic
 quality, accept outputs, acknowledge messages, settle resources, or perform
 delivery.
+
+Version dispatch keeps `workflow-pattern-execution-record/v1` readable. New
+records use v2. Migrate v1 deterministically with the source record ref/digest;
+if its execution strategy cannot be proven, preserve `require_context` and do
+not infer activation or later lifecycle states.

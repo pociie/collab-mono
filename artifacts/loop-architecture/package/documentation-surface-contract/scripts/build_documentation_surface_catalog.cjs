@@ -13,6 +13,12 @@ const COVERAGE_REF =
   'artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json';
 const PATTERN_VOCABULARY_REF =
   'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json';
+const KERNEL_REGISTRY_REF =
+  'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json';
+const STRATEGY_REGISTRY_REF =
+  'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json';
+const DELIVERY_REGISTRY_REF =
+  'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json';
 const CATALOG_REF =
   'artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json';
 const OVERRIDES_REF =
@@ -24,6 +30,7 @@ const VIEW_REFS = {
   intent: 'artifacts/loop-architecture/registry/by-intent.md',
   lifecycle: 'artifacts/loop-architecture/registry/by-lifecycle.md',
   pattern: 'artifacts/loop-architecture/registry/by-pattern.md',
+  strategy: 'artifacts/loop-architecture/registry/by-execution-strategy.md',
 };
 const formatCache = new Map();
 
@@ -186,7 +193,7 @@ function surfaceMetadata(artifactRef, candidateRefs) {
 
 function buildCatalog() {
   const coverage = loadJson(COVERAGE_REF);
-  const patterns = loadJson(PATTERN_VOCABULARY_REF);
+  const kernels = loadJson(KERNEL_REGISTRY_REF);
   const overrides = loadJson(OVERRIDES_REF);
   const primaryDomains = new Map();
   for (const group of coverage.domainCoverage) {
@@ -216,6 +223,12 @@ function buildCatalog() {
       coverageIndexDigest: computedDigest(coverage),
       patternVocabularyRef: PATTERN_VOCABULARY_REF,
       patternVocabularyDigest: fileDigest(PATTERN_VOCABULARY_REF),
+      kernelRegistryRef: KERNEL_REGISTRY_REF,
+      kernelRegistryDigest: fileDigest(KERNEL_REGISTRY_REF),
+      strategyRegistryRef: STRATEGY_REGISTRY_REF,
+      strategyRegistryDigest: fileDigest(STRATEGY_REGISTRY_REF),
+      deliveryRegistryRef: DELIVERY_REGISTRY_REF,
+      deliveryRegistryDigest: fileDigest(DELIVERY_REGISTRY_REF),
     },
     surfaces: [...registered, ...additional].sort((a, b) =>
       a.artifactRef.localeCompare(b.artifactRef),
@@ -226,9 +239,13 @@ function buildCatalog() {
       selectionOwnerRef: 'artifacts/loop-architecture/core/pre-route-workflow-resolution.md',
       executionOwnerRef:
         'artifacts/agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md',
-      profiles: overrides.patternProfiles.map(profile => ({
-        ...profile,
+      profiles: kernels.kernels.map(kernel => ({
+        patternId: kernel.kernelId,
         protocolRef: PROTOCOL_REF,
+        exampleRef: kernel.canonicalV2ExampleRef,
+        selectionSignal:
+          overrides.patternProfiles.find(profile => profile.patternId === kernel.kernelId)
+            ?.selectionSignal || kernel.summary,
       })),
     },
     validation: {
@@ -288,6 +305,7 @@ function generatedViews(catalog) {
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.intent, 'By intent')}`,
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.lifecycle, 'By lifecycle')}`,
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.pattern, 'By workflow pattern')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.strategy, 'By execution strategy')}`,
     `- ${markdownLink(VIEW_REFS.start, REGISTRY_REF, 'Exhaustive compatibility registry')}`,
     '',
   ].join('\n');
@@ -341,6 +359,36 @@ function generatedViews(catalog) {
     '',
     `Execution owner: ${markdownLink(VIEW_REFS.pattern, catalog.patternRepresentation.executionOwnerRef, catalog.patternRepresentation.executionOwnerRef)}.`,
     '',
+    '## Extension Decision Boundary',
+    '',
+    'The six rows above are the closed canonical kernel set for this framework revision. Context delivery adapters may extend a compatible canonical parent; providers, runtimes, transports, and composition modifiers are not additional patterns.',
+    '',
+  ].join('\n');
+  const strategies = loadJson(STRATEGY_REGISTRY_REF).strategies;
+  const extensions = loadJson(DELIVERY_REGISTRY_REF).adapters.filter(
+    adapter => adapter.parentAdapterId,
+  );
+  const strategy = [
+    '# Execution Strategies',
+    '',
+    '> Generated projection. Strategy registration grants no capability, authority, validation, acceptance, delivery, or settlement effect.',
+    '',
+    '| Strategy | Surface category | Supported canonical kernels | Fallback | Example |',
+    '| --- | --- | --- | --- | --- |',
+    ...strategies.map(
+      item =>
+        `| \`${item.strategyId}\` | \`${item.executionSurfaceCategory}\` | ${item.supportedKernelIds.map(id => `\`${id}\``).join(', ')} | ${item.fallback.strategyIds.length ? item.fallback.strategyIds.map(id => `\`${id}\``).join(', ') : 'none'} | ${markdownLink(VIEW_REFS.strategy, item.canonicalExampleRef, 'example')} |`,
+    ),
+    '',
+    '## Registered Context Extensions',
+    '',
+    ...(extensions.length
+      ? extensions.map(
+          item =>
+            `- \`${item.adapterId}\` extends \`${item.parentAdapterId}\` for kernel \`${item.kernelId}\` on \`${item.executionSurfaceCategory}\`.`,
+        )
+      : ['- None registered.']),
+    '',
   ].join('\n');
   return Object.fromEntries(
     Object.entries({
@@ -348,6 +396,7 @@ function generatedViews(catalog) {
       [VIEW_REFS.intent]: intent,
       [VIEW_REFS.lifecycle]: lifecycle,
       [VIEW_REFS.pattern]: pattern,
+      [VIEW_REFS.strategy]: strategy,
     }).map(([ref, content]) => [ref, formatContent(`${content}\n`, ref)]),
   );
 }
@@ -381,6 +430,9 @@ module.exports = {
   CATALOG_REF,
   COVERAGE_REF,
   PATTERN_VOCABULARY_REF,
+  KERNEL_REGISTRY_REF,
+  STRATEGY_REGISTRY_REF,
+  DELIVERY_REGISTRY_REF,
   REGISTRY_REF,
   VIEW_REFS,
   buildCatalog,

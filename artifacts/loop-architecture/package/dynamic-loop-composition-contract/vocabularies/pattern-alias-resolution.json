@@ -1,0 +1,34 @@
+{
+  "kind": "workflow-pattern-alias-resolution/v1",
+  "schemaVersion": 1,
+  "status": "compatibility_only",
+  "authorityEffect": "none",
+  "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+  "aliases": [
+    {
+      "legacyAlias": "deterministic_sequence",
+      "kernelId": "pipeline",
+      "compositionModifiers": ["modifier:deterministic"]
+    },
+    {
+      "legacyAlias": "evaluator_optimizer",
+      "kernelId": "generator_validator",
+      "compositionModifiers": ["modifier:bounded_feedback_revision"]
+    },
+    {
+      "legacyAlias": "multi_lens_review",
+      "kernelId": "fan_out_fan_in",
+      "compositionModifiers": ["modifier:distinct_review_lenses"]
+    },
+    {
+      "legacyAlias": "panel_quorum",
+      "kernelId": "fan_out_fan_in",
+      "compositionModifiers": ["modifier:quorum"]
+    },
+    {
+      "legacyAlias": "qualified_assurance_chain",
+      "kernelId": "pipeline",
+      "compositionModifiers": ["modifier:nested_fan_out_fan_in"]
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-pattern-execution-record-v2.schema.json",
+  "title": "Workflow Pattern Execution Record V2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "recordRef",
+    "objective",
+    "pattern",
+    "executionStrategy",
+    "responsibilityBindings",
+    "executionUnits",
+    "handoffs",
+    "outputAccounting",
+    "lifecycle",
+    "validation",
+    "deliveryResolution",
+    "settlement"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-pattern-execution-record/v2" },
+    "schemaVersion": { "const": 2 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "recordRef": { "$ref": "#/$defs/ref" },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "objectiveRevision", "phaseRef", "phaseRevision"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "phaseRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernelId", "registryRef", "configSchemaRef", "semanticValidatorId", "config"],
+      "properties": {
+        "kernelId": { "$ref": "#/$defs/ref" },
+        "registryRef": { "$ref": "#/$defs/ref" },
+        "configSchemaRef": { "$ref": "#/$defs/ref" },
+        "semanticValidatorId": { "$ref": "#/$defs/ref" },
+        "config": { "type": "object" },
+        "compositionModifiers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "executionStrategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolution",
+        "registryRef",
+        "strategyId",
+        "executionSurfaceCategory",
+        "evidenceSchemaRef",
+        "capabilityEvidenceRefs",
+        "budget",
+        "evidence"
+      ],
+      "properties": {
+        "resolution": { "enum": ["selected", "require_context"] },
+        "registryRef": { "$ref": "#/$defs/ref" },
+        "strategyId": { "type": ["string", "null"] },
+        "executionSurfaceCategory": { "type": ["string", "null"] },
+        "evidenceSchemaRef": { "type": ["string", "null"] },
+        "capabilityEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "budget": { "type": ["object", "null"] },
+        "evidence": { "type": ["object", "null"] },
+        "missingContext": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "responsibilityBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileRef", "sourceKind", "assignments"],
+      "properties": {
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "sourceKind": { "enum": ["registered", "dynamic", "third_party"] },
+        "assignments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slotId", "responsibilityClass", "assigneeRefs"],
+            "properties": {
+              "slotId": { "$ref": "#/$defs/ref" },
+              "responsibilityClass": { "$ref": "#/$defs/ref" },
+              "assigneeRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        }
+      }
+    },
+    "executionUnits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unitRef",
+          "unitKind",
+          "slotId",
+          "inputRefs",
+          "declaredOutputRefs",
+          "state",
+          "strategyEvidenceRefs"
+        ],
+        "properties": {
+          "unitRef": { "$ref": "#/$defs/ref" },
+          "unitKind": {
+            "enum": ["stage", "lane", "route", "attempt", "task", "subtree", "synthesis"]
+          },
+          "slotId": { "$ref": "#/$defs/ref" },
+          "inputRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+          "declaredOutputRefs": { "$ref": "#/$defs/refs" },
+          "state": { "enum": ["pending", "active", "completed", "classified"] },
+          "strategyEvidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          }
+        }
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["handoffRef", "fromUnitRef", "toUnitRef", "payloadRefs", "state"],
+        "properties": {
+          "handoffRef": { "$ref": "#/$defs/ref" },
+          "fromUnitRef": { "$ref": "#/$defs/ref" },
+          "toUnitRef": { "$ref": "#/$defs/ref" },
+          "payloadRefs": { "$ref": "#/$defs/refs" },
+          "state": { "enum": ["acknowledged", "rejected", "blocked"] }
+        }
+      }
+    },
+    "outputAccounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyId", "entries", "complete"],
+      "properties": {
+        "policyId": { "$ref": "#/$defs/ref" },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["outputRef", "state"],
+            "properties": {
+              "outputRef": { "$ref": "#/$defs/ref" },
+              "state": {
+                "enum": [
+                  "present",
+                  "rejected",
+                  "deferred",
+                  "blocked",
+                  "failed",
+                  "unresolved",
+                  "undispatched",
+                  "cancelled"
+                ]
+              },
+              "presentEvidenceRef": { "$ref": "#/$defs/ref" },
+              "classificationRef": { "$ref": "#/$defs/ref" }
+            }
+          }
+        },
+        "complete": { "type": "boolean" }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "activated", "completed", "accepted", "converged"],
+      "properties": {
+        "selected": { "$ref": "#/$defs/lifecycleState" },
+        "activated": { "$ref": "#/$defs/lifecycleState" },
+        "completed": { "$ref": "#/$defs/lifecycleState" },
+        "accepted": { "$ref": "#/$defs/lifecycleState" },
+        "converged": { "$ref": "#/$defs/lifecycleState" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validatorRef", "candidateRefs", "decision", "decisionEvidenceRefs"],
+      "properties": {
+        "validatorRef": { "$ref": "#/$defs/ref" },
+        "candidateRefs": { "$ref": "#/$defs/refs" },
+        "decision": { "enum": ["pending", "accepted", "rejected", "blocked"] },
+        "decisionEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "deliveryResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registryRef",
+        "adapterId",
+        "resolvedParentChain",
+        "executionSurfaceCategory",
+        "candidateRefs",
+        "disposition"
+      ],
+      "properties": {
+        "registryRef": { "$ref": "#/$defs/ref" },
+        "adapterId": { "$ref": "#/$defs/ref" },
+        "resolvedParentChain": { "$ref": "#/$defs/refs" },
+        "executionSurfaceCategory": { "$ref": "#/$defs/ref" },
+        "candidateRefs": { "$ref": "#/$defs/refs" },
+        "disposition": { "enum": ["pending", "ready", "delivered", "blocked"] }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resources", "overall"],
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["resourceRef", "kind", "disposition", "evidenceRef"],
+            "properties": {
+              "resourceRef": { "$ref": "#/$defs/ref" },
+              "kind": { "$ref": "#/$defs/ref" },
+              "disposition": { "enum": ["settled", "retained", "unknown"] },
+              "evidenceRef": { "$ref": "#/$defs/ref" }
+            }
+          }
+        },
+        "overall": { "enum": ["settled", "retained", "unknown"] }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRecordRef", "sourceRecordDigest", "migrationId"],
+      "properties": {
+        "sourceRecordRef": { "$ref": "#/$defs/ref" },
+        "sourceRecordDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "migrationId": { "const": "workflow-pattern-v1-to-v2/v1" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "lifecycleState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_reached",
+            "selected",
+            "activated",
+            "completed",
+            "accepted",
+            "converged",
+            "blocked",
+            "failed"
+          ]
+        },
+        "evidenceRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+      }
+    }
+  }
+}

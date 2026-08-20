@@ -1,0 +1,133 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:generator_validator",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:generator_validator",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "generator_validator",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/pattern-configs.schema.json#/$defs/generator_validator",
+    "semanticValidatorId": "kernel.generator_validator/v1",
+    "config": {
+      "criteriaRef": "criteria:generator-validator:v2",
+      "maxRevisions": 2,
+      "unchangedFingerprintPolicy": "replan"
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyId": "strategy.local.coordinator/v1",
+    "executionSurfaceCategory": "local_coordinator",
+    "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "budget": {
+      "maxExecutionUnits": 16,
+      "maxConcurrentUnits": 1,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "commandReceiptRefs": ["receipt:local-command"],
+      "outputDigestRefs": ["digest:local-output"]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:generator_validator/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "generator",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:generator"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      },
+      {
+        "slotId": "delivery_owner",
+        "responsibilityClass": "integration",
+        "assigneeRefs": ["responsibility:delivery_owner"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "attempt:1",
+      "unitKind": "attempt",
+      "slotId": "generator",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:attempt:1"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    }
+  ],
+  "handoffs": [],
+  "outputAccounting": {
+    "policyId": "accounting.generator_validator/v1",
+    "entries": [
+      {
+        "outputRef": "output:attempt:1",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:attempt:1"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": ["output:attempt:1"],
+    "decision": "pending",
+    "decisionEvidenceRefs": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "adapterId": "delivery.generator_validator.v2",
+    "resolvedParentChain": ["delivery.generator_validator.v2"],
+    "executionSurfaceCategory": "local_coordinator",
+    "candidateRefs": ["output:attempt:1"],
+    "disposition": "pending"
+  },
+  "settlement": {
+    "resources": [
+      {
+        "resourceRef": "resource:attempt:1",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:attempt:1"
+      }
+    ],
+    "overall": "settled"
+  }
+}

@@ -13,9 +13,10 @@ without changing its selection, authority, or delivery semantics.
 
 - accepted pre-route candidate or validated dynamic-loop blueprint and digest;
 - effective execution envelope, objective/phase revision, resolved assignments,
-  exact outputs, claims, budgets, capability/lifecycle probe, and delivery handoff;
-- one prompt-contract ref and role-scoped Knowledge Projection per materially
-  distinct model-backed consumer or stage;
+  exact outputs, claims, budgets, selected execution strategy and evidence, and
+  registry-resolved delivery handoff;
+- one prompt-contract ref and role-scoped Knowledge Projection only for each
+  materially distinct model-backed consumer or stage;
 - independent validation and resource-settlement contracts.
 
 ## Workflow
@@ -23,10 +24,11 @@ without changing its selection, authority, or delivery semantics.
 1. Read [the execution protocol](references/execution-protocol.md).
 2. Reject stale, missing, conflicting, aliased, unbounded, or unknown inputs and
    return to pre-route resolution without dispatching equivalent work.
-3. Materialize pattern-specific activation evidence and bounded waves.
-4. Record each handoff's intent, Task acknowledgement, output delivery,
-   `worker_done` acceptance, Dispatch closure, and resource disposition
-   separately.
+3. Resolve the kernel descriptor, responsibility profile, execution strategy,
+   and delivery adapter parent chain from their registries.
+4. Materialize generic execution units and handoffs. Validate provider receipts
+   only through the selected strategy evidence schema; local deterministic work
+   requires no prompt, worker, Task, or Dispatch receipt.
 5. Synthesize every required output losslessly. Preserve accepted, rejected,
    deferred, blocked, failed, unresolved, missing, and dissenting evidence.
 6. Keep `selected`, `activated`, `completed`, `accepted`, and `converged`
@@ -48,6 +50,9 @@ without changing its selection, authority, or delivery semantics.
 
 ## Output
 
-Return a `workflow-pattern-execution-record/v1` reference, checker findings,
+Return a `workflow-pattern-execution-record/v2` reference, checker findings,
 explicit lifecycle states, validation and delivery handoffs, unsettled
 resources, and the exact next owner/action.
+
+Read v1 only for compatibility. Use the deterministic v1-to-v2 migrator and
+retain `require_context` when the historical record cannot prove a strategy.

@@ -1,0 +1,74 @@
+# Workflow Pattern Registry Contract
+
+## Purpose
+
+This report-only package separates four responsibilities:
+
+- `workflow-pattern-kernels.json` owns the closed six-pattern canonical kernel
+  set and every descriptor needed to select, configure, validate, account for,
+  and teach a kernel;
+- `execution-strategies.json` federates provider/context adapters without
+  turning them into patterns;
+- `responsibility-profiles.json` resolves reusable, dynamic, or third-party
+  assignments against kernel-owned responsibility slots; and
+- `delivery-adapters.json` resolves canonical delivery semantics and checked
+  context extensions by parent chain.
+
+All records have `authorityEffect: none`. Registration, schema validity, or
+execution compatibility grants no phase, capability, authority, validation,
+acceptance, delivery, integration, or settlement effect. Strategy and delivery
+extensions may add evidence or strengthen constraints; they cannot weaken the
+kernel invariants listed in `protectedInvariants`.
+
+The six kernels are a closed owner-reviewed set for this framework revision.
+They are not the global set of every workflow, provider, transport, model, or
+context strategy. `moderated_debate` demonstrates a context delivery extension
+over `generator_validator`; it is not a seventh kernel.
+
+## Role Separation
+
+Kernel owners define pattern invariants and responsibility slots. Strategy
+owners define execution-surface evidence and budgets. Responsibility-profile
+owners bind assignees at runtime or in reusable packages. Delivery-adapter
+owners define candidate handoff semantics. None may assume the validation,
+acceptance, integration, settlement, or authority owned elsewhere.
+
+## Governance
+
+Registry schemas and the semantic checker own local structural consistency.
+The six-mode route owns mode and kernel selection; workflow-pattern execution
+owns v2 record validation; runtimes own actual capabilities and effects.
+
+## Guardrails
+
+- Reject unknown kernels, provider-as-pattern identities, unresolved refs,
+  parent cycles, kernel/surface mismatch, and invariant weakening.
+- Resolve registered, dynamic, and third-party responsibility profiles without
+  editing a kernel descriptor.
+- Keep this package report-only until a separate promotion decision accepts
+  stronger control.
+
+## Guaranteed Local References
+
+- `registries/workflow-pattern-kernels.json`
+- `registries/execution-strategies.json`
+- `registries/responsibility-profiles.json`
+- `registries/delivery-adapters.json`
+- `schemas/`
+- `scripts/check_workflow_pattern_registries.cjs`
+
+## Discovered Evidence
+
+Current runtime capabilities, strategy availability, responsibility
+assignments, provider receipts, candidate validation, acceptance, delivery, and
+resource settlement are discovered per execution and are not guaranteed by
+registration.
+
+## Validation
+
+Run:
+
+```sh
+node artifacts/loop-architecture/package/workflow-pattern-registry-contract/scripts/check_workflow_pattern_registries.cjs --pretty
+node --test artifacts/loop-architecture/package/workflow-pattern-registry-contract/scripts/test_workflow_pattern_registries.cjs
+```

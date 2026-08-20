@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution-strategy-evidence.schema.json",
+  "$defs": {
+    "local_coordinator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commandReceiptRefs", "outputDigestRefs"],
+      "properties": {
+        "commandReceiptRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "outputDigestRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "codex_subagent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delegationReceiptRefs", "resultReceiptRefs", "settlementReceiptRefs"],
+      "properties": {
+        "delegationReceiptRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "resultReceiptRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "settlementReceiptRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "orca_orchestration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskAcknowledgementRefs",
+        "deliveryReceiptRefs",
+        "dispatchClosureRefs",
+        "resourceDispositionRefs"
+      ],
+      "properties": {
+        "taskAcknowledgementRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deliveryReceiptRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dispatchClosureRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "resourceDispositionRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

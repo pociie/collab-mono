@@ -257,32 +257,26 @@
   "patternProfiles": [
     {
       "patternId": "pipeline",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/pipeline.example.json",
       "selectionSignal": "Ordered outputs become later inputs."
     },
     {
       "patternId": "fan_out_fan_in",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/fan-out-fan-in.example.json",
       "selectionSignal": "Static independent lanes share one immutable input and require lossless fan-in."
     },
     {
       "patternId": "expert_pool",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/expert-pool.example.json",
       "selectionSignal": "One capability-specific specialist must be selected from alternatives."
     },
     {
       "patternId": "generator_validator",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/generator-validator.example.json",
       "selectionSignal": "A bounded candidate is produced, independently checked, and revised or stopped."
     },
     {
       "patternId": "supervisor",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/supervisor.example.json",
       "selectionSignal": "Assignments must change from runtime observations within finite caps."
     },
     {
       "patternId": "hierarchical_delegation",
-      "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/hierarchical-delegation.example.json",
       "selectionSignal": "Real nested ownership requires local synthesis at each level."
     }
   ]

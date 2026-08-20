@@ -1,0 +1,133 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:expert_pool",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:expert_pool",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "expert_pool",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/pattern-configs.schema.json#/$defs/expert_pool",
+    "semanticValidatorId": "kernel.expert_pool/v1",
+    "config": {
+      "candidateCapabilities": ["capability:schema", "capability:migration"],
+      "selectedCapability": "capability:schema",
+      "fallbackPolicy": "require_context"
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyId": "strategy.local.coordinator/v1",
+    "executionSurfaceCategory": "local_coordinator",
+    "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "budget": {
+      "maxExecutionUnits": 16,
+      "maxConcurrentUnits": 1,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "commandReceiptRefs": ["receipt:local-command"],
+      "outputDigestRefs": ["digest:local-output"]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:expert_pool/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "router",
+        "responsibilityClass": "routing",
+        "assigneeRefs": ["responsibility:router"]
+      },
+      {
+        "slotId": "specialist",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:specialist"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "route:selected-specialist",
+      "unitKind": "route",
+      "slotId": "specialist",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:route:selected-specialist"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    }
+  ],
+  "handoffs": [],
+  "outputAccounting": {
+    "policyId": "accounting.expert_pool/v1",
+    "entries": [
+      {
+        "outputRef": "output:route:selected-specialist",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:route:selected-specialist"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": ["output:route:selected-specialist"],
+    "decision": "pending",
+    "decisionEvidenceRefs": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "adapterId": "delivery.expert_pool.v2",
+    "resolvedParentChain": ["delivery.expert_pool.v2"],
+    "executionSurfaceCategory": "local_coordinator",
+    "candidateRefs": ["output:route:selected-specialist"],
+    "disposition": "pending"
+  },
+  "settlement": {
+    "resources": [
+      {
+        "resourceRef": "resource:route:selected-specialist",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:route:selected-specialist"
+      }
+    ],
+    "overall": "settled"
+  }
+}

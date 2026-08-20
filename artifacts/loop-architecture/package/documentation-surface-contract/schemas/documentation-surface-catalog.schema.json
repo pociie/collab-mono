@@ -31,7 +31,13 @@
         "coverageIndexRef",
         "coverageIndexDigest",
         "patternVocabularyRef",
-        "patternVocabularyDigest"
+        "patternVocabularyDigest",
+        "kernelRegistryRef",
+        "kernelRegistryDigest",
+        "strategyRegistryRef",
+        "strategyRegistryDigest",
+        "deliveryRegistryRef",
+        "deliveryRegistryDigest"
       ],
       "properties": {
         "registryRef": { "$ref": "#/$defs/artifactRef" },
@@ -39,7 +45,13 @@
         "coverageIndexRef": { "$ref": "#/$defs/artifactRef" },
         "coverageIndexDigest": { "$ref": "#/$defs/digest" },
         "patternVocabularyRef": { "$ref": "#/$defs/artifactRef" },
-        "patternVocabularyDigest": { "$ref": "#/$defs/digest" }
+        "patternVocabularyDigest": { "$ref": "#/$defs/digest" },
+        "kernelRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "kernelRegistryDigest": { "$ref": "#/$defs/digest" },
+        "strategyRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "strategyRegistryDigest": { "$ref": "#/$defs/digest" },
+        "deliveryRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "deliveryRegistryDigest": { "$ref": "#/$defs/digest" }
       }
     },
     "surfaces": {

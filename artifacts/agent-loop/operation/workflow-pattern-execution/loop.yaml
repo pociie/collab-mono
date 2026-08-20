@@ -14,12 +14,15 @@ entrypoint:
 fixedAgents: []
 
 governance:
+  workflowPatternKernelRegistryRef: artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json
+  executionStrategyRegistryRef: artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json
+  responsibilityProfileRegistryRef: artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/responsibility-profiles.json
   canonicalPatternVocabularyRef: artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json
   preRouteRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
   routingPolicyRef: artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json
   promptEngineeringContractRef: artifacts/loop-architecture/package/prompt-engineering-contract/README.md
   promptQualityKnowledgeRef: knowledge:ai:prompt-design-quality-engineering
-  deliveryAdapterRegistryRef: artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json
+  deliveryAdapterRegistryRef: artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json
   controlStrength: report_only
   authorityEffect: none
 
@@ -39,7 +42,7 @@ agentComposition:
       activation: dynamic
       authorityMode: coordination_only
       outcomeContract: selected-workflow-pattern-operated-with-bounded-evidence
-      outputContract: workflow-pattern-execution-record/v1
+      outputContract: workflow-pattern-execution-record/v2
       decisionScopes:
         [activation_readiness, bounded_waves, handoff_routing, lossless_synthesis, recovery_routing]
       nonAuthority:
@@ -144,6 +147,9 @@ executionPolicy:
   independentValidationRequired: true
   deliveryAfterValidationOnly: true
   fixedAgentBindingsForbidden: true
+  responsibilityProfileSources: [registered, dynamic, third_party]
+  executionStrategyResolutionRequired: true
+  providerIdentityAsPatternForbidden: true
 
 promptQuality:
   contractRef: artifacts/loop-architecture/package/prompt-engineering-contract/README.md

@@ -1,0 +1,103 @@
+# Workflow Pattern Extensibility V2 Implementation And Migration Plan
+
+Status: active implementation contract for the artifact-only slice based on
+commit `161460d6e618afbcedf447a9b9faf8b00c98167d`.
+
+This plan records the independently reviewed redesign selected by task
+`task_31e974398841`. It is execution guidance, not runtime state, review
+acceptance, integration authority, or settlement evidence.
+
+## Routing Decision
+
+The six-mode routing catalog selects `loop`: the slice has one bounded writer,
+local artifact mutation, a multi-phase temporal shape, explicit checkpoints,
+and finite validation/rollback. The execution pattern is `pipeline` because
+registry, record/executor, migration, projection, and validation outputs are
+ordered dependencies. The coordinator's wider operation may be
+`orchestration`; that does not turn provider identity or this one-owner slice
+into a workflow pattern.
+
+Unknowns are preserved: independent review acceptance and downstream consumer
+migration remain outside this worker's authority. Material changes to scope,
+effect, contribution shape, capability, lifecycle readiness, or acceptance
+criteria require re-routing.
+
+## Review Findings Incorporated
+
+- The six existing patterns are the closed owner-reviewed canonical kernel set,
+  not an exhaustive set of provider or context strategies.
+- Pattern metadata and canonical examples need one machine-readable owner.
+- Provider/runtime operation belongs in a separately federated execution
+  strategy registry.
+- Version 1 over-requires worker/prompt receipts and conflates generic execution
+  units with a particular orchestration surface.
+- Delivery adapters need checked parent extension instead of a hard-coded
+  pattern-to-adapter map.
+- Dynamic-loop legacy aliases currently cannot always resolve to executable
+  canonical kernels.
+- Responsibility roles need reusable slot metadata and late-bound profiles.
+- Canonical teaching examples must not inherit fan-out interruption, resume, or
+  output-accounting semantics across unrelated patterns.
+- Documentation projections must derive protocol/example truth from registries;
+  editorial overrides may only add keyed prose.
+
+## Scope And Compatibility
+
+Owned scope is `artifacts/**`, excluding `artifacts/knowledge/**`. Version 1
+schema, examples, and reader remain readable and are explicitly
+compatibility-only. New execution uses v2; deterministic migration preserves a
+source ref/digest and returns `require_context` when the source cannot prove an
+execution strategy. Public pattern IDs stay stable.
+
+No Git remote, PR, provider, runtime, worktree metadata, tracked prompt body,
+private reasoning, transcript, secret, or mutable runtime handle is in scope.
+
+## Phases
+
+| Order | Phase                               | Contract                                                                                      | Completion evidence                                                   | Downstream status |
+| ----- | ----------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------- |
+| 1     | Registry foundation                 | [10-registry-foundation.md](phases/10-registry-foundation.md)                                 | kernel, strategy, delivery, and responsibility registries validate    | selected          |
+| 2     | V2 execution and migration          | [20-v2-execution-and-migration.md](phases/20-v2-execution-and-migration.md)                   | v2 dispatch, executor, examples, and deterministic migration validate | pending phase 1   |
+| 3     | Dynamic and documentation alignment | [30-dynamic-and-documentation-alignment.md](phases/30-dynamic-and-documentation-alignment.md) | aliases resolve and generated views are drift-free                    | pending phase 2   |
+| 4     | Validation and handoff              | [40-validation-and-handoff.md](phases/40-validation-and-handoff.md)                           | focused checks, fitness, diff check, and artifact-only commit         | pending phase 3   |
+
+Mutable phase advancement is not recorded here. Worker completion cannot imply
+phase acceptance, integration, or convergence.
+
+## Acceptance Tests
+
+- Registry schema plus semantic checks cover all six kernels and all strategy,
+  responsibility, and delivery refs.
+- Positive and negative tests reject unknown kernels/parents, cycles, adapter
+  mismatch, invariant weakening, provider-as-pattern, unresolvable profiles,
+  and invalid provider evidence.
+- Every canonical kernel has a v2 example checked through version dispatch.
+- A deterministic local pipeline validates without prompt or worker receipts.
+- Blocked/classified accounting validates without fabricated present output.
+- `moderated_debate` extends `generator_validator` and executes through the v2
+  executor without framework code changes.
+- V1 fixtures remain readable and migration is deterministic and source-bound.
+- Dynamic blueprints resolve legacy aliases to kernels plus modifiers.
+- Generated pattern and execution-strategy views have no source drift.
+- Focused checks, loop registry/link checks, `git diff --check`, and
+  `npm run fitness` pass or report exact unrelated baseline failures.
+
+## Rollback
+
+Rollback is removal of the v2 registries, v2 record/executor/migrator, generated
+v2 views, and dynamic resolution additions, followed by restoration of the
+v1-dispatch wrapper. V1 files remain unchanged enough to keep their original
+reader and fixtures available throughout rollback. A failed invariant or
+untranslatable blueprint stops the slice; it is not bypassed with an alias or
+provider-specific pattern.
+
+## Downstream Migration Ledger
+
+| Consumer                           | Status             | Compatibility / next action                                                         |
+| ---------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
+| v1 execution fixtures              | compatibility-only | readable; migrate on write                                                          |
+| new execution records              | selected           | emit v2 from kernel and strategy registries                                         |
+| dynamic-loop blueprint v1          | selected           | resolve legacy aliases; retain blueprint version                                    |
+| session-slice delivery v1 registry | compatible         | v2 resolver consumes a new extensible registry without mutating the historical file |
+| documentation surface catalog      | selected           | project kernel and strategy truth from registries                                   |
+| external/provider runtimes         | not activated      | adapters must supply strategy evidence; no effect in this slice                     |

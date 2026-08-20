@@ -1,0 +1,198 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:fan_out_fan_in",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:fan_out_fan_in",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "fan_out_fan_in",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/pattern-configs.schema.json#/$defs/fan_out_fan_in",
+    "semanticValidatorId": "kernel.fan_out_fan_in/v1",
+    "config": {
+      "lanes": ["lane:correctness", "lane:compatibility"],
+      "aggregationRule": "all_required",
+      "concurrencyCap": 2
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyId": "strategy.orca.orchestration/v1",
+    "executionSurfaceCategory": "orchestration_runtime",
+    "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "budget": {
+      "maxExecutionUnits": 64,
+      "maxConcurrentUnits": 16,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "taskAcknowledgementRefs": ["receipt:task-ack"],
+      "deliveryReceiptRefs": ["receipt:delivery"],
+      "dispatchClosureRefs": ["receipt:dispatch-close"],
+      "resourceDispositionRefs": ["receipt:resource-settlement"]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:fan_out_fan_in/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "lane_owner",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:lane_owner:1", "responsibility:lane_owner:2"]
+      },
+      {
+        "slotId": "fan_in_owner",
+        "responsibilityClass": "synthesis",
+        "assigneeRefs": ["responsibility:fan_in_owner"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "lane:correctness",
+      "unitKind": "lane",
+      "slotId": "lane_owner",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:lane:correctness"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "lane:compatibility",
+      "unitKind": "lane",
+      "slotId": "lane_owner",
+      "inputRefs": ["output:lane:correctness"],
+      "declaredOutputRefs": ["output:lane:compatibility"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "synthesis:fan-in",
+      "unitKind": "synthesis",
+      "slotId": "fan_in_owner",
+      "inputRefs": ["output:lane:compatibility"],
+      "declaredOutputRefs": ["output:synthesis:fan-in"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:1",
+      "fromUnitRef": "lane:correctness",
+      "toUnitRef": "lane:compatibility",
+      "payloadRefs": ["output:lane:correctness"],
+      "state": "acknowledged"
+    },
+    {
+      "handoffRef": "handoff:2",
+      "fromUnitRef": "lane:compatibility",
+      "toUnitRef": "synthesis:fan-in",
+      "payloadRefs": ["output:lane:compatibility"],
+      "state": "acknowledged"
+    }
+  ],
+  "outputAccounting": {
+    "policyId": "accounting.fan_out_fan_in/v1",
+    "entries": [
+      {
+        "outputRef": "output:lane:correctness",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:lane:correctness"
+      },
+      {
+        "outputRef": "output:lane:compatibility",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:lane:compatibility"
+      },
+      {
+        "outputRef": "output:synthesis:fan-in",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:synthesis:fan-in"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": [
+      "output:lane:correctness",
+      "output:lane:compatibility",
+      "output:synthesis:fan-in"
+    ],
+    "decision": "pending",
+    "decisionEvidenceRefs": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "adapterId": "delivery.fan_out_fan_in.v2",
+    "resolvedParentChain": ["delivery.fan_out_fan_in.v2"],
+    "executionSurfaceCategory": "orchestration_runtime",
+    "candidateRefs": [
+      "output:lane:correctness",
+      "output:lane:compatibility",
+      "output:synthesis:fan-in"
+    ],
+    "disposition": "pending"
+  },
+  "settlement": {
+    "resources": [
+      {
+        "resourceRef": "resource:lane:correctness",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:lane:correctness"
+      },
+      {
+        "resourceRef": "resource:lane:compatibility",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:lane:compatibility"
+      },
+      {
+        "resourceRef": "resource:synthesis:fan-in",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:synthesis:fan-in"
+      }
+    ],
+    "overall": "settled"
+  }
+}

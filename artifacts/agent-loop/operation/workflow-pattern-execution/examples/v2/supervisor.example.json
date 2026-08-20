@@ -1,0 +1,199 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:supervisor",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:supervisor",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "supervisor",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/pattern-configs.schema.json#/$defs/supervisor",
+    "semanticValidatorId": "kernel.supervisor/v1",
+    "config": {
+      "assignmentRuleRef": "rule:runtime-gap-discovery",
+      "workerCap": 2,
+      "taskCap": 3,
+      "interruptionPolicy": "freeze_dynamic_task_set"
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyId": "strategy.orca.orchestration/v1",
+    "executionSurfaceCategory": "orchestration_runtime",
+    "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "budget": {
+      "maxExecutionUnits": 64,
+      "maxConcurrentUnits": 16,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "taskAcknowledgementRefs": ["receipt:task-ack"],
+      "deliveryReceiptRefs": ["receipt:delivery"],
+      "dispatchClosureRefs": ["receipt:dispatch-close"],
+      "resourceDispositionRefs": ["receipt:resource-settlement"]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:supervisor/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "supervisor",
+        "responsibilityClass": "coordination",
+        "assigneeRefs": ["responsibility:supervisor"]
+      },
+      {
+        "slotId": "worker",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:worker"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "task:discovered-1",
+      "unitKind": "task",
+      "slotId": "worker",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:task:discovered-1"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "task:discovered-2",
+      "unitKind": "task",
+      "slotId": "worker",
+      "inputRefs": ["output:task:discovered-1"],
+      "declaredOutputRefs": ["output:task:discovered-2"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "synthesis:supervisor",
+      "unitKind": "synthesis",
+      "slotId": "supervisor",
+      "inputRefs": ["output:task:discovered-2"],
+      "declaredOutputRefs": ["output:synthesis:supervisor"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:1",
+      "fromUnitRef": "task:discovered-1",
+      "toUnitRef": "task:discovered-2",
+      "payloadRefs": ["output:task:discovered-1"],
+      "state": "acknowledged"
+    },
+    {
+      "handoffRef": "handoff:2",
+      "fromUnitRef": "task:discovered-2",
+      "toUnitRef": "synthesis:supervisor",
+      "payloadRefs": ["output:task:discovered-2"],
+      "state": "acknowledged"
+    }
+  ],
+  "outputAccounting": {
+    "policyId": "accounting.supervisor/v1",
+    "entries": [
+      {
+        "outputRef": "output:task:discovered-1",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:task:discovered-1"
+      },
+      {
+        "outputRef": "output:task:discovered-2",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:task:discovered-2"
+      },
+      {
+        "outputRef": "output:synthesis:supervisor",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:synthesis:supervisor"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": [
+      "output:task:discovered-1",
+      "output:task:discovered-2",
+      "output:synthesis:supervisor"
+    ],
+    "decision": "pending",
+    "decisionEvidenceRefs": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "adapterId": "delivery.supervisor.v2",
+    "resolvedParentChain": ["delivery.supervisor.v2"],
+    "executionSurfaceCategory": "orchestration_runtime",
+    "candidateRefs": [
+      "output:task:discovered-1",
+      "output:task:discovered-2",
+      "output:synthesis:supervisor"
+    ],
+    "disposition": "pending"
+  },
+  "settlement": {
+    "resources": [
+      {
+        "resourceRef": "resource:task:discovered-1",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:discovered-1"
+      },
+      {
+        "resourceRef": "resource:task:discovered-2",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:discovered-2"
+      },
+      {
+        "resourceRef": "resource:synthesis:supervisor",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:synthesis:supervisor"
+      }
+    ],
+    "overall": "settled"
+  }
+}

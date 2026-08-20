@@ -5,7 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const { checkBlueprint, computedDigest } = require('./check_dynamic_loop_blueprint.cjs');
+const {
+  checkBlueprint,
+  computedDigest,
+  resolvePatternStack,
+} = require('./check_dynamic_loop_blueprint.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const EXAMPLE = path.join(PACKAGE, 'examples/dynamic-loop-blueprint.example.json');
@@ -32,6 +36,22 @@ function redigest(blueprint) {
 
 test('valid example is accepted', () => {
   assert.deepEqual(checkBlueprint(loadJson(EXAMPLE)), []);
+});
+
+test('legacy aliases resolve to canonical kernels plus modifiers', () => {
+  const resolved = resolvePatternStack(['deterministic_sequence', 'evaluator_optimizer']);
+  assert.deepEqual(
+    resolved.map(item => item.kernelId),
+    ['pipeline', 'generator_validator'],
+  );
+  assert.ok(resolved.every(item => item.compositionModifiers.length > 0));
+});
+
+test('unknown aliases make a blueprint untranslatable', () => {
+  const blueprint = loadJson(EXAMPLE);
+  blueprint.patternStack.push('orca_provider_pattern');
+  redigest(blueprint);
+  assert.ok(checkBlueprint(blueprint).some(item => item.id === 'untranslatable_pattern_stack'));
 });
 
 for (const fixtureName of ['invalid-covered-loop.patch.json', 'invalid-cycle.patch.json']) {

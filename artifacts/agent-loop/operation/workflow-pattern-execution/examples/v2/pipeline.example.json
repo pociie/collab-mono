@@ -1,0 +1,187 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:pipeline",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:pipeline",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "pipeline",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/pattern-configs.schema.json#/$defs/pipeline",
+    "semanticValidatorId": "kernel.pipeline/v1",
+    "config": {
+      "stages": ["stage:collect", "stage:transform", "stage:publish"],
+      "stopPolicy": "stop_at_first_invalid_stage"
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyId": "strategy.local.coordinator/v1",
+    "executionSurfaceCategory": "local_coordinator",
+    "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "budget": {
+      "maxExecutionUnits": 16,
+      "maxConcurrentUnits": 1,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "commandReceiptRefs": ["receipt:local-command"],
+      "outputDigestRefs": ["digest:local-output"]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:pipeline/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "stage_owner",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:stage_owner"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      },
+      {
+        "slotId": "delivery_owner",
+        "responsibilityClass": "integration",
+        "assigneeRefs": ["responsibility:delivery_owner"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "stage:collect",
+      "unitKind": "stage",
+      "slotId": "stage_owner",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:stage:collect"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "stage:transform",
+      "unitKind": "stage",
+      "slotId": "stage_owner",
+      "inputRefs": ["output:stage:collect"],
+      "declaredOutputRefs": ["output:stage:transform"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    },
+    {
+      "unitRef": "stage:publish",
+      "unitKind": "stage",
+      "slotId": "stage_owner",
+      "inputRefs": ["output:stage:transform"],
+      "declaredOutputRefs": ["output:stage:publish"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"]
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:1",
+      "fromUnitRef": "stage:collect",
+      "toUnitRef": "stage:transform",
+      "payloadRefs": ["output:stage:collect"],
+      "state": "acknowledged"
+    },
+    {
+      "handoffRef": "handoff:2",
+      "fromUnitRef": "stage:transform",
+      "toUnitRef": "stage:publish",
+      "payloadRefs": ["output:stage:transform"],
+      "state": "acknowledged"
+    }
+  ],
+  "outputAccounting": {
+    "policyId": "accounting.pipeline/v1",
+    "entries": [
+      {
+        "outputRef": "output:stage:collect",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:stage:collect"
+      },
+      {
+        "outputRef": "output:stage:transform",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:stage:transform"
+      },
+      {
+        "outputRef": "output:stage:publish",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:stage:publish"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": ["output:stage:collect", "output:stage:transform", "output:stage:publish"],
+    "decision": "pending",
+    "decisionEvidenceRefs": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "adapterId": "delivery.pipeline.v2",
+    "resolvedParentChain": ["delivery.pipeline.v2"],
+    "executionSurfaceCategory": "local_coordinator",
+    "candidateRefs": ["output:stage:collect", "output:stage:transform", "output:stage:publish"],
+    "disposition": "pending"
+  },
+  "settlement": {
+    "resources": [
+      {
+        "resourceRef": "resource:stage:collect",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:stage:collect"
+      },
+      {
+        "resourceRef": "resource:stage:transform",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:stage:transform"
+      },
+      {
+        "resourceRef": "resource:stage:publish",
+        "kind": "execution_unit",
+        "disposition": "settled",
+        "evidenceRef": "settlement:stage:publish"
+      }
+    ],
+    "overall": "settled"
+  }
+}

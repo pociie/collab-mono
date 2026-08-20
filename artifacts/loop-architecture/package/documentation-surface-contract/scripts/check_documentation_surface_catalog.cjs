@@ -138,8 +138,8 @@ function catalogFindings(record) {
   }
   const expectedPatterns = new Set(
     JSON.parse(
-      fs.readFileSync(path.resolve(ROOT, record.bindings.patternVocabularyRef), 'utf8'),
-    ).patterns.map(pattern => pattern.id),
+      fs.readFileSync(path.resolve(ROOT, record.bindings.kernelRegistryRef), 'utf8'),
+    ).kernels.map(pattern => pattern.kernelId),
   );
   const actualPatterns = new Set(
     record.patternRepresentation.profiles.map(profile => profile.patternId),

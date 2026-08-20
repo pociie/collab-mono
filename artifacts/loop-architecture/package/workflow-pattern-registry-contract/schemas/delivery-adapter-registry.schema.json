@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "delivery-adapter-registry.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "protectedInvariants",
+    "adapters"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-delivery-adapter-registry/v2" },
+    "schemaVersion": { "const": 2 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "protectedInvariants": { "$ref": "#/$defs/strings" },
+    "adapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/adapter" } }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapterId",
+        "kernelId",
+        "parentAdapterId",
+        "executionSurfaceCategory",
+        "aggregationRule",
+        "interruptionPolicy",
+        "resumePolicy",
+        "preservesInvariants"
+      ],
+      "properties": {
+        "adapterId": { "type": "string", "pattern": "^delivery\\." },
+        "kernelId": { "type": "string", "minLength": 1 },
+        "parentAdapterId": { "type": ["string", "null"] },
+        "executionSurfaceCategory": {
+          "enum": ["any", "local_coordinator", "delegated_subagent", "orchestration_runtime"]
+        },
+        "aggregationRule": { "type": "string", "minLength": 1 },
+        "interruptionPolicy": { "type": "string", "minLength": 1 },
+        "resumePolicy": { "type": "string", "minLength": 1 },
+        "preservesInvariants": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "responsibility-profile-registry.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "resolutionSources",
+    "profiles"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-responsibility-profile-registry/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "resolutionSources": { "type": "array", "const": ["registered", "dynamic", "third_party"] },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profileId", "sourceKind", "kernelId", "bindings"],
+        "properties": {
+          "profileId": { "type": "string", "minLength": 1 },
+          "sourceKind": { "enum": ["registered", "dynamic", "third_party"] },
+          "kernelId": { "type": "string", "minLength": 1 },
+          "bindings": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["slotId", "assigneeRefs"],
+              "properties": {
+                "slotId": { "type": "string", "minLength": 1 },
+                "assigneeRefs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

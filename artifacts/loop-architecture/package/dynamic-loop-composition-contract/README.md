@@ -12,6 +12,13 @@ reusable agents and optional dynamic-agent blueprints, narrowed authority,
 worktree placement, material instruction contracts, independent validation,
 termination bounds, expiry, and promotion disposition.
 
+Version 1 `patternStack` values resolve through the compatibility-only
+`vocabularies/pattern-alias-resolution.json`. Canonical IDs pass through
+unchanged; historical aliases resolve to one canonical kernel plus explicit
+composition modifiers. An unknown alias or target fails validation, so no
+validated blueprint remains untranslatable to workflow-pattern execution.
+Provider and execution-strategy identities are never aliases or kernels.
+
 ## Lifecycle
 
 1. Resolve the active objective, phase, risk, outputs, authority, and current

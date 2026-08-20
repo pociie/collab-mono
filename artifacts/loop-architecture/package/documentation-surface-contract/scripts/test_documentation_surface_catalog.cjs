@@ -73,6 +73,21 @@ test('all canonical patterns require representation', () => {
   assert(ids(record).includes('pattern_representation_gap'));
 });
 
+test('editorial pattern overrides do not duplicate registry-owned truth', () => {
+  const overrides = JSON.parse(
+    fs.readFileSync(
+      path.resolve(
+        ROOT,
+        'artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json',
+      ),
+      'utf8',
+    ),
+  );
+  for (const profile of overrides.patternProfiles) {
+    assert.deepEqual(Object.keys(profile).sort(), ['patternId', 'selectionSignal']);
+  }
+});
+
 test('unsealed catalog mutation is rejected', () => {
   const record = clone(load());
   record.surfaces[0].title = 'mutated';

@@ -20,7 +20,7 @@
 
 - None declared.
 
-## `operating` (109)
+## `operating` (110)
 
 - [design-editor-governance-structure.md](../../agent-loop/design/design-editor/design-editor-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) — `execution_package_entry`, `owner_contract`
@@ -127,6 +127,7 @@
 - [Work Execution Binding Contract](../package/work-execution-binding-contract/README.md) — `contract_entry`, `owner_contract`
 - [Work History, Checkpoint, And Recovery Contract](../package/work-history-checkpoint-recovery-contract.md) — `contract_entry`, `owner_contract`
 - [Work Objective Change Contract](../package/work-objective-change-contract/README.md) — `contract_entry`, `owner_contract`
+- [Workflow Pattern Registry Contract](../package/workflow-pattern-registry-contract/README.md) — `contract_entry`, `owner_contract`
 - [Workspace Memory Operation Contract](../package/workspace-memory-operation-contract/README.md) — `contract_entry`, `owner_contract`
 - [Worktree Lifecycle And Recovery Contract](../package/worktree-lifecycle-recovery-contract.md) — `contract_entry`, `owner_contract`
 - [Loop Architecture Start Here](../README.md) — `navigation_entry`, `routing`, default context

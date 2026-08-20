@@ -21,7 +21,7 @@ Choose one intent. Each route names one entry owner, optional next contracts, an
 ## Current Lifecycle Projection
 
 - `candidate`: 11
-- `operating`: 109
+- `operating`: 110
 
 Candidate means reviewable metadata, not acceptance or integration readiness.
 
@@ -30,4 +30,5 @@ Candidate means reviewable metadata, not acceptance or integration readiness.
 - [By intent](./by-intent.md)
 - [By lifecycle](./by-lifecycle.md)
 - [By workflow pattern](./by-pattern.md)
+- [By execution strategy](./by-execution-strategy.md)
 - [Exhaustive compatibility registry](./loop-artifact-index.md)

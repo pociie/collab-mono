@@ -1,0 +1,135 @@
+{
+  "kind": "workflow-delivery-adapter-registry/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "protectedInvariants": [
+    "authority_non_effect",
+    "validation_independence",
+    "acceptance_separation",
+    "state_conditional_output_accounting",
+    "delivery_identity",
+    "resource_settlement"
+  ],
+  "adapters": [
+    {
+      "adapterId": "delivery.pipeline.v2",
+      "kernelId": "pipeline",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "ordered_terminal",
+      "interruptionPolicy": "checkpoint_completed_prefix",
+      "resumePolicy": "earliest_invalidated_stage",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.fan_out_fan_in.v2",
+      "kernelId": "fan_out_fan_in",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "all_required",
+      "interruptionPolicy": "freeze_received_and_missing_lane_state",
+      "resumePolicy": "retry_invalid_lanes_then_replay_fan_in",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.expert_pool.v2",
+      "kernelId": "expert_pool",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "selected_route",
+      "interruptionPolicy": "preserve_route_and_fallback",
+      "resumePolicy": "smallest_invalid_route_scope",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.generator_validator.v2",
+      "kernelId": "generator_validator",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "validator_accepts",
+      "interruptionPolicy": "checkpoint_revision_budget_and_decision",
+      "resumePolicy": "latest_accepted_base_and_feedback",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.supervisor.v2",
+      "kernelId": "supervisor",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "supervisor_synthesis",
+      "interruptionPolicy": "freeze_dynamic_task_set",
+      "resumePolicy": "recover_tasks_then_replay_synthesis",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.hierarchical_delegation.v2",
+      "kernelId": "hierarchical_delegation",
+      "parentAdapterId": null,
+      "executionSurfaceCategory": "any",
+      "aggregationRule": "subtree_then_parent",
+      "interruptionPolicy": "checkpoint_subtree_chain",
+      "resumePolicy": "smallest_invalid_subtree_then_ancestors",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.context.moderated_debate.v1",
+      "kernelId": "generator_validator",
+      "parentAdapterId": "delivery.generator_validator.v2",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "aggregationRule": "moderator_validates_bounded_debate",
+      "interruptionPolicy": "checkpoint_round_budget_and_dissent",
+      "resumePolicy": "latest_validated_claim_set_and_dissent",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    }
+  ]
+}

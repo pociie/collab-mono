@@ -5,11 +5,17 @@
   "authorityEffect": "none",
   "bindings": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:70e3823c2dde0198a5332e189beba70204d83820c66932943aa33b5fed44bc66",
+    "registryDigest": "sha256:09f7c32e353d32a919af68e6445765dc7a415686b6eaf5089246e5a36dc5873b",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
     "coverageIndexDigest": "sha256:d873d75b282af4f5819b3d0ac7158cdd978fe1ce4675f026e8b24be88b89e84b",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
-    "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc"
+    "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
+    "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
+    "kernelRegistryDigest": "sha256:0702c2703a58fb72546a3e5d4f07cb4c821d34ea379f1964eef694632a11cc4e",
+    "strategyRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
+    "strategyRegistryDigest": "sha256:aa1270fe4a4fd78a3ca4b6dc69433698dbe5b003104452d3ced821565d2ce6b6",
+    "deliveryRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
+    "deliveryRegistryDigest": "sha256:5c2a8a0bf7894fadb100c7bd9ed6938523ac0ff633c20edf0f627fd1a3f2b8eb"
   },
   "surfaces": [
     {
@@ -1357,6 +1363,18 @@
       "primaryDomainId": "work_coordination_and_phase_control"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/README.md",
+      "title": "Workflow Pattern Registry Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "architecture_language_and_boundaries"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/workspace-memory-operation-contract/README.md",
       "title": "Workspace Memory Operation Contract",
       "registered": true,
@@ -1586,39 +1604,39 @@
     "profiles": [
       {
         "patternId": "pipeline",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/pipeline.example.json",
-        "selectionSignal": "Ordered outputs become later inputs.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json",
+        "selectionSignal": "Ordered outputs become later inputs."
       },
       {
         "patternId": "fan_out_fan_in",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/fan-out-fan-in.example.json",
-        "selectionSignal": "Static independent lanes share one immutable input and require lossless fan-in.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json",
+        "selectionSignal": "Static independent lanes share one immutable input and require lossless fan-in."
       },
       {
         "patternId": "expert_pool",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/expert-pool.example.json",
-        "selectionSignal": "One capability-specific specialist must be selected from alternatives.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/expert-pool.example.json",
+        "selectionSignal": "One capability-specific specialist must be selected from alternatives."
       },
       {
         "patternId": "generator_validator",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/generator-validator.example.json",
-        "selectionSignal": "A bounded candidate is produced, independently checked, and revised or stopped.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/generator-validator.example.json",
+        "selectionSignal": "A bounded candidate is produced, independently checked, and revised or stopped."
       },
       {
         "patternId": "supervisor",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/supervisor.example.json",
-        "selectionSignal": "Assignments must change from runtime observations within finite caps.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json",
+        "selectionSignal": "Assignments must change from runtime observations within finite caps."
       },
       {
         "patternId": "hierarchical_delegation",
-        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/hierarchical-delegation.example.json",
-        "selectionSignal": "Real nested ownership requires local synthesis at each level.",
-        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md"
+        "protocolRef": "artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/references/execution-protocol.md",
+        "exampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/hierarchical-delegation.example.json",
+        "selectionSignal": "Real nested ownership requires local synthesis at each level."
       }
     ]
   },
@@ -1633,6 +1651,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:2552a7bda5fb2bf52ba9ada1b9008ef307820ac495282b6c9b02fd808342bbc7"
+    "digest": "sha256:b8b3e1ac09f5e14c89aa884007d87d2804778d8f2bbef94b16cf8120f5922b8d"
   }
 }

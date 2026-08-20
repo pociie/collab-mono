@@ -62,14 +62,18 @@ Generated views:
 
 - `artifacts/loop-architecture/registry/start-here.md`;
 - `artifacts/loop-architecture/registry/by-intent.md`;
-- `artifacts/loop-architecture/registry/by-lifecycle.md`; and
-- `artifacts/loop-architecture/registry/by-pattern.md`.
+- `artifacts/loop-architecture/registry/by-lifecycle.md`;
+- `artifacts/loop-architecture/registry/by-pattern.md`; and
+- `artifacts/loop-architecture/registry/by-execution-strategy.md`.
 
 ## Pattern Representation Boundary
 
-The catalog requires one human-discoverable checked example for every pattern
-owned by the canonical vocabulary. This is representation parity, not a
-recommendation to activate every pattern.
+The catalog derives every canonical pattern descriptor and checked v2 example
+from the kernel registry. It derives strategy rows and the context-extension
+boundary from the strategy and delivery registries. Editorial overrides may
+add selection prose keyed by kernel ID; they cannot duplicate ownership,
+example, protocol, lifecycle, accounting, or adapter truth. Representation
+parity is not a recommendation to activate every pattern or strategy.
 
 Common workflow documentation uses aggregation, synthesis, result, and output
 reconciliation. `fan-in` remains the topology-specific term for

@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const Ajv2020 = require('ajv/dist/2020').default;
+const { checkRecordV2, reportForV2 } = require('./check_workflow_pattern_execution_record_v2.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
@@ -1395,7 +1396,7 @@ function semanticFindings(record) {
   return findings;
 }
 
-function checkRecord(record) {
+function checkRecordV1(record) {
   return [...schemaFindings(record), ...semanticFindings(record)].sort((left, right) =>
     `${left.pointer}:${left.id}:${left.reason}`.localeCompare(
       `${right.pointer}:${right.id}:${right.reason}`,
@@ -1403,8 +1404,8 @@ function checkRecord(record) {
   );
 }
 
-function reportFor(file, record) {
-  const findings = checkRecord(record);
+function reportForV1(file, record) {
+  const findings = checkRecordV1(record);
   return {
     kind: 'workflow-pattern-execution-check-report/v1',
     status: 'report_only',
@@ -1414,6 +1415,16 @@ function reportFor(file, record) {
     patternId: record.pattern?.patternId || null,
     findings,
   };
+}
+
+function checkRecord(record) {
+  if (record?.kind === 'workflow-pattern-execution-record/v2') return checkRecordV2(record);
+  return checkRecordV1(record);
+}
+
+function reportFor(file, record) {
+  if (record?.kind === 'workflow-pattern-execution-record/v2') return reportForV2(file, record);
+  return reportForV1(file, record);
 }
 
 function main(argv) {
@@ -1430,6 +1441,10 @@ function main(argv) {
   const file = path.resolve(positional[0]);
   const record = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (digestOnly) {
+    if (record.kind === 'workflow-pattern-execution-record/v2') {
+      process.stderr.write('--digest-only is a v1 compatibility operation\n');
+      return 2;
+    }
     process.stdout.write(`${computedDigest(record)}\n`);
     return 0;
   }
@@ -1445,6 +1460,8 @@ module.exports = {
   DELIVERY_ADAPTERS,
   catalogFindings,
   checkRecord,
+  checkRecordV1,
   computedDigest,
   reportFor,
+  reportForV1,
 };

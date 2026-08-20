@@ -11,7 +11,17 @@ The package supports exactly the canonical `pipeline`, `fan_out_fan_in`,
 `expert_pool`, `generator_validator`, `supervisor`, and
 `hierarchical_delegation` identifiers. It imports that vocabulary from the
 [phase pattern selection vocabulary](../../../loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json)
-and creates no aliases.
+through the machine-readable
+[kernel registry](../../../loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json).
+The set is the closed owner-reviewed kernel set for this framework revision,
+not a global catalog of provider or context strategies.
+
+Version 2 is the active writing contract. It separates pattern configuration,
+execution strategy/evidence, late-bound responsibility slots, generic execution
+units and handoffs, state-conditional output accounting, lifecycle, validation,
+delivery resolution, and settlement. The v1 schema, reader, and fixtures remain
+compatibility-only; deterministic migration retains the source ref/digest and
+returns `require_context` when strategy proof is absent.
 
 `status` is `report_only` and `authorityEffect` is `none`. A valid record proves
 declared structure and local invariants only. It never activates a worker,
@@ -25,9 +35,13 @@ artifacts/agent-loop/operation/workflow-pattern-execution/
   workflow-pattern-execution-governance-structure.md
   loop.yaml
   schemas/workflow-pattern-execution-record.schema.json
+  schemas/workflow-pattern-execution-record-v2.schema.json
   examples/README.md
   examples/<canonical-pattern>.example.json
   scripts/check_workflow_pattern_execution_record.cjs
+  scripts/check_workflow_pattern_execution_record_v2.cjs
+  scripts/execute_workflow_pattern_v2.cjs
+  scripts/migrate_workflow_pattern_execution_v1_to_v2.cjs
   scripts/test_check_workflow_pattern_execution_record.cjs
   skill/execute-workflow-pattern/
     SKILL.md
@@ -127,9 +141,17 @@ delivery.
 | synthesis owner                | lossless classification and dissent retention                                        | rewrite lane evidence or infer acceptance              |
 | integration owner              | accepted handoff and scoped integration                                              | validation or acceptance of an unvalidated output      |
 
-The loop manifest keeps `fixedAgents` empty. Runtime bindings are conditional
-and revision-bound; a profile name is not assignment, capability, authority,
-or execution evidence.
+The loop manifest keeps `fixedAgents` empty. Kernels own reusable responsibility
+classes, cardinality, and separation constraints, while assignments resolve
+late through registered, dynamic, or third-party profiles. Runtime bindings are
+conditional and revision-bound; a profile name is not assignment, capability,
+authority, or execution evidence.
+
+Execution strategies are separately federated and namespaced. A strategy binds
+an execution-surface category, supported kernels, capability/evidence schemas,
+budgets, and pre-activation fallback. It may add evidence but cannot weaken
+pattern invariants, authority, validation, acceptance, delivery identity, or
+settlement. Provider identity is strategy metadata, never a pattern.
 
 ## Pattern Contracts
 

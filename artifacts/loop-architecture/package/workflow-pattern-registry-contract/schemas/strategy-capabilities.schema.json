@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "strategy-capabilities.schema.json",
+  "$defs": {
+    "local_coordinator": {
+      "type": "object",
+      "required": ["workspaceRead", "artifactWrite", "commandExecute"],
+      "properties": {
+        "workspaceRead": { "const": true },
+        "artifactWrite": { "const": true },
+        "commandExecute": { "const": true }
+      }
+    },
+    "delegated_subagent": {
+      "type": "object",
+      "required": ["delegate", "resultDelivery", "settlement"],
+      "properties": {
+        "delegate": { "const": true },
+        "resultDelivery": { "const": true },
+        "settlement": { "const": true }
+      }
+    },
+    "orchestration_runtime": {
+      "type": "object",
+      "required": [
+        "taskDispatch",
+        "workerAcknowledgement",
+        "completionDelivery",
+        "resourceSettlement"
+      ],
+      "properties": {
+        "taskDispatch": { "const": true },
+        "workerAcknowledgement": { "const": true },
+        "completionDelivery": { "const": true },
+        "resourceSettlement": { "const": true }
+      }
+    }
+  }
+}
