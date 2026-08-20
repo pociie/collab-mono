@@ -31,6 +31,29 @@ Version 1 preserves these owners:
 Inverting the Markdown registry into a generated view requires a separate
 migration, owner acceptance, rollback, and compatibility decision.
 
+## Role Separation
+
+Source owners maintain their authoritative metadata and responsibilities; the
+catalog builder composes those sources; the checker validates projection shape
+and drift; and documentation consumers choose a route without changing source
+authority. Editorial overrides may narrow presentation but do not become a
+second owner for registry, lifecycle, pattern, or strategy facts.
+
+## Guaranteed Local References And Discovered Evidence
+
+The schemas, overrides, generated catalog, builders, checkers, tests, and
+generated views listed by this package are guaranteed local references.
+Current plan state, review findings, research, runtime availability, assignment
+receipts, and candidate acceptance are discovered evidence; they remain
+explicitly routed surfaces rather than guaranteed default context.
+
+## Governance And Guardrail Separation
+
+Context Documentation Governance and each source registry retain normative
+governance. This package's build and check scripts are report-only guardrails
+for projection parity, linkable surfaces, metadata constraints, and generated
+drift; they do not publish, accept, select, or execute documentation content.
+
 ## Progressive Disclosure
 
 | Tier                         | Purpose                                                                      | Typical roles                         |

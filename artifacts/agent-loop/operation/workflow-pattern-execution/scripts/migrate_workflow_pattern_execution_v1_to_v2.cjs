@@ -56,6 +56,7 @@ function configFor(patternId, pattern) {
   if (patternId === 'pipeline')
     return {
       stages: pattern.stages.map(item => item.stageRef),
+      terminalOutputRef: pattern.terminalOutputRef,
       stopPolicy: 'stop_at_first_invalid_stage',
     };
   if (patternId === 'fan_out_fan_in')
@@ -231,6 +232,28 @@ function handoffsFor(patternId, units) {
         state: 'acknowledged',
       }));
   }
+  if (patternId === 'supervisor') {
+    const synthesis = units.find(unit => unit.unitKind === 'synthesis');
+    return units
+      .filter(unit => unit.unitKind === 'task')
+      .map((unit, index) => ({
+        handoffRef: `handoff:migrated:task:${index + 1}:to-synthesis`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: synthesis.unitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
+  }
+  if (patternId === 'hierarchical_delegation')
+    return units
+      .filter(unit => unit.parentUnitRef !== null)
+      .map((unit, index) => ({
+        handoffRef: `handoff:migrated:subtree:${index + 1}:to-parent`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: unit.parentUnitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
   return [];
 }
 function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
@@ -252,7 +275,25 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
     if (!assignment.assigneeRefs.length)
       assignment.assigneeRefs = [`responsibility:require-context:${assignment.slotId}`];
   const executionUnits = unitsFor(record, kernel.kernelId);
+  const offsets = new Map();
+  for (const unit of executionUnits) {
+    const assignees = assignments.find(item => item.slotId === unit.slotId).assigneeRefs;
+    const offset = offsets.get(unit.slotId) || 0;
+    unit.assigneeRef = assignees[offset % assignees.length];
+    offsets.set(unit.slotId, offset + 1);
+  }
   const outputs = executionUnits.flatMap(unit => unit.declaredOutputRefs);
+  const declaredResources = (record.settlement.resources || []).map(item => ({
+    resourceRef: item.resourceRef,
+    kind: item.kind,
+    ownerRef: item.ownerRef,
+    expectedDisposition: item.disposition,
+  }));
+  const resourceUniverseRef = `${record.patternExecutionRef}:resource-universe:v1`;
+  const resourceUniverseDigest = `sha256:${crypto
+    .createHash('sha256')
+    .update(JSON.stringify(declaredResources))
+    .digest('hex')}`;
   return {
     kind: 'workflow-pattern-execution-record/v2',
     schemaVersion: 2,
@@ -317,7 +358,14 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       criteriaRef: record.validation.criteriaRef,
       criteriaRevision: null,
       decision: 'pending',
-      decisionEvidenceRefs: [],
+      independentFromRefs: [
+        ...new Set(
+          assignments
+            .filter(item => item.slotId !== 'validator')
+            .flatMap(item => item.assigneeRefs),
+        ),
+      ],
+      decisionEvidence: [],
     },
     deliveryResolution: {
       registryRef: DELIVERY_REGISTRY_REF,
@@ -325,10 +373,18 @@ function migrateV1ToV2(record, sourceRecordRef, records = registries()) {
       resolvedParentChain: [kernel.baselineDeliveryAdapterId],
       executionSurfaceCategory: 'unresolved',
       candidateRefs: record.validation.outputRefs,
+      candidateDigest: record.validation.candidateDigest,
       disposition: 'pending',
     },
+    declaredResourceUniverse: {
+      universeRef: resourceUniverseRef,
+      bindingRef: `${sourceRecordRef}#/settlement/resources`,
+      universeDigest: resourceUniverseDigest,
+      resources: declaredResources,
+    },
     settlement: {
-      declaredResourceRefs: (record.settlement.resources || []).map(item => item.resourceRef),
+      resourceUniverseRef,
+      resourceUniverseDigest,
       resources: (record.settlement.resources || []).map(item => ({
         resourceRef: item.resourceRef,
         kind: item.kind,

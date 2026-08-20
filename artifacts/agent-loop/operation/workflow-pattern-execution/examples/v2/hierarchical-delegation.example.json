@@ -42,10 +42,38 @@
       "maxRetries": 2
     },
     "evidence": {
-      "taskAcknowledgementRefs": ["receipt:task-ack"],
-      "deliveryReceiptRefs": ["receipt:delivery"],
-      "dispatchClosureRefs": ["receipt:dispatch-close"],
-      "resourceDispositionRefs": ["receipt:resource-settlement"]
+      "unitReceipts": [
+        {
+          "unitRef": "subtree:child",
+          "ownerRef": "responsibility:child_lead",
+          "taskRef": "task:subtree:child",
+          "dispatchRef": "dispatch:subtree:child",
+          "workerRef": "worker:subtree:child",
+          "terminalRef": "terminal:subtree:child",
+          "claimRefs": ["claim:subtree:child"],
+          "taskAcknowledgementRef": "receipt:subtree:child:task-acknowledged",
+          "outputDeliveryRef": "receipt:subtree:child:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:subtree:child:worker-done-accepted",
+          "dispatchClosureRef": "receipt:subtree:child:dispatch-closed",
+          "terminalDispositionRef": "receipt:subtree:child:terminal-disposed",
+          "claimDispositionRefs": ["receipt:subtree:child:claim-disposed"]
+        },
+        {
+          "unitRef": "subtree:root",
+          "ownerRef": "responsibility:parent_lead",
+          "taskRef": "task:subtree:root",
+          "dispatchRef": "dispatch:subtree:root",
+          "workerRef": "worker:subtree:root",
+          "terminalRef": "terminal:subtree:root",
+          "claimRefs": ["claim:subtree:root"],
+          "taskAcknowledgementRef": "receipt:subtree:root:task-acknowledged",
+          "outputDeliveryRef": "receipt:subtree:root:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:subtree:root:worker-done-accepted",
+          "dispatchClosureRef": "receipt:subtree:root:dispatch-closed",
+          "terminalDispositionRef": "receipt:subtree:root:terminal-disposed",
+          "claimDispositionRefs": ["receipt:subtree:root:claim-disposed"]
+        }
+      ]
     }
   },
   "responsibilityBindings": {
@@ -80,7 +108,8 @@
       "strategyEvidenceRefs": ["evidence:strategy"],
       "parentUnitRef": "subtree:root",
       "depth": 2,
-      "subareaRef": "subarea:child"
+      "subareaRef": "subarea:child",
+      "assigneeRef": "responsibility:child_lead"
     },
     {
       "unitRef": "subtree:root",
@@ -92,12 +121,13 @@
       "strategyEvidenceRefs": ["evidence:strategy"],
       "parentUnitRef": null,
       "depth": 1,
-      "subareaRef": "subarea:root"
+      "subareaRef": "subarea:root",
+      "assigneeRef": "responsibility:parent_lead"
     }
   ],
   "handoffs": [
     {
-      "handoffRef": "handoff:1",
+      "handoffRef": "handoff:subtree:1:to-parent",
       "fromUnitRef": "subtree:child",
       "toUnitRef": "subtree:root",
       "payloadRefs": ["output:subtree:child"],
@@ -144,37 +174,163 @@
   },
   "validation": {
     "validatorRef": "responsibility:validator",
-    "candidateRefs": ["output:subtree:child", "output:subtree:root"],
-    "candidateDigest": "sha256:3a4b38b6dd1d1d84619ccd0e55eb9c9d6909bcb48ab0135934ea7d59f5553ac0",
+    "candidateRefs": ["output:subtree:root"],
+    "candidateDigest": "sha256:23ac43c339addc8e7efde17f6531f07a239cd70ad758257ec03b17acfa38b3ca",
     "criteriaRef": "criteria:hierarchical_delegation",
     "criteriaRevision": "criteria-revision:hierarchical_delegation:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": ["responsibility:parent_lead", "responsibility:child_lead"],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
     "adapterId": "delivery.hierarchical_delegation.v2",
     "resolvedParentChain": ["delivery.hierarchical_delegation.v2"],
     "executionSurfaceCategory": "orchestration_runtime",
-    "candidateRefs": ["output:subtree:child", "output:subtree:root"],
+    "candidateRefs": ["output:subtree:root"],
+    "candidateDigest": "sha256:23ac43c339addc8e7efde17f6531f07a239cd70ad758257ec03b17acfa38b3ca",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": ["resource:subtree:child", "resource:subtree:root"],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:hierarchical_delegation:v1",
+    "bindingRef": "resource-inventory-binding:hierarchical_delegation:v1",
+    "universeDigest": "sha256:fc7c89b7c151faa68264f47ac0e4d9541266a0709f61b6c9250e1d816c95752c",
     "resources": [
       {
-        "resourceRef": "resource:subtree:child",
-        "kind": "execution_unit",
+        "resourceRef": "task:subtree:child",
+        "kind": "task",
         "ownerRef": "responsibility:child_lead",
-        "disposition": "settled",
-        "evidenceRef": "settlement:subtree:child"
+        "expectedDisposition": "settled"
       },
       {
-        "resourceRef": "resource:subtree:root",
-        "kind": "execution_unit",
+        "resourceRef": "dispatch:subtree:child",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:child_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:subtree:child",
+        "kind": "worker",
+        "ownerRef": "responsibility:child_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:subtree:child",
+        "kind": "terminal",
+        "ownerRef": "responsibility:child_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:subtree:child",
+        "kind": "claim",
+        "ownerRef": "responsibility:child_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "task:subtree:root",
+        "kind": "task",
+        "ownerRef": "responsibility:parent_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:subtree:root",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:parent_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:subtree:root",
+        "kind": "worker",
+        "ownerRef": "responsibility:parent_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:subtree:root",
+        "kind": "terminal",
+        "ownerRef": "responsibility:parent_lead",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:subtree:root",
+        "kind": "claim",
+        "ownerRef": "responsibility:parent_lead",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:hierarchical_delegation:v1",
+    "resourceUniverseDigest": "sha256:fc7c89b7c151faa68264f47ac0e4d9541266a0709f61b6c9250e1d816c95752c",
+    "resources": [
+      {
+        "resourceRef": "task:subtree:child",
+        "kind": "task",
+        "ownerRef": "responsibility:child_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:subtree:child"
+      },
+      {
+        "resourceRef": "dispatch:subtree:child",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:child_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:subtree:child"
+      },
+      {
+        "resourceRef": "worker:subtree:child",
+        "kind": "worker",
+        "ownerRef": "responsibility:child_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:subtree:child"
+      },
+      {
+        "resourceRef": "terminal:subtree:child",
+        "kind": "terminal",
+        "ownerRef": "responsibility:child_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:subtree:child"
+      },
+      {
+        "resourceRef": "claim:subtree:child",
+        "kind": "claim",
+        "ownerRef": "responsibility:child_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:subtree:child"
+      },
+      {
+        "resourceRef": "task:subtree:root",
+        "kind": "task",
         "ownerRef": "responsibility:parent_lead",
         "disposition": "settled",
-        "evidenceRef": "settlement:subtree:root"
+        "evidenceRef": "settlement:task:subtree:root"
+      },
+      {
+        "resourceRef": "dispatch:subtree:root",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:parent_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:subtree:root"
+      },
+      {
+        "resourceRef": "worker:subtree:root",
+        "kind": "worker",
+        "ownerRef": "responsibility:parent_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:subtree:root"
+      },
+      {
+        "resourceRef": "terminal:subtree:root",
+        "kind": "terminal",
+        "ownerRef": "responsibility:parent_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:subtree:root"
+      },
+      {
+        "resourceRef": "claim:subtree:root",
+        "kind": "claim",
+        "ownerRef": "responsibility:parent_lead",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:subtree:root"
       }
     ],
     "overall": "settled"

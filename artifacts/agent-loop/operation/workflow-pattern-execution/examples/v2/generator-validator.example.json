@@ -79,7 +79,8 @@
       "fingerprintRef": "fingerprint:attempt:1",
       "criteriaRevision": "criteria-revision:generator_validator:v1",
       "validatorDecision": "pending",
-      "validatorEvidenceRefs": []
+      "validatorEvidenceRefs": [],
+      "assigneeRef": "responsibility:generator"
     }
   ],
   "handoffs": [],
@@ -120,10 +121,11 @@
     "validatorRef": "responsibility:validator",
     "candidateRefs": ["output:attempt:1"],
     "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
-    "criteriaRef": "criteria:generator_validator",
+    "criteriaRef": "criteria:generator-validator:v2",
     "criteriaRevision": "criteria-revision:generator_validator:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": ["responsibility:generator", "responsibility:delivery_owner"],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
@@ -131,17 +133,45 @@
     "resolvedParentChain": ["delivery.generator_validator.v2"],
     "executionSurfaceCategory": "local_coordinator",
     "candidateRefs": ["output:attempt:1"],
+    "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": ["resource:attempt:1"],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:generator_validator:v1",
+    "bindingRef": "resource-inventory-binding:generator_validator:v1",
+    "universeDigest": "sha256:316dd20cd2edaeb03a90a10ab27a84d06e9c9a0d8ef704c0b86ec58e87bc6fb7",
     "resources": [
       {
-        "resourceRef": "resource:attempt:1",
-        "kind": "execution_unit",
+        "resourceRef": "process:attempt:1",
+        "kind": "process",
+        "ownerRef": "responsibility:generator",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:attempt:1",
+        "kind": "claim",
+        "ownerRef": "responsibility:generator",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:generator_validator:v1",
+    "resourceUniverseDigest": "sha256:316dd20cd2edaeb03a90a10ab27a84d06e9c9a0d8ef704c0b86ec58e87bc6fb7",
+    "resources": [
+      {
+        "resourceRef": "process:attempt:1",
+        "kind": "process",
         "ownerRef": "responsibility:generator",
         "disposition": "settled",
-        "evidenceRef": "settlement:attempt:1"
+        "evidenceRef": "settlement:process:attempt:1"
+      },
+      {
+        "resourceRef": "claim:attempt:1",
+        "kind": "claim",
+        "ownerRef": "responsibility:generator",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:attempt:1"
       }
     ],
     "overall": "settled"

@@ -41,10 +41,23 @@
       "maxRetries": 2
     },
     "evidence": {
-      "taskAcknowledgementRefs": ["receipt:task-ack"],
-      "deliveryReceiptRefs": ["receipt:delivery"],
-      "dispatchClosureRefs": ["receipt:dispatch-close"],
-      "resourceDispositionRefs": ["receipt:resource-settlement"]
+      "unitReceipts": [
+        {
+          "unitRef": "attempt:1",
+          "ownerRef": "responsibility:bounded-debaters",
+          "taskRef": "task:attempt:1",
+          "dispatchRef": "dispatch:attempt:1",
+          "workerRef": "worker:attempt:1",
+          "terminalRef": "terminal:attempt:1",
+          "claimRefs": ["claim:attempt:1"],
+          "taskAcknowledgementRef": "receipt:attempt:1:task-acknowledged",
+          "outputDeliveryRef": "receipt:attempt:1:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:attempt:1:worker-done-accepted",
+          "dispatchClosureRef": "receipt:attempt:1:dispatch-closed",
+          "terminalDispositionRef": "receipt:attempt:1:terminal-disposed",
+          "claimDispositionRefs": ["receipt:attempt:1:claim-disposed"]
+        }
+      ]
     }
   },
   "responsibilityBindings": {
@@ -82,7 +95,8 @@
       "fingerprintRef": "fingerprint:attempt:1",
       "criteriaRevision": "criteria-revision:generator_validator:v1",
       "validatorDecision": "pending",
-      "validatorEvidenceRefs": []
+      "validatorEvidenceRefs": [],
+      "assigneeRef": "responsibility:bounded-debaters"
     }
   ],
   "handoffs": [],
@@ -123,10 +137,11 @@
     "validatorRef": "responsibility:moderator-validator",
     "candidateRefs": ["output:attempt:1"],
     "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
-    "criteriaRef": "criteria:generator_validator",
+    "criteriaRef": "criteria:generator-validator:v2",
     "criteriaRevision": "criteria-revision:generator_validator:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": ["responsibility:bounded-debaters", "responsibility:integration-owner"],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
@@ -137,17 +152,84 @@
     ],
     "executionSurfaceCategory": "orchestration_runtime",
     "candidateRefs": ["output:attempt:1"],
+    "candidateDigest": "sha256:d64cdac4fd10f3b612b853e05b453858a7e64eee7e36fec546b47f17da6a4f70",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": ["resource:attempt:1"],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:moderated_debate:v1",
+    "bindingRef": "resource-inventory-binding:moderated_debate:v1",
+    "universeDigest": "sha256:90bad3aaef7b92a0c932393ea95628023bcbb0d42424ccc0bc15664333608d36",
     "resources": [
       {
-        "resourceRef": "resource:attempt:1",
-        "kind": "execution_unit",
+        "resourceRef": "task:attempt:1",
+        "kind": "task",
+        "ownerRef": "responsibility:bounded-debaters",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:attempt:1",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:bounded-debaters",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:attempt:1",
+        "kind": "worker",
+        "ownerRef": "responsibility:bounded-debaters",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:attempt:1",
+        "kind": "terminal",
+        "ownerRef": "responsibility:bounded-debaters",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:attempt:1",
+        "kind": "claim",
+        "ownerRef": "responsibility:bounded-debaters",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:moderated_debate:v1",
+    "resourceUniverseDigest": "sha256:90bad3aaef7b92a0c932393ea95628023bcbb0d42424ccc0bc15664333608d36",
+    "resources": [
+      {
+        "resourceRef": "task:attempt:1",
+        "kind": "task",
         "ownerRef": "responsibility:bounded-debaters",
         "disposition": "settled",
-        "evidenceRef": "settlement:attempt:1"
+        "evidenceRef": "settlement:task:attempt:1"
+      },
+      {
+        "resourceRef": "dispatch:attempt:1",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:bounded-debaters",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:attempt:1"
+      },
+      {
+        "resourceRef": "worker:attempt:1",
+        "kind": "worker",
+        "ownerRef": "responsibility:bounded-debaters",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:attempt:1"
+      },
+      {
+        "resourceRef": "terminal:attempt:1",
+        "kind": "terminal",
+        "ownerRef": "responsibility:bounded-debaters",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:attempt:1"
+      },
+      {
+        "resourceRef": "claim:attempt:1",
+        "kind": "claim",
+        "ownerRef": "responsibility:bounded-debaters",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:attempt:1"
       }
     ],
     "overall": "settled"

@@ -49,36 +49,55 @@
     "orca_orchestration": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "taskAcknowledgementRefs",
-        "deliveryReceiptRefs",
-        "dispatchClosureRefs",
-        "resourceDispositionRefs"
-      ],
+      "required": ["unitReceipts"],
       "properties": {
-        "taskAcknowledgementRefs": {
+        "unitReceipts": {
           "type": "array",
           "minItems": 1,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "deliveryReceiptRefs": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "dispatchClosureRefs": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "resourceDispositionRefs": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unitRef",
+              "ownerRef",
+              "taskRef",
+              "dispatchRef",
+              "workerRef",
+              "terminalRef",
+              "claimRefs",
+              "taskAcknowledgementRef",
+              "outputDeliveryRef",
+              "workerDoneAcceptanceRef",
+              "dispatchClosureRef",
+              "terminalDispositionRef",
+              "claimDispositionRefs"
+            ],
+            "properties": {
+              "unitRef": { "type": "string", "minLength": 1 },
+              "ownerRef": { "type": "string", "minLength": 1 },
+              "taskRef": { "type": "string", "minLength": 1 },
+              "dispatchRef": { "type": "string", "minLength": 1 },
+              "workerRef": { "type": "string", "minLength": 1 },
+              "terminalRef": { "type": "string", "minLength": 1 },
+              "claimRefs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "taskAcknowledgementRef": { "type": "string", "minLength": 1 },
+              "outputDeliveryRef": { "type": "string", "minLength": 1 },
+              "workerDoneAcceptanceRef": { "type": "string", "minLength": 1 },
+              "dispatchClosureRef": { "type": "string", "minLength": 1 },
+              "terminalDispositionRef": { "type": "string", "minLength": 1 },
+              "claimDispositionRefs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
         }
       }
     }

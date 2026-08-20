@@ -16,7 +16,8 @@ NODE_PATH=<existing-node-modules> node --test \
   artifacts/agent-loop/operation/workflow-pattern-execution/scripts/test_workflow_pattern_execution_v2.cjs \
   artifacts/agent-loop/operation/workflow-pattern-execution/scripts/test_check_workflow_pattern_execution_record.cjs \
   artifacts/loop-architecture/package/workflow-pattern-registry-contract/scripts/test_workflow_pattern_registries.cjs \
-  artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/test_check_dynamic_loop_blueprint.cjs
+  artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/test_check_dynamic_loop_blueprint.cjs \
+  artifacts/loop-architecture/package/documentation-surface-contract/scripts/test_documentation_surface_catalog.cjs
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py --strict
 python3 artifacts/loop-architecture/scripts/check_loop_registry.py --strict
 ```

@@ -26,7 +26,10 @@ receipts; v2 classified outcomes do not fabricate present output. The
 [moderated-debate seam](v2/moderated-debate.example.json) is a context adapter
 whose third-party responsibility bindings resolve exactly through the profile
 registry. Every selected strategy includes schema-valid capability evidence,
-validation binds candidate digest and criteria revision, and settlement binds
-the complete declared resource set to owners and consistent dispositions. The
+validation uses typed independent evidence bound to candidate digest and
+criteria revision, delivery repeats that digest, and settlement binds a
+distinct externally referenced resource universe to matching owners and
+dispositions. Orca examples correlate each unit's Task, Dispatch, worker,
+terminal, claims, and lifecycle receipts without receipt reuse. The
 moderated-debate seam is an extension over `generator_validator`, not a
 provider or seventh pattern.

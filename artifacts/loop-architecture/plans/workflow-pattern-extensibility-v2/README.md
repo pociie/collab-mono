@@ -43,10 +43,12 @@ criteria require re-routing.
 - Canonical fan-out must preserve independent lanes with one shared input and
   direct lane-to-synthesis handoffs; all six kernels need adversarial semantic
   topology coverage.
-- Selected strategies need schema-valid capability evidence, accepted
-  validation needs exact candidate digest and criteria revision, and
-  convergence needs a complete owner-bound resource inventory whose overall
-  state is derived from every disposition.
+- Selected Orca strategies need one non-reusable correlated Task, Dispatch,
+  worker, terminal, claim, and receipt row per unit; accepted validation needs
+  typed independent evidence on the exact candidate digest and criteria
+  revision; delivery repeats that digest; and convergence needs a separately
+  bound/digested resource universe whose owner and expected disposition match
+  every settlement row.
 - The dynamic v1 schema and compatibility alias registry must expose the same
   alias set, third-party profiles must resolve exactly, and all registry IDs
   and repository refs must fail closed on collision or escape.
@@ -85,9 +87,16 @@ phase acceptance, integration, or convergence.
   mismatch, invariant weakening, provider-as-pattern, duplicate registry IDs,
   repository-escaping refs, unresolvable profiles, and invalid provider or
   capability evidence.
-- Kernel-specific adversaries cover reversed pipeline order, serialized
-  fan-out input, missing expert route reasons, repeated generator fingerprint,
-  unfrozen supervisor assignment, and invalid hierarchy parent/depth topology.
+- Kernel-specific adversaries cover reversed pipeline order and non-terminal
+  delivery, serialized or same-owner fan-out with reused/uncorrelated receipts,
+  router-owned expert contribution, missing expert route reasons,
+  generator/validation criteria drift and repeated fingerprints, supervisor
+  worker-cap/task mapping and handoff failures, and invalid hierarchy
+  parent/depth or missing child-to-parent handoff topology.
+- Accepted/converged adversaries reject typed validation evidence that reuses
+  runtime receipts, delivery digest substitution, self-declared unit-only
+  settlement, missing Task/Dispatch/worker/terminal/claim coverage, and
+  resource owner/disposition drift.
 - Every canonical kernel has a v2 example checked through version dispatch.
 - A deterministic local pipeline validates without prompt or worker receipts.
 - Blocked/classified accounting validates without fabricated present output.

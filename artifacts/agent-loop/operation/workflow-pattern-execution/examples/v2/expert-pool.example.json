@@ -80,7 +80,8 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:route:selected-specialist"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:specialist"
     }
   ],
   "handoffs": [],
@@ -124,7 +125,8 @@
     "criteriaRef": "criteria:expert_pool",
     "criteriaRevision": "criteria-revision:expert_pool:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": ["responsibility:router", "responsibility:specialist"],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
@@ -132,17 +134,45 @@
     "resolvedParentChain": ["delivery.expert_pool.v2"],
     "executionSurfaceCategory": "local_coordinator",
     "candidateRefs": ["output:route:selected-specialist"],
+    "candidateDigest": "sha256:d2bcd86a72db03b43badacae63619c11e6aa1ac458544c5298bb0289b57b8f1e",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": ["resource:route:selected-specialist"],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:expert_pool:v1",
+    "bindingRef": "resource-inventory-binding:expert_pool:v1",
+    "universeDigest": "sha256:14e4e8478c851dd5c543c9096dcd29be679120d1da8b3d2dc5c7efd30252f970",
     "resources": [
       {
-        "resourceRef": "resource:route:selected-specialist",
-        "kind": "execution_unit",
+        "resourceRef": "process:route:selected-specialist",
+        "kind": "process",
+        "ownerRef": "responsibility:specialist",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:route:selected-specialist",
+        "kind": "claim",
+        "ownerRef": "responsibility:specialist",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:expert_pool:v1",
+    "resourceUniverseDigest": "sha256:14e4e8478c851dd5c543c9096dcd29be679120d1da8b3d2dc5c7efd30252f970",
+    "resources": [
+      {
+        "resourceRef": "process:route:selected-specialist",
+        "kind": "process",
         "ownerRef": "responsibility:specialist",
         "disposition": "settled",
-        "evidenceRef": "settlement:route:selected-specialist"
+        "evidenceRef": "settlement:process:route:selected-specialist"
+      },
+      {
+        "resourceRef": "claim:route:selected-specialist",
+        "kind": "claim",
+        "ownerRef": "responsibility:specialist",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:route:selected-specialist"
       }
     ],
     "overall": "settled"

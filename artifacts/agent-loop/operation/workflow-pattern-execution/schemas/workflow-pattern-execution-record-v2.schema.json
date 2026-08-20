@@ -20,6 +20,7 @@
     "lifecycle",
     "validation",
     "deliveryResolution",
+    "declaredResourceUniverse",
     "settlement"
   ],
   "properties": {
@@ -124,6 +125,7 @@
           "unitRef",
           "unitKind",
           "slotId",
+          "assigneeRef",
           "inputRefs",
           "declaredOutputRefs",
           "state",
@@ -135,6 +137,7 @@
             "enum": ["stage", "lane", "route", "attempt", "task", "subtree", "synthesis"]
           },
           "slotId": { "$ref": "#/$defs/ref" },
+          "assigneeRef": { "$ref": "#/$defs/ref" },
           "inputRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
           "declaredOutputRefs": { "$ref": "#/$defs/refs" },
           "state": { "enum": ["pending", "active", "completed", "classified"] },
@@ -233,7 +236,8 @@
         "criteriaRef",
         "criteriaRevision",
         "decision",
-        "decisionEvidenceRefs"
+        "independentFromRefs",
+        "decisionEvidence"
       ],
       "properties": {
         "validatorRef": { "$ref": "#/$defs/ref" },
@@ -242,10 +246,15 @@
         "criteriaRef": { "$ref": "#/$defs/ref" },
         "criteriaRevision": { "type": ["string", "null"] },
         "decision": { "enum": ["pending", "accepted", "rejected", "blocked"] },
-        "decisionEvidenceRefs": {
+        "independentFromRefs": {
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/ref" }
+        },
+        "decisionEvidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/validationEvidence" }
         }
       }
     },
@@ -258,6 +267,7 @@
         "resolvedParentChain",
         "executionSurfaceCategory",
         "candidateRefs",
+        "candidateDigest",
         "disposition"
       ],
       "properties": {
@@ -266,15 +276,32 @@
         "resolvedParentChain": { "$ref": "#/$defs/refs" },
         "executionSurfaceCategory": { "$ref": "#/$defs/ref" },
         "candidateRefs": { "$ref": "#/$defs/refs" },
+        "candidateDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
         "disposition": { "enum": ["pending", "ready", "delivered", "blocked"] }
+      }
+    },
+    "declaredResourceUniverse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["universeRef", "bindingRef", "universeDigest", "resources"],
+      "properties": {
+        "universeRef": { "$ref": "#/$defs/ref" },
+        "bindingRef": { "$ref": "#/$defs/ref" },
+        "universeDigest": { "$ref": "#/$defs/digest" },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/declaredResource" }
+        }
       }
     },
     "settlement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["declaredResourceRefs", "resources", "overall"],
+      "required": ["resourceUniverseRef", "resourceUniverseDigest", "resources", "overall"],
       "properties": {
-        "declaredResourceRefs": { "$ref": "#/$defs/refs" },
+        "resourceUniverseRef": { "$ref": "#/$defs/ref" },
+        "resourceUniverseDigest": { "$ref": "#/$defs/digest" },
         "resources": {
           "type": "array",
           "minItems": 1,
@@ -284,7 +311,7 @@
             "required": ["resourceRef", "kind", "ownerRef", "disposition", "evidenceRef"],
             "properties": {
               "resourceRef": { "$ref": "#/$defs/ref" },
-              "kind": { "$ref": "#/$defs/ref" },
+              "kind": { "$ref": "#/$defs/resourceKind" },
               "ownerRef": { "$ref": "#/$defs/ref" },
               "disposition": { "enum": ["settled", "retained", "unknown"] },
               "evidenceRef": { "$ref": "#/$defs/ref" },
@@ -326,6 +353,38 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/ref" }
+    },
+    "validationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceRef",
+        "evidenceType",
+        "validatorRef",
+        "candidateDigest",
+        "criteriaRevision"
+      ],
+      "properties": {
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "evidenceType": { "enum": ["validator_decision", "validation_report"] },
+        "validatorRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "criteriaRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "declaredResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceRef", "kind", "ownerRef", "expectedDisposition"],
+      "properties": {
+        "resourceRef": { "$ref": "#/$defs/ref" },
+        "kind": { "$ref": "#/$defs/resourceKind" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "expectedDisposition": { "enum": ["settled", "retained", "unknown"] }
+      }
+    },
+    "resourceKind": {
+      "enum": ["task", "dispatch", "worker", "terminal", "claim", "process", "other"]
     },
     "lifecycleState": {
       "type": "object",

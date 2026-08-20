@@ -52,6 +52,28 @@ function digestRefs(refs) {
     .update(JSON.stringify(refs || []))
     .digest('hex')}`;
 }
+function receiptRefsFromStrategyEvidence(evidence) {
+  const refs = [];
+  function visit(value, key = '') {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, key);
+      return;
+    }
+    if (value && typeof value === 'object') {
+      for (const [childKey, childValue] of Object.entries(value)) visit(childValue, childKey);
+      return;
+    }
+    if (
+      typeof value === 'string' &&
+      /(ReceiptRefs?|DispositionRefs?|AcceptanceRefs?|DeliveryRefs?|ClosureRefs?|AcknowledgementRefs?)$/i.test(
+        key,
+      )
+    )
+      refs.push(value);
+  }
+  visit(evidence);
+  return refs;
+}
 function schemaFindings(record) {
   const validate = new Ajv2020({ allErrors: true, strict: false }).compile(SCHEMA);
   if (validate(record)) return [];
@@ -153,6 +175,20 @@ function patternSpecificFindings(record, kernel) {
           '$.handoffs',
         ),
       );
+    const finalOutputRefs = stages.at(-1)?.declaredOutputRefs || [];
+    if (
+      finalOutputRefs.length !== 1 ||
+      config.terminalOutputRef !== finalOutputRefs[0] ||
+      !sameOrder(record.validation?.candidateRefs, [config.terminalOutputRef]) ||
+      !sameOrder(record.deliveryResolution?.candidateRefs, [config.terminalOutputRef])
+    )
+      findings.push(
+        issue(
+          'pipeline_terminal_output_mismatch',
+          'pipeline validation and delivery must bind only the final ordered stage output',
+          '$.pattern.config.terminalOutputRef',
+        ),
+      );
   }
   if (kernel.kernelId === 'fan_out_fan_in') {
     const laneUnits = units.filter(unit => unit.unitKind === 'lane');
@@ -212,6 +248,17 @@ function patternSpecificFindings(record, kernel) {
           '$.handoffs',
         ),
       );
+    if (
+      laneUnits.some(unit => !unit.assigneeRef) ||
+      new Set(laneUnits.map(unit => unit.assigneeRef)).size !== laneUnits.length
+    )
+      findings.push(
+        issue(
+          'fan_out_lane_owner_collision',
+          'every independent fan-out lane must have a distinct bound lane owner',
+          '$.executionUnits',
+        ),
+      );
   }
   if (kernel.kernelId === 'expert_pool') {
     if (!config.candidateCapabilities.includes(config.selectedCapability))
@@ -234,12 +281,13 @@ function patternSpecificFindings(record, kernel) {
       ) ||
       rejected.some(item => !item.reasonRef) ||
       units.filter(unit => unit.unitKind === 'route').length !== 1 ||
-      units.length !== 1
+      units.length !== 1 ||
+      units[0]?.slotId !== 'specialist'
     )
       findings.push(
         issue(
           'expert_route_evidence_mismatch',
-          'expert pool requires one selected route and a reason for every rejected capability',
+          'expert pool requires one specialist-owned selected route and a reason for every rejected capability',
           '$.pattern.config',
         ),
       );
@@ -252,6 +300,14 @@ function patternSpecificFindings(record, kernel) {
           'generator_attempt_missing',
           'generator-validator requires attempt units only',
           '$.executionUnits',
+        ),
+      );
+    if (config.criteriaRef !== record.validation?.criteriaRef)
+      findings.push(
+        issue(
+          'generator_criteria_mismatch',
+          'generator-validator config and validation must bind the same criteria ref',
+          '$.validation.criteriaRef',
         ),
       );
     if (attempts.length > config.maxRevisions + 1)
@@ -315,6 +371,15 @@ function patternSpecificFindings(record, kernel) {
           '$.executionUnits',
         ),
       );
+    const distinctWorkers = new Set(tasks.map(unit => unit.assigneeRef));
+    if (distinctWorkers.size > config.workerCap)
+      findings.push(
+        issue(
+          'supervisor_worker_cap_exceeded',
+          `${distinctWorkers.size} > ${config.workerCap}`,
+          '$.executionUnits',
+        ),
+      );
     if (
       !sameOrder(
         config.discoveredTaskRefs,
@@ -339,6 +404,26 @@ function patternSpecificFindings(record, kernel) {
           'supervisor_dynamic_task_set_mismatch',
           'supervisor tasks must be dynamically assigned, frozen, and synthesized exactly once',
           '$.executionUnits',
+        ),
+      );
+    const expected = tasks.map((unit, index) => ({
+      from: unit.unitRef,
+      to: synthesis[0]?.unitRef,
+      payload: unit.declaredOutputRefs,
+      order: index,
+    }));
+    const observed = handoffs.map((item, index) => ({
+      from: item.fromUnitRef,
+      to: item.toUnitRef,
+      payload: item.payloadRefs,
+      order: index,
+    }));
+    if (!sameOrder(expected, observed))
+      findings.push(
+        issue(
+          'supervisor_handoff_topology_mismatch',
+          'every supervisor task must hand its exact output directly to final synthesis',
+          '$.handoffs',
         ),
       );
     const supervisorRefs = record.responsibilityBindings?.assignments?.find(
@@ -394,6 +479,28 @@ function patternSpecificFindings(record, kernel) {
           '$.executionUnits',
         ),
       );
+    const expectedHandoffs = subtrees
+      .filter(unit => unit.parentUnitRef !== null)
+      .map((unit, index) => ({
+        from: unit.unitRef,
+        to: unit.parentUnitRef,
+        payload: unit.declaredOutputRefs,
+        order: index,
+      }));
+    const observedHandoffs = handoffs.map((item, index) => ({
+      from: item.fromUnitRef,
+      to: item.toUnitRef,
+      payload: item.payloadRefs,
+      order: index,
+    }));
+    if (!sameOrder(expectedHandoffs, observedHandoffs))
+      findings.push(
+        issue(
+          'hierarchy_handoff_topology_mismatch',
+          'every child subtree must hand its exact local synthesis directly to its parent',
+          '$.handoffs',
+        ),
+      );
   }
   return findings;
 }
@@ -436,6 +543,7 @@ function semanticFindings(record, records = registries()) {
   findings.push(...patternSpecificFindings(record, kernel));
 
   const execution = record.executionStrategy || {};
+  let selectedStrategy = null;
   if (execution.registryRef !== STRATEGY_REGISTRY_REF)
     findings.push(
       issue(
@@ -468,6 +576,7 @@ function semanticFindings(record, records = registries()) {
     const strategy = records.strategies.strategies.find(
       item => item.strategyId === execution.strategyId,
     );
+    selectedStrategy = strategy || null;
     if (!strategy)
       findings.push(
         issue(
@@ -659,11 +768,74 @@ function semanticFindings(record, records = registries()) {
     else if (!(handoff.payloadRefs || []).every(ref => source.declaredOutputRefs.includes(ref)))
       findings.push(issue('handoff_payload_mismatch', handoff.handoffRef, '$.handoffs'));
   }
-  for (const unit of record.executionUnits || [])
-    if (!assignmentBySlot.has(unit.slotId))
+  for (const unit of record.executionUnits || []) {
+    const assignment = assignmentBySlot.get(unit.slotId);
+    if (!assignment)
       findings.push(
         issue('unit_unbound_slot', `${unit.unitRef}:${unit.slotId}`, '$.executionUnits'),
       );
+    else if (!(assignment.assigneeRefs || []).includes(unit.assigneeRef))
+      findings.push(
+        issue('unit_assignee_mismatch', `${unit.unitRef}:${unit.assigneeRef}`, '$.executionUnits'),
+      );
+  }
+
+  if (selectedStrategy?.executionSurfaceCategory === 'orchestration_runtime') {
+    const unitReceipts = execution.evidence?.unitReceipts || [];
+    const receiptUnitRefs = unitReceipts.map(item => item.unitRef);
+    if (!sameValues(receiptUnitRefs, unitRefs) || duplicateValues(receiptUnitRefs).length)
+      findings.push(
+        issue(
+          'orchestration_unit_receipt_coverage_mismatch',
+          'every execution unit requires exactly one correlated orchestration receipt',
+          '$.executionStrategy.evidence.unitReceipts',
+        ),
+      );
+    const correlatedRefFields = [
+      'taskRef',
+      'dispatchRef',
+      'workerRef',
+      'terminalRef',
+      'taskAcknowledgementRef',
+      'outputDeliveryRef',
+      'workerDoneAcceptanceRef',
+      'dispatchClosureRef',
+      'terminalDispositionRef',
+    ];
+    const correlatedRefs = unitReceipts.flatMap(receipt => [
+      ...correlatedRefFields.map(field => receipt[field]),
+      ...(receipt.claimRefs || []),
+      ...(receipt.claimDispositionRefs || []),
+    ]);
+    const reusedCorrelatedRefs = duplicateValues(correlatedRefs.filter(Boolean));
+    if (reusedCorrelatedRefs.length)
+      findings.push(
+        issue(
+          'orchestration_unit_receipt_reuse',
+          reusedCorrelatedRefs.join(', '),
+          '$.executionStrategy.evidence.unitReceipts',
+        ),
+      );
+    for (const receipt of unitReceipts) {
+      const unit = unitByRef.get(receipt.unitRef);
+      if (!unit || receipt.ownerRef !== unit.assigneeRef)
+        findings.push(
+          issue(
+            'orchestration_unit_receipt_owner_mismatch',
+            `${receipt.unitRef}:${receipt.ownerRef}`,
+            '$.executionStrategy.evidence.unitReceipts',
+          ),
+        );
+      if ((receipt.claimRefs || []).length !== (receipt.claimDispositionRefs || []).length)
+        findings.push(
+          issue(
+            'orchestration_claim_receipt_mismatch',
+            receipt.unitRef,
+            '$.executionStrategy.evidence.unitReceipts',
+          ),
+        );
+    }
+  }
 
   const declaredOutputs = (record.executionUnits || []).flatMap(
     unit => unit.declaredOutputRefs || [],
@@ -805,6 +977,63 @@ function semanticFindings(record, records = registries()) {
         '$.validation.validatorRef',
       ),
     );
+  const independentOwners = [
+    ...new Set(
+      assignments
+        .filter(item => item.slotId !== 'validator')
+        .flatMap(item => item.assigneeRefs || []),
+    ),
+  ];
+  if (
+    execution.resolution === 'selected' &&
+    (!independentOwners.every(ref => record.validation?.independentFromRefs?.includes(ref)) ||
+      record.validation?.independentFromRefs?.includes(record.validation?.validatorRef))
+  )
+    findings.push(
+      issue(
+        'validation_independence_mismatch',
+        'validation independence must cover every non-validator owner and exclude the validator',
+        '$.validation.independentFromRefs',
+      ),
+    );
+  const decisionEvidence = record.validation?.decisionEvidence || [];
+  const decisionEvidenceRefs = decisionEvidence.map(item => item.evidenceRef);
+  for (const duplicate of duplicateValues(decisionEvidenceRefs))
+    findings.push(
+      issue('duplicate_validation_evidence', duplicate, '$.validation.decisionEvidence'),
+    );
+  for (const evidence of decisionEvidence)
+    if (
+      evidence.validatorRef !== record.validation?.validatorRef ||
+      evidence.candidateDigest !== record.validation?.candidateDigest ||
+      evidence.criteriaRevision !== record.validation?.criteriaRevision
+    )
+      findings.push(
+        issue(
+          'validation_evidence_identity_mismatch',
+          evidence.evidenceRef,
+          '$.validation.decisionEvidence',
+        ),
+      );
+  const runtimeReceiptRefs = new Set([
+    ...receiptRefsFromStrategyEvidence(execution.evidence),
+    ...(record.executionUnits || []).flatMap(unit => unit.strategyEvidenceRefs || []),
+    ...(record.settlement?.resources || []).map(item => item.evidenceRef),
+    ...(lifecycle.activated?.evidenceRefs || []),
+    ...(lifecycle.completed?.evidenceRefs || []),
+  ]);
+  const reusedValidationRefs = [
+    ...decisionEvidenceRefs,
+    ...(lifecycle.accepted?.evidenceRefs || []),
+  ].filter(ref => runtimeReceiptRefs.has(ref));
+  if (reusedValidationRefs.length)
+    findings.push(
+      issue(
+        'validation_runtime_receipt_reuse',
+        [...new Set(reusedValidationRefs)].join(', '),
+        '$.validation.decisionEvidence',
+      ),
+    );
   if (
     execution.resolution === 'selected' &&
     (!record.validation?.criteriaRef ||
@@ -820,8 +1049,7 @@ function semanticFindings(record, records = registries()) {
     );
   if (
     record.validation?.decision === 'accepted' &&
-    (!(record.validation.decisionEvidenceRefs || []).length ||
-      lifecycle.accepted?.state !== 'accepted')
+    (!decisionEvidence.length || lifecycle.accepted?.state !== 'accepted')
   )
     findings.push(
       issue(
@@ -836,6 +1064,17 @@ function semanticFindings(record, records = registries()) {
         'lifecycle_acceptance_without_validation',
         'accepted lifecycle requires accepted validation',
         '$.lifecycle.accepted',
+      ),
+    );
+  if (
+    lifecycle.accepted?.state === 'accepted' &&
+    !(lifecycle.accepted.evidenceRefs || []).every(ref => decisionEvidenceRefs.includes(ref))
+  )
+    findings.push(
+      issue(
+        'lifecycle_acceptance_evidence_mismatch',
+        'accepted lifecycle evidence must resolve to typed validation evidence',
+        '$.lifecycle.accepted.evidenceRefs',
       ),
     );
 
@@ -911,28 +1150,70 @@ function semanticFindings(record, records = registries()) {
         ),
       );
   }
-  if (!sameValues(record.deliveryResolution?.candidateRefs, record.validation?.candidateRefs))
+  if (
+    !sameValues(record.deliveryResolution?.candidateRefs, record.validation?.candidateRefs) ||
+    record.deliveryResolution?.candidateDigest !== record.validation?.candidateDigest
+  )
     findings.push(
       issue(
         'delivery_candidate_identity_mismatch',
-        'delivery must preserve validated candidate refs',
+        'delivery must preserve validated candidate refs and digest',
         '$.deliveryResolution.candidateRefs',
       ),
     );
+  const universe = record.declaredResourceUniverse || {};
+  const declaredResources = universe.resources || [];
+  const declaredResourceRefs = declaredResources.map(item => item.resourceRef);
+  if (
+    !universe.bindingRef ||
+    universe.bindingRef === record.recordRef ||
+    universe.bindingRef === universe.universeRef ||
+    universe.universeDigest !== digestRefs(declaredResources)
+  )
+    findings.push(
+      issue(
+        'resource_universe_binding_mismatch',
+        'declared resource universe requires a distinct external binding and exact digest',
+        '$.declaredResourceUniverse',
+      ),
+    );
+  for (const duplicate of duplicateValues(declaredResourceRefs))
+    findings.push(
+      issue('duplicate_declared_resource', duplicate, '$.declaredResourceUniverse.resources'),
+    );
   const resources = record.settlement?.resources || [];
   const resourceRefs = resources.map(item => item.resourceRef);
-  if (!sameValues(record.settlement?.declaredResourceRefs, resourceRefs))
+  if (
+    record.settlement?.resourceUniverseRef !== universe.universeRef ||
+    record.settlement?.resourceUniverseDigest !== universe.universeDigest ||
+    !sameValues(declaredResourceRefs, resourceRefs)
+  )
     findings.push(
       issue(
         'settlement_resource_coverage_mismatch',
-        'declared resources and resource dispositions must be bijective',
+        'externally bound declared resources and settlement rows must be bijective',
         '$.settlement',
       ),
     );
   for (const duplicate of duplicateValues(resourceRefs))
     findings.push(issue('duplicate_settlement_resource', duplicate, '$.settlement.resources'));
   const allAssignees = new Set(assignments.flatMap(item => item.assigneeRefs || []));
+  const declaredByRef = new Map(declaredResources.map(item => [item.resourceRef, item]));
   for (const resource of resources) {
+    const declared = declaredByRef.get(resource.resourceRef);
+    if (
+      !declared ||
+      declared.kind !== resource.kind ||
+      declared.ownerRef !== resource.ownerRef ||
+      declared.expectedDisposition !== resource.disposition
+    )
+      findings.push(
+        issue(
+          'settlement_resource_identity_mismatch',
+          resource.resourceRef,
+          '$.settlement.resources',
+        ),
+      );
     if (execution.resolution === 'selected' && !allAssignees.has(resource.ownerRef))
       findings.push(
         issue(
@@ -941,18 +1222,45 @@ function semanticFindings(record, records = registries()) {
           '$.settlement.resources',
         ),
       );
-    if (
-      execution.resolution === 'selected' &&
-      resource.kind === 'execution_unit' &&
-      resource.resourceRef.startsWith('resource:')
-    ) {
-      const unit = unitByRef.get(resource.resourceRef.slice('resource:'.length));
-      const unitOwners = assignmentBySlot.get(unit?.slotId)?.assigneeRefs || [];
-      if (!unit || !unitOwners.includes(resource.ownerRef))
-        findings.push(
-          issue('settlement_unit_owner_mismatch', resource.resourceRef, '$.settlement.resources'),
-        );
+  }
+  if (selectedStrategy?.executionSurfaceCategory === 'orchestration_runtime') {
+    const unitReceipts = execution.evidence?.unitReceipts || [];
+    const expectedRuntimeResources = new Map();
+    for (const receipt of unitReceipts) {
+      for (const [kind, ref] of [
+        ['task', receipt.taskRef],
+        ['dispatch', receipt.dispatchRef],
+        ['worker', receipt.workerRef],
+        ['terminal', receipt.terminalRef],
+        ...(receipt.claimRefs || []).map(ref => ['claim', ref]),
+      ])
+        expectedRuntimeResources.set(ref, { kind, ownerRef: receipt.ownerRef });
     }
+    const runtimeKinds = new Set(['task', 'dispatch', 'worker', 'terminal', 'claim']);
+    const declaredRuntimeResources = declaredResources.filter(item => runtimeKinds.has(item.kind));
+    if (
+      declaredRuntimeResources.length !== expectedRuntimeResources.size ||
+      declaredRuntimeResources.some(item => {
+        const expected = expectedRuntimeResources.get(item.resourceRef);
+        return !expected || expected.kind !== item.kind || expected.ownerRef !== item.ownerRef;
+      })
+    )
+      findings.push(
+        issue(
+          'orchestration_resource_universe_mismatch',
+          'Task, Dispatch, worker, terminal, and claim resources must correlate per execution unit',
+          '$.declaredResourceUniverse.resources',
+        ),
+      );
+    for (const kind of runtimeKinds)
+      if (!declaredRuntimeResources.some(item => item.kind === kind))
+        findings.push(
+          issue(
+            'orchestration_resource_kind_missing',
+            kind,
+            '$.declaredResourceUniverse.resources',
+          ),
+        );
   }
   const expectedOverall = resources.some(item => item.disposition === 'unknown')
     ? 'unknown'

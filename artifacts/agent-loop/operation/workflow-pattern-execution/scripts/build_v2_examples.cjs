@@ -32,6 +32,7 @@ function registries() {
 const CONFIGS = Object.freeze({
   pipeline: {
     stages: ['stage:collect', 'stage:transform', 'stage:publish'],
+    terminalOutputRef: 'output:stage:publish',
     stopPolicy: 'stop_at_first_invalid_stage',
   },
   fan_out_fan_in: {
@@ -110,7 +111,7 @@ function strategyFor(kernelId, records) {
     : 'strategy.orca.orchestration/v1';
   return records.strategies.strategies.find(item => item.strategyId === strategyId);
 }
-function evidenceFor(strategy) {
+function evidenceFor(strategy, executionUnits) {
   if (strategy.executionSurfaceCategory === 'local_coordinator')
     return {
       commandReceiptRefs: ['receipt:local-command'],
@@ -123,10 +124,21 @@ function evidenceFor(strategy) {
       settlementReceiptRefs: ['receipt:subagent-settlement'],
     };
   return {
-    taskAcknowledgementRefs: ['receipt:task-ack'],
-    deliveryReceiptRefs: ['receipt:delivery'],
-    dispatchClosureRefs: ['receipt:dispatch-close'],
-    resourceDispositionRefs: ['receipt:resource-settlement'],
+    unitReceipts: executionUnits.map(unit => ({
+      unitRef: unit.unitRef,
+      ownerRef: unit.assigneeRef,
+      taskRef: `task:${unit.unitRef}`,
+      dispatchRef: `dispatch:${unit.unitRef}`,
+      workerRef: `worker:${unit.unitRef}`,
+      terminalRef: `terminal:${unit.unitRef}`,
+      claimRefs: [`claim:${unit.unitRef}`],
+      taskAcknowledgementRef: `receipt:${unit.unitRef}:task-acknowledged`,
+      outputDeliveryRef: `receipt:${unit.unitRef}:output-delivered`,
+      workerDoneAcceptanceRef: `receipt:${unit.unitRef}:worker-done-accepted`,
+      dispatchClosureRef: `receipt:${unit.unitRef}:dispatch-closed`,
+      terminalDispositionRef: `receipt:${unit.unitRef}:terminal-disposed`,
+      claimDispositionRefs: [`receipt:${unit.unitRef}:claim-disposed`],
+    })),
   };
 }
 function capabilityFor(strategy) {
@@ -144,6 +156,98 @@ function capabilityFor(strategy) {
 function digestRefs(refs) {
   return `sha256:${crypto.createHash('sha256').update(JSON.stringify(refs)).digest('hex')}`;
 }
+function assignUnitOwners(executionUnits, assignments) {
+  const offsets = new Map();
+  for (const unit of executionUnits) {
+    const assignees = assignments.find(item => item.slotId === unit.slotId)?.assigneeRefs || [];
+    const offset = offsets.get(unit.slotId) || 0;
+    unit.assigneeRef = assignees[offset % assignees.length];
+    offsets.set(unit.slotId, offset + 1);
+  }
+}
+function handoffsFor(kernelId, executionUnits) {
+  if (kernelId === 'fan_out_fan_in') {
+    const synthesis = executionUnits.find(unit => unit.unitKind === 'synthesis');
+    return executionUnits
+      .filter(unit => unit.unitKind === 'lane')
+      .map((unit, index) => ({
+        handoffRef: `handoff:lane:${index + 1}:to-synthesis`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: synthesis.unitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
+  }
+  if (kernelId === 'supervisor') {
+    const synthesis = executionUnits.find(unit => unit.unitKind === 'synthesis');
+    return executionUnits
+      .filter(unit => unit.unitKind === 'task')
+      .map((unit, index) => ({
+        handoffRef: `handoff:task:${index + 1}:to-synthesis`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: synthesis.unitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
+  }
+  if (kernelId === 'hierarchical_delegation')
+    return executionUnits
+      .filter(unit => unit.parentUnitRef !== null)
+      .map((unit, index) => ({
+        handoffRef: `handoff:subtree:${index + 1}:to-parent`,
+        fromUnitRef: unit.unitRef,
+        toUnitRef: unit.parentUnitRef,
+        payloadRefs: unit.declaredOutputRefs,
+        state: 'acknowledged',
+      }));
+  if (kernelId !== 'pipeline') return [];
+  return executionUnits.slice(1).map((unit, index) => ({
+    handoffRef: `handoff:${index + 1}`,
+    fromUnitRef: executionUnits[index].unitRef,
+    toUnitRef: unit.unitRef,
+    payloadRefs: executionUnits[index].declaredOutputRefs,
+    state: 'acknowledged',
+  }));
+}
+function candidateRefsFor(kernelId, executionUnits) {
+  if (kernelId === 'pipeline') return [CONFIGS.pipeline.terminalOutputRef];
+  if (kernelId === 'fan_out_fan_in' || kernelId === 'supervisor')
+    return executionUnits.find(unit => unit.unitKind === 'synthesis').declaredOutputRefs;
+  if (kernelId === 'hierarchical_delegation')
+    return executionUnits.find(unit => unit.parentUnitRef === null).declaredOutputRefs;
+  return executionUnits.at(-1).declaredOutputRefs;
+}
+function declaredResourcesFor(strategy, executionUnits) {
+  if (strategy.executionSurfaceCategory === 'orchestration_runtime')
+    return executionUnits.flatMap(unit =>
+      [
+        ['task', `task:${unit.unitRef}`],
+        ['dispatch', `dispatch:${unit.unitRef}`],
+        ['worker', `worker:${unit.unitRef}`],
+        ['terminal', `terminal:${unit.unitRef}`],
+        ['claim', `claim:${unit.unitRef}`],
+      ].map(([kind, resourceRef]) => ({
+        resourceRef,
+        kind,
+        ownerRef: unit.assigneeRef,
+        expectedDisposition: 'settled',
+      })),
+    );
+  return executionUnits.flatMap(unit => [
+    {
+      resourceRef: `process:${unit.unitRef}`,
+      kind: 'process',
+      ownerRef: unit.assigneeRef,
+      expectedDisposition: 'settled',
+    },
+    {
+      resourceRef: `claim:${unit.unitRef}`,
+      kind: 'claim',
+      ownerRef: unit.assigneeRef,
+      expectedDisposition: 'settled',
+    },
+  ]);
+}
 function assignmentsFor(kernel, profile) {
   const profileBindings = new Map((profile?.bindings || []).map(item => [item.slotId, item]));
   return kernel.responsibilitySlots.map(slot => ({
@@ -151,7 +255,8 @@ function assignmentsFor(kernel, profile) {
     responsibilityClass: slot.responsibilityClass,
     assigneeRefs:
       profileBindings.get(slot.slotId)?.assigneeRefs ||
-      (slot.cardinality === 'two_or_more'
+      (slot.cardinality === 'two_or_more' ||
+      (kernel.kernelId === 'supervisor' && slot.slotId === 'worker')
         ? [`responsibility:${slot.slotId}:1`, `responsibility:${slot.slotId}:2`]
         : [`responsibility:${slot.slotId}`]),
   }));
@@ -211,7 +316,13 @@ function buildExample(kernel, records, options = {}) {
     root.depth = 1;
     root.subareaRef = 'subarea:root';
   }
+  assignUnitOwners(executionUnits, assignments);
   const outputRefs = executionUnits.flatMap(unit => unit.declaredOutputRefs);
+  const candidateRefs = candidateRefsFor(kernel.kernelId, executionUnits);
+  const candidateDigest = digestRefs(candidateRefs);
+  const declaredResources = declaredResourcesFor(strategy, executionUnits);
+  const resourceUniverseRef = `resource-universe:${options.name || kernel.kernelId}:v1`;
+  const resourceUniverseDigest = digestRefs(declaredResources);
   const adapterId = options.adapterId || kernel.baselineDeliveryAdapterId;
   const adapter = records.delivery.adapters.find(item => item.adapterId === adapterId);
   const resolvedParentChain = [adapter.adapterId];
@@ -249,7 +360,7 @@ function buildExample(kernel, records, options = {}) {
         maxConcurrentUnits: strategy.budgets.maxConcurrentUnits,
         maxRetries: strategy.budgets.maxRetries,
       },
-      evidence: evidenceFor(strategy),
+      evidence: evidenceFor(strategy, executionUnits),
     },
     responsibilityBindings: {
       profileRef: options.profileRef || `responsibility-profile:example:${kernel.kernelId}/v1`,
@@ -257,24 +368,7 @@ function buildExample(kernel, records, options = {}) {
       assignments,
     },
     executionUnits,
-    handoffs:
-      kernel.kernelId === 'fan_out_fan_in'
-        ? executionUnits
-            .filter(unit => unit.unitKind === 'lane')
-            .map((unit, index) => ({
-              handoffRef: `handoff:lane:${index + 1}:to-synthesis`,
-              fromUnitRef: unit.unitRef,
-              toUnitRef: 'synthesis:fan-in',
-              payloadRefs: unit.declaredOutputRefs,
-              state: 'acknowledged',
-            }))
-        : executionUnits.slice(1).map((unit, index) => ({
-            handoffRef: `handoff:${index + 1}`,
-            fromUnitRef: executionUnits[index].unitRef,
-            toUnitRef: unit.unitRef,
-            payloadRefs: executionUnits[index].declaredOutputRefs,
-            state: 'acknowledged',
-          })),
+    handoffs: handoffsFor(kernel.kernelId, executionUnits),
     outputAccounting: {
       policyId: kernel.outputAccounting.policyId,
       entries: outputRefs.map(outputRef => ({
@@ -295,33 +389,48 @@ function buildExample(kernel, records, options = {}) {
       validatorRef:
         assignments.find(item => item.slotId === 'validator')?.assigneeRefs[0] ||
         'responsibility:validator',
-      candidateRefs: outputRefs,
-      candidateDigest: digestRefs(outputRefs),
-      criteriaRef: `criteria:${kernel.kernelId}`,
+      candidateRefs,
+      candidateDigest,
+      criteriaRef:
+        kernel.kernelId === 'generator_validator'
+          ? CONFIGS.generator_validator.criteriaRef
+          : `criteria:${kernel.kernelId}`,
       criteriaRevision: `criteria-revision:${kernel.kernelId}:v1`,
       decision: 'pending',
-      decisionEvidenceRefs: [],
+      independentFromRefs: [
+        ...new Set(
+          assignments
+            .filter(item => item.slotId !== 'validator')
+            .flatMap(item => item.assigneeRefs),
+        ),
+      ],
+      decisionEvidence: [],
     },
     deliveryResolution: {
       registryRef: DELIVERY_REGISTRY_REF,
       adapterId,
       resolvedParentChain,
       executionSurfaceCategory: strategy.executionSurfaceCategory,
-      candidateRefs: outputRefs,
+      candidateRefs,
+      candidateDigest,
       disposition: 'pending',
     },
+    declaredResourceUniverse: {
+      universeRef: resourceUniverseRef,
+      bindingRef: `resource-inventory-binding:${options.name || kernel.kernelId}:v1`,
+      universeDigest: resourceUniverseDigest,
+      resources: declaredResources,
+    },
     settlement: {
-      declaredResourceRefs: executionUnits.map(unit => `resource:${unit.unitRef}`),
-      resources: executionUnits.map(unit => {
-        const assignment = assignments.find(item => item.slotId === unit.slotId);
-        return {
-          resourceRef: `resource:${unit.unitRef}`,
-          kind: 'execution_unit',
-          ownerRef: assignment.assigneeRefs[0],
-          disposition: 'settled',
-          evidenceRef: `settlement:${unit.unitRef}`,
-        };
-      }),
+      resourceUniverseRef,
+      resourceUniverseDigest,
+      resources: declaredResources.map(resource => ({
+        resourceRef: resource.resourceRef,
+        kind: resource.kind,
+        ownerRef: resource.ownerRef,
+        disposition: resource.expectedDisposition,
+        evidenceRef: `settlement:${resource.resourceRef}`,
+      })),
       overall: 'settled',
     },
   };

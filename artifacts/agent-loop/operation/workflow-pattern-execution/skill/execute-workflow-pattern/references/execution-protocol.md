@@ -45,10 +45,13 @@ schemes. Preserve stable repository-relative and `knowledge:` refs.
 
 Before activation, validate capability and execution evidence through the
 selected strategy schemas, and retain at least one capability-evidence ref plus
-the schema-valid capability payload for a selected strategy. Orca orchestration requires distinct worker-side
-Task acknowledgement, bounded output delivery, Dispatch closure, and resource
-disposition. A local deterministic pipeline requires none of those provider
-receipts. `input_accepted` proves transport only when transport is selected.
+the schema-valid capability payload for a selected strategy. Orca orchestration
+uses one `unitReceipts` row per execution unit; each row correlates its exact
+unit/owner with distinct Task, Dispatch, worker, terminal, and claim refs plus
+Task acknowledgement, output delivery, `worker_done` acceptance, Dispatch
+closure, terminal disposition, and claim-disposition receipts. A local
+deterministic pipeline requires none of those provider receipts.
+`input_accepted` proves transport only when transport is selected.
 
 A failed or unchanged capability fingerprint closes equivalent dispatches for
 the current revision. Use the declared coordinator-only or alternate-adapter
@@ -73,14 +76,14 @@ contracts remain intact.
   lane-to-lane handoffs are invalid; each lane hands its declared output
   directly to the single synthesis unit.
 - Require at least two distinct bounded lanes, unique Task, Dispatch, worker,
-  terminal, owner, and output refs, explicit read/write/resource claims, and a
-  concurrency cap.
+  terminal, owner, output, and claim refs plus a concurrency cap.
 - Predeclare the aggregation rule and synthesis owner before activation.
-- Record Task/Dispatch acknowledgement, terminal and resource disposition for
-  every lane. Each settled lane Task and worker must repeat that lane's
-  declared activation owner.
-- Classify every lane as `accepted`, `rejected`, `deferred`, `blocked`,
-  `failed`, or `unresolved`; retain dissent and missing evidence.
+- Bind each lane's `assigneeRef` to a distinct `lane_owner`, and correlate its
+  Task, Dispatch, worker, terminal, claims, and lifecycle receipts through that
+  lane's single `unitReceipts` row and declared resource-universe rows.
+- Account for every lane output as `present` or classify it as `rejected`,
+  `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`; retain
+  dissent and missing evidence.
 - Rerun fan-in after a changed required lane output. Do not relabel partial
   completion as full success.
 
@@ -90,13 +93,17 @@ contracts remain intact.
   or rejected.
 - Execute only the selected specialist path; retain fallback and route-miss
   evidence.
+- The sole route execution unit uses `slotId=specialist` and an `assigneeRef`
+  from that responsibility binding; the router may select but must not own the
+  specialist contribution.
 - A specialist label without capability difference is not an expert pool.
 
 ### `generator_validator`
 
 - Keep generator and validator assignments distinct.
-- Bind exact criteria, a finite revision limit, feedback provenance, and a stop
-  policy before the first attempt.
+- Bind exact criteria, a finite revision limit, and a stop policy before the
+  first attempt.
+- Require `pattern.config.criteriaRef` to equal `validation.criteriaRef`.
 - Bind every attempt to its exact candidate ref, digest, and fingerprint plus a
   declared unchanged-fingerprint stop route.
 - A repeated unchanged rejected candidate/fingerprint is invalid and takes the
@@ -108,8 +115,11 @@ contracts remain intact.
 - Require a dynamic assignment rule, bounded worker and Task counts,
   interruption policy, and final aggregation owner.
 - Require unique `taskRef` and Task `outputRef` values. Settle every declared
-  Task independently under the declared supervisor activation owner; one
+  Task independently under that Task unit's bound worker assignee; one
   aliased or owner-mismatched settlement entry cannot cover a Task.
+- Map each Task unit's `assigneeRef` to the worker responsibility binding,
+  count distinct Task assignees against `workerCap`, and require every Task to
+  hand its exact output directly to the sole synthesis unit.
 - Freeze the discovered Task set at checkpoints and preserve failed,
   cancelled, blocked, and undispatched Tasks.
 - Static known lanes remain fan-out/fan-in rather than supervision.
@@ -119,22 +129,26 @@ contracts remain intact.
 - Require at least two real ownership levels, finite depth and branching,
   non-overlapping subareas, escalation, and local synthesis.
 - Require exactly one level-one root with no parent. Every non-root names an
-  existing earlier parent at the preceding depth; orphaned, cyclic, over-depth,
+  existing parent at the preceding depth; orphaned, cyclic, over-depth,
   and over-branching topologies are invalid.
-- Each owner enumerates exactly its immediate child synthesis refs before local
-  synthesis, and the final synthesis identifies the root synthesis. Retain leaf
-  refs and dissent through every parent.
-- Require `localSynthesisRef` values to be pairwise distinct across all levels;
-  consistently collapsing output contracts or waves does not create distinct
-  local synthesis.
+- Each parent unit consumes exactly its immediate child units' declared outputs,
+  and validation/delivery identifies the root unit's declared output as the
+  final synthesis. Retain leaf refs and dissent through every parent.
+- Require one acknowledged handoff from every non-root subtree directly to its
+  declared parent, carrying exactly that child's local synthesis output.
+- Require subtree `declaredOutputRefs` values to be pairwise distinct across
+  all levels; consistently collapsing output contracts or waves does not create
+  distinct local synthesis.
 - Task parentage or worktree lineage alone does not establish hierarchy.
 
 ## Handoffs And Completion
 
-Each handoff records intent, exact Dispatch/capability binding, input/output ref
-and revision, send acceptance or typed rejection, receiver acknowledgement,
-canonical reconciliation, and fallback/supersession. A send attempt or terminal
-echo is not delivery.
+Each v2 `handoffs` row records a unique ref, existing source and destination
+unit refs, source-declared payload refs, and `acknowledged`, `rejected`, or
+`blocked` state. Provider-specific intent, Dispatch/capability, send,
+acknowledgement, reconciliation, and fallback receipts remain in the selected
+strategy evidence or its external lifecycle record; the generic handoff row
+does not fabricate them. A send attempt or terminal echo is not delivery.
 
 Every execution-unit-declared output must appear exactly once in v2
 `outputAccounting.entries`. Each must then be present or have a typed
@@ -150,11 +164,13 @@ output.
 Acceptance requires an independent validator decision bound to the exact
 candidate, digest, output refs, and criteria revision. The validator owner must
 be distinct from synthesis and every contributing owner, and
-`independentFromRefs` must cover all of them. Lifecycle acceptance evidence must
-be a validator decision or validation artifact allowed by that contract and
-distinct from activation and runtime operation; placement, Task acknowledgement,
-`worker_done`, its acceptance receipt, wave completion, and terminal/resource
-disposition receipts cannot be the validator decision or acceptance evidence.
+`independentFromRefs` must cover all non-validator responsibility owners. Each
+`decisionEvidence` item names its `evidenceType`, validator, candidate digest,
+and criteria revision. Lifecycle acceptance evidence must resolve to those
+typed evidence refs and remain distinct from activation and runtime operation;
+placement, Task acknowledgement, `worker_done`, its acceptance receipt, wave
+completion, and terminal/resource disposition receipts cannot be the validator
+decision or acceptance evidence.
 
 Lifecycle states are monotonic: a negative or absent earlier state cannot
 coexist with a positive later state. Post-validation delivery repeats the exact
@@ -174,10 +190,13 @@ execution surface, protected invariants, and exact candidate identity. The
 adapter owns contribution, commit, checkpoint, recovery, and final-report
 semantics.
 
-Settle every declared Task, Dispatch, worker, terminal, read/write/resource
-claim, process, port, effect, and other task-owned resource independently. The
-settlement inventory must cover each declared resource exactly by ref and kind.
-Every settled Task and worker must also repeat its declared activation owner.
+Bind the declared resource universe to a distinct external `bindingRef` and a
+digest of its resource rows. For Orca execution it must contain, per unit, the
+Task, Dispatch, worker, terminal, and every claim named by `unitReceipts`.
+Settle every declared resource independently. The settlement universe ref and
+digest must repeat the declaration, and its rows must match every declared
+resource exactly by ref, kind, owner, and expected disposition. Every settled
+Task and worker therefore repeats its declared activation owner.
 An explicit retained disposition requires an owner, sanitized portable reason
 ref, wake condition, and receipt. `settlement.overall` is derived: any unknown
 resource makes it `unknown`, otherwise any retained resource makes it
@@ -191,10 +210,14 @@ node artifacts/agent-loop/operation/workflow-pattern-execution/scripts/check_wor
   --pretty <record.json>
 ```
 
-The checker is report-only. It validates the declared six-kernel topology and
-evidence invariants, but it does not execute the pattern, prove real-world
-semantic quality, accept outputs, acknowledge messages, settle resources, or
-perform delivery.
+The checker is report-only. For selected v2 records it validates registry and
+schema resolution, the six kernel-specific unit/handoff rules above,
+per-unit assignee and orchestration-receipt correlation, output accounting,
+monotonic lifecycle, typed validation identity/independence/non-reuse,
+delivery candidate refs/digest, and declared-universe settlement consistency.
+It does not dereference external evidence, execute the pattern, prove
+real-world semantic quality, accept outputs, acknowledge messages, settle
+resources, or perform delivery.
 
 Version dispatch keeps `workflow-pattern-execution-record/v1` readable. New
 records use v2. Migrate v1 deterministically with the source record ref/digest;

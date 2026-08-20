@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { checkRecord, reportFor } = require('./check_workflow_pattern_execution_record.cjs');
 const { buildExamples } = require('./build_v2_examples.cjs');
+const { digestRefs } = require('./check_workflow_pattern_execution_record_v2.cjs');
 const { executionPlan } = require('./execute_workflow_pattern_v2.cjs');
 const { migrateV1ToV2 } = require('./migrate_workflow_pattern_execution_v1_to_v2.cjs');
 const {
@@ -22,6 +23,18 @@ function clone(value) {
 }
 function ids(value) {
   return checkRecord(value).map(item => item.id);
+}
+function refreshResourceUniverse(record) {
+  const digest = digestRefs(record.declaredResourceUniverse.resources);
+  record.declaredResourceUniverse.universeDigest = digest;
+  record.settlement.resourceUniverseDigest = digest;
+}
+function rebindUnitResources(record, unitRef, ownerRef) {
+  for (const resource of record.declaredResourceUniverse.resources)
+    if (resource.resourceRef.endsWith(unitRef)) resource.ownerRef = ownerRef;
+  for (const resource of record.settlement.resources)
+    if (resource.resourceRef.endsWith(unitRef)) resource.ownerRef = ownerRef;
+  refreshResourceUniverse(record);
 }
 
 test('version dispatch keeps a v1 fixture readable', () => {
@@ -129,7 +142,7 @@ test('provider evidence must validate through the selected strategy', () => {
       'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
     ],
   );
-  delete record.executionStrategy.evidence.dispatchClosureRefs;
+  delete record.executionStrategy.evidence.unitReceipts;
   assert.ok(ids(record).includes('strategy_evidence_schema'));
 });
 
@@ -236,6 +249,182 @@ test('canonical fan-out lanes consume one shared input and hand off only to synt
   );
 });
 
+test('pipeline validates and delivers only its configured terminal output', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  const allStageOutputs = record.executionUnits.flatMap(unit => unit.declaredOutputRefs);
+  record.validation.candidateRefs = allStageOutputs;
+  record.validation.candidateDigest = digestRefs(allStageOutputs);
+  record.deliveryResolution.candidateRefs = allStageOutputs;
+  record.deliveryResolution.candidateDigest = record.validation.candidateDigest;
+  assert.ok(ids(record).includes('pipeline_terminal_output_mismatch'));
+});
+
+test('fan-out lanes require distinct owners even when receipts and settlement are relabeled', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json'
+    ],
+  );
+  const lanes = record.executionUnits.filter(unit => unit.unitKind === 'lane');
+  lanes[1].assigneeRef = lanes[0].assigneeRef;
+  record.executionStrategy.evidence.unitReceipts.find(
+    item => item.unitRef === lanes[1].unitRef,
+  ).ownerRef = lanes[0].assigneeRef;
+  rebindUnitResources(record, lanes[1].unitRef, lanes[0].assigneeRef);
+  assert.ok(ids(record).includes('fan_out_lane_owner_collision'));
+});
+
+test('orchestration evidence correlates one Task Dispatch worker terminal and claim set per unit', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json'
+    ],
+  );
+  const receipts = record.executionStrategy.evidence.unitReceipts;
+  receipts[1] = clone(receipts[0]);
+  assert.ok(ids(record).includes('orchestration_unit_receipt_coverage_mismatch'));
+
+  const globallyReused = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json'
+    ],
+  );
+  const [firstReceipt, secondReceipt] = globallyReused.executionStrategy.evidence.unitReceipts;
+  for (const field of [
+    'taskAcknowledgementRef',
+    'outputDeliveryRef',
+    'workerDoneAcceptanceRef',
+    'dispatchClosureRef',
+    'terminalDispositionRef',
+  ])
+    secondReceipt[field] = firstReceipt[field];
+  secondReceipt.claimDispositionRefs = clone(firstReceipt.claimDispositionRefs);
+  assert.ok(ids(globallyReused).includes('orchestration_unit_receipt_reuse'));
+
+  const correlated = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json'
+    ],
+  );
+  correlated.executionStrategy.evidence.unitReceipts[0].workerRef = 'worker:uncorrelated';
+  assert.ok(ids(correlated).includes('orchestration_resource_universe_mismatch'));
+});
+
+test('expert route execution remains specialist-owned when settlement is relabeled', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/expert-pool.example.json'
+    ],
+  );
+  const route = record.executionUnits[0];
+  route.slotId = 'router';
+  route.assigneeRef = record.responsibilityBindings.assignments.find(
+    item => item.slotId === 'router',
+  ).assigneeRefs[0];
+  rebindUnitResources(record, route.unitRef, route.assigneeRef);
+  assert.ok(ids(record).includes('expert_route_evidence_mismatch'));
+});
+
+test('generator config and validation criteria refs must be equal', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/generator-validator.example.json'
+    ],
+  );
+  record.validation.criteriaRef = 'criteria:different';
+  assert.ok(ids(record).includes('generator_criteria_mismatch'));
+});
+
+test('supervisor enforces workerCap task-worker mapping and task-to-synthesis handoffs', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ],
+  );
+  record.pattern.config.workerCap = 1;
+  record.handoffs = [];
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('supervisor_worker_cap_exceeded'));
+  assert.ok(findingIds.includes('supervisor_handoff_topology_mismatch'));
+});
+
+test('hierarchical delegation requires every child-to-parent local-synthesis handoff', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/hierarchical-delegation.example.json'
+    ],
+  );
+  record.handoffs = [];
+  assert.ok(ids(record).includes('hierarchy_handoff_topology_mismatch'));
+});
+
+test('accepted orchestration cannot reuse runtime receipts or self-declare unit-only resources', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ],
+  );
+  const reusedReceipt = record.executionStrategy.evidence.unitReceipts[0].dispatchClosureRef;
+  record.validation.decision = 'accepted';
+  record.validation.decisionEvidence = [
+    {
+      evidenceRef: reusedReceipt,
+      evidenceType: 'validator_decision',
+      validatorRef: record.validation.validatorRef,
+      candidateDigest: record.validation.candidateDigest,
+      criteriaRevision: record.validation.criteriaRevision,
+    },
+  ];
+  record.lifecycle.accepted = { state: 'accepted', evidenceRefs: [reusedReceipt] };
+  record.lifecycle.converged = { state: 'converged', evidenceRefs: ['evidence:converged'] };
+  record.deliveryResolution.disposition = 'delivered';
+  record.declaredResourceUniverse.resources = record.executionUnits.map(unit => ({
+    resourceRef: `resource:${unit.unitRef}`,
+    kind: 'execution_unit',
+    ownerRef: unit.assigneeRef,
+    expectedDisposition: 'settled',
+  }));
+  record.settlement.resources = record.declaredResourceUniverse.resources.map(resource => ({
+    resourceRef: resource.resourceRef,
+    kind: resource.kind,
+    ownerRef: resource.ownerRef,
+    disposition: resource.expectedDisposition,
+    evidenceRef: `settlement:${resource.resourceRef}`,
+  }));
+  refreshResourceUniverse(record);
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('validation_runtime_receipt_reuse'));
+  assert.ok(findingIds.includes('orchestration_resource_universe_mismatch'));
+  for (const kind of ['task', 'dispatch', 'worker', 'terminal', 'claim'])
+    assert.ok(findingIds.includes('orchestration_resource_kind_missing'), kind);
+});
+
+test('delivery preserves the exact validated candidate digest', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  record.deliveryResolution.candidateDigest = `sha256:${'0'.repeat(64)}`;
+  assert.ok(ids(record).includes('delivery_candidate_identity_mismatch'));
+});
+
+test('settlement owner and disposition must equal the external resource declaration', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  record.settlement.resources[0].ownerRef = 'responsibility:delivery_owner';
+  record.settlement.resources[1].disposition = 'retained';
+  const findingIds = ids(record);
+  assert.ok(findingIds.includes('settlement_resource_identity_mismatch'));
+});
+
 const kernelAdversaries = [
   {
     kernel: 'pipeline',
@@ -276,14 +465,6 @@ const kernelAdversaries = [
         outputRef: 'output:attempt:2',
         state: 'present',
         presentEvidenceRef: 'evidence:output:attempt:2',
-      });
-      record.settlement.declaredResourceRefs.push('resource:attempt:2');
-      record.settlement.resources.push({
-        resourceRef: 'resource:attempt:2',
-        kind: 'execution_unit',
-        ownerRef: 'responsibility:generator',
-        disposition: 'settled',
-        evidenceRef: 'settlement:attempt:2',
       });
     },
   },
@@ -350,7 +531,16 @@ test('convergence rejects unknown resources even when overall claims settled', (
   record.lifecycle.accepted = { state: 'accepted', evidenceRefs: ['evidence:accepted'] };
   record.lifecycle.converged = { state: 'converged', evidenceRefs: ['evidence:converged'] };
   record.validation.decision = 'accepted';
-  record.validation.decisionEvidenceRefs = ['evidence:validation'];
+  record.validation.decisionEvidence = [
+    {
+      evidenceRef: 'evidence:validation',
+      evidenceType: 'validator_decision',
+      validatorRef: record.validation.validatorRef,
+      candidateDigest: record.validation.candidateDigest,
+      criteriaRevision: record.validation.criteriaRevision,
+    },
+  ];
+  record.lifecycle.accepted.evidenceRefs = ['evidence:validation'];
   record.deliveryResolution.disposition = 'delivered';
   record.settlement.resources[0].disposition = 'unknown';
   const findingIds = ids(record);

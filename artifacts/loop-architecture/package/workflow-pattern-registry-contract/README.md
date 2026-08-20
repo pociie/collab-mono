@@ -33,6 +33,12 @@ owners bind assignees at runtime or in reusable packages. Delivery-adapter
 owners define candidate handoff semantics. None may assume the validation,
 acceptance, integration, settlement, or authority owned elsewhere.
 
+The Orca strategy evidence schema uses one `unitReceipts` row per execution
+unit so Task, Dispatch, worker, terminal, claim, and lifecycle receipts remain
+correlated. It does not replace the execution record's separate external
+resource-universe declaration, validation evidence, delivery identity, or
+settlement decision.
+
 ## Governance
 
 Registry schemas and the semantic checker own local structural consistency.

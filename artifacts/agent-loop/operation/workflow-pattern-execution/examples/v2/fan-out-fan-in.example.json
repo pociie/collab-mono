@@ -41,10 +41,53 @@
       "maxRetries": 2
     },
     "evidence": {
-      "taskAcknowledgementRefs": ["receipt:task-ack"],
-      "deliveryReceiptRefs": ["receipt:delivery"],
-      "dispatchClosureRefs": ["receipt:dispatch-close"],
-      "resourceDispositionRefs": ["receipt:resource-settlement"]
+      "unitReceipts": [
+        {
+          "unitRef": "lane:correctness",
+          "ownerRef": "responsibility:lane_owner:1",
+          "taskRef": "task:lane:correctness",
+          "dispatchRef": "dispatch:lane:correctness",
+          "workerRef": "worker:lane:correctness",
+          "terminalRef": "terminal:lane:correctness",
+          "claimRefs": ["claim:lane:correctness"],
+          "taskAcknowledgementRef": "receipt:lane:correctness:task-acknowledged",
+          "outputDeliveryRef": "receipt:lane:correctness:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:lane:correctness:worker-done-accepted",
+          "dispatchClosureRef": "receipt:lane:correctness:dispatch-closed",
+          "terminalDispositionRef": "receipt:lane:correctness:terminal-disposed",
+          "claimDispositionRefs": ["receipt:lane:correctness:claim-disposed"]
+        },
+        {
+          "unitRef": "lane:compatibility",
+          "ownerRef": "responsibility:lane_owner:2",
+          "taskRef": "task:lane:compatibility",
+          "dispatchRef": "dispatch:lane:compatibility",
+          "workerRef": "worker:lane:compatibility",
+          "terminalRef": "terminal:lane:compatibility",
+          "claimRefs": ["claim:lane:compatibility"],
+          "taskAcknowledgementRef": "receipt:lane:compatibility:task-acknowledged",
+          "outputDeliveryRef": "receipt:lane:compatibility:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:lane:compatibility:worker-done-accepted",
+          "dispatchClosureRef": "receipt:lane:compatibility:dispatch-closed",
+          "terminalDispositionRef": "receipt:lane:compatibility:terminal-disposed",
+          "claimDispositionRefs": ["receipt:lane:compatibility:claim-disposed"]
+        },
+        {
+          "unitRef": "synthesis:fan-in",
+          "ownerRef": "responsibility:fan_in_owner",
+          "taskRef": "task:synthesis:fan-in",
+          "dispatchRef": "dispatch:synthesis:fan-in",
+          "workerRef": "worker:synthesis:fan-in",
+          "terminalRef": "terminal:synthesis:fan-in",
+          "claimRefs": ["claim:synthesis:fan-in"],
+          "taskAcknowledgementRef": "receipt:synthesis:fan-in:task-acknowledged",
+          "outputDeliveryRef": "receipt:synthesis:fan-in:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:synthesis:fan-in:worker-done-accepted",
+          "dispatchClosureRef": "receipt:synthesis:fan-in:dispatch-closed",
+          "terminalDispositionRef": "receipt:synthesis:fan-in:terminal-disposed",
+          "claimDispositionRefs": ["receipt:synthesis:fan-in:claim-disposed"]
+        }
+      ]
     }
   },
   "responsibilityBindings": {
@@ -76,7 +119,8 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:lane:correctness"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:lane_owner:1"
     },
     {
       "unitRef": "lane:compatibility",
@@ -85,7 +129,8 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:lane:compatibility"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:lane_owner:2"
     },
     {
       "unitRef": "synthesis:fan-in",
@@ -94,7 +139,8 @@
       "inputRefs": ["output:lane:correctness", "output:lane:compatibility"],
       "declaredOutputRefs": ["output:synthesis:fan-in"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:fan_in_owner"
     }
   ],
   "handoffs": [
@@ -158,56 +204,232 @@
   },
   "validation": {
     "validatorRef": "responsibility:validator",
-    "candidateRefs": [
-      "output:lane:correctness",
-      "output:lane:compatibility",
-      "output:synthesis:fan-in"
-    ],
-    "candidateDigest": "sha256:7168634e32bc974c58df18189df83ed2e5061a4ef6c55e565d89a918882a2115",
+    "candidateRefs": ["output:synthesis:fan-in"],
+    "candidateDigest": "sha256:a7ba9f5fb7d9b65fe9d6b2c47c85db8c0efba62fd6091b16581d0d9c93d50941",
     "criteriaRef": "criteria:fan_out_fan_in",
     "criteriaRevision": "criteria-revision:fan_out_fan_in:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": [
+      "responsibility:lane_owner:1",
+      "responsibility:lane_owner:2",
+      "responsibility:fan_in_owner"
+    ],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
     "adapterId": "delivery.fan_out_fan_in.v2",
     "resolvedParentChain": ["delivery.fan_out_fan_in.v2"],
     "executionSurfaceCategory": "orchestration_runtime",
-    "candidateRefs": [
-      "output:lane:correctness",
-      "output:lane:compatibility",
-      "output:synthesis:fan-in"
-    ],
+    "candidateRefs": ["output:synthesis:fan-in"],
+    "candidateDigest": "sha256:a7ba9f5fb7d9b65fe9d6b2c47c85db8c0efba62fd6091b16581d0d9c93d50941",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": [
-      "resource:lane:correctness",
-      "resource:lane:compatibility",
-      "resource:synthesis:fan-in"
-    ],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:fan_out_fan_in:v1",
+    "bindingRef": "resource-inventory-binding:fan_out_fan_in:v1",
+    "universeDigest": "sha256:c45a0e99a4f9a0d3a24cbf2d26090d8e96e64b9e4855a1b4bb86fa280b186961",
     "resources": [
       {
-        "resourceRef": "resource:lane:correctness",
-        "kind": "execution_unit",
+        "resourceRef": "task:lane:correctness",
+        "kind": "task",
         "ownerRef": "responsibility:lane_owner:1",
-        "disposition": "settled",
-        "evidenceRef": "settlement:lane:correctness"
+        "expectedDisposition": "settled"
       },
       {
-        "resourceRef": "resource:lane:compatibility",
-        "kind": "execution_unit",
+        "resourceRef": "dispatch:lane:correctness",
+        "kind": "dispatch",
         "ownerRef": "responsibility:lane_owner:1",
-        "disposition": "settled",
-        "evidenceRef": "settlement:lane:compatibility"
+        "expectedDisposition": "settled"
       },
       {
-        "resourceRef": "resource:synthesis:fan-in",
-        "kind": "execution_unit",
+        "resourceRef": "worker:lane:correctness",
+        "kind": "worker",
+        "ownerRef": "responsibility:lane_owner:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:lane:correctness",
+        "kind": "terminal",
+        "ownerRef": "responsibility:lane_owner:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:lane:correctness",
+        "kind": "claim",
+        "ownerRef": "responsibility:lane_owner:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "task:lane:compatibility",
+        "kind": "task",
+        "ownerRef": "responsibility:lane_owner:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:lane:compatibility",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:lane_owner:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:lane:compatibility",
+        "kind": "worker",
+        "ownerRef": "responsibility:lane_owner:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:lane:compatibility",
+        "kind": "terminal",
+        "ownerRef": "responsibility:lane_owner:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:lane:compatibility",
+        "kind": "claim",
+        "ownerRef": "responsibility:lane_owner:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "task:synthesis:fan-in",
+        "kind": "task",
+        "ownerRef": "responsibility:fan_in_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:synthesis:fan-in",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:fan_in_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:synthesis:fan-in",
+        "kind": "worker",
+        "ownerRef": "responsibility:fan_in_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:synthesis:fan-in",
+        "kind": "terminal",
+        "ownerRef": "responsibility:fan_in_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:synthesis:fan-in",
+        "kind": "claim",
+        "ownerRef": "responsibility:fan_in_owner",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:fan_out_fan_in:v1",
+    "resourceUniverseDigest": "sha256:c45a0e99a4f9a0d3a24cbf2d26090d8e96e64b9e4855a1b4bb86fa280b186961",
+    "resources": [
+      {
+        "resourceRef": "task:lane:correctness",
+        "kind": "task",
+        "ownerRef": "responsibility:lane_owner:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:lane:correctness"
+      },
+      {
+        "resourceRef": "dispatch:lane:correctness",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:lane_owner:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:lane:correctness"
+      },
+      {
+        "resourceRef": "worker:lane:correctness",
+        "kind": "worker",
+        "ownerRef": "responsibility:lane_owner:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:lane:correctness"
+      },
+      {
+        "resourceRef": "terminal:lane:correctness",
+        "kind": "terminal",
+        "ownerRef": "responsibility:lane_owner:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:lane:correctness"
+      },
+      {
+        "resourceRef": "claim:lane:correctness",
+        "kind": "claim",
+        "ownerRef": "responsibility:lane_owner:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:lane:correctness"
+      },
+      {
+        "resourceRef": "task:lane:compatibility",
+        "kind": "task",
+        "ownerRef": "responsibility:lane_owner:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:lane:compatibility"
+      },
+      {
+        "resourceRef": "dispatch:lane:compatibility",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:lane_owner:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:lane:compatibility"
+      },
+      {
+        "resourceRef": "worker:lane:compatibility",
+        "kind": "worker",
+        "ownerRef": "responsibility:lane_owner:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:lane:compatibility"
+      },
+      {
+        "resourceRef": "terminal:lane:compatibility",
+        "kind": "terminal",
+        "ownerRef": "responsibility:lane_owner:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:lane:compatibility"
+      },
+      {
+        "resourceRef": "claim:lane:compatibility",
+        "kind": "claim",
+        "ownerRef": "responsibility:lane_owner:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:lane:compatibility"
+      },
+      {
+        "resourceRef": "task:synthesis:fan-in",
+        "kind": "task",
         "ownerRef": "responsibility:fan_in_owner",
         "disposition": "settled",
-        "evidenceRef": "settlement:synthesis:fan-in"
+        "evidenceRef": "settlement:task:synthesis:fan-in"
+      },
+      {
+        "resourceRef": "dispatch:synthesis:fan-in",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:fan_in_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:synthesis:fan-in"
+      },
+      {
+        "resourceRef": "worker:synthesis:fan-in",
+        "kind": "worker",
+        "ownerRef": "responsibility:fan_in_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:synthesis:fan-in"
+      },
+      {
+        "resourceRef": "terminal:synthesis:fan-in",
+        "kind": "terminal",
+        "ownerRef": "responsibility:fan_in_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:synthesis:fan-in"
+      },
+      {
+        "resourceRef": "claim:synthesis:fan-in",
+        "kind": "claim",
+        "ownerRef": "responsibility:fan_in_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:synthesis:fan-in"
       }
     ],
     "overall": "settled"

@@ -17,6 +17,7 @@
     "semanticValidatorId": "kernel.pipeline/v1",
     "config": {
       "stages": ["stage:collect", "stage:transform", "stage:publish"],
+      "terminalOutputRef": "output:stage:publish",
       "stopPolicy": "stop_at_first_invalid_stage"
     },
     "compositionModifiers": []
@@ -73,7 +74,8 @@
       "inputRefs": ["input:canonical-v2"],
       "declaredOutputRefs": ["output:stage:collect"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:stage_owner"
     },
     {
       "unitRef": "stage:transform",
@@ -82,7 +84,8 @@
       "inputRefs": ["output:stage:collect"],
       "declaredOutputRefs": ["output:stage:transform"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:stage_owner"
     },
     {
       "unitRef": "stage:publish",
@@ -91,7 +94,8 @@
       "inputRefs": ["output:stage:transform"],
       "declaredOutputRefs": ["output:stage:publish"],
       "state": "completed",
-      "strategyEvidenceRefs": ["evidence:strategy"]
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:stage_owner"
     }
   ],
   "handoffs": [
@@ -155,48 +159,111 @@
   },
   "validation": {
     "validatorRef": "responsibility:validator",
-    "candidateRefs": ["output:stage:collect", "output:stage:transform", "output:stage:publish"],
-    "candidateDigest": "sha256:c5170cdb8bb95abf62e1c3d09b4846887b4d568922952727631e0278070daa6d",
+    "candidateRefs": ["output:stage:publish"],
+    "candidateDigest": "sha256:7af5160226594e462e9f7af7e79edfb1116ac2062e4d854b79af1914e71ead5f",
     "criteriaRef": "criteria:pipeline",
     "criteriaRevision": "criteria-revision:pipeline:v1",
     "decision": "pending",
-    "decisionEvidenceRefs": []
+    "independentFromRefs": ["responsibility:stage_owner", "responsibility:delivery_owner"],
+    "decisionEvidence": []
   },
   "deliveryResolution": {
     "registryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
     "adapterId": "delivery.pipeline.v2",
     "resolvedParentChain": ["delivery.pipeline.v2"],
     "executionSurfaceCategory": "delegated_subagent",
-    "candidateRefs": ["output:stage:collect", "output:stage:transform", "output:stage:publish"],
+    "candidateRefs": ["output:stage:publish"],
+    "candidateDigest": "sha256:7af5160226594e462e9f7af7e79edfb1116ac2062e4d854b79af1914e71ead5f",
     "disposition": "pending"
   },
-  "settlement": {
-    "declaredResourceRefs": [
-      "resource:stage:collect",
-      "resource:stage:transform",
-      "resource:stage:publish"
-    ],
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:strategy-codex-subagent:v1",
+    "bindingRef": "resource-inventory-binding:strategy-codex-subagent:v1",
+    "universeDigest": "sha256:b635a2a81051d5001afab59ca0d87d26501b718eb89ca168af34f67f6488e614",
     "resources": [
       {
-        "resourceRef": "resource:stage:collect",
-        "kind": "execution_unit",
+        "resourceRef": "process:stage:collect",
+        "kind": "process",
         "ownerRef": "responsibility:stage_owner",
-        "disposition": "settled",
-        "evidenceRef": "settlement:stage:collect"
+        "expectedDisposition": "settled"
       },
       {
-        "resourceRef": "resource:stage:transform",
-        "kind": "execution_unit",
+        "resourceRef": "claim:stage:collect",
+        "kind": "claim",
         "ownerRef": "responsibility:stage_owner",
-        "disposition": "settled",
-        "evidenceRef": "settlement:stage:transform"
+        "expectedDisposition": "settled"
       },
       {
-        "resourceRef": "resource:stage:publish",
-        "kind": "execution_unit",
+        "resourceRef": "process:stage:transform",
+        "kind": "process",
+        "ownerRef": "responsibility:stage_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:stage:transform",
+        "kind": "claim",
+        "ownerRef": "responsibility:stage_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "process:stage:publish",
+        "kind": "process",
+        "ownerRef": "responsibility:stage_owner",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:stage:publish",
+        "kind": "claim",
+        "ownerRef": "responsibility:stage_owner",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:strategy-codex-subagent:v1",
+    "resourceUniverseDigest": "sha256:b635a2a81051d5001afab59ca0d87d26501b718eb89ca168af34f67f6488e614",
+    "resources": [
+      {
+        "resourceRef": "process:stage:collect",
+        "kind": "process",
         "ownerRef": "responsibility:stage_owner",
         "disposition": "settled",
-        "evidenceRef": "settlement:stage:publish"
+        "evidenceRef": "settlement:process:stage:collect"
+      },
+      {
+        "resourceRef": "claim:stage:collect",
+        "kind": "claim",
+        "ownerRef": "responsibility:stage_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:stage:collect"
+      },
+      {
+        "resourceRef": "process:stage:transform",
+        "kind": "process",
+        "ownerRef": "responsibility:stage_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:process:stage:transform"
+      },
+      {
+        "resourceRef": "claim:stage:transform",
+        "kind": "claim",
+        "ownerRef": "responsibility:stage_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:stage:transform"
+      },
+      {
+        "resourceRef": "process:stage:publish",
+        "kind": "process",
+        "ownerRef": "responsibility:stage_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:process:stage:publish"
+      },
+      {
+        "resourceRef": "claim:stage:publish",
+        "kind": "claim",
+        "ownerRef": "responsibility:stage_owner",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:stage:publish"
       }
     ],
     "overall": "settled"

@@ -5,7 +5,7 @@
     "pipeline": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["stages", "stopPolicy"],
+      "required": ["stages", "terminalOutputRef", "stopPolicy"],
       "properties": {
         "stages": {
           "type": "array",
@@ -13,6 +13,7 @@
           "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
         },
+        "terminalOutputRef": { "type": "string", "minLength": 1 },
         "stopPolicy": { "const": "stop_at_first_invalid_stage" }
       }
     },

@@ -50,6 +50,31 @@ Provider and execution-strategy identities are never aliases or kernels.
 - Lifecycle mode is `ephemeral` and promotion is never automatic.
 - Integrity uses canonical SHA-256 with `blueprintDigest` omitted.
 
+## Role Separation
+
+The blueprint author declares the unresolved workflow gap and bounded phase
+graph; reusable loop and agent owners retain their published contracts; the
+independent validator checks the exact blueprint without authoring it; and the
+runtime assignment owner separately decides whether a validated blueprint may
+be materialized. Promotion remains owned by a later composition review and
+cannot be inferred from validation or runtime use.
+
+## Guaranteed Local References And Discovered Evidence
+
+The schema, alias vocabulary, example, checker, tests, and related governance
+links in this package are guaranteed local references. The active request,
+available loops and agents, worktree state, capability evidence, assignments,
+outputs, and runtime receipts are discovered evidence supplied per use; they
+are not required package files or proof that the blueprint executed.
+
+## Governance And Guardrail Separation
+
+Framework governance owns authority, composition, lifecycle, privacy, and
+promotion policy. This package's schema and deterministic checker are
+report-only guardrails: they reject malformed or internally inconsistent
+blueprints but do not grant capabilities, dispatch work, accept output, or
+promote a composition.
+
 ## Usage
 
 ```sh
