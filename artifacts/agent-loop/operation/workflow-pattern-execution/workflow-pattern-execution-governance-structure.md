@@ -1,0 +1,232 @@
+# Workflow Pattern Execution Governance Structure
+
+## Purpose
+
+This report-only package operates an already accepted canonical agent workflow
+pattern. It turns a six-mode/pre-route candidate, or an independently validated
+dynamic-loop blueprint, into bounded activation, wave, handoff, synthesis,
+checkpoint, completion, observation, and resource-settlement evidence.
+
+The package supports exactly the canonical `pipeline`, `fan_out_fan_in`,
+`expert_pool`, `generator_validator`, `supervisor`, and
+`hierarchical_delegation` identifiers. It imports that vocabulary from the
+[phase pattern selection vocabulary](../../../loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json)
+and creates no aliases.
+
+`status` is `report_only` and `authorityEffect` is `none`. A valid record proves
+declared structure and local invariants only. It never activates a worker,
+grants a capability, accepts an output, mutates canonical state, or delivers a
+commit by itself.
+
+## Artifact Layout
+
+```text
+artifacts/agent-loop/operation/workflow-pattern-execution/
+  workflow-pattern-execution-governance-structure.md
+  loop.yaml
+  schemas/workflow-pattern-execution-record.schema.json
+  examples/fan-out-fan-in.example.json
+  scripts/check_workflow_pattern_execution_record.cjs
+  scripts/test_check_workflow_pattern_execution_record.cjs
+  skill/execute-workflow-pattern/
+    SKILL.md
+    agents/openai.yaml
+    references/execution-protocol.md
+```
+
+## Entry Contract
+
+Execution consumes, but does not create or accept:
+
+- one accepted six-mode/pre-route workflow candidate or one validated
+  `dynamic-loop-blueprint/v1` reference and digest;
+- the effective execution envelope, objective and phase revision;
+- resolved assignments, exact output refs, ownership/read/write/resource
+  claims, and a separate integration owner;
+- an exact adapter capability/lifecycle probe covering placement, worker-side
+  Task acknowledgement, bounded output delivery, `worker_done` acceptance,
+  Dispatch closure, terminal disposition, and resource disposition;
+- finite worker, wave, Task, retry, time, context, and tool budgets;
+- one `prompt-engineering-contract/v1` ref per materially distinct model-backed
+  consumer or stage, with a role-scoped Knowledge Projection;
+- an independent validation contract and a post-validation delivery handoff.
+
+Missing or conflicting facts remain explicit and return the record to
+pre-route resolution. Neither `input_accepted`, terminal presence, nor a
+`worker_done` signal satisfies a later lifecycle state.
+
+## Owned Execution Seam
+
+This package owns reusable, pattern-specific rules for:
+
+- activation evidence after selection;
+- bounded wave construction and concurrency caps;
+- revision-bound inter-role handoffs and acknowledgements;
+- lossless aggregation, fan-in, dissent, and incomplete-result classification;
+- checkpoint, recovery, retry-fingerprint, and stop policies;
+- completion evidence tied to declared outputs;
+- observation joins and data-quality limitations;
+- terminal, claim, Task, Dispatch, worker, and other resource settlement;
+- the validated handoff to a registered session-slice delivery adapter.
+
+It does not own pattern selection, reusable coverage-gap decisions,
+agent/profile semantics, prompt bodies, authority or capability grants,
+protected gates, source ownership, independent validation, acceptance, Git
+integration, pull requests, release, canonical runtime mutation, or final
+delivery.
+
+## Why This Is A Separate Package
+
+- [Agent review](../agent-review/agent-review-governance-structure.md) selects
+  and operates review architectures, reviewer independence, correction, and
+  review evidence. This package may execute an already selected review pattern
+  but does not choose review mode or accept its findings.
+- [Issue worktree orchestration](../issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
+  owns issue intake, lane planning, worktree topology, live orchestration, PR
+  candidate fan-in, and work-item reconciliation. This package is reusable
+  outside issue-driven work and cannot create Tasks or worktrees.
+- [Execution supervision](../execution-supervision/execution-supervision-governance-structure.md)
+  evaluates active-work checkpoints and recommends intervention. This package
+  records the selected pattern's interruption and recovery requirements but
+  does not supervise or control workers.
+- [Dynamic loop composition](../../../loop-architecture/package/dynamic-loop-composition-contract/README.md)
+  decides whether a reusable coverage gap justifies a finite blueprint. This
+  package only consumes a validated blueprint or reusable-loop candidate.
+- [Session slice delivery](../session-slice-delivery/session-slice-delivery-governance-structure.md)
+  validates accepted contributions and owns commit/checkpoint/final-report
+  semantics. This package references its architecture adapters after
+  independent validation and does not duplicate them.
+
+## Role Separation
+
+| Role                           | Owns                                                                                 | Must not own                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| coordination-only orchestrator | activation checks, bounded waves, handoffs, aggregation routing, checkpoint requests | source mutation, validation, acceptance, integration   |
+| bounded implementer            | one exact claimed source output                                                      | independent validation, fan-in acceptance, integration |
+| selected specialist            | one capability-scoped advisory output                                                | route selection, authority expansion, acceptance       |
+| independent validator          | exact candidate and declared criteria                                                | candidate mutation, source ownership, integration      |
+| synthesis owner                | lossless classification and dissent retention                                        | rewrite lane evidence or infer acceptance              |
+| integration owner              | accepted handoff and scoped integration                                              | validation or acceptance of an unvalidated output      |
+
+The loop manifest keeps `fixedAgents` empty. Runtime bindings are conditional
+and revision-bound; a profile name is not assignment, capability, authority,
+or execution evidence.
+
+## Pattern Contracts
+
+| Pattern                   | Required activation and operation evidence                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pipeline`                | at least two ordered stages, explicit output-to-input edges, stop-at-invalid-stage, completed-prefix checkpoint                                                                                  |
+| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique workers and outputs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
+| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                   |
+| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, feedback provenance, repeated-fingerprint stop                                                                         |
+| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set                                                                                  |
+| `hierarchical_delegation` | at least two ownership levels, finite depth/branching, non-overlapping subareas, local synthesis, escalation, parent synthesis                                                                   |
+
+Every pattern preserves failures, blocked/deferred work, missing evidence, and
+dissent. Outer synthesis cannot relabel a failed nested output as success.
+
+## Lifecycle Identity
+
+`selected`, `activated`, `completed`, `accepted`, and `converged` are separate
+states bound to separate evidence:
+
+- selection comes from accepted pre-route evidence;
+- activation requires pattern-specific materialization and capability evidence;
+- completion requires every declared output or a terminal classification;
+- acceptance requires an independent validator decision on the exact output;
+- convergence requires compatible delivery handoff and per-resource settlement.
+
+Task creation, `input_accepted`, terminal presence, `worker_done`, commit
+existence, or an Orca card status never implies a later state.
+
+## Prompt Quality Boundary
+
+Material model-backed consumers bind
+[`prompt-engineering-contract/v1`](../../../loop-architecture/package/prompt-engineering-contract/README.md)
+and `knowledge:ai:prompt-design-quality-engineering` by stable reference. Start
+with `direct_zero_shot`; add only methods with activation evidence, bounded
+samples/branches/depth/revisions/tool calls, named failure modes, and rollback
+or stop behavior. Each consumer receives a role-scoped Knowledge Projection.
+
+Tracked records retain contract refs, digests, method IDs, budgets, evaluation
+refs, and limitations. Prompt bodies, private reasoning, transcripts, secrets,
+credentials, mutable runtime handles, and absolute local paths remain outside
+tracked artifacts.
+
+## Guaranteed Local References
+
+- [Pre-Route Workflow Resolution](../../../loop-architecture/core/pre-route-workflow-resolution.md)
+- [AI Execution Routing Policy](../../../loop-architecture/package/ai-execution-routing-policy-catalog.json)
+- [Canonical Pattern Vocabulary](../../../loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json)
+- [Dynamic Loop Composition Contract](../../../loop-architecture/package/dynamic-loop-composition-contract/README.md)
+- [Prompt Engineering Contract](../../../loop-architecture/package/prompt-engineering-contract/README.md)
+- [Prompt Design And Quality Engineering](../../../knowledge/ai/prompt-design-and-quality-engineering.md)
+- [Operational Observability Contract](../../../loop-architecture/package/operational-observability-contract/README.md)
+- [Session Slice Delivery Adapter Registry](../session-slice-delivery/architecture-adapters.json)
+- [Execution Protocol](skill/execute-workflow-pattern/references/execution-protocol.md)
+
+## Discovered Evidence
+
+Each execution discovers the current objective/phase revision, accepted
+candidate or blueprint digest, effective envelope, assignment and claim set,
+exact output locations, capability probe, budgets, prompt-contract bindings,
+Knowledge Projections, worker and handoff receipts, validation decision,
+observations, delivery handoff, and resource dispositions.
+
+These mutable facts are not guaranteed by this package and are never inferred
+from a terminal, branch, path, profile, Task, or worktree name. Mutable runtime
+state belongs under the runtime-private memory boundary; sanitized immutable
+execution evidence may be projected under the repository's run-artifact
+boundary.
+
+## Governance Fitness And Guardrails
+
+Framework governance owns canonical vocabulary, six-mode routing, agent
+responsibility, prompt quality, observability, delivery, and lifecycle rules.
+This package owns the discriminated record and report-only checker. Runtime
+owners supply current capabilities, assignments, authority, validation, and
+settlement evidence.
+
+Stop or return to pre-route resolution on unknown patterns, stale candidates,
+missing aggregation, aliased workers/outputs, claim overlap, absent Task
+acknowledgement, unbounded iteration/delegation, missing dissent, self-
+validation, worker completion used as acceptance, unresolved delivery adapter,
+or unsettled resources. Do not promote this checker into the central strict
+governance gate without separate lifecycle hardening, representative pilots,
+migration, rollback, false-positive review, and owner acceptance.
+
+## Reporting
+
+Report the pattern execution ref; objective and phase revision; accepted input
+and envelope refs; pattern configuration; wave/assignment/output matrix;
+handoff receipts; classification and dissent; lifecycle states; validation;
+checkpoint/recovery; observations and join limitations; delivery adapter
+handoff; resource settlement; findings; and exact next owner/action.
+
+The committed reference fixture demonstrates repeatable fan-out/fan-in with one
+immutable input digest, two bounded lanes, explicit claims, complete delivery
+and settlement receipts, predeclared lossless fan-in, independent validation,
+and a post-validation delivery handoff.
+
+## Update Rules
+
+- Re-read the canonical vocabulary and session-slice adapter registry before a
+  pattern or adapter change.
+- Add a failing fixture before strengthening a semantic rule.
+- Preserve existing records as historical evidence; version breaking schema
+  changes and provide migration guidance.
+- Reassess routing when objective, effect, contribution graph, capability,
+  lifecycle readiness, source conflict, or delivery boundary changes.
+- Keep prompt bodies and runtime locators out of source changes.
+
+## Research And Evidence Pointers
+
+- `knowledge:operation:agent-workflow-pattern-selection-evaluation` supplies
+  pattern-selection research and cautions; this package consumes the accepted
+  result rather than duplicating it.
+- `knowledge:ai:prompt-design-quality-engineering` supplies prompt-method,
+  context, evaluation, privacy, and stopping claims.
+- Pre-route workflow resolution and the operational observability contract
+  define lifecycle identities, delivery evidence, outcome joins, and
+  report-only limitations.

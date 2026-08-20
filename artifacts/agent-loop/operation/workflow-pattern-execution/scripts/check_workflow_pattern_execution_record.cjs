@@ -1,0 +1,816 @@
+#!/usr/bin/env node
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const Ajv2020 = require('ajv/dist/2020').default;
+
+const PACKAGE = path.resolve(__dirname, '..');
+const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
+const SCHEMA = JSON.parse(
+  fs.readFileSync(
+    path.join(PACKAGE, 'schemas/workflow-pattern-execution-record.schema.json'),
+    'utf8',
+  ),
+);
+const VOCABULARY = JSON.parse(
+  fs.readFileSync(
+    path.join(
+      REPOSITORY_ROOT,
+      'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json',
+    ),
+    'utf8',
+  ),
+);
+const CANONICAL_PATTERNS = Object.freeze([
+  'pipeline',
+  'fan_out_fan_in',
+  'expert_pool',
+  'generator_validator',
+  'supervisor',
+  'hierarchical_delegation',
+]);
+const DELIVERY_ADAPTERS = Object.freeze({
+  pipeline: 'delivery.pipeline.v1',
+  fan_out_fan_in: 'delivery.fan-out-fan-in.v1',
+  expert_pool: 'delivery.expert-pool.v1',
+  generator_validator: 'delivery.generator-validator.v1',
+  supervisor: 'delivery.supervisor.v1',
+  hierarchical_delegation: 'delivery.hierarchical-delegation.v1',
+});
+
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map(key => [key, canonicalize(value[key])]),
+    );
+  }
+  return value;
+}
+
+function computedDigest(record) {
+  const copy = JSON.parse(JSON.stringify(record));
+  if (copy.integrity && typeof copy.integrity === 'object') delete copy.integrity.digest;
+  return `sha256:${crypto
+    .createHash('sha256')
+    .update(JSON.stringify(canonicalize(copy)))
+    .digest('hex')}`;
+}
+
+function issue(id, reason, pointer = '$') {
+  return { severity: 'issue', id, pointer, reason };
+}
+
+function schemaFindings(record) {
+  const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+  const validate = ajv.compile(SCHEMA);
+  if (validate(record)) return [];
+  return (validate.errors || []).map(error =>
+    issue(
+      'schema',
+      error.message || 'schema validation failed',
+      error.instancePath ? `$${error.instancePath.replaceAll('/', '.')}` : '$',
+    ),
+  );
+}
+
+function duplicateValues(values) {
+  const seen = new Set();
+  const duplicates = new Set();
+  for (const value of values.filter(Boolean)) {
+    if (seen.has(value)) duplicates.add(value);
+    seen.add(value);
+  }
+  return [...duplicates];
+}
+
+function addDuplicates(findings, values, id, pointer, label) {
+  const duplicates = duplicateValues(values);
+  if (duplicates.length) {
+    findings.push(issue(id, `${label} must be unique: ${duplicates.join(', ')}`, pointer));
+  }
+}
+
+function waveFindings(record) {
+  const findings = [];
+  const waves = Array.isArray(record.waves) ? record.waves : [];
+  const budgets = record.input?.budgets || {};
+  if (waves.length > Number(budgets.maxWaves)) {
+    findings.push(
+      issue(
+        'wave_budget_exceeded',
+        'declared execution waves exceed the effective execution envelope',
+        '$.waves',
+      ),
+    );
+  }
+  addDuplicates(
+    findings,
+    waves.map(wave => wave?.waveRef),
+    'duplicate_wave',
+    '$.waves',
+    'wave refs',
+  );
+  addDuplicates(
+    findings,
+    waves.map(wave => wave?.ordinal),
+    'duplicate_wave_ordinal',
+    '$.waves',
+    'wave ordinals',
+  );
+  for (const [index, wave] of waves.entries()) {
+    if (
+      !Number.isInteger(wave?.concurrencyCap) ||
+      wave.concurrencyCap < 1 ||
+      wave.concurrencyCap > Number(budgets.maxConcurrentWorkers) ||
+      (wave.assignmentRefs || []).length > wave.concurrencyCap
+    ) {
+      findings.push(
+        issue(
+          'wave_concurrency_unbounded',
+          'each wave requires a finite cap within the envelope and sufficient for its assignments',
+          `$.waves.${index}.concurrencyCap`,
+        ),
+      );
+    }
+  }
+  return findings;
+}
+
+function catalogFindings() {
+  const findings = [];
+  const observed = (VOCABULARY.patterns || []).map(pattern => pattern.id).sort();
+  const expected = [...CANONICAL_PATTERNS].sort();
+  if (JSON.stringify(observed) !== JSON.stringify(expected)) {
+    findings.push(
+      issue(
+        'canonical_pattern_catalog_mismatch',
+        `canonical vocabulary must contain exactly: ${expected.join(', ')}`,
+        '$.pattern.patternId',
+      ),
+    );
+  }
+  return findings;
+}
+
+function promptFindings(record) {
+  const findings = [];
+  const promptQuality = record.input?.promptQuality || {};
+  const contracts = Array.isArray(promptQuality.contracts) ? promptQuality.contracts : [];
+  if (
+    promptQuality.contractPackageRef !==
+    'artifacts/loop-architecture/package/prompt-engineering-contract/README.md'
+  ) {
+    findings.push(
+      issue(
+        'prompt_contract_package_ref_mismatch',
+        'prompt engineering contract must be bound by the stable package reference',
+        '$.input.promptQuality.contractPackageRef',
+      ),
+    );
+  }
+  if (promptQuality.knowledgeRef !== 'knowledge:ai:prompt-design-quality-engineering') {
+    findings.push(
+      issue(
+        'prompt_quality_knowledge_ref_mismatch',
+        'prompt quality knowledge must use its stable knowledge id',
+        '$.input.promptQuality.knowledgeRef',
+      ),
+    );
+  }
+  addDuplicates(
+    findings,
+    contracts.map(binding => `${binding?.consumerRef}|${binding?.stageRef}`),
+    'duplicate_prompt_consumer_stage',
+    '$.input.promptQuality.contracts',
+    'material model consumer/stage bindings',
+  );
+  for (const [index, binding] of contracts.entries()) {
+    if (!(binding?.methodIds || []).includes('direct_zero_shot')) {
+      findings.push(
+        issue(
+          'direct_zero_shot_baseline_missing',
+          'every model-backed consumer/stage must retain direct_zero_shot as its baseline',
+          `$.input.promptQuality.contracts.${index}.methodIds`,
+        ),
+      );
+    }
+    const budget = binding?.budget || {};
+    for (const field of ['maxSamples', 'maxBranches', 'maxDepth', 'maxRevisions', 'maxToolCalls']) {
+      if (!Number.isInteger(budget[field]) || budget[field] < 0) {
+        findings.push(
+          issue(
+            'unbounded_prompt_method',
+            `${field} must be a finite non-negative integer`,
+            `$.input.promptQuality.contracts.${index}.budget.${field}`,
+          ),
+        );
+      }
+    }
+  }
+  return findings;
+}
+
+function fanOutFindings(pattern) {
+  const findings = [];
+  const lanes = Array.isArray(pattern.lanes) ? pattern.lanes : [];
+  const aggregation = pattern.aggregation || {};
+  if (!pattern.sharedInputRef || !pattern.sharedInputDigest) {
+    findings.push(
+      issue(
+        'fan_out_shared_input_missing',
+        'fan-out/fan-in requires one immutable shared input ref and digest',
+        '$.pattern',
+      ),
+    );
+  }
+  if (lanes.length < 2) {
+    findings.push(
+      issue(
+        'fan_out_lane_count_insufficient',
+        'fan-out/fan-in requires at least two bounded lanes',
+        '$.pattern.lanes',
+      ),
+    );
+  }
+  if (!Number.isInteger(pattern.concurrencyCap) || pattern.concurrencyCap < 1) {
+    findings.push(
+      issue(
+        'fan_out_concurrency_unbounded',
+        'fan-out/fan-in requires a positive finite concurrency cap',
+        '$.pattern.concurrencyCap',
+      ),
+    );
+  } else if (pattern.concurrencyCap > lanes.length) {
+    findings.push(
+      issue(
+        'fan_out_concurrency_exceeds_lane_count',
+        'concurrency cap cannot exceed the declared lane count',
+        '$.pattern.concurrencyCap',
+      ),
+    );
+  }
+  for (const [index, lane] of lanes.entries()) {
+    if (
+      lane?.inputRef !== pattern.sharedInputRef ||
+      lane?.inputDigest !== pattern.sharedInputDigest
+    ) {
+      findings.push(
+        issue(
+          'fan_out_lane_input_mismatch',
+          'every lane must bind the exact immutable shared input',
+          `$.pattern.lanes.${index}`,
+        ),
+      );
+    }
+    for (const field of ['readClaims', 'writeClaims', 'resourceClaims']) {
+      if (!Array.isArray(lane?.[field]) || lane[field].length === 0) {
+        findings.push(
+          issue(
+            'fan_out_lane_claim_missing',
+            `every lane requires explicit ${field}`,
+            `$.pattern.lanes.${index}.${field}`,
+          ),
+        );
+      }
+    }
+  }
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.laneRef),
+    'aliased_lane',
+    '$.pattern.lanes',
+    'lane refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.ownerRef),
+    'aliased_lane_owner',
+    '$.pattern.lanes',
+    'lane owner refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.workerRef),
+    'aliased_worker',
+    '$.pattern.lanes',
+    'lane worker refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.outputRef),
+    'aliased_output',
+    '$.pattern.lanes',
+    'lane output refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.flatMap(lane => lane?.writeClaims || []),
+    'overlapping_lane_write_claim',
+    '$.pattern.lanes',
+    'lane write claims',
+  );
+  addDuplicates(
+    findings,
+    lanes.flatMap(lane => lane?.resourceClaims || []),
+    'overlapping_lane_resource_claim',
+    '$.pattern.lanes',
+    'lane resource claims',
+  );
+
+  const classifications = Array.isArray(aggregation.classifications)
+    ? aggregation.classifications
+    : [];
+  const laneRefs = lanes
+    .map(lane => lane?.laneRef)
+    .filter(Boolean)
+    .sort();
+  const classifiedRefs = classifications
+    .map(classification => classification?.subjectRef)
+    .filter(Boolean)
+    .sort();
+  if (
+    aggregation.predeclared !== true ||
+    JSON.stringify(laneRefs) !== JSON.stringify(classifiedRefs)
+  ) {
+    findings.push(
+      issue(
+        'fan_in_classification_incomplete',
+        'fan-in must be predeclared and classify every lane exactly once',
+        '$.pattern.aggregation.classifications',
+      ),
+    );
+  }
+  if (
+    !aggregation.dissentRetentionRef ||
+    !Array.isArray(aggregation.dissentRefs) ||
+    aggregation.dissentRefs.length === 0
+  ) {
+    findings.push(
+      issue(
+        'fan_in_dissent_missing',
+        'fan-in requires explicit dissent retention and at least one dissent evidence ref',
+        '$.pattern.aggregation',
+      ),
+    );
+  }
+  const classifiedDissent = classifications.flatMap(
+    classification => classification?.dissentRefs || [],
+  );
+  const retainedDissent = new Set(aggregation.dissentRefs || []);
+  if (classifiedDissent.some(ref => !retainedDissent.has(ref))) {
+    findings.push(
+      issue(
+        'fan_in_dissent_not_retained',
+        'every lane dissent ref must be retained by the fan-in artifact',
+        '$.pattern.aggregation.dissentRefs',
+      ),
+    );
+  }
+  return findings;
+}
+
+function pipelineFindings(pattern) {
+  const findings = [];
+  const stages = Array.isArray(pattern.stages) ? pattern.stages : [];
+  addDuplicates(
+    findings,
+    stages.map(stage => stage?.stageRef),
+    'duplicate_pipeline_stage',
+    '$.pattern.stages',
+    'pipeline stage refs',
+  );
+  addDuplicates(
+    findings,
+    stages.map(stage => stage?.outputRef),
+    'aliased_output',
+    '$.pattern.stages',
+    'pipeline stage outputs',
+  );
+  for (let index = 1; index < stages.length; index += 1) {
+    const previous = stages[index - 1];
+    const current = stages[index];
+    if (
+      !(current?.dependsOn || []).includes(previous?.stageRef) ||
+      !(current?.inputRefs || []).includes(previous?.outputRef)
+    ) {
+      findings.push(
+        issue(
+          'pipeline_edge_missing',
+          'each pipeline stage after the first must depend on and consume the previous output',
+          `$.pattern.stages.${index}`,
+        ),
+      );
+    }
+  }
+  return findings;
+}
+
+function expertPoolFindings(pattern) {
+  const findings = [];
+  const candidates = Array.isArray(pattern.candidates) ? pattern.candidates : [];
+  addDuplicates(
+    findings,
+    candidates.map(candidate => candidate?.specialistRef),
+    'aliased_specialist',
+    '$.pattern.candidates',
+    'specialist refs',
+  );
+  addDuplicates(
+    findings,
+    candidates.map(candidate => candidate?.capabilityRef),
+    'fake_specialization',
+    '$.pattern.candidates',
+    'specialist capabilities',
+  );
+  const selected = candidates.filter(candidate => candidate?.disposition === 'selected');
+  const rejected = candidates
+    .filter(candidate => candidate?.disposition === 'rejected')
+    .map(candidate => candidate.specialistRef)
+    .sort();
+  if (selected.length !== 1 || selected[0]?.specialistRef !== pattern.selectedSpecialistRef) {
+    findings.push(
+      issue(
+        'expert_pool_selection_invalid',
+        'expert pool must select exactly one declared specialist',
+        '$.pattern.selectedSpecialistRef',
+      ),
+    );
+  }
+  if (
+    JSON.stringify(rejected) !== JSON.stringify([...(pattern.rejectedCandidateRefs || [])].sort())
+  ) {
+    findings.push(
+      issue(
+        'expert_pool_rejected_routes_incomplete',
+        'expert pool must retain every rejected candidate ref',
+        '$.pattern.rejectedCandidateRefs',
+      ),
+    );
+  }
+  return findings;
+}
+
+function generatorValidatorFindings(pattern) {
+  const findings = [];
+  if (pattern.generatorRef && pattern.generatorRef === pattern.validatorRef) {
+    findings.push(
+      issue(
+        'generator_validator_owner_alias',
+        'generator and validator must be separate bindings',
+        '$.pattern.validatorRef',
+      ),
+    );
+  }
+  if (
+    !Number.isInteger(pattern.maxRevisions) ||
+    pattern.maxRevisions < 1 ||
+    pattern.maxRevisions > 3
+  ) {
+    findings.push(
+      issue(
+        'unbounded_generator_loop',
+        'generator-validator requires a finite revision bound between one and three',
+        '$.pattern.maxRevisions',
+      ),
+    );
+  }
+  if ((pattern.attempts || []).length > Number(pattern.maxRevisions) + 1) {
+    findings.push(
+      issue(
+        'generator_revision_budget_exceeded',
+        'attempt count exceeds the initial attempt plus the revision budget',
+        '$.pattern.attempts',
+      ),
+    );
+  }
+  return findings;
+}
+
+function supervisorFindings(pattern) {
+  const findings = [];
+  if (
+    !Number.isInteger(pattern.workerCap) ||
+    pattern.workerCap < 1 ||
+    !Number.isInteger(pattern.maxTasks) ||
+    pattern.maxTasks < 1 ||
+    !pattern.dynamicAssignmentRuleRef ||
+    !pattern.interruptionPolicyRef
+  ) {
+    findings.push(
+      issue(
+        'unbounded_supervisor',
+        'supervisor requires finite worker/Task caps plus assignment and interruption policies',
+        '$.pattern',
+      ),
+    );
+  }
+  if ((pattern.tasks || []).length > Number(pattern.maxTasks)) {
+    findings.push(
+      issue(
+        'supervisor_task_budget_exceeded',
+        'declared Task count exceeds maxTasks',
+        '$.pattern.tasks',
+      ),
+    );
+  }
+  return findings;
+}
+
+function hierarchyFindings(pattern) {
+  const findings = [];
+  const levels = Array.isArray(pattern.levels) ? pattern.levels : [];
+  if (
+    !Number.isInteger(pattern.maxDepth) ||
+    pattern.maxDepth < 2 ||
+    !Number.isInteger(pattern.maxChildrenPerParent) ||
+    pattern.maxChildrenPerParent < 1 ||
+    !pattern.escalationPolicyRef
+  ) {
+    findings.push(
+      issue(
+        'unbounded_hierarchy',
+        'hierarchical delegation requires finite depth/branching and escalation policy',
+        '$.pattern',
+      ),
+    );
+  }
+  if (levels.length > Number(pattern.maxDepth)) {
+    findings.push(
+      issue(
+        'hierarchy_depth_exceeded',
+        'declared ownership levels exceed maxDepth',
+        '$.pattern.levels',
+      ),
+    );
+  }
+  addDuplicates(
+    findings,
+    levels.map(level => level?.ownerRef),
+    'hierarchy_owner_alias',
+    '$.pattern.levels',
+    'hierarchy owner refs',
+  );
+  addDuplicates(
+    findings,
+    levels.flatMap(level => level?.subareaRefs || []),
+    'hierarchy_subarea_overlap',
+    '$.pattern.levels',
+    'hierarchy subarea refs',
+  );
+  return findings;
+}
+
+function lifecycleFindings(record) {
+  const findings = [];
+  const lifecycle = record.lifecycle || {};
+  const completion = record.completionEvidence || {};
+  const validation = record.validation || {};
+  const settlement = record.settlement || {};
+  const workerDoneRefs = new Set(completion.workerDoneRefs || []);
+  const acceptanceRefs = [validation.validatorDecisionRef, ...(validation.evidenceRefs || [])];
+
+  if (acceptanceRefs.some(ref => workerDoneRefs.has(ref))) {
+    findings.push(
+      issue(
+        'worker_done_as_acceptance',
+        'worker_done evidence must not be reused as validator or acceptance evidence',
+        '$.validation',
+      ),
+    );
+  }
+  if (lifecycle.completed?.state === 'completed') {
+    const present = new Set(completion.presentOutputRefs || []);
+    const missing = (completion.requiredOutputRefs || []).filter(ref => !present.has(ref));
+    if (missing.length) {
+      findings.push(
+        issue(
+          'completed_output_missing',
+          `completed state is missing required outputs: ${missing.join(', ')}`,
+          '$.lifecycle.completed',
+        ),
+      );
+    }
+  }
+  if (
+    lifecycle.accepted?.state === 'accepted' &&
+    (lifecycle.completed?.state !== 'completed' || validation.decision !== 'accepted')
+  ) {
+    findings.push(
+      issue(
+        'acceptance_without_completion_or_validation',
+        'accepted state requires completed outputs and an independent accepted validator decision',
+        '$.lifecycle.accepted',
+      ),
+    );
+  }
+  if (lifecycle.converged?.state === 'converged') {
+    const unsettled = (settlement.resources || []).filter(
+      resource => !['settled', 'retained'].includes(resource?.disposition),
+    );
+    if (
+      lifecycle.accepted?.state !== 'accepted' ||
+      !['settled', 'retained'].includes(settlement.overall) ||
+      unsettled.length ||
+      !['ready', 'delivered'].includes(record.deliveryHandoff?.disposition)
+    ) {
+      findings.push(
+        issue(
+          'convergence_without_delivery_or_settlement',
+          'converged state requires acceptance, compatible delivery handoff, and per-resource settlement',
+          '$.lifecycle.converged',
+        ),
+      );
+    }
+  }
+  return findings;
+}
+
+function semanticFindings(record) {
+  const findings = [...catalogFindings(), ...promptFindings(record), ...waveFindings(record)];
+  const pattern = record.pattern || {};
+  const patternId = pattern.patternId;
+  if (!CANONICAL_PATTERNS.includes(patternId)) {
+    findings.push(
+      issue(
+        'unknown_pattern',
+        `pattern must use the closed canonical vocabulary: ${CANONICAL_PATTERNS.join(', ')}`,
+        '$.pattern.patternId',
+      ),
+    );
+  }
+
+  addDuplicates(
+    findings,
+    record.input?.exactOutputRefs || [],
+    'aliased_output',
+    '$.input.exactOutputRefs',
+    'exact output refs',
+  );
+  addDuplicates(
+    findings,
+    (record.handoffs || []).map(handoff => handoff?.handoffRef),
+    'duplicate_handoff',
+    '$.handoffs',
+    'handoff refs',
+  );
+  addDuplicates(
+    findings,
+    (record.settlement?.resources || []).map(resource => resource?.resourceRef),
+    'duplicate_resource_settlement',
+    '$.settlement.resources',
+    'settled resource refs',
+  );
+
+  if (patternId === 'pipeline') findings.push(...pipelineFindings(pattern));
+  if (patternId === 'fan_out_fan_in') findings.push(...fanOutFindings(pattern));
+  if (patternId === 'expert_pool') findings.push(...expertPoolFindings(pattern));
+  if (patternId === 'generator_validator') {
+    findings.push(...generatorValidatorFindings(pattern));
+  }
+  if (patternId === 'supervisor') findings.push(...supervisorFindings(pattern));
+  if (patternId === 'hierarchical_delegation') {
+    findings.push(...hierarchyFindings(pattern));
+  }
+
+  const globalBudgets = record.input?.budgets || {};
+  if (
+    patternId === 'fan_out_fan_in' &&
+    Number(pattern.concurrencyCap) > Number(globalBudgets.maxConcurrentWorkers)
+  ) {
+    findings.push(
+      issue(
+        'pattern_concurrency_exceeds_envelope',
+        'fan-out concurrency cap exceeds the effective execution envelope budget',
+        '$.pattern.concurrencyCap',
+      ),
+    );
+  }
+  if (
+    patternId === 'supervisor' &&
+    (Number(pattern.workerCap) > Number(globalBudgets.maxConcurrentWorkers) ||
+      Number(pattern.maxTasks) > Number(globalBudgets.maxTotalTasks))
+  ) {
+    findings.push(
+      issue(
+        'supervisor_budget_exceeds_envelope',
+        'supervisor worker or Task cap exceeds the effective execution envelope',
+        '$.pattern',
+      ),
+    );
+  }
+
+  if (DELIVERY_ADAPTERS[patternId] !== record.deliveryHandoff?.adapterId) {
+    findings.push(
+      issue(
+        'delivery_adapter_pattern_mismatch',
+        'delivery handoff must reference the matching session-slice architecture adapter',
+        '$.deliveryHandoff.adapterId',
+      ),
+    );
+  }
+  if (record.deliveryHandoff?.validationDecisionRef !== record.validation?.validatorDecisionRef) {
+    findings.push(
+      issue(
+        'delivery_validation_handoff_mismatch',
+        'post-validation delivery must bind the exact independent validator decision',
+        '$.deliveryHandoff.validationDecisionRef',
+      ),
+    );
+  }
+
+  const probe = record.input?.capabilityLifecycleProbe || {};
+  if (
+    probe.taskAcknowledgementRef &&
+    probe.taskAcknowledgementRef === probe.workerDoneAcceptanceRef
+  ) {
+    findings.push(
+      issue(
+        'probe_state_collapse',
+        'Task acknowledgement and worker_done acceptance require distinct receipts',
+        '$.input.capabilityLifecycleProbe',
+      ),
+    );
+  }
+  if (record.validation?.independentFromRefs?.includes(record.validation?.validatorOwnerRef)) {
+    findings.push(
+      issue(
+        'validator_independence_self_reference',
+        'validator independence cannot name the validator itself',
+        '$.validation.independentFromRefs',
+      ),
+    );
+  }
+
+  findings.push(...lifecycleFindings(record));
+  const observedDigest = record.integrity?.digest;
+  const expectedDigest = computedDigest(record);
+  if (observedDigest !== expectedDigest) {
+    findings.push(
+      issue(
+        'integrity_digest_mismatch',
+        `integrity.digest must equal ${expectedDigest}`,
+        '$.integrity.digest',
+      ),
+    );
+  }
+  return findings;
+}
+
+function checkRecord(record) {
+  return [...schemaFindings(record), ...semanticFindings(record)].sort((left, right) =>
+    `${left.pointer}:${left.id}:${left.reason}`.localeCompare(
+      `${right.pointer}:${right.id}:${right.reason}`,
+    ),
+  );
+}
+
+function reportFor(file, record) {
+  const findings = checkRecord(record);
+  return {
+    kind: 'workflow-pattern-execution-check-report/v1',
+    status: 'report_only',
+    authorityEffect: 'none',
+    file,
+    acceptedAsEvidence: findings.length === 0,
+    patternId: record.pattern?.patternId || null,
+    findings,
+  };
+}
+
+function main(argv) {
+  const args = [...argv];
+  const pretty = args.includes('--pretty');
+  const digestOnly = args.includes('--digest-only');
+  const positional = args.filter(arg => !arg.startsWith('--'));
+  if (positional.length !== 1) {
+    process.stderr.write(
+      'usage: check_workflow_pattern_execution_record.cjs [--pretty] [--digest-only] <record.json>\n',
+    );
+    return 2;
+  }
+  const file = path.resolve(positional[0]);
+  const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (digestOnly) {
+    process.stdout.write(`${computedDigest(record)}\n`);
+    return 0;
+  }
+  const report = reportFor(file, record);
+  process.stdout.write(`${JSON.stringify(report, null, pretty ? 2 : 0)}\n`);
+  return report.acceptedAsEvidence ? 0 : 1;
+}
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
+
+module.exports = {
+  CANONICAL_PATTERNS,
+  DELIVERY_ADAPTERS,
+  catalogFindings,
+  checkRecord,
+  computedDigest,
+  reportFor,
+};

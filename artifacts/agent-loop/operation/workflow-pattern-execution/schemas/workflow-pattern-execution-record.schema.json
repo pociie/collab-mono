@@ -1,0 +1,844 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-pattern-execution-record.schema.json",
+  "title": "Workflow Pattern Execution Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "patternExecutionRef",
+    "objective",
+    "input",
+    "pattern",
+    "waves",
+    "handoffs",
+    "completionEvidence",
+    "validation",
+    "checkpointRecovery",
+    "observation",
+    "deliveryHandoff",
+    "settlement",
+    "lifecycle",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-pattern-execution-record/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "patternExecutionRef": { "$ref": "#/$defs/ref" },
+    "objective": { "$ref": "#/$defs/objective" },
+    "input": { "$ref": "#/$defs/input" },
+    "pattern": {
+      "oneOf": [
+        { "$ref": "#/$defs/pipelinePattern" },
+        { "$ref": "#/$defs/fanOutFanInPattern" },
+        { "$ref": "#/$defs/expertPoolPattern" },
+        { "$ref": "#/$defs/generatorValidatorPattern" },
+        { "$ref": "#/$defs/supervisorPattern" },
+        { "$ref": "#/$defs/hierarchicalDelegationPattern" }
+      ]
+    },
+    "waves": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/executionWave" }
+    },
+    "handoffs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/handoff" }
+    },
+    "completionEvidence": { "$ref": "#/$defs/completionEvidence" },
+    "validation": { "$ref": "#/$defs/validation" },
+    "checkpointRecovery": { "$ref": "#/$defs/checkpointRecovery" },
+    "observation": { "$ref": "#/$defs/observation" },
+    "deliveryHandoff": { "$ref": "#/$defs/deliveryHandoff" },
+    "settlement": { "$ref": "#/$defs/settlement" },
+    "lifecycle": { "$ref": "#/$defs/lifecycle" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "objectiveRevision", "phaseRef", "phaseRevision"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "phaseRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intakeKind",
+        "candidateRef",
+        "candidateDigest",
+        "effectiveExecutionEnvelopeRef",
+        "effectiveExecutionEnvelopeDigest",
+        "assignmentSetRef",
+        "assignmentSetDigest",
+        "exactOutputRefs",
+        "capabilityLifecycleProbe",
+        "budgets",
+        "claimBundleRef",
+        "promptQuality"
+      ],
+      "properties": {
+        "intakeKind": {
+          "enum": ["accepted_pre_route_candidate", "validated_dynamic_loop_blueprint"]
+        },
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "effectiveExecutionEnvelopeRef": { "$ref": "#/$defs/ref" },
+        "effectiveExecutionEnvelopeDigest": { "$ref": "#/$defs/digest" },
+        "assignmentSetRef": { "$ref": "#/$defs/ref" },
+        "assignmentSetDigest": { "$ref": "#/$defs/digest" },
+        "exactOutputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "capabilityLifecycleProbe": { "$ref": "#/$defs/capabilityLifecycleProbe" },
+        "budgets": { "$ref": "#/$defs/budgets" },
+        "claimBundleRef": { "$ref": "#/$defs/ref" },
+        "promptQuality": { "$ref": "#/$defs/promptQuality" }
+      }
+    },
+    "capabilityLifecycleProbe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "probeRef",
+        "probeDigest",
+        "placementReceiptRef",
+        "taskAcknowledgementRef",
+        "acknowledgedInstructionDigest",
+        "outputDeliveryReceiptRef",
+        "workerDoneAcceptanceRef",
+        "dispatchClosureRef",
+        "terminalDispositionRef",
+        "resourceDispositionRef",
+        "result"
+      ],
+      "properties": {
+        "probeRef": { "$ref": "#/$defs/ref" },
+        "probeDigest": { "$ref": "#/$defs/digest" },
+        "placementReceiptRef": { "$ref": "#/$defs/ref" },
+        "taskAcknowledgementRef": { "$ref": "#/$defs/ref" },
+        "acknowledgedInstructionDigest": { "$ref": "#/$defs/digest" },
+        "outputDeliveryReceiptRef": { "$ref": "#/$defs/ref" },
+        "workerDoneAcceptanceRef": { "$ref": "#/$defs/ref" },
+        "dispatchClosureRef": { "$ref": "#/$defs/ref" },
+        "terminalDispositionRef": { "$ref": "#/$defs/ref" },
+        "resourceDispositionRef": { "$ref": "#/$defs/ref" },
+        "result": { "const": "verified" }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxWaves",
+        "maxConcurrentWorkers",
+        "maxTotalTasks",
+        "maxRetriesPerFingerprint",
+        "maxWallSeconds"
+      ],
+      "properties": {
+        "maxWaves": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "maxConcurrentWorkers": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "maxTotalTasks": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "maxRetriesPerFingerprint": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "maxWallSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 }
+      }
+    },
+    "promptQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractPackageRef", "knowledgeRef", "contracts"],
+      "properties": {
+        "contractPackageRef": {
+          "const": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md"
+        },
+        "knowledgeRef": { "const": "knowledge:ai:prompt-design-quality-engineering" },
+        "contracts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/promptContractBinding" }
+        }
+      }
+    },
+    "promptContractBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumerRef",
+        "stageRef",
+        "contractRef",
+        "contractDigest",
+        "knowledgeProjectionRef",
+        "methodIds",
+        "budget"
+      ],
+      "properties": {
+        "consumerRef": { "$ref": "#/$defs/ref" },
+        "stageRef": { "$ref": "#/$defs/ref" },
+        "contractRef": { "$ref": "#/$defs/ref" },
+        "contractDigest": { "$ref": "#/$defs/digest" },
+        "knowledgeProjectionRef": { "$ref": "#/$defs/ref" },
+        "methodIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "direct_zero_shot",
+              "few_shot_examples",
+              "decomposition",
+              "retrieval_grounding",
+              "tool_grounded_action",
+              "structured_output",
+              "self_consistency",
+              "external_feedback_revision",
+              "bounded_tree_search",
+              "automatic_prompt_optimization"
+            ]
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxSamples", "maxBranches", "maxDepth", "maxRevisions", "maxToolCalls"],
+          "properties": {
+            "maxSamples": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "maxBranches": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "maxDepth": { "type": "integer", "minimum": 1, "maximum": 6 },
+            "maxRevisions": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "maxToolCalls": { "type": "integer", "minimum": 0, "maximum": 32 }
+          }
+        }
+      }
+    },
+    "dispatchEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskRef",
+        "dispatchRef",
+        "taskAcknowledgementRef",
+        "outputDeliveryReceiptRef",
+        "workerDoneRef",
+        "workerDoneAcceptanceRef",
+        "dispatchClosureRef",
+        "terminalDispositionRef",
+        "resourceDispositionRefs"
+      ],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" },
+        "taskAcknowledgementRef": { "$ref": "#/$defs/ref" },
+        "outputDeliveryReceiptRef": { "$ref": "#/$defs/ref" },
+        "workerDoneRef": { "$ref": "#/$defs/ref" },
+        "workerDoneAcceptanceRef": { "$ref": "#/$defs/ref" },
+        "dispatchClosureRef": { "$ref": "#/$defs/ref" },
+        "terminalDispositionRef": { "$ref": "#/$defs/ref" },
+        "resourceDispositionRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "executionWave": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "waveRef",
+        "ordinal",
+        "assignmentRefs",
+        "concurrencyCap",
+        "startReceiptRef",
+        "completionReceiptRef",
+        "outputRefs",
+        "disposition"
+      ],
+      "properties": {
+        "waveRef": { "$ref": "#/$defs/ref" },
+        "ordinal": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "assignmentRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "concurrencyCap": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "startReceiptRef": { "$ref": "#/$defs/ref" },
+        "completionReceiptRef": { "$ref": "#/$defs/ref" },
+        "outputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "disposition": {
+          "enum": ["completed", "partial", "blocked", "failed", "interrupted"]
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handoffRef",
+        "fromOwnerRef",
+        "toOwnerRef",
+        "payloadRef",
+        "payloadDigest",
+        "sendReceiptRef",
+        "acknowledgementRef",
+        "reconciliationRef",
+        "disposition"
+      ],
+      "properties": {
+        "handoffRef": { "$ref": "#/$defs/ref" },
+        "fromOwnerRef": { "$ref": "#/$defs/ref" },
+        "toOwnerRef": { "$ref": "#/$defs/ref" },
+        "payloadRef": { "$ref": "#/$defs/ref" },
+        "payloadDigest": { "$ref": "#/$defs/digest" },
+        "sendReceiptRef": { "$ref": "#/$defs/ref" },
+        "acknowledgementRef": { "$ref": "#/$defs/ref" },
+        "reconciliationRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["acknowledged", "rejected", "unknown", "superseded"] }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subjectRef", "disposition", "evidenceRefs", "dissentRefs"],
+      "properties": {
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "disposition": {
+          "enum": ["accepted", "rejected", "deferred", "blocked", "failed", "unresolved"]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "dissentRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "pipelinePattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["patternId", "stages", "terminalOutputRef", "stopPolicyRef"],
+      "properties": {
+        "patternId": { "const": "pipeline" },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/pipelineStage" }
+        },
+        "terminalOutputRef": { "$ref": "#/$defs/ref" },
+        "stopPolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "pipelineStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stageRef", "ownerRef", "inputRefs", "outputRef", "dependsOn"],
+      "properties": {
+        "stageRef": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "inputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "fanOutFanInPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "sharedInputRef",
+        "sharedInputDigest",
+        "concurrencyCap",
+        "lanes",
+        "aggregation"
+      ],
+      "properties": {
+        "patternId": { "const": "fan_out_fan_in" },
+        "sharedInputRef": { "$ref": "#/$defs/ref" },
+        "sharedInputDigest": { "$ref": "#/$defs/digest" },
+        "concurrencyCap": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "lanes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/fanOutLane" }
+        },
+        "aggregation": { "$ref": "#/$defs/fanOutAggregation" }
+      }
+    },
+    "fanOutLane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "laneRef",
+        "ownerRef",
+        "workerRef",
+        "inputRef",
+        "inputDigest",
+        "outputRef",
+        "readClaims",
+        "writeClaims",
+        "resourceClaims",
+        "dispatchEvidence"
+      ],
+      "properties": {
+        "laneRef": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "workerRef": { "$ref": "#/$defs/ref" },
+        "inputRef": { "$ref": "#/$defs/ref" },
+        "inputDigest": { "$ref": "#/$defs/digest" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "readClaims": { "$ref": "#/$defs/nonEmptyRefs" },
+        "writeClaims": { "$ref": "#/$defs/nonEmptyRefs" },
+        "resourceClaims": { "$ref": "#/$defs/nonEmptyRefs" },
+        "dispatchEvidence": { "$ref": "#/$defs/dispatchEvidence" }
+      }
+    },
+    "fanOutAggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predeclared",
+        "rule",
+        "synthesisOwnerRef",
+        "synthesisOutputRef",
+        "classificationCatalog",
+        "classifications",
+        "dissentRetentionRef",
+        "dissentRefs"
+      ],
+      "properties": {
+        "predeclared": { "const": true },
+        "rule": { "enum": ["all_required", "owner_decision", "quorum_with_veto"] },
+        "synthesisOwnerRef": { "$ref": "#/$defs/ref" },
+        "synthesisOutputRef": { "$ref": "#/$defs/ref" },
+        "classificationCatalog": {
+          "const": ["accepted", "rejected", "deferred", "blocked", "failed", "unresolved"]
+        },
+        "classifications": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/classification" }
+        },
+        "dissentRetentionRef": { "$ref": "#/$defs/ref" },
+        "dissentRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "expertPoolPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "candidates",
+        "selectedSpecialistRef",
+        "routeDecisionRef",
+        "rejectedCandidateRefs",
+        "fallbackRef",
+        "specialistOutputRef"
+      ],
+      "properties": {
+        "patternId": { "const": "expert_pool" },
+        "candidates": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/expertCandidate" }
+        },
+        "selectedSpecialistRef": { "$ref": "#/$defs/ref" },
+        "routeDecisionRef": { "$ref": "#/$defs/ref" },
+        "rejectedCandidateRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "fallbackRef": { "$ref": "#/$defs/ref" },
+        "specialistOutputRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "expertCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["specialistRef", "capabilityRef", "routeReasonRef", "disposition"],
+      "properties": {
+        "specialistRef": { "$ref": "#/$defs/ref" },
+        "capabilityRef": { "$ref": "#/$defs/ref" },
+        "routeReasonRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["selected", "rejected"] }
+      }
+    },
+    "generatorValidatorPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "generatorRef",
+        "validatorRef",
+        "criteriaRef",
+        "maxRevisions",
+        "stopPolicyRef",
+        "unchangedFingerprintAction",
+        "attempts"
+      ],
+      "properties": {
+        "patternId": { "const": "generator_validator" },
+        "generatorRef": { "$ref": "#/$defs/ref" },
+        "validatorRef": { "$ref": "#/$defs/ref" },
+        "criteriaRef": { "$ref": "#/$defs/ref" },
+        "maxRevisions": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "stopPolicyRef": { "$ref": "#/$defs/ref" },
+        "unchangedFingerprintAction": { "enum": ["replan", "require_hitl", "stop"] },
+        "attempts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/generatorAttempt" }
+        }
+      }
+    },
+    "generatorAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "candidateRef",
+        "candidateDigest",
+        "validatorDecisionRef",
+        "decision"
+      ],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "validatorDecisionRef": { "$ref": "#/$defs/ref" },
+        "decision": { "enum": ["accepted", "rejected", "blocked"] }
+      }
+    },
+    "supervisorPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "supervisorRef",
+        "dynamicAssignmentRuleRef",
+        "workerCap",
+        "maxTasks",
+        "interruptionPolicyRef",
+        "aggregationOwnerRef",
+        "synthesisOutputRef",
+        "tasks"
+      ],
+      "properties": {
+        "patternId": { "const": "supervisor" },
+        "supervisorRef": { "$ref": "#/$defs/ref" },
+        "dynamicAssignmentRuleRef": { "$ref": "#/$defs/ref" },
+        "workerCap": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "maxTasks": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "interruptionPolicyRef": { "$ref": "#/$defs/ref" },
+        "aggregationOwnerRef": { "$ref": "#/$defs/ref" },
+        "synthesisOutputRef": { "$ref": "#/$defs/ref" },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/supervisorTask" }
+        }
+      }
+    },
+    "supervisorTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskRef", "assignmentRef", "outputRef", "disposition"],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "disposition": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "deferred",
+            "blocked",
+            "failed",
+            "unresolved",
+            "undispatched"
+          ]
+        }
+      }
+    },
+    "hierarchicalDelegationPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "rootOwnerRef",
+        "maxDepth",
+        "maxChildrenPerParent",
+        "escalationPolicyRef",
+        "finalSynthesisRef",
+        "levels"
+      ],
+      "properties": {
+        "patternId": { "const": "hierarchical_delegation" },
+        "rootOwnerRef": { "$ref": "#/$defs/ref" },
+        "maxDepth": { "type": "integer", "minimum": 2, "maximum": 4 },
+        "maxChildrenPerParent": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "escalationPolicyRef": { "$ref": "#/$defs/ref" },
+        "finalSynthesisRef": { "$ref": "#/$defs/ref" },
+        "levels": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/hierarchyLevel" }
+        }
+      }
+    },
+    "hierarchyLevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "ownerRef", "parentOwnerRef", "subareaRefs", "localSynthesisRef"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "parentOwnerRef": { "type": ["string", "null"] },
+        "subareaRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "localSynthesisRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "completionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredOutputRefs",
+        "presentOutputRefs",
+        "terminalClassificationRefs",
+        "workerDoneRefs"
+      ],
+      "properties": {
+        "requiredOutputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "presentOutputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "terminalClassificationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "workerDoneRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "validatorOwnerRef",
+        "independentFromRefs",
+        "candidateRef",
+        "candidateDigest",
+        "criteriaRef",
+        "validatorDecisionRef",
+        "decision",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "validatorOwnerRef": { "$ref": "#/$defs/ref" },
+        "independentFromRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "criteriaRef": { "$ref": "#/$defs/ref" },
+        "validatorDecisionRef": { "$ref": "#/$defs/ref" },
+        "decision": { "enum": ["accepted", "rejected", "blocked", "pending"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "checkpointRecovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpointRefs",
+        "maxResumeAttempts",
+        "retryFingerprintRef",
+        "repeatedFingerprintAction",
+        "interruptionPolicyRef",
+        "resumePolicyRef"
+      ],
+      "properties": {
+        "checkpointRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "maxResumeAttempts": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "retryFingerprintRef": { "$ref": "#/$defs/ref" },
+        "repeatedFingerprintAction": { "enum": ["replan", "require_hitl", "stop"] },
+        "interruptionPolicyRef": { "$ref": "#/$defs/ref" },
+        "resumePolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractRef", "patternObservationRef", "joinCoverage", "missingJoinRefs"],
+      "properties": {
+        "contractRef": {
+          "const": "artifacts/loop-architecture/package/operational-observability-contract/README.md"
+        },
+        "patternObservationRef": { "$ref": "#/$defs/ref" },
+        "joinCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "missingJoinRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "deliveryHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapterRegistryRef",
+        "adapterId",
+        "deliveryOwnerRef",
+        "validatedCandidateRef",
+        "validationDecisionRef",
+        "handoffRef",
+        "postValidationOnly",
+        "disposition"
+      ],
+      "properties": {
+        "adapterRegistryRef": {
+          "const": "artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json"
+        },
+        "adapterId": {
+          "enum": [
+            "delivery.pipeline.v1",
+            "delivery.fan-out-fan-in.v1",
+            "delivery.expert-pool.v1",
+            "delivery.generator-validator.v1",
+            "delivery.supervisor.v1",
+            "delivery.hierarchical-delegation.v1"
+          ]
+        },
+        "deliveryOwnerRef": { "$ref": "#/$defs/ref" },
+        "validatedCandidateRef": { "$ref": "#/$defs/ref" },
+        "validationDecisionRef": { "$ref": "#/$defs/ref" },
+        "handoffRef": { "$ref": "#/$defs/ref" },
+        "postValidationOnly": { "const": true },
+        "disposition": { "enum": ["ready", "delivered", "blocked", "not_applicable"] }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall", "resources"],
+      "properties": {
+        "overall": { "enum": ["settled", "retained", "blocked", "unknown"] },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/resourceSettlement" }
+        }
+      }
+    },
+    "resourceSettlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceRef", "kind", "ownerRef", "disposition", "receiptRef"],
+      "properties": {
+        "resourceRef": { "$ref": "#/$defs/ref" },
+        "kind": {
+          "enum": [
+            "task",
+            "dispatch",
+            "worker",
+            "terminal",
+            "claim",
+            "process",
+            "port",
+            "effect",
+            "other"
+          ]
+        },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["settled", "retained", "blocked", "unknown"] },
+        "receiptRef": { "$ref": "#/$defs/ref" },
+        "wakeConditionRef": { "$ref": "#/$defs/ref" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "disposition": { "const": "retained" } } },
+          "then": { "required": ["wakeConditionRef"] }
+        }
+      ]
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "activated", "completed", "accepted", "converged"],
+      "properties": {
+        "selected": { "$ref": "#/$defs/selectedState" },
+        "activated": { "$ref": "#/$defs/activatedState" },
+        "completed": { "$ref": "#/$defs/completedState" },
+        "accepted": { "$ref": "#/$defs/acceptedState" },
+        "converged": { "$ref": "#/$defs/convergedState" }
+      }
+    },
+    "selectedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "const": "selected" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "activatedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["activated", "not_activated"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "completedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["completed", "incomplete"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "acceptedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["accepted", "rejected", "pending"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "convergedState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["converged", "not_converged"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

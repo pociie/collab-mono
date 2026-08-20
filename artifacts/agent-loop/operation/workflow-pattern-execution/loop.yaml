@@ -1,0 +1,179 @@
+schema: harness-loop/v1
+id: workflow-pattern-execution
+status: report_only
+authorityEffect: none
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/workflow-pattern-execution
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md
+  skill: artifacts/agent-loop/operation/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md
+
+fixedAgents: []
+
+governance:
+  canonicalPatternVocabularyRef: artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json
+  preRouteRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  routingPolicyRef: artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json
+  promptEngineeringContractRef: artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+  promptQualityKnowledgeRef: knowledge:ai:prompt-design-quality-engineering
+  deliveryAdapterRegistryRef: artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json
+  controlStrength: report_only
+  authorityEffect: none
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: work-orchestration-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: selected-workflow-pattern-operated-with-bounded-evidence
+      outputContract: workflow-pattern-execution-record/v1
+      decisionScopes:
+        [activation_readiness, bounded_waves, handoff_routing, lossless_synthesis, recovery_routing]
+      nonAuthority:
+        [
+          pattern_selection,
+          source_mutation,
+          independent_validation,
+          acceptance,
+          integration_commit,
+          final_delivery,
+        ]
+      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 6, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          candidate_drift,
+          capability_probe_failure,
+          claim_conflict,
+          unbounded_pattern,
+          lifecycle_divergence,
+        ]
+    - agentId: bounded-source-implementer
+      responsibilityClass: domain_lead
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-source-implementer.yaml
+      activation: conditional
+      authorityMode: bounded_owner
+      outcomeContract: exact-pattern-output-produced-within-claims
+      outputContract: bounded-source-change-report
+      parentAgentId: work-orchestration-coordinator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [claimed_source_change, targeted_validation, bounded_handoff]
+      nonAuthority:
+        [pattern_selection, fan_in_acceptance, independent_validation, target_integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: assignment
+      escalationTriggers: [write_scope_collision, stale_base, output_contract_change]
+    - agentId: context-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: selected-specialist-context-output-produced
+      outputContract: context-selection-report
+      parentAgentId: work-orchestration-coordinator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [specialist_context_boundary, evidence_selection, missing_context]
+      nonAuthority: [route_selection, source_mutation, authority_grant, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [specialist_route_miss, source_conflict, context_budget_exhausted]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-pattern-output-independently-validated
+      outputContract: quality-review-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [candidate_validation, evidence_coverage, lifecycle_state_separation]
+      nonAuthority: [candidate_mutation, worker_control, source_ownership, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [candidate_digest_mismatch, criteria_drift, acceptance_evidence_missing]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: independently-accepted-pattern-output-handed-to-delivery
+      outputContract: bounded-source-integration-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_handoff_verification, scoped_integration, widened_validation]
+      nonAuthority: [pattern_selection, candidate_authoring, unvalidated_acceptance, final_release]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers:
+        [target_drift, adapter_mismatch, stage_scope_conflict, predecessor_unsettled]
+  humanGates:
+    [
+      destructive_operation,
+      public_contract_break,
+      production_release,
+      canonical_lifecycle_divergence,
+    ]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+executionPolicy:
+  acceptedInputs: [accepted_pre_route_candidate, validated_dynamic_loop_blueprint]
+  supportedPatterns:
+    - pipeline
+    - fan_out_fan_in
+    - expert_pool
+    - generator_validator
+    - supervisor
+    - hierarchical_delegation
+  stateOrder: [selected, activated, completed, accepted, converged]
+  capabilityProbeRequired: true
+  independentValidationRequired: true
+  deliveryAfterValidationOnly: true
+  fixedAgentBindingsForbidden: true
+
+promptQuality:
+  contractRef: artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+  knowledgeRef: knowledge:ai:prompt-design-quality-engineering
+  baselineMethod: direct_zero_shot
+  contractCardinality: one_per_materially_distinct_model_consumer_or_stage
+  knowledgeProjection: role_scoped
+  trackedPromptBodies: forbidden
+  privateReasoningAndTranscripts: forbidden
+
+outputs:
+  expected:
+    - discriminated workflow-pattern execution record
+    - activation and bounded-wave evidence
+    - revision-bound handoff and Task/Dispatch receipts
+    - lossless synthesis with dissent and incomplete-result classification
+    - checkpoint, recovery, completion and independent-validation evidence
+    - observation and join-quality evidence
+    - post-validation session-slice delivery adapter handoff
+    - per-resource settlement disposition
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/operation/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record.cjs
+
+guardrails:
+  - no_pattern_selection_or_dynamic_coverage_decision
+  - no_prompt_body_or_private_reasoning_retention
+  - no_authority_capability_acceptance_or_gate_grant
+  - no_worker_done_input_accepted_or_terminal_presence_as_later_state
+  - no_source_ownership_or_independent_validation_collapse
+  - no_delivery_adapter_semantic_duplication
+  - no_central_strict_governance_gate_from_report_only_checker
