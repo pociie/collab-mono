@@ -157,14 +157,14 @@ settlement. Provider identity is strategy metadata, never a pattern.
 
 ## Pattern Contracts
 
-| Pattern                   | Required activation and operation evidence                                                                                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pipeline`                | at least two ordered stage units, exact adjacent output-to-input handoffs, `terminalOutputRef` equal to the final stage's sole output, and validation/delivery `candidateRefs` bound only to that terminal output              |
-| `fan_out_fan_in`          | one immutable shared input consumed directly by at least two distinctly assigned lane units, lane-to-synthesis handoffs only, unique output refs, concurrency cap, predeclared aggregation, and complete output classification |
-| `expert_pool`             | at least two capability candidates, exactly one `specialist` route unit, selected and rejected route reasons, fallback policy, and selected specialist output                                                                  |
-| `generator_validator`     | separate generator and validator, config/validation `criteriaRef` equality, finite revision budget, attempt digests/fingerprints/decisions, and rejection of repeated fingerprints                                             |
-| `supervisor`              | dynamic assignment rule, distinct task `assigneeRef` values bounded by `workerCap`, Task cap, frozen Task set, aggregation owner, exact Task-to-synthesis handoffs, and correlated resource settlement                         |
-| `hierarchical_delegation` | exactly one root, valid parent/depth/branch relations, non-overlapping subareas, child-output input coverage, and one exact child-to-parent handoff for every non-root subtree                                                 |
+| Pattern                   | Required activation and operation evidence                                                                                                                                                                                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline`                | at least two ordered stage units, exact acknowledged adjacent output-to-input handoffs, `terminalOutputRef` equal to the final stage's sole output, and validation/delivery `candidateRefs` bound only to that terminal output                                                                      |
+| `fan_out_fan_in`          | one immutable shared input consumed directly by at least two distinctly assigned lane units, acknowledged lane-to-synthesis handoffs only, unique output refs, concurrency cap, predeclared aggregation, complete output classification, and validation/delivery bound only to the synthesis output |
+| `expert_pool`             | at least two capability candidates, exactly one `specialist` route unit, selected and rejected route reasons, fallback policy, selected specialist output, and validation/delivery bound only to that declared specialist output                                                                    |
+| `generator_validator`     | separate generator and validator, config/validation `criteriaRef` equality, finite revision budget, attempt digests/fingerprints/decisions, and rejection of repeated fingerprints                                                                                                                  |
+| `supervisor`              | dynamic assignment rule, distinct correlated orchestration `workerRef` resources bounded by `workerCap`, Task cap, frozen Task set, aggregation owner, exact acknowledged Task-to-synthesis handoffs, validation/delivery bound only to the synthesis output, and correlated resource settlement    |
+| `hierarchical_delegation` | exactly one root, valid parent/depth/branch relations, non-overlapping subareas, child-output input coverage, one exact acknowledged child-to-parent handoff for every non-root subtree, and validation/delivery bound only to the root synthesis output                                            |
 
 Every pattern preserves failures, blocked/deferred work, missing evidence, and
 dissent. Outer synthesis cannot relabel a failed nested output as success.
@@ -184,7 +184,7 @@ states bound to separate evidence:
   candidate refs/digest and criteria revision; each `decisionEvidence` item is
   typed and identity-bound, `independentFromRefs` covers all non-validator
   owners, and lifecycle acceptance evidence resolves only to those typed refs
-  without reusing runtime or settlement receipts;
+  without reusing selection, capability, runtime, or settlement receipts;
 - convergence requires the delivery handoff to repeat the exact validated
   candidate refs and digest plus a distinct binding and digest for
   `declaredResourceUniverse`; settlement must match every declared resource's
@@ -192,6 +192,9 @@ states bound to separate evidence:
 
 The state chain is monotonic: positive `completed`, `accepted`, or `converged`
 evidence is invalid when any earlier state is negative or absent.
+An execution report is executable or accepted as checker evidence only when
+`lifecycle.selected.state=selected` also carries nonempty selection evidence;
+a selected strategy cannot substitute for lifecycle selection.
 
 Task creation, placement or Task-acknowledgement receipts, `input_accepted`,
 terminal presence, `worker_done`, `worker_done` acceptance, wave completion,

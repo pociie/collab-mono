@@ -55,6 +55,12 @@ criteria require re-routing.
 - Migration validates its v1 source first, points to source evidence rather
   than fabricating receipts, and never promotes a `require_context` projection
   as accepted v2 evidence.
+- Executability requires evidenced lifecycle selection; fan-out, expert,
+  supervisor, and hierarchy candidates resolve only from their declared
+  synthesis, specialist, or root output; topology-required handoffs must be
+  acknowledged; selection and capability evidence cannot stand in for
+  acceptance evidence; and supervisor worker caps count correlated
+  orchestration worker resources rather than assignee labels alone.
 
 ## Scope And Compatibility
 
@@ -93,8 +99,13 @@ phase acceptance, integration, or convergence.
   generator/validation criteria drift and repeated fingerprints, supervisor
   worker-cap/task mapping and handoff failures, and invalid hierarchy
   parent/depth or missing child-to-parent handoff topology.
+- Lifecycle and terminal-output adversaries reject unselected execution,
+  undeclared validation/delivery candidates for fan-out, expert, supervisor,
+  and hierarchy, and rejected or blocked topology-required handoffs.
 - Accepted/converged adversaries reject typed validation evidence that reuses
-  runtime receipts, delivery digest substitution, self-declared unit-only
+  selection, capability, or runtime receipts, delivery digest substitution,
+  supervisor worker-label aliasing across distinct correlated worker resources,
+  self-declared unit-only
   settlement, missing Task/Dispatch/worker/terminal/claim coverage, and
   resource owner/disposition drift.
 - Every canonical kernel has a v2 example checked through version dispatch.

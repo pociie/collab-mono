@@ -36,6 +36,26 @@ function rebindUnitResources(record, unitRef, ownerRef) {
     if (resource.resourceRef.endsWith(unitRef)) resource.ownerRef = ownerRef;
   refreshResourceUniverse(record);
 }
+function acceptAndConverge(record, candidateRefs, evidenceRef = 'evidence:validation:accepted') {
+  const digest = digestRefs(candidateRefs);
+  record.validation.candidateRefs = candidateRefs;
+  record.validation.candidateDigest = digest;
+  record.validation.decision = 'accepted';
+  record.validation.decisionEvidence = [
+    {
+      evidenceRef,
+      evidenceType: 'validator_decision',
+      validatorRef: record.validation.validatorRef,
+      candidateDigest: digest,
+      criteriaRevision: record.validation.criteriaRevision,
+    },
+  ];
+  record.lifecycle.accepted = { state: 'accepted', evidenceRefs: [evidenceRef] };
+  record.lifecycle.converged = { state: 'converged', evidenceRefs: ['evidence:converged'] };
+  record.deliveryResolution.candidateRefs = candidateRefs;
+  record.deliveryResolution.candidateDigest = digest;
+  record.deliveryResolution.disposition = 'delivered';
+}
 
 test('version dispatch keeps a v1 fixture readable', () => {
   const file = path.join(
@@ -53,6 +73,88 @@ test('all six canonical v2 kernel examples validate', () => {
   const canonical = Object.entries(examples()).filter(([ref]) => canonicalRefs.has(ref));
   assert.equal(canonical.length, 6);
   for (const [ref, record] of canonical) assert.deepEqual(checkRecord(record), [], ref);
+});
+
+test('an unselected record is neither executable nor accepted as evidence', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/pipeline.example.json'
+    ],
+  );
+  for (const key of ['selected', 'activated', 'completed', 'accepted', 'converged'])
+    record.lifecycle[key] = { state: 'not_reached', evidenceRefs: [] };
+  const report = reportFor('<memory>', record);
+  assert.deepEqual(report.findings, []);
+  assert.equal(report.executable, false);
+  assert.equal(report.acceptedAsEvidence, false);
+  assert.equal(executionPlan(record).executable, false);
+});
+
+test('terminal validation and delivery candidates must be declared by each canonical output unit', () => {
+  const adversaries = [
+    ['fan-out-fan-in.example.json', 'fan_out_terminal_output_mismatch'],
+    ['expert-pool.example.json', 'expert_terminal_output_mismatch'],
+    ['supervisor.example.json', 'supervisor_terminal_output_mismatch'],
+    ['hierarchical-delegation.example.json', 'hierarchy_terminal_output_mismatch'],
+  ];
+  for (const [name, expected] of adversaries) {
+    const record = clone(
+      examples()[`artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/${name}`],
+    );
+    acceptAndConverge(record, ['output:not-declared']);
+    assert.ok(ids(record).includes(expected), `${name}: ${JSON.stringify(ids(record))}`);
+  }
+});
+
+test('topology-required handoffs must be acknowledged before acceptance or convergence', () => {
+  const adversaries = [
+    ['pipeline.example.json', 'pipeline_handoff_topology_mismatch'],
+    ['fan-out-fan-in.example.json', 'fan_out_handoff_topology_mismatch'],
+    ['supervisor.example.json', 'supervisor_handoff_topology_mismatch'],
+    ['hierarchical-delegation.example.json', 'hierarchy_handoff_topology_mismatch'],
+  ];
+  for (const [name, expected] of adversaries) {
+    const record = clone(
+      examples()[`artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/${name}`],
+    );
+    acceptAndConverge(record, record.validation.candidateRefs);
+    for (const handoff of record.handoffs) handoff.state = 'blocked';
+    assert.ok(ids(record).includes(expected), `${name}: ${JSON.stringify(ids(record))}`);
+  }
+});
+
+test('selection and capability evidence cannot be reused as acceptance evidence', () => {
+  const source =
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ];
+  for (const evidenceRef of [
+    source.lifecycle.selected.evidenceRefs[0],
+    source.executionStrategy.capabilityEvidenceRefs[0],
+  ]) {
+    const record = clone(source);
+    acceptAndConverge(record, record.validation.candidateRefs, evidenceRef);
+    assert.ok(
+      ids(record).includes('validation_runtime_receipt_reuse'),
+      `${evidenceRef}: ${JSON.stringify(ids(record))}`,
+    );
+  }
+});
+
+test('supervisor workerCap counts distinct correlated orchestration worker resources', () => {
+  const record = clone(
+    examples()[
+      'artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/supervisor.example.json'
+    ],
+  );
+  const tasks = record.executionUnits.filter(unit => unit.unitKind === 'task');
+  record.pattern.config.workerCap = 1;
+  tasks[1].assigneeRef = tasks[0].assigneeRef;
+  record.executionStrategy.evidence.unitReceipts.find(
+    receipt => receipt.unitRef === tasks[1].unitRef,
+  ).ownerRef = tasks[0].assigneeRef;
+  rebindUnitResources(record, tasks[1].unitRef, tasks[0].assigneeRef);
+  assert.ok(ids(record).includes('supervisor_worker_cap_exceeded'));
 });
 
 test('deterministic local pipeline needs no prompt or worker receipts', () => {

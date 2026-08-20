@@ -62,7 +62,7 @@ contracts remain intact.
 
 ### `pipeline`
 
-- Require at least two ordered stages and explicit output-to-input edges.
+- Require at least two ordered stages and acknowledged output-to-input edges.
 - Require `terminalOutputRef` to equal the final ordered stage output; bind
   validation and post-validation delivery to that exact terminal output.
 - Stop at the earliest invalid stage and preserve the completed prefix.
@@ -84,6 +84,8 @@ contracts remain intact.
 - Account for every lane output as `present` or classify it as `rejected`,
   `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`; retain
   dissent and missing evidence.
+- Require acknowledged lane-to-synthesis handoffs, then bind validation and
+  delivery only to the synthesis unit's declared output refs.
 - Rerun fan-in after a changed required lane output. Do not relabel partial
   completion as full success.
 
@@ -97,6 +99,8 @@ contracts remain intact.
   from that responsibility binding; the router may select but must not own the
   specialist contribution.
 - A specialist label without capability difference is not an expert pool.
+- Bind validation and delivery only to the selected specialist unit's declared
+  output refs.
 
 ### `generator_validator`
 
@@ -117,9 +121,12 @@ contracts remain intact.
 - Require unique `taskRef` and Task `outputRef` values. Settle every declared
   Task independently under that Task unit's bound worker assignee; one
   aliased or owner-mismatched settlement entry cannot cover a Task.
-- Map each Task unit's `assigneeRef` to the worker responsibility binding,
-  count distinct Task assignees against `workerCap`, and require every Task to
-  hand its exact output directly to the sole synthesis unit.
+- Map each Task unit's `assigneeRef` to the worker responsibility binding. For
+  orchestration execution, count distinct correlated Task `workerRef`
+  resources against `workerCap`; an aliased assignee label cannot hide extra
+  workers. Require every Task to acknowledge handoff of its exact output
+  directly to the sole synthesis unit, then bind validation and delivery only
+  to that synthesis unit's declared output refs.
 - Freeze the discovered Task set at checkpoints and preserve failed,
   cancelled, blocked, and undispatched Tasks.
 - Static known lanes remain fan-out/fan-in rather than supervision.
@@ -171,10 +178,15 @@ typed evidence refs and remain distinct from activation and runtime operation;
 placement, Task acknowledgement, `worker_done`, its acceptance receipt, wave
 completion, and terminal/resource disposition receipts cannot be the validator
 decision or acceptance evidence.
+Selection evidence and execution-strategy `capabilityEvidenceRefs` are equally
+ineligible for reuse as validator decisions or lifecycle acceptance evidence.
 
 Lifecycle states are monotonic: a negative or absent earlier state cannot
 coexist with a positive later state. Post-validation delivery repeats the exact
 validated candidate ref, digest, and output refs; any substitution is invalid.
+Execution planning and checker-evidence eligibility additionally require
+`lifecycle.selected.state=selected` with nonempty evidence; strategy resolution
+alone never establishes selection.
 
 ## Observation, Delivery, And Settlement
 

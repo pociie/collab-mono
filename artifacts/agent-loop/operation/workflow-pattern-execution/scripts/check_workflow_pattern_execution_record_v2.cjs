@@ -52,6 +52,14 @@ function digestRefs(refs) {
     .update(JSON.stringify(refs || []))
     .digest('hex')}`;
 }
+function requireCanonicalTerminalCandidate(record, candidateRefs, id, reason, pointer) {
+  if (
+    !sameOrder(record.validation?.candidateRefs, candidateRefs) ||
+    !sameOrder(record.deliveryResolution?.candidateRefs, candidateRefs)
+  )
+    return [issue(id, reason, pointer)];
+  return [];
+}
 function receiptRefsFromStrategyEvidence(evidence) {
   const refs = [];
   function visit(value, key = '') {
@@ -161,17 +169,19 @@ function patternSpecificFindings(record, kernel) {
       from: stages[index].unitRef,
       to: stage.unitRef,
       payload: stages[index].declaredOutputRefs,
+      state: 'acknowledged',
     }));
     const observed = handoffs.map(item => ({
       from: item.fromUnitRef,
       to: item.toUnitRef,
       payload: item.payloadRefs,
+      state: item.state,
     }));
     if (!sameOrder(expected, observed))
       findings.push(
         issue(
           'pipeline_handoff_topology_mismatch',
-          'pipeline handoffs must be exactly the ordered adjacent stage edges',
+          'pipeline handoffs must be acknowledged ordered adjacent stage edges',
           '$.handoffs',
         ),
       );
@@ -234,20 +244,31 @@ function patternSpecificFindings(record, kernel) {
       from: unit.unitRef,
       to: synthesisUnits[0]?.unitRef,
       payload: unit.declaredOutputRefs,
+      state: 'acknowledged',
     }));
     const observed = handoffs.map(item => ({
       from: item.fromUnitRef,
       to: item.toUnitRef,
       payload: item.payloadRefs,
+      state: item.state,
     }));
     if (!sameOrder(expected, observed))
       findings.push(
         issue(
           'fan_out_handoff_topology_mismatch',
-          'fan-out handoffs must be independent lane-to-synthesis edges only',
+          'fan-out handoffs must be acknowledged independent lane-to-synthesis edges only',
           '$.handoffs',
         ),
       );
+    findings.push(
+      ...requireCanonicalTerminalCandidate(
+        record,
+        synthesisUnits[0]?.declaredOutputRefs || [],
+        'fan_out_terminal_output_mismatch',
+        'fan-out validation and delivery must bind only the synthesis output',
+        '$.validation.candidateRefs',
+      ),
+    );
     if (
       laneUnits.some(unit => !unit.assigneeRef) ||
       new Set(laneUnits.map(unit => unit.assigneeRef)).size !== laneUnits.length
@@ -291,6 +312,15 @@ function patternSpecificFindings(record, kernel) {
           '$.pattern.config',
         ),
       );
+    findings.push(
+      ...requireCanonicalTerminalCandidate(
+        record,
+        units[0]?.declaredOutputRefs || [],
+        'expert_terminal_output_mismatch',
+        'expert-pool validation and delivery must bind only the selected specialist output',
+        '$.validation.candidateRefs',
+      ),
+    );
   }
   if (kernel.kernelId === 'generator_validator') {
     const attempts = units.filter(unit => unit.unitKind === 'attempt');
@@ -410,22 +440,33 @@ function patternSpecificFindings(record, kernel) {
       from: unit.unitRef,
       to: synthesis[0]?.unitRef,
       payload: unit.declaredOutputRefs,
+      state: 'acknowledged',
       order: index,
     }));
     const observed = handoffs.map((item, index) => ({
       from: item.fromUnitRef,
       to: item.toUnitRef,
       payload: item.payloadRefs,
+      state: item.state,
       order: index,
     }));
     if (!sameOrder(expected, observed))
       findings.push(
         issue(
           'supervisor_handoff_topology_mismatch',
-          'every supervisor task must hand its exact output directly to final synthesis',
+          'every supervisor task must have an acknowledged handoff of its exact output directly to final synthesis',
           '$.handoffs',
         ),
       );
+    findings.push(
+      ...requireCanonicalTerminalCandidate(
+        record,
+        synthesis[0]?.declaredOutputRefs || [],
+        'supervisor_terminal_output_mismatch',
+        'supervisor validation and delivery must bind only the final synthesis output',
+        '$.validation.candidateRefs',
+      ),
+    );
     const supervisorRefs = record.responsibilityBindings?.assignments?.find(
       item => item.slotId === 'supervisor',
     )?.assigneeRefs;
@@ -485,22 +526,33 @@ function patternSpecificFindings(record, kernel) {
         from: unit.unitRef,
         to: unit.parentUnitRef,
         payload: unit.declaredOutputRefs,
+        state: 'acknowledged',
         order: index,
       }));
     const observedHandoffs = handoffs.map((item, index) => ({
       from: item.fromUnitRef,
       to: item.toUnitRef,
       payload: item.payloadRefs,
+      state: item.state,
       order: index,
     }));
     if (!sameOrder(expectedHandoffs, observedHandoffs))
       findings.push(
         issue(
           'hierarchy_handoff_topology_mismatch',
-          'every child subtree must hand its exact local synthesis directly to its parent',
+          'every child subtree must have an acknowledged handoff of its exact local synthesis directly to its parent',
           '$.handoffs',
         ),
       );
+    findings.push(
+      ...requireCanonicalTerminalCandidate(
+        record,
+        roots[0]?.declaredOutputRefs || [],
+        'hierarchy_terminal_output_mismatch',
+        'hierarchy validation and delivery must bind only the root synthesis output',
+        '$.validation.candidateRefs',
+      ),
+    );
   }
   return findings;
 }
@@ -835,6 +887,27 @@ function semanticFindings(record, records = registries()) {
           ),
         );
     }
+    if (kernel.kernelId === 'supervisor') {
+      const taskUnitRefs = new Set(
+        (record.executionUnits || [])
+          .filter(unit => unit.unitKind === 'task')
+          .map(unit => unit.unitRef),
+      );
+      const correlatedWorkerRefs = new Set(
+        unitReceipts
+          .filter(receipt => taskUnitRefs.has(receipt.unitRef))
+          .map(receipt => receipt.workerRef)
+          .filter(Boolean),
+      );
+      if (correlatedWorkerRefs.size > record.pattern.config.workerCap)
+        findings.push(
+          issue(
+            'supervisor_worker_cap_exceeded',
+            `${correlatedWorkerRefs.size} correlated orchestration workers > ${record.pattern.config.workerCap}`,
+            '$.executionStrategy.evidence.unitReceipts',
+          ),
+        );
+    }
   }
 
   const declaredOutputs = (record.executionUnits || []).flatMap(
@@ -1016,9 +1089,11 @@ function semanticFindings(record, records = registries()) {
         ),
       );
   const runtimeReceiptRefs = new Set([
+    ...(execution.capabilityEvidenceRefs || []),
     ...receiptRefsFromStrategyEvidence(execution.evidence),
     ...(record.executionUnits || []).flatMap(unit => unit.strategyEvidenceRefs || []),
     ...(record.settlement?.resources || []).map(item => item.evidenceRef),
+    ...(lifecycle.selected?.evidenceRefs || []),
     ...(lifecycle.activated?.evidenceRefs || []),
     ...(lifecycle.completed?.evidenceRefs || []),
   ]);
@@ -1297,15 +1372,23 @@ function checkRecordV2(record, records = registries()) {
 }
 function reportForV2(file, record, records = registries()) {
   const findings = checkRecordV2(record, records);
+  const selectedLifecycleProven =
+    record.lifecycle?.selected?.state === 'selected' &&
+    (record.lifecycle.selected.evidenceRefs || []).length > 0;
   return {
     kind: 'workflow-pattern-execution-check-report/v2',
     status: 'report_only',
     authorityEffect: 'none',
     file,
     readable: true,
-    executable: findings.length === 0 && record.executionStrategy?.resolution === 'selected',
+    executable:
+      findings.length === 0 &&
+      record.executionStrategy?.resolution === 'selected' &&
+      selectedLifecycleProven,
     acceptedAsEvidence:
-      findings.length === 0 && record.executionStrategy?.resolution === 'selected',
+      findings.length === 0 &&
+      record.executionStrategy?.resolution === 'selected' &&
+      selectedLifecycleProven,
     kernelId: record.pattern?.kernelId || null,
     strategyId: record.executionStrategy?.strategyId || null,
     findings,
