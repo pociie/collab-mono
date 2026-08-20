@@ -32,6 +32,10 @@ function duplicates(values) {
   return [...repeated];
 }
 
+function isSelfDeclaredEvidenceRef(value) {
+  return /^self(?:[-_]?declared)?[:/]/i.test(value);
+}
+
 function validate(record) {
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   ajv.addFormat('date-time', value => Number.isFinite(Date.parse(value)));
@@ -403,24 +407,28 @@ function validate(record) {
       }
       const memberEvidence = new Map(set.quorum.memberEvidence.map(item => [item.bindingId, item]));
       const correlationKeys = set.quorum.memberEvidence.map(item => item.correlationKey);
+      const actorRefs = set.quorum.memberEvidence.map(item => item.actorRef);
       if (
         memberEvidence.size !== set.quorum.memberEvidence.length ||
         set.quorum.eligibleBindingIds.some(id => !memberEvidence.has(id)) ||
         duplicates(correlationKeys).length ||
+        duplicates(actorRefs).length ||
         set.quorum.memberEvidence.some(item => {
           const evaluation = evaluations.get(item.bindingId);
           return (
             !evaluation ||
             item.evaluationId !== evaluation.id ||
             !set.quorum.competenceEvidenceRefs.includes(item.competenceEvidenceRef) ||
-            !set.quorum.independenceEvidenceRefs.includes(item.independenceEvidenceRef)
+            !set.quorum.independenceEvidenceRefs.includes(item.independenceEvidenceRef) ||
+            isSelfDeclaredEvidenceRef(item.competenceEvidenceRef) ||
+            isSelfDeclaredEvidenceRef(item.independenceEvidenceRef)
           );
         })
       ) {
         findings.push(
           issue(
             'GATE-QUORUM-002',
-            `${set.id} quorum members require exact identities, receipts and distinct correlation keys`,
+            `${set.id} quorum members require distinct actors, exact receipts, non-self-declared evidence and distinct correlation keys`,
           ),
         );
       }

@@ -605,6 +605,16 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-036G',
+    label: 'HITL optimization gates current successor activation',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/successor-activation-contract/scripts/check_successor_activation.cjs',
+      'docs/report/hitl-optimization-gates-architecture/phase-50-successor-activation.json',
+    ],
+  },
+  {
     id: 'GOV-DOC-037',
     label: 'engineering calibration readiness contract tests',
     mode: 'strict',

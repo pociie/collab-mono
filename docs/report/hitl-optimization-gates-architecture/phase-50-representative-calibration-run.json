@@ -1,6 +1,6 @@
 {
   "schemaVersion": "engineering-representative-calibration-run/v1",
-  "status": "not_selected",
+  "status": "awaiting_collection_authorization",
   "controlStrength": "report_only",
   "authorityEffect": "none",
   "runRef": "representative-calibration-run:hitl-optimization-gates-v16-r1",
@@ -20,7 +20,10 @@
     "validUntil": null,
     "permittedCohortRefs": [],
     "permittedDataItemRefs": [],
-    "limitationRefs": ["limitation:single-user-self-pilot-is-dormant-and-not-selected"]
+    "limitationRefs": [
+      "limitation:single-user-self-pilot-consent-recorded",
+      "limitation:managed-record-custody-and-distinct-verifier-required"
+    ]
   },
   "dataBoundary": {
     "dispositionRefs": [

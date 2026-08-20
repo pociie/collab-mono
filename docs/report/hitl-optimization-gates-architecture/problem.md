@@ -3,10 +3,10 @@
 ## 1. 문서 메타데이터
 
 - 상태: `problem-baseline-v5`; repository implementation candidate는
-  [solution ledger candidate v20](solution.md)에서 추적
+  [solution ledger candidate v22](solution.md)에서 추적
 - 관측 기준: `2026-08-19T01:37:14+09:00`
 - 저장소 기준: `origin/integration@3654f42ee903f703cd3b08aa76855ce5a88cd6c9`
-- 조사 브랜치: `judangs/hitl-optimization-gates-architecture`
+- 조사 브랜치: `docs/hitl-optimization-gates-architecture`
 - 소유자: `loop-architecture planning owner`
 - 관련 계획:
   [HITL, Optimization, And Gate Architecture Roadmap](../../plan/agent-operation/hitl-optimization-gates-architecture/hitl-optimization-gates-architecture-roadmap.md)

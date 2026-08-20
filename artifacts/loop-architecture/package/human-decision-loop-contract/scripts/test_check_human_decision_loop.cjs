@@ -148,6 +148,22 @@ const rawLimitation = copy();
 rawLimitation.decision.limitations = ['raw medical condition: example'];
 assert.equal(validate(rawLimitation).valid, false, 'limitations must be opaque managed references');
 
+const plainSensitiveLimitation = copy();
+plainSensitiveLimitation.decision.limitations = ['limitation:credential'];
+assert.equal(
+  validate(plainSensitiveLimitation).valid,
+  false,
+  'opaque syntax must not hide plain sensitive meaning',
+);
+
+const encodedSensitiveLimitation = copy();
+encodedSensitiveLimitation.decision.limitations = ['limitation:Y3JlZGVudGlhbA'];
+assert.equal(
+  validate(encodedSensitiveLimitation).valid,
+  false,
+  'opaque syntax must not hide base64-encoded sensitive meaning',
+);
+
 const staleObservation = copy();
 assert.equal(
   validateContract(staleObservation, { observedAt: '2026-08-21T11:00:00Z' }).valid,
@@ -235,4 +251,4 @@ assert.equal(
   'silence and timeout fixtures must remain non-affirmative and held',
 );
 
-process.stdout.write('human-decision-loop contract tests: 35 passed\n');
+process.stdout.write('human-decision-loop contract tests: 37 passed\n');

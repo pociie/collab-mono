@@ -42,6 +42,22 @@ const SENSITIVE_KEYS = new Set([
   'terminalhandle',
   'replayableauthority',
 ]);
+const SENSITIVE_REFERENCE_MARKERS = [
+  'credential',
+  'password',
+  'passwd',
+  'apikey',
+  'clientsecret',
+  'accesstoken',
+  'privatekey',
+  'rawresponse',
+  'transcript',
+  'privatereasoning',
+  'chainofthought',
+  'runtimehandle',
+  'terminalhandle',
+  'replayableauthority',
+];
 
 function issue(id, reason, field = null) {
   return { id, reason, ...(field ? { field } : {}) };
@@ -68,6 +84,43 @@ function inspectSensitive(value, at = '$', findings = []) {
     inspectSensitive(child, `${at}.${key}`, findings);
   }
   return findings;
+}
+
+function decodedReferenceVariants(value) {
+  const variants = new Set([value]);
+  let percentDecoded = value;
+  for (let index = 0; index < 2; index += 1) {
+    try {
+      const decoded = decodeURIComponent(percentDecoded);
+      if (decoded === percentDecoded) break;
+      variants.add(decoded);
+      percentDecoded = decoded;
+    } catch {
+      break;
+    }
+  }
+
+  for (const variant of [...variants]) {
+    for (const token of variant.split(/[^A-Za-z0-9+/=_-]+/)) {
+      const candidate = token.replace(/-/g, '+').replace(/_/g, '/');
+      if (candidate.length < 8 || !/^[A-Za-z0-9+/]+={0,2}$/.test(candidate)) continue;
+      try {
+        const padded = candidate.padEnd(Math.ceil(candidate.length / 4) * 4, '=');
+        const decoded = Buffer.from(padded, 'base64').toString('utf8');
+        if (/^[\x20-\x7E]+$/.test(decoded)) variants.add(decoded);
+      } catch {
+        // Invalid encodings are left to the reference schema.
+      }
+    }
+  }
+  return [...variants];
+}
+
+function containsSensitiveReferenceMeaning(value) {
+  return decodedReferenceVariants(value).some(variant => {
+    const normalized = variant.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return SENSITIVE_REFERENCE_MARKERS.some(marker => normalized.includes(marker));
+  });
 }
 
 function validate(record, options = {}) {
@@ -160,6 +213,17 @@ function validate(record, options = {}) {
         ),
       );
     }
+    decision.limitations.forEach((limitation, index) => {
+      if (containsSensitiveReferenceMeaning(limitation)) {
+        findings.push(
+          issue(
+            'HITL-PRIVACY-003',
+            'limitation references must not contain plain or encoded sensitive meaning',
+            `$.decision.limitations[${index}]`,
+          ),
+        );
+      }
+    });
     if (AFFIRMATIVE.has(decision.result)) {
       const receipt = decision.authorityReceipt;
       if (!receipt) {

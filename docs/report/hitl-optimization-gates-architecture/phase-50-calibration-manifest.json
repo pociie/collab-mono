@@ -6,12 +6,13 @@
   "operationState": {
     "currentObjectiveRef": "objective:runtime-excluded-loop-architecture-implementation",
     "completionLevel": "requested_scope_complete",
-    "selectedSuccessor": "none",
+    "selectedSuccessor": "representative_collection",
     "remainingWorkRefs": [],
-    "blockedSelectedWakeConditionRefs": [],
+    "blockedSelectedWakeConditionRefs": [
+      "wake:managed-record-custody-and-distinct-custody-verifier"
+    ],
     "dormantSuccessorRefs": [
       "successor-option:no-adoption",
-      "successor-option:further-report-only-calibration",
       "successor-option:bounded-component-improvement",
       "successor-option:reusable-source-acceptance",
       "successor-option:git-delivery",
@@ -20,10 +21,7 @@
     ],
     "dormantWakeConditionRefs": [
       "wake:explicit-independent-review-selection",
-      "wake:explicit-representative-study-selection",
-      "wake:explicit-git-stage-commit-push-pr-authorizations",
-      "wake:eligible-independent-reviewer-availability",
-      "wake:authorized-managed-record-custody"
+      "wake:eligible-independent-reviewer-availability"
     ],
     "excludedScopeRefs": [
       "scope:runtime-implementation",

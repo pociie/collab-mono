@@ -12,9 +12,11 @@ Those records stay in an authorized managed system or with their authoritative
 external owner. Temporary joins and sanitization buffers remain local,
 untracked, purpose-bound, and are deleted at settlement.
 
-No evidence is currently collected or published. The directory is a
-report-only filesystem contract; its existence grants no collection,
-publication, review, acceptance, runtime, provider, or gate authority.
+No evidence is currently collected or published. Bounded single-user consent
+is recorded outside this directory, but managed custody is not established and
+the canonical run remains pre-collection. The directory is a report-only
+filesystem contract; its existence grants no collection, publication, review,
+acceptance, runtime, provider, or gate authority.
 
 Before adding a result, require all of the following:
 

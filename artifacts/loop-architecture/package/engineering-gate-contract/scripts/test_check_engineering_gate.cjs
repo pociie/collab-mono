@@ -128,6 +128,37 @@ assert.equal(
   'quorum cannot count correlated member identities as independent evidence',
 );
 
+const duplicateQuorumActor = JSON.parse(JSON.stringify(validQuorum));
+duplicateQuorumActor.gateSets[0].quorum.memberEvidence[1].actorRef =
+  duplicateQuorumActor.gateSets[0].quorum.memberEvidence[0].actorRef;
+assert.equal(
+  validate(duplicateQuorumActor).valid,
+  false,
+  'quorum cannot count one actor as multiple independent members',
+);
+
+const selfDeclaredCompetence = JSON.parse(JSON.stringify(validQuorum));
+selfDeclaredCompetence.gateSets[0].quorum.competenceEvidenceRefs[0] =
+  'self:source-validator-competence';
+selfDeclaredCompetence.gateSets[0].quorum.memberEvidence[0].competenceEvidenceRef =
+  'self:source-validator-competence';
+assert.equal(
+  validate(selfDeclaredCompetence).valid,
+  false,
+  'quorum cannot use self-declared competence evidence',
+);
+
+const selfDeclaredIndependence = JSON.parse(JSON.stringify(validQuorum));
+selfDeclaredIndependence.gateSets[0].quorum.independenceEvidenceRefs[0] =
+  'self-declared:source-validator-independence';
+selfDeclaredIndependence.gateSets[0].quorum.memberEvidence[0].independenceEvidenceRef =
+  'self-declared:source-validator-independence';
+assert.equal(
+  validate(selfDeclaredIndependence).valid,
+  false,
+  'quorum cannot use self-declared independence evidence',
+);
+
 const losingQuorum = JSON.parse(JSON.stringify(validQuorum));
 losingQuorum.evaluations[1].state = 'closed';
 assert.equal(
@@ -409,4 +440,4 @@ assert.equal(
   'every adapter edge case must state an unsafe outcome without declaring open',
 );
 
-process.stdout.write('engineering-gate contract tests: 43 passed\n');
+process.stdout.write('engineering-gate contract tests: 46 passed\n');

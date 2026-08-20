@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "successor-activation/v1",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "objective": {
+    "ref": "objective:validated-report-only-architecture-candidate",
+    "revision": 22,
+    "completionLevel": "requested_scope_complete",
+    "manifestRef": "docs/report/hitl-optimization-gates-architecture/phase-50-calibration-manifest.json"
+  },
+  "request": {
+    "intent": "explicit_successor_selection",
+    "evidenceRef": "evidence:explicit-user-self-pilot-consent-and-pr-delivery-2026-08-20",
+    "requestedOutcomeRefs": [
+      "outcome:bounded-single-user-self-pilot",
+      "outcome:update-existing-draft-pr"
+    ]
+  },
+  "successor": {
+    "state": "blocked_selected",
+    "id": "successor:representative-collection",
+    "selectionEvidenceRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-consent.md",
+    "executionRevisionRef": "execution-revision:hitl-optimization-gates-v22-self-pilot-selection",
+    "remainingWorkRefs": [],
+    "blockedWakeConditionRefs": ["wake:managed-record-custody-and-distinct-custody-verifier"]
+  },
+  "architecture": {
+    "primaryPattern": "pipeline",
+    "coordinatorProfileRef": "artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml",
+    "actorBindings": [
+      {
+        "agentId": "successor-activation-coordinator",
+        "profileRef": "artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml",
+        "role": "coordinator",
+        "activation": "active",
+        "authorityMode": "coordination_only",
+        "effectScopes": [],
+        "nonAuthority": [
+          "participant_response",
+          "custody_verification",
+          "independent_review",
+          "runtime_activation"
+        ]
+      },
+      {
+        "agentId": "engineering-user-persona-curator",
+        "profileRef": "artifacts/agents/successor-governance/agents/engineering-user-persona-curator.yaml",
+        "role": "persona_curator",
+        "activation": "active",
+        "authorityMode": "declared_projection_only",
+        "effectScopes": [],
+        "nonAuthority": [
+          "participant_response",
+          "consent_creation",
+          "reviewer_identity",
+          "acceptance"
+        ]
+      },
+      {
+        "agentId": "representative-collection-readiness-curator",
+        "profileRef": "artifacts/agents/evidence-governance/agents/representative-collection-readiness-curator.yaml",
+        "role": "collection_curator",
+        "activation": "active",
+        "authorityMode": "readiness_curation_only",
+        "effectScopes": [],
+        "nonAuthority": [
+          "collection_authorization",
+          "storage_provisioning",
+          "participant_response",
+          "publication"
+        ]
+      },
+      {
+        "agentId": "managed-record-custody-verifier",
+        "profileRef": "artifacts/agents/evidence-governance/agents/managed-record-custody-verifier.yaml",
+        "role": "custody_verifier",
+        "activation": "conditional",
+        "authorityMode": "content_free_independent_verification",
+        "effectScopes": [],
+        "nonAuthority": [
+          "storage_provisioning",
+          "payload_access",
+          "collection_approval",
+          "independent_source_review"
+        ]
+      },
+      {
+        "agentId": "self-pilot-session-facilitator",
+        "profileRef": "artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml",
+        "role": "session_facilitator",
+        "activation": "conditional",
+        "authorityMode": "question_and_response_fidelity_only",
+        "effectScopes": [],
+        "nonAuthority": [
+          "answer_for_participant",
+          "consent_creation",
+          "population_claim",
+          "analysis_acceptance"
+        ]
+      },
+      {
+        "agentId": "worktree-loop-delivery-owner",
+        "profileRef": "artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml",
+        "role": "delivery_owner",
+        "activation": "active",
+        "authorityMode": "authorized_git_delivery",
+        "effectScopes": ["git_stage", "git_commit", "git_push", "pull_request_update"],
+        "nonAuthority": ["pull_request_merge", "source_integration", "runtime_activation"]
+      }
+    ],
+    "roleSeparation": {
+      "candidateWriterRef": "actor:current-candidate-writer",
+      "eligibilityIssuerRef": null,
+      "independentReviewerRefs": [],
+      "acceptanceOwnerRef": "actor:judangs-acceptance-owner"
+    }
+  },
+  "persona": {
+    "kind": "engineering_user_projection",
+    "subjectRef": "engineering-user:judangs",
+    "evidenceClass": "declared_preference",
+    "consentRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-consent.md",
+    "mayAnswerForHuman": false,
+    "claimCeiling": "declared_single_user"
+  },
+  "effectAuthorizations": {
+    "collection": { "authorized": false, "authorityRef": null },
+    "gitStage": {
+      "authorized": true,
+      "authorityRef": "evidence:explicit-user-pr-delivery-authorization-2026-08-20"
+    },
+    "gitCommit": {
+      "authorized": true,
+      "authorityRef": "evidence:explicit-user-pr-delivery-authorization-2026-08-20"
+    },
+    "gitPush": {
+      "authorized": true,
+      "authorityRef": "evidence:explicit-user-pr-delivery-authorization-2026-08-20"
+    },
+    "pullRequestCreate": {
+      "authorized": true,
+      "authorityRef": "evidence:explicit-user-pr-delivery-authorization-2026-08-20"
+    },
+    "runtime": { "authorized": false, "authorityRef": null },
+    "providerMutation": { "authorized": false, "authorityRef": null },
+    "hardGatePromotion": { "authorized": false, "authorityRef": null }
+  },
+  "stageGates": [
+    {
+      "id": "persona_observation",
+      "state": "blocked",
+      "ownerRef": "owner:self-pilot-session",
+      "authorizationRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-consent.md",
+      "evidenceRefs": [
+        "evidence:participant-consent-current",
+        "limitation:managed-record-custody-not-established"
+      ]
+    },
+    {
+      "id": "collection",
+      "state": "blocked",
+      "ownerRef": "owner:collection",
+      "authorizationRef": null,
+      "evidenceRefs": [
+        "evidence:closed-self-pilot-cohort-and-data-item-candidate",
+        "evidence:bounded-consent-validity",
+        "limitation:managed-record-custody-not-established"
+      ]
+    },
+    {
+      "id": "git_delivery",
+      "state": "selected",
+      "ownerRef": "owner:worktree-loop-delivery",
+      "authorizationRef": "evidence:explicit-user-pr-delivery-authorization-2026-08-20",
+      "evidenceRefs": ["evidence:existing-draft-pr-107", "evidence:exact-in-scope-changed-paths"]
+    },
+    {
+      "id": "freeze",
+      "state": "dormant",
+      "ownerRef": "owner:worktree-settlement",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "independent_review",
+      "state": "dormant",
+      "ownerRef": "owner:assurance",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "runtime",
+      "state": "not_applicable",
+      "ownerRef": "owner:runtime",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "provider_mutation",
+      "state": "not_applicable",
+      "ownerRef": "owner:provider",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "hard_gate_promotion",
+      "state": "not_applicable",
+      "ownerRef": "owner:hard-gate",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    }
+  ],
+  "recurrenceGuards": {
+    "genericContinueDoesNotSelect": true,
+    "plannedDoesNotMeanUnfinished": true,
+    "dormantDoesNotMeanRemaining": true,
+    "freezeConsumerBound": true,
+    "externalEvidenceLimitsClaimsOnly": true,
+    "explicitEffectAuthorizationRequired": true
+  }
+}

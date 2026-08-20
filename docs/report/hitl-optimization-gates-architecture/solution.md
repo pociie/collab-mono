@@ -2,15 +2,19 @@
 
 ## 1. 현재 상태
 
-- 전체 상태: `repository-implementation-candidate-v20-requested-scope-complete`
+- 전체 상태: `repository-implementation-candidate-v22-requested-scope-complete`
 - candidate base: `origin/integration@3654f42ee903f703cd3b08aa76855ce5a88cd6c9`
-- candidate branch: `judangs/hitl-optimization-gates-architecture`
+- candidate branch: `docs/hitl-optimization-gates-architecture`
+- delivery receipt (`2026-08-20` observation): Draft PR `#107`의 published head는
+  `e54b6442c8ea1f86b1021aae48ba4b76a053efa4`; 이후 provider 상태는 새 read가
+  authoritative하며 이 receipt에서 추론하지 않음
 - runtime activation: `none`
 - hard gate activation: `none`
 - human approval/acceptance: `not requested by this report`
 - independent acceptance: `not selected`
-- selected successor: `none`
-- remaining current-scope work: `none`
+- selected successor: `representative_collection`
+- blocked-selected wake condition:
+  `wake:managed-record-custody-and-distinct-custody-verifier`
 
 이번 slice는 연구·계획을 바탕으로 다섯 core governance, 다섯 reusable contract의
 schema/checker/example/mutation suite, 다섯 report-only operation loop, 공통 vocabulary,
@@ -112,6 +116,21 @@ projection일 뿐 응답·동의·독립성·권한이 아니다. `successor-act
 planned-as-unfinished, dormant-as-remaining, persona-human substitution, overlapping review
 roles, consumer 없는 freeze, implicit collection/Git/runtime/provider/hard-gate effect를
 회귀 오류로 거부한다.
+v21은 실제 reusable agent composition을 Orca orchestration run
+`run_eb49397114af`에서 report-only로 실행해 successor, self-pilot/collection,
+assurance, provider/integration 경계를 재검토했다. 이 실행은 사람의 응답, 독립 판정,
+provider/runtime 효과를 대신하지 않았으며 두 가지 adversarial defect를 발견했다.
+HITL limitation 검사는 plain/base64로 숨긴 credential·secret 계열 의미를 거부하고,
+engineering quorum은 distinct `actorRef`와 non-self-declared competence/independence
+evidence를 요구한다. PR delivery fact도 local-only라는 과거 문구와 분리해 기록한다.
+v22는 사용자의 명시적 선택과 동의를 sanitized consent record와 machine-checkable
+successor activation record로 분리한다. `judangs` single-user self-pilot의 목적, 30일
+유효기간, 두 cohort, 네 data item, correction/withdrawal/deletion 및
+`descriptive_single_user` ceiling을 고정했다. Consent는 충족되었지만 managed-record
+custody와 distinct verifier는 아직 없으므로 run은
+`awaiting_collection_authorization`, successor는 `blocked_selected`이다. 같은 요청의
+Git stage/commit/push/기존 Draft PR update 권한은 delivery stage에만 결합되고 merge,
+runtime/provider, hard-gate 권한으로 확장되지 않는다.
 `loop-architecture` runtime, Orca/Codex 설정, GitHub branch rule, existing six-mode HITL
 behavior는 변경하지 않는다.
 
@@ -502,9 +521,9 @@ board로 사용하지 않는다.
 | 검증                                  | 결과             | 관측                                                                                                                                          |
 | ------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Prettier `3.8.4` changed-file check   | pass             | v19 candidate 중 지원되는 91개 파일이 repository style과 일치; Python 3개는 회귀 suite와 `git diff --check` 통과                              |
-| HITL contract suite                   | pass             | freshness-bound authority receipt와 opaque limitation을 포함한 35 cases                                                                       |
+| HITL contract suite                   | pass             | freshness-bound authority receipt, opaque limitation, plain/base64 sensitive-meaning 거부를 포함한 37 cases                                   |
 | optimization contract suite           | pass             | simplex inference, participant/target-population, normalized utility/model coverage/conflict/robustness 포함 35 cases                         |
-| engineering gate contract suite       | pass             | causal order, resolved HITL, quorum identity를 포함한 43 cases                                                                                |
+| engineering gate contract suite       | pass             | causal order, resolved HITL, distinct quorum actor와 non-self-declared evidence를 포함한 46 cases                                             |
 | calibration readiness contract suite  | pass             | completion/successor classification, layered evidence, freeze selection and operational denominator 38 cases                                  |
 | successor activation contract suite   | pass             | generic continuation, persona evidence, role separation, freeze, collection, Git and later-effect boundaries                                  |
 | representative calibration plan suite | pass             | single-user statistical design, generalization/provider/independence upgrade 경계를 포함한 46 cases                                           |
@@ -660,22 +679,25 @@ explicit inverse/recovery를 사용하며, 단순 삭제를 rollback이라고 �
 | 2026-08-20 | plan and operating-state reconciliation v18                     | phase-output/run 상태, problem disposition, solution ledger의 교차 문서 정합성과 중앙 회귀 검사                                                                                           |
 | 2026-08-20 | statistical personalization and evidence upgrades v19           | simplex/pairwise/SMAA, repeated-measures dependence, N-of-1 naming, cross-user/new-user/reviewer/provider/runtime claim upgrade 경로; effect 없음                                         |
 | 2026-08-20 | reusable successor and persona composition v20                  | generic continuation/no-selection, explicit outcome routing, persona evidence classes, self-pilot facilitation, role separation, stage-specific collection/Git/runtime gates; effect 없음 |
+| 2026-08-20 | orchestrated adversarial reconciliation v21                     | reusable agent 4개를 PR exact head에 report-only 적용; encoded HITL reference와 duplicate/self-declared quorum defect 교정, delivery state 정합화; effect 없음                            |
+| 2026-08-20 | bounded self-pilot consent and selection v22                    | judangs consent/validity/data allowlist/rights를 기록하고 representative collection을 blocked-selected로 전환; managed custody 전 collection 없음                                         |
 
 ## 14. delivery와 acceptance
 
-이 candidate는 local worktree에만 존재한다. commit, push, PR, integration, hard gate
-activation, external effect는 아직 수행하지 않았다. 동일 작성자가 수행한 format/fitness와
-deterministic calibration과 bundle closure 통과는 candidate 품질 evidence이며 현재 요청된
-report-only implementation objective를 완료한다. Independent acceptance를 주장하지 않지만,
-그 사실은 현재 구현을 미완료로 되돌리지 않는다. v16 content manifest는 후속 v17 source
-mutation 이전의 diagnostic history이고 새 freeze가 필요하지 않다. Independent review,
-representative study, source acceptance, delivery 또는 adoption은 모두 dormant option이다.
-명시적으로 선택된 successor가 없으므로 현재 remaining work와 blocked-selected condition은
-없다. Runtime/provider/hard-gate와 integration/merge는 현재 범위에서 excluded다. Git
-delivery는 별도 stage별 권한이 필요한 dormant successor다.
+v20 candidate는 branch `docs/hitl-optimization-gates-architecture`의 commit
+`e54b6442c8ea1f86b1021aae48ba4b76a053efa4`로 publish되어 Draft PR `#107`에서
+`integration`을 대상으로 한다. 이것은 Git delivery 완료 사실일 뿐 human approval,
+independent acceptance, provider 검증, hard-gate 승격 또는 integration/merge를 뜻하지
+않는다. `2026-08-20` 관측 시 PR에는 status check, review, review request가 없었다. 이
+provider snapshot은 이후 상태를 대신하지 않는다.
 
-현재 사용자는 완료된 변경을 PR에서 검토하고 싶다는 명시적 delivery outcome을 제공했다.
-이는 `successor:git-delivery` selection candidate를 만들기에 충분하지만 Git stage,
-commit, push와 PR creation 각각의 effect authority를 자동으로 만들지는 않는다. 해당
-권한들이 별도로 주어지면 top-level worktree delivery owner가 정확한 changed-path set,
-integration target과 중복 PR 상태를 재확인한 뒤 하나의 Draft PR로 전달한다.
+v21 local candidate는 Orca의 reusable successor/persona/assurance/readiness profiles로
+PR exact head를 읽기 전용 재검토한 결과를 반영한다. v21 작성 시점에는 local correction
+candidate였으며 동일 작성자의 수정과 deterministic
+검증은 candidate 품질 evidence이지 independent verdict가 아니다. v16 content manifest는
+후속 source mutation 이전의 diagnostic history이고 consumer-bound exact freeze로 재사용하지
+않는다. Representative collection과 single-user self-pilot은 명시적으로 선택되었지만
+managed custody와 distinct verifier 전까지 `blocked_selected`이다. Independent review는
+미배정, runtime/provider validation은 dormant, hard-gate promotion과 integration/merge는
+prohibited 상태를 유지한다. v22 Git delivery는 사용자의 별도 stage/commit/push/기존 PR
+update 권한에 따라 수행하며 실제 PR 포함 여부는 delivery 후 새 provider read로 판정한다.

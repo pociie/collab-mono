@@ -13,8 +13,10 @@ resolves the population, sampling, measurement, stopping, tail, claim, and
 scenario-oracle rules that were previously opaque references. The
 [representative calibration run](phase-50-representative-calibration-run.json)
 adds the machine-checkable collection-authorization, external custody, rights
-reconciliation and publication boundary. It remains `not_selected`;
-neither artifact is a phase transition, reviewer appointment, verdict,
+reconciliation and publication boundary. The user explicitly selected the
+single-user self-pilot and recorded bounded consent, so the run is now
+`awaiting_collection_authorization`; neither artifact is a phase transition,
+reviewer appointment, verdict,
 acceptance, source integration, runtime adoption, or hard-gate promotion.
 
 An exact content manifest is produced only after an independent-review or
@@ -41,10 +43,11 @@ not representative evidence or acceptance.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | base                         | `origin/integration@3654f42ee903f703cd3b08aa76855ce5a88cd6c9`                                                                                                                                                                                                                                                                                                                                                                                        | reread before review                                                                    |
 | architecture candidate       | five core governance documents, four contracts, four operation loops, and two reusable evidence-governance agent profiles                                                                                                                                                                                                                                                                                                                            | all remain `report_only`                                                                |
-| deterministic corpus         | HITL 35, personalized optimization 35, engineering gate 43, readiness 38, representative-plan 46, representative-run 23, bundle 28, review-input 20, and completion/successor reconciliation 6 checks                                                                                                                                                                                                                                                | mechanism/planning/admission evidence, not representative outcomes                      |
+| deterministic corpus         | HITL 37, personalized optimization 35, engineering gate 46, readiness 38, representative-plan 46, representative-run 23, bundle 28, review-input 20, and completion/successor reconciliation 7 checks                                                                                                                                                                                                                                                | mechanism/planning/admission evidence, not representative outcomes                      |
 | calibration manifest         | [Phase 50 calibration manifest](phase-50-calibration-manifest.json)                                                                                                                                                                                                                                                                                                                                                                                  | operational measures remain unavailable                                                 |
 | representative plan          | [pre-collection plan](phase-50-representative-calibration-plan.json) resolves the `judangs` projection, 8 operating-role bindings, one statistical single-user descriptive study design, 5 distinct evidence-upgrade paths, 4 reusable assurance profiles, 3 cohort rubrics, 27 bounded observations, 4 filesystem routes, 5 data dispositions, 6 item definitions, 3 cohorts, 3 measurement contracts, 6 readiness measures, and 6 scenario records | no outreach, collection, competence inference, runtime, representative, or result claim |
-| representative run           | [collection-admission run](phase-50-representative-calibration-run.json) is a dormant, not-selected template with 3 not-started cohorts, 6 unavailable measures, no raw payload and no publication evidence                                                                                                                                                                                                                                          | collection is not current work; authorization is not requested                          |
+| representative run           | [collection-admission run](phase-50-representative-calibration-run.json) is explicitly selected but waiting for managed custody, with 3 not-started cohorts, 6 unavailable measures, no raw payload and no publication evidence                                                                                                                                                                                                                      | consent is recorded; collection remains blocked before authorization                    |
+| consent and successor record | [bounded consent](phase-50-single-user-self-pilot-consent.md) and [successor activation](phase-50-successor-activation.json) bind the exact single-user scope, validity, data allowlist, claim ceiling and current custody wake condition                                                                                                                                                                                                            | sanitized selection evidence; not a response, custody verdict or collection start       |
 | owner compatibility          | six-mode HITL, phase acceptance, harness hook, human decision, and instruction admission owners are retained                                                                                                                                                                                                                                                                                                                                         | no mapping directly opens a gate                                                        |
 | collection preparation       | a reusable readiness curator proposes a minimized closed scope and a distinct custody verifier checks content-free managed-system metadata                                                                                                                                                                                                                                                                                                           | neither issues authorization, custody truth, or lifecycle effect                        |
 | assurance composition        | existing independent knowledge verifier, eligibility issuer, safety reviewer, architecture reviewer, rubric, authority, and control-transition owners are referenced                                                                                                                                                                                                                                                                                 | selected profiles are unassigned and issue no eligibility or authority                  |
@@ -223,12 +226,14 @@ verify the same custody assertion. A missing distinct verifier therefore stays
 a vacancy and wake condition.
 
 The `engineering-representative-calibration-run/v1` record closes the next
-boundary without pretending that collection authority exists. Its tracked
-state is `not_selected`; authorization owner, authority
-basis, decision receipt, validity window, permitted cohorts and permitted data
-items are empty. All cohort runs are `not_started`, outreach is false, managed
-record references are absent, all six measures are `unavailable`, and rights
-and publication review are not started.
+boundary without pretending that collection authority exists. Before explicit
+selection its tracked state is `not_selected`. The current successor record
+selects the bounded self-pilot and moves the canonical run to
+`awaiting_collection_authorization`; the authorization fields remain empty
+until managed custody and a distinct custody verifier exist. All cohort runs
+are `not_started`, outreach is false, managed record references are absent, all
+six measures are `unavailable`, and rights and publication review are not
+started.
 
 An authorized successor must name an external collection owner and managed
 record system, bind the exact plan digest, permit exact cohorts and only
@@ -268,8 +273,9 @@ engineering user, candidate owner, collection-decision owner, data steward,
 evidence publisher, and acceptance owner for this report-only work. These are
 current-work bindings, not new permanent HR assignments.
 
-The collection binding does not fill the still-empty authorization receipt,
-basis, validity window, permitted cohort/data set, or managed-record locator.
+The bounded consent record fixes participant scope, validity and the proposed
+cohort/data allowlist, but it does not fill the still-empty collection
+authorization receipt, authority basis or managed-record locator.
 The evidence-publisher binding cannot approve its own disclosure or
 re-identification risk. The independent reviewer and reviewer-eligibility
 issuer remain unassigned because self-review cannot supply independence. If no
@@ -290,9 +296,12 @@ tasks and an oracle fixed before self-observation may strengthen only the
 within-person description. Unobserved user strata remain `not_assessed`; the
 provider/runtime domain stays excluded. The design supplies no collection,
 publication, reviewer eligibility, independent verdict or acceptance effect.
-The run therefore remains `not_selected`. If representative collection is
-explicitly selected later, it moves to `awaiting_collection_authorization`
-until managed custody, validity and exact permitted items exist.
+The self-pilot is now explicitly selected and its run is
+`awaiting_collection_authorization`. Consent and the proposed validity/data
+scope are recorded in
+[`phase-50-single-user-self-pilot-consent.md`](phase-50-single-user-self-pilot-consent.md),
+but observation remains blocked until managed custody and a distinct verifier
+exist.
 
 ## Filesystem Observation Boundary
 
@@ -416,27 +425,29 @@ criteria, owner, validation, or privacy drift.
 | runtime adapter plan                   | runtime and specialized adapter owners     | accepted report-only source plus provider parity and observability baseline   | separately selected adapter plan, shadow replay, reconciliation | adapter-owned inverse/kill switch                      |
 | hard-gate promotion                    | policy, authority, effect, and gate owners | accepted source and runtime cohorts, false allow/block bounds, recovery proof | separate promotion transition and pre/postcondition receipts    | explicit de-promotion and effect reconciliation        |
 
-No option is selected or activated by this packet.
+The current successor activation selects further report-only calibration for a
+bounded single-user self-pilot. It does not select source acceptance, runtime,
+provider, hard-gate promotion or merge.
 
 ## Current Disposition
 
 - tracked report-only source candidate: `implementation_complete`
 - current objective completion: `requested_scope_complete`
-- selected successor: `none`
-- remaining current-scope work: `none`
-- blocked-selected wake conditions: `none`
+- selected successor: `representative_collection`
+- remaining executable work: `none before custody admission`
+- blocked-selected wake conditions:
+  `wake:managed-record-custody-and-distinct-custody-verifier`
 - source integration: `none`
 - runtime adapter adoption: `none`
 - hard-gate promotion: `none`
 - external delivery: `none`
 - automatic successor: `none`
 
-The current runtime-excluded architecture objective is complete. Independent
-review, representative collection, exact freeze, source acceptance and adoption
-remain dormant options, not unfinished work. Runtime/provider implementation,
-hard-gate promotion and integration remain excluded. Git delivery is a dormant
-successor whose stage, commit, push and PR-create effects remain separately
-authorized. No phase
-transition, reviewer assignment, collection authorization or freeze should be
-requested until its successor is explicitly selected in a new execution
-revision.
+The current runtime-excluded architecture objective is complete. Representative
+collection is a separately selected blocked successor; independent review,
+exact freeze, source acceptance and adoption remain dormant options, not
+unfinished implementation work. Runtime/provider implementation,
+hard-gate promotion and integration remain excluded. Git delivery is an
+authorized stage of the current activation and remains distinct from PR merge.
+No phase transition, reviewer assignment, collection start or freeze should be
+requested while managed custody and its distinct verifier remain unresolved.
