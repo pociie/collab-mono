@@ -99,9 +99,9 @@ Primary sources are knowledge governance, knowledge contextualization
 governance, the knowledge-context contract, and the artifact knowledge
 repository entry point.
 
-Work use: build one shared evidence baseline before fan-out, give every lane a
-bounded view, and prevent retrieval ranking or context inclusion from becoming
-authority.
+Work use: build one immutable evidence baseline before choosing an execution
+shape, give each selected pattern role only its bounded view, and prevent
+retrieval ranking or context inclusion from becoming authority.
 
 ### 3. Six-mode routing and workflow-pattern selection
 
@@ -236,28 +236,29 @@ Work use: give every executable phase its own contract, advance only from a
 digest-bound transition, and replan rather than recreate equivalent failed
 Tasks.
 
-### 9. Execution, handoff, fan-in synthesis, and review
+### 9. Execution, handoff, result reconciliation, and review
 
-Research goal: determine which lanes can be independent, what crosses each
-handoff, and how every claim, dissent, rejection, deferral, conflict, and
-unknown is represented in fan-in.
+Research goal: determine which pattern roles can act independently, what
+crosses each handoff, and how every claim, dissent, rejection, deferral,
+conflict, and unknown is represented in the selected pattern's result.
 
 Collect:
 
-- shared input and immutable lane views;
+- immutable input and pattern-specific role views;
 - source, framing, tool, model, organizational, ownership, path, and semantic
   correlation;
 - bounded role, input, output, and stop contracts;
 - send, acknowledgement, reconciliation, fallback, and supersession receipts;
-- fan-in classification for every required packet; and
+- result classification for every required packet, including fan-in
+  classification only when `fan_out_fan_in` is selected; and
 - independent candidate validation and resource settlement.
 
 Primary sources are workflow-pattern execution, distributed coordination,
 agent review, and semantic-contribution reconciliation.
 
-Work use: use fan-out/fan-in only with at least two independent bounded lanes
-and one explicit aggregation rule. Different role names or worktrees do not
-prove independence.
+Work use: choose the smallest justified pattern. Use fan-out/fan-in only with
+at least two independent bounded lanes and one explicit aggregation rule.
+Different role names or worktrees do not prove independence.
 
 ### 10. Runtime state, lifecycle, convergence, and recovery
 
@@ -376,27 +377,27 @@ The trait dimensions answer a different question from the domains. A domain
 says what responsibility is being investigated; a trait dimension says how
 that responsibility behaves and what it must be combined with.
 
-| Trait poles                             | Combination rule | Practical interpretation                                                           |
-| --------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| policy / mechanism                      | compose          | Policy constrains operation; mechanism cannot invent policy.                       |
-| reusable / run-bound                    | separate         | Track stable semantics, keep assignments and receipts bound to a run.              |
-| report-only / effect-authorizing        | gate             | A report informs but never becomes an effect decision.                             |
-| declared / observed                     | reconcile        | Compare stated intent with actual repository or runtime state.                     |
-| immutable / mutable                     | reference        | Interpret mutable progress through exact revisions, digests, and checkpoints.      |
-| provider-neutral / provider-bound       | adapter          | Keep domain semantics in ports and provider mechanics in adapters.                 |
-| centralized / distributed               | coordinate       | Preserve local ownership while giving fan-in one bounded synthesis owner.          |
-| deterministic / semantic                | validate         | Use checks for shape and relationships, reviewers for meaning and applicability.   |
-| serialized / parallel                   | bound            | Parallelize only independent lanes; serialize conflicts and shared claims.         |
-| independent / correlated                | disclose         | Measure source and process correlation instead of counting agents.                 |
-| strict / experimental                   | promote          | Start new controls report-only, evaluate, then promote separately.                 |
-| durable / ephemeral                     | project          | Instantiate ephemeral runtime material from durable definitions without promotion. |
-| closed vocabulary / discovered evidence | bind             | Use closed contract values while retaining unknown and conflicting observations.   |
+| Trait poles                             | Combination rule | Practical interpretation                                                                 |
+| --------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| policy / mechanism                      | compose          | Policy constrains operation; mechanism cannot invent policy.                             |
+| reusable / run-bound                    | separate         | Track stable semantics, keep assignments and receipts bound to a run.                    |
+| report-only / effect-authorizing        | gate             | A report informs but never becomes an effect decision.                                   |
+| declared / observed                     | reconcile        | Compare stated intent with actual repository or runtime state.                           |
+| immutable / mutable                     | reference        | Interpret mutable progress through exact revisions, digests, and checkpoints.            |
+| provider-neutral / provider-bound       | adapter          | Keep domain semantics in ports and provider mechanics in adapters.                       |
+| centralized / distributed               | coordinate       | Preserve local ownership while giving result reconciliation one bounded synthesis owner. |
+| deterministic / semantic                | validate         | Use checks for shape and relationships, reviewers for meaning and applicability.         |
+| serialized / parallel                   | bound            | Parallelize only independent lanes; serialize conflicts and shared claims.               |
+| independent / correlated                | disclose         | Measure source and process correlation instead of counting agents.                       |
+| strict / experimental                   | promote          | Start new controls report-only, evaluate, then promote separately.                       |
+| durable / ephemeral                     | project          | Instantiate ephemeral runtime material from durable definitions without promotion.       |
+| closed vocabulary / discovered evidence | bind             | Use closed contract values while retaining unknown and conflicting observations.         |
 
 These are not always mutually exclusive runtime states. Many valid designs are
 `balanced` or `context_dependent`: deterministic schema validation plus
 semantic review, reusable loop definition plus run-bound execution, or a
 provider-neutral contract plus a provider adapter. `conflicting` is reserved
-for evidence that cannot be composed safely and must survive fan-in as an open
+for evidence that cannot be composed safely and must survive reconciliation as an open
 record.
 
 ## Cross-Domain Dependency Model
@@ -413,7 +414,7 @@ privacy/retention ----------------> agent responsibility + prompt quality
 authority/admission --> capability/tools ------+
         |                                      |
         v                                      v
-phase/work coordination ------------> execution/handoff/fan-in
+phase/work coordination ------------> execution/handoff/reconciliation
                                                |
 worktree/source delivery ----------------------+--> lifecycle/recovery
                                                       |
@@ -445,12 +446,14 @@ lifecycle and observability for repeated or multi-stage work.
 Do not select every domain mechanically. Record why each selected domain can
 change a decision, output, validation criterion, gate, or stop condition.
 
-### Step 3: Build one shared evidence packet
+### Step 3: Build one immutable evidence packet
 
-Materialize the same immutable source snapshot for every research lane. Each
-domain researcher receives only the selected research-objective IDs, relevant
-source refs, expected finding schema, output ref, budget, stop conditions, and
-known unknowns. This prevents each lane from silently changing the problem.
+Materialize one immutable source snapshot before selecting the execution
+shape. Record selected research-objective IDs, relevant source refs, expected
+finding schema, output refs, budgets, stop conditions, and known unknowns.
+After pattern selection, project only the bounded view required by each stage,
+role, specialist, attempt, task, or delegation level. This prevents execution
+participants from silently changing the problem without assuming lanes exist.
 
 ### Step 4: Choose the research execution shape
 
@@ -468,9 +471,9 @@ appropriate execution structure. For later broad research across several
 independent domains, the packet naturally becomes the shared input to
 `fan_out_fan_in`.
 
-### Step 5: Preserve lane output without premature consensus
+### Step 5: Materialize pattern-specific outputs
 
-Every lane emits:
+Every pattern-owned output emits:
 
 - domain and research-objective IDs;
 - owner and exact source refs;
@@ -481,11 +484,22 @@ Every lane emits:
 - reuse or composition recommendation; and
 - stop or escalation conditions.
 
-A contradiction reviewer records counterevidence and correlation before
-synthesis. Agents that share the same sources, prompt framing, model, tool, or
-owner are not automatically independent.
+Materialize the shape selected in Step 4:
 
-### Step 6: Perform lossless fan-in
+| Pattern                   | Materialized work unit             | Required reconciliation boundary                              |
+| ------------------------- | ---------------------------------- | ------------------------------------------------------------- |
+| `pipeline`                | ordered stages                     | each output-to-input edge and terminal stage                  |
+| `fan_out_fan_in`          | independent bounded lanes          | predeclared lossless fan-in                                   |
+| `expert_pool`             | selected specialist                | route decision, rejected alternatives, and specialist output  |
+| `generator_validator`     | bounded attempts                   | exact criteria, decision, feedback provenance, and stop route |
+| `supervisor`              | dynamically assigned finite tasks  | frozen terminal task set and aggregation owner                |
+| `hierarchical_delegation` | non-overlapping delegated subareas | local synthesis at every level and root synthesis             |
+
+A contradiction reviewer, when selected, records counterevidence and
+correlation before synthesis. Participants that share the same sources, prompt
+framing, model, tool, organization, or owner are not automatically independent.
+
+### Step 6: Perform lossless result reconciliation
 
 The synthesis owner classifies every claim as accepted, rejected, deferred, or
 unresolved and retains every unknown and conflict. Cross-domain relationships
@@ -493,6 +507,8 @@ then state which domain depends on, constrains, reinforces, tensions,
 validates, observes, or delivers for another. Trait compositions explain why
 opposing poles can be balanced or why they conflict.
 
+For `fan_out_fan_in`, this reconciliation is the predeclared fan-in. Other
+patterns retain their own topology-specific terminal and synthesis identities.
 The checker rejects a packet that drops a claim, unknown, or conflict.
 
 ### Step 7: Apply the engineering decision rubric
@@ -535,9 +551,23 @@ delivery evidence. Operational observability records lifecycle and join
 quality. Improvement or promotion starts another bounded decision; it is not
 automatic.
 
-## Multi-Agent Architecture Integration
+## Conditional Multi-Agent Pattern Profiles
 
-For broad research, a practical reusable topology is:
+Do not bind broad research to one topology before Step 4. The reusable
+responsibilities are evidence snapshot ownership, bounded research,
+contradiction review when justified, lossless synthesis, independent
+validation, and separately owned runtime/effect/acceptance/delivery/settlement
+gates. A selected pattern materializes those responsibilities differently:
+
+- a pipeline assigns ordered research stages;
+- an expert pool selects one capability-specific researcher;
+- generator-validator separates packet production from validation;
+- a supervisor changes bounded assignments from observed events;
+- hierarchical delegation gives genuine subarea owners local synthesis; and
+- fan-out/fan-in creates independent lanes over one immutable baseline.
+
+When broad research actually selects `fan_out_fan_in`, a practical reusable
+topology is:
 
 1. one scope and evidence-snapshot owner;
 2. one bounded researcher per independent domain cluster;
@@ -547,8 +577,9 @@ For broad research, a practical reusable topology is:
 6. separately owned runtime, effect, acceptance, delivery, and settlement
    gates.
 
-Group domains into lanes only when doing so reduces correlation rather than
-hiding it. A reasonable initial clustering is:
+Group domains into lanes only after selecting `fan_out_fan_in` and only when
+doing so reduces correlation rather than hiding it. A reasonable candidate
+clustering is:
 
 - semantics lane: language, knowledge, routing;
 - composition lane: workflow/loop, agent responsibility, prompt quality;
@@ -594,7 +625,7 @@ The candidate establishes:
 - explicit research objectives and required evidence kinds per domain;
 - composable and opposing trait dimensions with combination rules;
 - a digest-bound research packet with unknown and conflict preservation;
-- lossless fan-in and accepted-claim-only work translation;
+- lossless result reconciliation and accepted-claim-only work translation;
 - exact prompt-quality binding coverage without retained prompt content;
 - explicit ownership, phase, capability, effect, instruction, validation, and
   settlement gates; and

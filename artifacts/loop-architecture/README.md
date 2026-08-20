@@ -7,6 +7,35 @@ It helps workers create, manage, compose, validate, and improve loop packages wi
 
 Use this root document as the entry point.
 
+## Start Here
+
+Choose the intent before loading owner contracts:
+
+| Intent                                 | First owner                                                                            | Continue only when                                                                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| operate a loop                         | [Loop Governance](./core/loop-governance.md)                                           | the objective and active slice are known                                                                                               |
+| plan or select an execution shape      | [Plan Execution Efficiency Governance](./core/plan-execution-efficiency-governance.md) | the slice is bounded; then use [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)                                |
+| create or improve a reusable package   | [Loop Package Standard](./package/loop-package-standard.md)                            | the need is reusable rather than current task state                                                                                    |
+| understand document roles or lifecycle | [Context Documentation Governance](./package/context-documentation-governance.md)      | deeper machine projection is needed; then use the [Documentation Surface Contract](./package/documentation-surface-contract/README.md) |
+| find a known registered artifact       | [Loop Artifact Index](./registry/loop-artifact-index.md)                               | exhaustive compatibility lookup is actually needed                                                                                     |
+
+The report-only [generated intent router](./registry/start-here.md) provides
+additional intent, lifecycle, and workflow-pattern views. Generated navigation
+does not own meaning, lifecycle, authority, acceptance, or execution.
+
+## Progressive Disclosure
+
+1. Start with one intent above.
+2. Read the named owner contract and stop when it answers the question.
+3. Follow only the next contract named by that owner.
+4. Use generated overview views to compare lifecycle or pattern options.
+5. Use the exhaustive inventory and history/evidence surfaces only for explicit
+   audit, migration, or review.
+
+Candidate plans, research references, review evidence, and generated views are
+addressable but are not guaranteed or default context. Their presence or a
+passing checker never makes them current or accepted.
+
 ## Knowledge Store Composition
 
 This directory owns provider-neutral knowledge governance, context/change
@@ -33,7 +62,10 @@ observe its execution, and stop on missing or stale authority. They do not
 select stakeholder value priorities, redefine the Domain Vision, score an
 architecture, or turn runtime evidence into acceptance authority.
 
-## Directory Structure
+## Exhaustive Compatibility Inventory
+
+This inventory preserves discoverability and path compatibility. It is not a
+reading order and should not be loaded as default context.
 
 ```text
 artifacts/loop-architecture/
@@ -162,7 +194,9 @@ artifacts/loop-architecture/
     skill-extraction/
 ```
 
-## Reading Order
+## Exhaustive Owner Lookup
+
+Use this section only after the intent router identifies a deeper owner.
 
 For ordinary loop operation:
 
@@ -200,7 +234,7 @@ For ordinary loop operation:
    candidates, preserve blockers, and select non-authoritative indicators.
 9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
    when a selected architecture pattern must be proven through execution surface,
-   worker or subagent provenance, dispatch waves, fan-in matrices, and
+   worker or subagent provenance, pattern-specific execution matrices, and
    materialized artifacts.
 10. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
     when model-backed work needs independent quality, reasoning, service-class,
@@ -363,7 +397,7 @@ For creating or reviewing a context-specific loop package:
     conflict decisions, and validation evidence in a machine-checkable packet.
 21. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
-    across affected assignments before dependent fan-in.
+    across affected assignments before dependent result reconciliation.
 22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model, and when an
@@ -410,6 +444,8 @@ For repeatable loop checkpoints and report-only validation:
 - `hooks/` defines when loop checks are applied during operation.
 - `scripts/` provides deterministic report-only checks for loop artifacts.
 - `skill/` contains reusable execution skills used by loops.
+- `evidence/` contains candidate plans and review evidence that are never
+  default context or normative owners.
 
 ## Context Package Rule
 
@@ -420,11 +456,12 @@ Common loop architecture should not hard-code one package's file names, package 
 
 ## Guaranteed Local References
 
-The files listed in this README's directory structure are the guaranteed local
-references for the common loop architecture package. Context packages may cite
-these documents when they need shared mechanics for governance, guardrails,
-composition, lifecycle, package shape, hooks, scripts, skills, or registry
-entries.
+Guaranteed local references are the owner contracts explicitly reached through
+the selected intent and their declared local dependencies. The exhaustive
+inventory proves path discoverability only; it does not place every listed file
+into default context. Context packages may cite owner documents when they need
+shared mechanics for governance, guardrails, composition, lifecycle, package
+shape, hooks, scripts, skills, or registry entries.
 
 Guaranteed references describe reusable rules. They do not prove that a specific
 plan, phase, role, or validation command ran.
@@ -438,7 +475,7 @@ Examples include:
 
 - plan documents and run records;
 - source files, tests, package manifests, and configuration files;
-- role finding packets and fan-in reports;
+- role finding packets and pattern-specific result reports;
 - command outputs and validation limitations;
 - branch or pull request status.
 
@@ -505,8 +542,9 @@ Use [Execution Provenance Governance](./core/execution-provenance-governance.md)
 when a selected pattern must be operated through `orca_orchestration`,
 `codex_subagent`, or `local_coordinator_only` execution surfaces. The execution
 surface does not replace role artifacts; worker output must be materialized into
-the required evidence and synthesized through fan-in before completion is
-claimed.
+the required evidence and reconciled through the selected pattern's result
+boundary before completion is claimed. Only `fan_out_fan_in` uses fan-in as
+that boundary.
 
 Use [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
 when a workspace must operate several work sessions or several agents safely.
@@ -514,7 +552,8 @@ It binds accepted slices to opaque session ids, assignment-scoped outputs,
 workspace-wide ownership claims, durable facts and projections, explicit
 handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
-handoff, fan-in, validation, pause, recovery, and close boundaries.
+handoff, pattern-specific aggregation, validation, pause, recovery, and close
+boundaries.
 
 Use [Runtime Artifact Governance](./core/runtime-artifact-governance.md) after
 reuse/gap resolution and throughout closure. It keeps reusable source, dynamic

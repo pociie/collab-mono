@@ -107,7 +107,7 @@ The catalog defines 14 artifact-architecture domains:
 - authority, admission, human gates, and assurance;
 - runtime capability, tools, providers, and environment;
 - work coordination, phase control, and change propagation;
-- execution, handoff, fan-in synthesis, and review;
+- execution, handoff, result reconciliation, and review;
 - runtime state, lifecycle, convergence, and recovery;
 - worktree, source control, integration, and delivery;
 - artifact identity, memory, privacy, and retention;
@@ -137,8 +137,9 @@ cross-domain composition.
 5. Assess applicable trait dimensions, then record cross-domain dependency,
    constraint, reinforcement, tension, conflict, validation, observation, or
    delivery relationships.
-6. Fan in every claim as accepted, rejected, deferred, or unresolved. The
-   checker requires lossless coverage of findings, unknowns, and conflicts.
+6. Reconcile every claim as accepted, rejected, deferred, or unresolved. The
+   checker requires lossless coverage of findings, unknowns, and conflicts;
+   only a selected `fan_out_fan_in` pattern names this boundary fan-in.
 7. Translate accepted claims into ordered work applications with exact
    domains, inputs, outputs, artifact-only write paths, owners, independent
    validators, validation criteria, stop conditions, and one pattern
@@ -193,12 +194,12 @@ settlement.
 ## Role Separation
 
 The same role separation applies whether one coordinator performs several
-bounded stages or multiple agents perform independent research lanes.
+bounded stages or a selected multi-agent pattern distributes work.
 
 | Responsibility           | Owns                                                                                | Must not own                                  |
 | ------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------- |
 | scope and snapshot owner | objective boundary, catalog binding, exact shared evidence baseline                 | domain findings or acceptance                 |
-| domain researcher        | one bounded domain, selected questions, claims, unknowns, conflicts, and traits     | another domain or fan-in authority            |
+| domain researcher        | one bounded domain, selected questions, claims, unknowns, conflicts, and traits     | another domain or result acceptance           |
 | contradiction reviewer   | counterevidence, source and framing correlation, material conflict                  | repair or consensus                           |
 | synthesis owner          | lossless classification and cross-domain relationships                              | validation or acceptance                      |
 | work-application owner   | ordered candidate inputs, outputs, owners, paths, stops, and pattern hypothesis     | pattern activation or gate satisfaction       |
@@ -206,8 +207,9 @@ bounded stages or multiple agents perform independent research lanes.
 | runtime and gate owners  | capability probes, admissions, effects, phase transitions, delivery, and settlement | retroactive validation of malformed research  |
 
 Agent count does not establish independence. Record correlation in source,
-framing, model, tool, organization, and ownership. When independent lanes
-cannot be demonstrated, serialize them.
+framing, model, tool, organization, and ownership. Use independent lanes only
+after selecting `fan_out_fan_in`; otherwise preserve the selected pattern's
+own work-unit identity.
 
 ## Prompt And Dynamic-Composition Boundary
 
@@ -273,11 +275,18 @@ unsafe retention, and integrity drift.
   validation, and no exception to artifact scope, privacy, or authority
   separation.
 
+## Candidate Evidence (Not Default Context)
+
+These report-only candidates remain explicit-review/history surfaces. Their
+presence, registration, or successful deterministic validation does not make
+them normative, current, accepted, or integration-ready.
+
+- [Current artifact architecture domain research](references/current-artifact-architecture-domain-research.md) — research reference
+- [Architecture domain quality improvement plan](references/architecture-domain-quality-improvement-plan.md) — candidate plan
+- [Architecture domain quality review](references/architecture-domain-quality-review.md) — review evidence
+
 ## Guaranteed Local References
 
-- [Current artifact architecture domain research](references/current-artifact-architecture-domain-research.md)
-- [Architecture domain quality improvement plan](references/architecture-domain-quality-improvement-plan.md)
-- [Architecture domain quality review](references/architecture-domain-quality-review.md)
 - [Pre-Route Workflow Resolution](../../core/pre-route-workflow-resolution.md)
 - [Engineering Decision Rubric Contract](../engineering-decision-rubric-contract/README.md)
 - [Knowledge Context Contract](../knowledge-context-contract/README.md)

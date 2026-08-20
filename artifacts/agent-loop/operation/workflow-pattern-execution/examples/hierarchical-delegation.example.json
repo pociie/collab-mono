@@ -1,0 +1,242 @@
+{
+  "kind": "workflow-pattern-execution-record/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "patternExecutionRef": "pattern-execution:hierarchical_delegation:r2",
+  "objective": {
+    "objectiveRef": "objective:workflow-contract-review",
+    "objectiveRevision": "revision:2",
+    "phaseRef": "phase:hierarchical_delegation:r2",
+    "phaseRevision": "phase-revision:2"
+  },
+  "input": {
+    "intakeKind": "accepted_pre_route_candidate",
+    "candidateRef": "workflow-candidate:contract-review:r2",
+    "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "effectiveExecutionEnvelopeRef": "execution-envelope:contract-review:r2",
+    "effectiveExecutionEnvelopeDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "assignmentSetRef": "assignment-set:contract-review:r2",
+    "assignmentSetDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "exactOutputRefs": [
+      "output:hierarchy-authority-packet:r2",
+      "output:hierarchy-final-synthesis:r2"
+    ],
+    "capabilityLifecycleProbe": {
+      "probeRef": "probe:orca-workflow-execution:v1",
+      "probeDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "placementReceiptRef": "receipt:probe:placement",
+      "taskAcknowledgementRef": "receipt:probe:task-acknowledgement",
+      "acknowledgedInstructionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "outputDeliveryReceiptRef": "receipt:probe:output-delivery",
+      "workerDoneAcceptanceRef": "receipt:probe:worker-done-accepted",
+      "dispatchClosureRef": "receipt:probe:dispatch-closed",
+      "terminalDispositionRef": "receipt:probe:terminal-disposition",
+      "resourceDispositionRef": "receipt:probe:resources-disposed",
+      "result": "verified"
+    },
+    "budgets": {
+      "maxWaves": 2,
+      "maxConcurrentWorkers": 2,
+      "maxTotalTasks": 4,
+      "maxRetriesPerFingerprint": 1,
+      "maxWallSeconds": 3600
+    },
+    "claimBundleRef": "claims:contract-review:r2",
+    "claimBundleDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "promptQuality": {
+      "contractPackageRef": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
+      "knowledgeRef": "knowledge:ai:prompt-design-quality-engineering",
+      "contracts": [
+        {
+          "consumerRef": "assignment:hierarchical_delegation:producer",
+          "stageRef": "stage:hierarchical_delegation:produce",
+          "contractRef": "prompt-contract:hierarchical_delegation:producer:r2",
+          "contractDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "knowledgeProjectionRef": "knowledge-projection:hierarchical_delegation:producer:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 0,
+            "maxToolCalls": 0
+          }
+        },
+        {
+          "consumerRef": "assignment:hierarchical_delegation:independent-validator",
+          "stageRef": "stage:hierarchical_delegation:independent-validation",
+          "contractRef": "prompt-contract:hierarchical_delegation:independent-validation:r2",
+          "contractDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "knowledgeProjectionRef": "knowledge-projection:hierarchical_delegation:validator:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 1,
+            "maxToolCalls": 2
+          }
+        }
+      ]
+    }
+  },
+  "pattern": {
+    "patternId": "hierarchical_delegation",
+    "rootOwnerRef": "owner:hierarchy-root",
+    "maxDepth": 2,
+    "maxChildrenPerParent": 2,
+    "escalationPolicyRef": "policy:hierarchy-escalation:v1",
+    "finalSynthesisRef": "output:hierarchy-final-synthesis:r2",
+    "levels": [
+      {
+        "level": 1,
+        "ownerRef": "owner:hierarchy-root",
+        "parentOwnerRef": null,
+        "subareaRefs": ["subarea:contract-review"],
+        "localSynthesisRef": "output:hierarchy-final-synthesis:r2",
+        "childSynthesisRefs": ["output:hierarchy-authority-packet:r2"]
+      },
+      {
+        "level": 2,
+        "ownerRef": "owner:hierarchy-authority-lane",
+        "parentOwnerRef": "owner:hierarchy-root",
+        "subareaRefs": ["subarea:authority-review"],
+        "localSynthesisRef": "output:hierarchy-authority-packet:r2",
+        "childSynthesisRefs": []
+      }
+    ]
+  },
+  "waves": [
+    {
+      "waveRef": "wave:hierarchy:leaf:r2",
+      "ordinal": 1,
+      "assignmentRefs": ["assignment:hierarchy:authority-lane"],
+      "concurrencyCap": 1,
+      "startReceiptRef": "receipt:hierarchy:leaf-started",
+      "completionReceiptRef": "receipt:hierarchy:leaf-completed",
+      "outputRefs": ["output:hierarchy-authority-packet:r2"],
+      "disposition": "completed"
+    },
+    {
+      "waveRef": "wave:hierarchy:root-synthesis:r2",
+      "ordinal": 2,
+      "assignmentRefs": ["assignment:hierarchy:root-synthesis"],
+      "concurrencyCap": 1,
+      "startReceiptRef": "receipt:hierarchy:root-started",
+      "completionReceiptRef": "receipt:hierarchy:root-completed",
+      "outputRefs": ["output:hierarchy-final-synthesis:r2"],
+      "disposition": "completed"
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:hierarchical_delegation:candidate-to-validator:r2",
+      "fromOwnerRef": "owner:hierarchy-root",
+      "toOwnerRef": "owner:independent-validation",
+      "payloadRef": "output:hierarchy-final-synthesis:r2",
+      "payloadDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sendReceiptRef": "receipt:hierarchical_delegation:validation-handoff-sent",
+      "acknowledgementRef": "receipt:hierarchical_delegation:validator-candidate-acknowledged",
+      "reconciliationRef": "reconciliation:hierarchical_delegation:validation-active",
+      "disposition": "acknowledged"
+    }
+  ],
+  "completionEvidence": {
+    "requiredOutputRefs": [
+      "output:hierarchy-authority-packet:r2",
+      "output:hierarchy-final-synthesis:r2"
+    ],
+    "presentOutputRefs": [
+      "output:hierarchy-authority-packet:r2",
+      "output:hierarchy-final-synthesis:r2"
+    ],
+    "terminalClassificationRefs": ["classification:hierarchical_delegation:completed"],
+    "workerDoneRefs": ["signal:hierarchical_delegation:worker-done"]
+  },
+  "validation": {
+    "validatorOwnerRef": "owner:independent-validation",
+    "independentFromRefs": [
+      "owner:hierarchy-root",
+      "owner:hierarchy-authority-lane",
+      "owner:delivery"
+    ],
+    "candidateRef": "output:hierarchy-final-synthesis:r2",
+    "candidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "outputRefs": ["output:hierarchy-final-synthesis:r2"],
+    "criteriaRef": "criteria:hierarchical_delegation:r2",
+    "validatorDecisionRef": "decision:hierarchical_delegation:independent-validation:accepted:r2",
+    "decision": "accepted",
+    "evidenceRefs": ["validation:hierarchical_delegation:requirements:r2"]
+  },
+  "checkpointRecovery": {
+    "checkpointRefs": ["checkpoint:hierarchical_delegation:completed:r2"],
+    "maxResumeAttempts": 1,
+    "retryFingerprintRef": "fingerprint:hierarchical_delegation:r2",
+    "repeatedFingerprintAction": "replan",
+    "interruptionPolicyRef": "policy:freeze-received-and-missing-lanes:v1",
+    "resumePolicyRef": "policy:retry-invalid-lanes-then-replay-fan-in:v1"
+  },
+  "observation": {
+    "contractRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+    "patternObservationRef": "observation:hierarchical_delegation:r2",
+    "joinCoverage": 1,
+    "missingJoinRefs": []
+  },
+  "deliveryHandoff": {
+    "adapterRegistryRef": "artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json",
+    "adapterId": "delivery.hierarchical-delegation.v1",
+    "deliveryOwnerRef": "owner:delivery",
+    "validatedCandidateRef": "output:hierarchy-final-synthesis:r2",
+    "validatedCandidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validatedOutputRefs": ["output:hierarchy-final-synthesis:r2"],
+    "validationDecisionRef": "decision:hierarchical_delegation:independent-validation:accepted:r2",
+    "handoffRef": "handoff:hierarchical_delegation:validated-candidate-to-delivery:r2",
+    "postValidationOnly": true,
+    "disposition": "ready"
+  },
+  "settlement": {
+    "overall": "settled",
+    "resources": [
+      {
+        "resourceRef": "resource:hierarchical-delegation:r2",
+        "kind": "other",
+        "ownerRef": "owner:hierarchy-root",
+        "disposition": "settled",
+        "receiptRef": "receipt:hierarchy:resources-settled"
+      }
+    ]
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["workflow-candidate:contract-review:r2"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["receipt:hierarchical_delegation:activated"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": [
+        "output:hierarchy-authority-packet:r2",
+        "output:hierarchy-final-synthesis:r2"
+      ]
+    },
+    "accepted": {
+      "state": "accepted",
+      "evidenceRefs": ["decision:hierarchical_delegation:independent-validation:accepted:r2"]
+    },
+    "converged": {
+      "state": "converged",
+      "evidenceRefs": [
+        "handoff:hierarchical_delegation:validated-candidate-to-delivery:r2",
+        "settlement:hierarchical_delegation:r2"
+      ]
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:42e8b70b8f9f81e909a58d772720550faf79f9ecfa641d987772e3507e2c7047"
+  }
+}

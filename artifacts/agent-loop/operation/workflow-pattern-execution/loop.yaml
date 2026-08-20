@@ -73,7 +73,7 @@ agentComposition:
       validatorAgentId: quality-reviewer
       decisionScopes: [claimed_source_change, targeted_validation, bounded_handoff]
       nonAuthority:
-        [pattern_selection, fan_in_acceptance, independent_validation, target_integration]
+        [pattern_selection, result_acceptance, independent_validation, target_integration]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: assignment
       escalationTriggers: [write_scope_collision, stale_base, output_contract_change]

@@ -15,6 +15,14 @@ const {
 
 const PACKAGE = path.resolve(__dirname, '..');
 const EXAMPLE = path.join(PACKAGE, 'examples/fan-out-fan-in.example.json');
+const PATTERN_EXAMPLES = {
+  pipeline: path.join(PACKAGE, 'examples/pipeline.example.json'),
+  fan_out_fan_in: EXAMPLE,
+  expert_pool: path.join(PACKAGE, 'examples/expert-pool.example.json'),
+  generator_validator: path.join(PACKAGE, 'examples/generator-validator.example.json'),
+  supervisor: path.join(PACKAGE, 'examples/supervisor.example.json'),
+  hierarchical_delegation: path.join(PACKAGE, 'examples/hierarchical-delegation.example.json'),
+};
 const VOCABULARY = path.resolve(
   PACKAGE,
   '../../../loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json',
@@ -116,6 +124,8 @@ function configurePositiveEvidence(record, patternId, configuration) {
 
 function patternFor(patternId) {
   const record = clone(loadJson(EXAMPLE));
+  record.patternExecutionRef = `pattern-execution:${patternId}:r2`;
+  record.objective.phaseRef = `phase:${patternId}:r2`;
   let configuration;
   if (patternId === 'pipeline') {
     record.pattern = {
@@ -455,8 +465,9 @@ test('closed catalog matches all six canonical pattern ids', () => {
 });
 
 for (const patternId of CANONICAL_PATTERNS) {
-  test(`${patternId} discriminated record is represented and accepted`, () => {
-    const record = patternId === 'fan_out_fan_in' ? loadJson(EXAMPLE) : patternFor(patternId);
+  test(`${patternId} committed example is represented and accepted`, () => {
+    const record = loadJson(PATTERN_EXAMPLES[patternId]);
+    assert.equal(record.pattern.patternId, patternId);
     assert.deepEqual(checkRecord(record), []);
   });
 }

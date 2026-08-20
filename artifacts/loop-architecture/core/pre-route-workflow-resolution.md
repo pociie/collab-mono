@@ -97,9 +97,10 @@ Before pattern selection, record:
 Use component observations, not one authority-like score. In particular,
 parallelization readiness combines lane independence, context partitionability,
 aggregation readiness, write-conflict count, and lifecycle readiness, while
-coordination overhead retains handoffs, fan-in, duplicated context, waits, and
-settlement work. Evidence or validation independence must record source/framing
-or author/validator correlation; agent count alone is insufficient.
+coordination overhead retains handoffs, pattern-specific aggregation,
+duplicated context, waits, and settlement work. Evidence or validation
+independence must record source/framing or author/validator correlation; agent
+count alone is insufficient.
 
 A change to objective, effects, iteration, contribution graph, capability,
 lifecycle readiness, material source conflict, or session action invalidates
@@ -225,9 +226,11 @@ select one of these execution surfaces:
 The execution surface must name:
 
 - where role output artifacts will be written;
-- which dispatch waves can run in parallel;
+- which ordered stages, parallel waves, specialist route, bounded attempts,
+  dynamic tasks, or delegation levels will run;
 - what provenance fields completed role packets must include;
-- which fan-in report records the execution matrix;
+- which pattern-specific aggregation or result report records the execution
+  matrix, using a fan-in report only for `fan_out_fan_in`;
 - which validation report checks provenance and artifact materialization.
 - which delivery adapter stack turns accepted pattern outputs into a commit set,
   checkpoint, and final report.
@@ -281,10 +284,11 @@ bound to the selected pattern.
 | `supervisor`              | Coordinator delegates bounded worker tasks   | worker cap, task contracts, aggregation rule, interruption policy            |
 | `hierarchical_delegation` | Area leads own nested synthesis              | lead roles, subarea boundaries, escalation rule, final synthesis contract    |
 
-Pattern binding is also incomplete when the fan-in gate has no named evidence
-artifacts. A fan-in gate should say which finding packets are required, how
-conflicts are resolved, what counts as a stop condition, and which validation
-evidence proves synthesis.
+Pattern binding is also incomplete when its result boundary has no named
+evidence artifacts. The boundary should say which outputs are required, how
+conflicts or rejected outputs are retained, what counts as a stop condition,
+and which validation evidence proves the exact result. A fan-in gate adds
+lane-complete classification when `fan_out_fan_in` is selected.
 
 Pattern binding is also incomplete when selected roles have no execution surface or
 provenance requirements.
@@ -295,16 +299,16 @@ Pre-route workflow resolution should make the improvement over a simple loop pla
 visible. A plan or report should state which dimensions matter for the current
 work and how the selected architecture improves them.
 
-| Dimension            | What to measure                                                                                  | How workflow architecture helps                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Root-cause discovery | unresolved finding count, repeated failure category, missing owner notes                         | phase ownership, reviewer specialization, and fan-in synthesis expose why the work failed instead of only where it failed      |
-| Token use            | evidence files read, repeated context reads, output size, delegated packet size                  | context selection and role-specific packets reduce rereads and prevent every worker from loading all evidence                  |
-| Speed                | critical-path steps, parallelizable reviews, blocked wait time, validation duration, fan-in cost | independent reviews may run in parallel only when context duplication and synthesis remain cheaper than serial work            |
-| Quality              | validation coverage, contract coverage, rejected findings, residual risk                         | generator-validator loops and explicit output contracts prevent vague completion claims                                        |
-| Governance safety    | hard gate count, report-only findings, tool grants, policy widenings                             | report-only first and explicit tool grants prevent premature enforcement or accidental permission widening                     |
-| Reusability          | phase candidate reuse, skill binding reuse, hook reuse                                           | evidence-oriented candidates can be reused across plan, prompt, and runtime projections without binding implementation classes |
-| Routing quality      | candidate coverage, reassessment count, false route, rework, residual risk                       | joined decision/outcome evidence improves intake questions without converting metrics into authority                           |
-| Convergence safety   | dispatch/delivery/release gaps, retained resources, checkpoint age, recovery fan-out             | explicit lifecycle and recovery boundaries prevent premature completion and unsafe pattern reuse                               |
+| Dimension            | What to measure                                                                                       | How workflow architecture helps                                                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Root-cause discovery | unresolved finding count, repeated failure category, missing owner notes                              | phase ownership, role specialization, and lossless result reconciliation expose why the work failed instead of only where it failed |
+| Token use            | evidence files read, repeated context reads, output size, delegated packet size                       | context selection and role-specific packets reduce rereads and prevent every worker from loading all evidence                       |
+| Speed                | critical-path steps, parallelizable reviews, blocked wait time, validation duration, aggregation cost | work runs in parallel only when independence is proven and duplication plus synthesis remains cheaper than serial work              |
+| Quality              | validation coverage, contract coverage, rejected findings, residual risk                              | generator-validator loops and explicit output contracts prevent vague completion claims                                             |
+| Governance safety    | hard gate count, report-only findings, tool grants, policy widenings                                  | report-only first and explicit tool grants prevent premature enforcement or accidental permission widening                          |
+| Reusability          | phase candidate reuse, skill binding reuse, hook reuse                                                | evidence-oriented candidates can be reused across plan, prompt, and runtime projections without binding implementation classes      |
+| Routing quality      | candidate coverage, reassessment count, false route, rework, residual risk                            | joined decision/outcome evidence improves intake questions without converting metrics into authority                                |
+| Convergence safety   | dispatch/delivery/release gaps, retained resources, checkpoint age, recovery fan-out                  | explicit lifecycle and recovery boundaries prevent premature completion and unsafe pattern reuse                                    |
 
 ## Report-Only First
 
@@ -342,9 +346,9 @@ the finding has repeated value, a stable contract, and a rollback path.
 | `pattern_mismatch`                  | Change the primary pattern or split the extracted phase.                                        |
 | `missing_aggregation_policy`        | Add synthesis, quorum, voting, or veto rules.                                                   |
 | `declared_roles_without_evidence`   | Add required artifact refs and finding packet outputs before claiming execution.                |
-| `completion_without_fan_in`         | Keep the loop incomplete until all required packets are synthesized or explicitly deferred.     |
+| `completion_without_reconciliation` | Keep the loop incomplete until every required output is present or terminally classified.       |
 | `pattern_without_execution_surface` | Select and record execution surface and provenance requirements before claiming execution.      |
-| `subagent_output_not_materialized`  | Write worker output to the required artifact before fan-in uses it as evidence.                 |
+| `subagent_output_not_materialized`  | Write worker output to the required artifact before result reconciliation uses it as evidence.  |
 | `provenance_missing`                | Keep the role incomplete or coordinator-executed until provenance is recorded.                  |
 | `worker_done_without_artifact`      | Treat worker completion as supporting evidence only until the role artifact exists.             |
 | `missing_interruption_policy`       | Add structured interruption and resume material.                                                |
@@ -389,8 +393,8 @@ Architecture` section. The plan should explain:
 - which pattern was selected for each phase;
 - which root-cause risks the pattern is meant to expose;
 - which token, speed, quality, and governance dimensions matter;
-- which work can run in parallel;
-- what evidence must be synthesized at fan-in;
+- which pattern-specific work units may run and in what order;
+- what evidence must be reconciled at the selected pattern's result boundary;
 - which execution surface and provenance requirements apply;
 - which delivery adapter, aggregation, commit, recovery, and metric rules apply;
 - which findings remain report-only.

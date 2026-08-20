@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:def65cf2e017cb996a1733ee9c6b920e14c4a821152143752b8b2f73375cb7df"
+    "registryDigest": "sha256:70e3823c2dde0198a5332e189beba70204d83820c66932943aa33b5fed44bc66"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -13,7 +13,7 @@
   },
   "population": {
     "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
-    "uniqueArtifactCount": 108,
+    "uniqueArtifactCount": 109,
     "limitations": [
       "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
       "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
@@ -27,7 +27,8 @@
         "artifacts/agents/project-structure/project-structure-governance-structure.md",
         "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
         "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
-        "artifacts/loop-architecture/package/context-documentation-governance.md"
+        "artifacts/loop-architecture/package/context-documentation-governance.md",
+        "artifacts/loop-architecture/package/documentation-surface-contract/README.md"
       ],
       "secondaryDomainIds": ["knowledge_context_and_evidence"],
       "traitDimensionIds": ["policy_mechanism", "closed_discovered"],
@@ -265,6 +266,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:eb20b7bd20ea00208a4ae889ac03162d12ac33ff7ac645be76816ecf587f99ad"
+    "digest": "sha256:d873d75b282af4f5819b3d0ac7158cdd978fe1ce4675f026e8b24be88b89e84b"
   }
 }

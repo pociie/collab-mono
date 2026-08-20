@@ -25,7 +25,8 @@ artifacts/agent-loop/operation/workflow-pattern-execution/
   workflow-pattern-execution-governance-structure.md
   loop.yaml
   schemas/workflow-pattern-execution-record.schema.json
-  examples/fan-out-fan-in.example.json
+  examples/README.md
+  examples/<canonical-pattern>.example.json
   scripts/check_workflow_pattern_execution_record.cjs
   scripts/test_check_workflow_pattern_execution_record.cjs
   skill/execute-workflow-pattern/
@@ -72,7 +73,8 @@ This package owns reusable, pattern-specific rules for:
 - activation evidence after selection;
 - bounded wave construction and concurrency caps;
 - revision-bound inter-role handoffs and acknowledgements;
-- lossless aggregation, fan-in, dissent, and incomplete-result classification;
+- lossless pattern-specific aggregation, dissent, and incomplete-result
+  classification; `fan-in` applies only to `fan_out_fan_in`;
 - checkpoint, recovery, retry-fingerprint, and stop policies;
 - completion evidence that exactly mirrors every pattern-declared output in the
   input and required-output contracts, then accounts for each output as present
@@ -119,7 +121,7 @@ delivery.
 | Role                           | Owns                                                                                 | Must not own                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | coordination-only orchestrator | activation checks, bounded waves, handoffs, aggregation routing, checkpoint requests | source mutation, validation, acceptance, integration   |
-| bounded implementer            | one exact claimed source output                                                      | independent validation, fan-in acceptance, integration |
+| bounded implementer            | one exact claimed source output                                                      | independent validation, result acceptance, integration |
 | selected specialist            | one capability-scoped advisory output                                                | route selection, authority expansion, acceptance       |
 | independent validator          | exact candidate and declared criteria                                                | candidate mutation, source ownership, integration      |
 | synthesis owner                | lossless classification and dissent retention                                        | rewrite lane evidence or infer acceptance              |
@@ -250,11 +252,11 @@ handoff with exact candidate/output identity; complete declared-resource
 settlement with sanitized retention reasons; findings; and exact next
 owner/action.
 
-The committed reference fixture demonstrates repeatable fan-out/fan-in with one
-immutable input digest, two bounded lanes, explicit claims, every lane and
-synthesis output declared, required, and present, complete delivery and
-settlement receipts, predeclared lossless fan-in, independent validation, and a
-post-validation delivery handoff.
+The committed fixtures symmetrically demonstrate all six canonical patterns.
+Each one declares its pattern outputs, delivery and settlement receipts,
+independent validation, and post-validation delivery handoff. The
+fan-out/fan-in fixture additionally demonstrates immutable shared input,
+bounded independent lanes, and predeclared lossless fan-in.
 
 ## Update Rules
 
