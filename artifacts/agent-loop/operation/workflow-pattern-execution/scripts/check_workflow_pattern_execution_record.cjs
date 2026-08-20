@@ -95,6 +95,28 @@ function addDuplicates(findings, values, id, pointer, label) {
   }
 }
 
+function sameValues(left, right) {
+  return JSON.stringify([...(left || [])].sort()) === JSON.stringify([...(right || [])].sort());
+}
+
+function isUnsafeLocalReference(ref) {
+  if (typeof ref !== 'string') return true;
+  return (
+    ref.startsWith('/') ||
+    /^~(?:[\\/]|[^\\/]+[\\/])/.test(ref) ||
+    /^[a-z]:[\\/]/i.test(ref) ||
+    /^(?:\\\\|\/\/)/.test(ref) ||
+    /^file:/i.test(ref) ||
+    /^local:/i.test(ref)
+  );
+}
+
+function isSanitizedReference(ref) {
+  return (
+    typeof ref === 'string' && ref.length > 0 && !/\s/.test(ref) && !isUnsafeLocalReference(ref)
+  );
+}
+
 function waveFindings(record) {
   const findings = [];
   const waves = Array.isArray(record.waves) ? record.waves : [];
@@ -190,6 +212,17 @@ function promptFindings(record) {
     'material model consumer/stage bindings',
   );
   for (const [index, binding] of contracts.entries()) {
+    for (const field of ['contractRef', 'knowledgeProjectionRef']) {
+      if (isUnsafeLocalReference(binding?.[field])) {
+        findings.push(
+          issue(
+            'unsafe_prompt_reference',
+            'prompt contract bindings require portable repository or knowledge refs, not absolute, home, local, UNC, drive, or file URI references',
+            `$.input.promptQuality.contracts.${index}.${field}`,
+          ),
+        );
+      }
+    }
     if (!(binding?.methodIds || []).includes('direct_zero_shot')) {
       findings.push(
         issue(
@@ -299,6 +332,27 @@ function fanOutFindings(pattern) {
     'aliased_worker',
     '$.pattern.lanes',
     'lane worker refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.dispatchEvidence?.taskRef),
+    'aliased_task',
+    '$.pattern.lanes',
+    'lane Task refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.dispatchEvidence?.dispatchRef),
+    'aliased_dispatch',
+    '$.pattern.lanes',
+    'lane Dispatch refs',
+  );
+  addDuplicates(
+    findings,
+    lanes.map(lane => lane?.dispatchEvidence?.terminalRef),
+    'aliased_terminal',
+    '$.pattern.lanes',
+    'lane terminal refs',
   );
   addDuplicates(
     findings,
@@ -479,6 +533,15 @@ function generatorValidatorFindings(pattern) {
       ),
     );
   }
+  if (!isSanitizedReference(pattern.unchangedFingerprintStopRouteRef)) {
+    findings.push(
+      issue(
+        'generator_stop_route_missing',
+        'generator-validator requires a sanitized declared route for an unchanged rejected fingerprint',
+        '$.pattern.unchangedFingerprintStopRouteRef',
+      ),
+    );
+  }
   if ((pattern.attempts || []).length > Number(pattern.maxRevisions) + 1) {
     findings.push(
       issue(
@@ -487,6 +550,21 @@ function generatorValidatorFindings(pattern) {
         '$.pattern.attempts',
       ),
     );
+  }
+  const rejectedIdentities = new Set();
+  for (const [index, attempt] of (pattern.attempts || []).entries()) {
+    if (attempt?.decision !== 'rejected') continue;
+    const identity = `${attempt.candidateRef}|${attempt.candidateDigest}|${attempt.fingerprintRef}`;
+    if (rejectedIdentities.has(identity)) {
+      findings.push(
+        issue(
+          'repeated_rejected_generator_candidate',
+          'an unchanged rejected candidate and fingerprint must take the declared stop route instead of creating an equivalent revision',
+          `$.pattern.attempts.${index}`,
+        ),
+      );
+    }
+    rejectedIdentities.add(identity);
   }
   return findings;
 }
@@ -539,11 +617,12 @@ function hierarchyFindings(pattern) {
       ),
     );
   }
-  if (levels.length > Number(pattern.maxDepth)) {
+  const observedDepth = Math.max(0, ...levels.map(level => Number(level?.level) || 0));
+  if (observedDepth > Number(pattern.maxDepth)) {
     findings.push(
       issue(
         'hierarchy_depth_exceeded',
-        'declared ownership levels exceed maxDepth',
+        'declared ownership depth exceeds maxDepth',
         '$.pattern.levels',
       ),
     );
@@ -562,6 +641,275 @@ function hierarchyFindings(pattern) {
     '$.pattern.levels',
     'hierarchy subarea refs',
   );
+
+  const roots = levels.filter(level => level?.parentOwnerRef === null);
+  if (roots.length !== 1 || roots[0]?.ownerRef !== pattern.rootOwnerRef || roots[0]?.level !== 1) {
+    findings.push(
+      issue(
+        'hierarchy_root_invalid',
+        'hierarchy requires exactly one level-one root with no parent matching rootOwnerRef',
+        '$.pattern.levels',
+      ),
+    );
+  }
+
+  const earlierOwners = new Map();
+  const childCounts = new Map();
+  for (const [index, level] of levels.entries()) {
+    if (level?.parentOwnerRef !== null) {
+      const parent = earlierOwners.get(level?.parentOwnerRef);
+      if (!parent || level?.level !== parent.level + 1) {
+        findings.push(
+          issue(
+            'hierarchy_parent_not_earlier',
+            'every non-root hierarchy owner must reference an existing earlier parent at the immediately preceding depth',
+            `$.pattern.levels.${index}.parentOwnerRef`,
+          ),
+        );
+      } else {
+        childCounts.set(level.parentOwnerRef, (childCounts.get(level.parentOwnerRef) || 0) + 1);
+      }
+    }
+    earlierOwners.set(level?.ownerRef, level);
+  }
+
+  for (const [ownerRef, childCount] of childCounts.entries()) {
+    if (childCount > Number(pattern.maxChildrenPerParent)) {
+      findings.push(
+        issue(
+          'hierarchy_branching_exceeded',
+          `hierarchy owner ${ownerRef} exceeds maxChildrenPerParent`,
+          '$.pattern.levels',
+        ),
+      );
+    }
+  }
+
+  for (const [index, level] of levels.entries()) {
+    const expectedChildSynthesisRefs = levels
+      .filter(candidate => candidate?.parentOwnerRef === level?.ownerRef)
+      .map(candidate => candidate.localSynthesisRef);
+    if (!sameValues(level?.childSynthesisRefs, expectedChildSynthesisRefs)) {
+      findings.push(
+        issue(
+          'hierarchy_parent_synthesis_incomplete',
+          'each hierarchy owner must enumerate exactly its immediate child synthesis refs before parent synthesis',
+          `$.pattern.levels.${index}.childSynthesisRefs`,
+        ),
+      );
+    }
+  }
+  if (roots.length === 1 && pattern.finalSynthesisRef !== roots[0]?.localSynthesisRef) {
+    findings.push(
+      issue(
+        'hierarchy_final_synthesis_mismatch',
+        'finalSynthesisRef must identify the root local synthesis',
+        '$.pattern.finalSynthesisRef',
+      ),
+    );
+  }
+  return findings;
+}
+
+function patternOutputRef(pattern) {
+  if (pattern?.patternId === 'pipeline') return pattern.terminalOutputRef;
+  if (pattern?.patternId === 'fan_out_fan_in') return pattern.aggregation?.synthesisOutputRef;
+  if (pattern?.patternId === 'expert_pool') return pattern.specialistOutputRef;
+  if (pattern?.patternId === 'supervisor') return pattern.synthesisOutputRef;
+  if (pattern?.patternId === 'hierarchical_delegation') return pattern.finalSynthesisRef;
+  return undefined;
+}
+
+function contributingOwnerRefs(pattern) {
+  if (pattern?.patternId === 'pipeline') {
+    return (pattern.stages || []).map(stage => stage?.ownerRef).filter(Boolean);
+  }
+  if (pattern?.patternId === 'fan_out_fan_in') {
+    return [
+      ...(pattern.lanes || []).map(lane => lane?.ownerRef),
+      pattern.aggregation?.synthesisOwnerRef,
+    ].filter(Boolean);
+  }
+  if (pattern?.patternId === 'expert_pool') {
+    return [pattern.selectedSpecialistRef].filter(Boolean);
+  }
+  if (pattern?.patternId === 'generator_validator') {
+    return [pattern.generatorRef].filter(Boolean);
+  }
+  if (pattern?.patternId === 'supervisor') {
+    return [pattern.supervisorRef, pattern.aggregationOwnerRef].filter(Boolean);
+  }
+  if (pattern?.patternId === 'hierarchical_delegation') {
+    return (pattern.levels || []).map(level => level?.ownerRef).filter(Boolean);
+  }
+  return [];
+}
+
+function declaredResourceExpectations(record) {
+  const pattern = record.pattern || {};
+  const declared = [];
+  if (pattern.patternId === 'fan_out_fan_in') {
+    for (const lane of pattern.lanes || []) {
+      const ownerRef = lane?.ownerRef;
+      declared.push(
+        { resourceRef: lane?.dispatchEvidence?.taskRef, kind: 'task', ownerRef },
+        { resourceRef: lane?.dispatchEvidence?.dispatchRef, kind: 'dispatch', ownerRef },
+        { resourceRef: lane?.workerRef, kind: 'worker', ownerRef },
+        { resourceRef: lane?.dispatchEvidence?.terminalRef, kind: 'terminal', ownerRef },
+      );
+      for (const resourceRef of [
+        ...(lane?.readClaims || []),
+        ...(lane?.writeClaims || []),
+        ...(lane?.resourceClaims || []),
+      ]) {
+        declared.push({ resourceRef, kind: 'claim', ownerRef });
+      }
+    }
+  }
+  if (pattern.patternId === 'supervisor') {
+    for (const task of pattern.tasks || []) {
+      declared.push({
+        resourceRef: task?.taskRef,
+        kind: 'task',
+        ownerRef: pattern.supervisorRef,
+      });
+    }
+  }
+  return declared.filter(item => item.resourceRef);
+}
+
+function validationAndSettlementFindings(record) {
+  const findings = [];
+  const pattern = record.pattern || {};
+  const validation = record.validation || {};
+  const delivery = record.deliveryHandoff || {};
+  const contributors = [...new Set(contributingOwnerRefs(pattern))];
+  const independentFrom = new Set(validation.independentFromRefs || []);
+
+  if (contributors.includes(validation.validatorOwnerRef)) {
+    findings.push(
+      issue(
+        'validator_owner_not_independent',
+        'validator owner must be distinct from every synthesis and contributing owner',
+        '$.validation.validatorOwnerRef',
+      ),
+    );
+  }
+  const missingIndependence = contributors.filter(ownerRef => !independentFrom.has(ownerRef));
+  if (missingIndependence.length) {
+    findings.push(
+      issue(
+        'validator_independence_coverage_incomplete',
+        `independentFromRefs must cover every synthesis and contributing owner: ${missingIndependence.join(', ')}`,
+        '$.validation.independentFromRefs',
+      ),
+    );
+  }
+  if (
+    pattern.patternId === 'generator_validator' &&
+    validation.validatorOwnerRef !== pattern.validatorRef
+  ) {
+    findings.push(
+      issue(
+        'generator_validator_binding_mismatch',
+        'generator-validator validation must be owned by the declared validator binding',
+        '$.validation.validatorOwnerRef',
+      ),
+    );
+  }
+
+  const expectedPatternOutput = patternOutputRef(pattern);
+  const acceptedGeneratorAttempt =
+    pattern.patternId === 'generator_validator'
+      ? (pattern.attempts || []).find(
+          attempt =>
+            attempt?.decision === 'accepted' &&
+            attempt?.candidateRef === validation.candidateRef &&
+            attempt?.candidateDigest === validation.candidateDigest &&
+            attempt?.validatorDecisionRef === validation.validatorDecisionRef,
+        )
+      : undefined;
+  if (
+    (expectedPatternOutput && validation.candidateRef !== expectedPatternOutput) ||
+    (pattern.patternId === 'generator_validator' &&
+      validation.decision === 'accepted' &&
+      !acceptedGeneratorAttempt)
+  ) {
+    findings.push(
+      issue(
+        'validation_pattern_output_mismatch',
+        'validation must bind the exact terminal, synthesis, specialist, or accepted generator output',
+        '$.validation.candidateRef',
+      ),
+    );
+  }
+
+  const validatedOutputRefs = validation.outputRefs || [];
+  const declaredOutputs = new Set(record.input?.exactOutputRefs || []);
+  const requiredOutputs = new Set(record.completionEvidence?.requiredOutputRefs || []);
+  const presentOutputs = new Set(record.completionEvidence?.presentOutputRefs || []);
+  if (
+    !validatedOutputRefs.includes(validation.candidateRef) ||
+    validatedOutputRefs.some(
+      ref => !declaredOutputs.has(ref) || !requiredOutputs.has(ref) || !presentOutputs.has(ref),
+    )
+  ) {
+    findings.push(
+      issue(
+        'validation_output_identity_invalid',
+        'validated output refs must include the candidate and be declared, required, and present exact outputs',
+        '$.validation.outputRefs',
+      ),
+    );
+  }
+
+  if (
+    delivery.validatedCandidateRef !== validation.candidateRef ||
+    delivery.validatedCandidateDigest !== validation.candidateDigest ||
+    !sameValues(delivery.validatedOutputRefs, validatedOutputRefs)
+  ) {
+    findings.push(
+      issue(
+        'delivery_validated_candidate_mismatch',
+        'delivery must bind the exact validated candidate ref, digest, and output refs',
+        '$.deliveryHandoff',
+      ),
+    );
+  }
+
+  const settlementByRef = new Map(
+    (record.settlement?.resources || []).map(resource => [resource?.resourceRef, resource]),
+  );
+  const missingResources = [];
+  const mismatchedResources = [];
+  for (const expected of declaredResourceExpectations(record)) {
+    const observed = settlementByRef.get(expected.resourceRef);
+    if (!observed) missingResources.push(expected.resourceRef);
+    else if (observed.kind !== expected.kind) mismatchedResources.push(expected.resourceRef);
+  }
+  if (missingResources.length || mismatchedResources.length) {
+    findings.push(
+      issue(
+        'settlement_inventory_incomplete',
+        `settlement must cover every declared runtime and claim resource; missing=${missingResources.join(', ') || 'none'}; kindMismatch=${mismatchedResources.join(', ') || 'none'}`,
+        '$.settlement.resources',
+      ),
+    );
+  }
+  for (const [index, resource] of (record.settlement?.resources || []).entries()) {
+    if (
+      resource?.disposition === 'retained' &&
+      !isSanitizedReference(resource?.retainedReasonRef)
+    ) {
+      findings.push(
+        issue(
+          'retained_reason_ref_missing_or_unsafe',
+          'retained resources require a sanitized, portable retained-reason ref',
+          `$.settlement.resources.${index}.retainedReasonRef`,
+        ),
+      );
+    }
+  }
   return findings;
 }
 
@@ -573,6 +921,38 @@ function lifecycleFindings(record) {
   const settlement = record.settlement || {};
   const workerDoneRefs = new Set(completion.workerDoneRefs || []);
   const acceptanceRefs = [validation.validatorDecisionRef, ...(validation.evidenceRefs || [])];
+
+  const monotonicViolations = [];
+  if (
+    lifecycle.activated?.state !== 'activated' &&
+    [
+      lifecycle.completed?.state === 'completed',
+      lifecycle.accepted?.state === 'accepted',
+      lifecycle.converged?.state === 'converged',
+    ].some(Boolean)
+  ) {
+    monotonicViolations.push('activated');
+  }
+  if (
+    lifecycle.completed?.state !== 'completed' &&
+    [lifecycle.accepted?.state === 'accepted', lifecycle.converged?.state === 'converged'].some(
+      Boolean,
+    )
+  ) {
+    monotonicViolations.push('completed');
+  }
+  if (lifecycle.accepted?.state !== 'accepted' && lifecycle.converged?.state === 'converged') {
+    monotonicViolations.push('accepted');
+  }
+  if (monotonicViolations.length) {
+    findings.push(
+      issue(
+        'non_monotonic_lifecycle',
+        `later positive lifecycle states cannot coexist with an earlier negative state: ${monotonicViolations.join(', ')}`,
+        '$.lifecycle',
+      ),
+    );
+  }
 
   if (acceptanceRefs.some(ref => workerDoneRefs.has(ref))) {
     findings.push(
@@ -746,6 +1126,7 @@ function semanticFindings(record) {
     );
   }
 
+  findings.push(...validationAndSettlementFindings(record));
   findings.push(...lifecycleFindings(record));
   const observedDigest = record.integrity?.digest;
   const expectedDigest = computedDigest(record);

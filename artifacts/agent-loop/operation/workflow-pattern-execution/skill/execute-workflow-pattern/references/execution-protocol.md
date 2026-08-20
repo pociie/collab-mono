@@ -24,6 +24,10 @@ For every materially distinct model-backed consumer or stage:
 6. keep prompt bodies, private reasoning, transcripts, secrets, mutable runtime
    handles, and absolute local paths out of tracked records.
 
+Reject contract and Knowledge Projection refs expressed as Unix absolute or
+home-relative paths, Windows drive or UNC paths, `file:` URIs, or `local:`
+schemes. Preserve stable repository-relative and `knowledge:` refs.
+
 ## Capability Probe
 
 Before activation, require distinct evidence for exact placement, worker-side
@@ -48,8 +52,9 @@ contracts remain intact.
 ### `fan_out_fan_in`
 
 - Freeze one immutable shared input ref and digest for every lane.
-- Require at least two distinct bounded lanes, unique worker/owner/output refs,
-  explicit read/write/resource claims, and a concurrency cap.
+- Require at least two distinct bounded lanes, unique Task, Dispatch, worker,
+  terminal, owner, and output refs, explicit read/write/resource claims, and a
+  concurrency cap.
 - Predeclare the aggregation rule and synthesis owner before activation.
 - Record Task/Dispatch acknowledgement, terminal and resource disposition for
   every lane.
@@ -71,8 +76,11 @@ contracts remain intact.
 - Keep generator and validator assignments distinct.
 - Bind exact criteria, a finite revision limit, feedback provenance, and a stop
   policy before the first attempt.
-- A repeated unchanged rejection fingerprint routes to replan or HITL; it does
-  not create another equivalent revision.
+- Bind every attempt to its exact candidate ref, digest, and fingerprint plus a
+  declared unchanged-fingerprint stop route.
+- A repeated unchanged rejected candidate/fingerprint is invalid and takes the
+  declared replan, HITL, or stop route; it does not create another equivalent
+  revision.
 
 ### `supervisor`
 
@@ -86,8 +94,12 @@ contracts remain intact.
 
 - Require at least two real ownership levels, finite depth and branching,
   non-overlapping subareas, escalation, and local synthesis.
-- Each level synthesizes before its parent; retain leaf refs and dissent through
-  the parent synthesis.
+- Require exactly one level-one root with no parent. Every non-root names an
+  existing earlier parent at the preceding depth; orphaned, cyclic, over-depth,
+  and over-branching topologies are invalid.
+- Each owner enumerates exactly its immediate child synthesis refs before local
+  synthesis, and the final synthesis identifies the root synthesis. Retain leaf
+  refs and dissent through every parent.
 - Task parentage or worktree lineage alone does not establish hierarchy.
 
 ## Handoffs And Completion
@@ -99,8 +111,14 @@ echo is not delivery.
 
 Completion requires every declared output or a terminal classification.
 Acceptance requires an independent validator decision bound to the exact
-candidate and criteria revision. `worker_done` cannot be used as the validator
-decision or acceptance evidence.
+candidate, digest, output refs, and criteria revision. The validator owner must
+be distinct from synthesis and every contributing owner, and
+`independentFromRefs` must cover all of them. `worker_done` cannot be used as
+the validator decision or acceptance evidence.
+
+Lifecycle states are monotonic: a negative or absent earlier state cannot
+coexist with a positive later state. Post-validation delivery repeats the exact
+validated candidate ref, digest, and output refs; any substitution is invalid.
 
 ## Observation, Delivery, And Settlement
 
@@ -114,10 +132,11 @@ After independent validation, resolve the matching adapter in
 and hand off the exact candidate. The adapter owns contribution, commit,
 checkpoint, recovery, and final-report semantics.
 
-Settle Task, Dispatch, worker, terminal, claim, process, port, effect, and other
-task-owned resources independently. An explicit retained disposition requires
-an owner, sanitized reason, wake condition, and receipt. Unknown disposition
-keeps convergence false.
+Settle every declared Task, Dispatch, worker, terminal, read/write/resource
+claim, process, port, effect, and other task-owned resource independently. The
+settlement inventory must cover each declared resource exactly by ref and kind.
+An explicit retained disposition requires an owner, sanitized portable reason
+ref, wake condition, and receipt. Unknown disposition keeps convergence false.
 
 ## Deterministic Check
 

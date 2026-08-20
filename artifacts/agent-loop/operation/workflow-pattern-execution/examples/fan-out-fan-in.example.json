@@ -130,6 +130,7 @@
         "dispatchEvidence": {
           "taskRef": "task:authority-lane:r2",
           "dispatchRef": "dispatch:authority-lane:r2",
+          "terminalRef": "terminal:authority-lane:r2",
           "taskAcknowledgementRef": "receipt:authority-lane:task-acknowledged",
           "outputDeliveryReceiptRef": "receipt:authority-lane:output-delivered",
           "workerDoneRef": "signal:authority-lane:worker-done",
@@ -155,6 +156,7 @@
         "dispatchEvidence": {
           "taskRef": "task:lifecycle-lane:r2",
           "dispatchRef": "dispatch:lifecycle-lane:r2",
+          "terminalRef": "terminal:lifecycle-lane:r2",
           "taskAcknowledgementRef": "receipt:lifecycle-lane:task-acknowledged",
           "outputDeliveryReceiptRef": "receipt:lifecycle-lane:output-delivered",
           "workerDoneRef": "signal:lifecycle-lane:worker-done",
@@ -277,6 +279,7 @@
     ],
     "candidateRef": "output:contract-review-synthesis:r2",
     "candidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "outputRefs": ["output:contract-review-synthesis:r2"],
     "criteriaRef": "criteria:lossless-contract-fan-in:r2",
     "validatorDecisionRef": "decision:independent-validation:accepted:r2",
     "decision": "accepted",
@@ -305,6 +308,8 @@
     "adapterId": "delivery.fan-out-fan-in.v1",
     "deliveryOwnerRef": "owner:delivery",
     "validatedCandidateRef": "output:contract-review-synthesis:r2",
+    "validatedCandidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validatedOutputRefs": ["output:contract-review-synthesis:r2"],
     "validationDecisionRef": "decision:independent-validation:accepted:r2",
     "handoffRef": "handoff:validated-synthesis-to-delivery:r2",
     "postValidationOnly": true,
@@ -342,6 +347,20 @@
         "receiptRef": "receipt:authority-lane:terminal-released"
       },
       {
+        "resourceRef": "claim:read:shared-contract-r2",
+        "kind": "claim",
+        "ownerRef": "owner:coordination",
+        "disposition": "settled",
+        "receiptRef": "receipt:shared-contract:read-claim-released"
+      },
+      {
+        "resourceRef": "claim:write:authority-lane-packet-r2",
+        "kind": "claim",
+        "ownerRef": "owner:authority-lane",
+        "disposition": "settled",
+        "receiptRef": "receipt:authority-lane:write-claim-released"
+      },
+      {
         "resourceRef": "claim:resource:authority-lane-runtime-r2",
         "kind": "claim",
         "ownerRef": "owner:authority-lane",
@@ -375,6 +394,13 @@
         "ownerRef": "owner:lifecycle-lane",
         "disposition": "settled",
         "receiptRef": "receipt:lifecycle-lane:terminal-released"
+      },
+      {
+        "resourceRef": "claim:write:lifecycle-lane-packet-r2",
+        "kind": "claim",
+        "ownerRef": "owner:lifecycle-lane",
+        "disposition": "settled",
+        "receiptRef": "receipt:lifecycle-lane:write-claim-released"
       },
       {
         "resourceRef": "claim:resource:lifecycle-lane-runtime-r2",
@@ -420,6 +446,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:8f9d48bee24314a02870bd0e1a87db5d52de349af085061afb3cf2137b216dc2"
+    "digest": "sha256:2efffc22b3d39b02e4b5e3939c3972200aadae1474f4bf1db46bf3ef118ed0f2"
   }
 }

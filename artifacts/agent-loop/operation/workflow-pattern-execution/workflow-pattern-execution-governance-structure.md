@@ -48,7 +48,9 @@ Execution consumes, but does not create or accept:
   Dispatch closure, terminal disposition, and resource disposition;
 - finite worker, wave, Task, retry, time, context, and tool budgets;
 - one `prompt-engineering-contract/v1` ref per materially distinct model-backed
-  consumer or stage, with a role-scoped Knowledge Projection;
+  consumer or stage, with a role-scoped Knowledge Projection; both must use
+  portable repository or knowledge refs rather than absolute, home-relative,
+  Windows drive/UNC, `file:` URI, or `local:` refs;
 - an independent validation contract and a post-validation delivery handoff.
 
 Missing or conflicting facts remain explicit and return the record to
@@ -65,6 +67,10 @@ This package owns reusable, pattern-specific rules for:
 - lossless aggregation, fan-in, dissent, and incomplete-result classification;
 - checkpoint, recovery, retry-fingerprint, and stop policies;
 - completion evidence tied to declared outputs;
+- monotonic lifecycle evidence that never permits a negative or absent earlier
+  state beside a positive later state;
+- independent validation whose owner is distinct from synthesis and every
+  contributing owner, with complete `independentFromRefs` coverage;
 - observation joins and data-quality limitations;
 - terminal, claim, Task, Dispatch, worker, and other resource settlement;
 - the validated handoff to a registered session-slice delivery adapter.
@@ -114,14 +120,14 @@ or execution evidence.
 
 ## Pattern Contracts
 
-| Pattern                   | Required activation and operation evidence                                                                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pipeline`                | at least two ordered stages, explicit output-to-input edges, stop-at-invalid-stage, completed-prefix checkpoint                                                                                  |
-| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique workers and outputs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
-| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                   |
-| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, feedback provenance, repeated-fingerprint stop                                                                         |
-| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set                                                                                  |
-| `hierarchical_delegation` | at least two ownership levels, finite depth/branching, non-overlapping subareas, local synthesis, escalation, parent synthesis                                                                   |
+| Pattern                   | Required activation and operation evidence                                                                                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pipeline`                | at least two ordered stages, explicit output-to-input edges, stop-at-invalid-stage, completed-prefix checkpoint                                                                                                                |
+| `fan_out_fan_in`          | one immutable shared-input digest, at least two distinct bounded lanes, unique Task, Dispatch, worker, terminal, and output refs, claims, concurrency cap, predeclared aggregation, complete classification, dissent retention |
+| `expert_pool`             | at least two capability candidates, one selected specialist, selected and rejected route reasons, fallback and selected output                                                                                                 |
+| `generator_validator`     | separate generator and validator, exact criteria, finite revision budget, attempt fingerprints, feedback provenance, and a declared stop route that rejects repeated unchanged rejected candidates                             |
+| `supervisor`              | dynamic assignment rule, worker and Task caps, interruption policy, aggregation owner, frozen terminal Task set                                                                                                                |
+| `hierarchical_delegation` | exactly one root, earlier existing parents for every non-root, finite depth/branching, non-overlapping subareas, local synthesis, escalation, and exact child-to-parent synthesis coverage                                     |
 
 Every pattern preserves failures, blocked/deferred work, missing evidence, and
 dissent. Outer synthesis cannot relabel a failed nested output as success.
@@ -135,7 +141,11 @@ states bound to separate evidence:
 - activation requires pattern-specific materialization and capability evidence;
 - completion requires every declared output or a terminal classification;
 - acceptance requires an independent validator decision on the exact output;
-- convergence requires compatible delivery handoff and per-resource settlement.
+- convergence requires the delivery handoff to repeat the exact validated
+  candidate ref, digest, and output refs plus per-resource settlement.
+
+The state chain is monotonic: positive `completed`, `accepted`, or `converged`
+evidence is invalid when any earlier state is negative or absent.
 
 Task creation, `input_accepted`, terminal presence, `worker_done`, commit
 existence, or an Orca card status never implies a later state.
@@ -153,6 +163,11 @@ Tracked records retain contract refs, digests, method IDs, budgets, evaluation
 refs, and limitations. Prompt bodies, private reasoning, transcripts, secrets,
 credentials, mutable runtime handles, and absolute local paths remain outside
 tracked artifacts.
+
+Prompt contract and Knowledge Projection refs fail closed when expressed as a
+Unix absolute path, home-relative path, Windows drive or UNC path, `file:` URI,
+or `local:` scheme. Stable repository-relative paths and `knowledge:` refs
+remain portable.
 
 ## Guaranteed Local References
 
@@ -189,10 +204,11 @@ owners supply current capabilities, assignments, authority, validation, and
 settlement evidence.
 
 Stop or return to pre-route resolution on unknown patterns, stale candidates,
-missing aggregation, aliased workers/outputs, claim overlap, absent Task
+missing aggregation, aliased Task/Dispatch/worker/terminal/output refs, claim overlap, absent Task
 acknowledgement, unbounded iteration/delegation, missing dissent, self-
 validation, worker completion used as acceptance, unresolved delivery adapter,
-or unsettled resources. Do not promote this checker into the central strict
+an incomplete settlement inventory, an unsafe retained-reason ref, or
+unsettled resources. Do not promote this checker into the central strict
 governance gate without separate lifecycle hardening, representative pilots,
 migration, rollback, false-positive review, and owner acceptance.
 
@@ -202,7 +218,9 @@ Report the pattern execution ref; objective and phase revision; accepted input
 and envelope refs; pattern configuration; wave/assignment/output matrix;
 handoff receipts; classification and dissent; lifecycle states; validation;
 checkpoint/recovery; observations and join limitations; delivery adapter
-handoff; resource settlement; findings; and exact next owner/action.
+handoff with exact candidate/output identity; complete declared-resource
+settlement with sanitized retention reasons; findings; and exact next
+owner/action.
 
 The committed reference fixture demonstrates repeatable fan-out/fan-in with one
 immutable input digest, two bounded lanes, explicit claims, complete delivery

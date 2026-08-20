@@ -240,6 +240,7 @@
       "required": [
         "taskRef",
         "dispatchRef",
+        "terminalRef",
         "taskAcknowledgementRef",
         "outputDeliveryReceiptRef",
         "workerDoneRef",
@@ -251,6 +252,7 @@
       "properties": {
         "taskRef": { "$ref": "#/$defs/ref" },
         "dispatchRef": { "$ref": "#/$defs/ref" },
+        "terminalRef": { "$ref": "#/$defs/ref" },
         "taskAcknowledgementRef": { "$ref": "#/$defs/ref" },
         "outputDeliveryReceiptRef": { "$ref": "#/$defs/ref" },
         "workerDoneRef": { "$ref": "#/$defs/ref" },
@@ -491,6 +493,7 @@
         "maxRevisions",
         "stopPolicyRef",
         "unchangedFingerprintAction",
+        "unchangedFingerprintStopRouteRef",
         "attempts"
       ],
       "properties": {
@@ -501,6 +504,7 @@
         "maxRevisions": { "type": "integer", "minimum": 1, "maximum": 3 },
         "stopPolicyRef": { "$ref": "#/$defs/ref" },
         "unchangedFingerprintAction": { "enum": ["replan", "require_hitl", "stop"] },
+        "unchangedFingerprintStopRouteRef": { "$ref": "#/$defs/ref" },
         "attempts": {
           "type": "array",
           "minItems": 1,
@@ -516,6 +520,7 @@
         "revision",
         "candidateRef",
         "candidateDigest",
+        "fingerprintRef",
         "validatorDecisionRef",
         "decision"
       ],
@@ -523,6 +528,7 @@
         "revision": { "type": "integer", "minimum": 0, "maximum": 3 },
         "candidateRef": { "$ref": "#/$defs/ref" },
         "candidateDigest": { "$ref": "#/$defs/digest" },
+        "fingerprintRef": { "$ref": "#/$defs/ref" },
         "validatorDecisionRef": { "$ref": "#/$defs/ref" },
         "decision": { "enum": ["accepted", "rejected", "blocked"] }
       }
@@ -609,13 +615,25 @@
     "hierarchyLevel": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["level", "ownerRef", "parentOwnerRef", "subareaRefs", "localSynthesisRef"],
+      "required": [
+        "level",
+        "ownerRef",
+        "parentOwnerRef",
+        "subareaRefs",
+        "localSynthesisRef",
+        "childSynthesisRefs"
+      ],
       "properties": {
         "level": { "type": "integer", "minimum": 1, "maximum": 4 },
         "ownerRef": { "$ref": "#/$defs/ref" },
         "parentOwnerRef": { "type": ["string", "null"] },
         "subareaRefs": { "$ref": "#/$defs/nonEmptyRefs" },
-        "localSynthesisRef": { "$ref": "#/$defs/ref" }
+        "localSynthesisRef": { "$ref": "#/$defs/ref" },
+        "childSynthesisRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
       }
     },
     "completionEvidence": {
@@ -642,6 +660,7 @@
         "independentFromRefs",
         "candidateRef",
         "candidateDigest",
+        "outputRefs",
         "criteriaRef",
         "validatorDecisionRef",
         "decision",
@@ -652,6 +671,7 @@
         "independentFromRefs": { "$ref": "#/$defs/nonEmptyRefs" },
         "candidateRef": { "$ref": "#/$defs/ref" },
         "candidateDigest": { "$ref": "#/$defs/digest" },
+        "outputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
         "criteriaRef": { "$ref": "#/$defs/ref" },
         "validatorDecisionRef": { "$ref": "#/$defs/ref" },
         "decision": { "enum": ["accepted", "rejected", "blocked", "pending"] },
@@ -703,6 +723,8 @@
         "adapterId",
         "deliveryOwnerRef",
         "validatedCandidateRef",
+        "validatedCandidateDigest",
+        "validatedOutputRefs",
         "validationDecisionRef",
         "handoffRef",
         "postValidationOnly",
@@ -724,6 +746,8 @@
         },
         "deliveryOwnerRef": { "$ref": "#/$defs/ref" },
         "validatedCandidateRef": { "$ref": "#/$defs/ref" },
+        "validatedCandidateDigest": { "$ref": "#/$defs/digest" },
+        "validatedOutputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
         "validationDecisionRef": { "$ref": "#/$defs/ref" },
         "handoffRef": { "$ref": "#/$defs/ref" },
         "postValidationOnly": { "const": true },
@@ -765,12 +789,13 @@
         "ownerRef": { "$ref": "#/$defs/ref" },
         "disposition": { "enum": ["settled", "retained", "blocked", "unknown"] },
         "receiptRef": { "$ref": "#/$defs/ref" },
+        "retainedReasonRef": { "$ref": "#/$defs/ref" },
         "wakeConditionRef": { "$ref": "#/$defs/ref" }
       },
       "allOf": [
         {
           "if": { "properties": { "disposition": { "const": "retained" } } },
-          "then": { "required": ["wakeConditionRef"] }
+          "then": { "required": ["retainedReasonRef", "wakeConditionRef"] }
         }
       ]
     },
