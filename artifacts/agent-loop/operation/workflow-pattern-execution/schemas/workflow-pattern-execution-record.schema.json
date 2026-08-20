@@ -100,6 +100,7 @@
         "capabilityLifecycleProbe",
         "budgets",
         "claimBundleRef",
+        "claimBundleDigest",
         "promptQuality"
       ],
       "properties": {
@@ -116,7 +117,43 @@
         "capabilityLifecycleProbe": { "$ref": "#/$defs/capabilityLifecycleProbe" },
         "budgets": { "$ref": "#/$defs/budgets" },
         "claimBundleRef": { "$ref": "#/$defs/ref" },
+        "claimBundleDigest": { "$ref": "#/$defs/digest" },
+        "researchProvenance": { "$ref": "#/$defs/researchProvenance" },
         "promptQuality": { "$ref": "#/$defs/promptQuality" }
+      }
+    },
+    "researchProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "researchPacketRef",
+        "researchPacketDigest",
+        "workApplicationRef",
+        "workApplicationDigest",
+        "workflowProjectionRef",
+        "workflowProjectionDigest",
+        "workflowCandidateRef",
+        "workflowCandidateDigest",
+        "acceptedClaimRefs",
+        "routeDecisionRef",
+        "routeDecisionDigest",
+        "routeDecisionRevisionRef",
+        "researchJoinRef"
+      ],
+      "properties": {
+        "researchPacketRef": { "$ref": "#/$defs/ref" },
+        "researchPacketDigest": { "$ref": "#/$defs/digest" },
+        "workApplicationRef": { "$ref": "#/$defs/ref" },
+        "workApplicationDigest": { "$ref": "#/$defs/digest" },
+        "workflowProjectionRef": { "$ref": "#/$defs/ref" },
+        "workflowProjectionDigest": { "$ref": "#/$defs/digest" },
+        "workflowCandidateRef": { "$ref": "#/$defs/ref" },
+        "workflowCandidateDigest": { "$ref": "#/$defs/digest" },
+        "acceptedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "routeDecisionRef": { "$ref": "#/$defs/ref" },
+        "routeDecisionDigest": { "$ref": "#/$defs/digest" },
+        "routeDecisionRevisionRef": { "$ref": "#/$defs/ref" },
+        "researchJoinRef": { "$ref": "#/$defs/ref" }
       }
     },
     "capabilityLifecycleProbe": {

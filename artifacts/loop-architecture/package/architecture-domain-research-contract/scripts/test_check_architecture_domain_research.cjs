@@ -28,6 +28,18 @@ function redigest(record) {
   return record;
 }
 
+function redigestApplication(packet, index = 0) {
+  const { computedApplicationDigest } = require('./check_architecture_domain_research.cjs');
+  packet.workApplications[index].applicationDigest = computedApplicationDigest(
+    packet.workApplications[index],
+  );
+  for (const gate of packet.gateMatrix) {
+    if (gate.subjectRef === packet.workApplications[index].applicationRef)
+      gate.subjectDigest = packet.workApplications[index].applicationDigest;
+  }
+  return packet;
+}
+
 function ids(record) {
   return packetFindings(record).map(finding => finding.id);
 }
@@ -91,6 +103,52 @@ test('packet rejects source content digest drift', () => {
     );
   redigest(packet);
   assert(ids(packet).includes('source_digest_mismatch'));
+});
+
+test('packet rejects source revision drift from the snapshot commit', () => {
+  const packet = loadExample();
+  packet.sourceSnapshot.sources[0].sourceRevision = 'a'.repeat(40);
+  packet.sourceSnapshot.snapshotDigest =
+    require('./check_architecture_domain_research.cjs').computedSourceSnapshotDigest(
+      packet.sourceSnapshot.sources,
+    );
+  redigest(packet);
+  assert(ids(packet).includes('source_revision_commit_mismatch'));
+});
+
+test('packet rejects evidence and authority-class mismatch', () => {
+  const packet = loadExample();
+  packet.sourceSnapshot.sources[0].authorityClass = 'deterministic_validator';
+  packet.sourceSnapshot.snapshotDigest =
+    require('./check_architecture_domain_research.cjs').computedSourceSnapshotDigest(
+      packet.sourceSnapshot.sources,
+    );
+  redigest(packet);
+  assert(ids(packet).includes('source_authority_kind_mismatch'));
+});
+
+test('packet rejects access weaker than source sensitivity', () => {
+  const packet = loadExample();
+  packet.sourceSnapshot.sources[0].sensitivityClass = 'restricted';
+  packet.sourceSnapshot.sources[0].accessClass = 'public';
+  packet.sourceSnapshot.snapshotDigest =
+    require('./check_architecture_domain_research.cjs').computedSourceSnapshotDigest(
+      packet.sourceSnapshot.sources,
+    );
+  redigest(packet);
+  assert(ids(packet).includes('source_access_weakened'));
+});
+
+test('packet rejects unavailable evidence presented as current', () => {
+  const packet = loadExample();
+  packet.sourceSnapshot.sources[0].evidenceKind = 'unavailable';
+  packet.sourceSnapshot.sources[0].authorityClass = 'unavailable';
+  packet.sourceSnapshot.snapshotDigest =
+    require('./check_architecture_domain_research.cjs').computedSourceSnapshotDigest(
+      packet.sourceSnapshot.sources,
+    );
+  redigest(packet);
+  assert(ids(packet).includes('unavailable_source_claimed_available'));
 });
 
 test('packet rejects a stale source snapshot digest', () => {
@@ -189,6 +247,29 @@ test('packet rejects selected pattern listed as rejected', () => {
   assert(ids(packet).includes('selected_pattern_also_rejected'));
 });
 
+test('packet rejects a stale work application digest', () => {
+  const packet = loadExample();
+  packet.workApplications[0].title = 'mutated application';
+  redigest(packet);
+  assert(ids(packet).includes('work_application_digest_mismatch'));
+});
+
+test('packet rejects fabricated externally validated route binding', () => {
+  const packet = loadExample();
+  packet.workApplications[0].patternCandidate.routeDecisionBinding.status = 'validated_external';
+  redigestApplication(packet);
+  redigest(packet);
+  assert(ids(packet).includes('validated_route_without_evidence'));
+});
+
+test('packet rejects activation evidence without external route validation', () => {
+  const packet = loadExample();
+  packet.workApplications[0].patternCandidate.activationEvidenceRefs.push('activation:fabricated');
+  redigestApplication(packet);
+  redigest(packet);
+  assert(ids(packet).includes('unvalidated_route_activation_evidence'));
+});
+
 test('packet requires exact prompt-contract coverage for model-backed consumers', () => {
   const packet = loadExample();
   packet.promptQuality.bindings.pop();
@@ -210,6 +291,13 @@ test('packet requires all seven independent gate identities', () => {
   const findings = ids(packet);
   assert(findings.includes('duplicate_gate'));
   assert(findings.includes('incomplete_gate_matrix'));
+});
+
+test('packet rejects gate subject digest mismatch', () => {
+  const packet = loadExample();
+  packet.gateMatrix[0].subjectDigest = `sha256:${'a'.repeat(64)}`;
+  redigest(packet);
+  assert(ids(packet).includes('gate_subject_mismatch'));
 });
 
 test('packet cannot claim that an externally owned gate is satisfied', () => {
@@ -244,7 +332,40 @@ test('schema rejects prompt bodies and private transcript fields', () => {
   const packet = loadExample();
   packet.promptQuality.promptBody = 'do not retain this';
   redigest(packet);
-  assert(ids(packet).includes('schema'));
+  const findings = ids(packet);
+  assert(findings.includes('schema'));
+  assert(findings.includes('prohibited_retained_field'));
+});
+
+test('packet rejects provider-private locator fields even when the schema is closed', () => {
+  const packet = loadExample();
+  packet.objective.providerLocator = 'provider-private:workspace:123';
+  redigest(packet);
+  const findings = ids(packet);
+  assert(findings.includes('schema'));
+  assert(findings.includes('prohibited_retained_field'));
+});
+
+test('packet rejects bearer credentials in otherwise valid text', () => {
+  const packet = loadExample();
+  packet.domainAssessments[0].findings[0].statement = 'Authorization Bearer abcdefghijklmnop';
+  redigest(packet);
+  assert(ids(packet).includes('bearer_credential_like_value'));
+});
+
+test('packet rejects credential query parameters in otherwise valid text', () => {
+  const packet = loadExample();
+  packet.domainAssessments[0].findings[0].statement =
+    'https://provider.invalid/result?access_token=opaque-private-value';
+  redigest(packet);
+  assert(ids(packet).includes('credential_query_parameter'));
+});
+
+test('packet rejects raw provider response retention', () => {
+  const packet = loadExample();
+  packet.rawResponse = 'provider response body';
+  redigest(packet);
+  assert(ids(packet).includes('prohibited_retained_field'));
 });
 
 test('packet rejects an unsealed mutation', () => {

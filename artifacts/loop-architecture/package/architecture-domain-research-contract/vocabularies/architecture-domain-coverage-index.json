@@ -1,0 +1,270 @@
+{
+  "kind": "architecture-domain-coverage-index/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "registryBinding": {
+    "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+    "registryDigest": "sha256:def65cf2e017cb996a1733ee9c6b920e14c4a821152143752b8b2f73375cb7df"
+  },
+  "catalogBinding": {
+    "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
+    "catalogDigest": "sha256:5e513d83b41b2ddaa4d8dbfc423572bcdebf4facdfbee639e2aab84c1679363f"
+  },
+  "population": {
+    "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
+    "uniqueArtifactCount": 108,
+    "limitations": [
+      "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
+      "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
+    ]
+  },
+  "domainCoverage": [
+    {
+      "domainId": "architecture_language_and_boundaries",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:architecture_language_and_boundaries",
+      "artifactRefs": [
+        "artifacts/agents/project-structure/project-structure-governance-structure.md",
+        "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
+        "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+        "artifacts/loop-architecture/package/context-documentation-governance.md"
+      ],
+      "secondaryDomainIds": ["knowledge_context_and_evidence"],
+      "traitDimensionIds": ["policy_mechanism", "closed_discovered"],
+      "rationaleCodes": ["canonical_identity_and_primary_responsibility"]
+    },
+    {
+      "domainId": "knowledge_context_and_evidence",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:knowledge_context_and_evidence",
+      "artifactRefs": [
+        "artifacts/knowledge/README.md",
+        "artifacts/loop-architecture/core/knowledge-contextualization-governance.md",
+        "artifacts/loop-architecture/core/knowledge-governance.md",
+        "artifacts/loop-architecture/core/shared-document-publication-governance.md",
+        "artifacts/loop-architecture/package/knowledge-context-contract/README.md"
+      ],
+      "secondaryDomainIds": ["artifact_memory_privacy_and_retention"],
+      "traitDimensionIds": ["deterministic_semantic", "closed_discovered"],
+      "rationaleCodes": ["source_claim_projection_and_context"]
+    },
+    {
+      "domainId": "routing_and_pattern_selection",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:routing_and_pattern_selection",
+      "artifactRefs": [
+        "artifacts/loop-architecture/core/ai-execution-governance.md",
+        "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
+        "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+        "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
+        "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+        "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json"
+      ],
+      "secondaryDomainIds": ["workflow_loop_and_dynamic_composition"],
+      "traitDimensionIds": ["report_only_effective", "declared_observed"],
+      "rationaleCodes": ["six_mode_and_pattern_candidate_selection"]
+    },
+    {
+      "domainId": "workflow_loop_and_dynamic_composition",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:workflow_loop_and_dynamic_composition",
+      "artifactRefs": [
+        "artifacts/agents/engineering/engineering-loop-governance-structure.md",
+        "artifacts/agents/refactor/refactor-loop-governance-structure.md",
+        "artifacts/loop-architecture/core/agent-loop-extraction-governance.md",
+        "artifacts/loop-architecture/core/loop-composition-guide.md",
+        "artifacts/loop-architecture/core/loop-governance.md",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/README.md",
+        "artifacts/loop-architecture/package/dynamic-loop-composition-contract/README.md",
+        "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
+        "artifacts/loop-architecture/package/loop-context-contract.md",
+        "artifacts/loop-architecture/package/loop-package-standard.md",
+        "artifacts/loop-architecture/package/loop-phase-workflow-candidate.md",
+        "artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md",
+        "artifacts/loop-architecture/package/work-execution-binding-contract/README.md"
+      ],
+      "secondaryDomainIds": ["agent_responsibility_and_instruction_quality"],
+      "traitDimensionIds": ["reusable_run_bound", "durable_ephemeral"],
+      "rationaleCodes": ["reusable_topology_and_bounded_composition"]
+    },
+    {
+      "domainId": "agent_responsibility_and_instruction_quality",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:agent_responsibility_and_instruction_quality",
+      "artifactRefs": [
+        "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+        "artifacts/agents/work-area/work-area-agent-governance-structure.md",
+        "artifacts/loop-architecture/core/agent-composition-governance.md",
+        "artifacts/loop-architecture/core/agent-configuration-governance.md",
+        "artifacts/loop-architecture/core/agent-knowledge-role-governance.md",
+        "artifacts/loop-architecture/package/agent-capability-package/README.md",
+        "artifacts/loop-architecture/package/agent-composition-binding-contract.md",
+        "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
+        "artifacts/loop-architecture/package/agent-role-profile-contract.md",
+        "artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md",
+        "artifacts/loop-architecture/package/prompt-engineering-contract/README.md"
+      ],
+      "secondaryDomainIds": ["knowledge_context_and_evidence"],
+      "traitDimensionIds": ["reusable_run_bound", "independent_correlated"],
+      "rationaleCodes": ["bounded_agent_responsibility_and_instruction"]
+    },
+    {
+      "domainId": "authority_admission_and_assurance",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:authority_admission_and_assurance",
+      "artifactRefs": [
+        "artifacts/agents/assurance/assurance-agent-governance-structure.md",
+        "artifacts/loop-architecture/core/phase-acceptance-gate-governance.md",
+        "artifacts/loop-architecture/package/assurance-agent-authority-contract/README.md",
+        "artifacts/loop-architecture/package/assurance-authority-transition-contract/README.md",
+        "artifacts/loop-architecture/package/assurance-control-transition-contract/README.md",
+        "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+        "artifacts/loop-architecture/package/team-work-admission-contract/README.md"
+      ],
+      "secondaryDomainIds": ["runtime_capability_tools_and_environment"],
+      "traitDimensionIds": ["report_only_effective", "independent_correlated"],
+      "rationaleCodes": ["independent_authority_and_admission_gate"]
+    },
+    {
+      "domainId": "runtime_capability_tools_and_environment",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:runtime_capability_tools_and_environment",
+      "artifactRefs": [
+        "artifacts/agent-loop/design/design-editor/design-editor-governance-structure.md",
+        "artifacts/loop-architecture/core/execution-provenance-governance.md",
+        "artifacts/loop-architecture/core/model-cost-routing-governance.md",
+        "artifacts/loop-architecture/core/tool-integration-governance.md",
+        "artifacts/loop-architecture/package/model-execution-cost-policy-contract.md",
+        "artifacts/loop-architecture/package/model-execution-policy-catalog.json",
+        "artifacts/loop-architecture/package/openai-gpt-5-6-provider-catalog.json",
+        "artifacts/loop-architecture/package/runtime-capability-catalog.json",
+        "artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json",
+        "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+        "artifacts/loop-architecture/package/work-coordination-tool-boundary-contract.md"
+      ],
+      "secondaryDomainIds": ["authority_admission_and_assurance"],
+      "traitDimensionIds": ["provider_neutral_provider_bound", "declared_observed"],
+      "rationaleCodes": ["capability_adapter_and_environment"]
+    },
+    {
+      "domainId": "work_coordination_and_phase_control",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:work_coordination_and_phase_control",
+      "artifactRefs": [
+        "artifacts/agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md",
+        "artifacts/agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md",
+        "artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md",
+        "artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md",
+        "artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md",
+        "artifacts/loop-architecture/core/github-work-item-governance.md",
+        "artifacts/loop-architecture/core/plan-execution-efficiency-governance.md",
+        "artifacts/loop-architecture/package/github-work-item-contract/README.md",
+        "artifacts/loop-architecture/package/harness-phase-contract/README.md",
+        "artifacts/loop-architecture/package/work-coordination-graph-contract.md",
+        "artifacts/loop-architecture/package/work-coordination-promotion-readiness-contract.md",
+        "artifacts/loop-architecture/package/work-objective-change-contract/README.md"
+      ],
+      "secondaryDomainIds": ["execution_handoff_synthesis_and_review"],
+      "traitDimensionIds": ["centralized_distributed", "immutable_mutable"],
+      "rationaleCodes": ["revision_bound_coordination_and_phase_control"]
+    },
+    {
+      "domainId": "execution_handoff_synthesis_and_review",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:execution_handoff_synthesis_and_review",
+      "artifactRefs": [
+        "artifacts/agent-loop/operation/agent-review/agent-review-governance-structure.md",
+        "artifacts/agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
+        "artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
+        "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
+        "artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md"
+      ],
+      "secondaryDomainIds": ["quality_gates_evaluation_and_promotion"],
+      "traitDimensionIds": ["serialized_parallel", "independent_correlated"],
+      "rationaleCodes": ["handoff_fanin_review_and_validation"]
+    },
+    {
+      "domainId": "runtime_state_lifecycle_and_recovery",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:runtime_state_lifecycle_and_recovery",
+      "artifactRefs": [
+        "artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md",
+        "artifacts/agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md",
+        "artifacts/loop-architecture/core/runtime-work-session-governance.md",
+        "artifacts/loop-architecture/lifecycle/loop-lifecycle.md",
+        "artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md",
+        "artifacts/loop-architecture/package/runtime-operation-convergence-contract.md",
+        "artifacts/loop-architecture/package/session-handoff-resume-contract.md",
+        "artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md"
+      ],
+      "secondaryDomainIds": ["observability_feedback_and_improvement"],
+      "traitDimensionIds": ["immutable_mutable", "durable_ephemeral"],
+      "rationaleCodes": ["lifecycle_convergence_checkpoint_and_recovery"]
+    },
+    {
+      "domainId": "worktree_source_control_and_delivery",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:worktree_source_control_and_delivery",
+      "artifactRefs": [
+        "artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md",
+        "artifacts/loop-architecture/core/branch-operation-governance.md",
+        "artifacts/loop-architecture/core/semantic-contribution-integration-governance.md",
+        "artifacts/loop-architecture/core/source-control-governance.md",
+        "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
+        "artifacts/loop-architecture/package/worktree-lifecycle-recovery-contract.md"
+      ],
+      "secondaryDomainIds": ["runtime_state_lifecycle_and_recovery"],
+      "traitDimensionIds": ["immutable_mutable", "serialized_parallel"],
+      "rationaleCodes": ["worktree_contribution_and_delivery"]
+    },
+    {
+      "domainId": "artifact_memory_privacy_and_retention",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:artifact_memory_privacy_and_retention",
+      "artifactRefs": [
+        "artifacts/agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md",
+        "artifacts/agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md",
+        "artifacts/loop-architecture/core/runtime-artifact-governance.md",
+        "artifacts/loop-architecture/core/workspace-memory-operation-governance.md",
+        "artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md",
+        "artifacts/loop-architecture/package/runtime-artifact-bundle-contract/README.md",
+        "artifacts/loop-architecture/package/workspace-memory-operation-contract/README.md"
+      ],
+      "secondaryDomainIds": ["knowledge_context_and_evidence"],
+      "traitDimensionIds": ["durable_ephemeral", "strict_experimental"],
+      "rationaleCodes": ["artifact_memory_privacy_and_retention"]
+    },
+    {
+      "domainId": "quality_gates_evaluation_and_promotion",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:quality_gates_evaluation_and_promotion",
+      "artifactRefs": [
+        "artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md",
+        "artifacts/agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md",
+        "artifacts/loop-architecture/core/governance-fitness-management.md",
+        "artifacts/loop-architecture/core/loop-execution-guardrails.md",
+        "artifacts/loop-architecture/package/loop-fitness-checks.md",
+        "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/README.md",
+        "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md"
+      ],
+      "secondaryDomainIds": ["workflow_loop_and_dynamic_composition"],
+      "traitDimensionIds": ["deterministic_semantic", "strict_experimental"],
+      "rationaleCodes": ["non_compensatory_evaluation_and_promotion"]
+    },
+    {
+      "domainId": "observability_feedback_and_improvement",
+      "responsibilityOwnerRef": "responsibility-owner:architecture-domain:observability_feedback_and_improvement",
+      "artifactRefs": [
+        "artifacts/agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md",
+        "artifacts/loop-architecture/core/operational-observability-governance.md",
+        "artifacts/loop-architecture/core/slice-delivery-observability-governance.md",
+        "artifacts/loop-architecture/package/operational-observability-contract/README.md"
+      ],
+      "secondaryDomainIds": ["quality_gates_evaluation_and_promotion"],
+      "traitDimensionIds": ["declared_observed", "report_only_effective"],
+      "rationaleCodes": ["joined_observation_feedback_and_retirement"]
+    }
+  ],
+  "validation": {
+    "checkerRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_coverage.cjs",
+    "decision": "accepted_with_limitations",
+    "limitations": [
+      "Deterministic coverage proves an exact registry projection, not semantic completeness, authority, runtime adoption, or owner acceptance."
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:eb20b7bd20ea00208a4ae889ac03162d12ac33ff7ac645be76816ecf587f99ad"
+  }
+}

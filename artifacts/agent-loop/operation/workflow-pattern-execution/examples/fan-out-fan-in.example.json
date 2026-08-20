@@ -44,6 +44,7 @@
       "maxWallSeconds": 3600
     },
     "claimBundleRef": "claims:contract-review:r2",
+    "claimBundleDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "promptQuality": {
       "contractPackageRef": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
       "knowledgeRef": "knowledge:ai:prompt-design-quality-engineering",
@@ -446,6 +447,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:2efffc22b3d39b02e4b5e3939c3972200aadae1474f4bf1db46bf3ef118ed0f2"
+    "digest": "sha256:9f8f40c6df6d0250faef605ac088af947c8af0cc378f645dee835c2a58905e24"
   }
 }

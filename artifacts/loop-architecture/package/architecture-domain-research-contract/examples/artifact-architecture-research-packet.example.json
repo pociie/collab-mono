@@ -27,41 +27,83 @@
       {
         "sourceRef": "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
         "digest": "sha256:4a55ea45851ae5c36293dbcb62aaad99c191e85bf302376a2b19c3dbe2c0d37b",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "declared_contract",
+        "authorityClass": "framework_owner",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["boundary", "research_basis"]
       },
       {
         "sourceRef": "artifacts/loop-architecture/scripts/check_engineering_ubiquitous_language.py",
         "digest": "sha256:f621e61d02eef1a406a49c30ef2673b238984f6dde535060ca125485025e585a",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "deterministic_check",
+        "authorityClass": "deterministic_validator",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["validation_contract"]
       },
       {
         "sourceRef": "artifacts/knowledge/README.md",
         "digest": "sha256:5de217fbfa01cbba53104d54f4a4832402ff0420ba5b09c89be105de32eeb1ee",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "curated_knowledge",
+        "authorityClass": "curated_secondary",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["research_basis"]
       },
       {
         "sourceRef": "artifacts/loop-architecture/package/knowledge-context-contract/README.md",
         "digest": "sha256:6b92294fa3ac8e8441dbbef2b5d309b468f45729498285b3f2144f61b6e46b7c",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "declared_contract",
+        "authorityClass": "package_owner",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["boundary", "execution_contract"]
       },
       {
         "sourceRef": "artifacts/loop-architecture/core/loop-composition-guide.md",
         "digest": "sha256:0cbdaa10ddc81cef4874993efa698cb3b9465b532c04e800a36e95eaa4ec0832",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "declared_contract",
+        "authorityClass": "framework_owner",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["boundary", "research_basis"]
       },
       {
         "sourceRef": "artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/check_dynamic_loop_blueprint.cjs",
         "digest": "sha256:a085e3dd84ea73ccd418deb5100d27914323c640e665f2f17396f0960e2f70dc",
+        "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "deterministic_check",
+        "authorityClass": "deterministic_validator",
+        "observedAt": "2026-08-20T21:21:27+09:00",
+        "freshnessStatus": "current",
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
+        "sensitivityClass": "internal",
+        "accessClass": "internal",
         "roles": ["validation_contract"]
       }
     ],
-    "snapshotDigest": "sha256:f0130254d0c7d4d5c7576245331fbd11ef7229a0d9e68f046a615874360b5ea6",
+    "snapshotDigest": "sha256:e9a30b0df9adc940aa7797f95e8cdb54434445f8d95b496bc834ce87ffd0fe56",
     "limitations": [
       "The snapshot covers tracked artifact contracts at one commit and does not claim live runtime or owner decisions.",
       "The example demonstrates three domains; the catalog remains the complete reusable classification."
@@ -284,6 +326,7 @@
   "workApplications": [
     {
       "applicationRef": "work-application:artifact-domain-research",
+      "applicationDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
       "ordinal": 1,
       "title": "Produce a bounded multi-domain research packet and synthesis candidate",
       "objectiveRef": "objective:classify-artifact-architecture",
@@ -302,7 +345,19 @@
         "selectionStatus": "selected_candidate",
         "activationEvidenceRefs": [],
         "rejectedPatternIds": ["expert_pool", "supervisor", "hierarchical_delegation"],
-        "routeDecisionRef": "route-decision:artifact-domain-research:r1"
+        "routeDecisionBinding": {
+          "status": "required_external",
+          "decisionRef": null,
+          "decisionDigest": null,
+          "decisionRevisionRef": null,
+          "validationEvidenceRefs": [],
+          "reassessmentTriggerRefs": [
+            "reassess:objective-change",
+            "reassess:source-drift",
+            "reassess:material-conflict",
+            "reassess:capability-change"
+          ]
+        }
       },
       "ownerRef": "owner:domain-research-execution",
       "validatorOwnerRef": "owner:domain-research-independent-validation",
@@ -331,42 +386,70 @@
       "gateId": "ownership",
       "status": "required",
       "ownerRef": "owner:work-ownership",
+      "ownerContractRef": "artifacts/loop-architecture/package/work-coordination-graph-contract.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:work-ownership-claim"],
       "evidenceRefs": []
     },
     {
       "gateId": "phase",
       "status": "required",
       "ownerRef": "owner:phase-transition",
+      "ownerContractRef": "artifacts/loop-architecture/package/harness-phase-contract/README.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:phase-transition"],
       "evidenceRefs": []
     },
     {
       "gateId": "capability",
       "status": "required",
       "ownerRef": "owner:runtime-capability",
+      "ownerContractRef": "artifacts/loop-architecture/package/runtime-capability-catalog.json",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:capability-lifecycle-probe"],
       "evidenceRefs": []
     },
     {
       "gateId": "effect",
       "status": "required",
       "ownerRef": "owner:effect-authorization",
+      "ownerContractRef": "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:effect-authorization"],
       "evidenceRefs": []
     },
     {
       "gateId": "instruction_admission",
       "status": "required",
       "ownerRef": "owner:instruction-admission",
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:instruction-admission"],
       "evidenceRefs": []
     },
     {
       "gateId": "independent_validation",
       "status": "required",
       "ownerRef": "owner:domain-research-independent-validation",
+      "ownerContractRef": "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:independent-candidate-validation"],
       "evidenceRefs": []
     },
     {
       "gateId": "settlement",
       "status": "required",
       "ownerRef": "owner:resource-settlement",
+      "ownerContractRef": "artifacts/loop-architecture/package/runtime-operation-convergence-contract.md",
+      "subjectRef": "work-application:artifact-domain-research",
+      "subjectDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+      "requiredEvidenceKindRefs": ["evidence:resource-settlement"],
       "evidenceRefs": []
     }
   ],
@@ -435,6 +518,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:97b7e7ce7ec87981393c993a2b4f7b01ff5bdd6ca30f616535374be64b012c12"
+    "digest": "sha256:95a98a996b94fb7d5e149ebef8b0b42883066e054fa7203bce7a88e589cd92a0"
   }
 }

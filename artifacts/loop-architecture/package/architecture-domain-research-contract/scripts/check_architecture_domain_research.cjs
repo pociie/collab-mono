@@ -56,6 +56,12 @@ function computedDigest(record) {
   return sha256(JSON.stringify(canonicalize(copy)));
 }
 
+function computedApplicationDigest(application) {
+  const copy = JSON.parse(JSON.stringify(application));
+  delete copy.applicationDigest;
+  return sha256(JSON.stringify(canonicalize(copy)));
+}
+
 function computedSourceSnapshotDigest(sources) {
   return sha256(JSON.stringify(canonicalize(sources || [])));
 }
@@ -273,6 +279,19 @@ function catalogFindings(catalog = CATALOG) {
 function sourceFindings(packet) {
   const findings = [];
   const sources = packet.sourceSnapshot?.sources || [];
+  const accessOrder = new Map([
+    ['public', 0],
+    ['internal', 1],
+    ['restricted', 2],
+  ]);
+  const authorityByEvidenceKind = new Map([
+    ['deterministic_check', new Set(['deterministic_validator'])],
+    ['curated_knowledge', new Set(['curated_secondary'])],
+    ['observed_repository_state', new Set(['observed_state'])],
+    ['observed_runtime_state', new Set(['observed_state'])],
+    ['unavailable', new Set(['unavailable'])],
+    ['declared_contract', new Set(['framework_owner', 'package_owner'])],
+  ]);
   addDuplicateFinding(
     findings,
     sources.map(source => source.sourceRef),
@@ -282,6 +301,47 @@ function sourceFindings(packet) {
   );
   for (const [index, source] of sources.entries()) {
     const pointer = `$.sourceSnapshot.sources.${index}`;
+    if (source.sourceRevision !== packet.sourceSnapshot?.commitRef) {
+      findings.push(
+        issue(
+          'source_revision_commit_mismatch',
+          'artifact source revision must equal the source snapshot commit',
+          `${pointer}.sourceRevision`,
+        ),
+      );
+    }
+    const allowedAuthority = authorityByEvidenceKind.get(source.evidenceKind);
+    if (allowedAuthority && !allowedAuthority.has(source.authorityClass)) {
+      findings.push(
+        issue(
+          'source_authority_kind_mismatch',
+          `${source.authorityClass} is incompatible with ${source.evidenceKind}`,
+          `${pointer}.authorityClass`,
+        ),
+      );
+    }
+    if (source.evidenceKind === 'unavailable' && source.freshnessStatus !== 'unavailable') {
+      findings.push(
+        issue(
+          'unavailable_source_claimed_available',
+          'unavailable evidence must retain unavailable freshness',
+          `${pointer}.freshnessStatus`,
+        ),
+      );
+    }
+    if (
+      accessOrder.has(source.sensitivityClass) &&
+      accessOrder.has(source.accessClass) &&
+      accessOrder.get(source.accessClass) < accessOrder.get(source.sensitivityClass)
+    ) {
+      findings.push(
+        issue(
+          'source_access_weakened',
+          'accessClass cannot be less restrictive than sensitivityClass',
+          `${pointer}.accessClass`,
+        ),
+      );
+    }
     if (!existingArtifactRef(source.sourceRef)) {
       findings.push(
         issue(
@@ -701,6 +761,16 @@ function workApplicationFindings(packet, identities) {
     .sort((a, b) => a.ordinal - b.ordinal)
     .entries()) {
     const pointer = `$.workApplications.${index}`;
+    const expectedApplicationDigest = computedApplicationDigest(application);
+    if (application.applicationDigest !== expectedApplicationDigest) {
+      findings.push(
+        issue(
+          'work_application_digest_mismatch',
+          `applicationDigest must equal ${expectedApplicationDigest}`,
+          `${pointer}.applicationDigest`,
+        ),
+      );
+    }
     for (const claimRef of application.sourceClaimRefs || []) {
       if (!acceptedClaims.has(claimRef))
         findings.push(
@@ -764,6 +834,31 @@ function workApplicationFindings(packet, identities) {
         ),
       );
     }
+    const route = application.patternCandidate?.routeDecisionBinding || {};
+    if (route.status === 'validated_external') {
+      if (
+        !route.decisionRef ||
+        !route.decisionDigest ||
+        !route.decisionRevisionRef ||
+        !(route.validationEvidenceRefs || []).length
+      ) {
+        findings.push(
+          issue(
+            'validated_route_without_evidence',
+            'validated_external route binding requires decision identity, digest, revision, and evidence',
+            `${pointer}.patternCandidate.routeDecisionBinding`,
+          ),
+        );
+      }
+    } else if ((application.patternCandidate?.activationEvidenceRefs || []).length) {
+      findings.push(
+        issue(
+          'unvalidated_route_activation_evidence',
+          'research work cannot retain activation evidence before external route validation',
+          `${pointer}.patternCandidate.activationEvidenceRefs`,
+        ),
+      );
+    }
   }
 
   const consumerRefs = applications.flatMap(item => item.modelBackedConsumerRefs || []);
@@ -811,6 +906,9 @@ function workApplicationFindings(packet, identities) {
 function gateAndValidationFindings(packet) {
   const findings = [];
   const gates = packet.gateMatrix || [];
+  const applications = new Map(
+    (packet.workApplications || []).map(application => [application.applicationRef, application]),
+  );
   addDuplicateFinding(
     findings,
     gates.map(gate => gate.gateId),
@@ -831,6 +929,28 @@ function gateAndValidationFindings(packet) {
         '$.gateMatrix',
       ),
     );
+  }
+  for (const [index, gate] of gates.entries()) {
+    const pointer = `$.gateMatrix.${index}`;
+    const application = applications.get(gate.subjectRef);
+    if (!application || application.applicationDigest !== gate.subjectDigest) {
+      findings.push(
+        issue(
+          'gate_subject_mismatch',
+          'gate subject must resolve to an exact work application ref and digest',
+          `${pointer}.subjectRef`,
+        ),
+      );
+    }
+    if (!existingArtifactRef(gate.ownerContractRef)) {
+      findings.push(
+        issue(
+          'gate_owner_contract_missing',
+          `${gate.ownerContractRef} must be a portable existing artifact`,
+          `${pointer}.ownerContractRef`,
+        ),
+      );
+    }
   }
   const authors = new Set(
     [
@@ -889,12 +1009,15 @@ function gateAndValidationFindings(packet) {
 function privacyFindings(packet) {
   const findings = [];
   const prohibitedKeys =
-    /^(promptBody|messages|transcript|privateReasoning|chainOfThought|credential|secret|terminalHandle|runtimeHandle)$/i;
+    /^(promptBody|messages|transcript|rawResponse|privateReasoning|chainOfThought|credential|secret|apiKey|accessToken|refreshToken|sessionId|terminalHandle|runtimeHandle|providerLocator|providerWorkspace|providerEndpoint|queryMode|email|phone|personalData)$/i;
   const prohibitedValues = [
     { id: 'absolute_local_path', pattern: /(?:^|\s)(?:\/Users\/|\/home\/|[A-Za-z]:\\)/ },
     { id: 'file_uri', pattern: /\bfile:\/\//i },
     { id: 'runtime_terminal_handle', pattern: /\bterm_[a-z0-9-]{8,}\b/i },
     { id: 'credential_like_value', pattern: /\b(?:sk|ghp|glpat)-[A-Za-z0-9_-]{8,}\b/ },
+    { id: 'bearer_credential_like_value', pattern: /\bBearer\s+[A-Za-z0-9._~+\/-]{8,}/i },
+    { id: 'aws_credential_like_value', pattern: /\bAKIA[A-Z0-9]{16}\b/ },
+    { id: 'credential_query_parameter', pattern: /[?&](?:access_token|api_key|token)=[^&\s]+/i },
   ];
   function visit(value, pointer) {
     if (Array.isArray(value))
@@ -927,8 +1050,9 @@ function privacyFindings(packet) {
 }
 
 function packetFindings(packet) {
+  const privacy = privacyFindings(packet);
   const findings = schemaFindings(packet, PACKET_SCHEMA, '$');
-  if (findings.length) return findings;
+  if (findings.length) return [...findings, ...privacy];
   findings.push(...catalogFindings(CATALOG));
   const catalogDigest = computedDigest(CATALOG);
   if (packet.catalogBinding?.catalogRef !== CATALOG_REF)
@@ -962,7 +1086,7 @@ function packetFindings(packet) {
   findings.push(...synthesisFindings(packet, assessment));
   findings.push(...workApplicationFindings(packet, assessment));
   findings.push(...gateAndValidationFindings(packet));
-  findings.push(...privacyFindings(packet));
+  findings.push(...privacy);
   const expectedDigest = computedDigest(packet);
   if (packet.integrity?.digest !== expectedDigest)
     findings.push(
@@ -1041,6 +1165,7 @@ module.exports = {
   GATE_IDS,
   catalogFindings,
   computedDigest,
+  computedApplicationDigest,
   computedSourceSnapshotDigest,
   fileDigest,
   packetFindings,

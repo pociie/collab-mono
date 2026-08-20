@@ -40,6 +40,9 @@ Execution consumes, but does not create or accept:
 
 - one accepted six-mode/pre-route workflow candidate or one validated
   `dynamic-loop-blueprint/v1` reference and digest;
+- the claim-bundle ref and digest; when the candidate derives from architecture
+  research, an optional complete packet, application, projection, accepted
+  claim, route revision, candidate, and research-join provenance binding;
 - the effective execution envelope, objective and phase revision;
 - resolved assignments, exact output refs, ownership/read/write/resource
   claims, and a separate integration owner;
@@ -56,6 +59,11 @@ Execution consumes, but does not create or accept:
 Missing or conflicting facts remain explicit and return the record to
 pre-route resolution. Neither `input_accepted`, terminal presence, nor a
 `worker_done` signal satisfies a later lifecycle state.
+
+Research provenance is additive for non-research workflows. When present, it
+must bind the same candidate ref and digest as the execution input and may be
+used only with an accepted pre-route candidate. Its presence still grants no
+route, activation, validation, acceptance, delivery, or settlement effect.
 
 ## Owned Execution Seam
 

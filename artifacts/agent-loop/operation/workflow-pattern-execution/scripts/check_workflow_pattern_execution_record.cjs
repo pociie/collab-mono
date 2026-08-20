@@ -256,6 +256,40 @@ function promptFindings(record) {
   return findings;
 }
 
+function researchProvenanceFindings(record) {
+  const findings = [];
+  const provenance = record.input?.researchProvenance;
+  if (!provenance) return findings;
+  if (provenance.workflowCandidateRef !== record.input?.candidateRef) {
+    findings.push(
+      issue(
+        'research_candidate_ref_mismatch',
+        'research provenance must bind the exact workflow input candidate ref',
+        '$.input.researchProvenance.workflowCandidateRef',
+      ),
+    );
+  }
+  if (provenance.workflowCandidateDigest !== record.input?.candidateDigest) {
+    findings.push(
+      issue(
+        'research_candidate_digest_mismatch',
+        'research provenance must bind the exact workflow input candidate digest',
+        '$.input.researchProvenance.workflowCandidateDigest',
+      ),
+    );
+  }
+  if (record.input?.intakeKind !== 'accepted_pre_route_candidate') {
+    findings.push(
+      issue(
+        'research_provenance_wrong_intake_kind',
+        'research provenance is compatible only with an accepted pre-route candidate',
+        '$.input.intakeKind',
+      ),
+    );
+  }
+  return findings;
+}
+
 function fanOutFindings(pattern) {
   const findings = [];
   const lanes = Array.isArray(pattern.lanes) ? pattern.lanes : [];
@@ -1224,7 +1258,12 @@ function lifecycleFindings(record) {
 }
 
 function semanticFindings(record) {
-  const findings = [...catalogFindings(), ...promptFindings(record), ...waveFindings(record)];
+  const findings = [
+    ...catalogFindings(),
+    ...promptFindings(record),
+    ...researchProvenanceFindings(record),
+    ...waveFindings(record),
+  ];
   const pattern = record.pattern || {};
   const patternId = pattern.patternId;
   if (!CANONICAL_PATTERNS.includes(patternId)) {

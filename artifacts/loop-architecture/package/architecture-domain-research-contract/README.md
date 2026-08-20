@@ -35,16 +35,32 @@ architecture-domain-research-contract/
   README.md
   schemas/
     architecture-domain-catalog.schema.json
+    architecture-domain-coverage-index.schema.json
+    architecture-domain-evaluation-corpus.schema.json
     architecture-domain-research-packet.schema.json
+    architecture-domain-workflow-projection.schema.json
   vocabularies/
     architecture-domain-catalog.json
+    architecture-domain-coverage-index.json
   examples/
     artifact-architecture-research-packet.example.json
+    architecture-domain-evaluation-corpus.example.json
+    artifact-domain-workflow-projection.example.json
   references/
     current-artifact-architecture-domain-research.md
+    architecture-domain-quality-improvement-plan.md
+    architecture-domain-quality-review.md
   scripts/
+    check_architecture_domain_coverage.cjs
+    check_architecture_domain_evaluation.cjs
+    check_architecture_domain_research_fitness.cjs
+    test_check_architecture_domain_coverage.cjs
+    test_check_architecture_domain_evaluation.cjs
+    test_check_architecture_domain_research_fitness.cjs
     check_architecture_domain_research.cjs
+    check_architecture_domain_workflow_projection.cjs
     test_check_architecture_domain_research.cjs
+    test_check_architecture_domain_workflow_projection.cjs
 ```
 
 ## Contract Layers
@@ -54,12 +70,19 @@ The package keeps four records or decisions distinct:
 1. the domain catalog owns stable domain identities, research objectives,
    evidence kinds, artifact classes, trait dimensions, candidate workflow
    patterns, and cross-domain edges;
-2. a research packet binds one objective revision, exact source snapshot,
+2. the coverage index projects every unique portable artifact entry in the
+   loop-artifact registry to exactly one primary domain while preserving
+   secondary domains, responsibility owner, applicable traits, and limitations;
+3. a research packet binds one objective revision, exact source snapshot,
    selected domain assessments, findings, unknowns, conflicts, trait
    assessments, and lossless synthesis;
-3. work applications translate accepted claims into bounded candidate work,
-   but remain pre-execution and report-only; and
-4. the existing workflow-pattern execution record owns actual activation,
+4. work applications translate accepted claims into bounded candidate work,
+   but remain pre-execution and report-only;
+5. a workflow projection binds the checked packet, application, accepted
+   claims, route state, runtime requirements, and existing workflow candidate;
+6. an evaluation corpus covers every domain and required adversarial family
+   with a deterministic non-compensatory oracle; and
+7. the existing workflow-pattern execution record owns actual activation,
    waves, handoffs, completion, validation, delivery handoff, and settlement.
 
 ## Guaranteed And Discovered Evidence
@@ -159,6 +182,7 @@ The checker verifies:
 - validator separation from assessment, synthesis, and work owners;
 - limited validation when unknown or material conflict remains; and
 - absence of tracked prompt bodies, private reasoning, transcripts,
+  raw provider responses, provider-private locators, personal data,
   credential-like values, absolute local paths, or runtime terminal handles.
 
 The checker does not prove semantic truth, source applicability, research
@@ -216,14 +240,20 @@ node artifacts/loop-architecture/package/architecture-domain-research-contract/s
 
 node --test \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_research.cjs
+
+node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_research_fitness.cjs \
+  --pretty
+
+node --test \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_*.cjs
 ```
 
-The fixtures cover valid catalog and packet behavior plus stale catalog and
-source digests, missing evidence kinds, unknown domains and objectives,
-unbound evidence, inapplicable traits, lossy synthesis, invalid cross-domain
-links, work from rejected claims, dependency cycles, pattern contradiction,
-prompt-binding gaps, gate collapse, self-validation, unqualified acceptance,
-unsafe local paths, prohibited prompt retention, and integrity drift.
+The fitness entrypoint composes catalog, exact registry coverage, research
+packet, workflow projection, and evaluation-corpus checks. It remains
+report-only and grants no execution or acceptance effect. The fixtures cover
+all fourteen domains plus stale or missing evidence, conflict, route drift,
+capability absence, correlation gaps, metamorphic equivalence, privacy attack,
+unsafe retention, and integrity drift.
 
 ## Governance Fitness
 
@@ -246,6 +276,8 @@ unsafe local paths, prohibited prompt retention, and integrity drift.
 ## Guaranteed Local References
 
 - [Current artifact architecture domain research](references/current-artifact-architecture-domain-research.md)
+- [Architecture domain quality improvement plan](references/architecture-domain-quality-improvement-plan.md)
+- [Architecture domain quality review](references/architecture-domain-quality-review.md)
 - [Pre-Route Workflow Resolution](../../core/pre-route-workflow-resolution.md)
 - [Engineering Decision Rubric Contract](../engineering-decision-rubric-contract/README.md)
 - [Knowledge Context Contract](../knowledge-context-contract/README.md)

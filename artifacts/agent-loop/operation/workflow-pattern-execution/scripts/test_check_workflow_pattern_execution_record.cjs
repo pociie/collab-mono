@@ -395,6 +395,57 @@ test('valid repeatable fan-out/fan-in example is accepted', () => {
   assert.deepEqual(checkRecord(loadJson(EXAMPLE)), []);
 });
 
+test('complete optional research provenance is accepted', () => {
+  const record = clone(loadJson(EXAMPLE));
+  record.input.researchProvenance = {
+    researchPacketRef: 'research-packet:artifact-domain:r1',
+    researchPacketDigest: `sha256:${'1'.repeat(64)}`,
+    workApplicationRef: 'work-application:artifact-domain:r1',
+    workApplicationDigest: `sha256:${'2'.repeat(64)}`,
+    workflowProjectionRef: 'workflow-projection:artifact-domain:r1',
+    workflowProjectionDigest: `sha256:${'3'.repeat(64)}`,
+    workflowCandidateRef: record.input.candidateRef,
+    workflowCandidateDigest: record.input.candidateDigest,
+    acceptedClaimRefs: ['claim:artifact-domain:r1'],
+    routeDecisionRef: 'route-decision:artifact-domain:r1',
+    routeDecisionDigest: `sha256:${'4'.repeat(64)}`,
+    routeDecisionRevisionRef: 'route-revision:artifact-domain:r1',
+    researchJoinRef: 'join:research-workflow:r1',
+  };
+  redigest(record);
+  assert.deepEqual(checkRecord(record), []);
+});
+
+test('research provenance candidate mismatch is rejected', () => {
+  const record = clone(loadJson(EXAMPLE));
+  record.input.researchProvenance = {
+    researchPacketRef: 'research-packet:artifact-domain:r1',
+    researchPacketDigest: `sha256:${'1'.repeat(64)}`,
+    workApplicationRef: 'work-application:artifact-domain:r1',
+    workApplicationDigest: `sha256:${'2'.repeat(64)}`,
+    workflowProjectionRef: 'workflow-projection:artifact-domain:r1',
+    workflowProjectionDigest: `sha256:${'3'.repeat(64)}`,
+    workflowCandidateRef: 'workflow-candidate:mismatch',
+    workflowCandidateDigest: `sha256:${'a'.repeat(64)}`,
+    acceptedClaimRefs: ['claim:artifact-domain:r1'],
+    routeDecisionRef: 'route-decision:artifact-domain:r1',
+    routeDecisionDigest: `sha256:${'4'.repeat(64)}`,
+    routeDecisionRevisionRef: 'route-revision:artifact-domain:r1',
+    researchJoinRef: 'join:research-workflow:r1',
+  };
+  redigest(record);
+  const findings = ids(record);
+  assert(findings.includes('research_candidate_ref_mismatch'));
+  assert(findings.includes('research_candidate_digest_mismatch'));
+});
+
+test('partial research provenance is rejected by the closed schema', () => {
+  const record = clone(loadJson(EXAMPLE));
+  record.input.researchProvenance = { researchPacketRef: 'research-packet:partial' };
+  redigest(record);
+  assert(ids(record).includes('schema'));
+});
+
 test('closed catalog matches all six canonical pattern ids', () => {
   const vocabularyPatterns = loadJson(VOCABULARY)
     .patterns.map(pattern => pattern.id)
