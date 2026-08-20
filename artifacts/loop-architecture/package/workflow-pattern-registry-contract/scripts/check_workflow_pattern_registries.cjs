@@ -166,6 +166,7 @@ function semanticFindings(records) {
   for (const duplicate of duplicates(strategies.map(item => item.strategyId)))
     findings.push(issue('duplicate_strategy', duplicate, '$.strategies'));
   const strategyIds = new Set(strategies.map(item => item.strategyId));
+  const strategyById = new Map(strategies.map(item => [item.strategyId, item]));
   for (const [index, strategy] of strategies.entries()) {
     if (!strategy.strategyId.startsWith(`strategy.${strategy.namespace}.`))
       findings.push(
@@ -191,11 +192,42 @@ function semanticFindings(records) {
           `$.strategies.${index}.preservesInvariants`,
         ),
       );
-    for (const fallback of strategy.fallback?.strategyIds || [])
-      if (!strategyIds.has(fallback))
+    const fallbackRoutes = strategy.fallback?.routes || [];
+    if (
+      (strategy.fallback?.when === 'never' && fallbackRoutes.length) ||
+      (strategy.fallback?.when === 'before_activation_only' && !fallbackRoutes.length)
+    )
+      findings.push(
+        issue(
+          'strategy_fallback_when_mismatch',
+          `${strategy.strategyId}:${strategy.fallback?.when}`,
+          `$.strategies.${index}.fallback`,
+        ),
+      );
+    for (const [routeIndex, fallback] of fallbackRoutes.entries()) {
+      const target = strategyById.get(fallback.strategyId);
+      if (!strategyIds.has(fallback.strategyId))
         findings.push(
-          issue('unknown_strategy_fallback', fallback, `$.strategies.${index}.fallback`),
+          issue(
+            'unknown_strategy_fallback',
+            fallback.strategyId,
+            `$.strategies.${index}.fallback.routes.${routeIndex}`,
+          ),
         );
+      const incompatibleKernelIds = (fallback.kernelIds || []).filter(
+        kernelId =>
+          !strategy.supportedKernelIds.includes(kernelId) ||
+          !target?.supportedKernelIds.includes(kernelId),
+      );
+      if (incompatibleKernelIds.length)
+        findings.push(
+          issue(
+            'strategy_fallback_kernel_mismatch',
+            `${fallback.strategyId}:${incompatibleKernelIds.join(', ')}`,
+            `$.strategies.${index}.fallback.routes.${routeIndex}.kernelIds`,
+          ),
+        );
+    }
     for (const field of ['capabilitySchemaRef', 'evidenceSchemaRef']) {
       try {
         if (!resolveSchemaRef(strategy[field])) throw new Error(strategy[field]);
@@ -213,6 +245,27 @@ function semanticFindings(records) {
           `$.strategies.${index}.canonicalExampleRef`,
         ),
       );
+  }
+  for (const kernelId of kernelIds) {
+    const visiting = new Set();
+    const visited = new Set();
+    const visit = strategyId => {
+      if (visiting.has(strategyId)) return true;
+      if (visited.has(strategyId)) return false;
+      visiting.add(strategyId);
+      const strategy = strategyById.get(strategyId);
+      const cyclic = (strategy?.fallback?.routes || [])
+        .filter(route => route.kernelIds.includes(kernelId) && strategyById.has(route.strategyId))
+        .some(route => visit(route.strategyId));
+      visiting.delete(strategyId);
+      visited.add(strategyId);
+      return cyclic;
+    };
+    for (const strategyId of strategyIds)
+      if (visit(strategyId)) {
+        findings.push(issue('strategy_fallback_cycle', kernelId, '$.strategies'));
+        break;
+      }
   }
   const profiles = records.responsibilities.profiles || [];
   for (const duplicate of duplicates(profiles.map(item => item.profileId)))

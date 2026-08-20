@@ -375,10 +375,17 @@ function generatedViews(catalog) {
     '',
     '| Strategy | Surface category | Supported canonical kernels | Fallback | Example |',
     '| --- | --- | --- | --- | --- |',
-    ...strategies.map(
-      item =>
-        `| \`${item.strategyId}\` | \`${item.executionSurfaceCategory}\` | ${item.supportedKernelIds.map(id => `\`${id}\``).join(', ')} | ${item.fallback.strategyIds.length ? item.fallback.strategyIds.map(id => `\`${id}\``).join(', ') : 'none'} | ${markdownLink(VIEW_REFS.strategy, item.canonicalExampleRef, 'example')} |`,
-    ),
+    ...strategies.map(item => {
+      const fallback = item.fallback.routes.length
+        ? item.fallback.routes
+            .map(
+              route =>
+                `\`${route.strategyId}\` (${route.kernelIds.map(id => `\`${id}\``).join(', ')})`,
+            )
+            .join('; ')
+        : 'none';
+      return `| \`${item.strategyId}\` | \`${item.executionSurfaceCategory}\` | ${item.supportedKernelIds.map(id => `\`${id}\``).join(', ')} | ${fallback} | ${markdownLink(VIEW_REFS.strategy, item.canonicalExampleRef, 'example')} |`;
+    }),
     '',
     '## Registered Context Extensions',
     '',

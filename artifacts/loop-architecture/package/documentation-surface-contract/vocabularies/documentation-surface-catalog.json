@@ -13,7 +13,7 @@
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
     "kernelRegistryDigest": "sha256:0702c2703a58fb72546a3e5d4f07cb4c821d34ea379f1964eef694632a11cc4e",
     "strategyRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
-    "strategyRegistryDigest": "sha256:aa1270fe4a4fd78a3ca4b6dc69433698dbe5b003104452d3ced821565d2ce6b6",
+    "strategyRegistryDigest": "sha256:f54546bee1c4751bf109b42dda18b3680358d1d1bf1489717ec6ea199403ada8",
     "deliveryRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
     "deliveryRegistryDigest": "sha256:5c2a8a0bf7894fadb100c7bd9ed6938523ac0ff633c20edf0f627fd1a3f2b8eb"
   },
@@ -1651,6 +1651,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:b8b3e1ac09f5e14c89aa884007d87d2804778d8f2bbef94b16cf8120f5922b8d"
+    "digest": "sha256:42265c3c268451916cda85102a4be4c7562af9e0465c62e3a5f1f265669f1705"
   }
 }

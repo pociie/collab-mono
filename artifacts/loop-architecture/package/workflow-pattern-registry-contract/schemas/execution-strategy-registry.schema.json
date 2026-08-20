@@ -69,12 +69,20 @@
         "fallback": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["strategyIds", "when"],
+          "required": ["routes", "when"],
           "properties": {
-            "strategyIds": {
+            "routes": {
               "type": "array",
               "uniqueItems": true,
-              "items": { "type": "string", "minLength": 1 }
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["strategyId", "kernelIds"],
+                "properties": {
+                  "strategyId": { "type": "string", "minLength": 1 },
+                  "kernelIds": { "$ref": "#/$defs/strings" }
+                }
+              }
             },
             "when": { "enum": ["before_activation_only", "never"] }
           }

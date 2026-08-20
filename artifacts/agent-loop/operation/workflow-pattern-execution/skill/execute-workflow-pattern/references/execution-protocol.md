@@ -18,7 +18,10 @@ Resolve the closed canonical kernel descriptor from the kernel registry. Resolve
 its responsibility slots through a registered, dynamic, or third-party profile
 without editing the kernel. Resolve a separately namespaced execution strategy
 whose surface, supported kernels, capability/evidence schemas, budgets, and
-fallback are compatible. Provider or runtime identity is strategy metadata and
+fallback are compatible. Each fallback route names its applicable kernels;
+both strategies must support every named kernel, and the per-kernel fallback
+graph must be acyclic. A fallback cannot silently serialize or downgrade an
+unsupported architecture. Provider or runtime identity is strategy metadata and
 must never become a pattern.
 
 Use generic execution units and handoffs in v2. A deterministic local strategy

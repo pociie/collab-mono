@@ -60,6 +60,10 @@ owns v2 record validation; runtimes own actual capabilities and effects.
   may make accounting complete. `classificationStates` supplies the closed
   classification vocabulary only when `classified` is one of those required
   categories; it does not independently make a classification complete.
+- Model strategy fallback as ordered, kernel-scoped routes. Every route kernel
+  must be supported by both source and target strategies, `never` has no
+  routes, and the per-kernel fallback graph must be acyclic. Registration never
+  implies that an unsupported kernel may be serialized or silently downgraded.
 - Resolve registered and third-party responsibility profiles to the exact
   registry source kind, kernel, slot set, and assignees without editing a
   kernel descriptor. Reject duplicate slot bindings. Dynamic profiles remain

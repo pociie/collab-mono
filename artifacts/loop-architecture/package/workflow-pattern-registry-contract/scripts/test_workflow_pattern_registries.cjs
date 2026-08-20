@@ -49,6 +49,40 @@ test('strategy invariant weakening fails closed', () => {
   value.strategies.strategies[0].preservesInvariants.pop();
   assert.ok(ids(value).includes('strategy_invariant_weakening'));
 });
+test('strategy fallback routes are kernel-compatible and acyclic', () => {
+  const incompatible = clone();
+  incompatible.strategies.strategies[1].fallback.routes[0].kernelIds.push('supervisor');
+  assert.ok(ids(incompatible).includes('strategy_fallback_kernel_mismatch'));
+
+  const selfCycle = clone();
+  selfCycle.strategies.strategies[0].fallback = {
+    routes: [
+      {
+        strategyId: selfCycle.strategies.strategies[0].strategyId,
+        kernelIds: ['pipeline'],
+      },
+    ],
+    when: 'before_activation_only',
+  };
+  assert.ok(ids(selfCycle).includes('strategy_fallback_cycle'));
+
+  const pairCycle = clone();
+  pairCycle.strategies.strategies[0].fallback = {
+    routes: [
+      {
+        strategyId: pairCycle.strategies.strategies[1].strategyId,
+        kernelIds: ['pipeline'],
+      },
+    ],
+    when: 'before_activation_only',
+  };
+  assert.ok(ids(pairCycle).includes('strategy_fallback_cycle'));
+});
+test('strategy fallback when and route presence agree', () => {
+  const value = clone();
+  value.strategies.strategies[0].fallback.when = 'before_activation_only';
+  assert.ok(ids(value).includes('strategy_fallback_when_mismatch'));
+});
 test('adapter invariant weakening fails closed', () => {
   const value = clone();
   value.delivery.adapters.at(-1).preservesInvariants.pop();

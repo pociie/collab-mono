@@ -22,7 +22,7 @@
       "capabilitySchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/strategy-capabilities.schema.json#/$defs/local_coordinator",
       "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
       "budgets": { "maxExecutionUnits": 16, "maxConcurrentUnits": 1, "maxRetries": 2 },
-      "fallback": { "strategyIds": [], "when": "never" },
+      "fallback": { "routes": [], "when": "never" },
       "preservesInvariants": [
         "authority_non_effect",
         "selection_precedes_activation",
@@ -52,7 +52,12 @@
       "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/codex_subagent",
       "budgets": { "maxExecutionUnits": 32, "maxConcurrentUnits": 8, "maxRetries": 2 },
       "fallback": {
-        "strategyIds": ["strategy.local.coordinator/v1"],
+        "routes": [
+          {
+            "strategyId": "strategy.local.coordinator/v1",
+            "kernelIds": ["pipeline", "expert_pool", "generator_validator"]
+          }
+        ],
         "when": "before_activation_only"
       },
       "preservesInvariants": [
@@ -84,7 +89,12 @@
       "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
       "budgets": { "maxExecutionUnits": 64, "maxConcurrentUnits": 16, "maxRetries": 2 },
       "fallback": {
-        "strategyIds": ["strategy.local.coordinator/v1"],
+        "routes": [
+          {
+            "strategyId": "strategy.local.coordinator/v1",
+            "kernelIds": ["pipeline", "expert_pool", "generator_validator"]
+          }
+        ],
         "when": "before_activation_only"
       },
       "preservesInvariants": [
