@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-corpus-projection.schema.json",
+  "title": "Knowledge corpus projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "projectionId",
+    "catalog",
+    "admissionPolicyRef",
+    "items",
+    "excludedSourceRefs",
+    "providerNeutral",
+    "integrity",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-corpus-projection/v1" },
+    "projectionId": { "type": "string", "minLength": 1 },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogId", "catalogDigest"],
+      "properties": {
+        "catalogId": { "type": "string", "minLength": 1 },
+        "catalogDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "admissionPolicyRef": { "type": "string", "minLength": 1 },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "sourceId",
+          "sourceDigest",
+          "outputDigest",
+          "transformation",
+          "accessClass",
+          "accessPolicyRef",
+          "deletionDisposition"
+        ],
+        "properties": {
+          "itemId": { "type": "string", "minLength": 1 },
+          "sourceId": { "type": "string", "minLength": 1 },
+          "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "outputDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "transformation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["methodRef", "toolRevision", "lossy", "assumptions", "limitations"],
+            "properties": {
+              "methodRef": { "type": "string", "minLength": 1 },
+              "toolRevision": { "type": "string", "minLength": 1 },
+              "lossy": { "type": "boolean" },
+              "assumptions": { "type": "array", "items": { "type": "string" } },
+              "limitations": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "accessClass": { "enum": ["public", "internal", "restricted"] },
+          "accessPolicyRef": { "type": "string", "minLength": 1 },
+          "deletionDisposition": { "enum": ["retain", "tombstone", "exclude", "rebuild_required"] }
+        }
+      }
+    },
+    "excludedSourceRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "providerNeutral": { "const": true },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectionDigest"],
+      "properties": { "projectionDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

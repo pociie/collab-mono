@@ -100,6 +100,10 @@ artifacts/loop-architecture/
     context-documentation-governance.md
     github-work-item-contract/
     knowledge-context-contract/
+    knowledge-store-projection-contract/
+    knowledge-context-assessment-contract/
+    knowledge-offline-gate-evaluation-contract/
+    agent-knowledge-consumption-contract/
     instruction-execution-admission-contract/
     ai-execution-mode-transition-contract/
     work-objective-change-contract/
@@ -119,6 +123,7 @@ artifacts/loop-architecture/
     loop-start.md
     context-selection.md
     knowledge-discovery.md
+    knowledge-context-assessment.md
     knowledge-change-publication.md
     package-review.md
     plan-readiness-review.md
@@ -325,62 +330,74 @@ For creating or reviewing a context-specific loop package:
 10. [Knowledge Context Contract](./package/knowledge-context-contract/README.md)
     when a context needs a provider-neutral query, catalog snapshot, bounded
     selected knowledge packet, or optimistic knowledge change set.
-11. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+11. [Knowledge Store Projection Contract](./package/knowledge-store-projection-contract/README.md)
+    when canonical source catalogs must be separated from disposable corpus
+    projections and synchronization observations.
+12. [Knowledge Context Assessment Contract](./package/knowledge-context-assessment-contract/README.md)
+    when an exact Projection and Execution Context must be assessed against a
+    declared need without leaking provider mechanism into domain language.
+13. [Knowledge Offline Gate Evaluation Contract](./package/knowledge-offline-gate-evaluation-contract/README.md)
+    when retrieval and semantic-gate rules need deterministic, synthetic,
+    non-runtime regression evidence.
+14. [Agent Knowledge Consumption Contract](./package/agent-knowledge-consumption-contract/README.md)
+    when availability, discovery, retrieval, selection, delivery, application,
+    and separate acceptance must be evidenced as distinct consumer states.
+15. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
     and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
     phase needs versioned selection, pricing, usage, and outcome fields.
-12. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
+16. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
     must agree before completion. Use v2 when transport acceptance, worker-side
     Task acknowledgement, `worker_done`, Dispatch closure, terminal state, and
     release/disposition must be proven independently.
-13. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+17. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
-14. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+18. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
-15. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+19. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
     when a package needs provider-honest availability metadata, content-free
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
     persistence, decryption, or production use.
-16. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+20. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
-17. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
+21. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
     when a context needs a provider-neutral issue graph snapshot, dependency
     validation, state reconciliation, or bounded issue template.
-18. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+22. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
-19. [Harness PreHook/PostHook Contract](./package/harness-engineering/references/harness-pre-post-hook-contract.md)
+23. [Harness PreHook/PostHook Contract](./package/harness-engineering/references/harness-pre-post-hook-contract.md)
     when a repeatable protocol must be bound before or after a named lifecycle
     boundary with explicit timing, ordering, failure, side-effect, authority,
     idempotency, and receipt semantics.
-20. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+24. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
-21. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+25. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
     across affected assignments before dependent fan-in.
-22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+26. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model, and when an
     ambient notice or exact-recipient instruction/lifecycle effect needs a
     portable `external-tool-operation-binding/v1`.
-23. [Operational Observability Contract](./package/operational-observability-contract/README.md)
+27. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.
-24. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
+28. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
     when an instruction must be cross-checked against its exact mode catalog,
     intake decision, Task Root/worktree/Git observation, phase state, authority,
     completion, retained-resource scope, and settlement evidence without
     creating runtime authority. Version 2 composes the exact orchestration
     capability probe and runtime-convergence report; it does not duplicate or
     mutate their lifecycle facts.
-25. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
+29. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
     when a selected operating shape changes and the current revision,
     canonical primary-ladder path or session branch, guards, effect boundary,
     and observed state must remain distinct without deployment semantics.

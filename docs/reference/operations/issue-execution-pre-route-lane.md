@@ -11,6 +11,7 @@
 - Last reviewed: `2026-08-12`
 - Review cadence: `90 days or on issue-worktree loop contract change`
 - Content revision: `issue-execution-intake/v2 with bounded-lane-plan/v1`
+- Projection profile ref: `projection:issue-execution-pre-route-lane/current`
 
 ## Summary
 
@@ -32,6 +33,18 @@ writer Task is dispatched. Issue planning and issue execution remain separate:
 publishing or labeling an issue never opens a writer lane. Runtime facts remain
 in `.collab/memory/**`; this page preserves only the reusable project source
 map and decision procedure.
+
+## Projection Binding
+
+- Projection kind: `knowledge-projection/v1`
+- Profile: `projection:issue-execution-pre-route-lane/current`
+- Consumer/use: `issue orchestration coordinator preparing one pre-route decision`
+- Source snapshot: `the exact owner and curated sources listed below`
+- Integrity: `bind the page, intake schema, loop, and selected knowledge revisions`
+- Authority effect: `none`
+
+The Projection preserves excluded knowledge, missing facts, conflicts, and
+freshness. Runtime/provider metadata remains in the local execution envelope.
 
 ## Knowledge Claims
 
@@ -70,6 +83,16 @@ map and decision procedure.
 - Verified by: `issue orchestration contract reviewer`
 - Method: `source-map review, schema/checker regression, loop/link/knowledge fitness`
 - Residual uncertainty: `runtime persistence of intake records remains an adapter responsibility`
+
+## Execution-context Boundary
+
+Portable context contains the issue objective, selected/excluded knowledge and
+digests, exact plan and loop references, capability requirements, readiness
+decision, limitations, unknowns, and stop conditions. Raw issue-private data,
+prompts, transcripts, credentials, absolute paths, runtime handles, worktree
+selectors, and provider receipts stay in the private execution envelope.
+Availability or retrieval does not grant dispatch, phase, tool, or acceptance
+authority.
 
 ## Relationships
 

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "knowledge-context-assessment-vocabulary/v1",
+  "recordKinds": ["knowledge-context-assessment/v1"],
+  "retrievalStatuses": [
+    "candidates_found",
+    "no_match",
+    "unavailable",
+    "denied",
+    "invalid_response",
+    "stale_corpus",
+    "partial_result"
+  ],
+  "coverageStatuses": ["covered", "partial", "missing", "blocked"],
+  "assessmentStatuses": ["sufficient", "insufficient", "blocked", "unknown"],
+  "recommendations": ["continue", "request_context", "stop"],
+  "assuranceDecisions": ["accepted", "accepted_with_limitations", "quarantine"],
+  "authorityEffects": ["none"]
+}

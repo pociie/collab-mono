@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab-mono.local/schemas/agent-knowledge-consumption-receipt.schema.json",
+  "title": "Agent Knowledge Consumption Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "receiptId",
+    "consumerRef",
+    "objectiveRef",
+    "channel",
+    "sourceNamespace",
+    "sourceRef",
+    "sourceDigest",
+    "disclosure",
+    "consumptionState",
+    "evidenceRefs",
+    "omissions",
+    "freshness",
+    "limitations",
+    "portable",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agent-knowledge-consumption-receipt/v1" },
+    "receiptId": { "type": "string", "pattern": "^knowledge-consumption:" },
+    "consumerRef": { "type": "string", "minLength": 1 },
+    "objectiveRef": { "type": "string", "minLength": 1 },
+    "channel": {
+      "enum": [
+        "instruction",
+        "owner_source",
+        "reusable_store",
+        "contextual_reference",
+        "selected_plan",
+        "local_input",
+        "runtime_memory",
+        "derived_corpus"
+      ]
+    },
+    "sourceNamespace": { "type": "string", "minLength": 1 },
+    "sourceRef": { "type": "string", "minLength": 1 },
+    "sourceDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "disclosure": {
+      "enum": ["source_ref_only", "sanitized_projection", "full_content"]
+    },
+    "planPurpose": {
+      "enum": ["selected_current", "historical_analysis", "not_applicable"]
+    },
+    "projectionBinding": { "$ref": "#/$defs/binding" },
+    "executionContextBinding": { "$ref": "#/$defs/binding" },
+    "corpusProjectionBinding": { "$ref": "#/$defs/binding" },
+    "workspaceMemoryBinding": { "$ref": "#/$defs/workspaceMemoryBinding" },
+    "acceptanceBinding": { "$ref": "#/$defs/acceptanceBinding" },
+    "consumptionState": {
+      "enum": [
+        "available",
+        "discovered",
+        "retrieved",
+        "selected",
+        "delivered",
+        "applied",
+        "accepted"
+      ]
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "omissions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "observedAt"],
+      "properties": {
+        "status": { "enum": ["current", "stale", "unknown"] },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "portable": { "const": true },
+    "authorityEffect": { "const": "none" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["consumptionState"],
+        "properties": { "consumptionState": { "const": "accepted" } }
+      },
+      "then": { "required": ["acceptanceBinding"] }
+    },
+    {
+      "if": {
+        "required": ["channel"],
+        "properties": { "channel": { "const": "runtime_memory" } }
+      },
+      "then": {
+        "required": ["projectionBinding", "workspaceMemoryBinding"],
+        "properties": {
+          "sourceNamespace": {
+            "type": "string",
+            "pattern": "^workspace-memory:[A-Za-z0-9._-]+$"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordRef", "digest"],
+      "properties": {
+        "recordRef": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
+    "workspaceMemoryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceNamespace", "projectionRef", "projectionDigest"],
+      "properties": {
+        "sourceNamespace": {
+          "type": "string",
+          "pattern": "^workspace-memory:[A-Za-z0-9._-]+$"
+        },
+        "projectionRef": { "type": "string", "minLength": 1 },
+        "projectionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "acceptanceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRef",
+        "subjectDigest",
+        "decisionRef",
+        "decisionDigest",
+        "deciderRef",
+        "eligibilitySourceRef",
+        "authorityPolicyRef",
+        "authorityPolicyDigest"
+      ],
+      "properties": {
+        "subjectRef": { "type": "string", "minLength": 1 },
+        "subjectDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "decisionRef": { "type": "string", "minLength": 1 },
+        "decisionDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "deciderRef": { "type": "string", "minLength": 1 },
+        "eligibilitySourceRef": { "type": "string", "minLength": 1 },
+        "authorityPolicyRef": { "type": "string", "minLength": 1 },
+        "authorityPolicyDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

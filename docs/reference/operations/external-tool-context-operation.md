@@ -165,7 +165,8 @@ request the Orca product source merely to continue ordinary consumer use.
 
 ## Verification And Evaluation
 
-The composition is accepted with limitations for consumer operation. Validate
+The composition requires revision for consumer operation because no eligible
+distinct reviewer acceptance is bound to this exact page revision. Validate
 each machine record with `check_external_tool_context.py`, then perform a live
 preflight for the chosen surfaces. Evaluate:
 
@@ -179,6 +180,13 @@ preflight for the chosen surfaces. Evaluate:
 
 Feedback becomes a knowledge observation/change request, contract correction,
 or owner-document update. It does not retroactively grant an effect.
+
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `unsupported inherited self-attestation only; exact-candidate independent review is unbound`
+- Method: `machine-record checks, bounded live preflight requirements, source/version review, and privacy boundary review`
+- Residual uncertainty: `provider capabilities require a current live preflight, and this heading migration does not independently re-accept the exact page candidate`
 
 ## Execution-context Boundary
 

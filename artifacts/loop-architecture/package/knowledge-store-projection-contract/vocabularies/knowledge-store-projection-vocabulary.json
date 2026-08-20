@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "knowledge-store-projection-vocabulary/v1",
+  "recordKinds": [
+    "knowledge-source-catalog/v1",
+    "knowledge-corpus-projection/v1",
+    "knowledge-corpus-sync-observation/v1"
+  ],
+  "sourceClasses": [
+    "owner_source",
+    "reusable_knowledge",
+    "project_projection",
+    "historical_plan",
+    "generated_artifact",
+    "runtime_private"
+  ],
+  "storeRoles": ["owner_source", "reusable_store", "contextual_reference"],
+  "purposes": ["current_context", "historical_analysis", "fixture_evaluation"],
+  "admissionDispositions": ["admitted", "excluded", "quarantined"],
+  "freshnessStates": ["current", "stale", "unknown"],
+  "synchronizationStates": ["current", "stale", "unknown", "rebuild_required"],
+  "recommendations": ["use_current_projection", "rebuild_projection", "reclassify_sources", "stop"],
+  "authorityEffects": ["none"]
+}

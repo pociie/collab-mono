@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "content-addressed-review-subject/v1",
+  "candidateId": "project-knowledge-operation/non-runtime-candidate-v2",
+  "baseCommit": "3654f42ee903f703cd3b08aa76855ce5a88cd6c9",
+  "subjectFileCount": 74,
+  "manifestPath": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256",
+  "manifestSha256": "5aef22d1f82d67756bc95bcdc5b2d364bbedc3e739f04da6e0aa981e4156c4dd",
+  "authorityEffect": "none",
+  "runtimeIncluded": false,
+  "reviewResultsIncluded": false,
+  "reviewDecision": "revise",
+  "reviewRunId": "run_b3910c24007e",
+  "reviewResultPath": "docs/report/project-knowledge-operation/independent-review-results-v2.md",
+  "predecessorCandidateId": "project-knowledge-operation/non-runtime-candidate-v1",
+  "predecessorDecision": "revise",
+  "createdAt": "2026-08-20T22:01:14+09:00"
+}

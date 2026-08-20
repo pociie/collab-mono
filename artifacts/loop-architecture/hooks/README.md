@@ -24,67 +24,69 @@ Use this order unless the latest user request narrows the work:
 2. [Context Selection](./context-selection.md)
 3. [Knowledge Discovery](./knowledge-discovery.md) when reusable knowledge may
    inform context selection, issue/plan synthesis, or material source work.
-4. [Package Review](./package-review.md)
-5. [Plan Readiness Review](./plan-readiness-review.md) before an expensive or
+4. [Knowledge Context Assessment](./knowledge-context-assessment.md) after
+   Projection and Execution Context validation and before material use.
+5. [Package Review](./package-review.md)
+6. [Plan Readiness Review](./plan-readiness-review.md) before an expensive or
    multi-phase plan begins execution.
-6. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
+7. [Pre-Route Workflow Resolution](./pre-route-workflow-resolution.md) when the
    loop needs agent architecture, parallel review, root-cause discovery, or
    token/speed/quality improvement evidence.
-7. [Agent Composition](./agent-composition.md) when a loop needs reusable role
+8. [Agent Composition](./agent-composition.md) when a loop needs reusable role
    profiles, skill binding, or report-only role selection.
-8. [Model Cost Selection](./model-cost-selection.md) for every model-backed
+9. [Model Cost Selection](./model-cost-selection.md) for every model-backed
    assignment after role bounds resolve and before activation.
-9. [Active Work Change Impact Review](./active-work-change-impact-review.md)
-   when a new or materially revised requirement arrives while writers,
-   contributions, review, or integration remain active.
-10. [Work Objective Change Propagation](./work-objective-change-propagation.md)
+10. [Active Work Change Impact Review](./active-work-change-impact-review.md)
+    when a new or materially revised requirement arrives while writers,
+    contributions, review, or integration remain active.
+11. [Work Objective Change Propagation](./work-objective-change-propagation.md)
     after an accepted active-work revision and before affected assignments or
     dependent fan-in resume.
-11. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
+12. [GitHub Work Item Reconciliation](./github-work-item-reconciliation.md)
     before dispatching a GitHub-backed slice and after validation, integration,
     gate, dependency, contribution, or effect state changes.
-12. [Worktree Settlement](./worktree-settlement.md) before selecting the current
+13. [Worktree Settlement](./worktree-settlement.md) before selecting the current
     checkout for a writer, recovering interruption, integrating, abandoning, or
     retiring a worktree.
-13. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
+14. [Session Checkpoint](./session-checkpoint.md) after readiness acceptance and
     before dispatch when execution uses `.collab/memory`, multiple work
     sessions, resumable work, or parallel agent assignments. Reapply it at
     handoff, fan-in, pause, recovery, and close boundaries.
-14. [Session Execution Supervision](./session-execution-supervision.md) after
+15. [Session Execution Supervision](./session-execution-supervision.md) after
     dispatch and throughout rolling waits, worker completion, settlement, and
     close so progress, liveness, stalls, and orphaned state remain distinct.
-15. [Session Handoff](./session-handoff.md) when the current session must seal
+16. [Session Handoff](./session-handoff.md) when the current session must seal
     and offer unfinished work to a distinct new chat or runtime session.
-16. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
+17. [Session Resume Acceptance](./session-resume-acceptance.md) in the target
     session before it accepts ownership, creates successor attempts, or resumes
     dispatch.
-17. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
+18. [Checkpoint Recovery](./checkpoint-recovery.md) when an explicit session
     must resume, restore owned resources, or fork from a recovery anchor.
-18. [Workspace Memory Operation](./workspace-memory-operation.md) before
+19. [Workspace Memory Operation](./workspace-memory-operation.md) before
     discovering, collecting, comparing, archiving, selecting, resuming from,
     publishing, or retiring `.collab/memory` across worktrees.
-19. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
+20. [Lifecycle Ledger Reconciliation](./lifecycle-ledger-reconciliation.md)
     when an external task, worker, terminal, or commit reports completion but
     the canonical runtime lifecycle ledger is stale, missing, or contradictory.
-20. [Slice Execution](./slice-execution.md)
-21. [Validation](./validation.md)
-22. [Knowledge Change Publication](./knowledge-change-publication.md) when an
+21. [Slice Execution](./slice-execution.md)
+22. [Validation](./validation.md)
+23. [Knowledge Change Publication](./knowledge-change-publication.md) when an
     accepted durable finding should be added, updated, superseded, or archived.
-23. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
+24. [Semantic Contribution Reconciliation](./semantic-contribution-reconciliation.md)
     when several commits, worktrees, or structurally conflicting implementations
     must be proven against the current integration target.
-24. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
+25. [Slice Delivery Checkpoint](./slice-delivery-checkpoint.md) when validated
     output must become a commit set, slice summary, metric snapshot, and
     post-slice session checkpoint.
-25. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
+26. [Phase Acceptance Gate](./phase-acceptance-gate.md) after candidate delivery
     and before the declared successor can become dispatchable.
-26. [Lifecycle Transition](./lifecycle-transition.md)
-27. [Composition Improvement Review](./composition-improvement-review.md)
+27. [Lifecycle Transition](./lifecycle-transition.md)
+28. [Composition Improvement Review](./composition-improvement-review.md)
     after validated output and resource settlement, so loop, agent, and skill
     reuse/improvement/promotion dispositions become explicit.
-28. [Skill Improvement](./skill-improvement.md) when the composition review or
+29. [Skill Improvement](./skill-improvement.md) when the composition review or
     repeated evidence selects an existing skill improvement.
-29. [Operational Observability Review](./operational-observability-review.md)
+30. [Operational Observability Review](./operational-observability-review.md)
     at Run, fan-in, integration, recovery, and periodic improvement boundaries
     when source facts must become a catalog-aligned metric snapshot and bounded
     recommendation without acquiring decision authority.
@@ -167,7 +169,8 @@ When a hook is applied, record:
 - current request classification;
 - source evidence consulted;
 - knowledge query, catalog digest, selected/excluded items, freshness,
-  unknowns, context packet digest, or change/publication receipt;
+  unknowns, context packet digest, context-assessment status/recommendation,
+  consumption state/evidence, or change/publication receipt;
 - hook used;
 - hook-set and binding ID/digest, timing role, lifecycle boundary, order,
   failure policy, input/output digests, normalized outcome, and receipt ref;

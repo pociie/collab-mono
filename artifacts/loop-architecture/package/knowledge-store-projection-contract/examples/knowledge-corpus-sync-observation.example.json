@@ -1,0 +1,19 @@
+{
+  "kind": "knowledge-corpus-sync-observation/v1",
+  "observationId": "corpus-sync:collab-knowledge:example",
+  "catalog": {
+    "catalogId": "catalog:collab-knowledge:example",
+    "catalogDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "projection": {
+    "projectionId": "corpus-projection:collab-knowledge:example",
+    "projectionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "sourceFreshness": "current",
+  "projectionSynchronization": "current",
+  "tombstoneSourceRefs": [],
+  "missingSourceRefs": [],
+  "recommendation": "use_current_projection",
+  "reasonCodes": ["catalog_and_projection_match"],
+  "authorityEffect": "none"
+}

@@ -42,6 +42,19 @@ accept an output, integrate source, mutate a session, or promote a control. A
 direct conversational response still receives a routing assessment even when
 the result requires no agent architecture.
 
+## Projection Binding
+
+- Projection kind: `knowledge-projection/v1`
+- Profile: `projection:six-mode-prompt-routing-agent-architecture/current`
+- Consumer/use: `prompt pre-route coordinator choosing one structural execution mode`
+- Source snapshot: `the exact routing, responsibility, observability, and dated external sources listed below`
+- Integrity: `bind the page, routing-policy, and source revisions used for the decision`
+- Authority effect: `none`
+
+The Projection preserves missing and conflicting facts, compatibility limits,
+and why alternatives were excluded. Runtime model, provider, endpoint, prompt,
+session, and workspace details remain outside the project Projection.
+
 ## Knowledge Claims
 
 | Claim ID                                       | Origin                     | Epistemic kind | Normativity | Statement                                                                                                                                                                                                                                   | Confidence | Source/input refs                                                                                                                   |
@@ -342,6 +355,13 @@ assessment.
 | `source:external:google-pair-feedback` | primary external   | [Google PAIR Feedback and Control](https://pair.withgoogle.com/guidebook-v2/chapter/feedback-controls/)                                             | observed 2026-08-18                                             | purpose/impact notice, explicit feedback, opt-out, correction, and control        | product-design guidance, not policy authority                   |
 | `source:external:openai-evals`         | primary external   | [OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)                                         | observed 2026-08-18                                             | human calibration, typical/edge/adversarial cases, task-specific evaluation       | provider guidance, not local threshold or acceptance            |
 
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `author migration pre-review; independent knowledge, privacy, and architecture review pending`
+- Method: `routing-policy/source correlation, provider-neutral boundary review, unknown preservation, and structural publication fitness`
+- Residual uncertainty: `runtime consumption and representative calibration remain unverified; this migration grants no routing activation or policy acceptance`
+
 ## Relationships
 
 - [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
@@ -363,6 +383,16 @@ Retrieve for six execution modes, per-prompt routing, mode escalation, prompt
 admission, routing metrics, agent architecture selection, fan-out/fan-in,
 session control, report-only shadow routing, authority separation, or routing
 promotion.
+
+## Execution-context Boundary
+
+Portable context may include the normalized request purpose, material facts,
+unknowns/conflicts, selected mode, excluded alternatives, policy revisions,
+limitations, and reassessment triggers. It excludes raw prompts, transcripts,
+private reasoning, credentials, absolute paths, session/runtime handles, and
+provider-private model or endpoint metadata. Routing evidence does not grant
+ownership, phase, capability, effect, instruction-admission, or acceptance
+authority.
 
 ## Unknowns And Conflicts
 
