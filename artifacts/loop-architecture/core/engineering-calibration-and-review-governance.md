@@ -193,6 +193,35 @@ qualify a reviewer or issue an independent verdict. The original
 representative cohort layers therefore remain explicitly unavailable until
 their own evidence exists.
 
+After selection, use the companion
+`engineering-single-user-self-pilot-operation/v1` record to keep five later
+facts separate: managed-record specification/provisioning, distinct custody
+verification, collection-owner authorization, actual participant response, and
+descriptive analysis/rights settlement. A participant-neutral schema plus an
+accessible route makes the mechanism reusable; it does not validate every
+population or make scores comparable across users. Cross-user comparison stays
+unavailable until content, response-process and measurement equivalence are
+evidenced for the relevant language, accessibility route and context.
+
+The default local-private environment profile publishes no concrete locator.
+It requires named custody, least privilege, audit, confidentiality, integrity,
+recovery, retention, correction, withdrawal, deletion, incident and lineage
+controls. The custody assertion owner and custodian cannot verify their own
+metadata. A collection-owner receipt may issue only after the environment is
+provisioned and every custody hard gate passes.
+
+Project that boundary through
+`engineering-managed-record-custody-readiness/v1`. The finding binds exact
+plan, run, self-pilot-operation, and policy bytes and records the declared
+environment separately from a content-free provisioning/control receipt and a
+distinct verifier verdict. Specification-level integrity may pass while
+external control operation remains limited or unknown; the vector is
+non-compensatory and has no aggregate score. Only a provisioned environment,
+an assigned verifier distinct from assertion owner and custodian, and nine
+passing checks may yield `ready_for_owner_decision`. The finding itself has no
+storage, collection, authority, participant-response, review, or acceptance
+effect.
+
 Normalized weights live on a simplex and must retain joint uncertainty. A
 direct vector is an editable seed or summary; pairwise observations may support
 a Bradley-Terry-type estimate only when the comparison design and dependence

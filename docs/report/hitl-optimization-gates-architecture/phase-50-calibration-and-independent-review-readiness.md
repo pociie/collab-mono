@@ -15,7 +15,10 @@ scenario-oracle rules that were previously opaque references. The
 adds the machine-checkable collection-authorization, external custody, rights
 reconciliation and publication boundary. The user explicitly selected the
 single-user self-pilot and recorded bounded consent, so the run is now
-`awaiting_collection_authorization`; neither artifact is a phase transition,
+`awaiting_collection_authorization`. The narrower
+[single-user operation](phase-50-single-user-self-pilot-operation.json) records
+the managed environment policy as `specified_not_provisioned` and is therefore
+`awaiting_managed_environment`; none of these artifacts is a phase transition,
 reviewer appointment, verdict,
 acceptance, source integration, runtime adoption, or hard-gate promotion.
 
@@ -48,6 +51,7 @@ not representative evidence or acceptance.
 | representative plan          | [pre-collection plan](phase-50-representative-calibration-plan.json) resolves the `judangs` projection, 8 operating-role bindings, one statistical single-user descriptive study design, 5 distinct evidence-upgrade paths, 4 reusable assurance profiles, 3 cohort rubrics, 27 bounded observations, 4 filesystem routes, 5 data dispositions, 6 item definitions, 3 cohorts, 3 measurement contracts, 6 readiness measures, and 6 scenario records | no outreach, collection, competence inference, runtime, representative, or result claim |
 | representative run           | [collection-admission run](phase-50-representative-calibration-run.json) is explicitly selected but waiting for managed custody, with 3 not-started cohorts, 6 unavailable measures, no raw payload and no publication evidence                                                                                                                                                                                                                      | consent is recorded; collection remains blocked before authorization                    |
 | consent and successor record | [bounded consent](phase-50-single-user-self-pilot-consent.md) and [successor activation](phase-50-successor-activation.json) bind the exact single-user scope, validity, data allowlist, claim ceiling and current custody wake condition                                                                                                                                                                                                            | sanitized selection evidence; not a response, custody verdict or collection start       |
+| single-user operation        | [operation companion](phase-50-single-user-self-pilot-operation.json) binds the exact plan/run/study/participant, participant-neutral accessibility, four retention classes, nine custody checks, proposed authorization allowlists, actual-response questionnaire, bounded analysis and rights settlement                                                                                                                                           | managed environment is specified but not provisioned; no response or result exists      |
 | owner compatibility          | six-mode HITL, phase acceptance, harness hook, human decision, and instruction admission owners are retained                                                                                                                                                                                                                                                                                                                                         | no mapping directly opens a gate                                                        |
 | collection preparation       | a reusable readiness curator proposes a minimized closed scope and a distinct custody verifier checks content-free managed-system metadata                                                                                                                                                                                                                                                                                                           | neither issues authorization, custody truth, or lifecycle effect                        |
 | assurance composition        | existing independent knowledge verifier, eligibility issuer, safety reviewer, architecture reviewer, rubric, authority, and control-transition owners are referenced                                                                                                                                                                                                                                                                                 | selected profiles are unassigned and issue no eligibility or authority                  |
@@ -275,7 +279,10 @@ current-work bindings, not new permanent HR assignments.
 
 The bounded consent record fixes participant scope, validity and the proposed
 cohort/data allowlist, but it does not fill the still-empty collection
-authorization receipt, authority basis or managed-record locator.
+authorization receipt or authority basis. The companion operation now supplies
+a portable `local_private_managed_record` policy and opaque system identity,
+but explicitly marks the concrete participant-controlled environment as not
+provisioned and publishes no locator.
 The evidence-publisher binding cannot approve its own disclosure or
 re-identification risk. The independent reviewer and reviewer-eligibility
 issuer remain unassigned because self-review cannot supply independence. If no
@@ -303,10 +310,20 @@ scope are recorded in
 but observation remains blocked until managed custody and a distinct verifier
 exist.
 
+The companion operation generalizes this path for other users: participant,
+language, locale, presentation route, accommodation, task and purpose are
+bindings rather than schema forks. Its neutral fallback does not infer
+literacy, disability, competence or preference. Universal mechanism
+availability is not a representative claim, and results remain within-user and
+route-specific until a future multi-user study demonstrates content,
+response-process and measurement equivalence.
+
 ## Filesystem Observation Boundary
 
 The plan declares four routes. Managed consent, observation, oracle and rights
-records require an external managed system whose locator is not yet supplied.
+records use a participant-controlled local-private environment whose policy and
+opaque identity are specified but whose concrete locator is intentionally
+unpublished and whose provisioning has not occurred.
 Provider/HR/authority payloads remain with their source owner and appear only
 as opaque ref/version/digest/coverage. Temporary joins stay local, untracked
 and settlement-bound. Only reviewed aggregate metrics, rubric findings,
@@ -436,7 +453,12 @@ provider, hard-gate promotion or merge.
 - selected successor: `representative_collection`
 - remaining executable work: `none before custody admission`
 - blocked-selected wake conditions:
+  `wake:provision-private-managed-environment`, then
   `wake:managed-record-custody-and-distinct-custody-verifier`
+- content-free custody finding:
+  `phase-50-managed-record-custody-readiness.json` is valid `not_ready`; it
+  binds exact plan/run/operation/policy bytes and grants no authority; digest
+  `sha256:2fdb13c1267c3ebf8dd528c67ae853aaf8dad5e36ecf1b88caf5933c695a99e1`
 - source integration: `none`
 - runtime adapter adoption: `none`
 - hard-gate promotion: `none`
@@ -449,5 +471,8 @@ exact freeze, source acceptance and adoption remain dormant options, not
 unfinished implementation work. Runtime/provider implementation,
 hard-gate promotion and integration remain excluded. Git delivery is an
 authorized stage of the current activation and remains distinct from PR merge.
-No phase transition, reviewer assignment, collection start or freeze should be
-requested while managed custody and its distinct verifier remain unresolved.
+No phase transition, participant session, collection start or freeze should be
+requested before private environment provisioning, distinct custody
+verification and the later collection-owner receipt. Once those exist, the
+actual `judangs` questionnaire response is the next human-produced evidence;
+an agent must not synthesize it.

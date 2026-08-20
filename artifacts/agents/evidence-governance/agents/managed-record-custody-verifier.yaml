@@ -13,7 +13,7 @@ role:
   instruction_bundle_schema: reusable-agent-instruction-bundle/v1
   name: managed-record-custody-verifier
   purpose: 'Independently validate content-free managed-record custody metadata for one exact collection candidate without provisioning storage or accessing payload.'
-  output_contract: 'managed-record-custody-verification/v1'
+  output_contract: 'engineering-managed-record-custody-readiness/v1'
   required_evidence:
     - exact candidate, representative-plan, pending-run and readiness-finding digests
     - opaque managed-record system and custodian references
@@ -138,7 +138,7 @@ role:
     tie_breaker: return_unknown_and_require_external_custodian_evidence
   validation_contract:
     independent: true
-    output_contract: managed-record-custody-verification-validation-report
+    output_contract: engineering-managed-record-custody-readiness-validation-report
     acceptance_owner_ref: owner:representative-calibration-collection-decision
   dynamic_reuse:
     archetype_eligible: true

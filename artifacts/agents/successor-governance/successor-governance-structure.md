@@ -11,12 +11,13 @@ source, Git, provider, runtime, hard-gate, acceptance, or merge authority.
 
 ## Responsibility Boundary
 
-| Role                             | Owns                                                                                     | Does not own                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| successor activation coordinator | intent normalization, successor classification, profile coverage, typed handoffs         | implicit selection, effect authorization, acceptance, runtime activation |
-| engineering-user persona curator | declared-preference projection, scope, expiry, evidence class, correction lineage        | impersonation, consent creation, observed response, reviewer identity    |
-| self-pilot session facilitator   | question presentation, order/randomization, actual-response capture, rubric completeness | answering for the user, consent, analysis acceptance, population claims  |
-| existing effect owners           | their separately authorized collection, review, delivery, runtime, or gate stage         | adjacent role authority                                                  |
+| Role                                   | Owns                                                                                        | Does not own                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| successor activation coordinator       | intent normalization, successor classification, profile coverage, typed handoffs            | implicit selection, effect authorization, acceptance, runtime activation |
+| engineering-user persona curator       | declared-preference projection, scope, expiry, evidence class, correction lineage           | impersonation, consent creation, observed response, reviewer identity    |
+| self-pilot session facilitator         | question presentation, order/randomization, actual-response capture, rubric completeness    | answering for the user, consent, analysis acceptance, population claims  |
+| self-pilot analysis/settlement curator | bounded within-person analysis, uncertainty, rights reconciliation and settlement candidate | fabricated responses, cross-user claims, publication or acceptance       |
+| existing effect owners                 | their separately authorized collection, review, delivery, runtime, or gate stage            | adjacent role authority                                                  |
 
 ## Persona Rule
 
@@ -39,6 +40,7 @@ artifacts/agents/successor-governance/
     successor-activation-coordinator.yaml
     engineering-user-persona-curator.yaml
     self-pilot-session-facilitator.yaml
+    self-pilot-analysis-settlement-curator.yaml
   references/
     successor-agent-operation.md
 ```
@@ -55,6 +57,12 @@ The default architecture is deterministic routing plus bounded handoffs. Add a
 generator-validator pair for persona projections and fan-out/fan-in only for
 distinct independent review lenses. The coordinator remains the fan-in owner,
 not the acceptance owner.
+
+For a selected self-pilot, compose custody verification, the collection-owner
+decision, session facilitation, and analysis/settlement in that order. The
+facilitator cannot analyze its own inferred response because no inferred
+response is admissible; the analyst consumes only the actual managed response
+ref. Neither reusable profile can replace the participant or collection owner.
 
 ## Lifecycle
 

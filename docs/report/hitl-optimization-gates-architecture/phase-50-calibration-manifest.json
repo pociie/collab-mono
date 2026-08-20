@@ -9,6 +9,7 @@
     "selectedSuccessor": "representative_collection",
     "remainingWorkRefs": [],
     "blockedSelectedWakeConditionRefs": [
+      "wake:provision-private-managed-environment",
       "wake:managed-record-custody-and-distinct-custody-verifier"
     ],
     "dormantSuccessorRefs": [

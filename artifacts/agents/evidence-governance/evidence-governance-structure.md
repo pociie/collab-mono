@@ -23,6 +23,16 @@ The curator and verifier consume the canonical
 They do not introduce a second collection authorization, data-item catalog, or
 reviewer-eligibility schema.
 
+The single-user operation companion may supply the portable environment
+specification consumed by the verifier. `specified_not_provisioned`,
+`provisioned_unverified`, and `verified` remain distinct; only the last may feed
+a collection-owner authorization decision.
+The `engineering-managed-record-custody-readiness/v1` finding is the typed
+handoff between these states. It may carry exact repository and declared-policy
+evidence before provisioning, but only a content-free control receipt and a
+distinct verifier's evidence can close external custody checks. The finding
+itself never provisions storage or authorizes collection.
+
 ## Package Layout
 
 ```text
@@ -68,6 +78,7 @@ this package.
 ## Relationships
 
 - [Representative Collection Operation](./references/representative-collection-operation.md)
+- [Managed-Record And Inclusive Self-Pilot Operation](../../loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md)
 - [Engineering Calibration Governance](../../loop-architecture/core/engineering-calibration-and-review-governance.md)
 - [AI Data Literacy And Representative Cohort Data Governance](../../knowledge/governance/ai-data-literacy-and-representative-cohort-data-governance.md)
 - [Assurance Agent Structure](../assurance/assurance-agent-governance-structure.md)

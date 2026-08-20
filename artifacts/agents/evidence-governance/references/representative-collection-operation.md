@@ -69,6 +69,11 @@ identity, policy version/digest, access boundary, audit path, retention and
 expiry, deletion/withdrawal handling, lineage/digest method, incident handling,
 and repository/publication boundaries. Stop if payload access is requested or
 if the verifier authored the custody claim it is asked to validate.
+Record the result through `engineering-managed-record-custody-readiness/v1`.
+The input finding digest identifies the pre-verification assertions; the output
+finding binds its own exact plan/run/operation/policy inputs plus the distinct
+assignment, relationship, conflict and verification evidence. Do not replace
+an `unknown` or `limited` hard check with `pass` from policy text alone.
 
 ### 6. Return to the canonical owner
 

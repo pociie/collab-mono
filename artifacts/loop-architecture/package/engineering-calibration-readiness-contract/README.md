@@ -23,20 +23,30 @@ engineering-calibration-readiness-contract/
   schemas/engineering-independent-review-input.schema.json
   schemas/engineering-representative-calibration-plan.schema.json
   schemas/engineering-representative-calibration-run.schema.json
+  schemas/engineering-single-user-self-pilot-operation.schema.json
+  schemas/engineering-managed-record-custody-readiness.schema.json
+  references/managed-record-and-inclusive-self-pilot-operation.md
+  references/single-user-self-pilot-questionnaire.md
   examples/engineering-calibration-readiness.example.json
   examples/engineering-independent-review-input.example.json
   examples/engineering-representative-calibration-plan.example.json
   examples/engineering-representative-calibration-run.example.json
+  examples/engineering-single-user-self-pilot-operation.example.json
+  examples/engineering-managed-record-custody-readiness.example.json
   scripts/check_engineering_calibration_readiness.cjs
   scripts/check_engineering_calibration_bundle.cjs
   scripts/check_engineering_independent_review_input.cjs
   scripts/check_engineering_representative_calibration_plan.cjs
   scripts/check_engineering_representative_calibration_run.cjs
+  scripts/check_engineering_single_user_self_pilot_operation.cjs
+  scripts/check_engineering_managed_record_custody_readiness.cjs
   scripts/test_check_engineering_calibration_readiness.cjs
   scripts/test_check_engineering_calibration_bundle.cjs
   scripts/test_check_engineering_independent_review_input.cjs
   scripts/test_check_engineering_representative_calibration_plan.cjs
   scripts/test_check_engineering_representative_calibration_run.cjs
+  scripts/test_check_engineering_single_user_self_pilot_operation.cjs
+  scripts/test_check_engineering_managed_record_custody_readiness.cjs
 ```
 
 ## Role Separation
@@ -178,6 +188,29 @@ data items. Raw participant and provider payloads remain in externally
 governed managed systems; tracked artifacts may retain only sanitized,
 disclosure-reviewed evidence.
 
+The `engineering-single-user-self-pilot-operation/v1` companion narrows one
+selected self-pilot design into five typed stages: managed-record environment,
+distinct metadata verification, collection-owner authorization, actual
+participant session, and descriptive analysis plus rights settlement. The
+participant may change without changing the reusable schema. Language, locale,
+presentation route and accommodation shape the session, while unknown literacy
+or accessibility facts remain `not_assessed` and cannot become identity-wide
+traits.
+
+Universal mechanism availability is not population validation. Cross-user or
+cross-route comparison stays unavailable until content, response-process and
+measurement equivalence, including differential item/test functioning where
+appropriate, has adequate evidence. The companion fixes one participant, no
+cross-user/new-user claims, no response fabrication, no raw tracked payload and
+no runtime/provider/hard-gate effect.
+
+Its managed-record profile records an opaque system ref, custodian, policy
+digest, access/audit/confidentiality/integrity/recovery controls, item-specific
+retention, and rights/incident/lineage routes. A specification is not
+provisioning; provisioning is not verified custody; verification is not
+collection authorization. `awaiting_managed_environment` is therefore a valid
+state that proves the policy and exact next wake condition, not actual storage.
+
 Agent-assisted preparation follows the same semantics. A curator report may
 propose only closed refs that resolve through the exact plan. A custody report
 may validate only opaque system/custodian/policy metadata and must disclose its
@@ -186,9 +219,26 @@ relationship to the assertion owner. Neither report changes `pending` to
 bundle, but its identity, authority basis, decision time, expiry, and permitted
 sets remain separately owner-issued values.
 
+The `engineering-managed-record-custody-readiness/v1` companion makes this
+metadata handoff independently inspectable. It binds the exact candidate,
+plan, canonical run, self-pilot operation, and custody-policy bytes; projects
+the same nine non-compensatory checks; and separates a declared specification,
+a content-free provisioning/control receipt, and a distinct verifier verdict.
+An unprovisioned environment may pass repository-byte and policy-integrity
+checks while remaining `not_ready`. It cannot become
+`ready_for_owner_decision` until a verifier distinct from the custodian and
+assertion owner supplies assignment, relationship, conflict, and verification
+evidence and all nine checks pass.
+
+The finding is content-free and non-authoritative. It neither creates the
+private environment nor exposes its locator, and it cannot authorize
+collection, fabricate a participant response, or grant acceptance. Future
+provisioning stays participant-controlled and untracked; only an opaque,
+digest-bound control receipt may be projected back into this contract.
+
 ## Cross-Artifact Closure
 
-Passing the four artifact checkers independently is necessary but not
+Passing the seven artifact checkers independently is necessary but not
 sufficient. The bundle checker resolves the supplied files from the repository
 root and verifies that readiness binds the exact representative-plan path and
 bytes. It then checks schema and candidate scope; engineering-user projection,
@@ -208,6 +258,20 @@ its repository plan reference, exact plan digest, candidate scope, cohort and
 measurement bindings, and pre-authorization or observed-result semantics. A
 passing pending run proves only that collection has not started and that the
 authorization wake condition is explicit.
+
+The single-user companion checker binds the exact plan and canonical-run bytes,
+study design, participant, custody policy, and later readiness-finding digest;
+rejects provider cohorts and prohibited or unplanned
+data; requires four retention classes and nine non-compensatory custody checks;
+enforces verifier separation; blocks authorization before verified custody;
+blocks sessions before authorization; and blocks analysis or settlement
+without an actual managed response and completed rights state.
+
+The managed-record custody-readiness checker closes exact plan/run/operation/
+policy bytes and rejects partial control receipts, self-verification, missing
+hard checks, payload or locator exposure, premature owner readiness, and any
+authority effect. Its `not_ready` result is an actionable typed wake condition,
+not an incomplete implementation claim.
 
 Source-candidate disposition follows the freeze and independent-review state.
 Source integration, runtime adapter adoption, hard-gate promotion, external
@@ -233,6 +297,17 @@ preparing_freeze
   -> ready_for_independent_review
   -> under_independent_review
   -> reviewed
+
+single-user companion:
+
+awaiting_managed_environment
+  -> awaiting_custody_verification
+  -> awaiting_collection_authorization
+  -> authorized_not_started
+  -> awaiting_participant_response
+  -> collection_closed
+  -> analysis_complete
+  -> settled
 ```
 
 Any candidate, base, changed-path, validation, criteria, owner, independence,
@@ -275,6 +350,10 @@ node artifacts/loop-architecture/package/engineering-calibration-readiness-contr
 
 node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_representative_calibration_run.cjs
 
+node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_single_user_self_pilot_operation.cjs
+
+node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_managed_record_custody_readiness.cjs
+
 node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_calibration_readiness.cjs \
   --input artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-calibration-readiness.example.json \
   --pretty
@@ -290,6 +369,19 @@ node artifacts/loop-architecture/package/engineering-calibration-readiness-contr
 node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_representative_calibration_run.cjs \
   --input artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json \
   --plan artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json \
+  --pretty
+
+node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_managed_record_custody_readiness.cjs \
+  --input artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-managed-record-custody-readiness.example.json \
+  --plan artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json \
+  --run artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json \
+  --operation artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-single-user-self-pilot-operation.example.json \
+  --pretty
+
+node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_single_user_self_pilot_operation.cjs \
+  --input artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-single-user-self-pilot-operation.example.json \
+  --plan artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json \
+  --run artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json \
   --pretty
 
 node artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_calibration_bundle.cjs \

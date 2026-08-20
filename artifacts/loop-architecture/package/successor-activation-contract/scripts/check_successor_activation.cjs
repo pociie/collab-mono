@@ -164,6 +164,28 @@ function validate(record) {
     );
   }
 
+  for (const actor of actors.filter(item => item.role === 'analysis_settlement_curator')) {
+    const requiredNonAuthority = [
+      'participant_response',
+      'cross_user_claim',
+      'publication',
+      'acceptance',
+    ];
+    if (
+      actor.effectScopes.length ||
+      requiredNonAuthority.some(effect => !actor.nonAuthority.includes(effect)) ||
+      (actor.activation === 'active' && persona.kind !== 'observed_self_pilot')
+    ) {
+      findings.push(
+        issue(
+          'SUCCESSOR-PERSONA-005',
+          'analysis/settlement curator must be effect-free, preserve participant/cross-user/publication/acceptance boundaries, and stay conditional before an observed self-pilot',
+          '$.architecture.actorBindings',
+        ),
+      );
+    }
+  }
+
   const reviewStage = stageMap.get('independent_review');
   if (reviewStage && !['dormant', 'not_applicable'].includes(reviewStage.state)) {
     const reviewerRefs = separation.independentReviewerRefs;

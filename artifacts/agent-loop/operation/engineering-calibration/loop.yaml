@@ -83,7 +83,7 @@ agentComposition:
       activation: fixed
       authorityMode: independent_validation
       outcomeContract: exact-content-free-custody-verification-or-typed-unknown
-      outputContract: managed-record-custody-verification/v1
+      outputContract: engineering-managed-record-custody-readiness/v1
       decisionScopes: [custody_metadata, verifier_independence, payload_boundary, invalidation]
       nonAuthority:
         [
@@ -183,7 +183,7 @@ operationComposition:
     - from: managed_record_custody_verification
       to: collection_owner_human_decision
       activation: conditional_on_verified_metadata_and_external_owner_authority
-      outputContract: managed-record-custody-verification/v1
+      outputContract: engineering-managed-record-custody-readiness/v1
       inputContract: human-decision-loop/v1
     - from: collection_owner_human_decision
       to: canonical_run_re_evaluation
@@ -223,7 +223,7 @@ workflow:
 outputs:
   expected:
     - representative-collection-readiness-finding/v1
-    - managed-record-custody-verification/v1
+    - engineering-managed-record-custody-readiness/v1
     - exact human-decision request or typed no-decision result
     - canonical run validation and retained wake conditions
     - assurance handoff with no inferred eligibility or verdict

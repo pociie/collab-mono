@@ -4,7 +4,7 @@
   "authorityEffect": "none",
   "objective": {
     "ref": "objective:validated-report-only-architecture-candidate",
-    "revision": 22,
+    "revision": 23,
     "completionLevel": "requested_scope_complete",
     "manifestRef": "docs/report/hitl-optimization-gates-architecture/phase-50-calibration-manifest.json"
   },
@@ -22,7 +22,10 @@
     "selectionEvidenceRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-consent.md",
     "executionRevisionRef": "execution-revision:hitl-optimization-gates-v22-self-pilot-selection",
     "remainingWorkRefs": [],
-    "blockedWakeConditionRefs": ["wake:managed-record-custody-and-distinct-custody-verifier"]
+    "blockedWakeConditionRefs": [
+      "wake:provision-private-managed-environment",
+      "wake:managed-record-custody-and-distinct-custody-verifier"
+    ]
   },
   "architecture": {
     "primaryPattern": "pipeline",
@@ -99,6 +102,22 @@
         ]
       },
       {
+        "agentId": "self-pilot-analysis-settlement-curator",
+        "profileRef": "artifacts/agents/successor-governance/agents/self-pilot-analysis-settlement-curator.yaml",
+        "role": "analysis_settlement_curator",
+        "activation": "conditional",
+        "authorityMode": "descriptive_analysis_and_rights_settlement_only",
+        "effectScopes": [],
+        "nonAuthority": [
+          "participant_response",
+          "cross_user_claim",
+          "independent_review",
+          "publication",
+          "acceptance",
+          "runtime_activation"
+        ]
+      },
+      {
         "agentId": "worktree-loop-delivery-owner",
         "profileRef": "artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml",
         "role": "delivery_owner",
@@ -153,6 +172,7 @@
       "authorizationRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-consent.md",
       "evidenceRefs": [
         "evidence:participant-consent-current",
+        "evidence:managed-record-policy-specified-not-provisioned",
         "limitation:managed-record-custody-not-established"
       ]
     },
@@ -164,6 +184,7 @@
       "evidenceRefs": [
         "evidence:closed-self-pilot-cohort-and-data-item-candidate",
         "evidence:bounded-consent-validity",
+        "evidence:managed-record-policy-specified-not-provisioned",
         "limitation:managed-record-custody-not-established"
       ]
     },

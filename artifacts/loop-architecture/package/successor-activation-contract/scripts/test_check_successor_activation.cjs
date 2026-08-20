@@ -40,4 +40,21 @@ for (const [fixture, expected] of [
   );
 }
 
+const unsafeAnalyst = merge(baseline, {});
+unsafeAnalyst.architecture.actorBindings.push({
+  agentId: 'unsafe-self-pilot-analyst',
+  profileRef: 'profile:unsafe-self-pilot-analyst',
+  role: 'analysis_settlement_curator',
+  activation: 'active',
+  authorityMode: 'advisory',
+  effectScopes: ['publication'],
+  nonAuthority: ['participant_response'],
+});
+const unsafeAnalystResult = validate(unsafeAnalyst);
+assert.equal(unsafeAnalystResult.valid, false, 'unsafe analysis curator unexpectedly passed');
+assert(
+  unsafeAnalystResult.findings.some(item => item.id === 'SUCCESSOR-PERSONA-005'),
+  JSON.stringify(unsafeAnalystResult.findings),
+);
+
 console.log('successor activation checker tests passed');

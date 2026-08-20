@@ -2,8 +2,8 @@
 
 - Phase ID: `hitl-optimization-gates-phase-50`
 - Plan status: `planned`
-- Plan ref: `hitl-optimization-gates-architecture@15`
-- Phase revision: `13`
+- Plan ref: `hitl-optimization-gates-architecture@17`
+- Phase revision: `15`
 - Owner: `architecture assurance and adoption-disposition owner`
 - Predecessor phase: `hitl-optimization-gates-phase-40`
 - Successor phase: `none`
@@ -41,6 +41,8 @@ interest evidence.
 - `engineering-calibration-readiness/v1`,
   `engineering-representative-calibration-plan/v1`,
   `engineering-representative-calibration-run/v1`, and
+  `engineering-single-user-self-pilot-operation/v1`, and
+  `engineering-managed-record-custody-readiness/v1`, and
   `engineering-independent-review-input/v1` schema/checker/example/mutation
   suites plus the cross-artifact bundle checker, tracked `preparing_freeze`
   manifest, companion plan, and collection-admission run record;
@@ -64,7 +66,8 @@ interest evidence.
   contract, and the report-only engineering-calibration operation;
 - reusable `successor-activation-coordinator`,
   `engineering-user-persona-curator`, and `self-pilot-session-facilitator`
-  profiles plus the report-only successor-activation operation;
+  profiles, the reusable `self-pilot-analysis-settlement-curator`, and the
+  report-only successor-activation operation;
 - human understanding/appropriate-reliance, pilot personalization-stability,
   and provider false-decision/latency/recovery rubric profiles plus the 27
   bounded observation definitions and four filesystem routes;
@@ -239,6 +242,32 @@ and changed-path production, adoption assessment, and delivery readiness.
     preference and interaction evidence, never a response. Only an authorized
     facilitator-presented protocol and an actual judangs response may produce
     observed self-pilot evidence, capped at `descriptive_single_user`.
+28. Validate one `engineering-single-user-self-pilot-operation/v1` companion
+    against the exact plan, canonical run, study and participant. Keep managed
+    environment specification, provisioning, distinct custody verification,
+    collection-owner authorization, actual response, analysis and settlement
+    as separate states. A passing specification is not evidence of storage.
+29. Require the portable managed-record profile to name an opaque system,
+    custodian, policy digest, least-privilege access, audit,
+    confidentiality/integrity/recovery, four record-class retention rules,
+    correction/withdrawal/deletion, incident and lineage routes. Publish no
+    concrete private locator or response payload.
+30. Use the reusable questionnaire and facilitator for open-ended consent
+    teach-back, HITL understanding/reliance and contextual optimization
+    preferences. Preserve unknown, tie, abstention, original/correction and
+    withdrawal states. Only the participant may produce an actual response.
+31. Treat participant-neutral accessibility as mechanism availability, not
+    population validity. Before any future cross-user or cross-route comparison,
+    require content/response-process equivalence and adequate differential
+    item/test functioning evidence; otherwise keep results within-user and
+    route-specific.
+32. Validate one content-free managed-record custody-readiness finding against
+    exact plan, canonical run, self-pilot-operation and policy bytes. Preserve
+    specification, provisioning receipt, distinct verifier assignment/verdict,
+    nine non-compensatory checks, and owner-decision wake as separate facts.
+    A `not_ready` finding is terminal for the unchanged external-fact
+    fingerprint and has no storage, collection, participant-response,
+    authority, runtime, promotion or integration effect.
 
 ## Observation
 
@@ -280,6 +309,14 @@ non-prohibited items, and cannot settle before rights and temporary-data
 reconciliation.
 The single-user design cannot fill a representative layer or make Phase 50
 independently accepted; it only narrows the future evidence claim.
+Its operation companion cannot advance beyond
+`awaiting_managed_environment` until the private environment is provisioned,
+and cannot authorize, collect, analyze or settle without each preceding exact
+receipt. A completed self-pilot remains `descriptive_single_user` and supplies
+no cross-user, reviewer, provider, runtime or hard-gate evidence.
+Its custody-readiness finding cannot become `ready_for_owner_decision` without
+a content-free control receipt, a verifier distinct from custodian and
+assertion owner, and nine passing checks bound to exact current bytes.
 
 ## Stop Conditions
 
@@ -328,6 +365,7 @@ value-composition, gate binding/set/topology/order/priority/short-circuit/wave/
 lock/exception/partial-activation, calibration-readiness schema/manifest, and
 representative-calibration-plan schema/example/manifest/ref closure,
 representative-calibration-run schema/example/manifest/plan-digest closure,
+managed-record custody-readiness schema/example/current exact-byte closure,
 calibration-bundle mutation and tracked/external-input closure, and repository
 fitness ladder on the frozen candidate. Reread
 changed paths, candidate/tree, base, reviewer verdict, assurance composition,
@@ -400,6 +438,9 @@ refs.
 - a single-user self-pilot design that binds HITL and personalization rubrics,
   excludes provider/runtime substitution and caps claims at descriptive
   within-person evidence;
+- a content-free custody-readiness finding that records exact current bindings,
+  partial specification-level evidence, the external provisioning/verifier
+  blockers, and one typed wake without claiming actual custody or authority;
 - cohort rubrics whose hard failures cannot be compensated, whose personal
   weights operate only inside eligibility, and whose stronger-preference rule
   requests stronger evidence rather than inflating weak evidence;

@@ -110,7 +110,7 @@ agentComposition:
       activation: conditional
       authorityMode: independent_validation
       outcomeContract: exact-content-free-custody-verification-or-typed-unknown
-      outputContract: managed-record-custody-verification/v1
+      outputContract: engineering-managed-record-custody-readiness/v1
       parentAgentId: successor-activation-coordinator
       decisionScopes: [custody_metadata, verifier_independence, payload_boundary]
       nonAuthority: [storage_provisioning, payload_access, authorization, collection, publication]

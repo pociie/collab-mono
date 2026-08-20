@@ -3,7 +3,8 @@
 ## Purpose
 
 Provide reconstructable, provider-neutral instructions for successor
-classification, persona projection, and self-pilot facilitation. This document
+classification, persona projection, self-pilot facilitation, and bounded
+analysis/settlement. This document
 is not a prompt body, runtime assignment, authority receipt, or effect adapter.
 
 ## Ordered Procedure
@@ -51,6 +52,26 @@ preserve the prior state by reference.
 The output supports only `descriptive_single_user`. Cross-user stability,
 new-user prediction, independent human review, provider false decisions,
 runtime latency/recovery, and hard-gate safety remain separate evidence classes.
+
+Use the participant-neutral questionnaire from the calibration contract.
+Language, locale, accessibility route and accommodation are explicit bindings;
+unknown literacy or competence remains `not_assessed`. Require open-ended
+consent teach-back before task questions. A shared item identifier does not
+make scores comparable across users or routes.
+
+## Self-Pilot Analysis And Settlement
+
+The analysis curator starts only from a closed, actual managed-response ref and
+the exact rubric/task/oracle bindings. It preserves hard-gate status separately
+from criterion vectors, participant count separately from observation count,
+and preference weights as a joint uncertain simplex object. It reports order,
+trend, carryover, missingness, correction and outcome-attribution limitations.
+
+Settlement reconciles correction, withdrawal and deletion, removes ephemeral
+material, records the managed-record disposition and keeps raw/linkable
+material outside tracked artifacts. Publication needs a later disclosure and
+re-identification decision. Neither analysis nor settlement creates
+independent review, population validity, acceptance or runtime effects.
 
 ## Stop Conditions
 

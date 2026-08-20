@@ -13,8 +13,10 @@ external owner. Temporary joins and sanitization buffers remain local,
 untracked, purpose-bound, and are deleted at settlement.
 
 No evidence is currently collected or published. Bounded single-user consent
-is recorded outside this directory, but managed custody is not established and
-the canonical run remains pre-collection. The directory is a report-only
+is recorded outside this directory. A local-private managed-record policy and
+opaque system identity are now specified, but the environment is not
+provisioned, custody is not verified and the canonical run remains
+pre-collection. The directory is a report-only
 filesystem contract; its existence grants no collection, publication, review,
 acceptance, runtime, provider, or gate authority.
 
@@ -30,5 +32,16 @@ Before adding a result, require all of the following:
    candidate owner and evidence publisher; and
 5. a sanitized aggregate digest and explicit claim ceiling.
 
+For a single-user self-pilot, the companion operation must also bind the exact
+participant, accessible presentation route, open-ended consent teach-back,
+actual managed response, within-user analysis and rights settlement. A
+one-person aggregate remains attributable and does not become publishable or
+representative merely by omitting the name.
+
 The current binding and metric catalog live in
 [`phase-50-representative-calibration-plan.json`](../phase-50-representative-calibration-plan.json).
+The current single-user lifecycle and exact wake condition live in
+[`phase-50-single-user-self-pilot-operation.json`](../phase-50-single-user-self-pilot-operation.json).
+The content-free specification/provisioning/verifier boundary and current
+non-authoritative `not_ready` disposition live in
+[`phase-50-managed-record-custody-readiness.json`](../phase-50-managed-record-custody-readiness.json).

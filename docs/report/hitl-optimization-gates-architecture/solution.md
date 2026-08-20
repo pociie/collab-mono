@@ -2,11 +2,11 @@
 
 ## 1. 현재 상태
 
-- 전체 상태: `repository-implementation-candidate-v22-requested-scope-complete`
+- 전체 상태: `repository-implementation-candidate-v23-requested-scope-complete`
 - candidate base: `origin/integration@3654f42ee903f703cd3b08aa76855ce5a88cd6c9`
 - candidate branch: `docs/hitl-optimization-gates-architecture`
 - delivery receipt (`2026-08-20` observation): Draft PR `#107`의 published head는
-  `e54b6442c8ea1f86b1021aae48ba4b76a053efa4`; 이후 provider 상태는 새 read가
+  `6ee45b353e2c14c6edbc75ab67be67645b482deb`; 이후 provider 상태는 새 read가
   authoritative하며 이 receipt에서 추론하지 않음
 - runtime activation: `none`
 - hard gate activation: `none`
@@ -14,6 +14,7 @@
 - independent acceptance: `not selected`
 - selected successor: `representative_collection`
 - blocked-selected wake condition:
+  `wake:provision-private-managed-environment`, 이후
   `wake:managed-record-custody-and-distinct-custody-verifier`
 
 이번 slice는 연구·계획을 바탕으로 다섯 core governance, 다섯 reusable contract의
@@ -131,6 +132,26 @@ custody와 distinct verifier는 아직 없으므로 run은
 `awaiting_collection_authorization`, successor는 `blocked_selected`이다. 같은 요청의
 Git stage/commit/push/기존 Draft PR update 권한은 delivery stage에만 결합되고 merge,
 runtime/provider, hard-gate 권한으로 확장되지 않는다.
+v23은 선택된 self-pilot의 다음 다섯 행위를 하나의 재사용 가능한
+`engineering-single-user-self-pilot-operation/v1` companion으로 연결한다. 개인 식별자가
+아닌 participant binding, 언어/locale/접근 경로, neutral fallback과 correction/withdrawal을
+지원하되 universal availability를 population validation으로 해석하지 않는다. Portable
+local-private managed-record 정책은 opaque system/custodian, least privilege, audit,
+confidentiality/integrity/recovery, 네 retention class, rights/incident/lineage를 지정한다.
+현재 환경은 `specified_not_provisioned`이므로 별도 verifier와 owner authorization 이전에
+실제 응답을 받을 수 없다. 재사용 가능한 questionnaire는 consent teach-back, HITL
+understanding/reliance, contextual preference/evidence floor, correction/settlement을 분리하고,
+새 analysis/settlement curator는 actual managed response 없이는 분석하지 않으며 모든 결과를
+`descriptive_single_user`에 고정한다. Runtime/provider/hard-gate effect는 계속 없다.
+v24는 managed-record 준비 판정을
+`engineering-managed-record-custody-readiness/v1`로 기계 검증 가능하게 분리한다. Exact
+plan/run/self-pilot-operation/policy bytes, opaque environment identity, content-free control
+receipt, distinct verifier의 assignment/relationship/conflict/verdict, 아홉 개
+non-compensatory check를 한 finding에 결합하되 각 증거 층을 상호 대체하지 않는다. 현재
+finding은 repository/policy integrity만 확정하고 실제 provision/control operation은
+`limited` 또는 `unknown`으로 보존하므로 `not_ready`이다. 이 결과는 새 구현 결함이 아니라
+`wake:provision-private-managed-environment` 하나로 재개되는 외부 사실 경계이며, storage,
+authorization, participant response, runtime, promotion 또는 integration 효과가 없다.
 `loop-architecture` runtime, Orca/Codex 설정, GitHub branch rule, existing six-mode HITL
 behavior는 변경하지 않는다.
 
@@ -518,32 +539,34 @@ supervisor는 WIP/resource fence, hierarchy는 subtree+parent receipt compositio
 검증 결과는 이 canonical report ledger에 기록하며 `docs/plan/**`을 mutable status
 board로 사용하지 않는다.
 
-| 검증                                  | 결과             | 관측                                                                                                                                          |
-| ------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prettier `3.8.4` changed-file check   | pass             | v19 candidate 중 지원되는 91개 파일이 repository style과 일치; Python 3개는 회귀 suite와 `git diff --check` 통과                              |
-| HITL contract suite                   | pass             | freshness-bound authority receipt, opaque limitation, plain/base64 sensitive-meaning 거부를 포함한 37 cases                                   |
-| optimization contract suite           | pass             | simplex inference, participant/target-population, normalized utility/model coverage/conflict/robustness 포함 35 cases                         |
-| engineering gate contract suite       | pass             | causal order, resolved HITL, distinct quorum actor와 non-self-declared evidence를 포함한 46 cases                                             |
-| calibration readiness contract suite  | pass             | completion/successor classification, layered evidence, freeze selection and operational denominator 38 cases                                  |
-| successor activation contract suite   | pass             | generic continuation, persona evidence, role separation, freeze, collection, Git and later-effect boundaries                                  |
-| representative calibration plan suite | pass             | single-user statistical design, generalization/provider/independence upgrade 경계를 포함한 46 cases                                           |
-| representative calibration run suite  | pass             | dormant selection, authorization/custody/rights/publication/settlement과 effect boundary 23 cases                                             |
-| calibration bundle contract suite     | pass             | path/digest/candidate/user/study/reviewer/data/cohort/plane/measure/scenario/run/review-input closure 28 cases                                |
-| independent review input suite        | pass             | advisory/admitted phase, writer settlement, content manifest와 command/environment/exit/output digest 구분을 포함한 20 cases                  |
-| Phase 50 calibration manifest         | pass             | 8개 baseline/representative/independent layer와 unavailable operational evidence를 분리                                                       |
-| artifact knowledge fitness            | pass             | indexed page 55개, error 0                                                                                                                    |
-| phase-plan document contract          | pass             | planned roadmap, phase 5개, selected phase 0, finding 0                                                                                       |
-| completion/successor reconciliation   | pass             | roadmap/phase/manifest/run/problem/solution 교차 상태, successor activation 경계와 dormant·selected·remaining 구분 7 cases, current finding 0 |
-| loop architecture strict check        | pass             | issue 0, warning 0                                                                                                                            |
-| loop artifact and touched-scope links | pass             | loop/knowledge/report/plan issue 0, warning 0                                                                                                 |
-| loop registry check                   | pass             | issue 0, warning 0                                                                                                                            |
-| agent composition                     | pass             | reusable successor coordinator/persona/facilitator와 existing collection, assurance, delivery profiles의 typed handoff 결합                   |
-| module documentation strict fitness   | pass             | documentation finding 0                                                                                                                       |
-| component inventory parity            | pass             | 165 entry unit: core 37/package 65/hooks 33/other 30; candidate file 493개                                                                    |
-| central governance fitness            | pass             | `ajv@8.20.0`/`yaml@2.9.0` 임시 의존성 경계에서 pass                                                                                           |
-| worktree settlement                   | continue-allowed | current slice의 단일 writer와 전체 dirty-path ownership이 확인됨; zero-writer/final freeze settlement는 외부 consumer 선택 전까지 dormant     |
-| changed-file whitespace/scope scan    | pass             | trailing whitespace 0; 요청과 무관한 경계 라우팅 패턴 용어 0                                                                                  |
-| root TypeScript build                 | unavailable      | 실행은 시도했으나 setup-less worktree에 Node/React/Vite/Vitest/Zod 등 type/package resolution이 없어 실패; TypeScript source 변경 없음        |
+| 검증                                   | 결과             | 관측                                                                                                                                                                                                           |
+| -------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prettier `3.8.4` changed-file check    | pass             | v19 candidate 중 지원되는 91개 파일이 repository style과 일치; Python 3개는 회귀 suite와 `git diff --check` 통과                                                                                               |
+| HITL contract suite                    | pass             | freshness-bound authority receipt, opaque limitation, plain/base64 sensitive-meaning 거부를 포함한 37 cases                                                                                                    |
+| optimization contract suite            | pass             | simplex inference, participant/target-population, normalized utility/model coverage/conflict/robustness 포함 35 cases                                                                                          |
+| engineering gate contract suite        | pass             | causal order, resolved HITL, distinct quorum actor와 non-self-declared evidence를 포함한 46 cases                                                                                                              |
+| calibration readiness contract suite   | pass             | completion/successor classification, layered evidence, freeze selection and operational denominator 38 cases                                                                                                   |
+| successor activation contract suite    | pass             | generic continuation, persona evidence, role separation, freeze, collection, Git and later-effect boundaries                                                                                                   |
+| representative calibration plan suite  | pass             | single-user statistical design, generalization/provider/independence upgrade 경계를 포함한 46 cases                                                                                                            |
+| representative calibration run suite   | pass             | dormant selection, authorization/custody/rights/publication/settlement과 effect boundary 23 cases                                                                                                              |
+| single-user self-pilot operation suite | pass             | exact plan/run bytes/study/user, readiness-finding/policy digests, universal-use boundary, 4 retention classes, 9 custody gates, bounded validity/authorization, actual response, analysis/settlement 23 cases |
+| managed-record custody readiness suite | pass             | exact plan/run/operation/policy bytes, receipt pairing, verifier separation, nine non-compensatory checks, locator/payload/authority boundaries 13 cases                                                       |
+| calibration bundle contract suite      | pass             | path/digest/candidate/user/study/reviewer/data/cohort/plane/measure/scenario/run/review-input closure 28 cases                                                                                                 |
+| independent review input suite         | pass             | advisory/admitted phase, writer settlement, content manifest와 command/environment/exit/output digest 구분을 포함한 20 cases                                                                                   |
+| Phase 50 calibration manifest          | pass             | 8개 baseline/representative/independent layer와 unavailable operational evidence를 분리                                                                                                                        |
+| artifact knowledge fitness             | pass             | indexed page 55개, error 0                                                                                                                                                                                     |
+| phase-plan document contract           | pass             | planned roadmap, phase 5개, selected phase 0, finding 0                                                                                                                                                        |
+| completion/successor reconciliation    | pass             | roadmap/phase/manifest/run/problem/solution 교차 상태, successor activation 경계와 dormant·selected·remaining 구분 7 cases, current finding 0                                                                  |
+| loop architecture strict check         | pass             | issue 0, warning 0                                                                                                                                                                                             |
+| loop artifact and touched-scope links  | pass             | loop/knowledge/report/plan issue 0, warning 0                                                                                                                                                                  |
+| loop registry check                    | pass             | issue 0, warning 0                                                                                                                                                                                             |
+| agent composition                      | pass             | reusable successor coordinator/persona/facilitator/analysis-settlement과 existing collection, custody, assurance, delivery profiles의 typed handoff 결합                                                       |
+| module documentation strict fitness    | pass             | documentation finding 0                                                                                                                                                                                        |
+| component inventory parity             | pass             | 165 entry unit: core 37/package 65/hooks 33/other 30; candidate file 493개                                                                                                                                     |
+| central governance fitness             | pass             | `ajv@8.20.0`/`yaml@2.9.0` 임시 의존성 경계에서 pass                                                                                                                                                            |
+| worktree settlement                    | continue-allowed | current slice의 단일 writer와 전체 dirty-path ownership이 확인됨; zero-writer/final freeze settlement는 외부 consumer 선택 전까지 dormant                                                                      |
+| changed-file whitespace/scope scan     | pass             | trailing whitespace 0; 요청과 무관한 경계 라우팅 패턴 용어 0                                                                                                                                                   |
+| root TypeScript build                  | unavailable      | 실행은 시도했으나 setup-less worktree에 Node/React/Vite/Vitest/Zod 등 type/package resolution이 없어 실패; TypeScript source 변경 없음                                                                         |
 
 분리 worktree는 setup을 건너뛰어 처음 central governance 실행에서 기존 checker가
 요구하는 `ajv/dist/2020`과 `yaml`을 찾지 못했다. 이는 candidate finding이 아니라
@@ -654,38 +677,40 @@ explicit inverse/recovery를 사용하며, 단순 삭제를 rollback이라고 �
 
 ## 13. 구현 이력
 
-| 날짜       | 변경                                                            | 결과                                                                                                                                                                                      |
-| ---------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-08-19 | clean integration base와 별도 Orca worktree 생성                | original checkout을 변경하지 않는 planning boundary 확보                                                                                                                                  |
-| 2026-08-19 | metadata-only workspace memory inventory와 fitness              | history namespace는 보존하고 peer content merge/재개 추론을 차단                                                                                                                          |
-| 2026-08-19 | official/local source 조사와 chronology 구성                    | 세 knowledge baseline과 초기 7개 problem ID 도출                                                                                                                                          |
-| 2026-08-19 | knowledge/report/roadmap/phase candidate 작성                   | report-only planning candidate; runtime activation 없음                                                                                                                                   |
-| 2026-08-19 | human/causal/composite gate 연구 보강과 revision 2              | 추가 4개 problem ID, assurance reuse, expanded validation plan                                                                                                                            |
-| 2026-08-19 | full component/personalization revision 3                       | 437-file/153-entry inventory, 2개 problem ID, phase criteria 보강                                                                                                                         |
-| 2026-08-19 | preference-evidence/gate-pattern revision 4                     | 신뢰도 등급 연구, scope/purpose/impact·robust ranking, edge/set/order/priority로 교정                                                                                                     |
-| 2026-08-19 | governance/contract/operation implementation v5                 | 세 report-only v1 계약과 mutation suite, 세 operation loop, vocabulary/registry/fitness 연결                                                                                              |
-| 2026-08-19 | compatibility/calibration readiness v6                          | three fixture corpus, Phase 50 manifest/readiness packet; exact freeze와 independent verdict는 pending                                                                                    |
-| 2026-08-19 | lifecycle/optimization/gate semantics and reusable readiness v7 | no-answer/appeal/revocation/expiry, normalized robust preference, applicability/order/quorum/short-circuit와 four-plane readiness contract                                                |
-| 2026-08-19 | layered calibration and exact review input v8                   | concurrent evidence layers, exact operational measure bindings, machine-checkable external freeze input; runtime 제외                                                                     |
-| 2026-08-20 | representative calibration planning v9                          | exact cohort/consent/sampling, measurement/stopping/tail/claim rules, scenario oracles and review-plan binding; collection/runtime 제외                                                   |
-| 2026-08-20 | cross-artifact calibration closure v10                          | readiness/plan/review-input path·digest·candidate·measure·leaf-scenario 폐쇄성, mutation 16건과 central fitness 연결; runtime 제외                                                        |
-| 2026-08-20 | engineering-user and cohort-data governance v11                 | `judangs` presentation-only projection, reusable assurance DAG, 5개 data disposition과 6개 item catalog, AI/data-literacy knowledge; collection/runtime 제외                              |
-| 2026-08-20 | representative collection admission v12                         | exact-plan-bound authorization, external custody, cohort/measure, rights, publication and settlement contract; actual collection/runtime 제외                                             |
-| 2026-08-20 | cohort rubric, role and observability projection v13            | `judangs` compatible role binding, independent vacancy, human/pilot/provider rubric 3종, observation 27개, privacy-safe filesystem route; actual collection/runtime 제외                  |
-| 2026-08-20 | single-user descriptive calibration projection v14              | participant 1, HITL/optimization-only binding, within-person evidence ceiling, provider/generalization/collection/publication/independent-review separation                               |
-| 2026-08-20 | reusable collection-readiness and custody operation v15         | person-neutral curator/verifier profiles, hard-gate-first readiness, content-free custody validation, owner HITL and existing assurance handoff; runtime 제외                             |
-| 2026-08-20 | adversarial contract and freeze-semantics hardening v16         | freshness-bound HITL authority, causal/identity-bound gates, resolved reviewer admission, recomputable candidate manifest, pre-phase advisory ceiling; runtime 제외                       |
-| 2026-08-20 | completion and successor reconciliation v17                     | requested-scope completion, selected/dormant/excluded successor 분리, dormant study state, no retroactive phase transition, no freeze churn                                               |
-| 2026-08-20 | plan and operating-state reconciliation v18                     | phase-output/run 상태, problem disposition, solution ledger의 교차 문서 정합성과 중앙 회귀 검사                                                                                           |
-| 2026-08-20 | statistical personalization and evidence upgrades v19           | simplex/pairwise/SMAA, repeated-measures dependence, N-of-1 naming, cross-user/new-user/reviewer/provider/runtime claim upgrade 경로; effect 없음                                         |
-| 2026-08-20 | reusable successor and persona composition v20                  | generic continuation/no-selection, explicit outcome routing, persona evidence classes, self-pilot facilitation, role separation, stage-specific collection/Git/runtime gates; effect 없음 |
-| 2026-08-20 | orchestrated adversarial reconciliation v21                     | reusable agent 4개를 PR exact head에 report-only 적용; encoded HITL reference와 duplicate/self-declared quorum defect 교정, delivery state 정합화; effect 없음                            |
-| 2026-08-20 | bounded self-pilot consent and selection v22                    | judangs consent/validity/data allowlist/rights를 기록하고 representative collection을 blocked-selected로 전환; managed custody 전 collection 없음                                         |
+| 날짜       | 변경                                                            | 결과                                                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-08-19 | clean integration base와 별도 Orca worktree 생성                | original checkout을 변경하지 않는 planning boundary 확보                                                                                                                                               |
+| 2026-08-19 | metadata-only workspace memory inventory와 fitness              | history namespace는 보존하고 peer content merge/재개 추론을 차단                                                                                                                                       |
+| 2026-08-19 | official/local source 조사와 chronology 구성                    | 세 knowledge baseline과 초기 7개 problem ID 도출                                                                                                                                                       |
+| 2026-08-19 | knowledge/report/roadmap/phase candidate 작성                   | report-only planning candidate; runtime activation 없음                                                                                                                                                |
+| 2026-08-19 | human/causal/composite gate 연구 보강과 revision 2              | 추가 4개 problem ID, assurance reuse, expanded validation plan                                                                                                                                         |
+| 2026-08-19 | full component/personalization revision 3                       | 437-file/153-entry inventory, 2개 problem ID, phase criteria 보강                                                                                                                                      |
+| 2026-08-19 | preference-evidence/gate-pattern revision 4                     | 신뢰도 등급 연구, scope/purpose/impact·robust ranking, edge/set/order/priority로 교정                                                                                                                  |
+| 2026-08-19 | governance/contract/operation implementation v5                 | 세 report-only v1 계약과 mutation suite, 세 operation loop, vocabulary/registry/fitness 연결                                                                                                           |
+| 2026-08-19 | compatibility/calibration readiness v6                          | three fixture corpus, Phase 50 manifest/readiness packet; exact freeze와 independent verdict는 pending                                                                                                 |
+| 2026-08-19 | lifecycle/optimization/gate semantics and reusable readiness v7 | no-answer/appeal/revocation/expiry, normalized robust preference, applicability/order/quorum/short-circuit와 four-plane readiness contract                                                             |
+| 2026-08-19 | layered calibration and exact review input v8                   | concurrent evidence layers, exact operational measure bindings, machine-checkable external freeze input; runtime 제외                                                                                  |
+| 2026-08-20 | representative calibration planning v9                          | exact cohort/consent/sampling, measurement/stopping/tail/claim rules, scenario oracles and review-plan binding; collection/runtime 제외                                                                |
+| 2026-08-20 | cross-artifact calibration closure v10                          | readiness/plan/review-input path·digest·candidate·measure·leaf-scenario 폐쇄성, mutation 16건과 central fitness 연결; runtime 제외                                                                     |
+| 2026-08-20 | engineering-user and cohort-data governance v11                 | `judangs` presentation-only projection, reusable assurance DAG, 5개 data disposition과 6개 item catalog, AI/data-literacy knowledge; collection/runtime 제외                                           |
+| 2026-08-20 | representative collection admission v12                         | exact-plan-bound authorization, external custody, cohort/measure, rights, publication and settlement contract; actual collection/runtime 제외                                                          |
+| 2026-08-20 | cohort rubric, role and observability projection v13            | `judangs` compatible role binding, independent vacancy, human/pilot/provider rubric 3종, observation 27개, privacy-safe filesystem route; actual collection/runtime 제외                               |
+| 2026-08-20 | single-user descriptive calibration projection v14              | participant 1, HITL/optimization-only binding, within-person evidence ceiling, provider/generalization/collection/publication/independent-review separation                                            |
+| 2026-08-20 | reusable collection-readiness and custody operation v15         | person-neutral curator/verifier profiles, hard-gate-first readiness, content-free custody validation, owner HITL and existing assurance handoff; runtime 제외                                          |
+| 2026-08-20 | adversarial contract and freeze-semantics hardening v16         | freshness-bound HITL authority, causal/identity-bound gates, resolved reviewer admission, recomputable candidate manifest, pre-phase advisory ceiling; runtime 제외                                    |
+| 2026-08-20 | completion and successor reconciliation v17                     | requested-scope completion, selected/dormant/excluded successor 분리, dormant study state, no retroactive phase transition, no freeze churn                                                            |
+| 2026-08-20 | plan and operating-state reconciliation v18                     | phase-output/run 상태, problem disposition, solution ledger의 교차 문서 정합성과 중앙 회귀 검사                                                                                                        |
+| 2026-08-20 | statistical personalization and evidence upgrades v19           | simplex/pairwise/SMAA, repeated-measures dependence, N-of-1 naming, cross-user/new-user/reviewer/provider/runtime claim upgrade 경로; effect 없음                                                      |
+| 2026-08-20 | reusable successor and persona composition v20                  | generic continuation/no-selection, explicit outcome routing, persona evidence classes, self-pilot facilitation, role separation, stage-specific collection/Git/runtime gates; effect 없음              |
+| 2026-08-20 | orchestrated adversarial reconciliation v21                     | reusable agent 4개를 PR exact head에 report-only 적용; encoded HITL reference와 duplicate/self-declared quorum defect 교정, delivery state 정합화; effect 없음                                         |
+| 2026-08-20 | bounded self-pilot consent and selection v22                    | judangs consent/validity/data allowlist/rights를 기록하고 representative collection을 blocked-selected로 전환; managed custody 전 collection 없음                                                      |
+| 2026-08-21 | inclusive managed self-pilot operation v23                      | participant-neutral accessibility, portable custody/retention policy, distinct verification, actual-response questionnaire, descriptive analysis/rights settlement contract; environment 미provisioned |
+| 2026-08-21 | content-free custody readiness v24                              | exact plan/run/operation/policy closure, provisioning/verifier separation, nine hard checks and typed external wake; authority/effect 없음                                                             |
 
 ## 14. delivery와 acceptance
 
-v20 candidate는 branch `docs/hitl-optimization-gates-architecture`의 commit
-`e54b6442c8ea1f86b1021aae48ba4b76a053efa4`로 publish되어 Draft PR `#107`에서
+v22 candidate는 branch `docs/hitl-optimization-gates-architecture`의 commit
+`6ee45b353e2c14c6edbc75ab67be67645b482deb`로 publish되어 Draft PR `#107`에서
 `integration`을 대상으로 한다. 이것은 Git delivery 완료 사실일 뿐 human approval,
 independent acceptance, provider 검증, hard-gate 승격 또는 integration/merge를 뜻하지
 않는다. `2026-08-20` 관측 시 PR에는 status check, review, review request가 없었다. 이
@@ -699,5 +724,6 @@ candidate였으며 동일 작성자의 수정과 deterministic
 않는다. Representative collection과 single-user self-pilot은 명시적으로 선택되었지만
 managed custody와 distinct verifier 전까지 `blocked_selected`이다. Independent review는
 미배정, runtime/provider validation은 dormant, hard-gate promotion과 integration/merge는
-prohibited 상태를 유지한다. v22 Git delivery는 사용자의 별도 stage/commit/push/기존 PR
-update 권한에 따라 수행하며 실제 PR 포함 여부는 delivery 후 새 provider read로 판정한다.
+prohibited 상태를 유지한다. v24는 local candidate이며 stage/commit/push/PR update를 새로
+수행하지 않았다. 실제 PR 포함 여부는 별도 delivery authority와 이후 provider reread로만
+판정한다.

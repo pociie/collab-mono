@@ -70,7 +70,9 @@ The default pattern is a deterministic router followed by bounded handoffs:
 1. `successor-activation-coordinator` classifies the request and produces the
    activation candidate.
 2. Collection successors reuse the collection-readiness curator, custody
-   verifier, human decision operation, and self-pilot facilitator.
+   verifier, human decision operation, self-pilot facilitator, and—only after
+   an actual managed response—the effect-free self-pilot analysis/settlement
+   curator.
 3. Independent review successors reuse the eligibility issuer and distinct
    safety/architecture reviewers, followed by the acceptance owner.
 4. Delivery successors reuse the worktree delivery owner and post-completion
@@ -92,6 +94,9 @@ independent review lenses. Agent labels alone do not establish independence.
 - candidate writer, reviewer-eligibility issuer, independent reviewer, and
   acceptance owner are distinct bindings;
 - persona evidence never substitutes for participant observation;
+- an analysis/settlement curator remains conditional before an observed
+  self-pilot and cannot answer for the participant, generalize across users,
+  publish, accept, or create an external effect;
 - collection requires consent, authority, validity, closed data-item scope, and
   managed or explicitly ephemeral custody;
 - stage, commit, push, pull-request, runtime, provider, and hard-gate effects

@@ -2,7 +2,7 @@
 
 - Plan ID: `hitl-optimization-gates-architecture`
 - Plan status: `planned`
-- Roadmap revision: `15`
+- Roadmap revision: `17`
 - Owner: `loop-architecture planning and integration owner`
 - Selected by: `user request on 2026-08-19`
 - Frozen planning base: `origin/integration@3654f42ee903f703cd3b08aa76855ce5a88cd6c9`
@@ -41,7 +41,8 @@ existing authority rule already requires a hard block.
 - reviewer competence, assurance agent authority, assurance authority
   transition, and assurance control transition owners;
 - reusable successor-activation, engineering-user persona, self-pilot
-  facilitation, post-completion reconciliation, and worktree delivery owners;
+  facilitation, self-pilot analysis/settlement, post-completion reconciliation,
+  and worktree delivery owners;
 - human-factor and appropriate-reliance evidence, experimental-design and
   tail/queue evidence, and composite-gate/activation-fence evidence;
 - NASA decision analysis, human-centred/accessibility adaptation, task/knowledge/
@@ -233,6 +234,12 @@ evaluation, and learning observations cannot rewrite any prior disposition.
   within-person evidence; provider/runtime, cross-user, collection,
   publication and independent-review effects remain unavailable or separately
   authorized.
+- A companion single-user operation must keep managed environment
+  specification/provisioning, distinct custody verification, collection-owner
+  authorization, actual participant response, within-person analysis and
+  rights settlement as separate states. Participant-neutral accessible use is
+  not population validation; cross-user/route comparison requires separate
+  measurement-equivalence evidence.
 - Readiness, its representative plan, and any external review input close as
   one deterministic bundle over repository-relative refs, exact bytes,
   candidate/base identity, cohort/plane scope, measurement contract/owner/unit,
@@ -458,6 +465,11 @@ current machine-readable operating disposition is owned by
 not by phase metadata or conversation history. The current representative-study
 selection is owned by
 `docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-run.json`.
+The selected single-user lane is owned by
+`docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-operation.json`;
+its content-free external-custody readiness projection is owned by
+`docs/report/hitl-optimization-gates-architecture/phase-50-managed-record-custody-readiness.json`.
+Neither pointer provisions storage or grants collection authority.
 
 When the manifest records `requested_scope_complete`, `selectedSuccessor: none`,
 and empty remaining/blocked-selected lists, a request to inspect or continue
@@ -542,3 +554,13 @@ dormant study represented as awaiting authorization fails repository fitness.
   admission, and regression checks preventing generic continuation, planned
   phases, dormant evidence upgrades, premature freeze, self-review, and
   implicit Git/runtime effects from reopening completed work.
+- Revision 16 added the reusable single-user operation companion, portable
+  local-private managed-record policy, distinct custody gates, actual-response
+  questionnaire, analysis/rights settlement curator, accessibility and
+  consent-understanding controls, and a strict boundary between universal
+  mechanism availability and cross-user measurement validity.
+- Revision 17 added a machine-checkable, content-free managed-record custody
+  readiness finding. It closes exact plan/run/operation/policy bytes, separates
+  specification from provisioning and distinct verification, and preserves a
+  non-authoritative `not_ready` wake without exposing a locator or inventing
+  storage, participant, authorization, runtime, or acceptance evidence.

@@ -139,6 +139,13 @@ or delivery profiles. The coordinator cannot select itself as an effect owner,
 and a persona profile cannot answer for a human or establish reviewer
 independence.
 
+An authorized self-pilot next reuses `self-pilot-session-facilitator` for the
+actual participant response and `self-pilot-analysis-settlement-curator` for
+within-person analysis and rights reconciliation. The profiles are
+participant-neutral; their bindings may change language, route, task and scope,
+but never fabricate consent/answers or promote a result beyond
+`descriptive_single_user`.
+
 ## Guardrails
 
 - Do not duplicate a project profile inside a loop unless the loop-local role
