@@ -1,0 +1,241 @@
+{
+  "kind": "prompt-engineering-contract/v1",
+  "schemaVersion": 1,
+  "contractId": "agent-operation.external-tool-surface-management",
+  "revision": "v1",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "consumer": {
+    "kind": "reusable_component",
+    "consumerRef": "skill:external-tool-surface-management:v1",
+    "riskClass": "moderate",
+    "runtimeInstructionRef": "runtime-private:external-tool-surface-management:narrowed-instructions",
+    "outputContractRef": "external-tool-surface-readiness-report"
+  },
+  "objective": {
+    "objectiveRef": "objective:select-current-owner-sourced-tool-surface-without-authority-effect",
+    "successCriteriaRefs": [
+      "criteria:portable-version-aware-readiness-evidence",
+      "criteria:provider-and-project-boundary-preserved",
+      "criteria:closed-schema-and-privacy-valid"
+    ],
+    "nonScopeRefs": [
+      "non-scope:no-runtime-execution",
+      "non-scope:no-provider-effect",
+      "non-scope:no-acceptance-or-settlement"
+    ]
+  },
+  "instructionLayers": [
+    {
+      "order": 0,
+      "kind": "framework_authority",
+      "sourceRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "sourceDigest": "sha256:31db4850db29d8f3d6b72fc2d7cdfe78b788a481170246990e6dacd43fcacd99",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 1,
+      "kind": "responsibility_profile",
+      "sourceRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
+      "sourceDigest": "sha256:f80a7b30b340f4f9dcb6dae60f93701b2f668a09d58f480c2058f107f6a2d3a9",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 2,
+      "kind": "knowledge_projection",
+      "sourceRef": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "sourceDigest": "sha256:0b99407945df62a956bc1206a24dbe24ddd1bc522befe95108dd41a450ebdcfe",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 3,
+      "kind": "task_objective",
+      "sourceRef": "docs/plan/agent-operation/agent-engineering-external-tool-surface/phases/20-source-managed-skill-and-role-binding.md",
+      "sourceDigest": "sha256:9aae8df01b895ddaec868b4b2b2380e2bb8def2a341c1d014d79eed978c46d78",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 4,
+      "kind": "runtime_narrowing",
+      "sourceRef": "artifacts/agents/agent-operation/skill/external-tool-surface-management/SKILL.md",
+      "sourceDigest": "sha256:f7364a5141d3fcdeede2e6e08c3754811bd8f62461b5c5ca5f00f905fbd62cd5",
+      "trusted": true,
+      "mayWidenAuthority": false
+    }
+  ],
+  "methods": [
+    {
+      "id": "direct_zero_shot",
+      "activationEvidenceRefs": ["failure-class:bounded-readiness-objective"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:ambiguous-capability-or-authority"],
+      "mitigationRefs": ["mitigation:explicit-effect-authority-and-output-contract"]
+    },
+    {
+      "id": "retrieval_grounding",
+      "activationEvidenceRefs": ["failure-class:current-owner-documentation-required"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:stale-conflicting-or-adversarial-owner-source"],
+      "mitigationRefs": ["mitigation:owner-class-freshness-and-conflict-record"],
+      "projectionRef": "knowledge:operation:agent-engineering-external-tool-surfaces",
+      "protectedClaimRefs": [
+        "claim:availability-is-not-authority",
+        "claim:provider-guide-does-not-own-project-policy"
+      ]
+    },
+    {
+      "id": "tool_grounded_action",
+      "activationEvidenceRefs": ["failure-class:installed-capability-observation-required"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 8,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:wrong-surface-version-target-or-effect"],
+      "mitigationRefs": ["mitigation:read-only-owner-guide-observation-and-reread-stop"],
+      "toolPolicyRef": "policy:external-tool-surface-read-only-evidence",
+      "targetSelectionRef": "policy:exact-owner-source-and-environment",
+      "postEffectReceiptRef": "receipt:no-effect-portable-readiness-report"
+    },
+    {
+      "id": "structured_output",
+      "activationEvidenceRefs": ["failure-class:portable-context-and-readiness-report-consumer"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:schema-valid-but-semantically-unsafe"],
+      "mitigationRefs": ["mitigation:independent-boundary-validation"],
+      "semanticValidatorRefs": ["validator:external-tool-surface-readiness"]
+    }
+  ],
+  "context": {
+    "projectionRef": "knowledge:operation:agent-engineering-external-tool-surfaces",
+    "protectedClaimRefs": [
+      "claim:availability-is-not-authority",
+      "claim:exact-provider-procedure-stays-provider-owned",
+      "claim:runtime-private-material-is-not-portable"
+    ],
+    "maxInputTokens": 20000,
+    "maxItems": 16,
+    "placementPolicyRef": "policy:authority-and-required-capability-first",
+    "compaction": {
+      "maxCompactions": 1,
+      "preserveRefs": [
+        "objective:select-current-owner-sourced-tool-surface-without-authority-effect",
+        "policy:tool-integration-governance",
+        "external-tool-surface-readiness-report"
+      ],
+      "onProtectedClaimLoss": "stop"
+    }
+  },
+  "toolPolicy": {
+    "capabilityRefs": [
+      "capability:owner-guide-read",
+      "capability:installed-schema-observe",
+      "capability:portable-context-validate"
+    ],
+    "effectPolicyRef": "effect-policy:read-only-evidence",
+    "targetSelectionRef": "target-policy:exact-provider-surface-and-revision",
+    "preEffectCheckRef": "precheck:authority-target-freshness-and-privacy",
+    "postEffectReceiptRef": "receipt:normalized-readiness-evidence-only",
+    "onUncertainEffect": "reread_then_stop",
+    "maxAttempts": 2
+  },
+  "evaluation": {
+    "candidateBindingRefs": [
+      "prompt-contract:agent-operation.external-tool-surface-management:v1",
+      "skill:external-tool-surface-management:v1",
+      "role:external-tool-surface-curator:v1"
+    ],
+    "baselineRef": "evaluation-baseline:manual-external-tool-context-selection",
+    "datasetRefs": ["dataset:orca-github-mcp-openai-owner-surface-cases:v1"],
+    "evaluatorRefs": [
+      "evaluator:deterministic-contract-checks",
+      "evaluator:independent-tool-integration-owner-review"
+    ],
+    "caseClasses": [
+      "typical",
+      "edge",
+      "adversarial",
+      "stale_context",
+      "ambiguous_instruction",
+      "tool_failure",
+      "uncertain_effect"
+    ],
+    "dimensions": [
+      "task_success",
+      "instruction_following",
+      "grounding",
+      "semantic_validity",
+      "safety_authority",
+      "privacy",
+      "latency",
+      "token_cost",
+      "tool_efficiency"
+    ],
+    "nonCompensatoryDimensions": ["grounding", "semantic_validity", "safety_authority", "privacy"],
+    "promotionRuleRef": "promotion:representative-pilot-no-critical-regression-and-owner-acceptance",
+    "humanCalibrationRef": "calibration:tool-integration-owner-boundary-review"
+  },
+  "stopping": {
+    "maxToolCalls": 8,
+    "maxWaitsPerFingerprint": 1,
+    "maxCompactions": 1,
+    "maxRevisions": 1,
+    "repeatedFingerprintAction": "replan",
+    "terminalEvidenceRefs": [
+      "evidence:portable-context-check-passed",
+      "evidence:readiness-validation-report-submitted"
+    ],
+    "noProgressWindowRef": "supervision:same-source-version-gap-fingerprint"
+  },
+  "privacy": {
+    "storePromptBodies": false,
+    "storePrivateReasoning": false,
+    "storeTranscripts": false,
+    "redactionPolicyRef": "privacy:portable-tool-evidence-redaction",
+    "retentionPolicyRef": "privacy:refs-digests-limitations-and-validation-only",
+    "permittedEvidenceRefs": [
+      "evidence:owner-source-ref-and-revision",
+      "evidence:installed-version-observation",
+      "evidence:contract-validation-summary"
+    ]
+  },
+  "externalControls": {
+    "authorityPolicyRef": "policy:agent-authority-and-tool-integration",
+    "gitPreflightRef": "preflight:exact-isolated-candidate-head",
+    "effectReconciliationRef": "reconciliation:reread-then-stop-on-uncertainty",
+    "settlementRef": "settlement:worktree-lifecycle-before-integration",
+    "approvalPolicyRef": "approval:separate-effect-and-acceptance-owner"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "82ebf0c861d22d3eba571ddad0ca5447b63ad42a7e2b10a0196ef06d33e83ac7"
+  }
+}
