@@ -155,10 +155,10 @@ states bound to separate evidence:
 The state chain is monotonic: positive `completed`, `accepted`, or `converged`
 evidence is invalid when any earlier state is negative or absent.
 
-Task creation, `input_accepted`, terminal presence, `worker_done`,
-`worker_done` acceptance, wave completion, terminal/resource disposition,
-commit existence, or an Orca card status never implies a later state or serves
-as lifecycle acceptance evidence.
+Task creation, placement or Task-acknowledgement receipts, `input_accepted`,
+terminal presence, `worker_done`, `worker_done` acceptance, wave completion,
+terminal/resource disposition, commit existence, or an Orca card status never
+implies a later state or serves as lifecycle acceptance evidence.
 
 A typed terminal classification is a pattern-owned non-output disposition
 (`rejected`, `deferred`, `blocked`, `failed`, `unresolved`, or `undispatched`)

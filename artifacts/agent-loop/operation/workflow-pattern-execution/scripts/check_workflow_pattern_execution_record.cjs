@@ -1073,13 +1073,15 @@ function lifecycleFindings(record) {
   const acceptedLifecycleRefs = lifecycle.accepted?.evidenceRefs || [];
   const allowedAcceptanceRefs = new Set(acceptanceRefs.filter(Boolean));
   const probe = record.input?.capabilityLifecycleProbe || {};
-  const runtimeCompletionRefs = new Set(
+  const runtimeOperationRefs = new Set(
     [
       ...(completion.workerDoneRefs || []),
       ...(completion.presentOutputRefs || []),
       ...(completion.terminalClassificationRefs || []),
       ...(lifecycle.completed?.evidenceRefs || []),
       ...(record.waves || []).map(wave => wave?.completionReceiptRef),
+      probe.placementReceiptRef,
+      probe.taskAcknowledgementRef,
       probe.outputDeliveryReceiptRef,
       probe.workerDoneAcceptanceRef,
       probe.dispatchClosureRef,
@@ -1142,22 +1144,22 @@ function lifecycleFindings(record) {
     );
   }
   const invalidLifecycleAcceptanceRefs = acceptedLifecycleRefs.filter(
-    ref => !allowedAcceptanceRefs.has(ref) && !runtimeCompletionRefs.has(ref),
+    ref => !allowedAcceptanceRefs.has(ref) && !runtimeOperationRefs.has(ref),
   );
-  const lifecycleRuntimeCompletionRefs = acceptedLifecycleRefs.filter(ref =>
-    runtimeCompletionRefs.has(ref),
+  const lifecycleRuntimeOperationRefs = acceptedLifecycleRefs.filter(ref =>
+    runtimeOperationRefs.has(ref),
   );
-  const validationRuntimeCompletionRefs = acceptanceRefs.filter(ref =>
-    runtimeCompletionRefs.has(ref),
+  const validationRuntimeOperationRefs = acceptanceRefs.filter(ref =>
+    runtimeOperationRefs.has(ref),
   );
   if (
     lifecycle.accepted?.state === 'accepted' &&
-    (lifecycleRuntimeCompletionRefs.length || validationRuntimeCompletionRefs.length)
+    (lifecycleRuntimeOperationRefs.length || validationRuntimeOperationRefs.length)
   ) {
     findings.push(
       issue(
         'runtime_completion_as_acceptance',
-        'accepted lifecycle evidence must be a distinct validator decision or validation artifact allowed by the validation contract; worker_done and runtime terminal-completion receipts are insufficient',
+        'accepted lifecycle evidence must be a distinct validator decision or validation artifact allowed by the validation contract; activation and runtime-operation receipts are insufficient',
         '$.lifecycle.accepted.evidenceRefs',
       ),
     );

@@ -134,9 +134,9 @@ candidate, digest, output refs, and criteria revision. The validator owner must
 be distinct from synthesis and every contributing owner, and
 `independentFromRefs` must cover all of them. Lifecycle acceptance evidence must
 be a validator decision or validation artifact allowed by that contract and
-distinct from runtime completion; `worker_done`, its acceptance receipt, wave
-completion, and terminal/resource disposition cannot be the validator decision
-or acceptance evidence.
+distinct from activation and runtime operation; placement, Task acknowledgement,
+`worker_done`, its acceptance receipt, wave completion, and terminal/resource
+disposition receipts cannot be the validator decision or acceptance evidence.
 
 Lifecycle states are monotonic: a negative or absent earlier state cannot
 coexist with a positive later state. Post-validation delivery repeats the exact

@@ -468,9 +468,11 @@ test('worker_done cannot be reused as acceptance evidence', () => {
   assert.ok(ids(record).includes('worker_done_as_acceptance'));
 });
 
-test('runtime terminal completion cannot be sufficient lifecycle acceptance evidence', () => {
+test('activation and runtime operation receipts cannot be lifecycle acceptance evidence', () => {
   const source = loadJson(EXAMPLE);
   for (const runtimeCompletionRef of [
+    source.input.capabilityLifecycleProbe.placementReceiptRef,
+    source.input.capabilityLifecycleProbe.taskAcknowledgementRef,
     source.completionEvidence.workerDoneRefs[0],
     source.pattern.lanes[0].dispatchEvidence.workerDoneAcceptanceRef,
     source.waves[0].completionReceiptRef,
