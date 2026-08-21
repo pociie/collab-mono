@@ -197,6 +197,18 @@ const checks = [
     command: ['node', 'governance/documentation/artifact-knowledge-fitness.mjs'],
   },
   {
+    id: 'GOV-DOC-031',
+    label: 'cross-store knowledge repository boundary',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/knowledge-repository-boundary-fitness.mjs'],
+  },
+  {
+    id: 'GOV-DOC-032',
+    label: 'knowledge repository gate policy',
+    mode: 'strict',
+    command: ['node', 'governance/documentation/knowledge-repository-gate-policy-fitness.mjs'],
+  },
+  {
     id: 'GOV-GITHUB-001',
     label: 'GitHub UI projection contract',
     mode: 'strict',
@@ -845,6 +857,103 @@ const checks = [
       'docs/report/hitl-optimization-gates-architecture/problem.md',
       '--solution-report',
       'docs/report/hitl-optimization-gates-architecture/solution.md',
+    ],
+  },
+  {
+    id: 'GOV-DOC-049',
+    label: 'knowledge store projection contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/test_check_knowledge_store_projection.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-050',
+    label: 'knowledge store projection examples',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/check_knowledge_store_projection.py',
+      '--catalog',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-source-catalog.example.json',
+      '--projection',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-corpus-projection.example.json',
+      '--sync',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-corpus-sync-observation.example.json',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-051',
+    label: 'knowledge context assessment contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_assessment.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-052',
+    label: 'knowledge context assessment example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_context_assessment.py',
+      '--input',
+      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/examples/knowledge-context-assessment.example.json',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-053',
+    label: 'knowledge offline gate evaluation tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/scripts/test_check_knowledge_offline_gate_evaluation.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-054',
+    label: 'knowledge offline gate evaluation example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/scripts/check_knowledge_offline_gate_evaluation.py',
+      '--input',
+      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/examples/knowledge-offline-gate-evaluation.example.json',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-055',
+    label: 'agent knowledge consumption contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/scripts/test_check_agent_knowledge_consumption.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-056',
+    label: 'agent knowledge consumption example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/scripts/check_agent_knowledge_consumption.py',
+      '--input',
+      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/examples/agent-knowledge-consumption-receipt.example.json',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-057',
+    label: 'knowledge contract schema examples',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/test_knowledge_contract_schemas.cjs',
     ],
   },
   {

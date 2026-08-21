@@ -42,6 +42,8 @@ tool mutation.
 | `knowledge:operation:work-coordination-graph-poc-evaluation`                      | `procedure`        | current | graph, POC, shadow-replay, conflict, convergence, promotion             | [Work coordination graph POC evaluation](operations/work-coordination-graph-poc-evaluation.md)                                         |
 | `knowledge:operation:tool-neutral-work-coordination`                              | `procedure`        | current | external-tool, graph, observation-port, provider-invariance, worktree   | [Tool-neutral work coordination operation](operations/tool-neutral-work-coordination-operation.md)                                     |
 | `knowledge:operation:work-coordination-promotion-readiness`                       | `procedure`        | current | snapshot, completeness, overflow, recovery, shadow, review              | [Work coordination promotion readiness](operations/work-coordination-promotion-readiness.md)                                           |
+| `knowledge:operation:knowledge-catalog-corpus-lifecycle`             | `procedure`        | draft   | knowledge-catalog, corpus, RAG, provenance, freshness, agent-context    | [Knowledge catalog and retrieval corpus lifecycle](operations/knowledge-catalog-corpus-lifecycle.md)                                       |
+| `knowledge:operation:legacy-reference-projection-migration-review`   | `procedure`        | draft   | reference, projection, verification, migration, independent-review      | [Legacy reference Projection migration and independent review](operations/legacy-reference-projection-migration-and-independent-review.md) |
 
 ## Source Analysis
 

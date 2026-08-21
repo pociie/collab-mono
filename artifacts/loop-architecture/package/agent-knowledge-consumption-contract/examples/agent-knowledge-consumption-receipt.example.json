@@ -1,0 +1,30 @@
+{
+  "kind": "agent-knowledge-consumption-receipt/v1",
+  "receiptId": "knowledge-consumption:project-knowledge-boundary:example",
+  "consumerRef": "consumer:documentation-engineering",
+  "objectiveRef": "objective:project-knowledge-operation-hardening",
+  "channel": "contextual_reference",
+  "sourceNamespace": "docs/reference",
+  "sourceRef": "knowledge:project:project-knowledge-retrieval-baseline",
+  "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "disclosure": "sanitized_projection",
+  "planPurpose": "not_applicable",
+  "projectionBinding": {
+    "recordRef": "projection:project-knowledge-operation:example",
+    "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "executionContextBinding": {
+    "recordRef": "execution-context:documentation-engineering:example",
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "consumptionState": "applied",
+  "evidenceRefs": ["evidence:project-knowledge-doc-change:example"],
+  "omissions": ["adapter-private retrieval receipt"],
+  "freshness": {
+    "status": "current",
+    "observedAt": "2026-08-20T00:00:00Z"
+  },
+  "limitations": ["synthetic offline receipt; no live agent session was inspected"],
+  "portable": true,
+  "authorityEffect": "none"
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +9,7 @@ const referenceRoot = resolve(projectRoot, 'docs/reference');
 const indexPath = resolve(referenceRoot, 'index.md');
 const index = readFileSync(indexPath, 'utf8');
 const failures = [];
+const warnings = [];
 const requiredHeadings = [
   '## Knowledge Identity',
   '## Summary',
@@ -62,6 +63,21 @@ for (const path of markdownFiles(referenceRoot)) {
   if (/\/Users\/|\bterm_[0-9a-f-]{12,}\b/i.test(content)) {
     failures.push(`${rel}: contains an absolute local path or mutable terminal handle`);
   }
+
+  for (const heading of [
+    '## Verification Record',
+    '## Projection Binding',
+    '## Execution-context Boundary',
+  ]) {
+    if (!content.includes(heading)) {
+      const finding = `${rel}: legacy page missing ${heading}`;
+      warnings.push(finding);
+    }
+  }
+  if (!/^- Review cadence:/m.test(content)) {
+    warnings.push(`${rel}: legacy page missing Review cadence`);
+  }
+  validateLocalLinks(path, content, rel);
 }
 
 const requiredRouting = {
@@ -110,8 +126,11 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`[reference knowledge] ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log(`[reference knowledge] ok (${knowledgeIds.size} indexed pages)`);
+  console.log(
+    `[reference knowledge] ok (${knowledgeIds.size} indexed pages, ${warnings.length} legacy warnings)`,
+  );
 }
+for (const warning of warnings) console.warn(`[reference knowledge] warning: ${warning}`);
 
 function markdownFiles(root) {
   const found = [];
@@ -121,4 +140,15 @@ function markdownFiles(root) {
     else if (entry.isFile() && entry.name.endsWith('.md')) found.push(path);
   }
   return found.sort();
+}
+
+function validateLocalLinks(path, content, rel) {
+  for (const match of content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    const raw = match[1].trim().replace(/^<|>$/g, '');
+    if (!raw || raw.startsWith('#') || /^(?:https?:|mailto:)/.test(raw)) continue;
+    const target = decodeURIComponent(raw.split('#')[0]);
+    if (target && !existsSync(resolve(dirname(path), target))) {
+      failures.push(`${rel}: broken local link ${raw}`);
+    }
+  }
 }

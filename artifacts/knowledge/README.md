@@ -71,6 +71,7 @@ artifacts/knowledge/
 | `.loopop` graph, affected documents, pure phase candidate, report-only validation                      | `knowledge:tool:loop-operation-modeling-cli`                                      | six-mode route, exact target, and independent validation                        |
 | external CLI/MCP selection, missing official docs, capability or version gap                           | `knowledge:operation:external-tool-context-acquisition`                           | selected tool profiles and project external-tool reference                      |
 | external-tool automation level, hard gate, private envelope, receipts, atomicity                       | `knowledge:operation:external-tool-consumer-adoption-levels`                      | acquisition procedure, tool profiles, and project adoption options              |
+| knowledge catalog, corpus admission, manifest freshness, tombstone, agent filesystem  | `knowledge:operation:knowledge-catalog-corpus-lifecycle`          | RAG lifecycle, task-context reuse, and project retrieval baseline      |
 
 Use the [index](index.md) to resolve the page and status. Select the smallest
 relevant set, verify freshness triggers, and cite stable IDs plus observed

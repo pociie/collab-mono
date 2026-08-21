@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-context-assessment.schema.json",
+  "title": "Knowledge context assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "assessmentId",
+    "need",
+    "retrievalObservation",
+    "projection",
+    "executionContext",
+    "coverage",
+    "claimDispositions",
+    "conflicts",
+    "staleClaimRefs",
+    "unknowns",
+    "missingRequirements",
+    "safety",
+    "assessment",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-context-assessment/v1" },
+    "assessmentId": { "type": "string", "minLength": 1 },
+    "need": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "needId",
+        "objectiveRef",
+        "purpose",
+        "riskClass",
+        "failureConcerns",
+        "requirements"
+      ],
+      "properties": {
+        "needId": { "type": "string", "minLength": 1 },
+        "objectiveRef": { "type": "string", "minLength": 1 },
+        "purpose": {
+          "enum": ["planning", "design", "implementation", "validation", "decision_support"]
+        },
+        "riskClass": { "enum": ["low", "moderate", "high", "critical"] },
+        "failureConcerns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "requirementId",
+              "requiredRoles",
+              "required",
+              "freshnessPolicy",
+              "conflictPolicy"
+            ],
+            "properties": {
+              "requirementId": { "type": "string", "minLength": 1 },
+              "requiredRoles": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "required": { "type": "boolean" },
+              "freshnessPolicy": {
+                "enum": ["current_only", "marked_stale_allowed", "historical_only"]
+              },
+              "conflictPolicy": {
+                "enum": ["block_material", "preserve_and_limit", "historical_compare"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "retrievalObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observationId",
+        "status",
+        "catalogRef",
+        "catalogDigest",
+        "candidateClaimRefs",
+        "adapterReceiptRef",
+        "limitations"
+      ],
+      "properties": {
+        "observationId": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "candidates_found",
+            "no_match",
+            "unavailable",
+            "denied",
+            "invalid_response",
+            "stale_corpus",
+            "partial_result"
+          ]
+        },
+        "catalogRef": { "type": "string", "minLength": 1 },
+        "catalogDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "candidateClaimRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "adapterReceiptRef": { "type": "string", "pattern": "^receipt:[A-Za-z0-9._:-]+$" },
+        "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "projection": { "$ref": "#/$defs/binding" },
+    "executionContext": { "$ref": "#/$defs/binding" },
+    "coverage": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirementId", "status", "claimRefs", "reasonCodes"],
+        "properties": {
+          "requirementId": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["covered", "partial", "missing", "blocked"] },
+          "claimRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "reasonCodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "claimDispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectedClaimRefs", "excludedClaims"],
+      "properties": {
+        "selectedClaimRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "excludedClaims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claimRef", "reasonCode"],
+            "properties": {
+              "claimRef": { "type": "string", "minLength": 1 },
+              "reasonCode": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["conflictRef", "material", "status", "claimRefs"],
+        "properties": {
+          "conflictRef": { "type": "string", "minLength": 1 },
+          "material": { "type": "boolean" },
+          "status": { "enum": ["resolved", "deferred", "blocked"] },
+          "claimRefs": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "staleClaimRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "unknowns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "missingRequirements": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["injectionDisposition", "privacyDisposition"],
+      "properties": {
+        "injectionDisposition": { "enum": ["cleared", "limited", "quarantined", "not_applicable"] },
+        "privacyDisposition": { "enum": ["cleared", "limited", "blocked"] }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "recommendation", "rationaleCodes", "limitations"],
+      "properties": {
+        "status": { "enum": ["sufficient", "insufficient", "blocked", "unknown"] },
+        "recommendation": { "enum": ["continue", "request_context", "stop"] },
+        "rationaleCodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordRef", "digest", "assuranceDecision"],
+      "properties": {
+        "recordRef": { "type": "string", "minLength": 1 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "assuranceDecision": { "enum": ["accepted", "accepted_with_limitations", "quarantine"] }
+      }
+    }
+  }
+}

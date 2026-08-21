@@ -21,6 +21,7 @@ publication, decision, acceptance, or external-effect authority.
 | Knowledge Projection          | task semantics, selected roles, applicability, transformations, derived claims, views | tool delivery, task mutation, owner-source replacement      |
 | durable project-purpose view  | maintained project-specific Projection publication                                    | every ephemeral task context or mutable runtime state       |
 | Execution Context             | consumer-specific ordering, excerpts, compression, omissions, delivery constraints    | reusable truth, authority, or durable publication by itself |
+| Knowledge Context Assessment  | need coverage, claim dispositions, conflict/freshness/safety state, sufficiency       | retrieval mechanism, semantic truth, acceptance, authority  |
 | execution/evaluation/feedback | use evidence, validation, outcomes, proposed refresh                                  | automatic source or store mutation                          |
 
 A project MAY publish a durable Projection through `docs/reference/**` when it
@@ -192,6 +193,31 @@ different contexts from the same Projection when their capability and budget
 profiles are explicit. Each compression transformation's input claim refs MUST
 exactly match the claim refs of its declared output excerpt.
 
+## Context Assessment
+
+Projection and Execution Context assurance answer whether a candidate is
+internally consistent with its declared contracts. A Knowledge Context
+Assessment separately answers whether that exact candidate covers a declared
+consumer need. Neither answer establishes semantic truth or acceptance.
+
+For material use, the assessment MUST bind immutable Projection and Execution
+Context records and MUST preserve:
+
+- each required claim role and its coverage disposition;
+- selected and excluded claims without arbitrary first-result fallback;
+- typed retrieval outcomes that distinguish no match, unavailability, denial,
+  malformed results, stale corpus, and partial results;
+- material conflicts, stale claims, unknowns, missing requirements, safety,
+  privacy, and limitations;
+- `sufficient`, `insufficient`, `blocked`, or `unknown` plus a compatible
+  continue, request-context, or stop recommendation;
+- `authorityEffect: none`.
+
+Provider, query-mode, endpoint, workspace, ranking-score, and raw-response
+details MUST remain in an adapter-private receipt. A portable assessment MAY
+carry only an opaque receipt reference. Retrieval rank, keyword hits, document
+count, or agent agreement MUST NOT become confidence or authority.
+
 ## Evaluation
 
 Projection evaluation SHOULD separate applicability, source coverage,
@@ -240,7 +266,9 @@ set and the owning publication process.
 
 Existing `knowledge-context/v1`, `knowledge-context/v2`, and
 `knowledge-change-set/v1` meanings MUST remain stable. New meaning uses a new
-record kind or version. Legacy adapters MUST preserve unknown values rather
+record kind or version. `knowledge-context-assessment/v1` and
+`agent-knowledge-consumption-receipt/v1` are sibling evidence records, not
+implicit upgrades to an existing packet. Legacy adapters MUST preserve unknown values rather
 than infer task roles, phase, normativity, overrideability, or derivation.
 
 Checks begin report-only. Promotion to enforcement requires repeated accepted
