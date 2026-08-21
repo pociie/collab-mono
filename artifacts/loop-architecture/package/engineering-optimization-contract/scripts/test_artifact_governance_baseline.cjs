@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -32,6 +33,150 @@ const example = JSON.parse(
   ),
 );
 const copy = value => JSON.parse(JSON.stringify(value));
+const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
+const gitPaths = (root, args) =>
+  execFileSync('git', args, { cwd: root }).toString('utf8').split('\0').filter(Boolean);
+const independentSha256 = value =>
+  `sha256:${crypto.createHash('sha256').update(value).digest('hex')}`;
+const independentLineCount = text => {
+  if (text.length === 0) return 0;
+  const lines = text.split(/\r\n|\r|\n/).length;
+  return /(?:\r\n|\r|\n)$/.test(text) ? lines - 1 : lines;
+};
+const independentClassification = relative => {
+  const parts = relative.split('/');
+  if (parts.includes('schemas')) return 'schema';
+  if (parts.includes('examples')) return 'example';
+  if (parts.includes('fixtures')) return 'fixture';
+  if (parts.includes('scripts')) return 'script';
+  if (parts.includes('vocabularies')) return 'vocabulary';
+  if (parts.includes('registry')) return 'registry';
+  if (relative.endsWith('.md')) return 'owner_document';
+  return 'implementation_detail';
+};
+const independentlyDirtyOverlay = root => {
+  const paths = [
+    ...gitPaths(root, ['diff', '--name-only', '--no-renames', '-z', 'HEAD']),
+    ...gitPaths(root, ['ls-files', '--others', '--exclude-standard', '-z']),
+  ]
+    .filter(relative => !relative.startsWith('.collab/'))
+    .filter((relative, index, paths) => paths.indexOf(relative) === index)
+    .sort();
+  const buffers = new Map();
+  const manifestEntries = paths.map(relative => {
+    const absolute = path.join(root, relative);
+    if (!fs.existsSync(absolute)) return `${relative}\0deleted`;
+    const buffer = fs.readFileSync(absolute);
+    buffers.set(relative, buffer);
+    return `${relative}\0${independentSha256(buffer)}`;
+  });
+  return {
+    paths,
+    buffers,
+    digest: independentSha256(manifestEntries.join('\0')),
+  };
+};
+const independentlyTrackedLoopEntries = (root, revision) =>
+  execFileSync('git', ['ls-tree', '-r', '-z', revision, '--', 'artifacts/loop-architecture'], {
+    cwd: root,
+  })
+    .toString('utf8')
+    .split('\0')
+    .filter(Boolean)
+    .map(record => {
+      const separator = record.indexOf('\t');
+      const [mode, type, object] = record.slice(0, separator).split(' ');
+      assert.equal(type, 'blob', `tracked Loop entry must be a blob: ${record}`);
+      return { mode, object, relative: record.slice(separator + 1) };
+    })
+    .sort((left, right) => compareText(left.relative, right.relative));
+const independentlyReadGitBlobs = (root, entries) => {
+  const output = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: root,
+    input: entries.map(item => item.object).join('\n') + (entries.length > 0 ? '\n' : ''),
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const buffers = new Map();
+  let offset = 0;
+  for (const entry of entries) {
+    const headerEnd = output.indexOf(0x0a, offset);
+    assert.ok(headerEnd >= offset, `Git blob header must terminate for ${entry.relative}`);
+    const header = output.subarray(offset, headerEnd).toString('utf8').split(' ');
+    assert.equal(header[0], entry.object, `Git blob identity must match ${entry.relative}`);
+    assert.equal(header[1], 'blob', `Git object must remain a blob: ${entry.relative}`);
+    const size = Number(header[2]);
+    const contentStart = headerEnd + 1;
+    const contentEnd = contentStart + size;
+    assert.equal(output[contentEnd], 0x0a, `Git blob must terminate for ${entry.relative}`);
+    buffers.set(entry.relative, output.subarray(contentStart, contentEnd));
+    offset = contentEnd + 1;
+  }
+  assert.equal(offset, output.length, 'Git batch output must be consumed exactly');
+  return buffers;
+};
+const independentSnapshotFacts = buffers => {
+  const entries = [...buffers]
+    .sort(([left], [right]) => compareText(left, right))
+    .map(([relative, buffer]) => {
+      const content = buffer.toString('utf8');
+      return {
+        path: relative,
+        classification: independentClassification(relative),
+        bytes: Buffer.byteLength(content),
+        lines: independentLineCount(content),
+        digest: independentSha256(content),
+      };
+    });
+  const paths = entries.map(item => item.path);
+  return {
+    paths,
+    fileCount: paths.length,
+    totalBytes: entries.reduce((total, item) => total + item.bytes, 0),
+    totalLines: entries.reduce((total, item) => total + item.lines, 0),
+    fileSetDigest: independentSha256(paths.join('\0')),
+    contentManifestDigest: independentSha256(JSON.stringify(entries)),
+  };
+};
+const independentLoopSnapshots = (root, revision) => {
+  const trackedEntries = independentlyTrackedLoopEntries(root, revision);
+  const committedBuffers = independentlyReadGitBlobs(root, trackedEntries);
+  const dirtyOverlay = independentlyDirtyOverlay(root);
+  const effectiveBuffers = new Map(committedBuffers);
+  for (const relative of dirtyOverlay.paths.filter(item =>
+    item.startsWith('artifacts/loop-architecture/'),
+  )) {
+    if (dirtyOverlay.buffers.has(relative)) {
+      effectiveBuffers.set(relative, dirtyOverlay.buffers.get(relative));
+    } else {
+      effectiveBuffers.delete(relative);
+    }
+  }
+  return {
+    dirtyOverlay,
+    committed: independentSnapshotFacts(committedBuffers),
+    effective: independentSnapshotFacts(effectiveBuffers),
+  };
+};
+const projectedSnapshotFacts = entries => {
+  const manifestEntries = entries
+    .map(item => ({
+      path: item.relative || item.path,
+      classification: item.classification,
+      bytes: item.bytes,
+      lines: item.lines,
+      digest: item.digest,
+    }))
+    .sort((left, right) => compareText(left.path, right.path));
+  const paths = manifestEntries.map(item => item.path);
+  return {
+    paths,
+    fileCount: paths.length,
+    totalBytes: manifestEntries.reduce((total, item) => total + item.bytes, 0),
+    totalLines: manifestEntries.reduce((total, item) => total + item.lines, 0),
+    fileSetDigest: independentSha256(paths.join('\0')),
+    contentManifestDigest: independentSha256(JSON.stringify(manifestEntries)),
+  };
+};
 const findingDeltaFixtures = JSON.parse(
   fs.readFileSync(
     path.join(packageRoot, 'fixtures/artifact-governance-finding-delta-fixtures.json'),
@@ -72,6 +217,33 @@ try {
     ],
     { cwd: overlayFixtureRoot },
   );
+  const fixtureCleanOracle = independentLoopSnapshots(overlayFixtureRoot, 'HEAD');
+  const fixtureCommitted = effectiveLoopTexts(overlayFixtureRoot, 'HEAD', []);
+  const fixtureCleanEffective = effectiveLoopTexts(
+    overlayFixtureRoot,
+    'HEAD',
+    fixtureCleanOracle.dirtyOverlay.paths,
+  );
+  assert.deepEqual(
+    fixtureCleanOracle.dirtyOverlay.paths,
+    [],
+    'freshly committed fixture must be clean',
+  );
+  assert.deepEqual(
+    projectedSnapshotFacts(fixtureCommitted),
+    fixtureCleanOracle.committed,
+    'collector committed facts must equal the independent Git/content oracle',
+  );
+  assert.deepEqual(
+    projectedSnapshotFacts(fixtureCleanEffective),
+    fixtureCleanOracle.effective,
+    'collector clean effective facts must equal the independent Git/content oracle',
+  );
+  assert.deepEqual(
+    fixtureCleanOracle.effective,
+    fixtureCleanOracle.committed,
+    'a clean tracked Loop overlay must preserve committed count, path, and content identities',
+  );
   fs.unlinkSync(path.join(overlayFixtureRoot, 'artifacts/loop-architecture/deleted.md'));
   fs.renameSync(
     path.join(overlayFixtureRoot, 'artifacts/loop-architecture/renamed-old.md'),
@@ -80,8 +252,17 @@ try {
   writeFixture('artifacts/loop-architecture/added.md', 'added\n');
   writeFixture('docs/non-loop.md', 'outside changed\n');
   const fixtureDirty = dirtyContentManifest(overlayFixtureRoot);
-  const fixtureEffective = effectiveLoopTexts(overlayFixtureRoot, 'HEAD', fixtureDirty.paths).map(
-    item => item.relative,
+  const fixtureOverlayOracle = independentLoopSnapshots(overlayFixtureRoot, 'HEAD');
+  const fixtureDirtyPaths = fixtureOverlayOracle.dirtyOverlay.paths;
+  const fixtureEffectiveTexts = effectiveLoopTexts(overlayFixtureRoot, 'HEAD', fixtureDirtyPaths);
+  const fixtureEffective = fixtureEffectiveTexts.map(item => item.relative);
+  assert.deepEqual(
+    fixtureDirty,
+    {
+      paths: fixtureDirtyPaths,
+      digest: fixtureOverlayOracle.dirtyOverlay.digest,
+    },
+    'collector dirty facts must equal the independently observed fixture overlay',
   );
   assert.deepEqual(
     fixtureEffective,
@@ -92,8 +273,52 @@ try {
     ],
     'effective Loop set must preserve deletion, rename add/remove, and non-Loop exclusion truth',
   );
+  assert.notDeepEqual(
+    fixtureOverlayOracle.effective,
+    fixtureOverlayOracle.committed,
+    'added, deleted, and renamed Loop paths must keep effective facts distinct from committed facts',
+  );
+  assert.deepEqual(
+    projectedSnapshotFacts(fixtureEffectiveTexts),
+    fixtureOverlayOracle.effective,
+    'collector add/delete/rename facts must equal the independent Git/content oracle',
+  );
+  const fixtureMeasurementRecord = copy(example);
+  fixtureMeasurementRecord.objective.head = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: overlayFixtureRoot,
+    encoding: 'utf8',
+  }).trim();
+  fixtureMeasurementRecord.objective.tree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], {
+    cwd: overlayFixtureRoot,
+    encoding: 'utf8',
+  }).trim();
+  const fixtureOverlaySensitiveScript = [
+    'const fs=require("node:fs");',
+    'const p="artifacts/loop-architecture/added.md";',
+    'process.exit(fs.existsSync(p) ? 3 : 0);',
+  ].join('');
+  const fixtureNewFailure = measure(
+    fixtureMeasurementRecord,
+    [
+      {
+        id: 'new-failure-test',
+        command: process.execPath,
+        args: ['-e', fixtureOverlaySensitiveScript],
+      },
+    ],
+    'both',
+    overlayFixtureRoot,
+    1,
+  );
+  assert.equal(
+    fixtureNewFailure.checkerFindingPackets.find(
+      item => item.checkerId === 'check:new-failure-test-overlay-warm',
+    ).findingDisposition,
+    'new',
+    'a checker that passes at committed HEAD and fails on a material overlay must be classified as new',
+  );
   assert.ok(
-    fixtureDirty.paths.includes('docs/non-loop.md'),
+    fixtureDirtyPaths.includes('docs/non-loop.md'),
     'dirty manifest retains non-Loop source truth even though Loop coverage excludes it',
   );
 } finally {
@@ -314,30 +539,83 @@ assert.equal(
   true,
   'repository collector output must satisfy the baseline contract',
 );
-assert.ok(
-  live.inventory.totalFiles > 500,
-  'collector must preserve the complete committed Loop Architecture base tree',
+const liveOracle = independentLoopSnapshots(repoRoot, live.objective.head);
+const liveDirtyPaths = liveOracle.dirtyOverlay.paths;
+const liveCommittedFacts = liveOracle.committed;
+const liveEffectiveFacts = liveOracle.effective;
+assert.deepEqual(
+  {
+    status: live.sourceSnapshots.dirtyOverlay.status,
+    pathCount: live.sourceSnapshots.dirtyOverlay.pathCount,
+    paths: live.sourceSnapshots.dirtyOverlay.paths,
+    digest: live.sourceSnapshots.dirtyOverlay.manifestDigest,
+    objectivePathCount: live.objective.dirtyPathCount,
+    objectiveDigest: live.objective.dirtyManifestDigest,
+  },
+  {
+    status: liveDirtyPaths.length === 0 ? 'clean' : 'dirty',
+    pathCount: liveDirtyPaths.length,
+    paths: liveDirtyPaths,
+    digest: liveOracle.dirtyOverlay.digest,
+    objectivePathCount: liveDirtyPaths.length,
+    objectiveDigest: liveOracle.dirtyOverlay.digest,
+  },
+  'dirty overlay paths and content identity must equal independent Git and file observations',
 );
-assert.equal(
-  live.inventory.totalFiles,
-  608,
-  'committed base inventory remains a distinct 608-file fact',
+assert.deepEqual(
+  {
+    fileCount: live.inventory.totalFiles,
+    totalBytes: live.inventory.totalBytes,
+    totalLines: live.inventory.totalLines,
+    fileSetDigest: live.sourceSnapshots.committed.fileSetDigest,
+    contentManifestDigest: live.sourceSnapshots.committed.contentManifestDigest,
+  },
+  {
+    fileCount: liveCommittedFacts.fileCount,
+    totalBytes: liveCommittedFacts.totalBytes,
+    totalLines: liveCommittedFacts.totalLines,
+    fileSetDigest: liveCommittedFacts.fileSetDigest,
+    contentManifestDigest: liveCommittedFacts.contentManifestDigest,
+  },
+  'committed count, path identity, and content identity must independently recompute',
 );
-assert.equal(
-  live.sourceSnapshots.dirtyOverlay.loopFileCount,
-  610,
-  'effective candidate inventory must include both added Loop files',
+assert.deepEqual(
+  {
+    paths: live.admissionSource.records.map(item => item.path),
+    fileCount: live.sourceSnapshots.dirtyOverlay.loopFileCount,
+    fileSetDigest: live.sourceSnapshots.dirtyOverlay.loopFileSetDigest,
+    contentManifestDigest: live.sourceSnapshots.dirtyOverlay.loopContentManifestDigest,
+  },
+  {
+    paths: liveEffectiveFacts.paths,
+    fileCount: liveEffectiveFacts.fileCount,
+    fileSetDigest: liveEffectiveFacts.fileSetDigest,
+    contentManifestDigest: liveEffectiveFacts.contentManifestDigest,
+  },
+  'effective count, path identity, and content identity must independently recompute',
 );
 assert.equal(
   live.sourceSnapshots.committed.contentManifestDigest,
   live.inventory.manifestDigest,
   'committed evidence must be bound to the committed inventory',
 );
-assert.notEqual(
-  live.sourceSnapshots.committed.contentManifestDigest,
-  live.sourceSnapshots.dirtyOverlay.loopContentManifestDigest,
-  'dirty overlay evidence must remain separate from committed HEAD evidence',
+const liveLoopOverlayPaths = liveDirtyPaths.filter(relative =>
+  relative.startsWith('artifacts/loop-architecture/'),
 );
+if (liveLoopOverlayPaths.length === 0) {
+  assert.deepEqual(
+    liveEffectiveFacts,
+    liveCommittedFacts,
+    'a clean tracked Loop overlay must equal committed count, path, and content facts',
+  );
+}
+if (liveLoopOverlayPaths.length > 0) {
+  assert.notDeepEqual(
+    liveEffectiveFacts,
+    liveCommittedFacts,
+    'every non-empty material Loop overlay must keep effective facts distinct from committed facts',
+  );
+}
 assert.equal(
   live.inventoryComparison.equalityStatus,
   'equal',
@@ -456,6 +734,11 @@ try {
     manifestOutput: sidecarPath,
   });
   const sidecar = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'));
+  assert.deepEqual(
+    projectedSnapshotFacts(sidecar.entries),
+    liveEffectiveFacts,
+    'effective sidecar paths, bytes, lines, and content identity must equal the independent oracle',
+  );
   assert.equal(
     validate(sidecarRecord, { inventory: sidecar }).valid,
     true,
@@ -691,26 +974,6 @@ assert.throws(
   'normalization must reject tampered retained commitments instead of re-projecting them',
 );
 
-const overlaySensitiveScript = [
-  'const fs=require("node:fs");',
-  'const p="artifacts/loop-architecture/package/engineering-optimization-contract/schemas/artifact-governance-baseline.schema.json";',
-  'const changed=fs.readFileSync(p,"utf8").includes("sourceSnapshots");',
-  'process.exit(changed ? 3 : 0);',
-].join('');
-const newFailure = measure(
-  live,
-  [{ id: 'new-failure-test', command: process.execPath, args: ['-e', overlaySensitiveScript] }],
-  'both',
-  repoRoot,
-  2,
-);
-assert.equal(
-  newFailure.checkerFindingPackets.find(
-    item => item.checkerId === 'check:new-failure-test-overlay-warm',
-  ).findingDisposition,
-  'new',
-  'a checker that passes at committed HEAD and fails on the overlay must be classified as new',
-);
 assert.equal(
   classifyDisposition(
     { structuralValidity: 'valid', findings: [] },
