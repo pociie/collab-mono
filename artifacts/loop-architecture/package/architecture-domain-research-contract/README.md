@@ -88,15 +88,18 @@ The package keeps eight records or decisions distinct:
 6. an evaluation corpus covers every domain and required adversarial family
    with a deterministic non-compensatory oracle; and
 7. the semantic IR normalizes candidate domain, rule, contract, consumer, and
-   context-map edge identities plus their deterministic impact indexes; and
+   context-map edge identities plus a digest-bound compact projection of its
+   deterministic on-demand impact indexes; and
 8. the existing workflow-pattern execution record owns actual activation,
    waves, handoffs, completion, validation, delivery handoff, and settlement.
 
 The additive `architecture-domain-semantic-ir/v1` layer normalizes domain,
 material-rule, contract, consumer, and explicit context-map edge identities.
-Its derived forward/reverse indexes and source invalidation closures are
-deterministic projections rather than separately authored ownership facts. The
-synthetic `.example.json` remains the pending baseline. The additive
+Its thirteen forward/reverse indexes and source invalidation closures are
+derived on demand from one typed directed impact graph. The tracked candidate
+stores only their count, row/ref/byte observations, algorithm version, and
+digest; these are projections rather than separately authored ownership facts.
+The synthetic `.example.json` remains the pending baseline. The additive
 `.candidate.json` preserves the same frozen 14 domain identities, 112 Phase 00
 material-rule candidates, and 13 catalog edge candidates while recording one
 exact proposed disposition for every item. A candidate `bound` relation means
@@ -121,8 +124,12 @@ readback is reported separately from schema, reference, or semantic acceptance;
 when locators are supplied, the checker reads without mutation and rejects any
 digest drift.
 
-Candidate population digests keep identity and disposition distinct. The
-frozen material-rule and edge digests remain unchanged, while the domain,
+Candidate population digests keep identity and disposition distinct. Shared
+deferment-policy definitions resolve each target's policy without repeating
+the same policy payload 139 times. Owner-pending rows are derived from target
+dispositions, while Phase 10 binds the unresolved deferment count and set
+digest instead of copying the complete ref list. The frozen material-rule and
+edge digests remain unchanged, while the domain,
 rule, edge, and deferment disposition digests bind the exact proposal reviewed
 later. The recorded byte, property, graph-vertex, undirected-link, and
 source-closure measurements are observed Phase 00 baselines, never budgets or
@@ -234,16 +241,38 @@ The checker verifies:
 For the semantic IR it also verifies exact compatibility populations,
 closed domain/rule/contract/edge references, complete declared secondary-domain
 sets, provided/consumed contract direction, translation-owner dispositions,
-deterministic indexes, source-change closure, and full/change-scoped result
-ordering. Directories, artifact/document roles, runtime layers, providers,
-tools, and generated views cannot be used as semantic domain or owner evidence.
+deterministic compact-index integrity, typed directed source-change closure,
+and full/change-scoped result ordering. A source reaches only its direct rules
+and their primary or explicit secondary domains; reaching a domain does not
+walk back to sibling rules. A direct domain, contract, or edge change reaches
+its declared bounded dependents, while a reached proposed-deferred edge cannot
+bridge to an unrelated domain. The catalog edge trigger directly reaches all
+thirteen edge candidates. Directories, artifact/document roles, runtime layers,
+providers, tools, and generated views cannot be used as semantic domain or
+owner evidence.
 Candidate checks additionally require one per-target deferment for every
 unresolved domain facet, rule mapping or facet, and edge contract or
 translation identity. Each deferment names its reason, non-enforcement
 boundary, evidence, reassessment owner, wake condition, and invalidation
 condition. The thirteen forward/reverse indexes and source closures are
-derived from one memoized semantic adjacency per report, and full and
-change-scoped validation share deterministic result order.
+derived from one memoized typed impact graph per report, and full and
+change-scoped validation share deterministic result order across every known
+source, rule, domain, contract, edge, consumer, and trigger identity.
+
+## Optimization Accounting
+
+The candidate records exact observed—not budgeted—measurements for the Phase 00
+baseline and its own pretty-serialized form: bytes, physical lines, recursive
+object properties, recursive array items, derived index rows/refs/bytes,
+derivable-copy counts, lookup hops, exhaustive fan-out distribution,
+selectivity checks, shifted storage-to-derivation cost, and checker/schema
+maintenance deltas. The checker recomputes every value from the current files;
+changing a recorded number without changing the measured source produces
+`optimization_measurement_drift`.
+
+High-cardinality index rows remain available through `--print-indexes`. The
+candidate does not store them. Its compact projection must match the same
+on-demand result or validation reports `compact_index_projection_drift`.
 
 The checker does not prove semantic truth, source applicability, research
 completeness, independence in practice, runtime capability, pattern

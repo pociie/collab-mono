@@ -8,6 +8,12 @@ const Ajv2020 = require('ajv/dist/2020').default;
 
 const PACKAGE = path.resolve(__dirname, '..');
 const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
+const BASELINE_IR_PATH = path.join(
+  PACKAGE,
+  'examples/artifact-architecture-domain-semantic-ir.example.json',
+);
+const CHECKER_PATH = __filename;
+const SCHEMA_PATH = path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json')),
 );
@@ -191,6 +197,75 @@ function keyedRefs(map) {
     .map(([key, values]) => ({ key, refs: sorted(values) }));
 }
 
+function countStructure(value) {
+  if (Array.isArray(value))
+    return value.reduce(
+      (total, item) => {
+        const nested = countStructure(item);
+        return {
+          objectProperties: total.objectProperties + nested.objectProperties,
+          arrayItems: total.arrayItems + 1 + nested.arrayItems,
+        };
+      },
+      { objectProperties: 0, arrayItems: 0 },
+    );
+  if (!value || typeof value !== 'object') return { objectProperties: 0, arrayItems: 0 };
+  return Object.values(value).reduce(
+    (total, item) => {
+      const nested = countStructure(item);
+      return {
+        objectProperties: total.objectProperties + nested.objectProperties,
+        arrayItems: total.arrayItems + nested.arrayItems,
+      };
+    },
+    { objectProperties: Object.keys(value).length, arrayItems: 0 },
+  );
+}
+
+function textMeasurements(text) {
+  return {
+    bytes: Buffer.byteLength(text),
+    lines: text.endsWith('\n') ? text.split('\n').length - 1 : text.split('\n').length,
+  };
+}
+
+function indexMeasurements(indexes) {
+  const text = `${JSON.stringify(indexes, null, 2)}\n`;
+  const rowCount = Object.values(indexes).reduce((total, rows) => total + rows.length, 0);
+  let refCount = 0;
+  const visit = value => {
+    if (Array.isArray(value)) {
+      refCount += value.filter(item => typeof item === 'string').length;
+      value.forEach(visit);
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(visit);
+    }
+  };
+  visit(indexes);
+  return {
+    indexCount: Object.keys(indexes).length,
+    rows: rowCount,
+    refs: refCount,
+    bytes: Buffer.byteLength(text),
+    digest: sha256(JSON.stringify(canonicalize(indexes))),
+  };
+}
+
+function knownImpactIds(record) {
+  return sorted([
+    ...record.materialRules.flatMap(rule =>
+      rule.sourceLocations.map(location => location.sourceRef),
+    ),
+    ...record.materialRules.map(rule => rule.ruleId),
+    ...record.domains.map(domain => domain.domainId),
+    ...record.contracts.map(contract => contract.contractRef),
+    ...record.contextMapEdges.map(edge => edge.edgeRef),
+    ...record.materialRules.flatMap(rule => rule.consumerRefs),
+    ...record.contracts.flatMap(contract => contract.consumerRefs),
+    ...record.contextMapEdges.flatMap(edge => edge.invalidationTriggerRefs),
+  ]);
+}
+
 function buildIndexes(record, options = {}) {
   const sourceToRules = new Map();
   const ruleToSources = new Map();
@@ -284,9 +359,13 @@ function buildIndexes(record, options = {}) {
   ]);
   const adjacency =
     options.adjacency ||
-    semanticAdjacency(record, {
-      onConstructed: options.onSemanticAdjacencyConstructed,
-    });
+    (record.qualificationStage === 'proposed_candidate'
+      ? semanticImpactGraph(record, {
+          onConstructed: options.onSemanticAdjacencyConstructed,
+        })
+      : semanticAdjacency(record, {
+          onConstructed: options.onSemanticAdjacencyConstructed,
+        }));
   normalized.sourceInvalidationClosures = normalized.sourceToRuleIds.map(entry => {
     const closure = impactClosure(record, [entry.key], adjacency);
     const affectedConsumers = closure.filter(ref => consumerRefs.has(ref));
@@ -339,15 +418,71 @@ function semanticAdjacency(record, options = {}) {
   return adjacency;
 }
 
-function impactClosure(record, changedIds, adjacency = semanticAdjacency(record)) {
+function semanticImpactGraph(record, options = {}) {
+  options.onConstructed?.();
+  const graph = new Map(knownImpactIds(record).map(identifier => [identifier, []]));
+  const connect = (from, to, propagation = 'always') => {
+    if (!graph.has(from)) graph.set(from, []);
+    if (!graph.has(to)) graph.set(to, []);
+    const arcs = graph.get(from);
+    if (!arcs.some(arc => arc.target === to && arc.propagation === propagation))
+      arcs.push({ target: to, propagation });
+  };
+
+  for (const rule of record.materialRules) {
+    for (const location of rule.sourceLocations) connect(location.sourceRef, rule.ruleId);
+    if (rule.primaryDomain.status === 'bound') connect(rule.ruleId, rule.primaryDomain.domainId);
+    for (const relation of rule.secondaryDomainRelations) connect(rule.ruleId, relation.domainId);
+    for (const ref of [...rule.providedContractRefs, ...rule.consumedContractRefs])
+      connect(rule.ruleId, ref);
+    for (const ref of rule.contextMapEdgeRefs) connect(rule.ruleId, ref);
+    for (const ref of rule.consumerRefs) connect(rule.ruleId, ref);
+  }
+
+  for (const domain of record.domains) {
+    for (const ref of [...domain.providedContractRefs, ...domain.consumedContractRefs])
+      connect(domain.domainId, ref, 'seed_only');
+  }
+  for (const contract of record.contracts) {
+    for (const domainId of [...contract.providerDomainIds, ...contract.consumerDomainIds])
+      connect(contract.contractRef, domainId, 'seed_only');
+    for (const consumerRef of contract.consumerRefs)
+      connect(contract.contractRef, consumerRef, 'seed_only');
+  }
+  for (const edge of record.contextMapEdges) {
+    connect(edge.sourceDomainId, edge.edgeRef, 'seed_only');
+    connect(edge.targetDomainId, edge.edgeRef, 'seed_only');
+    connect(edge.edgeRef, edge.sourceDomainId, 'seed_only');
+    connect(edge.edgeRef, edge.targetDomainId, 'seed_only');
+    for (const triggerRef of edge.invalidationTriggerRefs) connect(triggerRef, edge.edgeRef);
+    for (const ruleRef of edge.ruleRefs) connect(edge.edgeRef, ruleRef, 'seed_only');
+    for (const disposition of [edge.providedContract, edge.consumedContract]) {
+      if (disposition.status !== 'bound') continue;
+      connect(edge.edgeRef, disposition.contractRef, 'seed_only');
+      connect(disposition.contractRef, edge.edgeRef, 'seed_only');
+    }
+  }
+  for (const arcs of graph.values())
+    arcs.sort((left, right) =>
+      `${left.target}:${left.propagation}`.localeCompare(`${right.target}:${right.propagation}`),
+    );
+  return graph;
+}
+
+function impactClosure(record, changedIds, adjacency = semanticImpactGraph(record)) {
   const queue = sorted(changedIds);
+  const seeds = new Set(queue);
   const visited = new Set();
   while (queue.length) {
     const current = queue.shift();
     if (visited.has(current)) continue;
     visited.add(current);
-    for (const adjacent of sorted(adjacency.get(current) || [])) {
-      if (!visited.has(adjacent)) queue.push(adjacent);
+    const arcs = adjacency.get(current) || [];
+    for (const adjacent of arcs) {
+      const target = typeof adjacent === 'string' ? adjacent : adjacent.target;
+      const propagation = typeof adjacent === 'string' ? 'always' : adjacent.propagation;
+      if (propagation === 'seed_only' && !seeds.has(current)) continue;
+      if (!visited.has(target)) queue.push(target);
     }
     queue.sort();
   }
@@ -434,6 +569,262 @@ function setDigest(value) {
   return sha256(JSON.stringify(canonicalize(value)));
 }
 
+function resolvedDeferments(record) {
+  const policies = new Map(
+    (record.defermentPolicyDefinitions || []).map(policy => [policy.policyRef, policy]),
+  );
+  return (record.deferments || []).map(deferment => {
+    if (!deferment.policyRef) return deferment;
+    const policy = policies.get(deferment.policyRef);
+    if (!policy) return deferment;
+    const { policyRef, ...policyFields } = policy;
+    const { policyRef: ignored, ...targetFields } = deferment;
+    void ignored;
+    return { ...targetFields, ...policyFields };
+  });
+}
+
+function derivedOwnerPendingItems(record) {
+  return [
+    ...record.domains
+      .filter(domain => domain.validationOwner.status === 'owner_pending')
+      .map(domain => ({
+        targetKind: 'domain',
+        targetRef: domain.domainId,
+        status: 'owner_pending',
+        limitations: domain.limitations,
+      })),
+    ...record.materialRules
+      .filter(rule => rule.ownerDisposition.status === 'owner_pending')
+      .map(rule => ({
+        targetKind: 'rule',
+        targetRef: rule.ruleId,
+        status: 'owner_pending',
+        limitations: rule.limitations,
+      })),
+    ...record.contracts
+      .filter(contract => contract.disposition === 'owner_pending')
+      .map(contract => ({
+        targetKind: 'contract',
+        targetRef: contract.contractRef,
+        status: 'owner_pending',
+        limitations: contract.limitations,
+      })),
+    ...record.contextMapEdges
+      .filter(edge => edge.translationBoundary.ownerDisposition.status === 'owner_pending')
+      .map(edge => ({
+        targetKind: 'translation',
+        targetRef: edge.edgeRef,
+        status: 'owner_pending',
+        limitations: edge.limitations,
+      })),
+  ].sort((left, right) =>
+    `${left.targetKind}:${left.targetRef}`.localeCompare(`${right.targetKind}:${right.targetRef}`),
+  );
+}
+
+function buildIndexProjection(record, indexes = buildIndexes(record)) {
+  const measured = indexMeasurements(indexes);
+  return {
+    projectionVersion: 'derived-semantic-index-projection/v1',
+    impactAlgorithm: 'typed-directed-seed-bounded/v1',
+    indexCount: measured.indexCount,
+    rowCount: measured.rows,
+    refCount: measured.refs,
+    derivedBytes: measured.bytes,
+    sourceClosureCount: indexes.sourceInvalidationClosures.length,
+    digest: measured.digest,
+  };
+}
+
+function fanOutMeasurements(record) {
+  const graph = semanticImpactGraph(record);
+  const knownIds = knownImpactIds(record);
+  const sourceIds = sorted(
+    record.materialRules.flatMap(rule => rule.sourceLocations.map(location => location.sourceRef)),
+  );
+  const observations = knownIds.map(identifier => ({
+    identifier,
+    affectedCount: impactClosure(record, [identifier], graph).length,
+  }));
+  const distribution = values =>
+    [
+      ...values.reduce((counts, value) => {
+        counts.set(value, (counts.get(value) || 0) + 1);
+        return counts;
+      }, new Map()),
+    ]
+      .sort(([left], [right]) => left - right)
+      .map(([affectedCount, identityCount]) => ({ affectedCount, identityCount }));
+  const summarize = selected => {
+    const counts = selected.map(item => item.affectedCount);
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    return {
+      identityCount: selected.length,
+      minimum: Math.min(...counts),
+      maximum: Math.max(...counts),
+      total,
+      averageMilli: Math.round((total * 1000) / selected.length),
+      distribution: distribution(counts),
+    };
+  };
+  const sourceObservations = observations.filter(item => sourceIds.includes(item.identifier));
+  const directRulesBySource = new Map();
+  for (const rule of record.materialRules)
+    for (const location of rule.sourceLocations)
+      add(directRulesBySource, location.sourceRef, rule.ruleId);
+  const ruleIds = new Set(record.materialRules.map(rule => rule.ruleId));
+  const domainIds = new Set(record.domains.map(domain => domain.domainId));
+  const siblingRuleFanOutViolations = sourceIds.filter(sourceRef => {
+    const direct = directRulesBySource.get(sourceRef) || new Set();
+    return impactClosure(record, [sourceRef], graph).some(
+      identifier => ruleIds.has(identifier) && !direct.has(identifier),
+    );
+  }).length;
+  const deferredEdgeDomainBridgeViolations = record.domains.filter(domain =>
+    impactClosure(record, [domain.domainId], graph).some(
+      identifier => domainIds.has(identifier) && identifier !== domain.domainId,
+    ),
+  ).length;
+  const catalogAffected = impactClosure(record, [CATALOG_EDGE_TRIGGER_REF], graph);
+  const catalogEdgeCandidateCount = catalogAffected.filter(identifier =>
+    identifier.startsWith('edge-candidate:'),
+  ).length;
+  return {
+    allKnownIds: summarize(observations),
+    sources: summarize(sourceObservations),
+    selectivity: {
+      identitiesBelowFullClosure: observations.filter(item => item.affectedCount < knownIds.length)
+        .length,
+      siblingRuleFanOutViolations,
+      deferredEdgeDomainBridgeViolations,
+      catalogEdgeCandidateCount,
+    },
+  };
+}
+
+function duplicationMeasurements(record) {
+  const inlinePolicyFields = [
+    'reason',
+    'nonEnforcementBoundary',
+    'reassessmentOwnerRef',
+    'wakeConditions',
+    'invalidationConditions',
+  ];
+  return {
+    storedOwnerPendingItems: record.ownerPendingItems?.length || 0,
+    derivedOwnerPendingItems: derivedOwnerPendingItems(record).length,
+    storedSuccessorDefermentRefs: record.phase10Consumption?.unresolvedDefermentRefs?.length || 0,
+    storedInlinePolicyPayloads: (record.deferments || []).filter(deferment =>
+      inlinePolicyFields.some(field => Object.hasOwn(deferment, field)),
+    ).length,
+    sharedPolicyDefinitions: record.defermentPolicyDefinitions?.length || 0,
+    resolvedDeferments: resolvedDeferments(record).length,
+  };
+}
+
+function documentMeasurements(record, text) {
+  return {
+    ...textMeasurements(text),
+    ...countStructure(record),
+  };
+}
+
+function optimizationMeasurements(record, sourceText) {
+  const baselineText = fs.readFileSync(BASELINE_IR_PATH, 'utf8');
+  const baseline = JSON.parse(baselineText);
+  const candidateText = sourceText || `${JSON.stringify(record, null, 2)}\n`;
+  const baselineIndexes = baseline.indexes;
+  const candidateIndexes = buildIndexes(record);
+  const baselineIndexMeasurements = indexMeasurements(baselineIndexes);
+  const candidateIndexMeasurements = indexMeasurements(candidateIndexes);
+  const baselineDocument = documentMeasurements(baseline, baselineText);
+  const candidateDocument = documentMeasurements(record, candidateText);
+  const checkerText = fs.readFileSync(CHECKER_PATH, 'utf8');
+  const schemaText = fs.readFileSync(SCHEMA_PATH, 'utf8');
+  const schemaDocument = JSON.parse(schemaText);
+  const checker = textMeasurements(checkerText);
+  const schema = {
+    ...textMeasurements(schemaText),
+    objectProperties: countStructure(schemaDocument).objectProperties,
+  };
+  return {
+    interpretation: 'observed_values_not_budgets',
+    measurementVersion: 'phase-05-optimization-accounting/v1',
+    methods: {
+      bytes: 'utf8_file_bytes',
+      lines: 'physical_lines',
+      objectProperties: 'recursive_object_key_count',
+      arrayItems: 'recursive_array_item_count',
+      indexRows: 'sum_of_13_top_level_index_array_lengths',
+      indexRefs: 'recursive_string_array_item_count',
+      fanOut: 'typed_directed_closure_including_changed_identity',
+      average: 'integer_milli_units',
+    },
+    phase00Baseline: {
+      ...baselineDocument,
+      indexes: baselineIndexMeasurements,
+      duplication: duplicationMeasurements(baseline),
+    },
+    candidate: {
+      ...candidateDocument,
+      indexes: candidateIndexMeasurements,
+      duplication: duplicationMeasurements(record),
+    },
+    baselineToCandidateDelta: {
+      bytes: candidateDocument.bytes - baselineDocument.bytes,
+      lines: candidateDocument.lines - baselineDocument.lines,
+      objectProperties: candidateDocument.objectProperties - baselineDocument.objectProperties,
+      arrayItems: candidateDocument.arrayItems - baselineDocument.arrayItems,
+      indexRows: candidateIndexMeasurements.rows - baselineIndexMeasurements.rows,
+      indexRefs: candidateIndexMeasurements.refs - baselineIndexMeasurements.refs,
+      indexBytes: candidateIndexMeasurements.bytes - baselineIndexMeasurements.bytes,
+    },
+    lookupHops: {
+      sourceToRule: 1,
+      sourceToPrimaryOrExplicitSecondaryDomain: 2,
+      directDomainToIncidentContractOrEdge: 1,
+      directContractToDeclaredDomainEdgeOrConsumer: 1,
+      directEdgeToDeclaredDomainRuleOrContract: 1,
+      catalogTriggerToEdgeCandidate: 1,
+    },
+    fanOut: fanOutMeasurements(record),
+    shiftedCost: {
+      storedIndexRows: record.indexes ? candidateIndexMeasurements.rows : 0,
+      storedIndexRefs: record.indexes ? candidateIndexMeasurements.refs : 0,
+      storedIndexBytes: record.indexes ? candidateIndexMeasurements.bytes : 0,
+      compactProjectionBytes: record.indexProjection
+        ? Buffer.byteLength(`${JSON.stringify(record.indexProjection, null, 2)}\n`)
+        : 0,
+      onDemandIndexRows: candidateIndexMeasurements.rows,
+      onDemandIndexRefs: candidateIndexMeasurements.refs,
+      onDemandIndexBytes: candidateIndexMeasurements.bytes,
+      adjacencyConstructionsPerReport: 1,
+    },
+    maintenance: {
+      checker: {
+        baselineLines: 1111,
+        candidateLines: checker.lines,
+        deltaLines: checker.lines - 1111,
+        baselineBytes: 38902,
+        candidateBytes: checker.bytes,
+        deltaBytes: checker.bytes - 38902,
+      },
+      schema: {
+        baselineLines: 761,
+        candidateLines: schema.lines,
+        deltaLines: schema.lines - 761,
+        baselineBytes: 23922,
+        candidateBytes: schema.bytes,
+        deltaBytes: schema.bytes - 23922,
+        baselineObjectProperties: 677,
+        candidateObjectProperties: schema.objectProperties,
+        deltaObjectProperties: schema.objectProperties - 677,
+      },
+    },
+  };
+}
+
 function populationDigests(record) {
   return {
     domainPopulation: setDigest(sorted(record.domains.map(domain => domain.domainId))),
@@ -486,7 +877,7 @@ function populationDigests(record) {
         defermentRefs: edge.defermentRefs,
       })),
     ),
-    deferments: setDigest(record.deferments || []),
+    deferments: setDigest(resolvedDeferments(record)),
   };
 }
 
@@ -574,6 +965,64 @@ function candidateFromInventory(baseline, inventory) {
       'Runtime-consumer actuality was not probed by this report-only candidate.',
     ],
   ].map(([limitationRef, description]) => ({ limitationRef, description }));
+  const defermentPolicyDefinitions = [
+    {
+      policyRef: 'deferment-policy:domain-facets',
+      reason:
+        'The catalog supplies purpose and research questions, while the authorized evidence does not supply accepted details for these remaining domain facets.',
+      nonEnforcementBoundary:
+        'The proposed domain boundary and common semantic owner do not enforce behavior or establish independent validation or final semantic acceptance.',
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'A domain owner supplies exact responsibility, vocabulary, invariant, validation-owner, contract, or change-trigger evidence for this domain.',
+      ],
+      invalidationConditions: [
+        'The catalog domain identity, Phase 05 revision, or first-stage authorization digest changes.',
+      ],
+    },
+    {
+      policyRef: 'deferment-policy:edge-closure',
+      reason:
+        'The catalog supports the directional relationship tuple but does not name provided or consumed contracts, rule closure, or a translation or anti-corruption identity and owner.',
+      nonEnforcementBoundary:
+        'The context-map relation is descriptive collaboration evidence only and cannot enforce operation order, contract adoption, translation, runtime behavior, or successor readiness.',
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'Both endpoint owners supply exact contract direction, translation or anti-corruption disposition, translation owner, and rule closure evidence.',
+      ],
+      invalidationConditions: [
+        'The catalog edge tuple, endpoint domain, Phase 05 revision, or material-rule population changes.',
+      ],
+    },
+    {
+      policyRef: 'deferment-policy:rule-facets-bound-primary',
+      reason:
+        'The Phase 00 semantic identifier supports the proposed primary domain, but the remaining rule relationships and ownership were recorded as unavailable.',
+      nonEnforcementBoundary:
+        'The rule disposition is report-only and cannot create semantic ownership, enforcement, consumer adoption, contract identity, or edge membership.',
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'The semantic owner supplies exact primary or secondary domain, contract, edge, owner, consumer, delivery, or enforcement evidence for this rule.',
+      ],
+      invalidationConditions: [
+        'The rule identity, source location, source content, Phase 00 inventory digest, or architecture-domain catalog changes.',
+      ],
+    },
+    {
+      policyRef: 'deferment-policy:rule-facets-primary-pending',
+      reason:
+        'The Phase 00 semantic identifier does not uniquely support a primary domain, and all remaining rule relationships and ownership were recorded as unavailable.',
+      nonEnforcementBoundary:
+        'The rule disposition is report-only and cannot create semantic ownership, enforcement, consumer adoption, contract identity, or edge membership.',
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'The semantic owner supplies exact primary or secondary domain, contract, edge, owner, consumer, delivery, or enforcement evidence for this rule.',
+      ],
+      invalidationConditions: [
+        'The rule identity, source location, source content, Phase 00 inventory digest, or architecture-domain catalog changes.',
+      ],
+    },
+  ];
   const evidenceRef = 'external-evidence:phase00-final-inventory';
   const deferments = [];
   record.irRef = 'semantic-ir:artifact-architecture-domain-qualification-candidate';
@@ -623,6 +1072,7 @@ function candidateFromInventory(baseline, inventory) {
       },
     ],
   };
+  record.defermentPolicyDefinitions = defermentPolicyDefinitions;
   record.domains = record.domains.map(domain => {
     const catalogDomain = CATALOG.domains.find(item => item.id === domain.domainId);
     const defermentRef = `deferment:domain-${domain.domainId}`;
@@ -640,21 +1090,11 @@ function candidateFromInventory(baseline, inventory) {
         'validation_owner',
       ],
       status: 'proposed_deferment',
-      reason:
-        'The catalog supplies purpose and research questions, while the authorized evidence does not supply accepted details for these remaining domain facets.',
-      nonEnforcementBoundary:
-        'The proposed domain boundary and common semantic owner do not enforce behavior or establish independent validation or final semantic acceptance.',
       evidenceRefs: [
         'artifact-evidence:architecture-domain-catalog',
         'external-evidence:phase05-first-stage-authorization',
       ],
-      reassessmentOwnerRef: 'owner:loop-architecture',
-      wakeConditions: [
-        'A domain owner supplies exact responsibility, vocabulary, invariant, validation-owner, contract, or change-trigger evidence for this domain.',
-      ],
-      invalidationConditions: [
-        'The catalog domain identity, Phase 05 revision, or first-stage authorization digest changes.',
-      ],
+      policyRef: 'deferment-policy:domain-facets',
     });
     return {
       ...domain,
@@ -699,19 +1139,10 @@ function candidateFromInventory(baseline, inventory) {
       targetRef: rule.ruleId,
       aspects: aspects.sort(),
       status: 'proposed_deferment',
-      reason: domainId
-        ? 'The Phase 00 semantic identifier supports the proposed primary domain, but the remaining rule relationships and ownership were recorded as unavailable.'
-        : 'The Phase 00 semantic identifier does not uniquely support a primary domain, and all remaining rule relationships and ownership were recorded as unavailable.',
-      nonEnforcementBoundary:
-        'The rule disposition is report-only and cannot create semantic ownership, enforcement, consumer adoption, contract identity, or edge membership.',
       evidenceRefs: [evidenceRef, `artifact-evidence:${candidate.sourceRef}`],
-      reassessmentOwnerRef: 'owner:loop-architecture',
-      wakeConditions: [
-        'The semantic owner supplies exact primary or secondary domain, contract, edge, owner, consumer, delivery, or enforcement evidence for this rule.',
-      ],
-      invalidationConditions: [
-        'The rule identity, source location, source content, Phase 00 inventory digest, or architecture-domain catalog changes.',
-      ],
+      policyRef: domainId
+        ? 'deferment-policy:rule-facets-bound-primary'
+        : 'deferment-policy:rule-facets-primary-pending',
     });
     return {
       ...rule,
@@ -745,18 +1176,8 @@ function candidateFromInventory(baseline, inventory) {
         'translation_owner',
       ],
       status: 'proposed_deferment',
-      reason:
-        'The catalog supports the directional relationship tuple but does not name provided or consumed contracts, rule closure, or a translation or anti-corruption identity and owner.',
-      nonEnforcementBoundary:
-        'The context-map relation is descriptive collaboration evidence only and cannot enforce operation order, contract adoption, translation, runtime behavior, or successor readiness.',
       evidenceRefs: ['artifact-evidence:architecture-domain-catalog'],
-      reassessmentOwnerRef: 'owner:loop-architecture',
-      wakeConditions: [
-        'Both endpoint owners supply exact contract direction, translation or anti-corruption disposition, translation owner, and rule closure evidence.',
-      ],
-      invalidationConditions: [
-        'The catalog edge tuple, endpoint domain, Phase 05 revision, or material-rule population changes.',
-      ],
+      policyRef: 'deferment-policy:edge-closure',
     });
     return {
       ...edge,
@@ -774,26 +1195,7 @@ function candidateFromInventory(baseline, inventory) {
   record.deferments = deferments.sort((left, right) =>
     left.defermentRef.localeCompare(right.defermentRef),
   );
-  record.ownerPendingItems = [
-    ...record.domains.map(domain => ({
-      targetKind: 'domain',
-      targetRef: domain.domainId,
-      status: 'owner_pending',
-      limitations: ['limitation:domain-details-deferred'],
-    })),
-    ...record.materialRules.map(rule => ({
-      targetKind: 'rule',
-      targetRef: rule.ruleId,
-      status: 'owner_pending',
-      limitations: ['limitation:rule-facets-deferred'],
-    })),
-    ...record.contextMapEdges.map(edge => ({
-      targetKind: 'translation',
-      targetRef: edge.edgeRef,
-      status: 'owner_pending',
-      limitations: ['limitation:edge-closure-deferred'],
-    })),
-  ];
+  delete record.ownerPendingItems;
   record.conflicts = [];
   record.coverageDimensions = {
     file: { status: 'available', limitations: ['limitation:phase-00-snapshot-only'] },
@@ -821,7 +1223,10 @@ function candidateFromInventory(baseline, inventory) {
     successorActivation: 'none',
     domainModelRevision: 2,
     contextMapRevision: 2,
-    unresolvedDefermentRefs: record.deferments.map(item => item.defermentRef),
+    unresolvedDefermentCount: record.deferments.length,
+    unresolvedDefermentSetDigest: setDigest(
+      record.deferments.map(item => item.defermentRef).sort(),
+    ),
     limitations: ['limitation:candidate-awaits-external-acceptance'],
     invalidationConditions: [
       'Any bound source, domain, owner, rule identity, edge tuple, contract, translation, consumer, validation, review, or population digest changes.',
@@ -851,8 +1256,16 @@ function candidateFromInventory(baseline, inventory) {
         'The memoized indexes, source closures, observed baselines, and full/change-scoped equivalence remain report-only optimization evidence.',
     },
   ];
-  record.indexes = buildIndexes(record);
   record.populationDigests = populationDigests(record);
+  delete record.indexes;
+  record.indexProjection = buildIndexProjection(record);
+  record.optimizationMeasurements = {};
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    record.integrity.digest = computedDigest(record);
+    const measured = optimizationMeasurements(record);
+    if (JSON.stringify(measured) === JSON.stringify(record.optimizationMeasurements)) break;
+    record.optimizationMeasurements = measured;
+  }
   record.validation = {
     structuralValidity: true,
     referentialValidity: true,
@@ -871,7 +1284,7 @@ function qualificationReady(record, axes) {
     record.sourceSnapshot.edgeCandidateBinding.disposition === 'unqualified'
   )
     return false;
-  if (record.conflicts.length || record.ownerPendingItems.length) return false;
+  if (record.conflicts.length || derivedOwnerPendingItems(record).length) return false;
   if (Object.values(record.coverageDimensions).some(item => item.status !== 'available'))
     return false;
   if (record.domains.some(domain => domain.disposition === 'owner_pending')) return false;
@@ -931,16 +1344,23 @@ function semanticFindings(record, options = {}) {
       '$.sourceSnapshot.artifactBindings',
     ],
     [
-      'duplicate_owner_pending_item',
-      record.ownerPendingItems.map(item => `${item.targetKind}:${item.targetRef}`),
-      '$.ownerPendingItems',
-    ],
-    [
       'duplicate_limitation',
       record.limitationDefinitions.map(item => item.limitationRef),
       '$.limitationDefinitions',
     ],
   ];
+  if (record.ownerPendingItems)
+    identityCollections.push([
+      'duplicate_owner_pending_item',
+      record.ownerPendingItems.map(item => `${item.targetKind}:${item.targetRef}`),
+      '$.ownerPendingItems',
+    ]);
+  if (record.defermentPolicyDefinitions)
+    identityCollections.push([
+      'duplicate_deferment_policy',
+      record.defermentPolicyDefinitions.map(item => item.policyRef),
+      '$.defermentPolicyDefinitions',
+    ]);
   if (record.deferments)
     identityCollections.push([
       'duplicate_deferment',
@@ -1290,10 +1710,31 @@ function semanticFindings(record, options = {}) {
     );
 
   const expectedIndexes = buildIndexes(record, {
-    adjacency: options.getAdjacency?.(),
+    adjacency:
+      record.qualificationStage === 'proposed_candidate' ? options.getAdjacency?.() : undefined,
     onSemanticAdjacencyConstructed: options.onSemanticAdjacencyConstructed,
   });
-  if (JSON.stringify(record.indexes) !== JSON.stringify(expectedIndexes))
+  if (record.qualificationStage === 'proposed_candidate') {
+    const expectedProjection = buildIndexProjection(record, expectedIndexes);
+    if (record.indexes)
+      findings.push(
+        finding(
+          'copied_candidate_indexes',
+          'proposed candidates derive high-cardinality indexes on demand',
+          '$.indexes',
+          'index',
+        ),
+      );
+    if (JSON.stringify(record.indexProjection) !== JSON.stringify(expectedProjection))
+      findings.push(
+        finding(
+          'compact_index_projection_drift',
+          'compact index count, row/ref/byte observations, and digest must match the deterministic on-demand projection',
+          '$.indexProjection',
+          'index',
+        ),
+      );
+  } else if (JSON.stringify(record.indexes) !== JSON.stringify(expectedIndexes)) {
     findings.push(
       finding(
         'index_drift',
@@ -1302,6 +1743,7 @@ function semanticFindings(record, options = {}) {
         'index',
       ),
     );
+  }
 
   const caches = { bytes: new Map(), documents: new Map() };
   const bindingById = new Map(
@@ -1378,6 +1820,9 @@ function semanticFindings(record, options = {}) {
     const requiredCandidateFields = [
       'externalEvidenceEnvelope',
       'deferments',
+      'defermentPolicyDefinitions',
+      'indexProjection',
+      'optimizationMeasurements',
       'populationDigests',
       'observedBaselines',
       'phase10Consumption',
@@ -1450,6 +1895,21 @@ function semanticFindings(record, options = {}) {
       const defermentByRef = new Map(
         record.deferments.map(deferment => [deferment.defermentRef, deferment]),
       );
+      const defermentPolicyRefs = new Set(
+        record.defermentPolicyDefinitions.map(policy => policy.policyRef),
+      );
+      for (const deferment of record.deferments) {
+        if (!defermentPolicyRefs.has(deferment.policyRef))
+          findings.push(
+            finding(
+              'deferment_policy_missing',
+              `${deferment.policyRef} must resolve through defermentPolicyDefinitions`,
+              '$.deferments',
+              'referential',
+              [deferment.defermentRef],
+            ),
+          );
+      }
       const requireDeferment = (target, targetKind, aspects) => {
         const refs = target.defermentRefs || [];
         if (refs.length !== 1 || !defermentByRef.has(refs[0])) {
@@ -1596,17 +2056,28 @@ function semanticFindings(record, options = {}) {
           ),
         );
       const allDefermentRefs = record.deferments.map(item => item.defermentRef).sort();
+      const expectedDefermentSetDigest = setDigest(allDefermentRefs);
       if (
-        JSON.stringify(record.phase10Consumption?.unresolvedDefermentRefs || []) !==
-        JSON.stringify(allDefermentRefs)
+        record.phase10Consumption?.unresolvedDefermentCount !== allDefermentRefs.length ||
+        record.phase10Consumption?.unresolvedDefermentSetDigest !== expectedDefermentSetDigest
       )
         findings.push(
           finding(
             'phase10_deferment_set_mismatch',
-            'Phase 10 consumption must remain blocked on the exact sorted deferment set',
-            '$.phase10Consumption.unresolvedDefermentRefs',
+            'Phase 10 consumption must remain blocked on the exact deferment count and set digest',
+            '$.phase10Consumption',
             'referential',
             allDefermentRefs,
+          ),
+        );
+      const expectedMeasurements = optimizationMeasurements(record, options.sourceText);
+      if (JSON.stringify(record.optimizationMeasurements) !== JSON.stringify(expectedMeasurements))
+        findings.push(
+          finding(
+            'optimization_measurement_drift',
+            'optimization accounting must equal the exact observed baseline, candidate, fan-out, shifted-cost, and maintenance measurements',
+            '$.optimizationMeasurements',
+            'structural',
           ),
         );
       if (
@@ -1650,7 +2121,7 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
   let adjacency;
   const getAdjacency = () => {
     if (!adjacency)
-      adjacency = semanticAdjacency(record, {
+      adjacency = semanticImpactGraph(record, {
         onConstructed: options.onSemanticAdjacencyConstructed,
       });
     return adjacency;
@@ -1660,6 +2131,7 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
     ...semanticFindings(record, {
       getAdjacency,
       externalEvidence: options.externalEvidence,
+      sourceText: options.sourceText,
     }),
   ];
   const changedIds = options.changedIds || [];
@@ -1788,7 +2260,7 @@ function reportFromText(text, options = {}) {
       'structural',
     ),
   );
-  return reportFromRecord(record, duplicateFindings, options);
+  return reportFromRecord(record, duplicateFindings, { ...options, sourceText: text });
 }
 
 function main(argv) {
@@ -1883,15 +2355,18 @@ if (require.main === module) process.exitCode = main(process.argv.slice(2));
 module.exports = {
   CATALOG,
   EXPECTED_DOMAIN_IDS,
+  buildIndexProjection,
   buildIndexes,
   candidateFromInventory,
   computedDigest,
+  derivedOwnerPendingItems,
   duplicateJsonKeys,
   impactClosure,
   populationDigests,
   proposedPrimaryDomain,
   reportFromRecord,
   reportFromText,
+  resolvedDeferments,
   ruleSetDigest,
   semanticFindings,
 };

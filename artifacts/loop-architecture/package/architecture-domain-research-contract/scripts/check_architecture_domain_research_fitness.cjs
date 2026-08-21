@@ -68,12 +68,13 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
   }
   const packet = records.packet || load(DEFAULTS.packet);
   const { research, coverage, projection, evaluation, semanticIr } = checkers;
-  const semanticIrReport = semanticIr.reportFromRecord(
-    records.semanticIr || load(DEFAULTS.semanticIr),
-  );
-  const semanticIrCandidateReport = semanticIr.reportFromRecord(
-    records.semanticIrCandidate || load(DEFAULTS.semanticIrCandidate),
-  );
+  const semanticIrReport = records.semanticIr
+    ? semanticIr.reportFromRecord(records.semanticIr)
+    : semanticIr.reportFromText(fs.readFileSync(DEFAULTS.semanticIr, 'utf8'));
+  const semanticIrCandidate = records.semanticIrCandidate || load(DEFAULTS.semanticIrCandidate);
+  const semanticIrCandidateReport = records.semanticIrCandidate
+    ? semanticIr.reportFromRecord(semanticIrCandidate)
+    : semanticIr.reportFromText(fs.readFileSync(DEFAULTS.semanticIrCandidate, 'utf8'));
   const checks = [
     { checkId: 'catalog', findings: research.catalogFindings(records.catalog || research.CATALOG) },
     {
@@ -113,6 +114,8 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
       semanticAcceptance: semanticIrCandidateReport.semanticAcceptance,
       externalEvidenceReadback: semanticIrCandidateReport.externalEvidenceReadback,
       populationDigests: semanticIrCandidateReport.populationDigests,
+      indexProjection: semanticIrCandidate.indexProjection,
+      optimizationMeasurements: semanticIrCandidate.optimizationMeasurements,
     },
   ].map(check => ({
     ...check,

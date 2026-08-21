@@ -18,14 +18,21 @@
     "contracts",
     "materialRules",
     "contextMapEdges",
-    "indexes",
     "coverageDimensions",
     "conflicts",
-    "ownerPendingItems",
     "limitationDefinitions",
     "validation",
     "limitations",
     "integrity"
+  ],
+  "allOf": [
+    {
+      "if": { "required": ["qualificationStage"] },
+      "then": {
+        "required": ["defermentPolicyDefinitions", "indexProjection", "optimizationMeasurements"]
+      },
+      "else": { "required": ["indexes", "ownerPendingItems"] }
+    }
   ],
   "properties": {
     "kind": { "const": "architecture-domain-semantic-ir/v1" },
@@ -211,6 +218,14 @@
       "maxItems": 512,
       "items": { "$ref": "#/$defs/deferment" }
     },
+    "defermentPolicyDefinitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/defermentPolicyDefinition" }
+    },
+    "indexProjection": { "$ref": "#/$defs/indexProjection" },
+    "optimizationMeasurements": { "$ref": "#/$defs/optimizationMeasurements" },
     "populationDigests": {
       "$ref": "#/$defs/populationDigests"
     },
@@ -712,6 +727,305 @@
         }
       }
     },
+    "indexProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectionVersion",
+        "impactAlgorithm",
+        "indexCount",
+        "rowCount",
+        "refCount",
+        "derivedBytes",
+        "sourceClosureCount",
+        "digest"
+      ],
+      "properties": {
+        "projectionVersion": { "const": "derived-semantic-index-projection/v1" },
+        "impactAlgorithm": { "const": "typed-directed-seed-bounded/v1" },
+        "indexCount": { "const": 13 },
+        "rowCount": { "type": "integer", "minimum": 0 },
+        "refCount": { "type": "integer", "minimum": 0 },
+        "derivedBytes": { "type": "integer", "minimum": 0 },
+        "sourceClosureCount": { "const": 34 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "documentMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "lines", "objectProperties", "arrayItems"],
+      "properties": {
+        "bytes": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 },
+        "objectProperties": { "type": "integer", "minimum": 0 },
+        "arrayItems": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "indexMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["indexCount", "rows", "refs", "bytes", "digest"],
+      "properties": {
+        "indexCount": { "const": 13 },
+        "rows": { "type": "integer", "minimum": 0 },
+        "refs": { "type": "integer", "minimum": 0 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "duplicationMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storedOwnerPendingItems",
+        "derivedOwnerPendingItems",
+        "storedSuccessorDefermentRefs",
+        "storedInlinePolicyPayloads",
+        "sharedPolicyDefinitions",
+        "resolvedDeferments"
+      ],
+      "properties": {
+        "storedOwnerPendingItems": { "type": "integer", "minimum": 0 },
+        "derivedOwnerPendingItems": { "type": "integer", "minimum": 0 },
+        "storedSuccessorDefermentRefs": { "type": "integer", "minimum": 0 },
+        "storedInlinePolicyPayloads": { "type": "integer", "minimum": 0 },
+        "sharedPolicyDefinitions": { "type": "integer", "minimum": 0 },
+        "resolvedDeferments": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "measuredDocumentWithIndexes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "lines", "objectProperties", "arrayItems", "indexes", "duplication"],
+      "properties": {
+        "bytes": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 },
+        "objectProperties": { "type": "integer", "minimum": 0 },
+        "arrayItems": { "type": "integer", "minimum": 0 },
+        "indexes": { "$ref": "#/$defs/indexMeasurement" },
+        "duplication": { "$ref": "#/$defs/duplicationMeasurement" }
+      }
+    },
+    "fanOutDistributionRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["affectedCount", "identityCount"],
+      "properties": {
+        "affectedCount": { "type": "integer", "minimum": 1 },
+        "identityCount": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "fanOutSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identityCount", "minimum", "maximum", "total", "averageMilli", "distribution"],
+      "properties": {
+        "identityCount": { "type": "integer", "minimum": 1 },
+        "minimum": { "type": "integer", "minimum": 1 },
+        "maximum": { "type": "integer", "minimum": 1 },
+        "total": { "type": "integer", "minimum": 1 },
+        "averageMilli": { "type": "integer", "minimum": 1000 },
+        "distribution": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/fanOutDistributionRow" }
+        }
+      }
+    },
+    "optimizationMeasurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interpretation",
+        "measurementVersion",
+        "methods",
+        "phase00Baseline",
+        "candidate",
+        "baselineToCandidateDelta",
+        "lookupHops",
+        "fanOut",
+        "shiftedCost",
+        "maintenance"
+      ],
+      "properties": {
+        "interpretation": { "const": "observed_values_not_budgets" },
+        "measurementVersion": { "const": "phase-05-optimization-accounting/v1" },
+        "methods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytes",
+            "lines",
+            "objectProperties",
+            "arrayItems",
+            "indexRows",
+            "indexRefs",
+            "fanOut",
+            "average"
+          ],
+          "properties": {
+            "bytes": { "const": "utf8_file_bytes" },
+            "lines": { "const": "physical_lines" },
+            "objectProperties": { "const": "recursive_object_key_count" },
+            "arrayItems": { "const": "recursive_array_item_count" },
+            "indexRows": { "const": "sum_of_13_top_level_index_array_lengths" },
+            "indexRefs": { "const": "recursive_string_array_item_count" },
+            "fanOut": { "const": "typed_directed_closure_including_changed_identity" },
+            "average": { "const": "integer_milli_units" }
+          }
+        },
+        "phase00Baseline": { "$ref": "#/$defs/measuredDocumentWithIndexes" },
+        "candidate": { "$ref": "#/$defs/measuredDocumentWithIndexes" },
+        "baselineToCandidateDelta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytes",
+            "lines",
+            "objectProperties",
+            "arrayItems",
+            "indexRows",
+            "indexRefs",
+            "indexBytes"
+          ],
+          "properties": {
+            "bytes": { "type": "integer" },
+            "lines": { "type": "integer" },
+            "objectProperties": { "type": "integer" },
+            "arrayItems": { "type": "integer" },
+            "indexRows": { "type": "integer" },
+            "indexRefs": { "type": "integer" },
+            "indexBytes": { "type": "integer" }
+          }
+        },
+        "lookupHops": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sourceToRule",
+            "sourceToPrimaryOrExplicitSecondaryDomain",
+            "directDomainToIncidentContractOrEdge",
+            "directContractToDeclaredDomainEdgeOrConsumer",
+            "directEdgeToDeclaredDomainRuleOrContract",
+            "catalogTriggerToEdgeCandidate"
+          ],
+          "properties": {
+            "sourceToRule": { "const": 1 },
+            "sourceToPrimaryOrExplicitSecondaryDomain": { "const": 2 },
+            "directDomainToIncidentContractOrEdge": { "const": 1 },
+            "directContractToDeclaredDomainEdgeOrConsumer": { "const": 1 },
+            "directEdgeToDeclaredDomainRuleOrContract": { "const": 1 },
+            "catalogTriggerToEdgeCandidate": { "const": 1 }
+          }
+        },
+        "fanOut": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allKnownIds", "sources", "selectivity"],
+          "properties": {
+            "allKnownIds": { "$ref": "#/$defs/fanOutSummary" },
+            "sources": { "$ref": "#/$defs/fanOutSummary" },
+            "selectivity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "identitiesBelowFullClosure",
+                "siblingRuleFanOutViolations",
+                "deferredEdgeDomainBridgeViolations",
+                "catalogEdgeCandidateCount"
+              ],
+              "properties": {
+                "identitiesBelowFullClosure": { "type": "integer", "minimum": 0 },
+                "siblingRuleFanOutViolations": { "const": 0 },
+                "deferredEdgeDomainBridgeViolations": { "const": 0 },
+                "catalogEdgeCandidateCount": { "const": 13 }
+              }
+            }
+          }
+        },
+        "shiftedCost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "storedIndexRows",
+            "storedIndexRefs",
+            "storedIndexBytes",
+            "compactProjectionBytes",
+            "onDemandIndexRows",
+            "onDemandIndexRefs",
+            "onDemandIndexBytes",
+            "adjacencyConstructionsPerReport"
+          ],
+          "properties": {
+            "storedIndexRows": { "const": 0 },
+            "storedIndexRefs": { "const": 0 },
+            "storedIndexBytes": { "const": 0 },
+            "compactProjectionBytes": { "type": "integer", "minimum": 1 },
+            "onDemandIndexRows": { "type": "integer", "minimum": 0 },
+            "onDemandIndexRefs": { "type": "integer", "minimum": 0 },
+            "onDemandIndexBytes": { "type": "integer", "minimum": 0 },
+            "adjacencyConstructionsPerReport": { "const": 1 }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checker", "schema"],
+          "properties": {
+            "checker": { "$ref": "#/$defs/maintenanceMeasurement" },
+            "schema": { "$ref": "#/$defs/schemaMaintenanceMeasurement" }
+          }
+        }
+      }
+    },
+    "maintenanceMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baselineLines",
+        "candidateLines",
+        "deltaLines",
+        "baselineBytes",
+        "candidateBytes",
+        "deltaBytes"
+      ],
+      "properties": {
+        "baselineLines": { "type": "integer", "minimum": 0 },
+        "candidateLines": { "type": "integer", "minimum": 0 },
+        "deltaLines": { "type": "integer" },
+        "baselineBytes": { "type": "integer", "minimum": 0 },
+        "candidateBytes": { "type": "integer", "minimum": 0 },
+        "deltaBytes": { "type": "integer" }
+      }
+    },
+    "schemaMaintenanceMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baselineLines",
+        "candidateLines",
+        "deltaLines",
+        "baselineBytes",
+        "candidateBytes",
+        "deltaBytes",
+        "baselineObjectProperties",
+        "candidateObjectProperties",
+        "deltaObjectProperties"
+      ],
+      "properties": {
+        "baselineLines": { "type": "integer", "minimum": 0 },
+        "candidateLines": { "type": "integer", "minimum": 0 },
+        "deltaLines": { "type": "integer" },
+        "baselineBytes": { "type": "integer", "minimum": 0 },
+        "candidateBytes": { "type": "integer", "minimum": 0 },
+        "deltaBytes": { "type": "integer" },
+        "baselineObjectProperties": { "type": "integer", "minimum": 0 },
+        "candidateObjectProperties": { "type": "integer", "minimum": 0 },
+        "deltaObjectProperties": { "type": "integer" }
+      }
+    },
     "coverageDisposition": {
       "type": "object",
       "additionalProperties": false,
@@ -780,12 +1094,8 @@
         "targetRef",
         "aspects",
         "status",
-        "reason",
-        "nonEnforcementBoundary",
         "evidenceRefs",
-        "reassessmentOwnerRef",
-        "wakeConditions",
-        "invalidationConditions"
+        "policyRef"
       ],
       "properties": {
         "defermentRef": { "$ref": "#/$defs/semanticRef" },
@@ -793,9 +1103,25 @@
         "targetRef": { "$ref": "#/$defs/ref" },
         "aspects": { "$ref": "#/$defs/requiredIdList" },
         "status": { "const": "proposed_deferment" },
+        "evidenceRefs": { "$ref": "#/$defs/requiredRefList" },
+        "policyRef": { "$ref": "#/$defs/semanticRef" }
+      }
+    },
+    "defermentPolicyDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyRef",
+        "reason",
+        "nonEnforcementBoundary",
+        "reassessmentOwnerRef",
+        "wakeConditions",
+        "invalidationConditions"
+      ],
+      "properties": {
+        "policyRef": { "$ref": "#/$defs/semanticRef" },
         "reason": { "$ref": "#/$defs/nonEmpty" },
         "nonEnforcementBoundary": { "$ref": "#/$defs/nonEmpty" },
-        "evidenceRefs": { "$ref": "#/$defs/requiredRefList" },
         "reassessmentOwnerRef": { "$ref": "#/$defs/ownerRef" },
         "wakeConditions": { "$ref": "#/$defs/requiredTextList" },
         "invalidationConditions": { "$ref": "#/$defs/requiredTextList" }
@@ -852,7 +1178,8 @@
         "successorActivation",
         "domainModelRevision",
         "contextMapRevision",
-        "unresolvedDefermentRefs",
+        "unresolvedDefermentCount",
+        "unresolvedDefermentSetDigest",
         "limitations",
         "invalidationConditions"
       ],
@@ -862,7 +1189,8 @@
         "successorActivation": { "const": "none" },
         "domainModelRevision": { "type": "integer", "minimum": 1 },
         "contextMapRevision": { "type": "integer", "minimum": 1 },
-        "unresolvedDefermentRefs": { "$ref": "#/$defs/requiredRefList" },
+        "unresolvedDefermentCount": { "const": 139 },
+        "unresolvedDefermentSetDigest": { "$ref": "#/$defs/digest" },
         "limitations": { "$ref": "#/$defs/requiredStringList" },
         "invalidationConditions": { "$ref": "#/$defs/requiredTextList" }
       }

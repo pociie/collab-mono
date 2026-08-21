@@ -50,6 +50,21 @@ test('package fitness retains the three pre-existing findings and composes both 
     candidate.populationDigests.materialRulePopulation,
     'sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab',
   );
+  assert.equal(candidate.indexProjection.impactAlgorithm, 'typed-directed-seed-bounded/v1');
+  assert.equal(candidate.optimizationMeasurements.candidate.duplication.storedOwnerPendingItems, 0);
+  assert.equal(
+    candidate.optimizationMeasurements.candidate.duplication.storedSuccessorDefermentRefs,
+    0,
+  );
+  assert.equal(
+    candidate.optimizationMeasurements.fanOut.selectivity.siblingRuleFanOutViolations,
+    0,
+  );
+  assert.equal(
+    candidate.optimizationMeasurements.fanOut.selectivity.deferredEdgeDomainBridgeViolations,
+    0,
+  );
+  assert.equal(candidate.optimizationMeasurements.fanOut.selectivity.catalogEdgeCandidateCount, 13);
 });
 
 test('one failed layer fails package fitness without granting authority', () => {

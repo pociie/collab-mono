@@ -6,12 +6,16 @@ const path = require('node:path');
 const test = require('node:test');
 
 const {
+  buildIndexProjection,
   buildIndexes,
   candidateFromInventory,
   computedDigest,
+  derivedOwnerPendingItems,
+  impactClosure,
   populationDigests,
   reportFromRecord,
   reportFromText,
+  resolvedDeferments,
 } = require('./check_architecture_domain_semantic_ir.cjs');
 
 const EXAMPLE = path.resolve(
@@ -107,6 +111,13 @@ test('proposed candidate preserves exact populations, per-target deferments, and
   assert.equal(record.materialRules.length, 112);
   assert.equal(record.contextMapEdges.length, 13);
   assert.equal(record.deferments.length, 139);
+  assert.equal(record.defermentPolicyDefinitions.length, 4);
+  assert.equal(record.indexes, undefined);
+  assert.equal(record.ownerPendingItems, undefined);
+  assert.equal(record.phase10Consumption.unresolvedDefermentRefs, undefined);
+  assert.equal(record.phase10Consumption.unresolvedDefermentCount, 139);
+  assert.equal(derivedOwnerPendingItems(record).length, 139);
+  assert.equal(resolvedDeferments(record).length, 139);
   assert.equal(
     record.materialRules.filter(rule => rule.primaryDomain.status === 'bound').length,
     110,
@@ -374,6 +385,21 @@ test('copied forward or reverse indexes cannot drift', () => {
   assert(ids(reportFromRecord(record)).includes('index_drift'));
 });
 
+test('the compact index projection cannot drift from the on-demand indexes', () => {
+  const record = clone(loadCandidate());
+  assert.deepEqual(record.indexProjection, buildIndexProjection(record));
+  record.indexProjection.digest = `sha256:${'0'.repeat(64)}`;
+  record.integrity.digest = computedDigest(record);
+  assert(ids(reportFromRecord(record)).includes('compact_index_projection_drift'));
+});
+
+test('optimization measurements reject invented candidate accounting', () => {
+  const record = clone(loadCandidate());
+  record.optimizationMeasurements.candidate.bytes += 1;
+  record.integrity.digest = computedDigest(record);
+  assert(ids(reportFromRecord(record)).includes('optimization_measurement_drift'));
+});
+
 test('change-scoped closure and finding order equal the full result for that slice', () => {
   const record = clone(load());
   const sourceRef = record.materialRules[0].sourceLocations[0].sourceRef;
@@ -394,8 +420,128 @@ test('change-scoped closure and finding order equal the full result for that sli
   assert.deepEqual(reportFromRecord(record, [], { changedIds: [sourceRef] }), incremental);
 });
 
+test('source propagation reaches only direct rules and their proposed domains', () => {
+  const record = loadCandidate();
+  const rulesBySource = new Map();
+  for (const rule of record.materialRules)
+    for (const location of rule.sourceLocations) {
+      if (!rulesBySource.has(location.sourceRef)) rulesBySource.set(location.sourceRef, []);
+      rulesBySource.get(location.sourceRef).push(rule);
+    }
+  const [sourceRef, directRules] = [...rulesBySource].find(([, rules]) => rules.length > 1);
+  const closure = impactClosure(record, [sourceRef]);
+  const affectedRules = closure.filter(identifier => identifier.startsWith('material-rule:'));
+  assert.deepEqual(affectedRules, directRules.map(rule => rule.ruleId).sort());
+  const directDomains = new Set(
+    directRules
+      .flatMap(rule => [
+        ...(rule.primaryDomain.status === 'bound' ? [rule.primaryDomain.domainId] : []),
+        ...rule.secondaryDomainRelations.map(relation => relation.domainId),
+      ])
+      .sort(),
+  );
+  assert.deepEqual(
+    closure.filter(identifier => record.domains.some(domain => domain.domainId === identifier)),
+    [...directDomains],
+  );
+});
+
+test('proposed-deferred edges never bridge a domain change to another domain', () => {
+  const record = loadCandidate();
+  const domainIds = new Set(record.domains.map(domain => domain.domainId));
+  for (const domain of record.domains) {
+    const affectedDomains = impactClosure(record, [domain.domainId]).filter(identifier =>
+      domainIds.has(identifier),
+    );
+    assert.deepEqual(affectedDomains, [domain.domainId]);
+  }
+});
+
+test('direct domain, contract, and edge changes retain only their declared dependents', () => {
+  const record = clone(load());
+  const edge = record.contextMapEdges[0];
+  const rule = record.materialRules[0];
+  const contractRef = 'contract:bounded-impact';
+  const consumerRef = 'consumer:bounded-impact';
+  record.contracts = [
+    {
+      contractRef,
+      disposition: 'accepted',
+      providerDomainIds: [edge.sourceDomainId],
+      consumerDomainIds: [edge.targetDomainId],
+      consumerRefs: [consumerRef],
+      limitations: ['limitation:synthetic-not-qualified'],
+    },
+  ];
+  record.domains.find(domain => domain.domainId === edge.sourceDomainId).providedContractRefs = [
+    contractRef,
+  ];
+  record.domains.find(domain => domain.domainId === edge.targetDomainId).consumedContractRefs = [
+    contractRef,
+  ];
+  edge.providedContract = { status: 'bound', contractRef };
+  edge.ruleRefs = [rule.ruleId];
+  rule.contextMapEdgeRefs = [edge.edgeRef];
+
+  const domainClosure = impactClosure(record, [edge.sourceDomainId]);
+  assert(domainClosure.includes(contractRef));
+  assert(domainClosure.includes(edge.edgeRef));
+  assert(!domainClosure.includes(edge.targetDomainId));
+
+  const contractClosure = impactClosure(record, [contractRef]);
+  assert(contractClosure.includes(edge.sourceDomainId));
+  assert(contractClosure.includes(edge.targetDomainId));
+  assert(contractClosure.includes(edge.edgeRef));
+  assert(contractClosure.includes(consumerRef));
+
+  const edgeClosure = impactClosure(record, [edge.edgeRef]);
+  assert(edgeClosure.includes(edge.sourceDomainId));
+  assert(edgeClosure.includes(edge.targetDomainId));
+  assert(edgeClosure.includes(contractRef));
+  assert(edgeClosure.includes(rule.ruleId));
+});
+
+test('change-scoped findings are exhaustive and equivalent for every known identity', () => {
+  const record = loadCandidate();
+  const knownIds = [
+    ...new Set([
+      ...record.materialRules.flatMap(rule =>
+        rule.sourceLocations.map(location => location.sourceRef),
+      ),
+      ...record.materialRules.map(rule => rule.ruleId),
+      ...record.domains.map(domain => domain.domainId),
+      ...record.contextMapEdges.map(edge => edge.edgeRef),
+      ...record.contextMapEdges.flatMap(edge => edge.invalidationTriggerRefs),
+    ]),
+  ].sort();
+  assert.equal(knownIds.length, 174);
+  const injected = knownIds.map((identifier, index) => ({
+    severity: 'issue',
+    id: `exhaustive_${String(index).padStart(3, '0')}`,
+    pointer: '$.exhaustive',
+    reason: identifier,
+    category: 'referential',
+    relatedIds: [identifier],
+  }));
+  const full = reportFromRecord(record, injected);
+  for (const identifier of knownIds) {
+    const scoped = reportFromRecord(record, injected, { changedIds: [identifier] });
+    const expected = full.findings.filter(
+      finding =>
+        finding.relatedIds.length === 0 ||
+        finding.relatedIds.some(relatedId => scoped.affectedIds.includes(relatedId)),
+    );
+    assert.deepEqual(scoped.findings, expected, identifier);
+    assert.deepEqual(
+      reportFromRecord(record, injected, { changedIds: [identifier] }),
+      scoped,
+      identifier,
+    );
+  }
+});
+
 test('the catalog edge trigger reaches all candidates with one adjacency construction', () => {
-  const record = load();
+  const record = loadCandidate();
   let reportConstructions = 0;
   const report = reportFromRecord(record, [], {
     changedIds: ['change-trigger:catalog-edge-candidate'],
@@ -409,6 +555,13 @@ test('the catalog edge trigger reaches all candidates with one adjacency constru
     record.contextMapEdges.map(edge => edge.edgeRef).sort(),
     report.affectedIds.filter(identifier => identifier.startsWith('edge-candidate:')).sort(),
   );
+  assert.deepEqual(
+    report.affectedIds,
+    [
+      'change-trigger:catalog-edge-candidate',
+      ...record.contextMapEdges.map(edge => edge.edgeRef),
+    ].sort(),
+  );
 
   let indexConstructions = 0;
   buildIndexes(record, {
@@ -420,7 +573,9 @@ test('the catalog edge trigger reaches all candidates with one adjacency constru
 
   const missingTrigger = clone(record);
   missingTrigger.contextMapEdges[0].invalidationTriggerRefs = ['change-trigger:other'];
-  seal(missingTrigger, { referentialValidity: false });
+  missingTrigger.indexProjection = buildIndexProjection(missingTrigger);
+  missingTrigger.populationDigests = populationDigests(missingTrigger);
+  missingTrigger.integrity.digest = computedDigest(missingTrigger);
   assert(ids(reportFromRecord(missingTrigger)).includes('catalog_edge_trigger_coverage_mismatch'));
 });
 
