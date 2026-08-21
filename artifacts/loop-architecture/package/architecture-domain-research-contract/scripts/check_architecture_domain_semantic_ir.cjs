@@ -28,6 +28,7 @@ const EXPECTED_RULE_SET_DIGEST =
   'sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab';
 const EXPECTED_EDGE_SET_DIGEST =
   'sha256:258d22eb01ff7d38ceb7bacec81ceefe0eba1a5e731a4dbe1036948c0baddb63';
+const CATALOG_EDGE_TRIGGER_REF = 'change-trigger:catalog-edge-candidate';
 const EXPECTED_DOMAIN_IDS = CATALOG.domains.map(domain => domain.id).sort();
 const REQUIRED_BINDINGS = new Map([
   [
@@ -182,7 +183,7 @@ function keyedRefs(map) {
     .map(([key, values]) => ({ key, refs: sorted(values) }));
 }
 
-function buildIndexes(record) {
+function buildIndexes(record, options = {}) {
   const sourceToRules = new Map();
   const ruleToSources = new Map();
   const domainToRules = new Map(record.domains.map(domain => [domain.domainId, new Set()]));
@@ -273,8 +274,13 @@ function buildIndexes(record) {
     ...record.materialRules.flatMap(rule => rule.consumerRefs),
     ...record.contracts.flatMap(contract => contract.consumerRefs),
   ]);
+  const adjacency =
+    options.adjacency ||
+    semanticAdjacency(record, {
+      onConstructed: options.onSemanticAdjacencyConstructed,
+    });
   normalized.sourceInvalidationClosures = normalized.sourceToRuleIds.map(entry => {
-    const closure = impactClosure(record, [entry.key]);
+    const closure = impactClosure(record, [entry.key], adjacency);
     const affectedConsumers = closure.filter(ref => consumerRefs.has(ref));
     return {
       sourceRef: entry.key,
@@ -291,7 +297,8 @@ function buildIndexes(record) {
   return normalized;
 }
 
-function semanticAdjacency(record) {
+function semanticAdjacency(record, options = {}) {
+  options.onConstructed?.();
   const adjacency = new Map();
   const connect = (left, right) => {
     add(adjacency, left, right);
@@ -314,6 +321,7 @@ function semanticAdjacency(record) {
   for (const edge of record.contextMapEdges) {
     connect(edge.edgeRef, edge.sourceDomainId);
     connect(edge.edgeRef, edge.targetDomainId);
+    for (const triggerRef of edge.invalidationTriggerRefs) connect(triggerRef, edge.edgeRef);
     for (const ruleRef of edge.ruleRefs) connect(edge.edgeRef, ruleRef);
     if (edge.providedContract.status === 'bound')
       connect(edge.edgeRef, edge.providedContract.contractRef);
@@ -323,8 +331,7 @@ function semanticAdjacency(record) {
   return adjacency;
 }
 
-function impactClosure(record, changedIds) {
-  const adjacency = semanticAdjacency(record);
+function impactClosure(record, changedIds, adjacency = semanticAdjacency(record)) {
   const queue = sorted(changedIds);
   const visited = new Set();
   while (queue.length) {
@@ -417,6 +424,11 @@ function edgeSetDigest(record) {
 
 function qualificationReady(record, axes) {
   if (!axes.structuralValidity || !axes.referentialValidity || !axes.freshness) return false;
+  if (
+    record.sourceSnapshot.materialRuleCandidateBinding.disposition === 'unavailable' ||
+    record.sourceSnapshot.edgeCandidateBinding.disposition === 'unqualified'
+  )
+    return false;
   if (record.conflicts.length || record.ownerPendingItems.length) return false;
   if (Object.values(record.coverageDimensions).some(item => item.status !== 'available'))
     return false;
@@ -439,7 +451,7 @@ function qualificationReady(record, axes) {
   );
 }
 
-function semanticFindings(record) {
+function semanticFindings(record, options = {}) {
   const findings = [];
   if (!VALIDATE_SCHEMA(record)) {
     for (const error of VALIDATE_SCHEMA.errors || []) {
@@ -545,6 +557,19 @@ function semanticFindings(record) {
   const ruleIds = new Set(record.materialRules.map(rule => rule.ruleId));
   const edgeIds = new Set(record.contextMapEdges.map(edge => edge.edgeRef));
   const conflictIds = new Set(record.conflicts.map(conflict => conflict.conflictRef));
+  const catalogTriggeredEdgeIds = record.contextMapEdges
+    .filter(edge => edge.invalidationTriggerRefs.includes(CATALOG_EDGE_TRIGGER_REF))
+    .map(edge => edge.edgeRef);
+  if (JSON.stringify(sorted(catalogTriggeredEdgeIds)) !== JSON.stringify(sorted(edgeIds)))
+    findings.push(
+      finding(
+        'catalog_edge_trigger_coverage_mismatch',
+        `${CATALOG_EDGE_TRIGGER_REF} must directly invalidate every catalog edge candidate`,
+        '$.contextMapEdges',
+        'referential',
+        [...edgeIds],
+      ),
+    );
   for (const [index, domain] of record.domains.entries()) {
     for (const contractRef of [...domain.providedContractRefs, ...domain.consumedContractRefs]) {
       if (!contractIds.has(contractRef))
@@ -744,29 +769,34 @@ function semanticFindings(record) {
           [edge.edgeRef],
         ),
       );
-    if (edge.providedContract.status === 'bound' && edge.consumedContract.status === 'bound') {
-      const provided = contractById.get(edge.providedContract.contractRef);
-      const consumed = contractById.get(edge.consumedContract.contractRef);
-      const providerDomain =
-        edge.direction === 'target_to_source' ? edge.targetDomainId : edge.sourceDomainId;
-      const consumerDomain =
-        edge.direction === 'target_to_source' ? edge.sourceDomainId : edge.targetDomainId;
-      if (
-        provided &&
-        consumed &&
-        (!provided.providerDomainIds.includes(providerDomain) ||
-          !consumed.consumerDomainIds.includes(consumerDomain))
+    const providerDomainIds =
+      edge.direction === 'reciprocal'
+        ? [edge.sourceDomainId, edge.targetDomainId]
+        : [edge.direction === 'target_to_source' ? edge.targetDomainId : edge.sourceDomainId];
+    const consumerDomainIds =
+      edge.direction === 'reciprocal'
+        ? [edge.sourceDomainId, edge.targetDomainId]
+        : [edge.direction === 'target_to_source' ? edge.sourceDomainId : edge.targetDomainId];
+    const directionalContracts = [edge.providedContract, edge.consumedContract]
+      .filter(disposition => disposition.status === 'bound')
+      .map(disposition => contractById.get(disposition.contractRef))
+      .filter(Boolean);
+    if (
+      directionalContracts.some(
+        contract =>
+          providerDomainIds.some(domainId => !contract.providerDomainIds.includes(domainId)) ||
+          consumerDomainIds.some(domainId => !contract.consumerDomainIds.includes(domainId)),
       )
-        findings.push(
-          finding(
-            'contract_direction_mismatch',
-            'provided and consumed contract directions must match edge direction',
-            pointer,
-            'referential',
-            [edge.edgeRef],
-          ),
-        );
-    }
+    )
+      findings.push(
+        finding(
+          'contract_direction_mismatch',
+          'each bound provided or consumed contract must bind every directional provider and consumer endpoint',
+          pointer,
+          'referential',
+          [edge.edgeRef, ...directionalContracts.map(contract => contract.contractRef)],
+        ),
+      );
   }
 
   const observedRuleSetDigest = ruleSetDigest(record);
@@ -811,7 +841,10 @@ function semanticFindings(record) {
       ),
     );
 
-  const expectedIndexes = buildIndexes(record);
+  const expectedIndexes = buildIndexes(record, {
+    adjacency: options.getAdjacency?.(),
+    onSemanticAdjacencyConstructed: options.onSemanticAdjacencyConstructed,
+  });
   if (JSON.stringify(record.indexes) !== JSON.stringify(expectedIndexes))
     findings.push(
       finding(
@@ -898,11 +931,20 @@ function semanticFindings(record) {
 }
 
 function reportFromRecord(record, extraFindings = [], options = {}) {
-  const findings = [...extraFindings, ...semanticFindings(record)];
+  let adjacency;
+  const getAdjacency = () => {
+    if (!adjacency)
+      adjacency = semanticAdjacency(record, {
+        onConstructed: options.onSemanticAdjacencyConstructed,
+      });
+    return adjacency;
+  };
+  const findings = [...extraFindings, ...semanticFindings(record, { getAdjacency })];
   const changedIds = options.changedIds || [];
   if (changedIds.length) {
-    const adjacency = semanticAdjacency(record);
-    const unknownChangedIds = sorted(changedIds).filter(identifier => !adjacency.has(identifier));
+    const unknownChangedIds = sorted(changedIds).filter(
+      identifier => !getAdjacency().has(identifier),
+    );
     if (unknownChangedIds.length)
       findings.push(
         finding(
@@ -953,7 +995,7 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
       `${right.pointer}:${right.id}:${right.reason}`,
     ),
   );
-  const affectedIds = changedIds.length ? impactClosure(record, changedIds) : [];
+  const affectedIds = changedIds.length ? impactClosure(record, changedIds, getAdjacency()) : [];
   const scopedFindings = changedIds.length
     ? allFindings.filter(
         item =>

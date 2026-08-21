@@ -43,6 +43,38 @@ function ids(report) {
   return report.findings.map(finding => finding.id);
 }
 
+function qualifyEverythingExceptRequiredCandidates(record) {
+  record.coverageDimensions = Object.fromEntries(
+    Object.entries(record.coverageDimensions).map(([key, value]) => [
+      key,
+      { ...value, status: 'available' },
+    ]),
+  );
+  record.conflicts = [];
+  record.ownerPendingItems = [];
+  for (const [index, domain] of record.domains.entries()) {
+    domain.disposition = 'accepted';
+    domain.semanticOwner = { status: 'bound', ownerRef: `owner:domain-${index}` };
+    domain.validationOwner = { status: 'bound', ownerRef: `owner:validation-${index}` };
+  }
+  for (const [index, rule] of record.materialRules.entries()) {
+    rule.primaryDomain = {
+      status: 'bound',
+      domainId: record.domains[index % record.domains.length].domainId,
+    };
+    rule.ownerDisposition = { status: 'bound', ownerRef: `owner:rule-${index}` };
+  }
+  for (const edge of record.contextMapEdges) {
+    edge.providedContract = { status: 'not_applicable' };
+    edge.consumedContract = { status: 'not_applicable' };
+    edge.translationBoundary = {
+      kind: 'none',
+      ownerDisposition: { status: 'not_applicable' },
+    };
+  }
+  return record;
+}
+
 test('synthetic pending-state IR preserves exact populations without false qualification', () => {
   const record = load();
   const report = reportFromRecord(record);
@@ -135,6 +167,47 @@ test('contract direction and translation ownership are checked independently', (
   assert(ids(reportFromRecord(translation)).includes('translation_owner_invalid'));
 });
 
+test('both bound contracts verify both directional endpoint roles', () => {
+  const base = clone(load());
+  const edge = base.contextMapEdges[0];
+  const providerDomainId = edge.sourceDomainId;
+  const consumerDomainId = edge.targetDomainId;
+  const contract = (contractRef, provider, consumer) => ({
+    contractRef,
+    disposition: 'accepted',
+    providerDomainIds: [provider],
+    consumerDomainIds: [consumer],
+    consumerRefs: [],
+    limitations: ['limitation:synthetic-not-qualified'],
+  });
+
+  const correct = clone(base);
+  correct.contracts = [
+    contract('contract:provided-correct', providerDomainId, consumerDomainId),
+    contract('contract:consumed-correct', providerDomainId, consumerDomainId),
+  ];
+  correct.contextMapEdges[0].providedContract = {
+    status: 'bound',
+    contractRef: 'contract:provided-correct',
+  };
+  correct.contextMapEdges[0].consumedContract = {
+    status: 'bound',
+    contractRef: 'contract:consumed-correct',
+  };
+  seal(correct);
+  assert(!ids(reportFromRecord(correct)).includes('contract_direction_mismatch'));
+
+  const wrongConsumedProvider = clone(correct);
+  wrongConsumedProvider.contracts[1].providerDomainIds = [consumerDomainId];
+  seal(wrongConsumedProvider, { referentialValidity: false });
+  assert(ids(reportFromRecord(wrongConsumedProvider)).includes('contract_direction_mismatch'));
+
+  const wrongProvidedConsumer = clone(correct);
+  wrongProvidedConsumer.contracts[0].consumerDomainIds = [providerDomainId];
+  seal(wrongProvidedConsumer, { referentialValidity: false });
+  assert(ids(reportFromRecord(wrongProvidedConsumer)).includes('contract_direction_mismatch'));
+});
+
 test('an explicitly justified not_applicable translation boundary is valid', () => {
   const record = clone(load());
   record.contextMapEdges[0].translationBoundary = {
@@ -149,7 +222,15 @@ test('implementation roles and catalog assertions cannot become semantic owners'
   const record = clone(load());
   record.domains[0].semanticOwner = { status: 'bound', ownerRef: 'directory:core' };
   seal(record, { referentialValidity: false });
-  assert(ids(reportFromRecord(record)).includes('forbidden_semantic_owner'));
+  assert(ids(reportFromRecord(record)).includes('schema'));
+
+  const arbitraryClaim = clone(load());
+  arbitraryClaim.materialRules[0].ownerDisposition = {
+    status: 'bound',
+    ownerRef: 'claim:arbitrary-owner',
+  };
+  seal(arbitraryClaim, { referentialValidity: false });
+  assert(ids(reportFromRecord(arbitraryClaim)).includes('schema'));
 
   const assertion = clone(load());
   assertion.domains[0].semanticOwner = {
@@ -157,7 +238,23 @@ test('implementation roles and catalog assertions cannot become semantic owners'
     ownerRef: `responsibility-owner:architecture-domain:${assertion.domains[0].domainId}`,
   };
   seal(assertion, { referentialValidity: false });
-  assert(ids(reportFromRecord(assertion)).includes('forbidden_semantic_owner'));
+  assert(ids(reportFromRecord(assertion)).includes('schema'));
+
+  const accepted = clone(load());
+  accepted.domains[0].semanticOwner = { status: 'bound', ownerRef: 'owner:domain-steward' };
+  seal(accepted);
+  assert(!ids(reportFromRecord(accepted)).includes('schema'));
+});
+
+test('required unavailable or unqualified candidate sources fence qualification claims', () => {
+  const record = qualifyEverythingExceptRequiredCandidates(clone(load()));
+  seal(record, { qualificationReady: true });
+  const report = reportFromRecord(record);
+  assert.equal(record.sourceSnapshot.materialRuleCandidateBinding.disposition, 'unavailable');
+  assert.equal(record.sourceSnapshot.edgeCandidateBinding.disposition, 'unqualified');
+  assert.equal(report.qualificationReady, false);
+  assert.equal(report.acceptedAsEvidence, false);
+  assert(ids(report).includes('validation_claim_mismatch'));
 });
 
 test('stale digests are freshness failures, not semantic decisions', () => {
@@ -217,6 +314,36 @@ test('change-scoped closure and finding order equal the full result for that sli
   assert(incremental.affectedIds.includes(record.materialRules[0].ruleId));
   assert.deepEqual(incremental.findings, expected);
   assert.deepEqual(reportFromRecord(record, [], { changedIds: [sourceRef] }), incremental);
+});
+
+test('the catalog edge trigger reaches all candidates with one adjacency construction', () => {
+  const record = load();
+  let reportConstructions = 0;
+  const report = reportFromRecord(record, [], {
+    changedIds: ['change-trigger:catalog-edge-candidate'],
+    onSemanticAdjacencyConstructed: () => {
+      reportConstructions += 1;
+    },
+  });
+  assert.equal(reportConstructions, 1);
+  assert(!ids(report).includes('changed_id_unavailable'));
+  assert.deepEqual(
+    record.contextMapEdges.map(edge => edge.edgeRef).sort(),
+    report.affectedIds.filter(identifier => identifier.startsWith('edge-candidate:')).sort(),
+  );
+
+  let indexConstructions = 0;
+  buildIndexes(record, {
+    onSemanticAdjacencyConstructed: () => {
+      indexConstructions += 1;
+    },
+  });
+  assert.equal(indexConstructions, 1);
+
+  const missingTrigger = clone(record);
+  missingTrigger.contextMapEdges[0].invalidationTriggerRefs = ['change-trigger:other'];
+  seal(missingTrigger, { referentialValidity: false });
+  assert(ids(reportFromRecord(missingTrigger)).includes('catalog_edge_trigger_coverage_mismatch'));
 });
 
 test('an unknown incremental identity is typed unavailable instead of under-invalidating', () => {

@@ -240,6 +240,11 @@
       "pattern": "^[a-z][a-z0-9_.-]*:[a-z0-9][a-z0-9_.:@/-]*$",
       "maxLength": 256
     },
+    "ownerRef": {
+      "type": "string",
+      "pattern": "^owner:[a-z0-9][a-z0-9_.-]*$",
+      "maxLength": 256
+    },
     "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
     "artifactRef": {
       "type": "string",
@@ -268,7 +273,7 @@
           "required": ["status", "ownerRef"],
           "properties": {
             "status": { "const": "bound" },
-            "ownerRef": { "$ref": "#/$defs/semanticRef" }
+            "ownerRef": { "$ref": "#/$defs/ownerRef" }
           }
         },
         {
