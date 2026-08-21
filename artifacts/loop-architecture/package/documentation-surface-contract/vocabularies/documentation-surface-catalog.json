@@ -5,9 +5,9 @@
   "authorityEffect": "none",
   "bindings": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:09f7c32e353d32a919af68e6445765dc7a415686b6eaf5089246e5a36dc5873b",
+    "registryDigest": "sha256:2e6b2ef2dddd7a5c551f31b6241ab4d2c2eecf1f01955f291ac67dbf8a9243c8",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-    "coverageIndexDigest": "sha256:d873d75b282af4f5819b3d0ac7158cdd978fe1ce4675f026e8b24be88b89e84b",
+    "coverageIndexDigest": "sha256:80e46cbede5320f4138ee1b1498d5f7634de8d53faee33586ceab9a58ccb70f3",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
     "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
@@ -103,6 +103,42 @@
       "primaryDomainId": "execution_handoff_synthesis_and_review"
     },
     {
+      "artifactRef": "artifacts/agent-loop/operation/engineering-calibration/engineering-calibration-governance-structure.md",
+      "title": "engineering-calibration-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md",
+      "title": "engineering-gate-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/agent-loop/operation/engineering-optimization/engineering-optimization-governance-structure.md",
+      "title": "engineering-optimization-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
       "artifactRef": "artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md",
       "title": "execution-supervision-governance-structure.md",
       "registered": true,
@@ -125,6 +161,18 @@
       "audienceIds": ["coordinator", "workflow_operator"],
       "defaultContext": false,
       "primaryDomainId": "work_coordination_and_phase_control"
+    },
+    {
+      "artifactRef": "artifacts/agent-loop/operation/human-decision/human-decision-governance-structure.md",
+      "title": "human-decision-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "authority_admission_and_assurance"
     },
     {
       "artifactRef": "artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md",
@@ -199,6 +247,18 @@
       "primaryDomainId": "worktree_source_control_and_delivery"
     },
     {
+      "artifactRef": "artifacts/agent-loop/operation/successor-activation/successor-activation-governance-structure.md",
+      "title": "successor-activation-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "runtime_state_lifecycle_and_recovery"
+    },
+    {
       "artifactRef": "artifacts/agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
       "title": "workflow-pattern-execution-governance-structure.md",
       "registered": true,
@@ -245,6 +305,18 @@
       "audienceIds": ["agent_author", "coordinator"],
       "defaultContext": false,
       "primaryDomainId": "workflow_loop_and_dynamic_composition"
+    },
+    {
+      "artifactRef": "artifacts/agents/evidence-governance/evidence-governance-structure.md",
+      "title": "evidence-governance-structure.md",
+      "registered": true,
+      "documentRole": "agent_package_entry",
+      "authorityClass": "agent_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["agent_author", "coordinator"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence"
     },
     {
       "artifactRef": "artifacts/agents/project-structure/project-structure-governance-structure.md",
@@ -379,6 +451,18 @@
       "primaryDomainId": "worktree_source_control_and_delivery"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/core/completion-and-successor-governance.md",
+      "title": "Completion And Successor Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "runtime_state_lifecycle_and_recovery"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
       "title": "Distributed Work Coordination Governance",
       "registered": true,
@@ -389,6 +473,42 @@
       "audienceIds": ["loop_worker", "package_owner"],
       "defaultContext": false,
       "primaryDomainId": "execution_handoff_synthesis_and_review"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/core/engineering-calibration-and-review-governance.md",
+      "title": "Engineering Calibration And Independent Review Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/core/engineering-gate-governance.md",
+      "title": "Engineering Gate Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/core/engineering-optimization-governance.md",
+      "title": "Engineering Optimization Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
     },
     {
       "artifactRef": "artifacts/loop-architecture/core/execution-provenance-governance.md",
@@ -425,6 +545,18 @@
       "audienceIds": ["loop_worker", "package_owner"],
       "defaultContext": false,
       "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/core/human-in-the-loop-governance.md",
+      "title": "Human-In-The-Loop Decision Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "authority_admission_and_assurance"
     },
     {
       "artifactRef": "artifacts/loop-architecture/core/knowledge-contextualization-governance.md",
@@ -739,6 +871,18 @@
       "primaryDomainId": "agent_responsibility_and_instruction_quality"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/agent-knowledge-consumption-contract/README.md",
+      "title": "Agent Knowledge Consumption Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
       "title": "Agent Responsibility Catalog",
       "registered": true,
@@ -967,6 +1111,42 @@
       "primaryDomainId": "workflow_loop_and_dynamic_composition"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/README.md",
+      "title": "Engineering Calibration And Review Readiness Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/engineering-gate-contract/README.md",
+      "title": "Engineering Gate Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+      "title": "Engineering Optimization Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/github-work-item-contract/README.md",
       "title": "GitHub Issue Work Item Contract",
       "registered": true,
@@ -1003,6 +1183,18 @@
       "primaryDomainId": "work_coordination_and_phase_control"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/human-decision-loop-contract/README.md",
+      "title": "Human Decision Loop Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "authority_admission_and_assurance"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
       "title": "Instruction Execution Admission Contract",
       "registered": true,
@@ -1015,8 +1207,44 @@
       "primaryDomainId": "authority_admission_and_assurance"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/knowledge-context-assessment-contract/README.md",
+      "title": "Knowledge Context Assessment Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/knowledge-context-contract/README.md",
       "title": "Knowledge Context Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/README.md",
+      "title": "Knowledge Offline Gate Evaluation Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/knowledge-store-projection-contract/README.md",
+      "title": "Knowledge Store Projection Contract",
       "registered": true,
       "documentRole": "contract_entry",
       "authorityClass": "structural_contract",
@@ -1267,6 +1495,18 @@
       "primaryDomainId": "quality_gates_evaluation_and_promotion"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/successor-activation-contract/README.md",
+      "title": "Successor Activation Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "runtime_state_lifecycle_and_recovery"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/team-work-admission-contract/README.md",
       "title": "Team Work Admission Contract",
       "registered": true,
@@ -1372,7 +1612,7 @@
       "disclosureTier": "owner_contract",
       "audienceIds": ["loop_worker", "package_owner"],
       "defaultContext": false,
-      "primaryDomainId": "architecture_language_and_boundaries"
+      "primaryDomainId": "workflow_loop_and_dynamic_composition"
     },
     {
       "artifactRef": "artifacts/loop-architecture/package/workspace-memory-operation-contract/README.md",
@@ -1651,6 +1891,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:42265c3c268451916cda85102a4be4c7562af9e0465c62e3a5f1f265669f1705"
+    "digest": "sha256:c488b48d4d0dfe0f60bcbc3bf456beefeab9f020bd7571d0f1e842cd7592059c"
   }
 }

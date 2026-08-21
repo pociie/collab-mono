@@ -20,7 +20,7 @@
 
 - None declared.
 
-## `operating` (110)
+## `operating` (130)
 
 - [design-editor-governance-structure.md](../../agent-loop/design/design-editor/design-editor-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) — `execution_package_entry`, `owner_contract`
@@ -29,18 +29,24 @@
 - [evidence-validation-reuse-governance-structure.md](../../agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [active-work-change-impact-governance-structure.md](../../agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [agent-review-governance-structure.md](../../agent-loop/operation/agent-review/agent-review-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [engineering-calibration-governance-structure.md](../../agent-loop/operation/engineering-calibration/engineering-calibration-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [engineering-gate-governance-structure.md](../../agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [engineering-optimization-governance-structure.md](../../agent-loop/operation/engineering-optimization/engineering-optimization-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [execution-supervision-governance-structure.md](../../agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [github-issue-planning-governance-structure.md](../../agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [human-decision-governance-structure.md](../../agent-loop/operation/human-decision/human-decision-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [issue-worktree-orchestration-governance-structure.md](../../agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [post-completion-reconciliation-governance-structure.md](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [reasoning-evidence-retention-governance-structure.md](../../agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-handoff-resume-governance-structure.md](../../agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-slice-delivery-governance-structure.md](../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [shared-worktree-coordination-governance-structure.md](../../agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [successor-activation-governance-structure.md](../../agent-loop/operation/successor-activation/successor-activation-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [workflow-pattern-execution-governance-structure.md](../../agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [agent-operation-governance-structure.md](../../agents/agent-operation/agent-operation-governance-structure.md) — `agent_package_entry`, `owner_contract`
 - [assurance-agent-governance-structure.md](../../agents/assurance/assurance-agent-governance-structure.md) — `agent_package_entry`, `owner_contract`
 - [engineering-loop-governance-structure.md](../../agents/engineering/engineering-loop-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [evidence-governance-structure.md](../../agents/evidence-governance/evidence-governance-structure.md) — `agent_package_entry`, `owner_contract`
 - [project-structure-governance-structure.md](../../agents/project-structure/project-structure-governance-structure.md) — `agent_package_entry`, `owner_contract`
 - [refactor-loop-governance-structure.md](../../agents/refactor/refactor-loop-governance-structure.md) — `agent_package_entry`, `owner_contract`
 - [work-area-agent-governance-structure.md](../../agents/work-area/work-area-agent-governance-structure.md) — `agent_package_entry`, `owner_contract`
@@ -52,10 +58,15 @@
 - [AI Execution Governance](../core/ai-execution-governance.md) — `normative_governance`, `owner_contract`
 - [AI Execution Mode Operation Governance](../core/ai-execution-mode-operation-governance.md) — `normative_governance`, `owner_contract`
 - [Branch Operation Governance](../core/branch-operation-governance.md) — `normative_governance`, `owner_contract`
+- [Completion And Successor Governance](../core/completion-and-successor-governance.md) — `normative_governance`, `owner_contract`
 - [Distributed Work Coordination Governance](../core/distributed-work-coordination-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Calibration And Independent Review Governance](../core/engineering-calibration-and-review-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Gate Governance](../core/engineering-gate-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Optimization Governance](../core/engineering-optimization-governance.md) — `normative_governance`, `owner_contract`
 - [Execution Provenance Governance](../core/execution-provenance-governance.md) — `normative_governance`, `owner_contract`
 - [GitHub Work Item Governance](../core/github-work-item-governance.md) — `normative_governance`, `owner_contract`
 - [Governance Fitness Management](../core/governance-fitness-management.md) — `normative_governance`, `owner_contract`
+- [Human-In-The-Loop Decision Governance](../core/human-in-the-loop-governance.md) — `normative_governance`, `owner_contract`
 - [Knowledge Contextualization Governance](../core/knowledge-contextualization-governance.md) — `normative_governance`, `owner_contract`
 - [Knowledge Governance](../core/knowledge-governance.md) — `normative_governance`, `owner_contract`
 - [Loop Composition Guide](../core/loop-composition-guide.md) — `normative_governance`, `owner_contract`
@@ -80,6 +91,7 @@
 - [Loop Lifecycle](../lifecycle/loop-lifecycle.md) — `normative_governance`, `owner_contract`
 - [Source-Managed Agent Capability Package](../package/agent-capability-package/README.md) — `contract_entry`, `owner_contract`
 - [Agent Composition Binding Contract](../package/agent-composition-binding-contract.md) — `contract_entry`, `owner_contract`
+- [Agent Knowledge Consumption Contract](../package/agent-knowledge-consumption-contract/README.md) — `contract_entry`, `owner_contract`
 - [Agent Responsibility Catalog](../package/agent-responsibility-catalog.json) — `machine_vocabulary`, `implementation_detail`
 - [Agent Review Architecture Contract](../package/agent-review-architecture-contract/README.md) — `contract_entry`, `owner_contract`
 - [Agent Role Profile Contract](../package/agent-role-profile-contract.md) — `contract_entry`, `owner_contract`
@@ -94,11 +106,18 @@
 - [Context Documentation Governance](../package/context-documentation-governance.md) — `contract_entry`, `owner_contract`
 - [Dynamic Agent Composition Contract](../package/dynamic-agent-composition-contract/README.md) — `contract_entry`, `owner_contract`
 - [Dynamic Loop Composition Contract](../package/dynamic-loop-composition-contract/README.md) — `contract_entry`, `owner_contract`
+- [Engineering Calibration And Review Readiness Contract](../package/engineering-calibration-readiness-contract/README.md) — `contract_entry`, `owner_contract`
+- [Engineering Gate Contract](../package/engineering-gate-contract/README.md) — `contract_entry`, `owner_contract`
+- [Engineering Optimization Contract](../package/engineering-optimization-contract/README.md) — `contract_entry`, `owner_contract`
 - [GitHub Issue Work Item Contract](../package/github-work-item-contract/README.md) — `contract_entry`, `owner_contract`
 - [harness-engineering-governance-structure.md](../package/harness-engineering/harness-engineering-governance-structure.md) — `contract_entry`, `owner_contract`
 - [README.md](../package/harness-phase-contract/README.md) — `contract_entry`, `owner_contract`
+- [Human Decision Loop Contract](../package/human-decision-loop-contract/README.md) — `contract_entry`, `owner_contract`
 - [Instruction Execution Admission Contract](../package/instruction-execution-admission-contract/README.md) — `contract_entry`, `owner_contract`
+- [Knowledge Context Assessment Contract](../package/knowledge-context-assessment-contract/README.md) — `contract_entry`, `owner_contract`
 - [Knowledge Context Contract](../package/knowledge-context-contract/README.md) — `contract_entry`, `owner_contract`
+- [Knowledge Offline Gate Evaluation Contract](../package/knowledge-offline-gate-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
+- [Knowledge Store Projection Contract](../package/knowledge-store-projection-contract/README.md) — `contract_entry`, `owner_contract`
 - [Lifecycle Ledger Reconciliation Contract](../package/lifecycle-ledger-reconciliation-contract.md) — `contract_entry`, `owner_contract`
 - [Loop Context Contract](../package/loop-context-contract.md) — `contract_entry`, `owner_contract`
 - [Loop Fitness Checks](../package/loop-fitness-checks.md) — `contract_entry`, `owner_contract`
@@ -119,6 +138,7 @@
 - [Semantic Contribution Reconciliation Contract](../package/semantic-contribution-reconciliation/README.md) — `contract_entry`, `owner_contract`
 - [Session Handoff And Resume Contract](../package/session-handoff-resume-contract.md) — `contract_entry`, `owner_contract`
 - [Six-Mode Offline Evaluation Contract](../package/six-mode-offline-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
+- [Successor Activation Contract](../package/successor-activation-contract/README.md) — `contract_entry`, `owner_contract`
 - [Team Work Admission Contract](../package/team-work-admission-contract/README.md) — `contract_entry`, `owner_contract`
 - [Tool Adapter And Procedural Extension Contract](../package/tool-adapter-contract/README.md) — `contract_entry`, `owner_contract`
 - [Work Coordination Graph Contract](../package/work-coordination-graph-contract.md) — `contract_entry`, `owner_contract`

@@ -6,7 +6,7 @@
   "projectionRef": "workflow-projection:artifact-domain-research:r1",
   "researchBinding": {
     "packetRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-research-packet.example.json",
-    "packetDigest": "sha256:95a98a996b94fb7d5e149ebef8b0b42883066e054fa7203bce7a88e589cd92a0",
+    "packetDigest": "sha256:77e365b135b482f07b0b77aceae4867c3514dbd83fbef957a1390a4013ec4cb4",
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
     "catalogDigest": "sha256:5e513d83b41b2ddaa4d8dbfc423572bcdebf4facdfbee639e2aab84c1679363f",
     "applicationRef": "work-application:artifact-domain-research",
@@ -106,6 +106,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:ceeedef5b081040bbe0b0091083d602adfdd33557eb2e8346c335470c0055852"
+    "digest": "sha256:9c56036e14d9777de49a973599d08b29d0b092c20c5ec69f0bec1cbabc8c13eb"
   }
 }

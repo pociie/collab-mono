@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:70e3823c2dde0198a5332e189beba70204d83820c66932943aa33b5fed44bc66"
+    "registryDigest": "sha256:6828bc0ea3321ee140e9c97d4813104a6e7358ab81f67c516cef9de7770217ff"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -13,7 +13,7 @@
   },
   "population": {
     "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
-    "uniqueArtifactCount": 109,
+    "uniqueArtifactCount": 130,
     "limitations": [
       "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
       "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
@@ -42,7 +42,12 @@
         "artifacts/loop-architecture/core/knowledge-contextualization-governance.md",
         "artifacts/loop-architecture/core/knowledge-governance.md",
         "artifacts/loop-architecture/core/shared-document-publication-governance.md",
-        "artifacts/loop-architecture/package/knowledge-context-contract/README.md"
+        "artifacts/loop-architecture/package/knowledge-context-contract/README.md",
+        "artifacts/agents/evidence-governance/evidence-governance-structure.md",
+        "artifacts/loop-architecture/package/agent-knowledge-consumption-contract/README.md",
+        "artifacts/loop-architecture/package/knowledge-context-assessment-contract/README.md",
+        "artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/README.md",
+        "artifacts/loop-architecture/package/knowledge-store-projection-contract/README.md"
       ],
       "secondaryDomainIds": ["artifact_memory_privacy_and_retention"],
       "traitDimensionIds": ["deterministic_semantic", "closed_discovered"],
@@ -81,7 +86,8 @@
         "artifacts/loop-architecture/package/loop-package-standard.md",
         "artifacts/loop-architecture/package/loop-phase-workflow-candidate.md",
         "artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md",
-        "artifacts/loop-architecture/package/work-execution-binding-contract/README.md"
+        "artifacts/loop-architecture/package/work-execution-binding-contract/README.md",
+        "artifacts/loop-architecture/package/workflow-pattern-registry-contract/README.md"
       ],
       "secondaryDomainIds": ["agent_responsibility_and_instruction_quality"],
       "traitDimensionIds": ["reusable_run_bound", "durable_ephemeral"],
@@ -117,7 +123,10 @@
         "artifacts/loop-architecture/package/assurance-authority-transition-contract/README.md",
         "artifacts/loop-architecture/package/assurance-control-transition-contract/README.md",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
-        "artifacts/loop-architecture/package/team-work-admission-contract/README.md"
+        "artifacts/loop-architecture/package/team-work-admission-contract/README.md",
+        "artifacts/agent-loop/operation/human-decision/human-decision-governance-structure.md",
+        "artifacts/loop-architecture/core/human-in-the-loop-governance.md",
+        "artifacts/loop-architecture/package/human-decision-loop-contract/README.md"
       ],
       "secondaryDomainIds": ["runtime_capability_tools_and_environment"],
       "traitDimensionIds": ["report_only_effective", "independent_correlated"],
@@ -189,7 +198,10 @@
         "artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md",
         "artifacts/loop-architecture/package/runtime-operation-convergence-contract.md",
         "artifacts/loop-architecture/package/session-handoff-resume-contract.md",
-        "artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md"
+        "artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md",
+        "artifacts/agent-loop/operation/successor-activation/successor-activation-governance-structure.md",
+        "artifacts/loop-architecture/core/completion-and-successor-governance.md",
+        "artifacts/loop-architecture/package/successor-activation-contract/README.md"
       ],
       "secondaryDomainIds": ["observability_feedback_and_improvement"],
       "traitDimensionIds": ["immutable_mutable", "durable_ephemeral"],
@@ -236,7 +248,16 @@
         "artifacts/loop-architecture/core/loop-execution-guardrails.md",
         "artifacts/loop-architecture/package/loop-fitness-checks.md",
         "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/README.md",
-        "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md"
+        "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md",
+        "artifacts/agent-loop/operation/engineering-calibration/engineering-calibration-governance-structure.md",
+        "artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md",
+        "artifacts/agent-loop/operation/engineering-optimization/engineering-optimization-governance-structure.md",
+        "artifacts/loop-architecture/core/engineering-calibration-and-review-governance.md",
+        "artifacts/loop-architecture/core/engineering-gate-governance.md",
+        "artifacts/loop-architecture/core/engineering-optimization-governance.md",
+        "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/README.md",
+        "artifacts/loop-architecture/package/engineering-gate-contract/README.md",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/README.md"
       ],
       "secondaryDomainIds": ["workflow_loop_and_dynamic_composition"],
       "traitDimensionIds": ["deterministic_semantic", "strict_experimental"],
@@ -266,6 +287,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:d873d75b282af4f5819b3d0ac7158cdd978fe1ce4675f026e8b24be88b89e84b"
+    "digest": "sha256:80e46cbede5320f4138ee1b1498d5f7634de8d53faee33586ceab9a58ccb70f3"
   }
 }

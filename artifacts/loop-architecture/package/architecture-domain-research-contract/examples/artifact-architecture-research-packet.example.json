@@ -52,7 +52,7 @@
       },
       {
         "sourceRef": "artifacts/knowledge/README.md",
-        "digest": "sha256:5de217fbfa01cbba53104d54f4a4832402ff0420ba5b09c89be105de32eeb1ee",
+        "digest": "sha256:ba72df80f391f1f682bc2f1867eb72794fb54de260116265f82b53470940f64e",
         "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "curated_knowledge",
         "authorityClass": "curated_secondary",
@@ -65,7 +65,7 @@
       },
       {
         "sourceRef": "artifacts/loop-architecture/package/knowledge-context-contract/README.md",
-        "digest": "sha256:6b92294fa3ac8e8441dbbef2b5d309b468f45729498285b3f2144f61b6e46b7c",
+        "digest": "sha256:e2c01a1d15fd0bb825586340ff970aebca88662dbcc0261491882608700057bb",
         "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "declared_contract",
         "authorityClass": "package_owner",
@@ -91,7 +91,7 @@
       },
       {
         "sourceRef": "artifacts/loop-architecture/package/dynamic-loop-composition-contract/scripts/check_dynamic_loop_blueprint.cjs",
-        "digest": "sha256:a085e3dd84ea73ccd418deb5100d27914323c640e665f2f17396f0960e2f70dc",
+        "digest": "sha256:ec1f3b112d80ccb1fe62d8db304f5971c15ba6fa8140322800d819299de8d0be",
         "sourceRevision": "98e453aab3509d11b1a872454f3e361d618c85d6",
         "evidenceKind": "deterministic_check",
         "authorityClass": "deterministic_validator",
@@ -103,7 +103,7 @@
         "roles": ["validation_contract"]
       }
     ],
-    "snapshotDigest": "sha256:e9a30b0df9adc940aa7797f95e8cdb54434445f8d95b496bc834ce87ffd0fe56",
+    "snapshotDigest": "sha256:2f45fcfba8ef87594e78265e51f95ca34ac186f2043369373c4ccf3034060e09",
     "limitations": [
       "The snapshot covers tracked artifact contracts at one commit and does not claim live runtime or owner decisions.",
       "The example demonstrates three domains; the catalog remains the complete reusable classification."
@@ -518,6 +518,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:95a98a996b94fb7d5e149ebef8b0b42883066e054fa7203bce7a88e589cd92a0"
+    "digest": "sha256:77e365b135b482f07b0b77aceae4867c3514dbd83fbef957a1390a4013ec4cb4"
   }
 }

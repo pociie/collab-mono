@@ -21,7 +21,7 @@ Choose one intent. Each route names one entry owner, optional next contracts, an
 ## Current Lifecycle Projection
 
 - `candidate`: 11
-- `operating`: 110
+- `operating`: 130
 
 Candidate means reviewable metadata, not acceptance or integration readiness.
 
