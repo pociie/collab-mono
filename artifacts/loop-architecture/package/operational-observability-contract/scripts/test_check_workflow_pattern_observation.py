@@ -110,6 +110,97 @@ class WorkflowPatternObservationTest(unittest.TestCase):
         self.execution(packet)["usage"]["attributableTokens"] = 100
         self.assertTrue(any("must not emit attributableTokens" in item for item in self.messages(packet)))
 
+    def test_exact_research_provenance_join_is_accepted(self):
+        packet = self.packet()
+        execution = self.execution(packet)
+        research = {
+            "researchPacketRef": "research-packet:artifact-domain:r1",
+            "researchPacketDigest": "sha256:" + "1" * 64,
+            "workApplicationRef": "work-application:artifact-domain:r1",
+            "workApplicationDigest": "sha256:" + "2" * 64,
+            "workflowProjectionRef": "workflow-projection:artifact-domain:r1",
+            "workflowProjectionDigest": "sha256:" + "3" * 64,
+            "workflowCandidateRef": "workflow-candidate:artifact-domain:r1",
+            "workflowCandidateDigest": "sha256:" + "4" * 64,
+            "researchJoin": {
+                "status": "exact",
+                "matchedCount": 1,
+                "eligibleCount": 1,
+                "sourceRefs": ["join:research-workflow:r1"],
+            },
+        }
+        execution["researchProvenance"] = research
+        execution["selection"]["evidenceRefs"].extend(
+            [
+                research["researchPacketRef"],
+                research["workApplicationRef"],
+                research["workflowProjectionRef"],
+            ]
+        )
+        self.assertEqual([], MODULE.check(packet))
+
+    def test_accepted_research_outcome_rejects_partial_join(self):
+        packet = self.packet()
+        execution = self.execution(packet)
+        execution["researchProvenance"] = {
+            "researchPacketRef": "research-packet:artifact-domain:r1",
+            "researchPacketDigest": "sha256:" + "1" * 64,
+            "workApplicationRef": "work-application:artifact-domain:r1",
+            "workApplicationDigest": "sha256:" + "2" * 64,
+            "workflowProjectionRef": "workflow-projection:artifact-domain:r1",
+            "workflowProjectionDigest": "sha256:" + "3" * 64,
+            "workflowCandidateRef": "workflow-candidate:artifact-domain:r1",
+            "workflowCandidateDigest": "sha256:" + "4" * 64,
+            "researchJoin": {
+                "status": "partial",
+                "matchedCount": 0,
+                "eligibleCount": 1,
+                "sourceRefs": ["join-gap:research-workflow:r1"],
+            },
+        }
+        execution["selection"]["evidenceRefs"].extend(
+            [
+                "research-packet:artifact-domain:r1",
+                "work-application:artifact-domain:r1",
+                "workflow-projection:artifact-domain:r1",
+            ]
+        )
+        self.assertTrue(
+            any("accepted research-derived outcome requires exact research join" in item for item in self.messages(packet))
+        )
+
+    def test_research_provenance_must_be_selection_evidence(self):
+        packet = self.packet()
+        execution = self.execution(packet)
+        execution["researchProvenance"] = {
+            "researchPacketRef": "research-packet:artifact-domain:r1",
+            "researchPacketDigest": "sha256:" + "1" * 64,
+            "workApplicationRef": "work-application:artifact-domain:r1",
+            "workApplicationDigest": "sha256:" + "2" * 64,
+            "workflowProjectionRef": "workflow-projection:artifact-domain:r1",
+            "workflowProjectionDigest": "sha256:" + "3" * 64,
+            "workflowCandidateRef": "workflow-candidate:artifact-domain:r1",
+            "workflowCandidateDigest": "sha256:" + "4" * 64,
+            "researchJoin": {
+                "status": "exact",
+                "matchedCount": 1,
+                "eligibleCount": 1,
+                "sourceRefs": ["join:research-workflow:r1"],
+            },
+        }
+        self.assertTrue(any("missing research provenance refs" in item for item in self.messages(packet)))
+
+    def test_incomplete_research_provenance_is_rejected_without_checker_failure(self):
+        packet = self.packet()
+        self.execution(packet)["researchProvenance"] = {
+            "researchPacketRef": "research-packet:artifact-domain:r1",
+            "researchPacketDigest": "not-a-digest",
+        }
+        messages = self.messages(packet)
+        self.assertTrue(any("workApplicationRef is required" in item for item in messages))
+        self.assertTrue(any("must be a canonical SHA-256 digest" in item for item in messages))
+        self.assertTrue(any("researchJoin must be an object" in item for item in messages))
+
     def test_pipeline_requires_output_to_input_edge(self):
         packet = self.packet()
         stages = self.execution(packet)["bindings"]["pipeline"]["stages"]

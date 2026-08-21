@@ -7,6 +7,35 @@ It helps workers create, manage, compose, validate, and improve loop packages wi
 
 Use this root document as the entry point.
 
+## Start Here
+
+Choose the intent before loading owner contracts:
+
+| Intent                                 | First owner                                                                            | Continue only when                                                                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| operate a loop                         | [Loop Governance](./core/loop-governance.md)                                           | the objective and active slice are known                                                                                               |
+| plan or select an execution shape      | [Plan Execution Efficiency Governance](./core/plan-execution-efficiency-governance.md) | the slice is bounded; then use [Pre-Route Workflow Resolution](./core/pre-route-workflow-resolution.md)                                |
+| create or improve a reusable package   | [Loop Package Standard](./package/loop-package-standard.md)                            | the need is reusable rather than current task state                                                                                    |
+| understand document roles or lifecycle | [Context Documentation Governance](./package/context-documentation-governance.md)      | deeper machine projection is needed; then use the [Documentation Surface Contract](./package/documentation-surface-contract/README.md) |
+| find a known registered artifact       | [Loop Artifact Index](./registry/loop-artifact-index.md)                               | exhaustive compatibility lookup is actually needed                                                                                     |
+
+The report-only [generated intent router](./registry/start-here.md) provides
+additional intent, lifecycle, and workflow-pattern views. Generated navigation
+does not own meaning, lifecycle, authority, acceptance, or execution.
+
+## Progressive Disclosure
+
+1. Start with one intent above.
+2. Read the named owner contract and stop when it answers the question.
+3. Follow only the next contract named by that owner.
+4. Use generated overview views to compare lifecycle or pattern options.
+5. Use the exhaustive inventory and history/evidence surfaces only for explicit
+   audit, migration, or review.
+
+Candidate plans, research references, review evidence, and generated views are
+addressable but are not guaranteed or default context. Their presence or a
+passing checker never makes them current or accepted.
+
 ## Knowledge Store Composition
 
 This directory owns provider-neutral knowledge governance, context/change
@@ -33,7 +62,10 @@ observe its execution, and stop on missing or stale authority. They do not
 select stakeholder value priorities, redefine the Domain Vision, score an
 architecture, or turn runtime evidence into acceptance authority.
 
-## Directory Structure
+## Exhaustive Compatibility Inventory
+
+This inventory preserves discoverability and path compatibility. It is not a
+reading order and should not be loaded as default context.
 
 ```text
 artifacts/loop-architecture/
@@ -41,6 +73,7 @@ artifacts/loop-architecture/
   core/
     loop-governance.md
     loop-execution-guardrails.md
+    completion-and-successor-governance.md
     plan-execution-efficiency-governance.md
     loop-composition-guide.md
     pre-route-workflow-resolution.md
@@ -48,6 +81,10 @@ artifacts/loop-architecture/
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
     workflow-loop-agent-responsibility-governance.md
+    human-in-the-loop-governance.md
+    engineering-optimization-governance.md
+    engineering-gate-governance.md
+    engineering-calibration-and-review-governance.md
     ai-execution-governance.md
     ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
@@ -100,6 +137,10 @@ artifacts/loop-architecture/
     context-documentation-governance.md
     github-work-item-contract/
     knowledge-context-contract/
+    knowledge-store-projection-contract/
+    knowledge-context-assessment-contract/
+    knowledge-offline-gate-evaluation-contract/
+    agent-knowledge-consumption-contract/
     instruction-execution-admission-contract/
     ai-execution-mode-transition-contract/
     work-objective-change-contract/
@@ -109,6 +150,11 @@ artifacts/loop-architecture/
       examples/external-tool-operation-binding.targeted-lifecycle.example.json
       scripts/check_external_tool_operation_binding.py
     operational-observability-contract/
+    human-decision-loop-contract/
+    engineering-optimization-contract/
+    engineering-gate-contract/
+    engineering-calibration-readiness-contract/
+    successor-activation-contract/
     engineering-ubiquitous-language-vocabulary.json
   lifecycle/
     loop-lifecycle.md
@@ -119,6 +165,7 @@ artifacts/loop-architecture/
     loop-start.md
     context-selection.md
     knowledge-discovery.md
+    knowledge-context-assessment.md
     knowledge-change-publication.md
     package-review.md
     plan-readiness-review.md
@@ -162,9 +209,40 @@ artifacts/loop-architecture/
     skill-extraction/
 ```
 
-## Reading Order
+## Exhaustive Owner Lookup
+
+Use this section only after the intent router identifies a deeper owner.
 
 For ordinary loop operation:
+
+After pre-route resolution and before a material decision or controlled
+successor, select only the decision-support mechanisms that apply:
+
+- [Human-In-The-Loop Decision Governance](./core/human-in-the-loop-governance.md)
+  for a purpose-specific human review, approval, acceptance, acknowledgement,
+  consent, selection, or exception at the last responsible point;
+- [Engineering Optimization Governance](./core/engineering-optimization-governance.md)
+  for non-compensatory multi-objective comparison, contextual pilot preference,
+  robust sensitivity, experiments, and accepted-outcome observation; and
+- [Engineering Gate Governance](./core/engineering-gate-governance.md) for
+  definitions and exact workflow/effect bindings, acyclic gate sets, ordering,
+  priority, HITL holds, authority, activation, and postconditions; and
+- [Engineering Calibration And Independent Review Governance](./core/engineering-calibration-and-review-governance.md)
+- [Completion And Successor Governance](./core/completion-and-successor-governance.md)
+  when deterministic mechanism evidence must be separated from representative
+  evidence, representative collection needs exact-plan authorization and data
+  settlement, an exact source candidate must be frozen for a non-writer review,
+  or source, runtime, hard-promotion, delivery, and successor dispositions could
+  be conflated.
+- [Successor Activation Contract](./package/successor-activation-contract/README.md)
+  after requested-scope completion, so generic continuation remains an audit,
+  explicit outcomes select only one bounded lane, persona remains a projection,
+  and collection, review, freeze, Git, runtime, provider, and hard-gate effects
+  retain distinct owners and authorizations.
+
+These are report-only common mechanisms. They preserve the authority of
+specialized phase, instruction/effect, source-control, assurance, acceptance,
+and provider contracts.
 
 1. [Loop Governance](./core/loop-governance.md)
 2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)
@@ -200,7 +278,7 @@ For ordinary loop operation:
    candidates, preserve blockers, and select non-authoritative indicators.
 9. [Execution Provenance Governance](./core/execution-provenance-governance.md)
    when a selected architecture pattern must be proven through execution surface,
-   worker or subagent provenance, dispatch waves, fan-in matrices, and
+   worker or subagent provenance, pattern-specific execution matrices, and
    materialized artifacts.
 10. [Model Cost Routing Governance](./core/model-cost-routing-governance.md)
     when model-backed work needs independent quality, reasoning, service-class,
@@ -325,62 +403,74 @@ For creating or reviewing a context-specific loop package:
 10. [Knowledge Context Contract](./package/knowledge-context-contract/README.md)
     when a context needs a provider-neutral query, catalog snapshot, bounded
     selected knowledge packet, or optimistic knowledge change set.
-11. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
+11. [Knowledge Store Projection Contract](./package/knowledge-store-projection-contract/README.md)
+    when canonical source catalogs must be separated from disposable corpus
+    projections and synchronization observations.
+12. [Knowledge Context Assessment Contract](./package/knowledge-context-assessment-contract/README.md)
+    when an exact Projection and Execution Context must be assessed against a
+    declared need without leaking provider mechanism into domain language.
+13. [Knowledge Offline Gate Evaluation Contract](./package/knowledge-offline-gate-evaluation-contract/README.md)
+    when retrieval and semantic-gate rules need deterministic, synthetic,
+    non-runtime regression evidence.
+14. [Agent Knowledge Consumption Contract](./package/agent-knowledge-consumption-contract/README.md)
+    when availability, discovery, retrieval, selection, delivery, application,
+    and separate acceptance must be evidenced as distinct consumer states.
+15. [Model Execution Cost Policy Contract](./package/model-execution-cost-policy-contract.md)
     and its provider-neutral and OpenAI GPT-5.6 catalogs when a model-backed
     phase needs versioned selection, pricing, usage, and outcome fields.
-12. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
+16. [Runtime Operation Convergence Contract](./package/runtime-operation-convergence-contract.md)
     when worktree, Run, session, worker, gate, projection, and activation views
     must agree before completion. Use v2 when transport acceptance, worker-side
     Task acknowledgement, `worker_done`, Dispatch closure, terminal state, and
     release/disposition must be proven independently.
-13. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
+17. [Work History, Checkpoint, And Recovery Contract](./package/work-history-checkpoint-recovery-contract.md)
     and its report-only catalog when a package declares resumable execution or
     source recovery behavior.
-14. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
+18. [Session Handoff And Resume Contract](./package/session-handoff-resume-contract.md)
     when a package transfers unfinished work and ownership to a distinct new
     session rather than restoring the same session in place.
-15. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
+19. [Reasoning Evidence Retention Contract](./package/reasoning-evidence-retention-contract.md)
     when a package needs provider-honest availability metadata, content-free
     projections, typed no-echo failures, or a separately authorized encrypted
     sensitive-content boundary. Its policy refs do not activate capture,
     persistence, decryption, or production use.
-16. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
+20. [Worktree Lifecycle And Recovery Contract](./package/worktree-lifecycle-recovery-contract.md)
     when a package can reuse a current checkout, create children, recover
     interrupted work, or retire managed worktrees.
-17. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
+21. [GitHub Issue Work Item Contract](./package/github-work-item-contract/README.md)
     when a context needs a provider-neutral issue graph snapshot, dependency
     validation, state reconciliation, or bounded issue template.
-18. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
+22. [Harness Phase Contract](./package/harness-phase-contract/README.md) when a
     multi-agent run needs independent phase plans, exact phase/revision
     observation, retry-fingerprint suppression, HITL routing, worker
     settlement, and digest-bound report-only transition evidence.
-19. [Harness PreHook/PostHook Contract](./package/harness-engineering/references/harness-pre-post-hook-contract.md)
+23. [Harness PreHook/PostHook Contract](./package/harness-engineering/references/harness-pre-post-hook-contract.md)
     when a repeatable protocol must be bound before or after a named lifecycle
     boundary with explicit timing, ordering, failure, side-effect, authority,
     idempotency, and receipt semantics.
-20. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
+24. [Semantic Contribution Reconciliation Contract](./package/semantic-contribution-reconciliation/README.md)
     when an integration must retain source intent, invariant-to-target mappings,
     conflict decisions, and validation evidence in a machine-checkable packet.
-21. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
+25. [Work Objective Change Contract](./package/work-objective-change-contract/README.md)
     when an accepted revision must be delivered, acknowledged, and converged
-    across affected assignments before dependent fan-in.
-22. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
+    across affected assignments before dependent fan-in or result reconciliation.
+26. [Tool Adapter And Procedural Extension Contract](./package/tool-adapter-contract/README.md)
     when composition needs a provider adapter manifest, typed fallback, or a
     narrowly justified procedural escape from a declarative model, and when an
     ambient notice or exact-recipient instruction/lifecycle effect needs a
     portable `external-tool-operation-binding/v1`.
-23. [Operational Observability Contract](./package/operational-observability-contract/README.md)
+27. [Operational Observability Contract](./package/operational-observability-contract/README.md)
     when engineering and runtime facts must become catalog-aligned metric
     observations with explicit populations, data quality, privacy, and no
     authority effect.
-24. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
+28. [Instruction Execution Admission Contract](./package/instruction-execution-admission-contract/README.md)
     when an instruction must be cross-checked against its exact mode catalog,
     intake decision, Task Root/worktree/Git observation, phase state, authority,
     completion, retained-resource scope, and settlement evidence without
     creating runtime authority. Version 2 composes the exact orchestration
     capability probe and runtime-convergence report; it does not duplicate or
     mutate their lifecycle facts.
-25. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
+29. [AI Execution Mode Transition Contract](./package/ai-execution-mode-transition-contract/README.md)
     when a selected operating shape changes and the current revision,
     canonical primary-ladder path or session branch, guards, effect boundary,
     and observed state must remain distinct without deployment semantics.
@@ -410,6 +500,8 @@ For repeatable loop checkpoints and report-only validation:
 - `hooks/` defines when loop checks are applied during operation.
 - `scripts/` provides deterministic report-only checks for loop artifacts.
 - `skill/` contains reusable execution skills used by loops.
+- `evidence/` contains candidate plans and review evidence that are never
+  default context or normative owners.
 
 ## Context Package Rule
 
@@ -420,11 +512,12 @@ Common loop architecture should not hard-code one package's file names, package 
 
 ## Guaranteed Local References
 
-The files listed in this README's directory structure are the guaranteed local
-references for the common loop architecture package. Context packages may cite
-these documents when they need shared mechanics for governance, guardrails,
-composition, lifecycle, package shape, hooks, scripts, skills, or registry
-entries.
+Guaranteed local references are the owner contracts explicitly reached through
+the selected intent and their declared local dependencies. The exhaustive
+inventory proves path discoverability only; it does not place every listed file
+into default context. Context packages may cite owner documents when they need
+shared mechanics for governance, guardrails, composition, lifecycle, package
+shape, hooks, scripts, skills, or registry entries.
 
 Guaranteed references describe reusable rules. They do not prove that a specific
 plan, phase, role, or validation command ran.
@@ -438,7 +531,7 @@ Examples include:
 
 - plan documents and run records;
 - source files, tests, package manifests, and configuration files;
-- role finding packets and fan-in reports;
+- role finding packets and pattern-specific result reports;
 - command outputs and validation limitations;
 - branch or pull request status.
 
@@ -505,8 +598,9 @@ Use [Execution Provenance Governance](./core/execution-provenance-governance.md)
 when a selected pattern must be operated through `orca_orchestration`,
 `codex_subagent`, or `local_coordinator_only` execution surfaces. The execution
 surface does not replace role artifacts; worker output must be materialized into
-the required evidence and synthesized through fan-in before completion is
-claimed.
+the required evidence and reconciled through the selected pattern's result
+boundary before completion is claimed. Only `fan_out_fan_in` uses fan-in as
+that boundary.
 
 Use [Runtime Work Session Governance](./core/runtime-work-session-governance.md)
 when a workspace must operate several work sessions or several agents safely.
@@ -514,7 +608,8 @@ It binds accepted slices to opaque session ids, assignment-scoped outputs,
 workspace-wide ownership claims, durable facts and projections, explicit
 handoff transfer, review backpressure, and recovery decisions. Apply the
 [Session Checkpoint Hook](./hooks/session-checkpoint.md) before dispatch and at
-handoff, fan-in, validation, pause, recovery, and close boundaries.
+handoff, pattern-specific aggregation, validation, pause, recovery, and close
+boundaries.
 
 Use [Runtime Artifact Governance](./core/runtime-artifact-governance.md) after
 reuse/gap resolution and throughout closure. It keeps reusable source, dynamic

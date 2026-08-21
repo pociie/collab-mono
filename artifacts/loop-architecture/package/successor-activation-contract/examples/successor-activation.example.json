@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "successor-activation/v1",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "objective": {
+    "ref": "objective:validated-report-only-architecture-candidate",
+    "revision": 20,
+    "completionLevel": "requested_scope_complete",
+    "manifestRef": "manifest:current-completion-disposition"
+  },
+  "request": {
+    "intent": "explicit_outcome",
+    "evidenceRef": "request:review-completed-work-in-pr",
+    "requestedOutcomeRefs": ["outcome:reviewable-draft-pr"]
+  },
+  "successor": {
+    "state": "selection_candidate",
+    "id": "successor:git-delivery",
+    "selectionEvidenceRef": "request:review-completed-work-in-pr",
+    "executionRevisionRef": null,
+    "remainingWorkRefs": [],
+    "blockedWakeConditionRefs": []
+  },
+  "architecture": {
+    "primaryPattern": "bounded_handoff",
+    "coordinatorProfileRef": "artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml",
+    "actorBindings": [
+      {
+        "agentId": "successor-activation-coordinator",
+        "profileRef": "artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml",
+        "role": "coordinator",
+        "activation": "active",
+        "authorityMode": "coordination_only",
+        "effectScopes": [],
+        "nonAuthority": ["git_stage", "git_commit", "git_push", "pull_request_create"]
+      },
+      {
+        "agentId": "worktree-loop-delivery-owner",
+        "profileRef": "artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml",
+        "role": "delivery_owner",
+        "activation": "conditional",
+        "authorityMode": "subtree_integration",
+        "effectScopes": ["authorized_git_delivery"],
+        "nonAuthority": ["implicit_authorization", "pull_request_merge", "runtime_activation"]
+      }
+    ],
+    "roleSeparation": {
+      "candidateWriterRef": "actor:candidate-writer",
+      "eligibilityIssuerRef": null,
+      "independentReviewerRefs": [],
+      "acceptanceOwnerRef": "actor:judangs-acceptance-owner"
+    }
+  },
+  "persona": {
+    "kind": "engineering_user_projection",
+    "subjectRef": "engineering-user:judangs",
+    "evidenceClass": "declared_preference",
+    "consentRef": null,
+    "mayAnswerForHuman": false,
+    "claimCeiling": "declared_single_user"
+  },
+  "effectAuthorizations": {
+    "collection": { "authorized": false, "authorityRef": null },
+    "gitStage": { "authorized": false, "authorityRef": null },
+    "gitCommit": { "authorized": false, "authorityRef": null },
+    "gitPush": { "authorized": false, "authorityRef": null },
+    "pullRequestCreate": { "authorized": false, "authorityRef": null },
+    "runtime": { "authorized": false, "authorityRef": null },
+    "providerMutation": { "authorized": false, "authorityRef": null },
+    "hardGatePromotion": { "authorized": false, "authorityRef": null }
+  },
+  "stageGates": [
+    {
+      "id": "git_delivery",
+      "state": "dormant",
+      "ownerRef": "owner:worktree-loop-delivery",
+      "authorizationRef": null,
+      "evidenceRefs": ["evidence:delivery-intent-only"]
+    },
+    {
+      "id": "collection",
+      "state": "not_applicable",
+      "ownerRef": "owner:collection",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "freeze",
+      "state": "dormant",
+      "ownerRef": "owner:worktree-settlement",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "independent_review",
+      "state": "dormant",
+      "ownerRef": "owner:assurance",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "runtime",
+      "state": "not_applicable",
+      "ownerRef": "owner:runtime",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "provider_mutation",
+      "state": "not_applicable",
+      "ownerRef": "owner:provider",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    },
+    {
+      "id": "hard_gate_promotion",
+      "state": "not_applicable",
+      "ownerRef": "owner:hard-gate",
+      "authorizationRef": null,
+      "evidenceRefs": []
+    }
+  ],
+  "recurrenceGuards": {
+    "genericContinueDoesNotSelect": true,
+    "plannedDoesNotMeanUnfinished": true,
+    "dormantDoesNotMeanRemaining": true,
+    "freezeConsumerBound": true,
+    "externalEvidenceLimitsClaimsOnly": true,
+    "explicitEffectAuthorizationRequired": true
+  }
+}

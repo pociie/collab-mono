@@ -1,0 +1,66 @@
+{
+  "kind": "knowledge-context-assessment/v1",
+  "assessmentId": "assessment:provider-neutral-domain-boundary:example",
+  "need": {
+    "needId": "need:provider-neutral-domain-boundary",
+    "objectiveRef": "objective:knowledge-domain-language",
+    "purpose": "design",
+    "riskClass": "high",
+    "failureConcerns": [
+      "provider mechanism becomes domain language",
+      "historical plan is treated as current"
+    ],
+    "requirements": [
+      {
+        "requirementId": "requirement:domain-vocabulary",
+        "requiredRoles": ["constraint", "interface"],
+        "required": true,
+        "freshnessPolicy": "current_only",
+        "conflictPolicy": "block_material"
+      }
+    ]
+  },
+  "retrievalObservation": {
+    "observationId": "retrieval-observation:example",
+    "status": "candidates_found",
+    "catalogRef": "catalog:collab-knowledge:example",
+    "catalogDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "candidateClaimRefs": ["claim:corpus:mechanism-metadata"],
+    "adapterReceiptRef": "receipt:retrieval-adapter:example",
+    "limitations": ["synthetic offline observation"]
+  },
+  "projection": {
+    "recordRef": "projection:provider-neutral-domain-boundary:example",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "assuranceDecision": "accepted"
+  },
+  "executionContext": {
+    "recordRef": "execution-context:provider-neutral-domain-boundary:example",
+    "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "assuranceDecision": "accepted"
+  },
+  "coverage": [
+    {
+      "requirementId": "requirement:domain-vocabulary",
+      "status": "covered",
+      "claimRefs": ["claim:corpus:mechanism-metadata"],
+      "reasonCodes": ["current_source_backed_constraint_selected"]
+    }
+  ],
+  "claimDispositions": {
+    "selectedClaimRefs": ["claim:corpus:mechanism-metadata"],
+    "excludedClaims": []
+  },
+  "conflicts": [],
+  "staleClaimRefs": [],
+  "unknowns": [],
+  "missingRequirements": [],
+  "safety": { "injectionDisposition": "cleared", "privacyDisposition": "cleared" },
+  "assessment": {
+    "status": "sufficient",
+    "recommendation": "continue",
+    "rationaleCodes": ["all_required_claim_roles_covered"],
+    "limitations": ["semantic truth remains owner-reviewed"]
+  },
+  "authorityEffect": "none"
+}

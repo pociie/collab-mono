@@ -1,0 +1,10 @@
+{
+  "persona": {
+    "kind": "synthetic_persona",
+    "subjectRef": "engineering-user:judangs",
+    "evidenceClass": "observed_human_response",
+    "consentRef": null,
+    "mayAnswerForHuman": false,
+    "claimCeiling": "descriptive_single_user"
+  }
+}

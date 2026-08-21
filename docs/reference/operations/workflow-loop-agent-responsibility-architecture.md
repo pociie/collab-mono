@@ -111,6 +111,13 @@ using the counts as current state.
 | `source:langgraph:workflow-agent`     | primary-external    | [LangGraph workflows and agents](https://langchain-ai.github.io/langgraph/agents/tools/)                                              | observed 2026-08-17                         | predetermined workflows versus dynamic agents                                | Framework docs; no local authority effect.                                                       |
 | `source:nist:ai-rmf-core`             | primary-external    | [NIST AI RMF Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/)                                                           | observed 2026-08-17                         | role differentiation, task/limit/oversight documentation, independent review | Voluntary risk framework, not a Collab conformance claim.                                        |
 
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `author migration pre-review; independent knowledge, privacy, and architecture review pending`
+- Method: `owner/source correlation, responsibility-boundary review, baseline-count limitation review, and structural publication fitness`
+- Residual uncertainty: `candidate profile conformance is report-only and does not prove runtime use, strict-gate promotion, or independent acceptance`
+
 ## Baseline Inventory
 
 The project profile population excludes `skill/**/agents/openai.yaml` provider
@@ -191,6 +198,15 @@ Search for workflow versus loop, loop versus agent, agent responsibility,
 profile lifecycle, role contract, orchestrator responsibility, validator
 independence, assignment authority, bounded iteration, agent profile migration,
 or runtime responsibility handshake.
+
+## Execution-context Boundary
+
+Portable context may select responsibility identities, output contracts,
+source/profile revisions, candidate findings, limitations, and stop conditions.
+It excludes prompts, transcripts, private reasoning, credentials, absolute
+paths, runtime assignments, model/provider configuration, and mutable handles.
+Composition or retrieval cannot grant live assignment, validation independence,
+acceptance, integration, settlement, or profile-promotion authority.
 
 ## Unknowns And Conflicts
 

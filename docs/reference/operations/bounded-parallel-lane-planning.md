@@ -2,7 +2,7 @@
 
 ## Knowledge Identity
 
-- Knowledge ID: `knowledge:operation:bounded-parallel-lane-planning`
+- Knowledge ID: `knowledge:projection:collab-bounded-parallel-lane-planning`
 - Knowledge type: `procedure`
 - Status: `current`
 - Scope: `Collab component-derived multi-agent execution planning`
@@ -127,6 +127,7 @@ ownership boundary, or technology tradeoff.
 
 - [Issue execution pre-route lane](issue-execution-pre-route-lane.md)
 - [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)
+- `knowledge:operation:bounded-parallel-lane-planning`
 - [Shared-worktree coordination](../../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md)
 - [Implementation roadmap](../../plan/agent-operation/bounded-parallel-lane-planning/00-roadmap.md)
 

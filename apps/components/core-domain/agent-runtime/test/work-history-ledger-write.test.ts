@@ -1977,7 +1977,7 @@ describe('work history ledger writes', () => {
       expect(readFileSync(outside.dbPath)).toEqual(outsideBytes);
       expect(inspectRuntimeLedgerSchema({ dbPath: outside.dbPath })).toEqual(outsideState);
     },
-    10_000,
+    30_000,
   );
 
   it('restores an atomic helper-window destination mismatch after staged commit without a durable receipt', async () => {

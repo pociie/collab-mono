@@ -187,11 +187,47 @@ python3 artifacts/loop-architecture/scripts/check_semantic_contribution_reconcil
 python3 artifacts/loop-architecture/scripts/test_check_semantic_contribution_reconciliation.py
 ```
 
-The checker verifies terminal dispositions, full commit refs, stronger-current
-evidence, invariant-to-target and validation mappings, decision or follow-up
-authority, privacy-safe fields, and readiness consistency. It does not inspect
-hidden reasoning, choose conflict outcomes, modify Git, or promote a pull
-request.
+The semantic contribution checker verifies terminal dispositions, full commit
+refs, stronger-current evidence, invariant-to-target and validation mappings,
+decision or follow-up authority, privacy-safe fields, and readiness consistency.
+It does not inspect hidden reasoning, choose conflict outcomes, modify Git, or
+promote a pull request.
+
+Check that a planned roadmap, current completion state, dormant representative
+run, problem dispositions, and solution ledger do not contradict one another:
+
+```sh
+python3 artifacts/loop-architecture/scripts/check_completion_successor_reconciliation.py \
+  --plan-directory docs/plan/agent-operation/hitl-optimization-gates-architecture \
+  --readiness docs/report/hitl-optimization-gates-architecture/phase-50-calibration-manifest.json \
+  --representative-run docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-run.json \
+  --problem-report docs/report/hitl-optimization-gates-architecture/problem.md \
+  --solution-report docs/report/hitl-optimization-gates-architecture/solution.md \
+  --pretty
+python3 artifacts/loop-architecture/scripts/test_check_completion_successor_reconciliation.py
+```
+
+The reconciliation checker is report-only. It rejects fabricated formal phase
+execution, dormant successors presented as remaining work, implicit collection
+selection, and stale `planned` problem dispositions after requested-scope
+completion. It grants no phase, review, collection, freeze, delivery, or
+adoption authority.
+
+Check one post-completion successor and reusable agent/persona architecture:
+
+```sh
+node artifacts/loop-architecture/package/successor-activation-contract/scripts/check_successor_activation.cjs \
+  artifacts/loop-architecture/package/successor-activation-contract/examples/successor-activation.example.json
+node --test \
+  artifacts/loop-architecture/package/successor-activation-contract/scripts/test_check_successor_activation.cjs
+```
+
+The successor checker rejects generic continuation as selection,
+planned-as-unfinished and dormant-as-remaining recurrence, persona-human
+substitution, incompatible review-role collapse, premature freeze, and
+implicit collection, Git, runtime, provider, or hard-gate effects. It grants no
+selection, participant, review, source, Git, provider, runtime, or acceptance
+authority.
 
 Check a revision-bound objective-change envelope and its per-assignment
 delivery/acknowledgement convergence:

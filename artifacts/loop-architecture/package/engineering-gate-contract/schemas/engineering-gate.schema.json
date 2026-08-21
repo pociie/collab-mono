@@ -1,0 +1,702 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-gate.schema.json",
+  "title": "Engineering Gate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "controlStrength",
+    "authorityEffect",
+    "coverage",
+    "adapterMappings",
+    "definitions",
+    "bindings",
+    "gateSets",
+    "evaluations",
+    "authorityReceipts",
+    "activationReceipts",
+    "postconditionReceipts",
+    "exceptions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-gate/v1" },
+    "status": { "const": "candidate" },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "adapterMappings": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/adapterMapping" }
+    },
+    "definitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/definition" }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/binding" }
+    },
+    "gateSets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/gateSet" }
+    },
+    "evaluations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evaluation" }
+    },
+    "authorityReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/authority" }
+    },
+    "activationReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/activation" }
+    },
+    "postconditionReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/postcondition" }
+    },
+    "exceptions": { "type": "array", "items": { "$ref": "#/$defs/exception" } }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "instant": { "type": "string", "format": "date-time" },
+    "state": {
+      "enum": [
+        "unresolved",
+        "open",
+        "closed",
+        "held",
+        "routed_to_hitl",
+        "expired",
+        "unavailable",
+        "not_applicable"
+      ]
+    },
+    "sealedRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "subjectClass",
+        "evaluatorRef",
+        "policy",
+        "rubric",
+        "requiredAuthorityClass",
+        "failurePolicy",
+        "freshnessSeconds",
+        "lifetime",
+        "exceptionPolicyRef",
+        "controlStrength"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-definition:[a-z0-9][a-z0-9._-]+$"
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "subjectClass": {
+          "enum": [
+            "workflow_edge",
+            "stage_entry",
+            "phase_exit",
+            "fan_out_lane",
+            "fan_in",
+            "resource",
+            "effect",
+            "hitl_resume",
+            "progressive_wave",
+            "postcondition",
+            "reconciliation"
+          ]
+        },
+        "evaluatorRef": { "$ref": "#/$defs/ref" },
+        "policy": { "$ref": "#/$defs/sealedRef" },
+        "rubric": { "$ref": "#/$defs/sealedRef" },
+        "requiredAuthorityClass": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "failurePolicy": {
+          "enum": [
+            "fail_closed",
+            "hold_resolve_context",
+            "hold_route_human_decision",
+            "limited_fail_open_with_authority",
+            "not_applicable_by_predicate"
+          ]
+        },
+        "freshnessSeconds": { "type": "integer", "minimum": 1 },
+        "lifetime": {
+          "enum": ["single_evaluation", "attempt", "phase", "effect", "until_invalidated"]
+        },
+        "exceptionPolicyRef": { "$ref": "#/$defs/ref" },
+        "controlStrength": { "const": "report_only" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "definitionId",
+        "placement",
+        "candidate",
+        "base",
+        "environment",
+        "mode",
+        "agentPattern",
+        "applicable",
+        "controlledTargetRef",
+        "directSuccessorRef",
+        "resourceControl",
+        "validFrom",
+        "expiresAt",
+        "invalidationRefs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-binding:[a-z0-9][a-z0-9._-]+$"
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "definitionId": { "$ref": "#/$defs/ref" },
+        "placement": {
+          "enum": [
+            "edge_guard",
+            "stage_entry",
+            "phase_exit",
+            "fan_out_lane",
+            "fan_in_assurance",
+            "resource_fence",
+            "effect_commit",
+            "hitl_hold_resume",
+            "progressive_wave",
+            "postcondition",
+            "continuous_reconciliation",
+            "shadow"
+          ]
+        },
+        "candidate": { "$ref": "#/$defs/sealedRef" },
+        "base": { "$ref": "#/$defs/sealedRef" },
+        "environment": { "$ref": "#/$defs/sealedRef" },
+        "mode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "agentPattern": {
+          "enum": [
+            "pipeline",
+            "fan_out_fan_in",
+            "expert_pool",
+            "generator_validator",
+            "supervisor",
+            "hierarchical_delegation"
+          ]
+        },
+        "applicable": { "type": "boolean" },
+        "controlledTargetRef": { "$ref": "#/$defs/ref" },
+        "directSuccessorRef": { "$ref": "#/$defs/ref" },
+        "resourceControl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "ownerRef",
+            "fairnessRef",
+            "maximumWaitRef",
+            "releaseRef",
+            "deadlockDetectionRef",
+            "priorityInversionRef"
+          ],
+          "properties": {
+            "state": {
+              "enum": ["not_applicable", "available", "acquired", "held", "unavailable"]
+            },
+            "ownerRef": { "$ref": "#/$defs/ref" },
+            "fairnessRef": { "$ref": "#/$defs/ref" },
+            "maximumWaitRef": { "$ref": "#/$defs/ref" },
+            "releaseRef": { "$ref": "#/$defs/ref" },
+            "deadlockDetectionRef": { "$ref": "#/$defs/ref" },
+            "priorityInversionRef": { "$ref": "#/$defs/ref" }
+          }
+        },
+        "validFrom": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "$ref": "#/$defs/instant" },
+        "invalidationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bindingId",
+        "dependencyIds",
+        "evaluationOrder",
+        "schedulePriority",
+        "conflictPrecedence",
+        "waveIndex",
+        "predecessorHealthRef"
+      ],
+      "properties": {
+        "bindingId": { "$ref": "#/$defs/ref" },
+        "dependencyIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "evaluationOrder": { "type": "integer", "minimum": 0 },
+        "schedulePriority": { "type": "integer", "minimum": 0 },
+        "conflictPrecedence": { "type": "integer", "minimum": 0 },
+        "waveIndex": { "type": "integer", "minimum": 0 },
+        "predecessorHealthRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "gateSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "composition",
+        "members",
+        "equivalentAlternativePolicyRef",
+        "quorumPolicyRef",
+        "quorum",
+        "directSuccessorRef",
+        "declaredAggregateState",
+        "shortCircuit",
+        "unevaluatedBindingIds",
+        "lostDiagnosticCoverageRefs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-set:[a-z0-9][a-z0-9._-]+$"
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "composition": {
+          "enum": ["all_of", "ordered", "any_of", "quorum", "progressive_wave"]
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/member" }
+        },
+        "equivalentAlternativePolicyRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "quorumPolicyRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "quorum": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/quorum" }]
+        },
+        "directSuccessorRef": { "$ref": "#/$defs/ref" },
+        "declaredAggregateState": { "$ref": "#/$defs/state" },
+        "shortCircuit": { "type": "boolean" },
+        "unevaluatedBindingIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "lostDiagnosticCoverageRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "quorum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredOpenCount",
+        "eligibleBindingIds",
+        "vetoBindingIds",
+        "competenceEvidenceRefs",
+        "independenceEvidenceRefs",
+        "memberEvidence",
+        "dissentRef",
+        "tieDisposition"
+      ],
+      "properties": {
+        "requiredOpenCount": { "type": "integer", "minimum": 1 },
+        "eligibleBindingIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "vetoBindingIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "competenceEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "independenceEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "memberEvidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/quorumMemberEvidence" }
+        },
+        "dissentRef": { "$ref": "#/$defs/ref" },
+        "tieDisposition": { "enum": ["closed", "held"] }
+      }
+    },
+    "quorumMemberEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bindingId",
+        "evaluationId",
+        "actorRef",
+        "competenceEvidenceRef",
+        "competenceEvidenceDigest",
+        "independenceEvidenceRef",
+        "independenceEvidenceDigest",
+        "correlationKey"
+      ],
+      "properties": {
+        "bindingId": { "$ref": "#/$defs/ref" },
+        "evaluationId": { "$ref": "#/$defs/ref" },
+        "actorRef": { "$ref": "#/$defs/ref" },
+        "competenceEvidenceRef": { "$ref": "#/$defs/ref" },
+        "competenceEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "independenceEvidenceRef": { "$ref": "#/$defs/ref" },
+        "independenceEvidenceDigest": { "$ref": "#/$defs/digest" },
+        "correlationKey": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "definitionId",
+        "definitionDigest",
+        "bindingId",
+        "bindingDigest",
+        "candidateDigest",
+        "baseDigest",
+        "environmentDigest",
+        "policyDigest",
+        "rubricDigest",
+        "evaluatorAdmissionRef",
+        "evidenceRef",
+        "evidenceDigest",
+        "state",
+        "evaluatedAt",
+        "expiresAt",
+        "humanDecisionRequestRef",
+        "humanDecisionReceiptRef",
+        "humanDecisionBinding"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-evaluation:[a-z0-9][a-z0-9._-]+$"
+        },
+        "definitionId": { "$ref": "#/$defs/ref" },
+        "definitionDigest": { "$ref": "#/$defs/digest" },
+        "bindingId": { "$ref": "#/$defs/ref" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "baseDigest": { "$ref": "#/$defs/digest" },
+        "environmentDigest": { "$ref": "#/$defs/digest" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "rubricDigest": { "$ref": "#/$defs/digest" },
+        "evaluatorAdmissionRef": { "$ref": "#/$defs/ref" },
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "evidenceDigest": { "$ref": "#/$defs/digest" },
+        "state": { "$ref": "#/$defs/state" },
+        "evaluatedAt": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "$ref": "#/$defs/instant" },
+        "humanDecisionRequestRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "humanDecisionReceiptRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "humanDecisionBinding": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/humanDecisionBinding" }]
+        }
+      }
+    },
+    "humanDecisionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestRef",
+        "requestDigest",
+        "decisionRef",
+        "decisionDigest",
+        "authorityReceiptDigest",
+        "bindingDigest",
+        "candidateDigest",
+        "result",
+        "observedAt",
+        "expiresAt",
+        "status"
+      ],
+      "properties": {
+        "requestRef": { "$ref": "#/$defs/ref" },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "decisionDigest": { "$ref": "#/$defs/digest" },
+        "authorityReceiptDigest": { "$ref": "#/$defs/digest" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "result": { "enum": ["approved", "accepted", "narrowed", "denied", "rejected"] },
+        "observedAt": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "$ref": "#/$defs/instant" },
+        "status": { "enum": ["valid", "revoked", "expired"] }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "bindingId",
+        "bindingDigest",
+        "authorityClass",
+        "effectRef",
+        "granted",
+        "issuedAt",
+        "expiresAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-authority:[a-z0-9][a-z0-9._-]+$"
+        },
+        "bindingId": { "$ref": "#/$defs/ref" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "authorityClass": { "$ref": "#/$defs/ref" },
+        "effectRef": { "$ref": "#/$defs/ref" },
+        "granted": { "type": "boolean" },
+        "issuedAt": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gateSetId",
+        "gateSetDigest",
+        "evaluationRefs",
+        "authorityReceiptRefs",
+        "preActivationReadRef",
+        "directSuccessorRef",
+        "state",
+        "activationPerformed",
+        "readBackRef",
+        "recordedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-activation:[a-z0-9][a-z0-9._-]+$"
+        },
+        "gateSetId": { "$ref": "#/$defs/ref" },
+        "gateSetDigest": { "$ref": "#/$defs/digest" },
+        "evaluationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "authorityReceiptRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "preActivationReadRef": { "$ref": "#/$defs/ref" },
+        "directSuccessorRef": { "$ref": "#/$defs/ref" },
+        "state": { "const": "candidate_only" },
+        "activationPerformed": { "const": false },
+        "readBackRef": { "$ref": "#/$defs/ref" },
+        "recordedAt": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "postcondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "activationReceiptRef",
+        "state",
+        "evidenceRef",
+        "containmentRef",
+        "reconciliationRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-postcondition:[a-z0-9][a-z0-9._-]+$"
+        },
+        "activationReceiptRef": { "$ref": "#/$defs/ref" },
+        "state": {
+          "enum": ["not_run", "satisfied", "failed", "partial", "unavailable"]
+        },
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "containmentRef": { "$ref": "#/$defs/ref" },
+        "reconciliationRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "bindingId",
+        "bindingDigest",
+        "authorityReceiptRef",
+        "scopeRef",
+        "candidateDigest",
+        "effectRef",
+        "rationaleRef",
+        "compensatingControlRefs",
+        "issuedAt",
+        "expiresAt",
+        "revocationRef",
+        "postUseReviewRef",
+        "usageCount",
+        "maximumUses",
+        "breakGlass",
+        "notificationRef",
+        "containmentRef",
+        "recoveryRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gate-exception:[a-z0-9][a-z0-9._-]+$"
+        },
+        "bindingId": { "$ref": "#/$defs/ref" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "authorityReceiptRef": { "$ref": "#/$defs/ref" },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "effectRef": { "$ref": "#/$defs/ref" },
+        "rationaleRef": { "$ref": "#/$defs/ref" },
+        "compensatingControlRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "issuedAt": { "$ref": "#/$defs/instant" },
+        "expiresAt": { "$ref": "#/$defs/instant" },
+        "revocationRef": { "$ref": "#/$defs/ref" },
+        "postUseReviewRef": { "$ref": "#/$defs/ref" },
+        "usageCount": { "type": "integer", "minimum": 0 },
+        "maximumUses": { "type": "integer", "minimum": 1 },
+        "breakGlass": { "type": "boolean" },
+        "notificationRef": { "$ref": "#/$defs/ref" },
+        "containmentRef": { "$ref": "#/$defs/ref" },
+        "recoveryRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modes", "agentPatterns", "placementRefs"],
+      "properties": {
+        "modes": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ]
+          }
+        },
+        "agentPatterns": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "pipeline",
+              "fan_out_fan_in",
+              "expert_pool",
+              "generator_validator",
+              "supervisor",
+              "hierarchical_delegation"
+            ]
+          }
+        },
+        "placementRefs": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "adapterMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerType", "sourceRecordRef", "sourceDigest", "preserved", "authorityEffect"],
+      "properties": {
+        "ownerType": {
+          "enum": ["harness_hook", "phase_acceptance", "human_decision", "instruction_admission"]
+        },
+        "sourceRecordRef": { "$ref": "#/$defs/ref" },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "preserved": { "const": true },
+        "authorityEffect": { "const": "none" }
+      }
+    }
+  }
+}

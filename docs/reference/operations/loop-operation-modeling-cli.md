@@ -11,6 +11,7 @@
 - Last reviewed: `2026-08-18`
 - Review cadence: `30 days or on routing, Skill, tool-adapter, CLI, or report-contract change`
 - Content revision: `loop-operation-modeling-agent-cli/v1`
+- Projection profile ref: `projection:loop-operation-modeling-agent-cli/current`
 
 ## Summary
 
@@ -26,26 +27,39 @@ inspection or one pure phase-candidate evaluation. Ordinary communication,
 session control, workspace discovery, product prompt ingress, live routing,
 canonical state, and external effects remain outside this operation.
 
+## Projection Binding
+
+- Projection kind: `knowledge-projection/v1`
+- Profile: `projection:loop-operation-modeling-agent-cli/current`
+- Consumer/use: `bounded agent or coordinator selecting report-only loop-model inspection`
+- Source snapshot: `the exact routing, capability, Skill, adapter, and operation-package revisions listed below`
+- Integrity: `bind the page, tool capability observation, and inspection target revision`
+- Authority effect: `none`
+
+The Projection exposes portable capability and stop evidence only. Executable
+paths, local installation state, runtime handles, and provider configuration
+remain adapter-private.
+
 ## Knowledge Claims
 
-| Claim ID | Origin | Kind | Statement | Confidence | Source/input refs |
-| --- | --- | --- | --- | --- | --- |
-| `claim:loop-model-agent-cli:route-first` | source | procedure | Six-mode structural routing precedes Skill, tool, and agent selection on every prompt. | high | `source:loop-model-agent-cli:pre-route`, `source:loop-model-agent-cli:mode-operation` |
-| `claim:loop-model-agent-cli:four-layer-binding` | derived | decision-context | Profile, Skill, tool adapter, and runtime assignment must all resolve; none independently grants execution or authority. | high | `source:loop-model-agent-cli:composition`, `source:loop-model-agent-cli:capability`, `source:loop-model-agent-cli:tool-contract` |
-| `claim:loop-model-agent-cli:portable-only` | source | constraint | Tracked or shared evidence uses the normalized report and excludes absolute paths and local executable details. | high | `source:loop-model-agent-cli:tool-contract`, `source:loop-model-agent-cli:operation-package` |
-| `claim:loop-model-agent-cli:negative-is-evidence` | derived | procedure | A graph finding or denied phase candidate is a valid negative report and must not be collapsed into an invocation failure. | high | `source:loop-model-agent-cli:skill`, `source:loop-model-agent-cli:operation-package` |
+| Claim ID                                          | Origin  | Kind             | Statement                                                                                                                  | Confidence | Source/input refs                                                                                                                |
+| ------------------------------------------------- | ------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `claim:loop-model-agent-cli:route-first`          | source  | procedure        | Six-mode structural routing precedes Skill, tool, and agent selection on every prompt.                                     | high       | `source:loop-model-agent-cli:pre-route`, `source:loop-model-agent-cli:mode-operation`                                            |
+| `claim:loop-model-agent-cli:four-layer-binding`   | derived | decision-context | Profile, Skill, tool adapter, and runtime assignment must all resolve; none independently grants execution or authority.   | high       | `source:loop-model-agent-cli:composition`, `source:loop-model-agent-cli:capability`, `source:loop-model-agent-cli:tool-contract` |
+| `claim:loop-model-agent-cli:portable-only`        | source  | constraint       | Tracked or shared evidence uses the normalized report and excludes absolute paths and local executable details.            | high       | `source:loop-model-agent-cli:tool-contract`, `source:loop-model-agent-cli:operation-package`                                     |
+| `claim:loop-model-agent-cli:negative-is-evidence` | derived | procedure        | A graph finding or denied phase candidate is a valid negative report and must not be collapsed into an invocation failure. | high       | `source:loop-model-agent-cli:skill`, `source:loop-model-agent-cli:operation-package`                                             |
 
 ## Sources And Provenance
 
-| Source ID | Authority | Locator | Revision/observation | Supports | Limitations |
-| --- | --- | --- | --- | --- | --- |
-| `source:loop-model-agent-cli:pre-route` | owner-document | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md) | current branch | route-first claim | Report-only routing evidence. |
-| `source:loop-model-agent-cli:mode-operation` | owner-document | [Mode operation catalog](../../../artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json) | catalog v1 | six-mode capability families | Does not activate a tool. |
-| `source:loop-model-agent-cli:composition` | owner-document | [Agent composition binding](../../../artifacts/loop-architecture/package/agent-composition-binding-contract.md) | current contract | profile/runtime authority separation | Runtime assignment remains external. |
-| `source:loop-model-agent-cli:capability` | owner-document | [Agent capability package](../../../artifacts/loop-architecture/package/agent-capability-package/README.md) | current contract | source-managed Skill/profile boundary | No live provider selection. |
-| `source:loop-model-agent-cli:tool-contract` | owner-document | [Tool adapter contract](../../../artifacts/loop-architecture/package/tool-adapter-contract/README.md) | v1 | effect and portable evidence | Needs current capability observation. |
-| `source:loop-model-agent-cli:skill` | owner-document | [CLI Skill](../../../artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/SKILL.md) | v1 | invocation procedure | Instructions grant no tool. |
-| `source:loop-model-agent-cli:operation-package` | owner-document | [Inspection operation](../../../artifacts/agent-loop/operation/loop-operation-model-inspection/loop-operation-model-inspection-governance-structure.md) | report-only | role sequence and settlement | No runtime integration. |
+| Source ID                                       | Authority      | Locator                                                                                                                                                 | Revision/observation | Supports                              | Limitations                           |
+| ----------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------- | ------------------------------------- |
+| `source:loop-model-agent-cli:pre-route`         | owner-document | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                             | current branch       | route-first claim                     | Report-only routing evidence.         |
+| `source:loop-model-agent-cli:mode-operation`    | owner-document | [Mode operation catalog](../../../artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json)                                         | catalog v1           | six-mode capability families          | Does not activate a tool.             |
+| `source:loop-model-agent-cli:composition`       | owner-document | [Agent composition binding](../../../artifacts/loop-architecture/package/agent-composition-binding-contract.md)                                         | current contract     | profile/runtime authority separation  | Runtime assignment remains external.  |
+| `source:loop-model-agent-cli:capability`        | owner-document | [Agent capability package](../../../artifacts/loop-architecture/package/agent-capability-package/README.md)                                             | current contract     | source-managed Skill/profile boundary | No live provider selection.           |
+| `source:loop-model-agent-cli:tool-contract`     | owner-document | [Tool adapter contract](../../../artifacts/loop-architecture/package/tool-adapter-contract/README.md)                                                   | v1                   | effect and portable evidence          | Needs current capability observation. |
+| `source:loop-model-agent-cli:skill`             | owner-document | [CLI Skill](../../../artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/SKILL.md)                                                       | v1                   | invocation procedure                  | Instructions grant no tool.           |
+| `source:loop-model-agent-cli:operation-package` | owner-document | [Inspection operation](../../../artifacts/agent-loop/operation/loop-operation-model-inspection/loop-operation-model-inspection-governance-structure.md) | report-only          | role sequence and settlement          | No runtime integration.               |
 
 ## Verification Record
 
@@ -53,6 +67,15 @@ canonical state, and external effects remain outside this operation.
 - Verified by: `agent-operation capability owner`
 - Method: `contract validation, package tests, black-box CLI probes, repository fitness`
 - Residual uncertainty: `independent acceptance and each checkout's executable readiness remain separate`
+
+## Execution-context Boundary
+
+Portable context may contain the six-mode decision, target identity, knowledge
+and contract revisions, required capabilities, normalized report, limitations,
+and negative findings. It excludes absolute paths, raw terminal output, prompts,
+private reasoning, credentials, executable details, mutable handles, and
+replayable approvals. Tool success is report evidence only and cannot advance a
+phase or establish acceptance, authority, or settlement.
 
 ## Operating Procedure
 

@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-single-user-self-pilot-operation.schema.json",
+  "title": "Engineering Single-User Self-Pilot Operation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "controlStrength",
+    "authorityEffect",
+    "bindings",
+    "universalUse",
+    "managedRecordEnvironment",
+    "custodyVerification",
+    "collectionAuthorizationCandidate",
+    "session",
+    "analysis",
+    "settlement",
+    "externalEffects",
+    "limitationRefs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-single-user-self-pilot-operation/v1" },
+    "status": {
+      "enum": [
+        "awaiting_managed_environment",
+        "awaiting_custody_verification",
+        "awaiting_collection_authorization",
+        "authorized_not_started",
+        "awaiting_participant_response",
+        "collection_closed",
+        "analysis_complete",
+        "settled",
+        "invalidated"
+      ]
+    },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "bindings": { "$ref": "#/$defs/bindings" },
+    "universalUse": { "$ref": "#/$defs/universalUse" },
+    "managedRecordEnvironment": { "$ref": "#/$defs/managedRecordEnvironment" },
+    "custodyVerification": { "$ref": "#/$defs/custodyVerification" },
+    "collectionAuthorizationCandidate": { "$ref": "#/$defs/authorizationCandidate" },
+    "session": { "$ref": "#/$defs/session" },
+    "analysis": { "$ref": "#/$defs/analysis" },
+    "settlement": { "$ref": "#/$defs/settlement" },
+    "externalEffects": { "$ref": "#/$defs/externalEffects" },
+    "limitationRefs": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 1000 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "nullableRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+    "nullableDigest": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }] },
+    "nullableTimestamp": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }] },
+    "nullableCount": {
+      "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }]
+    },
+    "refArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateScopeRef",
+        "planRef",
+        "planDigest",
+        "runRef",
+        "runDigest",
+        "studyDesignRef",
+        "participantRef"
+      ],
+      "properties": {
+        "candidateScopeRef": { "$ref": "#/$defs/ref" },
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "runDigest": { "$ref": "#/$defs/digest" },
+        "studyDesignRef": { "$ref": "#/$defs/ref" },
+        "participantRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "universalUse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanismAvailability",
+        "populationValidation",
+        "selectedLanguageRef",
+        "selectedLocaleRef",
+        "presentationRouteRefs",
+        "accommodationRequestRef",
+        "literacyAssessment",
+        "neutralFallback",
+        "sensitiveTraitInference",
+        "participantCorrection",
+        "participantWithdrawal",
+        "measurementComparability",
+        "equivalenceMethodRefs"
+      ],
+      "properties": {
+        "mechanismAvailability": { "const": "participant_neutral_reusable" },
+        "populationValidation": { "const": "not_implied" },
+        "selectedLanguageRef": { "$ref": "#/$defs/ref" },
+        "selectedLocaleRef": { "$ref": "#/$defs/ref" },
+        "presentationRouteRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "accommodationRequestRef": { "$ref": "#/$defs/nullableRef" },
+        "literacyAssessment": {
+          "enum": ["not_assessed", "participant_declared", "task_observed"]
+        },
+        "neutralFallback": { "const": true },
+        "sensitiveTraitInference": { "const": "prohibited" },
+        "participantCorrection": { "const": "available" },
+        "participantWithdrawal": { "const": "available" },
+        "measurementComparability": {
+          "const": "within_user_only_until_measurement_equivalence"
+        },
+        "equivalenceMethodRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "managedRecordEnvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configurationStatus",
+        "environmentClass",
+        "systemRef",
+        "privateLocatorPublished",
+        "custodianRef",
+        "assertionOwnerRef",
+        "policyRef",
+        "policyDigest",
+        "allowedRoleRefs",
+        "leastPrivilegeRef",
+        "auditPolicyRef",
+        "confidentialityControlRef",
+        "integrityControlRef",
+        "backupRecoveryRef",
+        "retentionRules",
+        "correctionRouteRef",
+        "withdrawalRouteRef",
+        "deletionRouteRef",
+        "incidentRouteRef",
+        "lineageMethodRef",
+        "rawPayloadInTrackedArtifacts"
+      ],
+      "properties": {
+        "configurationStatus": {
+          "enum": ["specified_not_provisioned", "provisioned_unverified", "verified"]
+        },
+        "environmentClass": { "const": "local_private_managed_record" },
+        "systemRef": { "$ref": "#/$defs/ref" },
+        "privateLocatorPublished": { "const": false },
+        "custodianRef": { "$ref": "#/$defs/ref" },
+        "assertionOwnerRef": { "$ref": "#/$defs/ref" },
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "allowedRoleRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "leastPrivilegeRef": { "$ref": "#/$defs/ref" },
+        "auditPolicyRef": { "$ref": "#/$defs/ref" },
+        "confidentialityControlRef": { "$ref": "#/$defs/ref" },
+        "integrityControlRef": { "$ref": "#/$defs/ref" },
+        "backupRecoveryRef": { "$ref": "#/$defs/ref" },
+        "retentionRules": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/retentionRule" }
+        },
+        "correctionRouteRef": { "$ref": "#/$defs/ref" },
+        "withdrawalRouteRef": { "$ref": "#/$defs/ref" },
+        "deletionRouteRef": { "$ref": "#/$defs/ref" },
+        "incidentRouteRef": { "$ref": "#/$defs/ref" },
+        "lineageMethodRef": { "$ref": "#/$defs/ref" },
+        "rawPayloadInTrackedArtifacts": { "const": false }
+      }
+    },
+    "retentionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recordClassRef",
+        "triggerRef",
+        "maximumDurationRef",
+        "reviewRef",
+        "earlyDeletionRefs"
+      ],
+      "properties": {
+        "recordClassRef": { "$ref": "#/$defs/ref" },
+        "triggerRef": { "$ref": "#/$defs/ref" },
+        "maximumDurationRef": { "$ref": "#/$defs/ref" },
+        "reviewRef": { "$ref": "#/$defs/ref" },
+        "earlyDeletionRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "custodyCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "hard", "status", "evidenceRefs", "limitationRefs"],
+      "properties": {
+        "id": {
+          "enum": [
+            "exact_binding",
+            "verifier_separation",
+            "system_and_custodian_identity",
+            "policy_integrity",
+            "least_privilege_and_audit",
+            "retention_and_deletion",
+            "participant_rights",
+            "incident_and_lineage",
+            "repository_boundary"
+          ]
+        },
+        "hard": { "const": true },
+        "status": { "enum": ["pass", "limited", "fail", "unknown"] },
+        "evidenceRefs": { "$ref": "#/$defs/refArray" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "custodyVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "verifierRef",
+        "assignmentEvidenceRef",
+        "relationshipEvidenceRef",
+        "readinessFindingRef",
+        "readinessFindingDigest",
+        "conflictRefs",
+        "verificationEvidenceRef",
+        "verificationEvidenceDigest",
+        "verifiedAt",
+        "checks",
+        "payloadAccessed",
+        "authorityEffect"
+      ],
+      "properties": {
+        "decision": { "enum": ["pending", "passed", "passed_with_limitations", "failed"] },
+        "verifierRef": { "$ref": "#/$defs/nullableRef" },
+        "assignmentEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "relationshipEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "readinessFindingRef": { "$ref": "#/$defs/nullableRef" },
+        "readinessFindingDigest": { "$ref": "#/$defs/nullableDigest" },
+        "conflictRefs": { "$ref": "#/$defs/refArray" },
+        "verificationEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "verificationEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "verifiedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "checks": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": { "$ref": "#/$defs/custodyCheck" }
+        },
+        "payloadAccessed": { "const": false },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "authorizationCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "proposedOwnerRef",
+        "authorityBasisCandidateRef",
+        "proposedValidFrom",
+        "proposedValidUntil",
+        "decisionEvidenceRef",
+        "decisionEvidenceDigest",
+        "decidedAt",
+        "validUntil",
+        "proposedCohortRefs",
+        "proposedDataItemRefs",
+        "purposeRef",
+        "claimCeiling",
+        "limitationRefs"
+      ],
+      "properties": {
+        "decision": { "enum": ["pending", "authorized", "denied", "expired", "revoked"] },
+        "proposedOwnerRef": { "$ref": "#/$defs/ref" },
+        "authorityBasisCandidateRef": { "$ref": "#/$defs/ref" },
+        "proposedValidFrom": { "$ref": "#/$defs/timestamp" },
+        "proposedValidUntil": { "$ref": "#/$defs/timestamp" },
+        "decisionEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "decidedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "validUntil": { "$ref": "#/$defs/nullableTimestamp" },
+        "proposedCohortRefs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "proposedDataItemRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "purposeRef": { "$ref": "#/$defs/ref" },
+        "claimCeiling": { "const": "descriptive_single_user" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "facilitatorProfileRef",
+        "questionnaireRef",
+        "rubricProfileRefs",
+        "taskOrderRef",
+        "oracleRef",
+        "consentTeachBackStatus",
+        "actualResponseRef",
+        "actualResponseDigest",
+        "responseInManagedSystem",
+        "facilitatorAnsweredForParticipant",
+        "correctionCount",
+        "withdrawalStatus",
+        "startedAt",
+        "closedAt"
+      ],
+      "properties": {
+        "status": { "enum": ["not_started", "ready", "collecting", "closed", "invalidated"] },
+        "facilitatorProfileRef": { "$ref": "#/$defs/ref" },
+        "questionnaireRef": { "$ref": "#/$defs/ref" },
+        "rubricProfileRefs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "taskOrderRef": { "$ref": "#/$defs/ref" },
+        "oracleRef": { "$ref": "#/$defs/ref" },
+        "consentTeachBackStatus": { "enum": ["not_started", "pass", "fail", "unknown"] },
+        "actualResponseRef": { "$ref": "#/$defs/nullableRef" },
+        "actualResponseDigest": { "$ref": "#/$defs/nullableDigest" },
+        "responseInManagedSystem": { "type": "boolean" },
+        "facilitatorAnsweredForParticipant": { "const": false },
+        "correctionCount": { "$ref": "#/$defs/nullableCount" },
+        "withdrawalStatus": { "enum": ["not_requested", "requested", "settled"] },
+        "startedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "closedAt": { "$ref": "#/$defs/nullableTimestamp" }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "analystProfileRef",
+        "claimCeiling",
+        "participantCount",
+        "observationCount",
+        "methodRefs",
+        "hardGateResultRef",
+        "criterionVectorRef",
+        "jointUncertaintyRef",
+        "resultEvidenceRef",
+        "resultEvidenceDigest",
+        "crossUserGeneralization",
+        "newUserPrediction",
+        "independentReviewEffect",
+        "providerRuntimeEffect",
+        "limitationRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["not_started", "ready", "analyzed", "invalidated"] },
+        "analystProfileRef": { "$ref": "#/$defs/ref" },
+        "claimCeiling": { "const": "descriptive_single_user" },
+        "participantCount": { "const": 1 },
+        "observationCount": { "$ref": "#/$defs/nullableCount" },
+        "methodRefs": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "hardGateResultRef": { "$ref": "#/$defs/nullableRef" },
+        "criterionVectorRef": { "$ref": "#/$defs/nullableRef" },
+        "jointUncertaintyRef": { "$ref": "#/$defs/nullableRef" },
+        "resultEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "resultEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "crossUserGeneralization": { "const": "unavailable" },
+        "newUserPrediction": { "const": "unavailable" },
+        "independentReviewEffect": { "const": "none" },
+        "providerRuntimeEffect": { "const": "none" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "correctionCount",
+        "withdrawalCount",
+        "deletionCount",
+        "unresolvedRightsRequestCount",
+        "ephemeralMaterial",
+        "managedRecordDispositionRef",
+        "publicationDecision",
+        "settlementRef",
+        "settlementDigest",
+        "settledAt"
+      ],
+      "properties": {
+        "status": { "enum": ["not_started", "in_progress", "settled", "invalidated"] },
+        "correctionCount": { "$ref": "#/$defs/nullableCount" },
+        "withdrawalCount": { "$ref": "#/$defs/nullableCount" },
+        "deletionCount": { "$ref": "#/$defs/nullableCount" },
+        "unresolvedRightsRequestCount": { "$ref": "#/$defs/nullableCount" },
+        "ephemeralMaterial": { "enum": ["not_created", "present", "deleted"] },
+        "managedRecordDispositionRef": { "$ref": "#/$defs/nullableRef" },
+        "publicationDecision": {
+          "enum": ["not_started", "private", "review_required", "approved_sanitized", "denied"]
+        },
+        "settlementRef": { "$ref": "#/$defs/nullableRef" },
+        "settlementDigest": { "$ref": "#/$defs/nullableDigest" },
+        "settledAt": { "$ref": "#/$defs/nullableTimestamp" }
+      }
+    },
+    "externalEffects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimeImplementation",
+        "providerMutation",
+        "hardGatePromotion",
+        "sourceIntegration",
+        "externalDelivery",
+        "automaticSuccessor"
+      ],
+      "properties": {
+        "runtimeImplementation": { "const": "none" },
+        "providerMutation": { "const": "none" },
+        "hardGatePromotion": { "const": "none" },
+        "sourceIntegration": { "const": "none" },
+        "externalDelivery": { "const": "none" },
+        "automaticSuccessor": { "const": "none" }
+      }
+    }
+  }
+}

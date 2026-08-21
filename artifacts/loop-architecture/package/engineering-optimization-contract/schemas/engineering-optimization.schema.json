@@ -1,0 +1,635 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-optimization.schema.json",
+  "title": "Engineering Optimization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "controlStrength",
+    "authorityEffect",
+    "context",
+    "criteria",
+    "candidates",
+    "preferencePolicy",
+    "preferenceInference",
+    "preferenceEvidence",
+    "compatibleModels",
+    "tradeoffPairs",
+    "dynamicCriteria",
+    "robustAssessment",
+    "experiment",
+    "distributionEvidence",
+    "characteristicCompositions",
+    "disposition"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-optimization/v1" },
+    "status": { "const": "candidate" },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "context": { "$ref": "#/$defs/context" },
+    "criteria": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/criterion" }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "preferencePolicy": { "$ref": "#/$defs/preferencePolicy" },
+    "preferenceInference": { "$ref": "#/$defs/preferenceInference" },
+    "preferenceEvidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/preference" }
+    },
+    "compatibleModels": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/model" }
+    },
+    "tradeoffPairs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tradeoff" }
+    },
+    "dynamicCriteria": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dynamicCriterion" }
+    },
+    "robustAssessment": { "$ref": "#/$defs/robust" },
+    "experiment": { "$ref": "#/$defs/experiment" },
+    "distributionEvidence": { "$ref": "#/$defs/distribution" },
+    "characteristicCompositions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/composition" }
+    },
+    "disposition": {
+      "enum": [
+        "robust_recommendation",
+        "equivalent",
+        "incomparable",
+        "unstable",
+        "experiment_required",
+        "human_decision_required",
+        "unavailable"
+      ]
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 500 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "interval": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "items": false
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "pilotRef",
+        "objectiveRef",
+        "objectiveDigest",
+        "scope",
+        "purpose",
+        "impact",
+        "environmentRef",
+        "evaluatedAt",
+        "horizon",
+        "decisionOwnerRef",
+        "acceptanceOwnerRef",
+        "effectOwnerRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^optimization-context:[a-z0-9][a-z0-9._-]+$"
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "pilotRef": { "$ref": "#/$defs/ref" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveDigest": { "$ref": "#/$defs/digest" },
+        "scope": {
+          "enum": ["attempt", "task", "phase", "loop", "delivery", "portfolio"]
+        },
+        "purpose": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "impact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "riskTier",
+            "blastRadius",
+            "reversibility",
+            "costBearerRefs",
+            "externalityRefs"
+          ],
+          "properties": {
+            "riskTier": { "enum": ["low", "medium", "high", "critical"] },
+            "blastRadius": {
+              "enum": ["local", "module", "multi_module", "organization", "external"]
+            },
+            "reversibility": {
+              "enum": ["easy", "bounded", "difficult", "irreversible"]
+            },
+            "costBearerRefs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            },
+            "externalityRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            }
+          }
+        },
+        "environmentRef": { "$ref": "#/$defs/ref" },
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "horizon": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "decisionOwnerRef": { "$ref": "#/$defs/ref" },
+        "acceptanceOwnerRef": { "$ref": "#/$defs/ref" },
+        "effectOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "direction",
+        "unit",
+        "scaleRef",
+        "utilityScaleRef",
+        "minimum",
+        "evidenceClass",
+        "counterSignalRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^criterion:[a-z0-9][a-z0-9._-]+$"
+        },
+        "kind": {
+          "enum": ["hard_constraint", "minimum_floor", "optimization_objective", "observational"]
+        },
+        "direction": { "enum": ["maximize", "minimize", "pass"] },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "scaleRef": { "$ref": "#/$defs/ref" },
+        "utilityScaleRef": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "minimum": { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "evidenceClass": {
+          "enum": ["declared", "observed", "experimental", "independently_verified"]
+        },
+        "counterSignalRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "value", "utilityValue", "passed", "uncertainty", "evidenceRef"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/ref" },
+        "value": { "oneOf": [{ "type": "number" }, { "type": "null" }] },
+        "utilityValue": {
+          "oneOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }]
+        },
+        "passed": { "oneOf": [{ "type": "boolean" }, { "type": "null" }] },
+        "uncertainty": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/interval" }]
+        },
+        "evidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "digest", "declaredEligible", "performance"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^candidate:[a-z0-9][a-z0-9._-]+$"
+        },
+        "digest": { "$ref": "#/$defs/digest" },
+        "declaredEligible": { "type": "boolean" },
+        "performance": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/performance" }
+        }
+      }
+    },
+    "preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "criterionId",
+        "contextDigest",
+        "status",
+        "sourceClass",
+        "importance",
+        "evidenceStrength",
+        "consentRef",
+        "observedAt",
+        "expiresAt",
+        "correctionOf"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^preference:[a-z0-9][a-z0-9._-]+$"
+        },
+        "criterionId": { "$ref": "#/$defs/ref" },
+        "contextDigest": { "$ref": "#/$defs/digest" },
+        "status": { "enum": ["active", "corrected", "withdrawn"] },
+        "sourceClass": {
+          "enum": [
+            "explicit_correction",
+            "task_specific_statement",
+            "confirmed_profile",
+            "consented_pairwise",
+            "calibrated_contextual_model",
+            "consented_implicit",
+            "declared_default"
+          ]
+        },
+        "importance": { "$ref": "#/$defs/interval" },
+        "evidenceStrength": { "$ref": "#/$defs/interval" },
+        "consentRef": { "$ref": "#/$defs/ref" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "correctionOf": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        }
+      }
+    },
+    "preferencePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utilityScale",
+        "minimumEvidenceStrengthForAutomaticWinner",
+        "maximumImportanceIntervalWidthForAutomaticWinner",
+        "samePrecedenceConflictDisposition",
+        "weakEvidenceDisposition"
+      ],
+      "properties": {
+        "utilityScale": { "const": "normalized_zero_to_one_higher_is_better" },
+        "minimumEvidenceStrengthForAutomaticWinner": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maximumImportanceIntervalWidthForAutomaticWinner": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "samePrecedenceConflictDisposition": {
+          "const": "preserve_and_request_information"
+        },
+        "weakEvidenceDisposition": {
+          "enum": ["unstable", "experiment_required", "human_decision_required"]
+        }
+      }
+    },
+    "preferenceInference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weightGeometry",
+        "elicitationDesign",
+        "estimator",
+        "pointEstimateRole",
+        "participantCount",
+        "observationCount",
+        "dependenceModel",
+        "effectiveInformationRef",
+        "orderControlRef",
+        "carryoverControlRef",
+        "jointUncertaintyRef",
+        "sensitivityRef",
+        "targetPopulationRef",
+        "generalizationClaim"
+      ],
+      "properties": {
+        "weightGeometry": { "const": "simplex" },
+        "elicitationDesign": {
+          "enum": [
+            "direct_allocation_seed",
+            "randomized_pairwise",
+            "counterbalanced_repeated_measures",
+            "mixed"
+          ]
+        },
+        "estimator": {
+          "enum": [
+            "compatible_interval_set",
+            "bradley_terry",
+            "logistic_normal",
+            "smaa_weight_space",
+            "bayesian_hierarchical"
+          ]
+        },
+        "pointEstimateRole": { "const": "seed_or_summary_not_truth" },
+        "participantCount": { "type": "integer", "minimum": 1 },
+        "observationCount": { "type": "integer", "minimum": 0 },
+        "dependenceModel": {
+          "enum": [
+            "independent_blocks",
+            "within_person_correlated",
+            "time_series_with_trend",
+            "unknown"
+          ]
+        },
+        "effectiveInformationRef": { "$ref": "#/$defs/ref" },
+        "orderControlRef": { "$ref": "#/$defs/ref" },
+        "carryoverControlRef": { "$ref": "#/$defs/ref" },
+        "jointUncertaintyRef": { "$ref": "#/$defs/ref" },
+        "sensitivityRef": { "$ref": "#/$defs/ref" },
+        "targetPopulationRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+        "generalizationClaim": {
+          "enum": [
+            "descriptive_single_user",
+            "attributable_within_person",
+            "descriptive_target_population",
+            "attributable_target_population"
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "weights"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^preference-model:[a-z0-9][a-z0-9._-]+$"
+        },
+        "weights": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "tradeoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leftCriterionId",
+        "rightCriterionId",
+        "swingRef",
+        "vetoRegionRef",
+        "costBearerRef",
+        "switchPointRef",
+        "regretRef",
+        "equivalenceRef"
+      ],
+      "properties": {
+        "leftCriterionId": { "$ref": "#/$defs/ref" },
+        "rightCriterionId": { "$ref": "#/$defs/ref" },
+        "swingRef": { "$ref": "#/$defs/ref" },
+        "vetoRegionRef": { "$ref": "#/$defs/ref" },
+        "costBearerRef": { "$ref": "#/$defs/ref" },
+        "switchPointRef": { "$ref": "#/$defs/ref" },
+        "regretRef": { "$ref": "#/$defs/ref" },
+        "equivalenceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "dynamicCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterionId",
+        "admittedKind",
+        "contextDigest",
+        "provenanceRef",
+        "consentRef",
+        "measurementRef",
+        "distinctFromCriterionRefs",
+        "stabilityRef",
+        "scaleDirectionReviewRef",
+        "expiry",
+        "correctionRef",
+        "downstreamValidationRef"
+      ],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/ref" },
+        "admittedKind": { "enum": ["optimization_objective", "observational"] },
+        "contextDigest": { "$ref": "#/$defs/digest" },
+        "provenanceRef": { "$ref": "#/$defs/ref" },
+        "consentRef": { "$ref": "#/$defs/ref" },
+        "measurementRef": { "$ref": "#/$defs/ref" },
+        "distinctFromCriterionRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "stabilityRef": { "$ref": "#/$defs/ref" },
+        "scaleDirectionReviewRef": { "$ref": "#/$defs/ref" },
+        "expiry": { "type": "string", "format": "date-time" },
+        "correctionRef": { "$ref": "#/$defs/ref" },
+        "downstreamValidationRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "robust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligibleCandidateIds",
+        "paretoCandidateIds",
+        "modelWinners",
+        "preferenceConflictRefs",
+        "preferenceEvidenceAdequate",
+        "recommendedCandidateId",
+        "necessaryWinner",
+        "possibleWinnerIds",
+        "rankReversalObserved"
+      ],
+      "properties": {
+        "eligibleCandidateIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "paretoCandidateIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "modelWinners": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/ref" }
+        },
+        "preferenceConflictRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "preferenceEvidenceAdequate": { "type": "boolean" },
+        "recommendedCandidateId": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }]
+        },
+        "necessaryWinner": { "type": "boolean" },
+        "possibleWinnerIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "rankReversalObserved": { "type": "boolean" }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimStrength",
+        "designClass",
+        "unitOfAnalysisRef",
+        "baselineRef",
+        "treatmentRef",
+        "assignmentRef",
+        "expectedLossRef",
+        "confounderRefs",
+        "primaryOutcomeRef",
+        "guardrailOutcomeRefs",
+        "adequacyRef",
+        "missingDataPolicyRef",
+        "interimLookPolicyRef",
+        "stoppingRuleRef",
+        "rollbackRef",
+        "acceptedOutcomeJoin"
+      ],
+      "properties": {
+        "claimStrength": {
+          "enum": ["hypothesis", "observational", "attributable"]
+        },
+        "designClass": {
+          "enum": [
+            "controlled_experiment",
+            "matched_comparison",
+            "stable_before_after",
+            "historical_observation",
+            "synthetic_replay",
+            "expert_hypothesis"
+          ]
+        },
+        "unitOfAnalysisRef": { "$ref": "#/$defs/ref" },
+        "baselineRef": { "$ref": "#/$defs/ref" },
+        "treatmentRef": { "$ref": "#/$defs/ref" },
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "expectedLossRef": { "$ref": "#/$defs/ref" },
+        "confounderRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "primaryOutcomeRef": { "$ref": "#/$defs/ref" },
+        "guardrailOutcomeRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "adequacyRef": { "$ref": "#/$defs/ref" },
+        "missingDataPolicyRef": { "$ref": "#/$defs/ref" },
+        "interimLookPolicyRef": { "$ref": "#/$defs/ref" },
+        "stoppingRuleRef": { "$ref": "#/$defs/ref" },
+        "rollbackRef": { "$ref": "#/$defs/ref" },
+        "acceptedOutcomeJoin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["complete", "edgeRefs"],
+          "properties": {
+            "complete": { "type": "boolean" },
+            "edgeRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            }
+          }
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "denominatorRef", "signalRefs", "coverageRef"],
+      "properties": {
+        "scope": {
+          "enum": ["attempt", "task", "phase", "loop", "delivery", "portfolio"]
+        },
+        "denominatorRef": { "$ref": "#/$defs/ref" },
+        "signalRefs": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["p50", "p95", "p99", "max", "oldest_pending", "queue_depth"]
+          }
+        },
+        "coverageRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation",
+        "criterionIds",
+        "consumerRef",
+        "emergentValueRef",
+        "counterLossRef",
+        "endToEndEvidenceRefs",
+        "doubleCountControlRef"
+      ],
+      "properties": {
+        "relation": {
+          "enum": ["reinforcing", "enabling", "interfering", "independent"]
+        },
+        "criterionIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "consumerRef": { "$ref": "#/$defs/ref" },
+        "emergentValueRef": { "$ref": "#/$defs/ref" },
+        "counterLossRef": { "$ref": "#/$defs/ref" },
+        "endToEndEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "doubleCountControlRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

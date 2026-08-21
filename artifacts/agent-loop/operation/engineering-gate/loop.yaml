@@ -1,0 +1,99 @@
+schema: harness-loop/v1
+id: engineering-gate
+status: report_only
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop/operation]
+  titleHints: [Engineering Gate, Workflow Edge, Gate Set, Effect Admission]
+  sourceSectionHints: [Gate Definition, Gate Binding, Ordering, Priority, Postcondition]
+
+frameworkRefs:
+  - artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  - artifacts/loop-architecture/core/engineering-gate-governance.md
+  - artifacts/loop-architecture/package/engineering-gate-contract/README.md
+  - artifacts/loop-architecture/package/human-decision-loop-contract/README.md
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/engineering]
+  bindings:
+    - agentId: engineering-gate-specialist
+      responsibilityClass: specialist
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: exact-gate-set-disposition-and-reconciliation-candidate
+      outputContract: engineering-gate/v1
+      decisionScopes:
+        [
+          definition_binding,
+          dependency_graph,
+          evaluation_schedule,
+          aggregation,
+          receipt_correlation,
+        ]
+      nonAuthority:
+        [policy_change, authority_grant, human_decision, successor_activation, effect, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          definition_conflict,
+          cyclic_dependency,
+          authority_missing,
+          stale_evaluation,
+          resource_lock,
+          partial_effect,
+        ]
+  humanGates:
+    [
+      production_release,
+      destructive_operation,
+      authority_expansion,
+      out_of_envelope_risk_acceptance,
+    ]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: disabled
+  profileDetail: inferred
+  preferredPatterns: [pipeline, generator_validator]
+
+workflow:
+  stages:
+    - pre_route_and_target_binding
+    - definition_binding_and_applicability
+    - dependency_ready_evaluation
+    - aggregate_disposition
+    - authority_or_hitl_hold
+    - pre_activation_reread_candidate
+    - candidate_only_activation_record
+    - postcondition_and_reconciliation
+    - settlement
+
+outputs:
+  expected:
+    - report-only engineering-gate/v1 gate definitions, bindings and sets
+    - normalized member and aggregate disposition
+    - evaluation, authority, candidate-only activation and postcondition receipts
+    - HITL hold/resume, exception, resource and wave limitations
+    - stale, unavailable, partial-effect and reconciliation findings
+
+guardrails:
+  - no_boolean_state_collapse
+  - no_priority_override
+  - no_unqualified_pass_count_or_quorum
+  - no_stale_or_unavailable_implicit_open
+  - no_hitl_response_auto_open
+  - no_authority_acceptance_activation_or_effect_inference
+
+controlStrength: report_only

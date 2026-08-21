@@ -41,6 +41,19 @@ Do not use an agent reviewer when deterministic checks completely decide the
 criterion and no semantic judgment is needed. Run the check and retain its
 receipt as the simplest baseline.
 
+## Projection Binding
+
+- Projection kind: `knowledge-projection/v1`
+- Profile: `projection:agent-review-architecture/current`
+- Consumer/use: `loop, plan, or assurance owner selecting a bounded review architecture`
+- Source snapshot: `the owner contracts and dated observations listed in Sources And Provenance`
+- Integrity: `bind the exact page and source revisions before material use`
+- Authority effect: `none`
+
+The Projection preserves risk, reviewer purpose, independence, correlation,
+limitations, dissent, and unknowns. Runtime worker, model, provider, prompt,
+tool handle, worktree, and endpoint details remain outside this page.
+
 ## Repository Inventory
 
 The candidate inventory reads project profiles from
@@ -289,6 +302,22 @@ decision.
 | `source:external:gdpval`          | [OpenAI GDPval methodology](https://openai.com/index/gdpval/)                                                                             | expert blind review and detailed rubrics remain the reference while an automated grader is treated as experimental rather than a replacement                                  | require calibration and human/owner labels before stronger automation        | benchmark methodology does not establish project-specific thresholds         |
 | `source:external:judge-bias`      | [Judging the Judges](https://arxiv.org/abs/2406.07791)                                                                                    | position bias varies by judge and task and needs explicit measurement                                                                                                         | add order-sensitivity calibration and avoid one-judge universality claims    | research benchmark behavior may not transfer unchanged to repository reviews |
 | `source:external:mad`             | [Should we be going MAD?](https://proceedings.mlr.press/v235/smit24a.html)                                                                | multi-agent debate did not reliably beat simpler strategies without sensitive tuning                                                                                          | keep debate/quorum exceptional and baseline-tested                           | evaluated tasks and protocols are not repository acceptance evidence         |
+
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `author migration pre-review; independent knowledge, privacy, and architecture review pending`
+- Method: `source-table correlation, applicability and non-authority review, and structural publication fitness`
+- Residual uncertainty: `existing architecture claims remain current under their prior publication status, while this modern Projection binding is an unaccepted migration candidate`
+
+## Execution-context Boundary
+
+A consumer context may select the exact candidate, rubric, reviewer purpose,
+evidence refs, findings, dissent, limitations, and stop conditions. It must not
+store raw prompts, private reasoning, transcripts, secrets, absolute local
+paths, mutable runtime handles, or provider-private metadata. Availability or
+retrieval of this page does not prove application, review acceptance, phase
+transition, or settlement; `authorityEffect` remains `none`.
 
 ## Evaluation And Feedback
 

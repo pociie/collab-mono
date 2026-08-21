@@ -1,0 +1,29 @@
+{
+  "kind": "workflow-responsibility-profile-registry/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "resolutionSources": ["registered", "dynamic", "third_party"],
+  "profiles": [
+    {
+      "profileId": "responsibility-profile:local-pipeline/v1",
+      "sourceKind": "registered",
+      "kernelId": "pipeline",
+      "bindings": [
+        { "slotId": "stage_owner", "assigneeRefs": ["responsibility:bounded-implementer"] },
+        { "slotId": "validator", "assigneeRefs": ["responsibility:independent-validator"] },
+        { "slotId": "delivery_owner", "assigneeRefs": ["responsibility:integration-owner"] }
+      ]
+    },
+    {
+      "profileId": "responsibility-profile:moderated-debate/v1",
+      "sourceKind": "third_party",
+      "kernelId": "generator_validator",
+      "bindings": [
+        { "slotId": "generator", "assigneeRefs": ["responsibility:bounded-debaters"] },
+        { "slotId": "validator", "assigneeRefs": ["responsibility:moderator-validator"] },
+        { "slotId": "delivery_owner", "assigneeRefs": ["responsibility:integration-owner"] }
+      ]
+    }
+  ]
+}

@@ -17,6 +17,7 @@ reserve a worktree, mutate an issue, or authorize an external effect.
 - [Knowledge Governance](../../core/knowledge-governance.md)
 - [Knowledge Discovery Hook](../../hooks/knowledge-discovery.md)
 - [Knowledge Change Publication Hook](../../hooks/knowledge-change-publication.md)
+- [Knowledge Context Assessment Contract](../knowledge-context-assessment-contract/README.md)
 - [Shared Document Publication Governance](../../core/shared-document-publication-governance.md)
 - [Knowledge Vocabulary](vocabularies/knowledge-vocabulary.json)
 - [Knowledge Projection Vocabulary](vocabularies/knowledge-projection-vocabulary.json)
@@ -24,6 +25,12 @@ reserve a worktree, mutate an issue, or authorize an external effect.
 Project pages, store indexes, issues, plans, runtime observations, and provider
 search results are discovered evidence. They are never guaranteed by this
 package.
+
+Need coverage and continue/stop reasoning belong to the sibling assessment
+contract. Source-catalog and derived-corpus lineage belong to the sibling store
+projection contract. Agent-facing delivery and use observations belong to the
+consumption receipt contract; none are inferred from this package's assurance
+decision.
 
 ## Record Kinds
 

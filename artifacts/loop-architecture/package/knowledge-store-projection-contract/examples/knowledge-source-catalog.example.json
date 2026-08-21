@@ -1,0 +1,37 @@
+{
+  "kind": "knowledge-source-catalog/v1",
+  "catalogId": "catalog:collab-knowledge:example",
+  "repository": { "repositoryId": "repository:collab-mono", "revisionRef": "revision:example" },
+  "purpose": "current_context",
+  "admissionPolicyRef": "policy:knowledge-source-admission/v1",
+  "sources": [
+    {
+      "sourceId": "source:artifact:catalog-lifecycle",
+      "knowledgeId": "knowledge:operation:knowledge-catalog-corpus-lifecycle",
+      "storeRole": "reusable_store",
+      "sourceClass": "reusable_knowledge",
+      "locator": "artifacts/knowledge/operations/knowledge-catalog-corpus-lifecycle.md",
+      "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lifecycleStatus": "draft",
+      "freshness": "current",
+      "sensitivity": "public",
+      "admission": { "disposition": "admitted", "reasonCodes": ["purpose_relevant"] }
+    },
+    {
+      "sourceId": "source:plan:historical-example",
+      "knowledgeId": "plan:historical-example",
+      "storeRole": "owner_source",
+      "sourceClass": "historical_plan",
+      "locator": "docs/plan/example.md",
+      "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "lifecycleStatus": "archived",
+      "freshness": "stale",
+      "sensitivity": "public",
+      "admission": { "disposition": "excluded", "reasonCodes": ["historical_not_current"] }
+    }
+  ],
+  "integrity": {
+    "catalogDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "authorityEffect": "none"
+}

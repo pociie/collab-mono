@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Execute Workflow Pattern'
+  short_description: 'Operate selected agent patterns safely'
+  default_prompt: 'Use $execute-workflow-pattern to operate this already selected canonical workflow pattern with bounded evidence and settlement.'

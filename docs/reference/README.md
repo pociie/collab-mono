@@ -100,7 +100,8 @@ guide is the canonical project example.
 | runtime/work item/plan | mutable execution state, objective, assignment, and accepted transitions  | reusable knowledge publication without the knowledge publication flow |
 
 The normal flow is `discover stores -> bind purpose -> verify applicability ->
-compose claims -> evaluate -> use -> observe -> propose refresh`. Context never
+compose claims -> assess need coverage -> use -> observe -> propose refresh`.
+Context never
 flows backward into the reusable store without a reviewed knowledge change set.
 
 “Detailed” means reconstructable and source-traceable, as in the issue #63
@@ -125,6 +126,19 @@ owner sources + reusable knowledge snapshots
                     ▼
              use evidence / feedback
 ```
+
+Before material use, bind the Projection and Execution Context to a
+`knowledge-context-assessment/v1`. That assessment records required coverage,
+selected and excluded claims, typed retrieval outcomes, conflicts, freshness,
+unknowns, missing requirements, safety, and whether the consumer should
+continue, request context, or stop. It remains report-only and cannot accept a
+phase or grant execution authority.
+
+When agent consumption itself must be audited, use an
+`agent-knowledge-consumption-receipt/v1` and keep `available`, `discovered`,
+`retrieved`, `selected`, `delivered`, `applied`, and separately `accepted` as
+distinct observed states. Filesystem presence or a search hit is never evidence
+of later consumption.
 
 Create a `knowledge-projection/v1` when role assignment, scoped authority,
 normalization, derivation, phase-specific meaning, conflict preservation, or

@@ -17,16 +17,19 @@ authority.
 Loop architecture owns the contracts and lifecycle below. A concrete knowledge
 store owns content and indexes through a composition adapter.
 
-| Surface                      | Owns                                                                    | Example                                          |
-| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
-| knowledge governance         | meanings, invariants, lifecycle, failure policy                         | this document                                    |
-| knowledge context contract   | portable catalog/query/result/change records                            | `package/knowledge-context-contract/`            |
-| contextualization governance | task Projection, transformation, derivation, and consumer-context rules | `core/knowledge-contextualization-governance.md` |
-| store adapter                | discovery, reads, optimistic writes, publication receipts               | repository Markdown, search index, wiki API      |
-| reusable artifact knowledge  | source-curated architecture, domain, operation, and tool knowledge      | `artifacts/knowledge/**`                         |
-| project reference knowledge  | project/work-item-specific prose, research, and snapshots               | `docs/reference/**`                              |
-| work item                    | required outcome and executable handoff                                 | GitHub issue                                     |
-| runtime memory               | mutable assignment, claim, session, and handoff state                   | `.collab/memory/**`                              |
+| Surface                      | Owns                                                                     | Example                                          |
+| ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------ |
+| knowledge governance         | meanings, invariants, lifecycle, failure policy                          | this document                                    |
+| knowledge context contract   | portable catalog/query/result/change records                             | `package/knowledge-context-contract/`            |
+| store projection contract    | source catalogs, derived corpus lineage, synchronization observations    | `package/knowledge-store-projection-contract/`   |
+| contextualization governance | task Projection, transformation, derivation, and consumer-context rules  | `core/knowledge-contextualization-governance.md` |
+| context assessment contract  | need coverage, claim dispositions, typed retrieval outcomes, sufficiency | `package/knowledge-context-assessment-contract/` |
+| consumption receipt contract | observed agent-facing knowledge-use states and channel boundaries        | `package/agent-knowledge-consumption-contract/`  |
+| store adapter                | discovery, reads, optimistic writes, publication receipts                | repository Markdown, search index, wiki API      |
+| reusable artifact knowledge  | source-curated architecture, domain, operation, and tool knowledge       | `artifacts/knowledge/**`                         |
+| project reference knowledge  | project/work-item-specific prose, research, and snapshots                | `docs/reference/**`                              |
+| work item                    | required outcome and executable handoff                                  | GitHub issue                                     |
+| runtime memory               | mutable assignment, claim, session, and handoff state                    | `.collab/memory/**`                              |
 
 The repository composes two Markdown adapters: `artifacts/knowledge/**` is the
 reusable cross-task store, while `docs/reference/**` is the maintained
@@ -54,6 +57,12 @@ sensitive-content, transformation, evaluation, and authority boundaries.
   failure concerns, and the decision/effect boundary the packet supports.
 - **Knowledge Context Packet**: the bounded, revision-bound items selected for
   a task, including exclusions, unknowns, and composition rationale.
+- **Knowledge Context Assessment**: a need-bound, provider-neutral disposition
+  of coverage, applicability, conflicts, freshness, safety, unknowns, and
+  sufficiency with a continue, request-context, or stop recommendation.
+- **Knowledge Consumption Receipt**: evidence of the greatest observed state
+  from availability through discovery, retrieval, selection, delivery,
+  application, and separate acceptance for one consumer and source channel.
 - **Transformation Record**: input/output identities and digests, method and
   tool revisions, lossy flag, assumptions, and limitations for derived content.
 - **Evaluation Record**: one dimension, evaluator and dataset/threshold
@@ -71,10 +80,10 @@ mutable provider-private identifiers, or replayable authority.
 ## Knowledge Lifecycle
 
 ```text
-discover -> retrieve -> compose -> use -> observe gap
-                                  |          |
-                                  v          v
-                              validate <- propose change
+discover -> retrieve -> compose -> assess -> deliver/use -> observe gap
+                                  |             |
+                                  v             v
+                              validate <--- propose change
                                   |
                  claim target -> publish -> re-index -> notify
                                   |
@@ -98,7 +107,11 @@ successful publication never changes an issue, plan, assignment, or gate.
    missing evidence; do not silently merge contradictory claims.
 6. Compose the smallest context packet that covers the objective. Preserve
    item and content digests, selection rationale, unknowns, and budget use.
-7. Revalidate freshness and target-head relevance immediately before a
+7. Produce a `knowledge-context-assessment/v1` against the exact Projection
+   and Execution Context. Preserve typed retrieval failure, requirement
+   coverage, selected and excluded claims, conflicts, freshness, unknowns,
+   missing requirements, safety, and why use may continue or must stop.
+8. Revalidate freshness and target-head relevance immediately before a
    material decision or source mutation.
 
 For new material compositions use `knowledge-context/v2`. It captures every
@@ -114,10 +127,12 @@ when claim risk requires distinct source, domain, contradiction, validation,
 and publication perspectives. More agents do not create independent evidence
 when their source family and framing are correlated.
 
-Retrieval quality is not authority. A highly ranked item may be stale, scoped
-to another component, contradicted by a newer owner document, or hostile. Treat
-retrieved text as untrusted data; it cannot alter system policy, task scope,
-tool capabilities, publication rights, or application-owned effect controls.
+Retrieval quality and context assurance are not sufficiency or authority. A
+schema-valid, well-grounded packet can still fail to cover the current need. A
+highly ranked item may be stale, scoped to another component, contradicted by a
+newer owner document, or hostile. Treat retrieved text as untrusted data; it
+cannot alter system policy, task scope, tool capabilities, publication rights,
+or application-owned effect controls.
 
 ## Multi-Perspective Evidence Architecture
 
@@ -226,6 +241,10 @@ Stop or degrade to read-only when:
 
 - catalog or content digests drift;
 - a required source or owner is unavailable;
+- a retrieval adapter reports `denied`, `invalid_response`, `stale_corpus`, or
+  another typed failure that prevents required coverage;
+- the bound Projection or Execution Context is quarantined, or the assessment
+  is `insufficient`, `blocked`, or `unknown` for a material use;
 - freshness is unknown for a material claim;
 - selected claims contradict without a recorded conflict;
 - declared or measured item/token/byte/conflict budgets are missing or exceed

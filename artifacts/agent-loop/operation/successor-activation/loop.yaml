@@ -1,0 +1,215 @@
+schema: harness-loop/v1
+id: successor-activation
+status: report_only
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, docs/report, docs/plan]
+  titleHints: [Successor Activation, Continue Work, Post-Completion Outcome, Persona Self-Pilot]
+  sourceSectionHints: [Completion, Successor, Dormant, Persona, Delivery, Independent Review]
+
+frameworkRefs:
+  - artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  - artifacts/loop-architecture/core/completion-and-successor-governance.md
+  - artifacts/loop-architecture/package/successor-activation-contract/README.md
+  - artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md
+  - artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+  - artifacts/agent-loop/operation/human-decision/loop.yaml
+  - artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/successor-activation/successor-activation-governance-structure.md
+
+fixedAgents: [successor-activation-coordinator]
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    [
+      artifacts/agents/successor-governance,
+      artifacts/agents/evidence-governance,
+      artifacts/agents/assurance,
+      artifacts/agents/agent-operation,
+    ]
+  bindings:
+    - agentId: successor-activation-coordinator
+      profileRef: artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      activation: fixed
+      authorityMode: coordination_only
+      outcomeContract: explicit-successor-disposition-and-bounded-owner-handoff
+      outputContract: successor-activation/v1
+      decisionScopes:
+        [intent_normalization, successor_classification, profile_coverage, stage_routing]
+      nonAuthority:
+        [
+          human_response,
+          collection_authority,
+          reviewer_eligibility,
+          source_acceptance,
+          git_effect,
+          runtime_effect,
+        ]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [ambiguous_outcome, missing_authority, role_conflict, effect_scope_change]
+    - agentId: engineering-user-persona-curator
+      profileRef: artifacts/agents/successor-governance/agents/engineering-user-persona-curator.yaml
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: bounded-persona-projection-with-evidence-class-and-claim-ceiling
+      outputContract: engineering-user-persona-projection/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [declared_preference_projection, persona_scope, evidence_class, claim_ceiling]
+      nonAuthority:
+        [human_identity, participant_response, consent, reviewer_independence, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [consent_unknown, evidence_class_conflict, persona_correction, claim_ceiling_conflict]
+    - agentId: self-pilot-session-facilitator
+      profileRef: artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: actual-single-user-response-session-or-typed-no-response
+      outputContract: single-user-self-pilot-session/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes:
+        [question_presentation, task_order, response_capture, correction_and_missingness]
+      nonAuthority: [consent, answer_for_participant, population_claim, publication, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [authorization_missing, participant_unavailable, response_missing, withdrawal_requested]
+    - agentId: representative-collection-readiness-curator
+      profileRef: artifacts/agents/evidence-governance/agents/representative-collection-readiness-curator.yaml
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: exact-minimized-collection-readiness-finding-or-typed-gap
+      outputContract: representative-collection-readiness-finding/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [planned_inventory, closed_allowlist_candidate, owner_handoff]
+      nonAuthority: [authorization, consent, custody, collection, publication, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [missing_authority_basis, prohibited_item, unknown_custody, unresolved_rights]
+    - agentId: managed-record-custody-verifier
+      profileRef: artifacts/agents/evidence-governance/agents/managed-record-custody-verifier.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-content-free-custody-verification-or-typed-unknown
+      outputContract: engineering-managed-record-custody-readiness/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [custody_metadata, verifier_independence, payload_boundary]
+      nonAuthority: [storage_provisioning, payload_access, authorization, collection, publication]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [unknown_system, unknown_custodian, missing_policy, verifier_conflict]
+    - agentId: reviewer-eligibility-issuer
+      profileRef: artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml
+      responsibilityClass: qualification_issuer
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: qualification_issuance
+      outcomeContract: exact-subject-reviewer-eligibility-issued
+      outputContract: reviewer-eligibility/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [competence_evidence, relationship_evidence, eligibility]
+      nonAuthority: [self_issuance, review_outcome, candidate_mutation, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [authority_stale, competence_insufficient, relationship_unknown]
+    - agentId: safety-assurance-reviewer
+      profileRef: artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-safety-reviewed
+      outputContract: independent-safety-review/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [safety_rubric, safety_findings, safety_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, architecture_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, safety_hard_gate, candidate_changed]
+    - agentId: architecture-assurance-reviewer
+      profileRef: artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-architecture-reviewed
+      outputContract: independent-architecture-review/v1
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [architecture_rubric, architecture_findings, architecture_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, safety_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, architecture_hard_gate, candidate_changed]
+    - agentId: worktree-loop-delivery-owner
+      profileRef: artifacts/agents/agent-operation/agents/worktree-loop-delivery-owner.yaml
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: separately-authorized-stage-commit-push-and-pr-delivery
+      outputContract: worktree-loop-delivery-report
+      parentAgentId: successor-activation-coordinator
+      decisionScopes: [delivery_preflight, accepted_commit_set, branch_push, pull_request_delivery]
+      nonAuthority:
+        [implicit_authorization, content_acceptance, pull_request_merge, runtime_activation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers:
+        [stage_not_authorized, commit_not_authorized, push_not_authorized, pr_not_authorized]
+  humanGates: [unresolved_user_intent, authority_policy_activation, out_of_envelope_risk_acceptance]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+workflow:
+  stages:
+    - current_completion_and_request_binding
+    - intent_and_successor_classification
+    - reusable_profile_and_persona_coverage
+    - stage_specific_admission
+    - bounded_owner_handoff
+    - canonical_and_provider_reread
+    - post_completion_reconciliation
+
+patterns:
+  primary: deterministic_router
+  nested: [pipeline, generator_validator, fan_out_fan_in, bounded_handoff]
+  fanOutCondition: exact_freeze_and_distinct_eligible_reviewers
+  fanInOwner: successor-activation-coordinator
+
+outputs:
+  expected:
+    - successor-activation/v1
+    - reusable profile coverage and role-separation graph
+    - optional engineering-user-persona-projection/v1
+    - one bounded owner handoff or typed no-selection result
+
+guardrails:
+  - no_generic_continue_as_successor_selection
+  - no_planned_phase_as_unfinished_execution
+  - no_dormant_option_or_wake_condition_as_remaining_work
+  - no_persona_as_identity_consent_response_or_authority
+  - no_profile_as_reviewer_eligibility
+  - no_freeze_without_selected_consumer_and_zero_writer_evidence
+  - no_collection_without_consent_custody_validity_and_closed_allowlist
+  - no_implicit_git_stage_commit_push_or_pr_creation
+  - no_runtime_provider_or_hard_gate_effect_without_separate_plan_and_authority
+
+controlStrength: report_only

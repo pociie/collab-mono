@@ -1,0 +1,145 @@
+{
+  "kind": "tool-adapter-qualification/v1",
+  "qualificationId": "qualification:orca-codex-smoke:2026-08-20",
+  "adapterRef": "adapter:orca-orchestration-pilot",
+  "adapterRevision": 1,
+  "targetClass": "target:local-orca-managed-codex-worker",
+  "observedAt": "2026-08-20T08:30:00Z",
+  "status": "closed_unsuccessful",
+  "requiredStages": [
+    "process_started",
+    "session_reported",
+    "agent_ready",
+    "input_accepted",
+    "task_acknowledged",
+    "output_verified",
+    "completion_observed",
+    "dispatch_closed",
+    "evidence_archived",
+    "resource_released"
+  ],
+  "stages": [
+    {
+      "stage": "process_started",
+      "result": "verified",
+      "evidenceRefs": ["report:orca-smoke:placement"]
+    },
+    {
+      "stage": "session_reported",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:session-observation"],
+      "failure": {
+        "category": "capability_unproven",
+        "detailCode": "session_not_reported"
+      }
+    },
+    {
+      "stage": "protocol_initialized",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:mcp-startup-view"],
+      "failure": {
+        "category": "capability_unproven",
+        "detailCode": "mcp_initialize_not_observed"
+      }
+    },
+    {
+      "stage": "capabilities_negotiated",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:mcp-startup-view"],
+      "failure": {
+        "category": "capability_unproven",
+        "detailCode": "mcp_capabilities_not_observed"
+      }
+    },
+    {
+      "stage": "agent_ready",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:readiness-observation"],
+      "failure": {
+        "category": "capability_unproven",
+        "detailCode": "agent_readiness_not_observed"
+      }
+    },
+    {
+      "stage": "input_accepted",
+      "result": "verified",
+      "evidenceRefs": ["report:orca-smoke:input-transport"]
+    },
+    {
+      "stage": "task_acknowledged",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:acknowledgement"],
+      "failure": {
+        "category": "capability_unproven",
+        "detailCode": "task_ack_not_observed"
+      }
+    },
+    {
+      "stage": "executing",
+      "result": "unknown",
+      "evidenceRefs": ["report:orca-smoke:bounded-observation"],
+      "failure": {
+        "category": "external_outcome_unknown",
+        "detailCode": "execution_state_unknown"
+      }
+    },
+    {
+      "stage": "output_verified",
+      "result": "failed",
+      "evidenceRefs": ["report:orca-smoke:output-read"],
+      "failure": {
+        "category": "invalid_output",
+        "detailCode": "output_missing"
+      }
+    },
+    {
+      "stage": "completion_observed",
+      "result": "failed",
+      "evidenceRefs": ["report:orca-smoke:lifecycle-mail"],
+      "failure": {
+        "category": "external_outcome_unknown",
+        "detailCode": "worker_done_missing"
+      }
+    },
+    {
+      "stage": "dispatch_closed",
+      "result": "verified",
+      "evidenceRefs": ["report:orca-smoke:dispatch-terminal"]
+    },
+    {
+      "stage": "evidence_archived",
+      "result": "failed",
+      "evidenceRefs": ["report:orca-smoke:post-release-read"],
+      "failure": {
+        "category": "invalid_output",
+        "detailCode": "output_archive_missing"
+      }
+    },
+    {
+      "stage": "resource_released",
+      "result": "verified",
+      "evidenceRefs": ["report:orca-smoke:terminal-release"]
+    }
+  ],
+  "stop": {
+    "initiatedBy": "coordinator",
+    "terminal": true,
+    "reasonCode": "bounded_observation_ended"
+  },
+  "rootCause": {
+    "status": "unproven",
+    "owner": "unknown",
+    "code": "causal_chain_unproven"
+  },
+  "providerFailureConfirmed": false,
+  "evidencePolicy": {
+    "rawEvidence": "private_only",
+    "portableProjection": "sanitized",
+    "archiveResult": "failed"
+  },
+  "fallback": {
+    "selected": "fail_closed",
+    "reasonCodes": ["required_capability_unproven", "verified_output_absent"]
+  },
+  "authorityEffect": "none"
+}

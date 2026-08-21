@@ -306,6 +306,13 @@ approval token, or reusable external-effect authority.
 | `source:orca:worktree-inventory`        | runtime-observation | version-matched `orca worktree ps --json`                                                                                                             | observed 2026-08-13                           | worktree status and terminal drift       | Snapshot does not prove liveness, productivity, or task ownership. |
 | `source:github:protection`              | primary-external    | [Managing protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches) | official docs observed 2026-08-13             | plan availability                        | Plan/visibility may change.                                        |
 
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `author migration pre-review; independent GitHub operation, privacy, and architecture review pending`
+- Method: `owner/source correlation, mutable-provider-state limitation review, execution-context privacy review, and structural publication fitness`
+- Residual uncertainty: `provider observations are dated and must be reread before effects; this migration records no current provider acceptance or permission`
+
 ## Relationships
 
 - `knowledge:operation:github-organization-repository-collaboration`

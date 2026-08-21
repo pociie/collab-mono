@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "material-human-decision-profile/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "humanInvolvementProfiles": [
+    "human_required",
+    "human_if_unresolved",
+    "human_optional_review",
+    "automation_allowed",
+    "automation_prohibited"
+  ],
+  "purposeProfiles": [
+    {
+      "purpose": "review",
+      "rubricRef": "rubric:human-review/v1",
+      "affirmativeAuthorityRequired": false
+    },
+    {
+      "purpose": "approval",
+      "rubricRef": "rubric:human-approval/v1",
+      "affirmativeAuthorityRequired": true
+    },
+    {
+      "purpose": "acceptance",
+      "rubricRef": "rubric:human-acceptance/v1",
+      "affirmativeAuthorityRequired": true
+    },
+    {
+      "purpose": "acknowledgement",
+      "rubricRef": "rubric:human-acknowledgement/v1",
+      "affirmativeAuthorityRequired": false
+    },
+    {
+      "purpose": "consent",
+      "rubricRef": "rubric:human-consent/v1",
+      "affirmativeAuthorityRequired": true
+    },
+    {
+      "purpose": "selection",
+      "rubricRef": "rubric:human-selection/v1",
+      "affirmativeAuthorityRequired": true
+    },
+    {
+      "purpose": "exception",
+      "rubricRef": "rubric:human-exception/v1",
+      "affirmativeAuthorityRequired": true
+    }
+  ],
+  "mandatoryDecisionUsability": [
+    "comprehension",
+    "verification",
+    "counterevidence_visibility",
+    "reliance_calibration",
+    "workload",
+    "accessibility",
+    "correction_or_appeal"
+  ],
+  "conditionalDecisionUsability": ["independence", "reviewer_conflict_resolution"],
+  "trackedPayloadPolicy": "refs_and_digests_only"
+}

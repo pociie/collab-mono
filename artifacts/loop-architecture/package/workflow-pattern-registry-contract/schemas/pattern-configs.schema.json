@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pattern-configs.schema.json",
+  "$defs": {
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages", "terminalOutputRef", "stopPolicy"],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "terminalOutputRef": { "type": "string", "minLength": 1 },
+        "stopPolicy": { "const": "stop_at_first_invalid_stage" }
+      }
+    },
+    "fan_out_fan_in": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lanes", "aggregationRule", "concurrencyCap"],
+      "properties": {
+        "lanes": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "aggregationRule": {
+          "enum": ["all_required", "quorum", "veto_or_quorum", "owner_decision"]
+        },
+        "concurrencyCap": { "type": "integer", "minimum": 2, "maximum": 16 }
+      }
+    },
+    "expert_pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateCapabilities",
+        "selectedCapability",
+        "selectedRouteReasonRef",
+        "rejectedCandidateReasons",
+        "fallbackPolicy"
+      ],
+      "properties": {
+        "candidateCapabilities": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "selectedCapability": { "type": "string", "minLength": 1 },
+        "selectedRouteReasonRef": { "type": "string", "minLength": 1 },
+        "rejectedCandidateReasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityRef", "reasonRef"],
+            "properties": {
+              "capabilityRef": { "type": "string", "minLength": 1 },
+              "reasonRef": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "fallbackPolicy": { "enum": ["require_context", "route_to_owner", "stop"] }
+      }
+    },
+    "generator_validator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criteriaRef", "maxRevisions", "unchangedFingerprintPolicy"],
+      "properties": {
+        "criteriaRef": { "type": "string", "minLength": 1 },
+        "maxRevisions": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "unchangedFingerprintPolicy": { "enum": ["replan", "hitl", "stop"] }
+      }
+    },
+    "supervisor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRuleRef",
+        "workerCap",
+        "taskCap",
+        "interruptionPolicy",
+        "frozenTaskSetRef",
+        "discoveredTaskRefs",
+        "aggregationOwnerRef"
+      ],
+      "properties": {
+        "assignmentRuleRef": { "type": "string", "minLength": 1 },
+        "workerCap": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "taskCap": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "interruptionPolicy": { "const": "freeze_dynamic_task_set" },
+        "frozenTaskSetRef": { "type": "string", "minLength": 1 },
+        "discoveredTaskRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "aggregationOwnerRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "hierarchical_delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxDepth", "maxChildren", "localSynthesisRequired", "escalationPolicyRef"],
+      "properties": {
+        "maxDepth": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "maxChildren": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "localSynthesisRequired": { "const": true },
+        "escalationPolicyRef": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

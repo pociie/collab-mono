@@ -419,6 +419,55 @@ def check_execution(
     if usage.get("costMinor") is not None and (not usage.get("pricingRef") or not usage.get("currency")):
         add(findings, f"{prefix} attributed cost requires pricingRef and currency")
 
+    research = execution.get("researchProvenance")
+    if research is not None:
+        if not isinstance(research, dict):
+            add(findings, f"{prefix}.researchProvenance must be an object")
+        else:
+            ref_fields = (
+                "researchPacketRef",
+                "workApplicationRef",
+                "workflowProjectionRef",
+                "workflowCandidateRef",
+            )
+            digest_fields = (
+                "researchPacketDigest",
+                "workApplicationDigest",
+                "workflowProjectionDigest",
+                "workflowCandidateDigest",
+            )
+            for field in ref_fields:
+                if not isinstance(research.get(field), str) or not research.get(field):
+                    add(findings, f"{prefix}.researchProvenance.{field} is required")
+            for field in digest_fields:
+                if not isinstance(research.get(field), str) or not re.fullmatch(
+                    r"sha256:[a-f0-9]{64}", research.get(field, "")
+                ):
+                    add(
+                        findings,
+                        f"{prefix}.researchProvenance.{field} must be a canonical SHA-256 digest",
+                    )
+            research_join = research.get("researchJoin")
+            check_join(findings, index, "researchProvenance.researchJoin", research_join)
+            research_join_object = research_join if isinstance(research_join, dict) else {}
+            evidence_refs = set(selection.get("evidenceRefs", []))
+            required_evidence = {
+                research.get("researchPacketRef"),
+                research.get("workApplicationRef"),
+                research.get("workflowProjectionRef"),
+            }
+            missing_evidence = {ref for ref in required_evidence if ref and ref not in evidence_refs}
+            if missing_evidence:
+                add(
+                    findings,
+                    f"{prefix}.selection.evidenceRefs missing research provenance refs: {sorted(missing_evidence)}",
+                )
+            if (
+                states.get("outcome") == "accepted"
+                and research_join_object.get("status") != "exact"
+            ):
+                add(findings, f"{prefix} accepted research-derived outcome requires exact research join")
+
     if execution.get("allocationPolicy") not in {"root_total", "exclusive_assignment"}:
         add(findings, f"{prefix}.allocationPolicy is invalid")
     if execution.get("authorityEffect") != "none":
