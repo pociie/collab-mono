@@ -280,22 +280,22 @@ and which artifacts the coordinator produced directly.
 
 ## Anti-Patterns
 
-| Finding                             | Response                                                                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| `pattern_without_execution_surface` | Select and record an execution surface before claiming the pattern ran.                       |
-| `provenance_missing`                | Keep the role incomplete or coordinator-executed until provenance is recorded.                |
-| `subagent_output_not_materialized`  | Write the output into the required artifact before fan-in uses it as completion evidence.     |
-| `worker_done_without_artifact`      | Treat worker completion as supporting evidence only; require the output artifact.             |
-| `execution_matrix_missing`          | Add a fan-in execution matrix before completion.                                              |
-| `local_work_claimed_as_parallel`    | Mark the role `coordinator_executed` instead of independent or parallel completion.           |
-| `duplicated_provenance_views`       | Consolidate repeated lifecycle facts into a canonical ledger and reference or generate views. |
-| `late_provenance_contract_change`   | Stop retrofitting fields; freeze the contract before dispatch or migrate explicitly.          |
-| `systemic_completion_retry`         | Switch to the predefined fallback after a bounded capability retry.                           |
-| `worker_completion_releases_claim`  | Materialize and validate output, then record an explicit coordinator release or transfer.     |
-| `peer_reference_used_as_ownership`  | Keep the peer artifact read-only until a recorded ownership transfer is accepted.             |
-| `input_transport_claimed_ready`     | Require task acknowledgement or equivalent attested startup evidence before execution-ready.  |
-| `transport_failure_as_blocker`      | Preserve execution outcome and record delivery/lifecycle failure on its own axis.             |
-| `acceptance_claimed_as_publication` | Keep phase acceptance separate from publication, integration, and session close.              |
+| Finding                             | Response                                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pattern_without_execution_surface` | Select and record an execution surface before claiming the pattern ran.                                  |
+| `provenance_missing`                | Keep the role incomplete or coordinator-executed until provenance is recorded.                           |
+| `subagent_output_not_materialized`  | Write the output into the required artifact before result reconciliation uses it as completion evidence. |
+| `worker_done_without_artifact`      | Treat worker completion as supporting evidence only; require the output artifact.                        |
+| `execution_matrix_missing`          | Add a fan-in execution matrix before completion.                                                         |
+| `local_work_claimed_as_parallel`    | Mark the role `coordinator_executed` instead of independent or parallel completion.                      |
+| `duplicated_provenance_views`       | Consolidate repeated lifecycle facts into a canonical ledger and reference or generate views.            |
+| `late_provenance_contract_change`   | Stop retrofitting fields; freeze the contract before dispatch or migrate explicitly.                     |
+| `systemic_completion_retry`         | Switch to the predefined fallback after a bounded capability retry.                                      |
+| `worker_completion_releases_claim`  | Materialize and validate output, then record an explicit coordinator release or transfer.                |
+| `peer_reference_used_as_ownership`  | Keep the peer artifact read-only until a recorded ownership transfer is accepted.                        |
+| `input_transport_claimed_ready`     | Require task acknowledgement or equivalent attested startup evidence before execution-ready.             |
+| `transport_failure_as_blocker`      | Preserve execution outcome and record delivery/lifecycle failure on its own axis.                        |
+| `acceptance_claimed_as_publication` | Keep phase acceptance separate from publication, integration, and session close.                         |
 
 ## Relationship To Other Loop Documents
 

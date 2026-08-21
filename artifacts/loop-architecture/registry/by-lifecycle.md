@@ -1,0 +1,146 @@
+# Loop Architecture By Lifecycle
+
+> Generated projection. Lifecycle metadata is report-only until accepted by its owner.
+
+## `candidate` (11)
+
+- [Loop Documentation Information-Architecture Review](../evidence/documentation-progressive-disclosure/architecture-review.md) — `review_evidence`, `history_or_explicit_review`
+- [Loop Documentation Progressive-Disclosure Improvement Plan](../evidence/documentation-progressive-disclosure/improvement-plan.md) — `candidate_plan`, `history_or_explicit_review`
+- [Architecture Domain Research Contract](../package/architecture-domain-research-contract/README.md) — `contract_entry`, `owner_contract`
+- [Architecture Domain Quality Improvement Plan](../package/architecture-domain-research-contract/references/architecture-domain-quality-improvement-plan.md) — `candidate_plan`, `history_or_explicit_review`
+- [Architecture Domain Quality Review](../package/architecture-domain-research-contract/references/architecture-domain-quality-review.md) — `review_evidence`, `history_or_explicit_review`
+- [Artifact Architecture Domain Research Candidate Reference](../package/architecture-domain-research-contract/references/current-artifact-architecture-domain-research.md) — `research_reference`, `history_or_explicit_review`
+- [Documentation Surface Contract](../package/documentation-surface-contract/README.md) — `contract_entry`, `owner_contract`
+- [Generated Intent View](./by-intent.md) — `generated_navigation`, `overview`
+- [Generated Lifecycle View](./by-lifecycle.md) — `generated_navigation`, `overview`
+- [Generated Workflow Pattern View](./by-pattern.md) — `generated_navigation`, `overview`
+- [Generated Loop Intent Router](./start-here.md) — `generated_navigation`, `routing`, default context
+
+## `draft` (0)
+
+- None declared.
+
+## `operating` (110)
+
+- [design-editor-governance-structure.md](../../agent-loop/design/design-editor/design-editor-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [visual-parity-remediation-governance-structure.md](../../agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [plan-execution-readiness-governance-structure.md](../../agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [evidence-validation-reuse-governance-structure.md](../../agent-loop/evidence-validation-reuse/evidence-validation-reuse-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [active-work-change-impact-governance-structure.md](../../agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [agent-review-governance-structure.md](../../agent-loop/operation/agent-review/agent-review-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [execution-supervision-governance-structure.md](../../agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [github-issue-planning-governance-structure.md](../../agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [issue-worktree-orchestration-governance-structure.md](../../agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [post-completion-reconciliation-governance-structure.md](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [reasoning-evidence-retention-governance-structure.md](../../agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [session-handoff-resume-governance-structure.md](../../agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [session-slice-delivery-governance-structure.md](../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [shared-worktree-coordination-governance-structure.md](../../agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [workflow-pattern-execution-governance-structure.md](../../agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [agent-operation-governance-structure.md](../../agents/agent-operation/agent-operation-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [assurance-agent-governance-structure.md](../../agents/assurance/assurance-agent-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [engineering-loop-governance-structure.md](../../agents/engineering/engineering-loop-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [project-structure-governance-structure.md](../../agents/project-structure/project-structure-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [refactor-loop-governance-structure.md](../../agents/refactor/refactor-loop-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [work-area-agent-governance-structure.md](../../agents/work-area/work-area-agent-governance-structure.md) — `agent_package_entry`, `owner_contract`
+- [Artifact Knowledge Repository](../../knowledge/README.md) — `knowledge_entry`, `owner_contract`
+- [Agent Composition Governance](../core/agent-composition-governance.md) — `normative_governance`, `owner_contract`
+- [Agent Configuration Governance](../core/agent-configuration-governance.md) — `normative_governance`, `owner_contract`
+- [Agent Knowledge-role Governance](../core/agent-knowledge-role-governance.md) — `normative_governance`, `owner_contract`
+- [Agent And Loop Extraction Governance](../core/agent-loop-extraction-governance.md) — `normative_governance`, `owner_contract`
+- [AI Execution Governance](../core/ai-execution-governance.md) — `normative_governance`, `owner_contract`
+- [AI Execution Mode Operation Governance](../core/ai-execution-mode-operation-governance.md) — `normative_governance`, `owner_contract`
+- [Branch Operation Governance](../core/branch-operation-governance.md) — `normative_governance`, `owner_contract`
+- [Distributed Work Coordination Governance](../core/distributed-work-coordination-governance.md) — `normative_governance`, `owner_contract`
+- [Execution Provenance Governance](../core/execution-provenance-governance.md) — `normative_governance`, `owner_contract`
+- [GitHub Work Item Governance](../core/github-work-item-governance.md) — `normative_governance`, `owner_contract`
+- [Governance Fitness Management](../core/governance-fitness-management.md) — `normative_governance`, `owner_contract`
+- [Knowledge Contextualization Governance](../core/knowledge-contextualization-governance.md) — `normative_governance`, `owner_contract`
+- [Knowledge Governance](../core/knowledge-governance.md) — `normative_governance`, `owner_contract`
+- [Loop Composition Guide](../core/loop-composition-guide.md) — `normative_governance`, `owner_contract`
+- [Loop Execution Guardrails](../core/loop-execution-guardrails.md) — `normative_governance`, `owner_contract`
+- [Loop Governance](../core/loop-governance.md) — `normative_governance`, `owner_contract`
+- [Model Cost Routing Governance](../core/model-cost-routing-governance.md) — `normative_governance`, `owner_contract`
+- [Operational Observability And Improvement Governance](../core/operational-observability-governance.md) — `normative_governance`, `owner_contract`
+- [Phase Acceptance Gate Governance](../core/phase-acceptance-gate-governance.md) — `normative_governance`, `owner_contract`
+- [Plan Execution Efficiency Governance](../core/plan-execution-efficiency-governance.md) — `normative_governance`, `owner_contract`
+- [Pre-Route Workflow Resolution](../core/pre-route-workflow-resolution.md) — `normative_governance`, `owner_contract`
+- [Runtime Artifact Governance](../core/runtime-artifact-governance.md) — `normative_governance`, `owner_contract`
+- [Runtime Work Session Governance](../core/runtime-work-session-governance.md) — `normative_governance`, `owner_contract`
+- [Semantic Contribution Integration Governance](../core/semantic-contribution-integration-governance.md) — `normative_governance`, `owner_contract`
+- [Shared Document Publication Governance](../core/shared-document-publication-governance.md) — `normative_governance`, `owner_contract`
+- [Slice Delivery And Observability Governance](../core/slice-delivery-observability-governance.md) — `normative_governance`, `owner_contract`
+- [Source Control Governance](../core/source-control-governance.md) — `normative_governance`, `owner_contract`
+- [Tool Integration Governance](../core/tool-integration-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Ubiquitous Language Governance](../core/ubiquitous-language-governance.md) — `normative_governance`, `owner_contract`
+- [Workflow, Loop, And Agent Responsibility Governance](../core/workflow-loop-agent-responsibility-governance.md) — `normative_governance`, `owner_contract`
+- [Workspace Memory Operation Governance](../core/workspace-memory-operation-governance.md) — `normative_governance`, `owner_contract`
+- [Worktree Lifecycle Governance](../core/worktree-lifecycle-governance.md) — `normative_governance`, `owner_contract`
+- [Loop Lifecycle](../lifecycle/loop-lifecycle.md) — `normative_governance`, `owner_contract`
+- [Source-Managed Agent Capability Package](../package/agent-capability-package/README.md) — `contract_entry`, `owner_contract`
+- [Agent Composition Binding Contract](../package/agent-composition-binding-contract.md) — `contract_entry`, `owner_contract`
+- [Agent Responsibility Catalog](../package/agent-responsibility-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [Agent Review Architecture Contract](../package/agent-review-architecture-contract/README.md) — `contract_entry`, `owner_contract`
+- [Agent Role Profile Contract](../package/agent-role-profile-contract.md) — `contract_entry`, `owner_contract`
+- [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md) — `contract_entry`, `owner_contract`
+- [AI Execution Mode Catalog](../package/ai-execution-mode-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [AI Execution Mode Operation Catalog](../package/ai-execution-mode-operation-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [AI Execution Mode Transition Contract](../package/ai-execution-mode-transition-contract/README.md) — `contract_entry`, `owner_contract`
+- [AI Execution Routing Policy Catalog](../package/ai-execution-routing-policy-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [Assurance Agent Authority Contract](../package/assurance-agent-authority-contract/README.md) — `contract_entry`, `owner_contract`
+- [Assurance Authority Transition Contract](../package/assurance-authority-transition-contract/README.md) — `contract_entry`, `owner_contract`
+- [Assurance And Control Transition Contract](../package/assurance-control-transition-contract/README.md) — `contract_entry`, `owner_contract`
+- [Context Documentation Governance](../package/context-documentation-governance.md) — `contract_entry`, `owner_contract`
+- [Dynamic Agent Composition Contract](../package/dynamic-agent-composition-contract/README.md) — `contract_entry`, `owner_contract`
+- [Dynamic Loop Composition Contract](../package/dynamic-loop-composition-contract/README.md) — `contract_entry`, `owner_contract`
+- [GitHub Issue Work Item Contract](../package/github-work-item-contract/README.md) — `contract_entry`, `owner_contract`
+- [harness-engineering-governance-structure.md](../package/harness-engineering/harness-engineering-governance-structure.md) — `contract_entry`, `owner_contract`
+- [README.md](../package/harness-phase-contract/README.md) — `contract_entry`, `owner_contract`
+- [Instruction Execution Admission Contract](../package/instruction-execution-admission-contract/README.md) — `contract_entry`, `owner_contract`
+- [Knowledge Context Contract](../package/knowledge-context-contract/README.md) — `contract_entry`, `owner_contract`
+- [Lifecycle Ledger Reconciliation Contract](../package/lifecycle-ledger-reconciliation-contract.md) — `contract_entry`, `owner_contract`
+- [Loop Context Contract](../package/loop-context-contract.md) — `contract_entry`, `owner_contract`
+- [Loop Fitness Checks](../package/loop-fitness-checks.md) — `contract_entry`, `owner_contract`
+- [Loop Package Standard](../package/loop-package-standard.md) — `contract_entry`, `owner_contract`
+- [Loop Phase Workflow Candidate](../package/loop-phase-workflow-candidate.md) — `contract_entry`, `owner_contract`
+- [Model Execution Cost Policy Contract](../package/model-execution-cost-policy-contract.md) — `contract_entry`, `owner_contract`
+- [Model Execution Policy Catalog](../package/model-execution-policy-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [OpenAI GPT-5.6 Provider Catalog](../package/openai-gpt-5-6-provider-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [README.md](../package/operation-modeling-framework-contract/README.md) — `contract_entry`, `owner_contract`
+- [Operational Observability Contract](../package/operational-observability-contract/README.md) — `contract_entry`, `owner_contract`
+- [Prompt Engineering Contract](../package/prompt-engineering-contract/README.md) — `contract_entry`, `owner_contract`
+- [Reasoning Evidence Retention Contract](../package/reasoning-evidence-retention-contract.md) — `contract_entry`, `owner_contract`
+- [README.md](../package/reviewer-competence-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
+- [Runtime Artifact Bundle Contract](../package/runtime-artifact-bundle-contract/README.md) — `contract_entry`, `owner_contract`
+- [Runtime Capability Catalog](../package/runtime-capability-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [Runtime Evidence Policy Catalog](../package/runtime-evidence-policy-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [Runtime Operation Convergence Contract](../package/runtime-operation-convergence-contract.md) — `contract_entry`, `owner_contract`
+- [Semantic Contribution Reconciliation Contract](../package/semantic-contribution-reconciliation/README.md) — `contract_entry`, `owner_contract`
+- [Session Handoff And Resume Contract](../package/session-handoff-resume-contract.md) — `contract_entry`, `owner_contract`
+- [Six-Mode Offline Evaluation Contract](../package/six-mode-offline-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
+- [Team Work Admission Contract](../package/team-work-admission-contract/README.md) — `contract_entry`, `owner_contract`
+- [Tool Adapter And Procedural Extension Contract](../package/tool-adapter-contract/README.md) — `contract_entry`, `owner_contract`
+- [Work Coordination Graph Contract](../package/work-coordination-graph-contract.md) — `contract_entry`, `owner_contract`
+- [Work Coordination Promotion Readiness Contract](../package/work-coordination-promotion-readiness-contract.md) — `contract_entry`, `owner_contract`
+- [Work Coordination Tool Boundary Contract](../package/work-coordination-tool-boundary-contract.md) — `contract_entry`, `owner_contract`
+- [Work Execution Binding Contract](../package/work-execution-binding-contract/README.md) — `contract_entry`, `owner_contract`
+- [Work History, Checkpoint, And Recovery Contract](../package/work-history-checkpoint-recovery-contract.md) — `contract_entry`, `owner_contract`
+- [Work Objective Change Contract](../package/work-objective-change-contract/README.md) — `contract_entry`, `owner_contract`
+- [Workflow Pattern Registry Contract](../package/workflow-pattern-registry-contract/README.md) — `contract_entry`, `owner_contract`
+- [Workspace Memory Operation Contract](../package/workspace-memory-operation-contract/README.md) — `contract_entry`, `owner_contract`
+- [Worktree Lifecycle And Recovery Contract](../package/worktree-lifecycle-recovery-contract.md) — `contract_entry`, `owner_contract`
+- [Loop Architecture Start Here](../README.md) — `navigation_entry`, `routing`, default context
+- [Loop Artifact Compatibility Index](./loop-artifact-index.md) — `navigation_entry`, `implementation_detail`
+
+## `hardening` (0)
+
+- None declared.
+
+## `superseded` (0)
+
+- None declared.
+
+## `retired` (0)
+
+- None declared.

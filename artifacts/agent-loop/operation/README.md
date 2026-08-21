@@ -24,6 +24,7 @@ ownership, source-control approval, or runtime adapters.
 | [engineering-gate](./engineering-gate/engineering-gate-governance-structure.md)                                           | Bind and evaluate workflow, resource, effect, HITL, wave, and postcondition gate sets while keeping evaluation, authority, activation, and reconciliation distinct.                                        |
 | [engineering-calibration](./engineering-calibration/engineering-calibration-governance-structure.md)                      | Compose collection-readiness curation, content-free custody verification, human authorization, canonical run validation, freeze, and existing assurance handoffs without observation or authority effects. |
 | [successor-activation](./successor-activation/successor-activation-governance-structure.md)                               | Distinguish generic continuation from explicit outcomes, compose reusable persona/collection/review/delivery actors, and produce one bounded successor handoff without implicit effects.                   |
+| [workflow-pattern-execution](./workflow-pattern-execution/workflow-pattern-execution-governance-structure.md)             | Operate an already accepted canonical agent workflow pattern through bounded activation, waves, handoffs, lossless synthesis, recovery, validation evidence, delivery handoff, and resource settlement.  |
 
 ## Relationship To Common Loop Architecture
 

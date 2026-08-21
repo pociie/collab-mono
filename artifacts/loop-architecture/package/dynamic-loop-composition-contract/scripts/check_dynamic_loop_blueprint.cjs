@@ -10,6 +10,23 @@ const PACKAGE = path.resolve(__dirname, '..');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/dynamic-loop-blueprint.schema.json'), 'utf8'),
 );
+const ALIAS_SCHEMA = JSON.parse(
+  fs.readFileSync(path.join(PACKAGE, 'schemas/pattern-alias-resolution.schema.json'), 'utf8'),
+);
+const ALIASES = JSON.parse(
+  fs.readFileSync(path.join(PACKAGE, 'vocabularies/pattern-alias-resolution.json'), 'utf8'),
+);
+const KERNELS = JSON.parse(
+  fs.readFileSync(
+    path.resolve(
+      PACKAGE,
+      '../workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json',
+    ),
+    'utf8',
+  ),
+);
+const TRUSTED_KERNEL_REGISTRY_REF =
+  'artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json';
 const INSTRUCTION_LAYERS = [
   'framework_boundary',
   'reusable_loop',
@@ -53,6 +70,97 @@ function schemaFindings(blueprint) {
       error.instancePath ? `$${error.instancePath.replaceAll('/', '.')}` : '$',
     ),
   );
+}
+
+function resolvePatternStack(patternStack, aliases = ALIASES, kernels = KERNELS) {
+  const canonical = new Set((kernels.kernels || []).map(item => item.kernelId));
+  const aliasMap = new Map((aliases.aliases || []).map(item => [item.legacyAlias, item]));
+  return (patternStack || []).map(sourceId => {
+    if (canonical.has(sourceId)) {
+      return { sourceId, kernelId: sourceId, compositionModifiers: [], resolution: 'canonical' };
+    }
+    const alias = aliasMap.get(sourceId);
+    return alias
+      ? {
+          sourceId,
+          kernelId: alias.kernelId,
+          compositionModifiers: alias.compositionModifiers,
+          resolution: 'legacy_alias',
+        }
+      : { sourceId, kernelId: null, compositionModifiers: [], resolution: 'unresolved' };
+  });
+}
+
+function patternResolutionFindings(
+  blueprint,
+  aliases = ALIASES,
+  kernels = KERNELS,
+  schema = SCHEMA,
+) {
+  const findings = [];
+  const validateAliases = new Ajv2020({ allErrors: true, strict: false }).compile(ALIAS_SCHEMA);
+  if (!validateAliases(aliases)) {
+    findings.push(
+      issue(
+        'pattern_alias_registry_schema',
+        'pattern alias registry must validate',
+        '$.patternStack',
+      ),
+    );
+  }
+  if (aliases.kernelRegistryRef !== TRUSTED_KERNEL_REGISTRY_REF)
+    findings.push(
+      issue(
+        'untrusted_pattern_alias_kernel_registry_ref',
+        'compatibility aliases must resolve only through the pinned canonical kernel registry',
+        '$.kernelRegistryRef',
+      ),
+    );
+  const kernelIds = new Set((kernels.kernels || []).map(item => item.kernelId));
+  const schemaPatternIds = new Set(schema.properties.patternStack.items.enum || []);
+  const registryAliases = new Set((aliases.aliases || []).map(item => item.legacyAlias));
+  const allowedPatternIds = new Set([...kernelIds, ...registryAliases]);
+  const duplicateAliases = aliases.aliases
+    .map(item => item.legacyAlias)
+    .filter((id, index, all) => all.indexOf(id) !== index);
+  if (duplicateAliases.length) {
+    findings.push(issue('duplicate_pattern_alias', duplicateAliases.join(', '), '$.patternStack'));
+  }
+  const schemaOnlyIds = [...schemaPatternIds].filter(id => !allowedPatternIds.has(id));
+  const registryOnlyIds = [...allowedPatternIds].filter(id => !schemaPatternIds.has(id));
+  if (schemaOnlyIds.length || registryOnlyIds.length) {
+    findings.push(
+      issue(
+        'pattern_alias_set_mismatch',
+        `schemaOnly=[${schemaOnlyIds.join(', ')}] registryOnly=[${registryOnlyIds.join(', ')}]`,
+        '$.patternStack',
+      ),
+    );
+  }
+  for (const alias of aliases.aliases) {
+    if (!kernelIds.has(alias.kernelId)) {
+      findings.push(
+        issue(
+          'pattern_alias_unknown_kernel',
+          `${alias.legacyAlias}->${alias.kernelId}`,
+          '$.patternStack',
+        ),
+      );
+    }
+  }
+  const unresolved = resolvePatternStack(blueprint.patternStack, aliases, kernels).filter(
+    item => item.resolution === 'unresolved',
+  );
+  if (unresolved.length) {
+    findings.push(
+      issue(
+        'untranslatable_pattern_stack',
+        unresolved.map(item => item.sourceId).join(', '),
+        '$.patternStack',
+      ),
+    );
+  }
+  return findings;
 }
 
 function phaseGraphFindings(phases) {
@@ -105,7 +213,7 @@ function phaseGraphFindings(phases) {
 }
 
 function semanticFindings(blueprint) {
-  const findings = [];
+  const findings = [...patternResolutionFindings(blueprint)];
   const considered = blueprint.reuseResolution?.consideredLoops || [];
   if (considered.some(loop => loop?.disposition === 'covered')) {
     findings.push(
@@ -291,4 +399,11 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { checkBlueprint, computedDigest, reportFor };
+module.exports = {
+  TRUSTED_KERNEL_REGISTRY_REF,
+  checkBlueprint,
+  computedDigest,
+  patternResolutionFindings,
+  reportFor,
+  resolvePatternStack,
+};

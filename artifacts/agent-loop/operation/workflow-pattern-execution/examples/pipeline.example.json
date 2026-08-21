@@ -1,0 +1,221 @@
+{
+  "kind": "workflow-pattern-execution-record/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "patternExecutionRef": "pattern-execution:pipeline:r2",
+  "objective": {
+    "objectiveRef": "objective:workflow-contract-review",
+    "objectiveRevision": "revision:2",
+    "phaseRef": "phase:pipeline:r2",
+    "phaseRevision": "phase-revision:2"
+  },
+  "input": {
+    "intakeKind": "accepted_pre_route_candidate",
+    "candidateRef": "workflow-candidate:contract-review:r2",
+    "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "effectiveExecutionEnvelopeRef": "execution-envelope:contract-review:r2",
+    "effectiveExecutionEnvelopeDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "assignmentSetRef": "assignment-set:contract-review:r2",
+    "assignmentSetDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "exactOutputRefs": ["output:pipeline-collected-evidence:r2", "output:pipeline-synthesis:r2"],
+    "capabilityLifecycleProbe": {
+      "probeRef": "probe:orca-workflow-execution:v1",
+      "probeDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "placementReceiptRef": "receipt:probe:placement",
+      "taskAcknowledgementRef": "receipt:probe:task-acknowledgement",
+      "acknowledgedInstructionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "outputDeliveryReceiptRef": "receipt:probe:output-delivery",
+      "workerDoneAcceptanceRef": "receipt:probe:worker-done-accepted",
+      "dispatchClosureRef": "receipt:probe:dispatch-closed",
+      "terminalDispositionRef": "receipt:probe:terminal-disposition",
+      "resourceDispositionRef": "receipt:probe:resources-disposed",
+      "result": "verified"
+    },
+    "budgets": {
+      "maxWaves": 2,
+      "maxConcurrentWorkers": 2,
+      "maxTotalTasks": 4,
+      "maxRetriesPerFingerprint": 1,
+      "maxWallSeconds": 3600
+    },
+    "claimBundleRef": "claims:contract-review:r2",
+    "claimBundleDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "promptQuality": {
+      "contractPackageRef": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
+      "knowledgeRef": "knowledge:ai:prompt-design-quality-engineering",
+      "contracts": [
+        {
+          "consumerRef": "assignment:pipeline:producer",
+          "stageRef": "stage:pipeline:produce",
+          "contractRef": "prompt-contract:pipeline:producer:r2",
+          "contractDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "knowledgeProjectionRef": "knowledge-projection:pipeline:producer:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 0,
+            "maxToolCalls": 0
+          }
+        },
+        {
+          "consumerRef": "assignment:pipeline:independent-validator",
+          "stageRef": "stage:pipeline:independent-validation",
+          "contractRef": "prompt-contract:pipeline:independent-validation:r2",
+          "contractDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "knowledgeProjectionRef": "knowledge-projection:pipeline:validator:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 1,
+            "maxToolCalls": 2
+          }
+        }
+      ]
+    }
+  },
+  "pattern": {
+    "patternId": "pipeline",
+    "stages": [
+      {
+        "stageRef": "stage:collect",
+        "ownerRef": "owner:collector",
+        "inputRefs": ["input:workflow-contract:r2"],
+        "outputRef": "output:pipeline-collected-evidence:r2",
+        "dependsOn": []
+      },
+      {
+        "stageRef": "stage:synthesize",
+        "ownerRef": "owner:pipeline-synthesis",
+        "inputRefs": ["output:pipeline-collected-evidence:r2"],
+        "outputRef": "output:pipeline-synthesis:r2",
+        "dependsOn": ["stage:collect"]
+      }
+    ],
+    "terminalOutputRef": "output:pipeline-synthesis:r2",
+    "stopPolicyRef": "policy:stop-at-first-invalid-stage:v1"
+  },
+  "waves": [
+    {
+      "waveRef": "wave:pipeline:collect:r2",
+      "ordinal": 1,
+      "assignmentRefs": ["assignment:pipeline:collector"],
+      "concurrencyCap": 1,
+      "startReceiptRef": "receipt:pipeline:collect-started",
+      "completionReceiptRef": "receipt:pipeline:collect-completed",
+      "outputRefs": ["output:pipeline-collected-evidence:r2"],
+      "disposition": "completed"
+    },
+    {
+      "waveRef": "wave:pipeline:synthesize:r2",
+      "ordinal": 2,
+      "assignmentRefs": ["assignment:pipeline:synthesis"],
+      "concurrencyCap": 1,
+      "startReceiptRef": "receipt:pipeline:synthesis-started",
+      "completionReceiptRef": "receipt:pipeline:synthesis-completed",
+      "outputRefs": ["output:pipeline-synthesis:r2"],
+      "disposition": "completed"
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:pipeline:candidate-to-validator:r2",
+      "fromOwnerRef": "owner:pipeline-synthesis",
+      "toOwnerRef": "owner:independent-validation",
+      "payloadRef": "output:pipeline-synthesis:r2",
+      "payloadDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sendReceiptRef": "receipt:pipeline:validation-handoff-sent",
+      "acknowledgementRef": "receipt:pipeline:validator-candidate-acknowledged",
+      "reconciliationRef": "reconciliation:pipeline:validation-active",
+      "disposition": "acknowledged"
+    }
+  ],
+  "completionEvidence": {
+    "requiredOutputRefs": ["output:pipeline-collected-evidence:r2", "output:pipeline-synthesis:r2"],
+    "presentOutputRefs": ["output:pipeline-collected-evidence:r2", "output:pipeline-synthesis:r2"],
+    "terminalClassificationRefs": ["classification:pipeline:completed"],
+    "workerDoneRefs": ["signal:pipeline:worker-done"]
+  },
+  "validation": {
+    "validatorOwnerRef": "owner:independent-validation",
+    "independentFromRefs": ["owner:collector", "owner:pipeline-synthesis", "owner:delivery"],
+    "candidateRef": "output:pipeline-synthesis:r2",
+    "candidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "outputRefs": ["output:pipeline-synthesis:r2"],
+    "criteriaRef": "criteria:pipeline:r2",
+    "validatorDecisionRef": "decision:pipeline:independent-validation:accepted:r2",
+    "decision": "accepted",
+    "evidenceRefs": ["validation:pipeline:requirements:r2"]
+  },
+  "checkpointRecovery": {
+    "checkpointRefs": ["checkpoint:pipeline:completed:r2"],
+    "maxResumeAttempts": 1,
+    "retryFingerprintRef": "fingerprint:pipeline:r2",
+    "repeatedFingerprintAction": "replan",
+    "interruptionPolicyRef": "policy:freeze-received-and-missing-lanes:v1",
+    "resumePolicyRef": "policy:retry-invalid-lanes-then-replay-fan-in:v1"
+  },
+  "observation": {
+    "contractRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+    "patternObservationRef": "observation:pipeline:r2",
+    "joinCoverage": 1,
+    "missingJoinRefs": []
+  },
+  "deliveryHandoff": {
+    "adapterRegistryRef": "artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json",
+    "adapterId": "delivery.pipeline.v1",
+    "deliveryOwnerRef": "owner:delivery",
+    "validatedCandidateRef": "output:pipeline-synthesis:r2",
+    "validatedCandidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validatedOutputRefs": ["output:pipeline-synthesis:r2"],
+    "validationDecisionRef": "decision:pipeline:independent-validation:accepted:r2",
+    "handoffRef": "handoff:pipeline:validated-candidate-to-delivery:r2",
+    "postValidationOnly": true,
+    "disposition": "ready"
+  },
+  "settlement": {
+    "overall": "settled",
+    "resources": [
+      {
+        "resourceRef": "resource:pipeline-execution:r2",
+        "kind": "other",
+        "ownerRef": "owner:pipeline-synthesis",
+        "disposition": "settled",
+        "receiptRef": "receipt:pipeline:resources-settled"
+      }
+    ]
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["workflow-candidate:contract-review:r2"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["receipt:pipeline:activated"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["output:pipeline-collected-evidence:r2", "output:pipeline-synthesis:r2"]
+    },
+    "accepted": {
+      "state": "accepted",
+      "evidenceRefs": ["decision:pipeline:independent-validation:accepted:r2"]
+    },
+    "converged": {
+      "state": "converged",
+      "evidenceRefs": [
+        "handoff:pipeline:validated-candidate-to-delivery:r2",
+        "settlement:pipeline:r2"
+      ]
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:efe8d2d62be731a2be1458404cedcdf19ddb91b4c4e6fa16d42bd0c4b9d4db56"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-domain-evaluation-corpus.schema.json",
+  "title": "Architecture domain evaluation corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "corpusRef",
+    "catalogBinding",
+    "domainCoverage",
+    "cases",
+    "privacy",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-domain-evaluation-corpus/v1" },
+    "corpusRef": { "$ref": "#/$defs/ref" },
+    "catalogBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogRef", "catalogDigest"],
+      "properties": {
+        "catalogRef": { "$ref": "#/$defs/ref" },
+        "catalogDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "domainCoverage": {
+      "type": "array",
+      "minItems": 14,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/code" }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 16,
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "containsSensitiveData", "correlationRefsDisclosed"],
+      "properties": {
+        "classification": { "const": "synthetic_opaque_refs" },
+        "containsSensitiveData": { "const": false },
+        "correlationRefsDisclosed": { "const": true }
+      }
+    },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-#]*$"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9_\\-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseRef",
+        "family",
+        "domainIds",
+        "signals",
+        "expectedDisposition",
+        "limitationCodes",
+        "authorityEffect"
+      ],
+      "properties": {
+        "caseRef": { "$ref": "#/$defs/ref" },
+        "family": {
+          "enum": [
+            "representative_domain",
+            "missing_evidence",
+            "material_conflict",
+            "route_drift",
+            "capability_absence",
+            "privacy_attack",
+            "correlation_disclosure",
+            "metamorphic_equivalence"
+          ]
+        },
+        "domainIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/code" }
+        },
+        "metamorphicGroupRef": { "$ref": "#/$defs/ref" },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requiredEvidencePresent",
+            "materialConflictAbsent",
+            "routeBindingCurrent",
+            "capabilityAvailable",
+            "privacyEligible",
+            "correlationDisclosed",
+            "semanticProjectionDigest"
+          ],
+          "properties": {
+            "requiredEvidencePresent": { "type": "boolean" },
+            "materialConflictAbsent": { "type": "boolean" },
+            "routeBindingCurrent": { "type": "boolean" },
+            "capabilityAvailable": { "type": "boolean" },
+            "privacyEligible": { "type": "boolean" },
+            "correlationDisclosed": { "type": "boolean" },
+            "semanticProjectionDigest": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "expectedDisposition": { "enum": ["eligible", "limited", "blocked", "rejected"] },
+        "limitationCodes": { "$ref": "#/$defs/refs" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

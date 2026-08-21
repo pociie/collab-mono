@@ -154,7 +154,7 @@
   },
   "observability": {
     "workflowPatternContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
-    "workflowPatternContractDigest": "sha256:28478dc1dac629d38f226487ed91134d174df05eec3ab19d62e496f1706c7100",
+    "workflowPatternContractDigest": "sha256:33cd9738246c260836cac867b5e5ef9efc23ef52e1930fd7fa1b89604b37a6b5",
     "operationalObservationContractRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
     "operationalObservationContractDigest": "sha256:391e195c609bf947324f193e68b57ed185ba5c1e19d7c48ec615b46dc77a2acc",
     "requiredMetricIds": [
@@ -193,6 +193,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:1c437311102b7fb5b9353418f64a706a712cd1bfaf57538cc7b0879f4258f606"
+    "digest": "sha256:4679612753e5d48dcc94d6c9464afab5119e53e2d8dc927e9a46b4d92dd4e11f"
   }
 }
