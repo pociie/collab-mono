@@ -10,12 +10,23 @@
     "status",
     "authorityEffect",
     "objective",
+    "sourceSnapshots",
     "measurement",
     "inventory",
+    "admissionSource",
+    "inventoryComparison",
+    "coverageDimensions",
+    "materialRuleCandidates",
+    "completionInventories",
+    "requirementCoverage",
     "documentation",
     "domainModel",
     "implementationSignals",
     "checkerObservations",
+    "checkerFindingPackets",
+    "coverageMatrices",
+    "compatibilityRelations",
+    "optimizationDimensions",
     "operationReconciliation",
     "guardrails",
     "limitations",
@@ -27,8 +38,18 @@
     "status": { "const": "report_only" },
     "authorityEffect": { "const": "none" },
     "objective": { "$ref": "#/$defs/objective" },
+    "sourceSnapshots": { "$ref": "#/$defs/sourceSnapshots" },
     "measurement": { "$ref": "#/$defs/measurement" },
     "inventory": { "$ref": "#/$defs/inventory" },
+    "admissionSource": { "$ref": "#/$defs/admissionSource" },
+    "inventoryComparison": { "$ref": "#/$defs/inventoryComparison" },
+    "coverageDimensions": { "$ref": "#/$defs/coverageDimensions" },
+    "materialRuleCandidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/materialRuleCandidate" }
+    },
+    "completionInventories": { "$ref": "#/$defs/completionInventories" },
+    "requirementCoverage": { "$ref": "#/$defs/requirementCoverage" },
     "documentation": { "$ref": "#/$defs/documentation" },
     "domainModel": { "$ref": "#/$defs/domainModel" },
     "implementationSignals": { "$ref": "#/$defs/implementationSignals" },
@@ -36,6 +57,22 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/checkerObservation" }
+    },
+    "checkerFindingPackets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/checkerFindingPacket" }
+    },
+    "coverageMatrices": { "$ref": "#/$defs/coverageMatrices" },
+    "compatibilityRelations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/compatibilityRelation" }
+    },
+    "optimizationDimensions": {
+      "type": "array",
+      "minItems": 15,
+      "items": { "$ref": "#/$defs/optimizationDimension" }
     },
     "operationReconciliation": { "$ref": "#/$defs/operationReconciliation" },
     "guardrails": {
@@ -49,7 +86,7 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/nonEmpty" }
     },
-    "disposition": { "enum": ["baseline_available", "unavailable"] }
+    "disposition": { "enum": ["baseline_collected", "baseline_available", "unavailable"] }
   },
   "$defs": {
     "nonEmpty": { "type": "string", "minLength": 1 },
@@ -86,10 +123,60 @@
         "dirtyManifestDigest": { "$ref": "#/$defs/sha256" }
       }
     },
+    "sourceSnapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["committed", "dirtyOverlay"],
+      "properties": {
+        "committed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["head", "tree", "fileCount", "fileSetDigest", "contentManifestDigest"],
+          "properties": {
+            "head": { "$ref": "#/$defs/gitSha" },
+            "tree": { "$ref": "#/$defs/gitSha" },
+            "fileCount": { "$ref": "#/$defs/count" },
+            "fileSetDigest": { "$ref": "#/$defs/sha256" },
+            "contentManifestDigest": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "dirtyOverlay": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "pathCount",
+            "paths",
+            "manifestDigest",
+            "loopFileCount",
+            "loopFileSetDigest",
+            "loopContentManifestDigest"
+          ],
+          "properties": {
+            "status": { "enum": ["clean", "dirty"] },
+            "pathCount": { "$ref": "#/$defs/count" },
+            "paths": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+            "manifestDigest": { "$ref": "#/$defs/sha256" },
+            "loopFileCount": { "$ref": "#/$defs/count" },
+            "loopFileSetDigest": { "$ref": "#/$defs/sha256" },
+            "loopContentManifestDigest": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      }
+    },
     "measurement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["capturedAt", "condition", "environmentRef", "commandRefs"],
+      "required": [
+        "capturedAt",
+        "condition",
+        "environmentRef",
+        "commandRefs",
+        "comparisonStatus",
+        "requiredConditions",
+        "requiredTargets",
+        "toolRevisions"
+      ],
       "properties": {
         "capturedAt": { "type": "string", "format": "date-time" },
         "condition": { "enum": ["cold", "warm", "mixed"] },
@@ -99,6 +186,42 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/ref" }
+        },
+        "comparisonStatus": { "enum": ["pending", "complete", "unavailable"] },
+        "requiredConditions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["cold", "warm"] }
+        },
+        "requiredTargets": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["committed", "overlay"] }
+        },
+        "toolRevisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/toolRevision" }
+        }
+      }
+    },
+    "toolRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "revision", "evidenceRef", "limitation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "enum": ["observed", "unavailable", "conflicting"] },
+        "revision": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "limitation": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
         }
       }
     },
@@ -153,6 +276,287 @@
         "scriptFiles": { "$ref": "#/$defs/count" },
         "markdownFiles": { "$ref": "#/$defs/count" },
         "jsonFiles": { "$ref": "#/$defs/count" }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "reason"],
+      "properties": {
+        "path": { "$ref": "#/$defs/ref" },
+        "reason": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "admissionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "admissionStatus",
+        "policyId",
+        "purpose",
+        "semanticOwner",
+        "stateClass",
+        "lifecycle",
+        "authority",
+        "privacyRetention",
+        "canonicalRoot",
+        "indexRegistryDisposition",
+        "limitation"
+      ],
+      "properties": {
+        "path": { "$ref": "#/$defs/ref" },
+        "admissionStatus": { "enum": ["admitted", "excluded", "unavailable"] },
+        "policyId": {
+          "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "purpose": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "semanticOwner": { "$ref": "#/$defs/nonEmpty" },
+        "stateClass": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "lifecycle": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "authority": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "privacyRetention": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "canonicalRoot": {
+          "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "indexRegistryDisposition": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        },
+        "limitation": {
+          "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }]
+        }
+      }
+    },
+    "admissionSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceRef",
+        "sourceDigest",
+        "policyVersion",
+        "recordCount",
+        "recordSetDigest",
+        "records"
+      ],
+      "properties": {
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "sourceDigest": { "$ref": "#/$defs/sha256" },
+        "policyVersion": { "type": "integer", "minimum": 1 },
+        "recordCount": { "$ref": "#/$defs/count" },
+        "recordSetDigest": { "$ref": "#/$defs/sha256" },
+        "records": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/admissionRecord" }
+        }
+      }
+    },
+    "materialRuleCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateId",
+        "declaredId",
+        "ruleKind",
+        "sourceLocation",
+        "sourceRef",
+        "currentDomain",
+        "semanticOwner",
+        "secondaryDomains",
+        "providedContracts",
+        "consumedContracts",
+        "translationOwner",
+        "runtimeConsumers",
+        "deliveryPaths",
+        "enforcement"
+      ],
+      "properties": {
+        "candidateId": { "type": "string", "pattern": "^material-rule:[a-f0-9]{16}$" },
+        "declaredId": { "$ref": "#/$defs/nonEmpty" },
+        "ruleKind": {
+          "enum": [
+            "ruleId",
+            "responsibilityId",
+            "constraintId",
+            "findingId",
+            "policyId",
+            "requirementId",
+            "decisionId",
+            "criterionId",
+            "contractId",
+            "phaseId",
+            "patternId"
+          ]
+        },
+        "sourceLocation": { "$ref": "#/$defs/ref" },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "currentDomain": { "$ref": "#/$defs/matrixObservation" },
+        "semanticOwner": { "$ref": "#/$defs/matrixObservation" },
+        "secondaryDomains": { "$ref": "#/$defs/matrixObservation" },
+        "providedContracts": { "$ref": "#/$defs/matrixObservation" },
+        "consumedContracts": { "$ref": "#/$defs/matrixObservation" },
+        "translationOwner": { "$ref": "#/$defs/matrixObservation" },
+        "runtimeConsumers": { "$ref": "#/$defs/matrixObservation" },
+        "deliveryPaths": { "$ref": "#/$defs/matrixObservation" },
+        "enforcement": { "$ref": "#/$defs/matrixObservation" }
+      }
+    },
+    "completionInventoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "subjectRef", "status", "evidenceRefs", "digest", "limitation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["observed", "excluded", "gap", "limited", "unavailable"] },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "digest": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
+      }
+    },
+    "completionInventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inventoryId", "snapshot", "status", "sourceRefs", "entries", "limitation"],
+      "properties": {
+        "inventoryId": { "$ref": "#/$defs/nonEmpty" },
+        "snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["head", "tree", "sourceSetDigest"],
+          "properties": {
+            "head": { "$ref": "#/$defs/gitSha" },
+            "tree": { "$ref": "#/$defs/gitSha" },
+            "sourceSetDigest": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "status": { "enum": ["complete", "partial", "unavailable"] },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/completionInventoryEntry" }
+        },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
+      }
+    },
+    "completionInventories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportTopicIndex",
+        "standaloneReportExceptions",
+        "reviewSubjectResultGaps",
+        "providerCapabilityProbes",
+        "requiredJoinEdges",
+        "preContractHistory"
+      ],
+      "properties": {
+        "reportTopicIndex": { "$ref": "#/$defs/completionInventory" },
+        "standaloneReportExceptions": { "$ref": "#/$defs/completionInventory" },
+        "reviewSubjectResultGaps": { "$ref": "#/$defs/completionInventory" },
+        "providerCapabilityProbes": { "$ref": "#/$defs/completionInventory" },
+        "requiredJoinEdges": { "$ref": "#/$defs/completionInventory" },
+        "preContractHistory": { "$ref": "#/$defs/completionInventory" }
+      }
+    },
+    "inventoryComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "trackedFileCount",
+        "admittedFileCount",
+        "trackedSetDigest",
+        "admittedSetDigest",
+        "eligibilityGaps",
+        "admissionGaps",
+        "extraAdmissions",
+        "equalityStatus"
+      ],
+      "properties": {
+        "scope": { "const": "artifacts/loop-architecture" },
+        "trackedFileCount": { "$ref": "#/$defs/count" },
+        "admittedFileCount": { "$ref": "#/$defs/count" },
+        "trackedSetDigest": { "$ref": "#/$defs/sha256" },
+        "admittedSetDigest": { "$ref": "#/$defs/sha256" },
+        "eligibilityGaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
+        "admissionGaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
+        "extraAdmissions": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
+        "equalityStatus": { "enum": ["equal", "gaps"] }
+      }
+    },
+    "coverageDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "total", "covered", "gaps"],
+      "properties": {
+        "status": { "enum": ["complete", "partial", "unavailable", "conflicting"] },
+        "total": { "$ref": "#/$defs/count" },
+        "covered": { "$ref": "#/$defs/count" },
+        "gaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } }
+      }
+    },
+    "coverageDimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "rule", "relationship", "route", "runtime"],
+      "properties": {
+        "file": { "$ref": "#/$defs/coverageDimension" },
+        "rule": { "$ref": "#/$defs/coverageDimension" },
+        "relationship": { "$ref": "#/$defs/coverageDimension" },
+        "route": { "$ref": "#/$defs/coverageDimension" },
+        "runtime": { "$ref": "#/$defs/coverageDimension" }
+      }
+    },
+    "requirementCoverageItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "evidenceRefs", "limitation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "status": { "enum": ["observed", "partial", "unavailable", "conflicting"] },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
+      }
+    },
+    "requirementCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pEwo011", "pEwo012"],
+      "properties": {
+        "pEwo011": {
+          "type": "array",
+          "minItems": 7,
+          "items": { "$ref": "#/$defs/requirementCoverageItem" }
+        },
+        "pEwo012": {
+          "type": "array",
+          "minItems": 15,
+          "items": { "$ref": "#/$defs/requirementCoverageItem" }
+        }
       }
     },
     "documentation": {
@@ -222,6 +626,7 @@
       "additionalProperties": false,
       "required": [
         "id",
+        "target",
         "condition",
         "status",
         "wallMs",
@@ -231,12 +636,19 @@
         "filesRead",
         "parseCount",
         "hashCount",
-        "resultDigest"
+        "resultDigest",
+        "inputDigest",
+        "sourceDigest",
+        "commandDigest",
+        "warmupRuns",
+        "repetitions",
+        "wallVarianceMs2"
       ],
       "properties": {
         "id": { "type": "string", "pattern": "^check:[a-z0-9][a-z0-9._-]+$" },
+        "target": { "enum": ["committed", "overlay"] },
         "condition": { "enum": ["cold", "warm", "mixed"] },
-        "status": { "enum": ["passed", "failed", "unavailable"] },
+        "status": { "enum": ["passed", "failed", "unavailable", "conflicting"] },
         "wallMs": { "$ref": "#/$defs/nullableCount" },
         "cpuMs": { "$ref": "#/$defs/nullableCount" },
         "maxRssBytes": { "$ref": "#/$defs/nullableCount" },
@@ -246,7 +658,268 @@
         "hashCount": { "$ref": "#/$defs/nullableCount" },
         "resultDigest": {
           "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }]
+        },
+        "inputDigest": { "$ref": "#/$defs/sha256" },
+        "sourceDigest": { "$ref": "#/$defs/sha256" },
+        "commandDigest": { "$ref": "#/$defs/sha256" },
+        "warmupRuns": { "$ref": "#/$defs/count" },
+        "repetitions": { "type": "integer", "minimum": 1 },
+        "wallVarianceMs2": { "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }] }
+      }
+    },
+    "checkerFindingPacket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkerId",
+        "baselineCheckerId",
+        "structuralValidity",
+        "baselineStructuralValidity",
+        "findingDisposition",
+        "resultDigest",
+        "baselineResultDigest",
+        "committedFindings",
+        "overlayFindings",
+        "findingDeltas",
+        "findings",
+        "limitation"
+      ],
+      "properties": {
+        "checkerId": { "type": "string", "pattern": "^check:[a-z0-9][a-z0-9._-]+$" },
+        "baselineCheckerId": {
+          "type": "string",
+          "pattern": "^check:[a-z0-9][a-z0-9._-]+$"
+        },
+        "structuralValidity": { "enum": ["valid", "invalid", "unavailable", "conflicting"] },
+        "baselineStructuralValidity": {
+          "enum": ["valid", "invalid", "unavailable", "conflicting"]
+        },
+        "findingDisposition": {
+          "enum": ["none", "preexisting", "new", "resolved", "conflicting", "unavailable"]
+        },
+        "resultDigest": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "baselineResultDigest": {
+          "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }]
+        },
+        "committedFindings": { "$ref": "#/$defs/findingSet" },
+        "overlayFindings": { "$ref": "#/$defs/findingSet" },
+        "findingDeltas": { "$ref": "#/$defs/findingDeltas" },
+        "findings": { "$ref": "#/$defs/findingSet" },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "message",
+        "idDigest",
+        "messageDigest",
+        "identity",
+        "occurrenceCount",
+        "contentBinding"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "idDigest": { "$ref": "#/$defs/sha256" },
+        "messageDigest": { "$ref": "#/$defs/sha256" },
+        "identity": { "$ref": "#/$defs/sha256" },
+        "occurrenceCount": { "type": "integer", "minimum": 1 },
+        "contentBinding": {
+          "type": "array",
+          "description": "Compact tuple: id display limit, normalized id length, normalized id suffix digest, message display limit, normalized message length, normalized message suffix digest, and identity-plus-occurrence digest.",
+          "prefixItems": [
+            { "const": 120 },
+            { "$ref": "#/$defs/count" },
+            { "$ref": "#/$defs/sha256" },
+            { "const": 500 },
+            { "$ref": "#/$defs/count" },
+            { "$ref": "#/$defs/sha256" },
+            { "$ref": "#/$defs/sha256" }
+          ],
+          "items": false,
+          "minItems": 7,
+          "maxItems": 7
         }
+      }
+    },
+    "findingSet": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "findingDeltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "preexisting", "new", "resolved"],
+      "properties": {
+        "status": { "enum": ["comparable", "unavailable", "conflicting"] },
+        "preexisting": { "$ref": "#/$defs/findingSet" },
+        "new": { "$ref": "#/$defs/findingSet" },
+        "resolved": { "$ref": "#/$defs/findingSet" }
+      }
+    },
+    "matrixObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidenceRefs", "limitation"],
+      "properties": {
+        "status": {
+          "enum": [
+            "observed",
+            "declared",
+            "declared_without_consumer",
+            "not_selected",
+            "unavailable",
+            "conflicting"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
+      }
+    },
+    "matrixEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sourceRef",
+        "semanticResponsibility",
+        "runtimeResponsibility",
+        "effectResponsibility",
+        "semanticOwner",
+        "compatibility",
+        "selection",
+        "activation",
+        "completion",
+        "acceptance",
+        "convergence",
+        "runtimeConsumer"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$" },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "semanticResponsibility": { "$ref": "#/$defs/nonEmpty" },
+        "runtimeResponsibility": { "$ref": "#/$defs/nonEmpty" },
+        "effectResponsibility": { "$ref": "#/$defs/nonEmpty" },
+        "semanticOwner": { "$ref": "#/$defs/nonEmpty" },
+        "compatibility": { "$ref": "#/$defs/matrixObservation" },
+        "selection": { "$ref": "#/$defs/matrixObservation" },
+        "activation": { "$ref": "#/$defs/matrixObservation" },
+        "completion": { "$ref": "#/$defs/matrixObservation" },
+        "acceptance": { "$ref": "#/$defs/matrixObservation" },
+        "convergence": { "$ref": "#/$defs/matrixObservation" },
+        "runtimeConsumer": { "$ref": "#/$defs/matrixObservation" }
+      }
+    },
+    "coverageMatrices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environments",
+        "runtimes",
+        "providers",
+        "modes",
+        "coordinators",
+        "patterns",
+        "roles",
+        "surfaces",
+        "reusableFamilies"
+      ],
+      "properties": {
+        "environments": { "$ref": "#/$defs/matrixEntries" },
+        "runtimes": { "$ref": "#/$defs/matrixEntries" },
+        "providers": { "$ref": "#/$defs/matrixEntries" },
+        "modes": { "$ref": "#/$defs/matrixEntries" },
+        "coordinators": { "$ref": "#/$defs/matrixEntries" },
+        "patterns": { "$ref": "#/$defs/matrixEntries" },
+        "roles": { "$ref": "#/$defs/matrixEntries" },
+        "surfaces": { "$ref": "#/$defs/matrixEntries" },
+        "reusableFamilies": { "$ref": "#/$defs/matrixEntries" }
+      }
+    },
+    "matrixEntries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/matrixEntry" }
+    },
+    "compatibilityRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "patternId",
+        "modeIds",
+        "roleIds",
+        "surfaceIds",
+        "providerIds",
+        "reusableFamilyIds",
+        "compatibility",
+        "runtimeConsumer"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^compatibility:[a-z0-9._-]+$" },
+        "patternId": { "$ref": "#/$defs/nonEmpty" },
+        "modeIds": { "$ref": "#/$defs/idSet" },
+        "roleIds": { "$ref": "#/$defs/idSet" },
+        "surfaceIds": { "$ref": "#/$defs/idSet" },
+        "providerIds": { "$ref": "#/$defs/idSet" },
+        "reusableFamilyIds": { "$ref": "#/$defs/idSet" },
+        "compatibility": { "$ref": "#/$defs/matrixObservation" },
+        "runtimeConsumer": { "$ref": "#/$defs/matrixObservation" }
+      }
+    },
+    "idSet": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$" }
+    },
+    "optimizationDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "value", "unit", "evidenceRefs", "limitation"],
+      "properties": {
+        "id": {
+          "enum": [
+            "platform",
+            "tool_revision",
+            "input",
+            "repetition",
+            "variance",
+            "shifted_cost",
+            "maintenance",
+            "rollback",
+            "reassessment",
+            "property",
+            "payload",
+            "graph",
+            "evaluation",
+            "telemetry",
+            "worktree"
+          ]
+        },
+        "status": { "enum": ["observed", "unavailable", "conflicting"] },
+        "value": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "object", "minProperties": 1 },
+            { "type": "null" }
+          ]
+        },
+        "unit": { "$ref": "#/$defs/nonEmpty" },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "limitation": { "oneOf": [{ "$ref": "#/$defs/nonEmpty" }, { "type": "null" }] }
       }
     },
     "operationReconciliation": {

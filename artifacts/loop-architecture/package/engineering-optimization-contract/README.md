@@ -14,7 +14,9 @@ accepted outcomes separately typed.
 engineering-optimization-contract/
   README.md
   vocabularies/engineering-optimization-criterion-catalog.json
+  vocabularies/artifact-governance-baseline-source.json
   fixtures/personalization-calibration-fixtures.json
+  fixtures/artifact-governance-finding-delta-fixtures.json
   schemas/engineering-optimization.schema.json
   schemas/artifact-governance-baseline.schema.json
   examples/engineering-optimization.example.json
@@ -121,13 +123,18 @@ node artifacts/loop-architecture/package/engineering-optimization-contract/scrip
   --input artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json \
   --pretty
 
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_artifact_governance_baseline.cjs \
+  --input .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.json \
+  --inventory .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-inventory.json \
+  --pretty
+
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/collect_artifact_governance_baseline.cjs \
   --captured-at 2026-08-21T00:00:00.000Z --pretty
 
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/measure_artifact_governance_checks.cjs \
   --input .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.json \
   --output .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.measured.json \
-  --condition cold --include-repository-fitness --pretty
+  --condition both --repetitions 2 --include-repository-fitness --pretty
 ```
 
 ## Artifact-Governance Baseline
@@ -138,6 +145,100 @@ worktree-operation optimization. It binds measurements to exact plan, phase,
 source and dirty-manifest digests, preserves cold/warm conditions and nullable
 measurements, and requires a limitation whenever a value is unavailable.
 
+The committed snapshot and dirty overlay are separate evidence objects. The
+committed inventory is read from the exact `HEAD` tree through Git object
+content; the overlay records only relative changed paths and content digests,
+so working-tree bytes cannot be mislabeled as committed evidence. The exact
+effective committed-plus-overlay `artifacts/loop-architecture/**` path set is
+equality-checked against admission records produced from the independent
+`artifact-governance-baseline-source.json`. Every effective path materializes
+purpose, semantic owner or `owner_pending`, state class, lifecycle, authority,
+privacy/retention, canonical root and index/registry disposition. Equality and
+typed gaps are derived from those records, never from the physical file-role
+classification, which remains an orthogonal size/count projection.
+Admission uses a closed set of anchored source policies with no catch-all.
+Every effective path must match exactly one policy, including added overlay
+files; deleted Loop paths leave the candidate, renamed paths retain their
+delete/add truth, and dirty non-Loop paths never enter Loop coverage. The
+checker reconstructs the effective set and content identities from exact
+committed Git objects plus current dirty overlay bytes, recomputes all per-file
+facts, and equality-checks the baseline, coverage and optional inventory
+sidecar. The committed 608-file snapshot remains a separate base fact and is
+never presented as complete candidate coverage.
+
+Material-rule candidates are separate from files and registries. Each record
+has a stable candidate identity and exact source location plus independently
+typed current domain, semantic owner, secondary-domain, provided/consumed
+contract, translation-owner, runtime-consumer, delivery-path and observed-
+enforcement fields. The source catalog declares the bounded identifier grammar,
+including rule, responsibility, constraint, finding, policy, requirement,
+decision, criterion, contract, phase and pattern IDs. The checker recomputes
+candidate ID, kind, declared ID and JSON-pointer or line/column location from
+the exact committed-plus-overlay content. Phase 00 retains pending fields as
+`unavailable` with a limitation; it does not infer Phase 05 qualification or
+Phase 10 ownership.
+
+File, material-rule candidate, relationship, route and runtime-consumer/effect
+coverage are independent dimensions. Environment, runtime, provider, six-mode,
+coordinator, pattern, role, execution-surface and reusable-family matrices keep
+compatibility, selection, activation, completion, acceptance, convergence and
+runtime-consumer states separate. Structural presence is reported as declared;
+missing provider or lifecycle evidence is typed `unavailable`, and a declaration
+without a runtime consumer is `declared_without_consumer`.
+
+Checker observations retain sanitized committed and overlay finding multisets.
+Each bounded 120/500-character display carries one compact `contentBinding`
+tuple containing both display limits, both normalized full lengths, both
+post-display suffix digests, and an identity-plus-occurrence digest. The ID and
+message commitments hash the displayed prefix together with its limit, full
+length and suffix digest; finding identity hashes those two commitments. This
+lets the checker reject display, suffix commitment, truncation/length metadata
+and occurrence-count tampering without retaining normalized full finding text
+or adding an unbounded property set. Duplicate occurrences remain an exact,
+order-independent multiset count. Timing, pass-log and aggregate summary lines are excluded;
+failed aggregate logs produce only a stable process-exit finding when no
+structured finding exists. Exact multiset differences classify every finding
+as `preexisting`, `new`, or `resolved`; an absent or inconsistent side is
+`unavailable` or `conflicting`. Adversarial fixtures cover reordering,
+post-500-character differences, display/proof/metadata tampering, summary lines
+and duplicate-count tampering in addition to replaced, mixed, changed-message,
+unavailable and conflicting comparisons.
+
+Coverage matrices are derived from the mode, routing-policy, pattern, role and
+independent component-responsibility catalogs. Every component carries semantic,
+runtime and effect responsibility, owner and source ref. One explicit relation
+per workflow pattern binds exact compatible modes, roles, execution surfaces,
+providers and reusable families; the checker requires exact catalog sets and
+cross-axis coverage while preserving unavailable runtime-consumer facts.
+The checker also compares every responsibility, owner and source-ref field to
+the exact governing row and compares relation identity, status, limitation and
+all axes rather than accepting a catalog-sized fabricated projection.
+
+Six separately named completion inventories bind report-topic/index coverage,
+standalone-report exceptions, review subject/result gaps, provider capability
+probes, required join edges and exhaustive pre-contract history to the exact
+HEAD and tree. Each entry is `observed`, `excluded`, `gap`, `limited` or
+`unavailable` with the required digest and limitation; the checker recomputes
+repository-backed entries rather than inferring completion from matrix
+presence.
+
+Comparable measurement requires all four committed/overlay × cold/warm
+observations for every invoked checker, with the same command/input identity and
+repetition count, and with every target/condition available and comparable.
+Committed checks run in a runtime-local detached Git clone whose HEAD and tree
+are verified before execution; the existing dependency tree is linked for
+read-only reuse without an install. Warm observations use one explicit
+unmeasured preparatory run;
+cold observations do not claim that operating-system caches were flushed. All
+invoked tools receive an observed revision or an explicit unavailable record.
+Platform, tool revision, input identity,
+repetition, variance, shifted cost, maintenance, rollback, reassessment,
+property, payload, graph, evaluation, telemetry and worktree cost dimensions
+must each be observed or carry an explicit unavailable limitation. Evaluation
+uses explicit evaluation-case units, and graph cost records node/edge counts
+plus direct and transitive invalidation fan-out rather than substituting a
+domain-catalog edge count.
+
 The collector performs only repository-local inventory and static signal
 counting. It does not call Orca, GitHub, a model provider or another external
 adapter, and it does not close terminals, mutate worktrees, read workspace-
@@ -147,8 +248,11 @@ after their own operation contract is applied.
 
 The deprecated-root baseline freezes the two legacy tracked roots by exact file
 set and digest. Its report-only checker rejects additions, removals, mutations,
-and drift in declared consumer/reference presence. Proposed destinations are
-migration inputs only; they neither relocate history nor grant acceptance.
+and drift in the exact discovered inbound and outbound reference sets. Large
+content-addressed manifests may bind the emitted exact reference list by count
+and digest. Omitted-consumer and omitted-outbound fixtures prove set equality;
+proposed destinations remain migration inputs only and neither relocate history
+nor grant acceptance.
 
 ## Lifecycle
 

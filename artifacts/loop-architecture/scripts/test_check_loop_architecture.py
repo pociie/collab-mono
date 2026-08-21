@@ -31,6 +31,23 @@ class JsonIntegrityTest(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("invalid JSON before schema validation", findings[0].message)
 
+    def test_duplicate_responsibility_identity_is_rejected_with_collection_locations(self) -> None:
+        findings = self.check_text(
+            '{"responsibilities":['
+            '{"responsibilityId":"writer"},'
+            '{"responsibilityId":"writer"}]}'
+        )
+        self.assertEqual(len(findings), 1)
+        self.assertIn("duplicate semantic responsibilityId", findings[0].message)
+        self.assertIn("$.responsibilities[0]", findings[0].message)
+
+    def test_same_responsibility_identity_in_distinct_collections_is_not_conflated(self) -> None:
+        findings = self.check_text(
+            '{"declared":[{"responsibilityId":"writer"}],'
+            '"projection":[{"responsibilityId":"writer"}]}'
+        )
+        self.assertEqual(findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()

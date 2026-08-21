@@ -30,6 +30,93 @@ function filesBelow(root, directory) {
   return result.sort();
 }
 
+function repositoryFiles(root) {
+  try {
+    return require('node:child_process')
+      .execFileSync('git', ['ls-files', '-z'], {
+        cwd: root,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+      .toString('utf8')
+      .split('\0')
+      .filter(Boolean)
+      .sort();
+  } catch {
+    return filesBelow(root, '.');
+  }
+}
+
+function readableText(root, relative) {
+  try {
+    return fs.readFileSync(path.join(root, relative), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function referencedPaths(source, content, candidates) {
+  const result = new Set();
+  for (const candidate of candidates) {
+    if (candidate !== source && content.includes(candidate)) result.add(candidate);
+  }
+  const markdownLinks = content.matchAll(/\]\(<?([^)>#?]+)(?:[?#][^>]*)?>?\)/g);
+  for (const match of markdownLinks) {
+    const target = match[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
+    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(source), target));
+    if (candidates.includes(resolved) && resolved !== source) result.add(resolved);
+  }
+  return [...result].sort();
+}
+
+function referenceInventory(repoRoot, baseline) {
+  const excluded = new Set([
+    'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json',
+  ]);
+  const declaredOutboundRefs = (baseline.roots || []).flatMap(root =>
+    (root.entries || []).flatMap(entry => (entry.outboundRefs || []).map(item => item.ref)),
+  );
+  const candidates = [
+    ...new Set([
+      ...repositoryFiles(repoRoot).filter(relative => !excluded.has(relative)),
+      ...declaredOutboundRefs,
+    ]),
+  ].sort();
+  const contents = new Map(
+    candidates
+      .map(relative => [relative, readableText(repoRoot, relative)])
+      .filter(([, text]) => text !== null),
+  );
+  const result = [];
+  for (const root of baseline.roots || []) {
+    for (const entry of root.entries || []) {
+      const inbound = [];
+      for (const [source, content] of contents) {
+        if (source === entry.path) continue;
+        if (referencedPaths(source, content, [entry.path]).includes(entry.path))
+          inbound.push(source);
+      }
+      const sourceContent = contents.get(entry.path) ?? readableText(repoRoot, entry.path) ?? '';
+      const outbound = referencedPaths(entry.path, sourceContent, candidates);
+      result.push({
+        path: entry.path,
+        inboundConsumerRefs: inbound.sort(),
+        outboundRefs: outbound,
+        outboundReferenceSet: {
+          count: outbound.length,
+          digest: sha256(outbound.join('\0')),
+        },
+      });
+    }
+  }
+  return result;
+}
+
+function setDifference(left, right) {
+  const rightSet = new Set(right);
+  return left.filter(item => !rightSet.has(item));
+}
+
 function evaluate(repoRoot, baseline) {
   const findings = [];
   if (
@@ -40,6 +127,7 @@ function evaluate(repoRoot, baseline) {
     return [{ id: 'DAR-BASELINE-001', reason: 'baseline envelope is not report-only v1' }];
   }
 
+  const discovered = new Map(referenceInventory(repoRoot, baseline).map(item => [item.path, item]));
   for (const root of baseline.roots || []) {
     const declared = new Map((root.entries || []).map(entry => [entry.path, entry]));
     for (const relative of filesBelow(repoRoot, root.rootRef)) {
@@ -68,13 +156,55 @@ function evaluate(repoRoot, baseline) {
           reason: 'frozen source digest changed',
         });
       }
-      for (const ref of entry.inboundConsumerRefs || []) {
-        if (!fs.existsSync(path.join(repoRoot, ref))) {
+      const inventory = discovered.get(relative) || {
+        inboundConsumerRefs: [],
+        outboundRefs: [],
+        outboundReferenceSet: { count: 0, digest: sha256('') },
+      };
+      const declaredInbound = [...(entry.inboundConsumerRefs || [])].sort();
+      for (const ref of setDifference(inventory.inboundConsumerRefs, declaredInbound)) {
+        findings.push({
+          id: 'DAR-INBOUND-OMITTED-001',
+          path: relative,
+          ref,
+          reason: 'discovered inbound consumer is omitted from the frozen inventory',
+        });
+      }
+      for (const ref of setDifference(declaredInbound, inventory.inboundConsumerRefs)) {
+        findings.push({
+          id: 'DAR-INBOUND-EXTRA-001',
+          path: relative,
+          ref,
+          reason: 'declared inbound consumer is not present in the source snapshot',
+        });
+      }
+      const declaredOutbound = (entry.outboundRefs || []).map(item => item.ref).sort();
+      if (entry.outboundReferenceSet) {
+        if (
+          entry.outboundReferenceSet.count !== inventory.outboundReferenceSet.count ||
+          entry.outboundReferenceSet.digest !== inventory.outboundReferenceSet.digest
+        ) {
           findings.push({
-            id: 'DAR-CONSUMER-001',
+            id: 'DAR-OUTBOUND-SET-001',
+            path: relative,
+            reason: 'discovered outbound reference set does not equal the frozen count and digest',
+          });
+        }
+      } else {
+        for (const ref of setDifference(inventory.outboundRefs, declaredOutbound)) {
+          findings.push({
+            id: 'DAR-OUTBOUND-OMITTED-001',
             path: relative,
             ref,
-            reason: 'declared consumer is missing',
+            reason: 'discovered outbound reference is omitted from the frozen inventory',
+          });
+        }
+        for (const ref of setDifference(declaredOutbound, inventory.outboundRefs)) {
+          findings.push({
+            id: 'DAR-OUTBOUND-EXTRA-001',
+            path: relative,
+            ref,
+            reason: 'declared outbound reference is not present in the frozen source',
           });
         }
       }
@@ -105,12 +235,14 @@ function main() {
     baselineIndex >= 0 ? path.resolve(args[baselineIndex + 1]) : DEFAULT_BASELINE;
   const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
   const findings = evaluate(repoRoot, baseline);
+  const references = referenceInventory(repoRoot, baseline);
   const result = {
     kind: 'deprecated-artifact-root-check-report/v1',
     status: 'report_only',
     authorityEffect: 'none',
     acceptedAsFrozenBaseline: findings.length === 0,
     findings,
+    references,
   };
   process.stdout.write(`${JSON.stringify(result, null, pretty ? 2 : 0)}\n`);
   process.exitCode = findings.length === 0 ? 0 : 1;
@@ -118,4 +250,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { evaluate, filesBelow, sha256 };
+module.exports = { evaluate, filesBelow, referenceInventory, referencedPaths, sha256 };

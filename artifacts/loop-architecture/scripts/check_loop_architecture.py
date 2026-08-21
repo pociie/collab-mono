@@ -615,7 +615,7 @@ def json_integrity_findings(path: Path) -> list[Finding]:
         return result
 
     try:
-        json.loads(read(path), object_pairs_hook=reject_duplicates)
+        document = json.loads(read(path), object_pairs_hook=reject_duplicates)
     except json.JSONDecodeError as error:
         return [
             Finding(
@@ -625,7 +625,7 @@ def json_integrity_findings(path: Path) -> list[Finding]:
             )
         ]
 
-    return [
+    findings = [
         Finding(
             "issue",
             rel(path),
@@ -633,6 +633,43 @@ def json_integrity_findings(path: Path) -> list[Finding]:
         )
         for key in sorted(set(duplicate_keys))
     ]
+    findings.extend(semantic_identifier_findings(path, document))
+    return findings
+
+
+def semantic_identifier_findings(path: Path, document: object) -> list[Finding]:
+    """Reject duplicate responsibility identities inside one declared collection."""
+
+    findings: list[Finding] = []
+
+    def visit(value: object, location: str) -> None:
+        if isinstance(value, list):
+            seen: dict[str, int] = {}
+            for index, item in enumerate(value):
+                if not isinstance(item, dict):
+                    continue
+                identifier = item.get("responsibilityId")
+                if not isinstance(identifier, str):
+                    continue
+                if identifier in seen:
+                    findings.append(
+                        Finding(
+                            "issue",
+                            rel(path),
+                            "duplicate semantic responsibilityId "
+                            f"at {location}[{seen[identifier]}] and {location}[{index}]: {identifier}",
+                        )
+                    )
+                else:
+                    seen[identifier] = index
+            for index, item in enumerate(value):
+                visit(item, f"{location}[{index}]")
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                visit(item, f"{location}.{key}")
+
+    visit(document, "$")
+    return findings
 
 
 def check_architecture() -> list[Finding]:

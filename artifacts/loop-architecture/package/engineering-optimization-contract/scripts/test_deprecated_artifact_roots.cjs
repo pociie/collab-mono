@@ -9,8 +9,13 @@ const { evaluate, sha256 } = require('./check_deprecated_artifact_roots.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deprecated-artifact-root-'));
 const frozen = 'artifacts/review/frozen.json';
+const consumer = 'docs/consumer.md';
+const outbound = 'docs/target.md';
 fs.mkdirSync(path.dirname(path.join(root, frozen)), { recursive: true });
-fs.writeFileSync(path.join(root, frozen), '{}\n');
+fs.mkdirSync(path.dirname(path.join(root, consumer)), { recursive: true });
+fs.writeFileSync(path.join(root, frozen), `{"ref":"${outbound}"}\n`);
+fs.writeFileSync(path.join(root, consumer), `${frozen}\n`);
+fs.writeFileSync(path.join(root, outbound), 'target\n');
 const baseline = {
   kind: 'deprecated-artifact-root-baseline/v1',
   status: 'report_only',
@@ -21,9 +26,9 @@ const baseline = {
       entries: [
         {
           path: frozen,
-          digest: sha256('{}\n'),
-          inboundConsumerRefs: [],
-          outboundRefs: [],
+          digest: sha256(`{"ref":"${outbound}"}\n`),
+          inboundConsumerRefs: [consumer],
+          outboundRefs: [{ ref: outbound, state: 'present' }],
         },
       ],
     },
@@ -31,6 +36,18 @@ const baseline = {
 };
 
 assert.deepEqual(evaluate(root, baseline), []);
+const omittedInbound = JSON.parse(JSON.stringify(baseline));
+omittedInbound.roots[0].entries[0].inboundConsumerRefs = [];
+assert(
+  evaluate(root, omittedInbound).some(item => item.id === 'DAR-INBOUND-OMITTED-001'),
+  'an omitted discovered consumer must fail exact reference equality',
+);
+const omittedOutbound = JSON.parse(JSON.stringify(baseline));
+omittedOutbound.roots[0].entries[0].outboundRefs = [];
+assert(
+  evaluate(root, omittedOutbound).some(item => item.id === 'DAR-OUTBOUND-OMITTED-001'),
+  'an omitted discovered outbound reference must fail exact reference equality',
+);
 fs.writeFileSync(path.join(root, 'artifacts/review/new.json'), '{}\n');
 assert(evaluate(root, baseline).some(item => item.id === 'DAR-NEW-WRITE-001'));
 fs.rmSync(path.join(root, 'artifacts/review/new.json'));

@@ -18,7 +18,8 @@
           "inboundConsumerRefs": [
             "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
             "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json",
-            "docs/reference/systems/project-knowledge-retrieval-baseline.md"
+            "artifacts/loop-architecture/registry/by-lifecycle.md",
+            "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md"
           ],
           "outboundRefs": [],
           "reconstructability": "partial",
@@ -32,7 +33,8 @@
           "inboundConsumerRefs": [
             "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
             "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json",
-            "docs/reference/systems/project-knowledge-retrieval-baseline.md"
+            "artifacts/loop-architecture/registry/by-lifecycle.md",
+            "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md"
           ],
           "outboundRefs": [],
           "reconstructability": "partial",
@@ -72,6 +74,10 @@
             "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json"
           ],
           "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
           "reconstructability": "complete",
           "retention": "preserve_until_digest_bound_review_history_relocation",
           "proposedCanonicalDestination": ".collab/artifacts/project-knowledge-operation/non-runtime-candidate-v1/manifest.sha256"
@@ -100,9 +106,17 @@
           "digest": "sha256:5aef22d1f82d67756bc95bcdc5b2d364bbedc3e739f04da6e0aa981e4156c4dd",
           "classification": "review_subject_manifest_history",
           "inboundConsumerRefs": [
-            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json"
+            "artifacts/knowledge/operations/knowledge-catalog-corpus-lifecycle.md",
+            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
+            "docs/reference/systems/project-knowledge-retrieval-baseline.md",
+            "docs/report/project-knowledge-operation/independent-review-results-v2.md",
+            "docs/report/project-knowledge-operation/non-runtime-candidate-review-packet.md"
           ],
           "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
           "reconstructability": "complete",
           "retention": "preserve_until_digest_bound_review_history_relocation",
           "proposedCanonicalDestination": ".collab/artifacts/project-knowledge-operation/non-runtime-candidate-v2/manifest.sha256"
@@ -131,9 +145,14 @@
           "digest": "sha256:8cc13e3ec4525f9f6415eb73b4249a8f12847cb83bddfe56318c92521014f597",
           "classification": "review_subject_manifest_history",
           "inboundConsumerRefs": [
-            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json"
+            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
+            "docs/report/project-knowledge-operation/non-runtime-candidate-review-packet.md"
           ],
           "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
           "reconstructability": "complete",
           "retention": "preserve_until_digest_bound_review_history_relocation",
           "proposedCanonicalDestination": ".collab/artifacts/project-knowledge-operation/non-runtime-candidate-v3/manifest.sha256"
