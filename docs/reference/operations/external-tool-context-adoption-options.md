@@ -126,6 +126,13 @@ authority. Runtime enforcement additionally needs shadow mismatch rates and a
 false-allow/false-block review. Durable delivery needs restart, duplicate,
 unknown-outcome, poison-item, and recovery tests.
 
+## Verification Record
+
+- Decision: `revise`
+- Verified by: `author migration pre-review; independent consumer-operation and privacy review pending`
+- Method: `option/source correlation, promotion-evidence review, execution-context privacy review, and structural publication fitness`
+- Residual uncertainty: `no option is selected and no runtime guarantee or independent acceptance is established by this compatibility migration`
+
 ## Execution-context Boundary
 
 The portable choice record may contain an option ID, observed failure class,

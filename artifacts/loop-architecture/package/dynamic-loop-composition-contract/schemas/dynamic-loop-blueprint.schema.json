@@ -104,6 +104,12 @@
       "uniqueItems": true,
       "items": {
         "enum": [
+          "pipeline",
+          "fan_out_fan_in",
+          "expert_pool",
+          "generator_validator",
+          "supervisor",
+          "hierarchical_delegation",
           "deterministic_sequence",
           "parallel_fanout_fanin",
           "manager_workers",

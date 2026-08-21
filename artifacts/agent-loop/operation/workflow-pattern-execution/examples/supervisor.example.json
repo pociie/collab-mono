@@ -1,0 +1,208 @@
+{
+  "kind": "workflow-pattern-execution-record/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "patternExecutionRef": "pattern-execution:supervisor:r2",
+  "objective": {
+    "objectiveRef": "objective:workflow-contract-review",
+    "objectiveRevision": "revision:2",
+    "phaseRef": "phase:supervisor:r2",
+    "phaseRevision": "phase-revision:2"
+  },
+  "input": {
+    "intakeKind": "accepted_pre_route_candidate",
+    "candidateRef": "workflow-candidate:contract-review:r2",
+    "candidateDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "effectiveExecutionEnvelopeRef": "execution-envelope:contract-review:r2",
+    "effectiveExecutionEnvelopeDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "assignmentSetRef": "assignment-set:contract-review:r2",
+    "assignmentSetDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "exactOutputRefs": ["output:supervisor-task-packet:r2", "output:supervisor-synthesis:r2"],
+    "capabilityLifecycleProbe": {
+      "probeRef": "probe:orca-workflow-execution:v1",
+      "probeDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "placementReceiptRef": "receipt:probe:placement",
+      "taskAcknowledgementRef": "receipt:probe:task-acknowledgement",
+      "acknowledgedInstructionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "outputDeliveryReceiptRef": "receipt:probe:output-delivery",
+      "workerDoneAcceptanceRef": "receipt:probe:worker-done-accepted",
+      "dispatchClosureRef": "receipt:probe:dispatch-closed",
+      "terminalDispositionRef": "receipt:probe:terminal-disposition",
+      "resourceDispositionRef": "receipt:probe:resources-disposed",
+      "result": "verified"
+    },
+    "budgets": {
+      "maxWaves": 2,
+      "maxConcurrentWorkers": 2,
+      "maxTotalTasks": 4,
+      "maxRetriesPerFingerprint": 1,
+      "maxWallSeconds": 3600
+    },
+    "claimBundleRef": "claims:contract-review:r2",
+    "claimBundleDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "promptQuality": {
+      "contractPackageRef": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
+      "knowledgeRef": "knowledge:ai:prompt-design-quality-engineering",
+      "contracts": [
+        {
+          "consumerRef": "assignment:supervisor:producer",
+          "stageRef": "stage:supervisor:produce",
+          "contractRef": "prompt-contract:supervisor:producer:r2",
+          "contractDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "knowledgeProjectionRef": "knowledge-projection:supervisor:producer:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 0,
+            "maxToolCalls": 0
+          }
+        },
+        {
+          "consumerRef": "assignment:supervisor:independent-validator",
+          "stageRef": "stage:supervisor:independent-validation",
+          "contractRef": "prompt-contract:supervisor:independent-validation:r2",
+          "contractDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "knowledgeProjectionRef": "knowledge-projection:supervisor:validator:r2",
+          "methodIds": ["direct_zero_shot", "structured_output"],
+          "budget": {
+            "maxSamples": 1,
+            "maxBranches": 1,
+            "maxDepth": 1,
+            "maxRevisions": 1,
+            "maxToolCalls": 2
+          }
+        }
+      ]
+    }
+  },
+  "pattern": {
+    "patternId": "supervisor",
+    "supervisorRef": "owner:supervisor",
+    "dynamicAssignmentRuleRef": "policy:dynamic-assignment:r2",
+    "workerCap": 2,
+    "maxTasks": 4,
+    "interruptionPolicyRef": "policy:freeze-supervisor-task-set:v1",
+    "aggregationOwnerRef": "owner:supervisor-synthesis",
+    "synthesisOutputRef": "output:supervisor-synthesis:r2",
+    "tasks": [
+      {
+        "taskRef": "task:supervisor-discovered:r2",
+        "assignmentRef": "assignment:supervisor-discovered",
+        "outputRef": "output:supervisor-task-packet:r2",
+        "disposition": "accepted"
+      }
+    ]
+  },
+  "waves": [
+    {
+      "waveRef": "wave:supervisor:dynamic-task:r2",
+      "ordinal": 1,
+      "assignmentRefs": ["assignment:supervisor-discovered"],
+      "concurrencyCap": 1,
+      "startReceiptRef": "receipt:supervisor:task-started",
+      "completionReceiptRef": "receipt:supervisor:task-completed",
+      "outputRefs": ["output:supervisor-task-packet:r2", "output:supervisor-synthesis:r2"],
+      "disposition": "completed"
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:supervisor:candidate-to-validator:r2",
+      "fromOwnerRef": "owner:supervisor-synthesis",
+      "toOwnerRef": "owner:independent-validation",
+      "payloadRef": "output:supervisor-synthesis:r2",
+      "payloadDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sendReceiptRef": "receipt:supervisor:validation-handoff-sent",
+      "acknowledgementRef": "receipt:supervisor:validator-candidate-acknowledged",
+      "reconciliationRef": "reconciliation:supervisor:validation-active",
+      "disposition": "acknowledged"
+    }
+  ],
+  "completionEvidence": {
+    "requiredOutputRefs": ["output:supervisor-task-packet:r2", "output:supervisor-synthesis:r2"],
+    "presentOutputRefs": ["output:supervisor-task-packet:r2", "output:supervisor-synthesis:r2"],
+    "terminalClassificationRefs": ["classification:supervisor:completed"],
+    "workerDoneRefs": ["signal:supervisor:worker-done"]
+  },
+  "validation": {
+    "validatorOwnerRef": "owner:independent-validation",
+    "independentFromRefs": ["owner:supervisor", "owner:supervisor-synthesis", "owner:delivery"],
+    "candidateRef": "output:supervisor-synthesis:r2",
+    "candidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "outputRefs": ["output:supervisor-synthesis:r2"],
+    "criteriaRef": "criteria:supervisor:r2",
+    "validatorDecisionRef": "decision:supervisor:independent-validation:accepted:r2",
+    "decision": "accepted",
+    "evidenceRefs": ["validation:supervisor:requirements:r2"]
+  },
+  "checkpointRecovery": {
+    "checkpointRefs": ["checkpoint:supervisor:completed:r2"],
+    "maxResumeAttempts": 1,
+    "retryFingerprintRef": "fingerprint:supervisor:r2",
+    "repeatedFingerprintAction": "replan",
+    "interruptionPolicyRef": "policy:freeze-received-and-missing-lanes:v1",
+    "resumePolicyRef": "policy:retry-invalid-lanes-then-replay-fan-in:v1"
+  },
+  "observation": {
+    "contractRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+    "patternObservationRef": "observation:supervisor:r2",
+    "joinCoverage": 1,
+    "missingJoinRefs": []
+  },
+  "deliveryHandoff": {
+    "adapterRegistryRef": "artifacts/agent-loop/operation/session-slice-delivery/architecture-adapters.json",
+    "adapterId": "delivery.supervisor.v1",
+    "deliveryOwnerRef": "owner:delivery",
+    "validatedCandidateRef": "output:supervisor-synthesis:r2",
+    "validatedCandidateDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "validatedOutputRefs": ["output:supervisor-synthesis:r2"],
+    "validationDecisionRef": "decision:supervisor:independent-validation:accepted:r2",
+    "handoffRef": "handoff:supervisor:validated-candidate-to-delivery:r2",
+    "postValidationOnly": true,
+    "disposition": "ready"
+  },
+  "settlement": {
+    "overall": "settled",
+    "resources": [
+      {
+        "resourceRef": "task:supervisor-discovered:r2",
+        "kind": "task",
+        "ownerRef": "owner:supervisor",
+        "disposition": "settled",
+        "receiptRef": "receipt:supervisor:task-settled"
+      }
+    ]
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["workflow-candidate:contract-review:r2"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["receipt:supervisor:activated"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["output:supervisor-task-packet:r2", "output:supervisor-synthesis:r2"]
+    },
+    "accepted": {
+      "state": "accepted",
+      "evidenceRefs": ["decision:supervisor:independent-validation:accepted:r2"]
+    },
+    "converged": {
+      "state": "converged",
+      "evidenceRefs": [
+        "handoff:supervisor:validated-candidate-to-delivery:r2",
+        "settlement:supervisor:r2"
+      ]
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:59c8351a6ec427ae71a0e68a1a78ceb9b49495ae6182bcfb0119602495696e25"
+  }
+}

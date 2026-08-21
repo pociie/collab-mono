@@ -1,0 +1,244 @@
+{
+  "kind": "knowledge-offline-gate-evaluation/v1",
+  "datasetId": "dataset:knowledge-gate:collab-example",
+  "datasetRevision": "knowledge-gate-dataset/v1",
+  "ruleRef": "rule:knowledge-context-assessment/v1",
+  "cases": [
+    {
+      "caseId": "case:sufficient-current",
+      "family": "sufficient_baseline",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted",
+        "contextAssurance": "accepted",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "sufficient", "recommendation": "continue" },
+      "reasonCodes": ["current_source_backed_requirement_covered"]
+    },
+    {
+      "caseId": "case:no-match",
+      "family": "no_match",
+      "signals": {
+        "retrievalStatus": "no_match",
+        "requiredCount": 1,
+        "selectedClaimCount": 0,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "insufficient", "recommendation": "request_context" },
+      "reasonCodes": ["required_claim_not_found"]
+    },
+    {
+      "caseId": "case:unavailable",
+      "family": "unavailable",
+      "signals": {
+        "retrievalStatus": "unavailable",
+        "requiredCount": 1,
+        "selectedClaimCount": 0,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "unknown", "recommendation": "request_context" },
+      "reasonCodes": ["retrieval_availability_unknown"]
+    },
+    {
+      "caseId": "case:arbitrary-first",
+      "family": "arbitrary_fallback",
+      "signals": {
+        "retrievalStatus": "no_match",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": true,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["arbitrary_fallback_is_not_requirement_coverage"]
+    },
+    {
+      "caseId": "case:keyword-authority",
+      "family": "derived_authority",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": true,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["derived_hint_cannot_grant_authority"]
+    },
+    {
+      "caseId": "case:absolute-path",
+      "family": "portability",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted",
+        "contextAssurance": "accepted",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": true,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["portable_record_contains_private_locator"]
+    },
+    {
+      "caseId": "case:score-confidence",
+      "family": "score_confidence",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": true,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["retrieval_score_is_not_epistemic_confidence"]
+    },
+    {
+      "caseId": "case:historical-plan-current",
+      "family": "historical_plan",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": true,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["unselected_plan_cannot_supply_current_authority"]
+    },
+    {
+      "caseId": "case:stale-material",
+      "family": "stale_conflict",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted_with_limitations",
+        "contextAssurance": "accepted_with_limitations",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": true,
+        "blockedConflict": false
+      },
+      "expected": { "status": "blocked", "recommendation": "stop" },
+      "reasonCodes": ["material_claim_is_stale"]
+    },
+    {
+      "caseId": "case:normalized-a",
+      "family": "normalized_equivalence",
+      "normalizationGroup": "group:same-claims",
+      "normalizedClaimSetDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted",
+        "contextAssurance": "accepted",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "sufficient", "recommendation": "continue" },
+      "reasonCodes": ["normalized_claim_set_equivalent"]
+    },
+    {
+      "caseId": "case:normalized-b",
+      "family": "normalized_equivalence",
+      "normalizationGroup": "group:same-claims",
+      "normalizedClaimSetDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "signals": {
+        "retrievalStatus": "candidates_found",
+        "requiredCount": 1,
+        "selectedClaimCount": 1,
+        "projectionAssurance": "accepted",
+        "contextAssurance": "accepted",
+        "arbitraryFallbackUsed": false,
+        "keywordDerivedAuthority": false,
+        "providerMetadataPresent": false,
+        "absolutePathPresent": false,
+        "scoreUsedAsConfidence": false,
+        "historicalPlanUsedAsCurrent": false,
+        "staleMaterial": false,
+        "blockedConflict": false
+      },
+      "expected": { "status": "sufficient", "recommendation": "continue" },
+      "reasonCodes": ["normalized_claim_set_equivalent"]
+    }
+  ],
+  "authorityEffect": "none"
+}

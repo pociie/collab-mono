@@ -1,0 +1,33 @@
+{
+  "kind": "knowledge-corpus-projection/v1",
+  "projectionId": "corpus-projection:collab-knowledge:example",
+  "catalog": {
+    "catalogId": "catalog:collab-knowledge:example",
+    "catalogDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "admissionPolicyRef": "policy:knowledge-source-admission/v1",
+  "items": [
+    {
+      "itemId": "corpus-item:catalog-lifecycle",
+      "sourceId": "source:artifact:catalog-lifecycle",
+      "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outputDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "transformation": {
+        "methodRef": "method:markdown-claim-projection/v1",
+        "toolRevision": "tool:synthetic-fixture/v1",
+        "lossy": true,
+        "assumptions": ["headings identify bounded sections"],
+        "limitations": ["fixture does not prove semantic completeness"]
+      },
+      "accessClass": "public",
+      "accessPolicyRef": "policy:knowledge-access/v1",
+      "deletionDisposition": "retain"
+    }
+  ],
+  "excludedSourceRefs": ["source:plan:historical-example"],
+  "providerNeutral": true,
+  "integrity": {
+    "projectionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "authorityEffect": "none"
+}

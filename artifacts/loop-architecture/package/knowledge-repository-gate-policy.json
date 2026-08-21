@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "knowledge-repository-gate-policy/v1",
+  "status": "report_only_policy_with_existing_strict_structural_rules",
+  "authorityEffect": "none",
+  "rules": [
+    {
+      "ruleId": "KRG-001",
+      "ruleClass": "structural",
+      "scope": "artifacts/knowledge and docs/reference",
+      "strength": "strict",
+      "owner": "knowledge repository boundary owner",
+      "evidence": "global stable Knowledge ID inventory",
+      "falsePositivePolicy": "different publications must not share one owner identity; reconcile an intentional projection through a distinct ID and relationship",
+      "rollback": "restore the prior page identity only after removing the collision",
+      "waiverPolicy": "no standing waiver; temporary waiver requires owner, risk, expiry, and exact colliding paths"
+    },
+    {
+      "ruleId": "KRG-002",
+      "ruleClass": "structural",
+      "scope": "owning knowledge index",
+      "strength": "strict",
+      "owner": "knowledge index owner",
+      "evidence": "page identity is discoverable from its owning index",
+      "falsePositivePolicy": "routing README and templates are excluded by exact path policy",
+      "rollback": "revert the unaccepted page or restore its index entry",
+      "waiverPolicy": "no waiver for a current published page"
+    },
+    {
+      "ruleId": "KRG-003",
+      "ruleClass": "structural",
+      "scope": "portable tracked knowledge",
+      "strength": "strict",
+      "owner": "knowledge privacy owner",
+      "evidence": "portable-locator and sensitive-field scans",
+      "falsePositivePolicy": "boundary prose that explicitly forbids sensitive content is not treated as retained sensitive content",
+      "rollback": "quarantine or supersede the candidate without copying the prohibited value",
+      "waiverPolicy": "security/privacy owner approval with expiry; secrets and replayable authority are never waived"
+    },
+    {
+      "ruleId": "KRG-004",
+      "ruleClass": "structural",
+      "scope": "artifacts/knowledge current pages",
+      "strength": "strict",
+      "owner": "artifact knowledge publication owner",
+      "evidence": "claim-to-source resolution and accepted verification record",
+      "falsePositivePolicy": "derived inputs remain distinct from source refs and use their declared lineage section",
+      "rollback": "return the page to draft/revise or supersede the candidate",
+      "waiverPolicy": "no current status without accepted or accepted-with-limitations verification"
+    },
+    {
+      "ruleId": "KRG-005",
+      "ruleClass": "migration",
+      "scope": "legacy docs/reference pages",
+      "strength": "report_only",
+      "owner": "reference publication owner",
+      "evidence": "missing Verification, Projection Binding, Execution-context Boundary, or review cadence inventory",
+      "falsePositivePolicy": "legacy pages remain valid until their next material update under the documented compatibility window",
+      "rollback": "remove only an invalid migration candidate and retain the legacy page",
+      "waiverPolicy": "not required while report-only; promotion requires a bounded migration baseline"
+    },
+    {
+      "ruleId": "KRG-006",
+      "ruleClass": "semantic",
+      "scope": "claim truth, applicability, freshness adequacy, and source independence",
+      "strength": "report_only",
+      "owner": "knowledge assurance owner",
+      "evidence": "source-backed review and exact assessment",
+      "falsePositivePolicy": "deterministic structure cannot prove semantic truth or reviewer independence",
+      "rollback": "discard or quarantine the unaccepted assessment",
+      "waiverPolicy": "material blockers require owner decision; a score cannot waive them"
+    },
+    {
+      "ruleId": "KRG-007",
+      "ruleClass": "semantic",
+      "scope": "knowledge context sufficiency",
+      "strength": "report_only",
+      "owner": "context assessment owner",
+      "evidence": "knowledge-context-assessment/v1 and offline evaluation dataset",
+      "falsePositivePolicy": "thresholds and expected labels remain revision-bound and independently reviewed",
+      "rollback": "return to request_context or stop without mutating sources",
+      "waiverPolicy": "safety, privacy, authority, and material conflict are non-compensatory"
+    },
+    {
+      "ruleId": "KRG-008",
+      "ruleClass": "evidence",
+      "scope": "agent knowledge consumption state",
+      "strength": "report_only",
+      "owner": "agent workflow and context evidence owner",
+      "evidence": "agent-knowledge-consumption-receipt/v1 bound to exact source, Projection, Execution Context, and consumer",
+      "falsePositivePolicy": "availability, discovery, retrieval, selection, delivery, application, and acceptance are never inferred from one another",
+      "rollback": "discard the unaccepted receipt and return the state to unknown without mutating its source",
+      "waiverPolicy": "private runtime content is never required in a portable receipt; missing live evidence remains unknown"
+    }
+  ],
+  "hardGatePromotion": {
+    "selected": false,
+    "requires": [
+      "named accountable owner",
+      "bounded broader workflow scope",
+      "current source evidence",
+      "measured false-positive behavior",
+      "migration and compatibility evidence",
+      "rollback and expiring waiver path",
+      "independent acceptance of the exact rule revision"
+    ]
+  }
+}

@@ -66,12 +66,19 @@ more executions. Each execution declares:
 - wall, queue, worker, validation, and fan-in time without conflating them;
 - usage attribution and every join edge from phase through acceptance and
   delivery.
+- optional research-packet, work-application, workflow-projection, and
+  workflow-candidate provenance with an explicit research-to-execution join.
 
 The record does not score pattern diversity. A selected pattern that never
 activated is different from an activated failure. A pattern is not completed
 from worker completion alone, is not accepted without exact validation
 evidence, and is not converged while an applicable projection or settlement is
 unknown.
+
+When an accepted outcome claims a research-derived workflow candidate, the
+research join must be exact and the packet, application, and projection refs
+must also appear in selection evidence. Partial joins remain observable but
+cannot support an accepted research-derived outcome.
 
 Usage may be observed while attribution remains partial. Attributable tokens
 or cost are emitted only when usage joins exactly through session, Dispatch,

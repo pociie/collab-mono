@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-domain-coverage-index.schema.json",
+  "title": "Architecture Domain Coverage Index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "registryBinding",
+    "catalogBinding",
+    "population",
+    "domainCoverage",
+    "validation",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-domain-coverage-index/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registryRef", "registryDigest"],
+      "properties": {
+        "registryRef": {
+          "const": "artifacts/loop-architecture/registry/loop-artifact-index.md"
+        },
+        "registryDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "catalogBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogRef", "catalogDigest"],
+      "properties": {
+        "catalogRef": {
+          "const": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
+        },
+        "catalogDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectionRule", "uniqueArtifactCount", "limitations"],
+      "properties": {
+        "selectionRule": {
+          "const": "unique_portable_artifact_links_in_markdown_table_rows"
+        },
+        "uniqueArtifactCount": { "type": "integer", "minimum": 1 },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "domainCoverage": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/domainCoverage" }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkerRef", "decision", "limitations"],
+      "properties": {
+        "checkerRef": {
+          "const": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_coverage.cjs"
+        },
+        "decision": { "enum": ["accepted_with_limitations", "rejected", "unavailable"] },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": {
+          "const": "sorted-json-without-integrity-digest/v1"
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "artifactRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "domainCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainId",
+        "responsibilityOwnerRef",
+        "artifactRefs",
+        "secondaryDomainIds",
+        "traitDimensionIds",
+        "rationaleCodes"
+      ],
+      "properties": {
+        "domainId": { "$ref": "#/$defs/id" },
+        "responsibilityOwnerRef": { "$ref": "#/$defs/ref" },
+        "artifactRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactRef" }
+        },
+        "secondaryDomainIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "traitDimensionIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "rationaleCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" }
+        }
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@
     { "path": "./apps/web/metrix-observer" },
     { "path": "./apps/tools/agent-runtime-observer" },
     { "path": "./apps/tools/design-editor" },
-    { "path": "./apps/tools/loop-operation-modeling" }
+    { "path": "./apps/tools/loop-operation-modeling" },
+    { "path": "./apps/tools/tool-surface-doctor" }
   ]
 }

@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-domain-catalog.schema.json",
+  "title": "Architecture Domain Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "scope",
+    "artifactClasses",
+    "traitDimensions",
+    "evidenceKinds",
+    "workflowPatterns",
+    "domains",
+    "crossDomainEdges",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-domain-catalog/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["purpose", "allowedArtifactRoots", "excludedConcerns"],
+      "properties": {
+        "purpose": { "$ref": "#/$defs/nonEmpty" },
+        "allowedArtifactRoots": {
+          "type": "array",
+          "const": ["artifacts/"]
+        },
+        "excludedConcerns": { "$ref": "#/$defs/uniqueStrings" }
+      }
+    },
+    "artifactClasses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "stableUnit", "mustNotOwn"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "stableUnit": { "$ref": "#/$defs/nonEmpty" },
+          "mustNotOwn": { "$ref": "#/$defs/uniqueStrings" }
+        }
+      }
+    },
+    "traitDimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "leftPole", "rightPole", "combinationRule", "interpretation"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "leftPole": { "$ref": "#/$defs/id" },
+          "rightPole": { "$ref": "#/$defs/id" },
+          "combinationRule": {
+            "enum": [
+              "compose",
+              "separate",
+              "gate",
+              "reconcile",
+              "reference",
+              "adapter",
+              "coordinate",
+              "validate",
+              "bound",
+              "disclose",
+              "promote",
+              "project",
+              "bind"
+            ]
+          },
+          "interpretation": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "evidenceKinds": { "$ref": "#/$defs/uniqueStrings" },
+    "workflowPatterns": {
+      "type": "array",
+      "const": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/domain" }
+    },
+    "crossDomainEdges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "relation", "reason"],
+        "properties": {
+          "from": { "$ref": "#/$defs/id" },
+          "to": { "$ref": "#/$defs/id" },
+          "relation": {
+            "enum": [
+              "constrains",
+              "informs",
+              "selects_candidate",
+              "binds",
+              "gates",
+              "orders",
+              "enables",
+              "produces_evidence",
+              "isolates",
+              "validates",
+              "observed_by",
+              "feeds"
+            ]
+          },
+          "reason": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "ref": { "type": "string", "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "uniqueStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "researchObjective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "decisionUse"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "question": { "$ref": "#/$defs/nonEmpty" },
+        "decisionUse": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "purpose",
+        "artifactClassIds",
+        "researchObjectives",
+        "requiredEvidenceKinds",
+        "traitDimensionIds",
+        "candidatePatternIds",
+        "primaryArtifactRefs"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "purpose": { "$ref": "#/$defs/nonEmpty" },
+        "artifactClassIds": { "$ref": "#/$defs/uniqueStrings" },
+        "researchObjectives": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/researchObjective" }
+        },
+        "requiredEvidenceKinds": { "$ref": "#/$defs/uniqueStrings" },
+        "traitDimensionIds": { "$ref": "#/$defs/uniqueStrings" },
+        "candidatePatternIds": { "$ref": "#/$defs/uniqueStrings" },
+        "primaryArtifactRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

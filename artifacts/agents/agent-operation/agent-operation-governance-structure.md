@@ -23,6 +23,7 @@ artifacts/agents/agent-operation/
   agent-operation-governance-structure.md
   agents/
     context-curator.yaml
+    external-tool-surface-curator.yaml
     knowledge-projection-curator.yaml
     dynamic-agent-composition-designer.yaml
     dynamic-loop-composition-designer.yaml
@@ -37,6 +38,7 @@ artifacts/agents/agent-operation/
     worktree-loop-delivery-owner.yaml
   skill/
     context-engineering/
+    external-tool-surface-management/
     planning-and-task-breakdown/
     incremental-implementation/
     loop-operation-modeling-cli/
@@ -145,6 +147,12 @@ When this package is used:
     target selection, and current tool-capability admission. It emits one
     portable report and cannot build in a read-only lane, mutate phase state,
     approve, accept, integrate, or settle its own result.
+18. Bind `external-tool-surface-curator` only when agent engineering needs a
+    distinct readiness report for an externally owned CLI, API, MCP,
+    connected-app, or local tool surface. The role composes project policy,
+    reusable profiles, current owner guides, installed observations and
+    adapter refs; it does not execute an effect or infer authority from tool
+    availability.
 
 ## Guardrails
 
@@ -164,12 +172,15 @@ When this package is used:
   instruction/work/binding refs and keep callback resolution in `.collab/memory`.
 - Do not synthesize a dynamic agent from a role label or persona alone, create a
   new authority mode, or promote an ephemeral blueprint automatically.
+- Do not copy provider manuals, exact mutable locators or raw CLI/API/MCP
+  output into common contracts, role profiles or portable readiness reports.
 
 ## Guaranteed Local References
 
 Local skills guaranteed by this package:
 
 - [context-engineering](./skill/context-engineering/SKILL.md)
+- [external-tool-surface-management](./skill/external-tool-surface-management/SKILL.md)
 - [planning-and-task-breakdown](./skill/planning-and-task-breakdown/SKILL.md)
 - [incremental-implementation](./skill/incremental-implementation/SKILL.md)
 - [task-assignment](./skill/task-assignment/SKILL.md)
@@ -178,6 +189,7 @@ Local skills guaranteed by this package:
 Skill-local operational references:
 
 - [Collaboration Communication Protocol](./skill/context-engineering/references/collaboration-communication-protocol.md)
+- [External Tool Owner Surface Protocol](./skill/external-tool-surface-management/references/owner-surface-protocol.md)
 - [Plan Writing Protocol](./skill/planning-and-task-breakdown/references/plan-writing-protocol.md)
 - [Feature Implementation Workflow](./skill/incremental-implementation/references/feature-implementation-workflow.md)
 - [Task Assignment Operation Protocol](./skill/task-assignment/references/operation-protocol.md)
@@ -197,6 +209,9 @@ Common loop architecture references:
 - [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
 - [Post-Completion Reconciliation](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
 - [Team Work Admission Contract](../../loop-architecture/package/team-work-admission-contract/README.md)
+- [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)
+- [Tool Adapter Contract](../../loop-architecture/package/tool-adapter-contract/README.md)
+- [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)
 
 ## Discovered Source Evidence
 

@@ -364,6 +364,14 @@ export const moduleBoundaries = [
     packageName: '@collab/tool-loop-operation-modeling',
     deprecatedPackageNames: [],
   },
+  {
+    key: 'tool-surface-doctor',
+    layer: 'tool',
+    currentPath: 'apps/tools/tool-surface-doctor',
+    targetPath: 'apps/tools/tool-surface-doctor',
+    packageName: '@collab/tool-surface-doctor',
+    deprecatedPackageNames: [],
+  },
 ];
 
 const aliases = new Map();

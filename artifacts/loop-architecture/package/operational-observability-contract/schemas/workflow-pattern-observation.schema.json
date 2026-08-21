@@ -79,6 +79,10 @@
       "maxLength": 512,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+\\-#]*$"
     },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
     "refs": {
       "type": "array",
       "uniqueItems": true,
@@ -317,6 +321,32 @@
         "deliverySettlement": { "$ref": "#/$defs/join" }
       }
     },
+    "researchProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "researchPacketRef",
+        "researchPacketDigest",
+        "workApplicationRef",
+        "workApplicationDigest",
+        "workflowProjectionRef",
+        "workflowProjectionDigest",
+        "workflowCandidateRef",
+        "workflowCandidateDigest",
+        "researchJoin"
+      ],
+      "properties": {
+        "researchPacketRef": { "$ref": "#/$defs/ref" },
+        "researchPacketDigest": { "$ref": "#/$defs/digest" },
+        "workApplicationRef": { "$ref": "#/$defs/ref" },
+        "workApplicationDigest": { "$ref": "#/$defs/digest" },
+        "workflowProjectionRef": { "$ref": "#/$defs/ref" },
+        "workflowProjectionDigest": { "$ref": "#/$defs/digest" },
+        "workflowCandidateRef": { "$ref": "#/$defs/ref" },
+        "workflowCandidateDigest": { "$ref": "#/$defs/digest" },
+        "researchJoin": { "$ref": "#/$defs/join" }
+      }
+    },
     "patternExecution": {
       "type": "object",
       "additionalProperties": false,
@@ -360,6 +390,7 @@
         "projections": { "$ref": "#/$defs/projections" },
         "timing": { "$ref": "#/$defs/timing" },
         "usage": { "$ref": "#/$defs/usage" },
+        "researchProvenance": { "$ref": "#/$defs/researchProvenance" },
         "allocationPolicy": { "enum": ["root_total", "exclusive_assignment"] },
         "joins": { "$ref": "#/$defs/joins" },
         "limitationCodes": { "$ref": "#/$defs/codes" },

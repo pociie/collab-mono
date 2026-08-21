@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-representative-calibration-run.schema.json",
+  "title": "Engineering Representative Calibration Run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "controlStrength",
+    "authorityEffect",
+    "runRef",
+    "candidateScopeRef",
+    "planBinding",
+    "collectionAuthorization",
+    "dataBoundary",
+    "cohortRuns",
+    "measureResults",
+    "rightsReconciliation",
+    "publicationReview",
+    "externalEffects",
+    "invalidationRefs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "engineering-representative-calibration-run/v1"
+    },
+    "status": {
+      "enum": [
+        "not_selected",
+        "awaiting_collection_authorization",
+        "authorized_not_started",
+        "collection_in_progress",
+        "collection_closed",
+        "analysis_complete",
+        "publication_reviewed",
+        "settled",
+        "invalidated"
+      ]
+    },
+    "controlStrength": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "runRef": { "$ref": "#/$defs/ref" },
+    "candidateScopeRef": { "$ref": "#/$defs/ref" },
+    "planBinding": { "$ref": "#/$defs/planBinding" },
+    "collectionAuthorization": { "$ref": "#/$defs/collectionAuthorization" },
+    "dataBoundary": { "$ref": "#/$defs/dataBoundary" },
+    "cohortRuns": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/cohortRun" }
+    },
+    "measureResults": {
+      "type": "array",
+      "minItems": 6,
+      "items": { "$ref": "#/$defs/measureResult" }
+    },
+    "rightsReconciliation": { "$ref": "#/$defs/rightsReconciliation" },
+    "publicationReview": { "$ref": "#/$defs/publicationReview" },
+    "externalEffects": { "$ref": "#/$defs/externalEffects" },
+    "invalidationRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 1000 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "nullableRef": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+    "nullableDigest": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/digest" }]
+    },
+    "nullableTimestamp": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/timestamp" }]
+    },
+    "nullableCount": {
+      "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }]
+    },
+    "refArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "planBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planRef", "planDigest", "planSchemaVersion"],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "planSchemaVersion": {
+          "const": "engineering-representative-calibration-plan/v1"
+        }
+      }
+    },
+    "collectionAuthorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "ownerRef",
+        "authorityBasisRef",
+        "decisionEvidenceRef",
+        "decisionEvidenceDigest",
+        "decidedAt",
+        "validUntil",
+        "permittedCohortRefs",
+        "permittedDataItemRefs",
+        "limitationRefs"
+      ],
+      "properties": {
+        "decision": {
+          "enum": ["pending", "authorized", "denied", "expired", "revoked"]
+        },
+        "ownerRef": { "$ref": "#/$defs/nullableRef" },
+        "authorityBasisRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "decidedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "validUntil": { "$ref": "#/$defs/nullableTimestamp" },
+        "permittedCohortRefs": { "$ref": "#/$defs/refArray" },
+        "permittedDataItemRefs": { "$ref": "#/$defs/refArray" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "dataBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dispositionRefs",
+        "managedRecordSystemRef",
+        "externalOwnerRefs",
+        "rawPayloadInTrackedArtifacts",
+        "localPayloadLocatorPublished",
+        "prohibitedPayloadCollected",
+        "unexpectedDataIncidentRefs"
+      ],
+      "properties": {
+        "dispositionRefs": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "managedRecordSystemRef": { "$ref": "#/$defs/nullableRef" },
+        "externalOwnerRefs": { "$ref": "#/$defs/refArray" },
+        "rawPayloadInTrackedArtifacts": { "const": false },
+        "localPayloadLocatorPublished": { "const": false },
+        "prohibitedPayloadCollected": { "const": false },
+        "unexpectedDataIncidentRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "cohortRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cohortRef",
+        "measurementContractRef",
+        "status",
+        "outreachOccurred",
+        "basisReceiptRef",
+        "basisReceiptDigest",
+        "managedRecordRef",
+        "managedRecordDigest",
+        "aggregateParticipantCount",
+        "withdrawalCount",
+        "unresolvedWithdrawalCount",
+        "startedAt",
+        "closedAt",
+        "limitationRefs"
+      ],
+      "properties": {
+        "cohortRef": { "$ref": "#/$defs/ref" },
+        "measurementContractRef": { "$ref": "#/$defs/ref" },
+        "status": {
+          "enum": ["not_started", "ready", "collecting", "closed", "invalidated"]
+        },
+        "outreachOccurred": { "type": "boolean" },
+        "basisReceiptRef": { "$ref": "#/$defs/nullableRef" },
+        "basisReceiptDigest": { "$ref": "#/$defs/nullableDigest" },
+        "managedRecordRef": { "$ref": "#/$defs/nullableRef" },
+        "managedRecordDigest": { "$ref": "#/$defs/nullableDigest" },
+        "aggregateParticipantCount": { "$ref": "#/$defs/nullableCount" },
+        "withdrawalCount": { "$ref": "#/$defs/nullableCount" },
+        "unresolvedWithdrawalCount": { "$ref": "#/$defs/nullableCount" },
+        "startedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "closedAt": { "$ref": "#/$defs/nullableTimestamp" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "measureResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measureRef",
+        "cohortRef",
+        "measurementContractRef",
+        "status",
+        "resultEvidenceRef",
+        "resultEvidenceDigest",
+        "publicationDispositionRef",
+        "claimCeiling",
+        "limitationRefs"
+      ],
+      "properties": {
+        "measureRef": { "$ref": "#/$defs/ref" },
+        "cohortRef": { "$ref": "#/$defs/ref" },
+        "measurementContractRef": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["unavailable", "observed", "invalidated"] },
+        "resultEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "resultEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "publicationDispositionRef": {
+          "const": "data-disposition:derived-sanitized-evidence"
+        },
+        "claimCeiling": { "enum": ["descriptive", "associational"] },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "rightsReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "correctionCount",
+        "withdrawalCount",
+        "deletionCount",
+        "unresolvedRequestCount",
+        "settlementRef",
+        "settlementDigest",
+        "limitationRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["not_started", "pending", "settled", "failed"] },
+        "correctionCount": { "$ref": "#/$defs/nullableCount" },
+        "withdrawalCount": { "$ref": "#/$defs/nullableCount" },
+        "deletionCount": { "$ref": "#/$defs/nullableCount" },
+        "unresolvedRequestCount": { "$ref": "#/$defs/nullableCount" },
+        "settlementRef": { "$ref": "#/$defs/nullableRef" },
+        "settlementDigest": { "$ref": "#/$defs/nullableDigest" },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "publicationReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "ownerRef",
+        "decisionEvidenceRef",
+        "decisionEvidenceDigest",
+        "disclosureRiskReviewRef",
+        "disclosureRiskReviewDigest",
+        "reidentificationRiskReviewRef",
+        "reidentificationRiskReviewDigest",
+        "publishedEvidenceRefs",
+        "publishedEvidenceDigests",
+        "rawPayloadPublished",
+        "limitationRefs"
+      ],
+      "properties": {
+        "decision": {
+          "enum": ["not_started", "approved", "denied", "withdrawn"]
+        },
+        "ownerRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "disclosureRiskReviewRef": { "$ref": "#/$defs/nullableRef" },
+        "disclosureRiskReviewDigest": { "$ref": "#/$defs/nullableDigest" },
+        "reidentificationRiskReviewRef": { "$ref": "#/$defs/nullableRef" },
+        "reidentificationRiskReviewDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "publishedEvidenceRefs": { "$ref": "#/$defs/refArray" },
+        "publishedEvidenceDigests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "rawPayloadPublished": { "const": false },
+        "limitationRefs": { "$ref": "#/$defs/refArray" }
+      }
+    },
+    "externalEffects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimeImplementation",
+        "providerMutation",
+        "hardGatePromotion",
+        "sourceIntegration",
+        "externalDelivery",
+        "automaticSuccessor"
+      ],
+      "properties": {
+        "runtimeImplementation": { "const": "none" },
+        "providerMutation": { "const": "none" },
+        "hardGatePromotion": { "const": "none" },
+        "sourceIntegration": { "const": "none" },
+        "externalDelivery": { "const": "none" },
+        "automaticSuccessor": { "const": "none" }
+      }
+    }
+  }
+}

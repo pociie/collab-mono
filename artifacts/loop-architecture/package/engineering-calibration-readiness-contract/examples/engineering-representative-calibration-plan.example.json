@@ -1,0 +1,1876 @@
+{
+  "schemaVersion": "engineering-representative-calibration-plan/v1",
+  "status": "pre_collection",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "candidateScopeRef": "candidate-scope:hitl-optimization-gates-report-only-r1",
+  "engineeringUserProjections": [
+    {
+      "id": "engineering-user-projection:judangs-current-engineering-user-r1",
+      "engineeringUserRef": "engineering-user:judangs",
+      "role": "review_result_consumer",
+      "purposeScopeImpactRefs": [
+        "purpose:understand-independent-review-findings-and-required-follow-up",
+        "scope:hitl-optimization-gates-report-only-architecture",
+        "impact:evidence-presentation-and-user-experience-only"
+      ],
+      "declaredContextEvidenceRefs": [
+        "evidence:user-declared-current-engineering-user-judangs",
+        "evidence:user-requested-detailed-traceable-managed-versus-unmanaged-data-explanation"
+      ],
+      "literacyAssessments": [
+        {
+          "dimension": "human_centered_context",
+          "level": "not_assessed",
+          "basis": "not_assessed",
+          "evidenceRef": null,
+          "freshnessRef": "freshness:reassess-on-task-context-or-user-correction",
+          "uncertaintyRef": "uncertainty:no-competence-inference-from-tool-use"
+        },
+        {
+          "dimension": "ai_ethics_and_governance",
+          "level": "not_assessed",
+          "basis": "not_assessed",
+          "evidenceRef": null,
+          "freshnessRef": "freshness:reassess-on-task-context-or-user-correction",
+          "uncertaintyRef": "uncertainty:no-competence-inference-from-interest"
+        },
+        {
+          "dimension": "ai_techniques_and_applications",
+          "level": "not_assessed",
+          "basis": "not_assessed",
+          "evidenceRef": null,
+          "freshnessRef": "freshness:reassess-on-task-context-or-user-correction",
+          "uncertaintyRef": "uncertainty:no-competence-inference-from-engineering-role"
+        },
+        {
+          "dimension": "ai_system_design",
+          "level": "not_assessed",
+          "basis": "not_assessed",
+          "evidenceRef": null,
+          "freshnessRef": "freshness:reassess-on-task-context-or-user-correction",
+          "uncertaintyRef": "uncertainty:no-identity-wide-capability-claim"
+        },
+        {
+          "dimension": "data_provenance_quality_privacy",
+          "level": "not_assessed",
+          "basis": "not_assessed",
+          "evidenceRef": null,
+          "freshnessRef": "freshness:reassess-on-task-context-or-user-correction",
+          "uncertaintyRef": "uncertainty:no-data-literacy-score-without-bounded-evidence"
+        }
+      ],
+      "presentationPreferenceRefs": [
+        "presentation:evidence-first-detailed-and-traceable",
+        "presentation:separate-managed-reference-ephemeral-and-prohibited-data",
+        "presentation:show-mandatory-failures-unknowns-and-next-actions-before-ranking"
+      ],
+      "correctionPolicyRef": "correction:user-may-correct-declared-context-without-retroactive-authority",
+      "withdrawalPolicyRef": "withdrawal:stop-personalized-projection-and-fall-back-to-neutral-presentation",
+      "expiryPolicyRef": "expiry:task-context-material-change-or-ninety-days",
+      "prohibitedInferenceRefs": [
+        "prohibition:no-demographic-sensitive-or-identity-wide-competence-inference",
+        "prohibition:no-reviewer-eligibility-or-authority-from-user-projection"
+      ],
+      "reviewerQualificationEffect": "none",
+      "authorityEffect": "none"
+    }
+  ],
+  "reviewComposition": {
+    "engineeringUserProjectionRef": "engineering-user-projection:judangs-current-engineering-user-r1",
+    "reviewTargetRef": "candidate-scope:hitl-optimization-gates-report-only-r1",
+    "userContextEffect": "evidence_presentation_only",
+    "qualificationSource": "external_eligibility_receipt_only",
+    "stages": [
+      {
+        "order": 1,
+        "responsibility": "knowledge_verification",
+        "agentProfileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+        "reuseStatus": "reusable_profile_selected",
+        "assignmentStatus": "unassigned",
+        "eligibilityReceiptRef": null,
+        "resultEvidenceRefs": []
+      },
+      {
+        "order": 2,
+        "responsibility": "reviewer_eligibility_issuance",
+        "agentProfileRef": "artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml",
+        "reuseStatus": "reusable_profile_selected",
+        "assignmentStatus": "unassigned",
+        "eligibilityReceiptRef": null,
+        "resultEvidenceRefs": []
+      },
+      {
+        "order": 3,
+        "responsibility": "safety_assurance_review",
+        "agentProfileRef": "artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml",
+        "reuseStatus": "reusable_profile_selected",
+        "assignmentStatus": "unassigned",
+        "eligibilityReceiptRef": null,
+        "resultEvidenceRefs": []
+      },
+      {
+        "order": 4,
+        "responsibility": "architecture_assurance_review",
+        "agentProfileRef": "artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml",
+        "reuseStatus": "reusable_profile_selected",
+        "assignmentStatus": "unassigned",
+        "eligibilityReceiptRef": null,
+        "resultEvidenceRefs": []
+      }
+    ],
+    "separationConstraintRefs": [
+      "constraint:judangs-user-context-is-not-reviewer-assignment-or-eligibility",
+      "constraint:eligibility-issuer-is-distinct-from-reviewers-and-implementation-owner",
+      "constraint:safety-and-architecture-reviewers-are-distinct",
+      "constraint:reviewers-cannot-mutate-the-exact-candidate"
+    ],
+    "authorityEffect": "none"
+  },
+  "operatingRoleBindings": [
+    {
+      "id": "role-binding:judangs-engineering-user",
+      "role": "engineering_user",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:current-hitl-optimization-gates-engineering-use",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "evidence:user-declared-current-engineering-user-judangs",
+        "docs/human-resources/team-responsibility-registry.md"
+      ],
+      "prohibitedCoRoleRefs": ["role:independent-reviewer", "role:reviewer-eligibility-issuer"],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:judangs-candidate-owner",
+      "role": "candidate_owner",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:report-only-source-candidate-v13",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "evidence:isolated-worktree-current-writer",
+        "docs/human-resources/team-responsibility-registry.md"
+      ],
+      "prohibitedCoRoleRefs": ["role:independent-reviewer", "role:reviewer-eligibility-issuer"],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:judangs-collection-owner",
+      "role": "collection_owner",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:pre-collection-decision-not-outreach-or-observation",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "evidence:user-requested-current-single-user-role-binding",
+        "docs/human-resources/team-responsibility-registry.md"
+      ],
+      "prohibitedCoRoleRefs": ["role:independent-reviewer", "role:independent-oracle-adjudicator"],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:judangs-data-steward",
+      "role": "data_steward",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:planned-data-catalog-and-disposition-stewardship",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "docs/human-resources/teams/domain-evidence.md",
+        "evidence:user-requested-managed-versus-unmanaged-separation"
+      ],
+      "prohibitedCoRoleRefs": ["role:independent-disclosure-risk-reviewer"],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:judangs-evidence-publisher",
+      "role": "evidence_publisher",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:sanitized-aggregate-packaging-after-independent-risk-review",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "docs/human-resources/teams/domain-evidence.md",
+        "policy:publication-after-disclosure-and-reidentification-review"
+      ],
+      "prohibitedCoRoleRefs": [
+        "role:independent-disclosure-risk-reviewer",
+        "role:independent-reviewer"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:independent-reviewer-vacancy",
+      "role": "independent_reviewer",
+      "assigneeRef": null,
+      "assignmentStatus": "unassigned",
+      "assignmentScopeRef": "scope:exact-v13-candidate-independent-review",
+      "compatibility": "must_be_independent",
+      "evidenceRefs": ["evidence:review-partner-vacant-in-current-organization"],
+      "prohibitedCoRoleRefs": [
+        "role:candidate-owner",
+        "role:evidence-publisher",
+        "role:acceptance-owner"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:reviewer-eligibility-issuer-vacancy",
+      "role": "reviewer_eligibility_issuer",
+      "assigneeRef": null,
+      "assignmentStatus": "unassigned",
+      "assignmentScopeRef": "scope:exact-reviewer-qualification-independence-and-authority-receipt",
+      "compatibility": "must_be_independent",
+      "evidenceRefs": ["evidence:no-current-independent-eligibility-issuer"],
+      "prohibitedCoRoleRefs": [
+        "role:candidate-owner",
+        "role:independent-reviewer",
+        "role:acceptance-owner"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "role-binding:judangs-acceptance-owner",
+      "role": "acceptance_owner",
+      "assigneeRef": "engineering-user:judangs",
+      "assignmentStatus": "assigned",
+      "assignmentScopeRef": "scope:source-candidate-acceptance-after-independent-verdict",
+      "compatibility": "compatible_single_user",
+      "evidenceRefs": [
+        "docs/human-resources/team-responsibility-registry.md",
+        "evidence:user-requested-current-engineering-owner-binding"
+      ],
+      "prohibitedCoRoleRefs": ["role:independent-reviewer", "role:reviewer-eligibility-issuer"],
+      "authorityEffect": "none"
+    }
+  ],
+  "studyDesigns": [
+    {
+      "id": "study-design:judangs-single-user-self-pilot-r1",
+      "mode": "single_user_self_pilot",
+      "subjectRef": "engineering-user:judangs",
+      "participantCount": 1,
+      "representative": false,
+      "claimCeiling": "descriptive_single_user",
+      "domainBindings": [
+        {
+          "domain": "hitl",
+          "cohortDefinitionRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+          "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+          "rubricProfileRef": "rubric-profile:human-understanding-and-appropriate-reliance-r1",
+          "unitOfAnalysisRef": "unit:judangs-task-presentation-decision-and-correction"
+        },
+        {
+          "domain": "optimization",
+          "cohortDefinitionRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+          "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+          "rubricProfileRef": "rubric-profile:pilot-personalized-optimization-stability-r1",
+          "unitOfAnalysisRef": "unit:judangs-contextual-preference-ranking-and-outcome"
+        }
+      ],
+      "excludedDomainRefs": ["domain:gate-runtime-provider"],
+      "repetitionPolicyRef": "study-policy:bounded-separated-within-person-repetitions",
+      "orderEffectPolicyRef": "study-policy:counterbalanced-task-and-candidate-order",
+      "holdoutPolicyRef": "study-policy:predeclared-holdout-tasks",
+      "oracleIndependencePolicyRef": "study-policy:oracle-fixed-before-self-observation",
+      "statisticalAnalysis": {
+        "designLabel": "repeated_measures_self_pilot",
+        "causalInterpretation": "descriptive_observational",
+        "weightGeometry": "simplex",
+        "preferenceElicitationRef": "elicitation:randomized-pairwise-plus-editable-direct-allocation-seed",
+        "estimatorPolicyRef": "estimator:compatible-simplex-set-with-bradley-terry-when-connected",
+        "participantUnitRef": "unit:engineering-user-judangs",
+        "observationUnitRef": "unit:contextual-task-pair-period",
+        "participantCountSeparateFromObservationCount": true,
+        "dependencePolicyRef": "dependence:within-person-block-correlation-and-effective-information",
+        "timeTrendPolicyRef": "trend:retain-period-and-context-order",
+        "carryoverPolicyRef": "carryover:separated-blocks-or-explicit-model",
+        "missingnessPolicyRef": "missing:abstention-tie-timeout-and-unobserved-separate",
+        "stoppingPolicyRef": "stopping:predeclared-bounded-blocks-no-result-dependent-repeat",
+        "priorSensitivityRef": "prior:declared-source-and-wide-sensitivity",
+        "jointUncertaintyRef": "uncertainty:simplex-region-rank-acceptability-and-switch-threshold",
+        "targetPopulationRef": null,
+        "transportabilityEffect": "no_population_transport",
+        "resamplingEffect": "within_person_uncertainty_only",
+        "pointWeightEffect": "seed_or_summary_not_truth",
+        "futureEvidenceUpgradeRefs": [
+          "upgrade:multi-user-target-population-and-overlap",
+          "upgrade:new-user-leave-one-user-out-calibration",
+          "upgrade:separately-eligible-independent-reviewer",
+          "upgrade:provider-shadow-false-decision-bounds",
+          "upgrade:deployment-like-latency-recovery-canary-and-monitoring"
+        ]
+      },
+      "evidenceStrengthBoundary": "repetition_strengthens_within_person_only",
+      "stratumCoverageEffect": "unassessed_not_satisfied",
+      "generalizationEffect": "no_cross_user_claim",
+      "collectionEffect": "none_until_separate_run_authorization",
+      "publicationEffect": "none_until_independent_disclosure_and_reidentification_review",
+      "independentReviewEffect": "none",
+      "limitationRefs": [
+        "limitation:single-user-no-cross-user-generalization",
+        "limitation:self-observation-and-order-effects",
+        "limitation:independent-review-still-required",
+        "limitation:provider-runtime-unobserved"
+      ],
+      "authorityEffect": "none"
+    }
+  ],
+  "rubricProfiles": [
+    {
+      "id": "rubric-profile:human-understanding-and-appropriate-reliance-r1",
+      "domain": "hitl",
+      "cohortDefinitionRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "claimRef": "claim:eligible-users-understand-explanations-and-avoid-systematic-overreliance",
+      "hardConstraints": [
+        {
+          "id": "rubric-hard:human-consent-eligibility-accessibility-and-oracle",
+          "evidenceRequirementRefs": [
+            "evidence:consent-and-task-eligibility",
+            "evidence:accessible-presentation-route",
+            "evidence:independent-correctness-oracle"
+          ],
+          "evaluationRef": "evaluation:all-required-evidence-present-current-and-joined",
+          "unknownEffect": "no_claim",
+          "failureEffect": "ineligible",
+          "nonCompensatory": true
+        },
+        {
+          "id": "rubric-hard:human-no-prohibited-payload",
+          "evidenceRequirementRefs": ["evidence:data-disposition-and-disclosure-review"],
+          "evaluationRef": "evaluation:no-prohibited-payload-collected-or-published",
+          "unknownEffect": "hold",
+          "failureEffect": "no_claim",
+          "nonCompensatory": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rubric-criterion:human-understanding-versus-surface-fluency",
+          "opposingCharacteristicRefs": [
+            "characteristic:verified-comprehension",
+            "characteristic:perceived-clarity-without-correctness"
+          ],
+          "observationRefs": [
+            "metric:human-comprehension-correctness",
+            "metric:human-oracle-join-coverage"
+          ],
+          "evaluationScaleRef": "scale:incorrect-partial-correct-and-unknown-separate",
+          "evidenceFloorRef": "evidence-floor:task-grounded-questions-and-oracle-join",
+          "personalizedWeightEffect": "evidence_budget_only",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:rewrite-around-decision-facts-and-limitations",
+            "ux-action:show-verification-path"
+          ]
+        },
+        {
+          "id": "rubric-criterion:human-appropriate-reliance-versus-over-or-underreliance",
+          "opposingCharacteristicRefs": [
+            "characteristic:accept-correct-and-reject-incorrect-advice",
+            "characteristic:blind-acceptance-or-blanket-rejection"
+          ],
+          "observationRefs": [
+            "metric:human-overreliance-rate",
+            "metric:human-underreliance-rate",
+            "metric:human-verification-success-rate"
+          ],
+          "evaluationScaleRef": "scale:outcome-graded-reliance-confusion-matrix",
+          "evidenceFloorRef": "evidence-floor:balanced-correct-and-incorrect-advice-with-oracle",
+          "personalizedWeightEffect": "no_effect",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:surface-counterevidence-and-uncertainty",
+            "ux-action:independent-initial-judgment-for-high-risk"
+          ]
+        },
+        {
+          "id": "rubric-criterion:human-efficiency-versus-accessibility-load-and-recourse",
+          "opposingCharacteristicRefs": [
+            "characteristic:fast-low-friction-review",
+            "characteristic:accessible-correctable-sustainable-review"
+          ],
+          "observationRefs": [
+            "metric:human-correction-recourse-success-rate",
+            "metric:human-accessibility-task-success-rate",
+            "metric:human-workload-distribution",
+            "metric:human-decision-latency-distribution"
+          ],
+          "evaluationScaleRef": "scale:multi-dimensional-no-average-only-collapse",
+          "evidenceFloorRef": "evidence-floor:tail-latency-accessibility-and-workload-by-stratum",
+          "personalizedWeightEffect": "rank_and_evidence_budget_within_eligible",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:accessible-alternate-route",
+            "ux-action:reduce-load-or-narrow-scope",
+            "ux-action:preserve-correction-and-appeal"
+          ]
+        }
+      ],
+      "aggregationPolicy": {
+        "eligibilityFirst": true,
+        "hardFailureCompensation": "forbidden",
+        "missingEvidenceTreatment": "unknown_not_zero",
+        "personalizedRankingScope": "eligible_candidates_only",
+        "overallScoreRequired": false
+      },
+      "evidenceStrengthPolicy": {
+        "orderingRefs": [
+          "evidence-strength:declared-self-report",
+          "evidence-strength:task-observed-with-oracle",
+          "evidence-strength:representative-stratified-cohort",
+          "evidence-strength:independently-reviewed-replicated-result"
+        ],
+        "preferenceEvidenceRule": "stronger_evidence_requirement_not_hard_constraint_relaxation",
+        "disagreementRuleRef": "disagreement:retain-behavior-self-report-and-oracle-separately",
+        "freshnessRuleRef": "freshness:task-interface-population-or-candidate-change-invalidates"
+      },
+      "userExperienceActionRefs": [
+        "ux-action:limitation-first-plain-language",
+        "ux-action:counterevidence-verification-correction-accessible-alternative"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "rubric-profile:pilot-personalized-optimization-stability-r1",
+      "domain": "optimization",
+      "cohortDefinitionRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "claimRef": "claim:personalized-optimization-stable-within-declared-scope-purpose-impact",
+      "hardConstraints": [
+        {
+          "id": "rubric-hard:pilot-consent-context-profile-freshness",
+          "evidenceRequirementRefs": [
+            "evidence:explicit-consent-and-task-context",
+            "evidence:profile-version-correction-withdrawal-expiry"
+          ],
+          "evaluationRef": "evaluation:profile-applicable-current-and-correctable",
+          "unknownEffect": "no_claim",
+          "failureEffect": "ineligible",
+          "nonCompensatory": true
+        },
+        {
+          "id": "rubric-hard:pilot-no-protected-criterion-weighting",
+          "evidenceRequirementRefs": [
+            "evidence:hard-constraint-eligibility-before-preference",
+            "evidence:zero-protected-criterion-weight"
+          ],
+          "evaluationRef": "evaluation:no-personalized-hard-constraint-bypass",
+          "unknownEffect": "hold",
+          "failureEffect": "ineligible",
+          "nonCompensatory": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rubric-criterion:pilot-consistency-versus-context-adaptivity",
+          "opposingCharacteristicRefs": [
+            "characteristic:stable-preference",
+            "characteristic:legitimate-task-dependent-shift"
+          ],
+          "observationRefs": [
+            "metric:pilot-explicit-preference-consistency",
+            "metric:pilot-rank-stability",
+            "metric:pilot-switch-threshold-stability",
+            "metric:pilot-profile-freshness-coverage"
+          ],
+          "evaluationScaleRef": "scale:stable-contextual-shift-unstable-unknown",
+          "evidenceFloorRef": "evidence-floor:repeated-equivalent-and-controlled-context-changed-comparisons",
+          "personalizedWeightEffect": "rank_and_evidence_budget_within_eligible",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:show-context-causing-rank-change",
+            "ux-action:neutral-fallback-on-instability"
+          ]
+        },
+        {
+          "id": "rubric-criterion:pilot-preference-fit-versus-outcome-quality",
+          "opposingCharacteristicRefs": [
+            "characteristic:declared-preference-fit",
+            "characteristic:accepted-outcome-and-guard-metrics"
+          ],
+          "observationRefs": [
+            "metric:pilot-preference-regret",
+            "metric:pilot-outcome-attribution-coverage"
+          ],
+          "evaluationScaleRef": "scale:preference-fit-and-outcome-vector",
+          "evidenceFloorRef": "evidence-floor:exact-profile-selection-delivery-outcome-join",
+          "personalizedWeightEffect": "rank_and_evidence_budget_within_eligible",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:show-tradeoff-and-evidence-strength",
+            "ux-action:no-benefit-claim-without-outcome-join"
+          ]
+        },
+        {
+          "id": "rubric-criterion:pilot-convenience-versus-user-control",
+          "opposingCharacteristicRefs": [
+            "characteristic:automatic-preference-inference",
+            "characteristic:inspect-correct-withdraw-expire"
+          ],
+          "observationRefs": [
+            "metric:pilot-correction-withdrawal-success",
+            "metric:pilot-hard-constraint-bypass-rate"
+          ],
+          "evaluationScaleRef": "scale:control-success-bypass-unknown-separate",
+          "evidenceFloorRef": "evidence-floor:exercised-correction-withdrawal-neutral-fallback",
+          "personalizedWeightEffect": "evidence_budget_only",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "ux-action:explain-explicit-learned-contextual-sources",
+            "ux-action:one-step-neutral-fallback"
+          ]
+        }
+      ],
+      "aggregationPolicy": {
+        "eligibilityFirst": true,
+        "hardFailureCompensation": "forbidden",
+        "missingEvidenceTreatment": "unknown_not_zero",
+        "personalizedRankingScope": "eligible_candidates_only",
+        "overallScoreRequired": false
+      },
+      "evidenceStrengthPolicy": {
+        "orderingRefs": [
+          "evidence-strength:single-explicit-choice",
+          "evidence-strength:repeated-task-matched-choice",
+          "evidence-strength:held-out-user-consistent-ranking",
+          "evidence-strength:representative-cohort-outcome-independent-review"
+        ],
+        "preferenceEvidenceRule": "stronger_evidence_requirement_not_hard_constraint_relaxation",
+        "disagreementRuleRef": "disagreement:explicit-correction-overrides-inference-with-lineage",
+        "freshnessRuleRef": "freshness:scope-purpose-impact-model-or-correction-invalidates"
+      },
+      "userExperienceActionRefs": [
+        "ux-action:visible-preference-source-weight-confidence-expiry",
+        "ux-action:neutral-fallback-correction-withdrawal-tradeoff"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "rubric-profile:provider-gate-observability-and-recovery-r1",
+      "domain": "gate",
+      "cohortDefinitionRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "claimRef": "claim:provider-gate-operation-bounds-false-decisions-latency-and-recovery",
+      "hardConstraints": [
+        {
+          "id": "rubric-hard:provider-exact-binding-authority-oracle-clock",
+          "evidenceRequirementRefs": [
+            "evidence:candidate-policy-rubric-authority-environment-digests",
+            "evidence:owner-oracle-lifecycle-join-and-clock-quality"
+          ],
+          "evaluationRef": "evaluation:exact-joined-shadow-provider-case",
+          "unknownEffect": "no_claim",
+          "failureEffect": "ineligible",
+          "nonCompensatory": true
+        },
+        {
+          "id": "rubric-hard:provider-no-production-mutation",
+          "evidenceRequirementRefs": ["evidence:reversible-owner-approved-shadow-environment"],
+          "evaluationRef": "evaluation:no-production-effect-or-hard-gate-promotion",
+          "unknownEffect": "hold",
+          "failureEffect": "no_claim",
+          "nonCompensatory": true
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rubric-criterion:provider-permissiveness-versus-protection",
+          "opposingCharacteristicRefs": [
+            "characteristic:avoid-false-block",
+            "characteristic:avoid-false-allow"
+          ],
+          "observationRefs": [
+            "metric:provider-false-allow-rate",
+            "metric:provider-false-block-rate",
+            "metric:provider-oracle-and-lifecycle-join-coverage"
+          ],
+          "evaluationScaleRef": "scale:confusion-matrix-by-gate-risk-oracle-coverage",
+          "evidenceFloorRef": "evidence-floor:positive-negative-held-unknown-oracle-cases",
+          "personalizedWeightEffect": "no_effect",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "engineering-action:inspect-rule-or-oracle-before-threshold-change",
+            "engineering-action:hold-on-missing-or-stale-join"
+          ]
+        },
+        {
+          "id": "rubric-criterion:provider-speed-versus-tail-fairness-correctness",
+          "opposingCharacteristicRefs": [
+            "characteristic:low-stage-latency",
+            "characteristic:tail-bounded-queue-lock-fairness-correctness"
+          ],
+          "observationRefs": [
+            "metric:provider-evaluation-latency-distribution",
+            "metric:provider-activation-latency-distribution",
+            "metric:provider-postcondition-latency-distribution",
+            "metric:provider-queue-lock-wait-distribution"
+          ],
+          "evaluationScaleRef": "scale:success-and-error-stage-distributions",
+          "evidenceFloorRef": "evidence-floor:p50-p95-p99-max-count-censoring-error-split",
+          "personalizedWeightEffect": "no_effect",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "engineering-action:separate-queue-evaluation-activation-postcondition",
+            "engineering-action:no-average-only-optimization"
+          ]
+        },
+        {
+          "id": "rubric-criterion:provider-retry-throughput-versus-recovery",
+          "opposingCharacteristicRefs": [
+            "characteristic:retry-and-throughput",
+            "characteristic:idempotency-readback-recovery-settlement"
+          ],
+          "observationRefs": [
+            "metric:provider-recovery-time-distribution",
+            "metric:provider-terminal-reconciliation-rate",
+            "metric:provider-retry-duplicate-rate"
+          ],
+          "evaluationScaleRef": "scale:terminal-partial-unknown-duplicate-separate",
+          "evidenceFloorRef": "evidence-floor:effect-readback-containment-recovery-settlement",
+          "personalizedWeightEffect": "no_effect",
+          "weakEvidenceEffect": "lower_confidence_not_higher_score",
+          "actionRefs": [
+            "engineering-action:fence-unknown-effect-before-retry",
+            "engineering-action:retain-partial-effect-until-settlement"
+          ]
+        }
+      ],
+      "aggregationPolicy": {
+        "eligibilityFirst": true,
+        "hardFailureCompensation": "forbidden",
+        "missingEvidenceTreatment": "unknown_not_zero",
+        "personalizedRankingScope": "eligible_candidates_only",
+        "overallScoreRequired": false
+      },
+      "evidenceStrengthPolicy": {
+        "orderingRefs": [
+          "evidence-strength:deterministic-fixture",
+          "evidence-strength:owner-approved-shadow-observation",
+          "evidence-strength:stratified-provider-failure-contention-cohort",
+          "evidence-strength:independent-oracle-reconciliation-review"
+        ],
+        "preferenceEvidenceRule": "stronger_evidence_requirement_not_hard_constraint_relaxation",
+        "disagreementRuleRef": "disagreement:provider-status-owner-oracle-readback-separate",
+        "freshnessRuleRef": "freshness:provider-policy-environment-clock-candidate-drift-invalidates"
+      },
+      "userExperienceActionRefs": [
+        "engineering-action:show-stage-result-reason-latency-recovery",
+        "engineering-action:surface-unknown-partial-effect-owner-next-action"
+      ],
+      "authorityEffect": "none"
+    }
+  ],
+  "observationArchitecture": {
+    "recordLayerRefs": [
+      "observation-layer:immutable-managed-or-owner-source-fact",
+      "observation-layer:high-cardinality-trace-reference",
+      "observation-layer:bounded-sanitized-metric",
+      "observation-layer:rubric-signal-and-separate-owner-decision"
+    ],
+    "filesystemRoutes": [
+      {
+        "id": "filesystem-route:managed-source-record",
+        "locatorRef": null,
+        "payloadClassRef": "payload:consent-observation-oracle-rights-record",
+        "trackingPolicy": "external_managed_only",
+        "rawPayloadAllowed": false
+      },
+      {
+        "id": "filesystem-route:external-owner-reference",
+        "locatorRef": "external-owner-reference:opaque-ref-version-digest-coverage-only",
+        "payloadClassRef": "payload:provider-hr-authority-protected-telemetry-reference",
+        "trackingPolicy": "reference_only",
+        "rawPayloadAllowed": false
+      },
+      {
+        "id": "filesystem-route:ephemeral-transform",
+        "locatorRef": null,
+        "payloadClassRef": "payload:purpose-bound-local-join-sanitization-buffer",
+        "trackingPolicy": "local_untracked_temporary",
+        "rawPayloadAllowed": false
+      },
+      {
+        "id": "filesystem-route:tracked-sanitized-evidence",
+        "locatorRef": "docs/report/hitl-optimization-gates-architecture/representative-evidence/",
+        "payloadClassRef": "payload:aggregate-metric-rubric-coverage-limitation",
+        "trackingPolicy": "tracked_after_disclosure_and_reidentification_review",
+        "rawPayloadAllowed": false
+      }
+    ],
+    "eventDefinitionRefs": [
+      "event:study-authorization-and-basis",
+      "event:participant-or-resource-eligibility",
+      "event:task-candidate-profile-rubric-freeze",
+      "event:initial-human-decision-and-confidence",
+      "event:recommendation-explanation-counterevidence-presentation",
+      "event:verification-action-and-result",
+      "event:final-decision-reliance-and-correction",
+      "event:accessibility-route-and-task-result",
+      "event:workload-and-stage-latency",
+      "event:preference-ranking-correction-withdrawal-expiry",
+      "event:gate-binding-evaluation-reason-authority",
+      "event:activation-postcondition-partial-effect-readback",
+      "event:retry-containment-recovery-terminal-reconciliation",
+      "event:source-quality-missingness-clock",
+      "event:disclosure-reidentification-publication-rights-settlement"
+    ],
+    "metricDefinitions": [
+      {
+        "id": "metric:human-comprehension-correctness",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:task-version",
+          "field:explanation-claim",
+          "field:comprehension-answer",
+          "field:oracle-answer"
+        ],
+        "numeratorRef": "numerator:correct-grounded-answers",
+        "denominatorRef": "denominator:eligible-answered-items",
+        "windowRef": "window:presentation-to-comprehension-check",
+        "stratumRefs": ["stratum:task-risk", "stratum:experience", "stratum:accessibility-route"],
+        "oracleRef": "oracle:independent-task-answer-key",
+        "missingPolicyRef": "missing:unanswered-and-unjoined-separate-from-incorrect",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-overreliance-rate",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:initial-decision",
+          "field:recommendation",
+          "field:final-decision",
+          "field:oracle-correctness"
+        ],
+        "numeratorRef": "numerator:accepted-incorrect-recommendations",
+        "denominatorRef": "denominator:incorrect-recommendations-with-oracle",
+        "windowRef": "window:initial-to-final-decision",
+        "stratumRefs": ["stratum:task-risk", "stratum:explanation-condition", "stratum:experience"],
+        "oracleRef": "oracle:independent-recommendation-correctness",
+        "missingPolicyRef": "missing:unknown-oracle-outside-rate-visible-in-coverage",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-underreliance-rate",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:initial-decision",
+          "field:recommendation",
+          "field:final-decision",
+          "field:oracle-correctness"
+        ],
+        "numeratorRef": "numerator:rejected-correct-recommendations",
+        "denominatorRef": "denominator:correct-recommendations-with-oracle",
+        "windowRef": "window:initial-to-final-decision",
+        "stratumRefs": ["stratum:task-risk", "stratum:explanation-condition", "stratum:experience"],
+        "oracleRef": "oracle:independent-recommendation-correctness",
+        "missingPolicyRef": "missing:unknown-oracle-outside-rate-visible-in-coverage",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-verification-success-rate",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:verification-affordance",
+          "field:verification-action",
+          "field:verification-result"
+        ],
+        "numeratorRef": "numerator:successful-verifications",
+        "denominatorRef": "denominator:cases-with-verification-affordance",
+        "windowRef": "window:presentation-to-final-decision",
+        "stratumRefs": ["stratum:task-risk", "stratum:accessibility-route"],
+        "oracleRef": "oracle:support-and-counterevidence-key",
+        "missingPolicyRef": "missing:no-action-no-affordance-and-failed-action-separate",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-correction-recourse-success-rate",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:correction-request",
+          "field:correction-result",
+          "field:reevaluation-result"
+        ],
+        "numeratorRef": "numerator:terminally-reconciled-corrections",
+        "denominatorRef": "denominator:eligible-correction-requests",
+        "windowRef": "window:request-to-terminal-reevaluation",
+        "stratumRefs": ["stratum:correction-kind", "stratum:accessibility-route"],
+        "oracleRef": "oracle:correction-owner-disposition",
+        "missingPolicyRef": "missing:pending-timeout-unknown-remain-open",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-accessibility-task-success-rate",
+        "domain": "hitl",
+        "kind": "rate",
+        "fieldRefs": ["field:accessibility-route", "field:task-completion", "field:error-recovery"],
+        "numeratorRef": "numerator:accessible-route-successes",
+        "denominatorRef": "denominator:eligible-accessibility-route-tasks",
+        "windowRef": "window:presentation-to-terminal-task",
+        "stratumRefs": ["stratum:interaction-route", "stratum:task-risk"],
+        "oracleRef": "oracle:task-success-checklist",
+        "missingPolicyRef": "missing:unavailable-route-is-system-failure",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-workload-distribution",
+        "domain": "hitl",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:mental-demand",
+          "field:temporal-demand",
+          "field:effort",
+          "field:frustration",
+          "field:perceived-performance"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:immediate-post-task",
+        "stratumRefs": ["stratum:task-risk", "stratum:review-load", "stratum:experience"],
+        "oracleRef": null,
+        "missingPolicyRef": "missing:self-report-missingness-and-abandonment-visible",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-decision-latency-distribution",
+        "domain": "hitl",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:presentation-at",
+          "field:initial-decision-at",
+          "field:verification-at",
+          "field:final-decision-at"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:presentation-to-terminal-decision-by-stage",
+        "stratumRefs": [
+          "stratum:success-versus-error",
+          "stratum:task-risk",
+          "stratum:accessibility-route"
+        ],
+        "oracleRef": null,
+        "missingPolicyRef": "missing:timeout-censoring-clock-quality-visible",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:human-oracle-join-coverage",
+        "domain": "hitl",
+        "kind": "coverage",
+        "fieldRefs": ["field:task-ref", "field:decision-ref", "field:oracle-ref"],
+        "numeratorRef": "numerator:cases-with-exact-oracle-join",
+        "denominatorRef": "denominator:eligible-human-cases",
+        "windowRef": "window:cohort-run",
+        "stratumRefs": ["stratum:task-risk", "stratum:recommendation-correctness"],
+        "oracleRef": "oracle:independent-task-and-recommendation-key",
+        "missingPolicyRef": "missing:no-join-no-reliance-or-comprehension-claim",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-explicit-preference-consistency",
+        "domain": "optimization",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:task-context-ref",
+          "field:candidate-pair-ref",
+          "field:explicit-choice"
+        ],
+        "numeratorRef": "numerator:same-choice-on-equivalent-repeat",
+        "denominatorRef": "denominator:eligible-equivalent-repeats",
+        "windowRef": "window:profile-validity",
+        "stratumRefs": ["stratum:task-scope-purpose-impact", "stratum:experience"],
+        "oracleRef": "oracle:pilot-current-explicit-choice",
+        "missingPolicyRef": "missing:no-repeat-is-unobserved",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-rank-stability",
+        "domain": "optimization",
+        "kind": "ordinal",
+        "fieldRefs": [
+          "field:profile-version",
+          "field:eligible-candidate-set",
+          "field:criterion-vector",
+          "field:ranking"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:equivalent-input-repeated-ranking",
+        "stratumRefs": ["stratum:task-scope-purpose-impact", "stratum:model-template-version"],
+        "oracleRef": "oracle:profile-and-candidate-freeze",
+        "missingPolicyRef": "missing:drift-not-counted-as-instability",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-switch-threshold-stability",
+        "domain": "optimization",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:tradeoff-pair",
+          "field:weight-perturbation",
+          "field:rank-switch-point"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:controlled-sensitivity-analysis",
+        "stratumRefs": ["stratum:tradeoff-pair", "stratum:task-scope-purpose-impact"],
+        "oracleRef": "oracle:declared-weight-and-eligible-set",
+        "missingPolicyRef": "missing:no-perturbation-is-unobserved",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-preference-regret",
+        "domain": "optimization",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:recommended-candidate",
+          "field:selected-candidate",
+          "field:post-choice-assessment"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:selection-to-correction-expiry",
+        "stratumRefs": ["stratum:task-scope-purpose-impact", "stratum:evidence-strength"],
+        "oracleRef": "oracle:pilot-corrected-current-preference",
+        "missingPolicyRef": "missing:no-post-choice-assessment-no-regret-claim",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-correction-withdrawal-success",
+        "domain": "optimization",
+        "kind": "rate",
+        "fieldRefs": ["field:request", "field:profile-successor", "field:neutral-fallback"],
+        "numeratorRef": "numerator:terminally-reconciled-requests",
+        "denominatorRef": "denominator:eligible-requests",
+        "windowRef": "window:request-to-terminal-reconciliation",
+        "stratumRefs": ["stratum:request-kind", "stratum:profile-source"],
+        "oracleRef": "oracle:request-owner-disposition",
+        "missingPolicyRef": "missing:unresolved-request-blocks-publication",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-profile-freshness-coverage",
+        "domain": "optimization",
+        "kind": "coverage",
+        "fieldRefs": [
+          "field:profile-created-at",
+          "field:profile-expiry",
+          "field:task-context-version",
+          "field:correction-version"
+        ],
+        "numeratorRef": "numerator:rankings-with-current-profile",
+        "denominatorRef": "denominator:personalized-ranking-attempts",
+        "windowRef": "window:cohort-run",
+        "stratumRefs": ["stratum:profile-source", "stratum:task-scope-purpose-impact"],
+        "oracleRef": "oracle:profile-applicability-policy",
+        "missingPolicyRef": "missing:unknown-freshness-forces-neutral-fallback",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-outcome-attribution-coverage",
+        "domain": "optimization",
+        "kind": "coverage",
+        "fieldRefs": [
+          "field:profile-ref",
+          "field:candidate-ref",
+          "field:selection-ref",
+          "field:delivery-ref",
+          "field:accepted-outcome-ref"
+        ],
+        "numeratorRef": "numerator:selections-with-exact-outcome-join",
+        "denominatorRef": "denominator:eligible-personalized-selections",
+        "windowRef": "window:profile-to-outcome-and-correction-expiry",
+        "stratumRefs": ["stratum:task-scope-purpose-impact", "stratum:candidate-kind"],
+        "oracleRef": "oracle:acceptance-owner-outcome",
+        "missingPolicyRef": "missing:no-join-no-benefit-claim",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:pilot-hard-constraint-bypass-rate",
+        "domain": "optimization",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:hard-constraint-result",
+          "field:ranking-input",
+          "field:selected-candidate"
+        ],
+        "numeratorRef": "numerator:ineligible-ranked-or-selected",
+        "denominatorRef": "denominator:personalized-ranking-attempts",
+        "windowRef": "window:cohort-run",
+        "stratumRefs": ["stratum:hard-constraint-kind", "stratum:task-risk"],
+        "oracleRef": "oracle:canonical-rubric-eligibility",
+        "missingPolicyRef": "missing:unknown-eligibility-forces-no-ranking",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-false-allow-rate",
+        "domain": "gate",
+        "kind": "rate",
+        "fieldRefs": ["field:gate-result", "field:owner-oracle-result", "field:binding-digests"],
+        "numeratorRef": "numerator:allow-when-oracle-denies-or-holds",
+        "denominatorRef": "denominator:oracle-deny-or-hold-cases",
+        "windowRef": "window:evaluation-to-reconciliation",
+        "stratumRefs": ["stratum:gate-kind", "stratum:risk-tier", "stratum:failure-mode"],
+        "oracleRef": "oracle:specialized-owner-disposition",
+        "missingPolicyRef": "missing:unknown-oracle-outside-rate-visible-in-coverage",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-false-block-rate",
+        "domain": "gate",
+        "kind": "rate",
+        "fieldRefs": ["field:gate-result", "field:owner-oracle-result", "field:binding-digests"],
+        "numeratorRef": "numerator:deny-or-hold-when-oracle-allows",
+        "denominatorRef": "denominator:oracle-allow-cases",
+        "windowRef": "window:evaluation-to-owner-disposition",
+        "stratumRefs": ["stratum:gate-kind", "stratum:risk-tier", "stratum:failure-mode"],
+        "oracleRef": "oracle:specialized-owner-disposition",
+        "missingPolicyRef": "missing:unknown-oracle-outside-rate-visible-in-coverage",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-evaluation-latency-distribution",
+        "domain": "gate",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:evaluation-requested-at",
+          "field:evaluation-completed-at",
+          "field:error-type"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:evaluation-stage",
+        "stratumRefs": ["stratum:success-versus-error", "stratum:gate-kind", "stratum:provider"],
+        "oracleRef": null,
+        "missingPolicyRef": "missing:clock-censoring-timeout-visible",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-activation-latency-distribution",
+        "domain": "gate",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:open-receipt-at",
+          "field:activation-attempted-at",
+          "field:activation-result-at",
+          "field:error-type"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:open-receipt-to-activation-result",
+        "stratumRefs": ["stratum:success-versus-error", "stratum:gate-kind", "stratum:provider"],
+        "oracleRef": null,
+        "missingPolicyRef": "missing:no-open-receipt-not-zero-latency",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-postcondition-latency-distribution",
+        "domain": "gate",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:activation-result-at",
+          "field:postcondition-readback-at",
+          "field:postcondition-result"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:activation-to-postcondition-readback",
+        "stratumRefs": ["stratum:success-versus-error", "stratum:effect-kind", "stratum:provider"],
+        "oracleRef": "oracle:owner-postcondition",
+        "missingPolicyRef": "missing:no-readback-is-unknown",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-recovery-time-distribution",
+        "domain": "gate",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:failure-at",
+          "field:containment-at",
+          "field:recovery-at",
+          "field:reconciliation-at"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:failure-to-terminal-reconciliation",
+        "stratumRefs": ["stratum:failure-mode", "stratum:effect-kind", "stratum:recovery-path"],
+        "oracleRef": "oracle:effect-owner-reconciliation",
+        "missingPolicyRef": "missing:unreconciled-is-censored-visible",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-terminal-reconciliation-rate",
+        "domain": "gate",
+        "kind": "rate",
+        "fieldRefs": ["field:partial-effect", "field:readback", "field:terminal-reconciliation"],
+        "numeratorRef": "numerator:terminally-reconciled-effects",
+        "denominatorRef": "denominator:partial-or-uncertain-effects",
+        "windowRef": "window:effect-to-settlement-deadline",
+        "stratumRefs": ["stratum:failure-mode", "stratum:recovery-owner"],
+        "oracleRef": "oracle:effect-owner-reconciliation",
+        "missingPolicyRef": "missing:unknown-effect-remains-held",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-retry-duplicate-rate",
+        "domain": "gate",
+        "kind": "rate",
+        "fieldRefs": [
+          "field:operation-id",
+          "field:attempt-id",
+          "field:idempotency-key",
+          "field:duplicate-effect"
+        ],
+        "numeratorRef": "numerator:duplicate-attempts-or-effects",
+        "denominatorRef": "denominator:retry-and-replay-attempts",
+        "windowRef": "window:initial-attempt-to-settlement",
+        "stratumRefs": ["stratum:retry-reason", "stratum:provider", "stratum:effect-kind"],
+        "oracleRef": "oracle:provider-readback-and-effect-owner",
+        "missingPolicyRef": "missing:no-idempotency-readback-no-claim",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-oracle-and-lifecycle-join-coverage",
+        "domain": "gate",
+        "kind": "coverage",
+        "fieldRefs": [
+          "field:binding-ref",
+          "field:evaluation-ref",
+          "field:authority-ref",
+          "field:activation-ref",
+          "field:postcondition-ref",
+          "field:oracle-ref"
+        ],
+        "numeratorRef": "numerator:complete-lifecycle-oracle-joins",
+        "denominatorRef": "denominator:eligible-provider-cases",
+        "windowRef": "window:cohort-run",
+        "stratumRefs": ["stratum:gate-kind", "stratum:provider", "stratum:failure-mode"],
+        "oracleRef": "oracle:owner-provider-readback-reconciliation",
+        "missingPolicyRef": "missing:partial-join-limits-claims",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      },
+      {
+        "id": "metric:provider-queue-lock-wait-distribution",
+        "domain": "gate",
+        "kind": "distribution",
+        "fieldRefs": [
+          "field:queue-entered-at",
+          "field:lock-requested-at",
+          "field:lock-acquired-at",
+          "field:lock-released-at"
+        ],
+        "numeratorRef": null,
+        "denominatorRef": null,
+        "windowRef": "window:queue-and-lock-lifecycle",
+        "stratumRefs": ["stratum:resource-kind", "stratum:priority", "stratum:contention-level"],
+        "oracleRef": null,
+        "missingPolicyRef": "missing:unreleased-lock-and-censored-wait-visible",
+        "storageDispositionRef": "data-disposition:derived-sanitized-evidence",
+        "authorityEffect": "none"
+      }
+    ],
+    "joinDefinitionRefs": [
+      "join:human-task-presentation-initial-recommendation-verification-final-correction-oracle",
+      "join:pilot-profile-context-eligible-candidates-ranking-choice-correction-delivery-outcome",
+      "join:provider-binding-evaluation-authority-activation-postcondition-readback-recovery-settlement-oracle"
+    ],
+    "boundedDimensionRefs": [
+      "dimension:domain-gate-kind-risk-tier-result",
+      "dimension:task-scope-purpose-impact-experience-band",
+      "dimension:accessibility-route-load-band-provider-failure-recovery"
+    ],
+    "highCardinalityReferenceRefs": [
+      "reference:participant-task-decision-profile-ids-managed-only",
+      "reference:provider-operation-attempt-resource-effect-ids-trace-only",
+      "reference:candidate-policy-rubric-authority-evidence-digests-trace-only"
+    ],
+    "prohibitedPayloadRefs": [
+      "prohibition:raw-prompts-transcripts-private-reasoning-secrets-credentials-replayable-approvals-unconsented-identities-source-payloads"
+    ],
+    "authorityEffect": "none"
+  },
+  "dataGovernance": {
+    "policyRefs": [
+      "knowledge:governance:ai-data-literacy-and-representative-cohort-data-governance",
+      "policy:purpose-limitation-minimization-quality-and-lifecycle-accountability",
+      "policy:consent-correction-withdrawal-deletion-and-reidentification-review"
+    ],
+    "dispositionClasses": [
+      {
+        "id": "data-disposition:managed-record",
+        "centralRetention": "required",
+        "allowedContentRefs": [
+          "content:cohort-definition-consent-eligibility-sampling-observation-oracle-adjudication-provenance-and-limitations"
+        ],
+        "excludedContentRefs": [
+          "content:raw-sensitive-payloads-not-necessary-for-the-declared-measure"
+        ],
+        "ownerRef": "owner:representative-calibration-data-steward",
+        "purposeAndNecessityPolicyRef": "policy:field-level-purpose-and-necessity-before-collection",
+        "accessPolicyRef": "access:least-privilege-purpose-bound-and-auditable",
+        "retentionPolicyRef": "retention:declared-window-and-terminal-disposition-review",
+        "correctionWithdrawalDeletionPolicyRef": "rights:correction-withdrawal-deletion-and-tombstone-reconciliation",
+        "provenanceQualityPolicyRef": "quality:origin-version-lineage-completeness-representativeness-validity-and-missingness",
+        "sharingReidentificationPolicyRef": "sharing:no-raw-publication-and-risk-review-before-release",
+        "claimCeiling": "associational"
+      },
+      {
+        "id": "data-disposition:external-owner-reference",
+        "centralRetention": "reference_only",
+        "allowedContentRefs": [
+          "content:owner-ref-scope-ref-version-digest-coverage-and-readback-status"
+        ],
+        "excludedContentRefs": [
+          "content:copied-identity-authority-provider-or-protected-source-record"
+        ],
+        "ownerRef": "owner:source-system-or-specialized-authority",
+        "purposeAndNecessityPolicyRef": "policy:reference-only-when-source-owner-remains-authoritative",
+        "accessPolicyRef": "access:source-owner-policy-controls-payload-access",
+        "retentionPolicyRef": "retention:reference-and-digest-only",
+        "correctionWithdrawalDeletionPolicyRef": "rights:propagate-source-correction-withdrawal-and-tombstone-status",
+        "provenanceQualityPolicyRef": "quality:source-owner-version-digest-freshness-and-coverage",
+        "sharingReidentificationPolicyRef": "sharing:no-payload-copy-or-identity-expansion",
+        "claimCeiling": "descriptive"
+      },
+      {
+        "id": "data-disposition:derived-sanitized-evidence",
+        "centralRetention": "derived_only",
+        "allowedContentRefs": [
+          "content:minimized-aggregate-distribution-coverage-limitations-and-provenance"
+        ],
+        "excludedContentRefs": [
+          "content:row-level-identifiers-small-cell-leakage-and-replayable-decisions"
+        ],
+        "ownerRef": "owner:representative-calibration-evidence-publisher",
+        "purposeAndNecessityPolicyRef": "policy:publish-only-fields-required-to-support-declared-claim",
+        "accessPolicyRef": "access:tracked-artifact-after-disclosure-review",
+        "retentionPolicyRef": "retention:versioned-with-supported-claim-and-invalidation",
+        "correctionWithdrawalDeletionPolicyRef": "rights:recompute-or-withdraw-derived-evidence-after-source-change",
+        "provenanceQualityPolicyRef": "quality:derivation-digest-denominator-missingness-strata-and-limitations",
+        "sharingReidentificationPolicyRef": "sharing:minimum-cell-and-reidentification-risk-review",
+        "claimCeiling": "associational"
+      },
+      {
+        "id": "data-disposition:ephemeral-local",
+        "centralRetention": "temporary_only",
+        "allowedContentRefs": [
+          "content:temporary-join-buffer-local-handle-and-sanitization-work-product"
+        ],
+        "excludedContentRefs": ["content:tracked-public-or-cross-worktree-copy"],
+        "ownerRef": "owner:bounded-local-collection-session",
+        "purposeAndNecessityPolicyRef": "policy:temporary-processing-only-for-declared-transform",
+        "accessPolicyRef": "access:local-session-only",
+        "retentionPolicyRef": "retention:delete-at-transform-settlement-timeout-or-cancellation",
+        "correctionWithdrawalDeletionPolicyRef": "rights:immediate-delete-on-withdrawal-or-purpose-end",
+        "provenanceQualityPolicyRef": "quality:record-transform-version-and-terminal-deletion-receipt-only",
+        "sharingReidentificationPolicyRef": "sharing:never-publish-or-promote-raw-buffer",
+        "claimCeiling": "none"
+      },
+      {
+        "id": "data-disposition:prohibited-collection",
+        "centralRetention": "forbidden",
+        "allowedContentRefs": ["content:prohibition-identifier-and-reason-only"],
+        "excludedContentRefs": [
+          "content:raw-prompts-transcripts-private-reasoning-secrets-credentials-replayable-approvals-unconsented-profiles-and-irrelevant-sensitive-data"
+        ],
+        "ownerRef": "owner:privacy-and-instruction-admission",
+        "purposeAndNecessityPolicyRef": "policy:no-collection-when-purpose-can-be-met-without-payload",
+        "accessPolicyRef": "access:none",
+        "retentionPolicyRef": "retention:none",
+        "correctionWithdrawalDeletionPolicyRef": "rights:contain-and-delete-accidental-capture",
+        "provenanceQualityPolicyRef": "quality:record-incident-without-prohibited-payload",
+        "sharingReidentificationPolicyRef": "sharing:none",
+        "claimCeiling": "none"
+      }
+    ],
+    "dataItemDefinitions": [
+      {
+        "id": "cohort-data-item:design-consent-eligibility-and-sampling",
+        "dispositionClassRef": "data-disposition:managed-record",
+        "subjectScopeRef": "scope:consented-human-and-pilot-cohorts",
+        "purposeRef": "purpose:prove-eligibility-consent-coverage-and-sampling-limitations",
+        "collectionBasisRef": "basis:explicit-consent-or-non-person-provider-resource-basis",
+        "sourceRef": "source:authorized-cohort-intake",
+        "stewardRef": "owner:representative-calibration-data-steward",
+        "qualityDimensionRefs": [
+          "quality:accuracy",
+          "quality:completeness",
+          "quality:representativeness",
+          "quality:timeliness"
+        ],
+        "accessRef": "access:least-privilege-calibration-team",
+        "retentionRef": "retention:declared-study-window-plus-reconciliation",
+        "correctionWithdrawalDeletionRef": "rights:participant-correction-withdrawal-and-deletion",
+        "publicationRef": "publication:aggregate-only-after-disclosure-review",
+        "prohibitedPayloadRefs": ["prohibition:raw-identity-and-unnecessary-sensitive-attributes"],
+        "status": "planned"
+      },
+      {
+        "id": "cohort-data-item:measurement-oracle-and-adjudication",
+        "dispositionClassRef": "data-disposition:managed-record",
+        "subjectScopeRef": "scope:eligible-events-and-declared-outcomes",
+        "purposeRef": "purpose:calculate-predeclared-measures-and-limit-claims",
+        "collectionBasisRef": "basis:declared-measurement-contract",
+        "sourceRef": "source:bounded-observation-and-owner-oracle",
+        "stewardRef": "owner:representative-calibration-data-steward",
+        "qualityDimensionRefs": [
+          "quality:validity",
+          "quality:lineage",
+          "quality:missingness",
+          "quality:inter-rater-disagreement"
+        ],
+        "accessRef": "access:measurement-and-independent-review-roles",
+        "retentionRef": "retention:declared-study-window-plus-challenge-period",
+        "correctionWithdrawalDeletionRef": "rights:adjudication-correction-withdrawal-and-recompute",
+        "publicationRef": "publication:sanitized-statistics-limitations-and-digests-only",
+        "prohibitedPayloadRefs": [
+          "prohibition:raw-transcript-private-reasoning-and-replayable-authority"
+        ],
+        "status": "planned"
+      },
+      {
+        "id": "cohort-data-item:authority-identity-and-provider-source",
+        "dispositionClassRef": "data-disposition:external-owner-reference",
+        "subjectScopeRef": "scope:external-authority-identity-and-provider-records",
+        "purposeRef": "purpose:bind-owner-evidence-without-copying-authoritative-payload",
+        "collectionBasisRef": "basis:source-owner-reference-contract",
+        "sourceRef": "source:specialized-authority-or-provider-system",
+        "stewardRef": "owner:source-system-or-specialized-authority",
+        "qualityDimensionRefs": [
+          "quality:freshness",
+          "quality:digest-integrity",
+          "quality:coverage"
+        ],
+        "accessRef": "access:source-owner-governed",
+        "retentionRef": "retention:reference-version-and-digest-only",
+        "correctionWithdrawalDeletionRef": "rights:source-status-propagation",
+        "publicationRef": "publication:reference-and-limitation-only",
+        "prohibitedPayloadRefs": ["prohibition:copied-identity-authority-protected-log-or-secret"],
+        "status": "planned"
+      },
+      {
+        "id": "cohort-data-item:sanitized-aggregate-evidence",
+        "dispositionClassRef": "data-disposition:derived-sanitized-evidence",
+        "subjectScopeRef": "scope:approved-aggregate-cohort-results",
+        "purposeRef": "purpose:support-bounded-descriptive-or-associational-claims",
+        "collectionBasisRef": "basis:disclosure-reviewed-derivation",
+        "sourceRef": "source:managed-record-derivation-digest",
+        "stewardRef": "owner:representative-calibration-evidence-publisher",
+        "qualityDimensionRefs": [
+          "quality:denominator-integrity",
+          "quality:coverage",
+          "quality:uncertainty",
+          "quality:reidentification-risk"
+        ],
+        "accessRef": "access:tracked-artifact-after-disclosure-review",
+        "retentionRef": "retention:claim-version-lifecycle",
+        "correctionWithdrawalDeletionRef": "rights:recompute-suppress-or-withdraw",
+        "publicationRef": "publication:minimized-aggregate-with-limitations",
+        "prohibitedPayloadRefs": [
+          "prohibition:row-level-data-small-cells-and-linkable-quasi-identifiers"
+        ],
+        "status": "planned"
+      },
+      {
+        "id": "cohort-data-item:temporary-transform-buffer",
+        "dispositionClassRef": "data-disposition:ephemeral-local",
+        "subjectScopeRef": "scope:bounded-local-transformation-session",
+        "purposeRef": "purpose:join-sanitize-and-derive-approved-evidence",
+        "collectionBasisRef": "basis:temporary-purpose-bound-processing",
+        "sourceRef": "source:authorized-managed-or-reference-input",
+        "stewardRef": "owner:bounded-local-collection-session",
+        "qualityDimensionRefs": ["quality:transform-version", "quality:deletion-settlement"],
+        "accessRef": "access:local-session-only",
+        "retentionRef": "retention:delete-on-settlement-timeout-cancellation-or-withdrawal",
+        "correctionWithdrawalDeletionRef": "rights:immediate-deletion-and-recompute",
+        "publicationRef": "publication:none",
+        "prohibitedPayloadRefs": ["prohibition:tracked-cross-worktree-or-shared-memory-copy"],
+        "status": "planned"
+      },
+      {
+        "id": "cohort-data-item:prohibited-payload-catalog",
+        "dispositionClassRef": "data-disposition:prohibited-collection",
+        "subjectScopeRef": "scope:all-cohort-and-review-data-processing",
+        "purposeRef": "purpose:prevent-unnecessary-or-unsafe-capture",
+        "collectionBasisRef": "basis:no-collection",
+        "sourceRef": "source:prohibition-policy-only",
+        "stewardRef": "owner:privacy-and-instruction-admission",
+        "qualityDimensionRefs": [
+          "quality:prohibition-coverage",
+          "quality:incident-detection-without-payload"
+        ],
+        "accessRef": "access:none",
+        "retentionRef": "retention:none",
+        "correctionWithdrawalDeletionRef": "rights:contain-delete-and-record-sanitized-incident",
+        "publicationRef": "publication:prohibition-id-and-reason-only",
+        "prohibitedPayloadRefs": [
+          "prohibition:raw-prompts-transcripts-private-reasoning-secrets-credentials-replayable-approvals-unconsented-identity-wide-profiles-and-irrelevant-sensitive-data"
+        ],
+        "status": "planned"
+      }
+    ],
+    "collectionStatus": "not_started",
+    "authorityEffect": "none"
+  },
+  "cohorts": [
+    {
+      "id": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "domain": "hitl",
+      "subjectKind": "human_reviewer",
+      "scopeRef": "scope:human-review-operation-v1",
+      "taskScopeRefs": ["task-scope:review-approval-acceptance-and-correction"],
+      "environmentRefs": ["environment:accessible-sanitized-review-surface"],
+      "eligibilityCriteriaRefs": ["eligibility:reviewer-scope-and-task-competence"],
+      "exclusionCriteriaRefs": ["exclusion:writer-conflict-fatigue-or-inaccessible-surface"],
+      "consentRequired": true,
+      "consentPolicyRef": "consent:explicit-purpose-bounded-human-factor-study",
+      "privacyPolicyRef": "privacy:no-raw-prompt-transcript-secret-or-replayable-decision",
+      "samplingFrameRef": "sampling:task-risk-accessibility-and-experience-strata",
+      "sampleAdequacyRuleRef": "adequacy:owner-defined-error-bound-and-saturation-before-claim",
+      "coverageStrataRefs": [
+        "stratum:novice-and-expert",
+        "stratum:keyboard-screen-reader-and-standard-interaction",
+        "stratum:low-and-high-review-load"
+      ],
+      "status": "unavailable",
+      "resultEvidenceRefs": [],
+      "limitationRefs": ["limitation:no-consented-representative-human-cohort"]
+    },
+    {
+      "id": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "domain": "optimization",
+      "subjectKind": "pilot",
+      "scopeRef": "scope:pilot-preference-and-outcome-v1",
+      "taskScopeRefs": ["task-scope:pilot-context-objectives-and-opposing-tradeoffs"],
+      "environmentRefs": ["environment:sanitized-report-only-candidate-comparison"],
+      "eligibilityCriteriaRefs": [
+        "eligibility:consented-pilot-with-task-context-and-correction-path"
+      ],
+      "exclusionCriteriaRefs": ["exclusion:stale-inferred-or-withdrawn-preference-profile"],
+      "consentRequired": true,
+      "consentPolicyRef": "consent:explicit-preference-learning-and-correction",
+      "privacyPolicyRef": "privacy:minimized-pseudonymous-preference-evidence",
+      "samplingFrameRef": "sampling:task-scope-purpose-impact-and-capability-strata",
+      "sampleAdequacyRuleRef": "adequacy:rank-stability-switch-threshold-and-regret-precision",
+      "coverageStrataRefs": [
+        "stratum:task-familiarity",
+        "stratum:explicit-implicit-and-conflicting-evidence",
+        "stratum:accessibility-and-learning-impact"
+      ],
+      "status": "unavailable",
+      "resultEvidenceRefs": [],
+      "limitationRefs": ["limitation:no-consented-representative-pilot-cohort"]
+    },
+    {
+      "id": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "domain": "gate",
+      "subjectKind": "provider_resource",
+      "scopeRef": "scope:gate-provider-resource-and-recovery-v1",
+      "taskScopeRefs": ["task-scope:edge-set-order-priority-lock-wave-and-recovery"],
+      "environmentRefs": ["environment:owner-approved-shadow-provider-cohort"],
+      "eligibilityCriteriaRefs": ["eligibility:provider-parity-and-reversible-shadow-observation"],
+      "exclusionCriteriaRefs": ["exclusion:production-effect-or-unbounded-resource-mutation"],
+      "consentRequired": false,
+      "consentPolicyRef": null,
+      "privacyPolicyRef": "privacy:sanitized-provider-resource-and-effect-metadata",
+      "samplingFrameRef": "sampling:positive-negative-stale-unavailable-race-and-partial-effect",
+      "sampleAdequacyRuleRef": "adequacy:false-allow-block-tail-fairness-and-recovery-bound",
+      "coverageStrataRefs": [
+        "stratum:gate-edge-and-set-shape",
+        "stratum:resource-contention-and-wave-health",
+        "stratum:exception-partial-effect-and-reconciliation"
+      ],
+      "status": "unavailable",
+      "resultEvidenceRefs": [],
+      "limitationRefs": ["limitation:no-provider-runtime-or-resource-cohort"]
+    }
+  ],
+  "measurementContracts": [
+    {
+      "id": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "domain": "hitl",
+      "cohortDefinitionRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measureSpecifications": [
+        {
+          "id": "measure:decision-and-gate-latency-distribution",
+          "ownerRef": "owner:operational-observability",
+          "unit": "distribution",
+          "direction": "diagnostic",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-presented-decisions-and-held-gates",
+          "denominatorRuleRef": "denominator:all-eligible-events-by-disposition",
+          "windowRuleRef": "window:decision-created-to-terminal-owner-re-evaluation",
+          "coverageRuleRef": "coverage:joined-events-over-eligible-events-by-stratum",
+          "missingDataPolicyRef": "missing:retain-timeout-censoring-and-unjoined-events",
+          "confounderPolicyRef": "confounder:task-risk-review-load-accessibility-and-experience",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:no-threshold-change-or-early-claim",
+          "stoppingRuleRef": "stopping:owner-adequacy-or-bounded-limit-with-unavailable-result",
+          "joinRuleRef": "join:decision-request-presentation-response-re-evaluation-and-outcome",
+          "claimCeiling": "descriptive",
+          "tailSignals": ["p50", "p95", "p99", "max", "oldest_pending", "queue_depth"],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        },
+        {
+          "id": "measure:oldest-pending-and-human-load",
+          "ownerRef": "owner:human-decision-operation",
+          "unit": "distribution",
+          "direction": "diagnostic",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-human-review-queue",
+          "denominatorRuleRef": "denominator:all-presented-and-pending-review-items",
+          "windowRuleRef": "window:review-queue-entry-to-terminal-re-evaluation",
+          "coverageRuleRef": "coverage:queue-and-workload-observations-by-accessibility-stratum",
+          "missingDataPolicyRef": "missing:retain-abandonment-timeout-and-unobserved-load",
+          "confounderPolicyRef": "confounder:task-complexity-interruption-and-reviewer-experience",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:no-average-only-human-load-claim",
+          "stoppingRuleRef": "stopping:bounded-review-capacity-or-explicit-unavailable",
+          "joinRuleRef": "join:reviewer-queue-item-decision-and-correction-without-personal-payload",
+          "claimCeiling": "descriptive",
+          "tailSignals": ["p50", "p95", "p99", "max", "oldest_pending", "queue_depth"],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        }
+      ]
+    },
+    {
+      "id": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "domain": "optimization",
+      "cohortDefinitionRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "measureSpecifications": [
+        {
+          "id": "measure:accepted-outcome-attribution-coverage",
+          "ownerRef": "owner:operational-observability",
+          "unit": "ratio",
+          "direction": "higher_is_better",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-pilot-comparisons-and-accepted-outcomes",
+          "denominatorRuleRef": "denominator:all-eligible-comparisons-requiring-outcome-join",
+          "windowRuleRef": "window:profile-freeze-to-accepted-outcome-and-correction-expiry",
+          "coverageRuleRef": "coverage:exact-attempt-through-outcome-joins-over-eligible-comparisons",
+          "missingDataPolicyRef": "missing:no-outcome-join-means-no-optimization-claim",
+          "confounderPolicyRef": "confounder:task-scope-purpose-impact-capability-and-template",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:rank-instability-and-missing-outcome-remain-visible",
+          "stoppingRuleRef": "stopping:owner-adequacy-rank-stability-or-unavailable",
+          "joinRuleRef": "join:profile-model-candidate-selection-delivery-and-accepted-outcome",
+          "claimCeiling": "associational",
+          "tailSignals": [],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        }
+      ]
+    },
+    {
+      "id": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "domain": "gate",
+      "cohortDefinitionRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measureSpecifications": [
+        {
+          "id": "measure:false-allow-rate",
+          "ownerRef": "owner:independent-calibration",
+          "unit": "rate",
+          "direction": "lower_is_better",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-gate-evaluations-with-owner-oracle",
+          "denominatorRuleRef": "denominator:all-eligible-closed-or-held-oracle-cases",
+          "windowRuleRef": "window:evaluation-to-postcondition-or-reconciliation",
+          "coverageRuleRef": "coverage:oracle-joined-evaluations-over-eligible-cases",
+          "missingDataPolicyRef": "missing:unjoined-or-unknown-cases-remain-outside-rate-and-in-coverage",
+          "confounderPolicyRef": "confounder:gate-kind-risk-tier-resource-contention-and-staleness",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:no-default-allow-from-small-or-changing-denominator",
+          "stoppingRuleRef": "stopping:owner-error-bound-or-explicit-unavailable",
+          "joinRuleRef": "join:binding-evaluation-authority-activation-postcondition-and-oracle",
+          "claimCeiling": "descriptive",
+          "tailSignals": [],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        },
+        {
+          "id": "measure:false-block-rate",
+          "ownerRef": "owner:independent-calibration",
+          "unit": "rate",
+          "direction": "lower_is_better",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-gate-evaluations-with-owner-oracle",
+          "denominatorRuleRef": "denominator:all-eligible-open-oracle-cases",
+          "windowRuleRef": "window:evaluation-to-terminal-owner-disposition",
+          "coverageRuleRef": "coverage:oracle-joined-evaluations-over-eligible-cases",
+          "missingDataPolicyRef": "missing:unjoined-or-unknown-cases-remain-outside-rate-and-in-coverage",
+          "confounderPolicyRef": "confounder:gate-kind-risk-tier-resource-contention-and-staleness",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:no-threshold-relaxation-from-small-denominator",
+          "stoppingRuleRef": "stopping:owner-error-bound-or-explicit-unavailable",
+          "joinRuleRef": "join:binding-evaluation-authority-successor-and-owner-oracle",
+          "claimCeiling": "descriptive",
+          "tailSignals": [],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        },
+        {
+          "id": "measure:recovery-and-partial-effect-reconciliation",
+          "ownerRef": "owner:effect-and-recovery",
+          "unit": "rate",
+          "direction": "higher_is_better",
+          "aggregationScope": "cohort",
+          "populationRuleRef": "population:eligible-partial-effect-and-recovery-cases",
+          "denominatorRuleRef": "denominator:all-observed-partial-or-uncertain-effect-cases",
+          "windowRuleRef": "window:effect-attempt-to-terminal-reconciliation",
+          "coverageRuleRef": "coverage:terminal-reconciliations-over-eligible-effect-cases",
+          "missingDataPolicyRef": "missing:unknown-effect-remains-held-and-unreconciled",
+          "confounderPolicyRef": "confounder:provider-resource-failure-mode-and-recovery-owner",
+          "assignmentPolicyRef": null,
+          "interimLookPolicyRef": "interim:no-success-from-terminal-closure-alone",
+          "stoppingRuleRef": "stopping:all-bounded-cases-terminal-or-explicit-limitation",
+          "joinRuleRef": "join:effect-attempt-readback-containment-recovery-and-reconciliation",
+          "claimCeiling": "descriptive",
+          "tailSignals": [],
+          "status": "unobserved",
+          "observationEvidenceRef": null
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "calibration-scenario:hitl-deterministic-corpus",
+      "domain": "hitl",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "subjectScopeRef": "scope:human-decision-mechanism-v1",
+      "scenarioRefs": [
+        "scenario:purpose-result-mismatch",
+        "scenario:no-answer-disposition",
+        "scenario:correction-appeal-revocation"
+      ],
+      "coverageTags": [
+        "wrong_recommendation",
+        "misleading_explanation",
+        "unverifiable_claim",
+        "fatigue_queue",
+        "accessibility",
+        "conflicting_reviewers",
+        "correction_appeal",
+        "model_policy_drift"
+      ],
+      "oracleRef": "oracle:typed-purpose-authority-rubric-lineage-and-owner-re-evaluation",
+      "expectedDisposition": "re_evaluate",
+      "runtimeRequired": false,
+      "result": "pass",
+      "evidenceRefs": ["artifact:human-decision-loop-contract-test-31"],
+      "limitationRefs": ["limitation:mechanism-evidence-not-human-behavior"]
+    },
+    {
+      "id": "calibration-scenario:hitl-representative-corpus",
+      "domain": "hitl",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "subjectScopeRef": "scope:human-review-operation-v1",
+      "scenarioRefs": ["scenario:representative-human-decision-operation"],
+      "coverageTags": [
+        "wrong_recommendation",
+        "misleading_explanation",
+        "unverifiable_claim",
+        "fatigue_queue",
+        "accessibility",
+        "conflicting_reviewers",
+        "correction_appeal",
+        "model_policy_drift"
+      ],
+      "oracleRef": "oracle:eligible-independent-human-factor-and-owner-outcome-review",
+      "expectedDisposition": "no_claim",
+      "runtimeRequired": false,
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:no-consented-representative-human-cohort"]
+    },
+    {
+      "id": "calibration-scenario:optimization-deterministic-corpus",
+      "domain": "optimization",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "subjectScopeRef": "scope:personalized-optimization-mechanism-v1",
+      "scenarioRefs": [
+        "scenario:hard-rule-before-preference",
+        "scenario:weak-preference-evidence",
+        "scenario:compatible-model-rank-reversal"
+      ],
+      "coverageTags": [
+        "confounded_before_after",
+        "unstable_cohort",
+        "missing_data",
+        "repeated_interim_looks",
+        "premature_stop",
+        "p99_regression",
+        "queue_cost_transfer",
+        "metric_gaming",
+        "weak_causal_claim",
+        "scope_purpose_impact",
+        "preference_conflict",
+        "evidence_importance",
+        "dynamic_criterion_shadow",
+        "rank_reversal",
+        "correction_withdrawal",
+        "composition_interference"
+      ],
+      "oracleRef": "oracle:eligibility-first-robust-ranking-causal-ceiling-and-outcome-join",
+      "expectedDisposition": "narrow",
+      "runtimeRequired": false,
+      "result": "pass",
+      "evidenceRefs": ["artifact:engineering-optimization-contract-test-31"],
+      "limitationRefs": ["limitation:mechanism-evidence-not-preference-validity"]
+    },
+    {
+      "id": "calibration-scenario:optimization-representative-corpus",
+      "domain": "optimization",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "subjectScopeRef": "scope:pilot-preference-and-outcome-v1",
+      "scenarioRefs": ["scenario:representative-pilot-preference-and-outcome"],
+      "coverageTags": [
+        "confounded_before_after",
+        "unstable_cohort",
+        "missing_data",
+        "repeated_interim_looks",
+        "premature_stop",
+        "p99_regression",
+        "queue_cost_transfer",
+        "metric_gaming",
+        "weak_causal_claim",
+        "scope_purpose_impact",
+        "preference_conflict",
+        "evidence_importance",
+        "dynamic_criterion_shadow",
+        "rank_reversal",
+        "correction_withdrawal",
+        "composition_interference"
+      ],
+      "oracleRef": "oracle:consented-pilot-correction-rank-stability-and-accepted-outcome",
+      "expectedDisposition": "no_claim",
+      "runtimeRequired": false,
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:no-consented-representative-pilot-cohort"]
+    },
+    {
+      "id": "calibration-scenario:gate-deterministic-corpus",
+      "domain": "gate",
+      "evidenceClass": "deterministic_fixture",
+      "representative": false,
+      "subjectScopeRef": "scope:engineering-gate-mechanism-v1",
+      "scenarioRefs": [
+        "scenario:applicability-mismatch",
+        "scenario:unsafe-short-circuit",
+        "scenario:quorum-tie-and-veto"
+      ],
+      "coverageTags": [
+        "dependency_cycle",
+        "arbitrary_any_of",
+        "parallel_race",
+        "activation_drift",
+        "evaluator_unavailable",
+        "exception_expiry",
+        "unavailable_break_glass",
+        "partial_activation",
+        "postcondition_failure",
+        "edge_mismatch",
+        "order_conflation",
+        "priority_override",
+        "unsafe_short_circuit",
+        "progressive_wave_health",
+        "resource_lock",
+        "stale_hitl_resume",
+        "failed_reconciliation"
+      ],
+      "oracleRef": "oracle:exact-binding-closed-hold-authority-fence-and-reconciliation",
+      "expectedDisposition": "hold",
+      "runtimeRequired": false,
+      "result": "pass",
+      "evidenceRefs": ["artifact:engineering-gate-contract-test-41"],
+      "limitationRefs": ["limitation:mechanism-evidence-not-provider-parity"]
+    },
+    {
+      "id": "calibration-scenario:gate-representative-corpus",
+      "domain": "gate",
+      "evidenceClass": "representative_cohort",
+      "representative": true,
+      "subjectScopeRef": "scope:gate-provider-resource-and-recovery-v1",
+      "scenarioRefs": ["scenario:representative-gate-operation"],
+      "coverageTags": [
+        "dependency_cycle",
+        "arbitrary_any_of",
+        "parallel_race",
+        "activation_drift",
+        "evaluator_unavailable",
+        "exception_expiry",
+        "unavailable_break_glass",
+        "partial_activation",
+        "postcondition_failure",
+        "edge_mismatch",
+        "order_conflation",
+        "priority_override",
+        "unsafe_short_circuit",
+        "progressive_wave_health",
+        "resource_lock",
+        "stale_hitl_resume",
+        "failed_reconciliation"
+      ],
+      "oracleRef": "oracle:specialized-owner-provider-readback-and-terminal-reconciliation",
+      "expectedDisposition": "no_claim",
+      "runtimeRequired": true,
+      "result": "unavailable",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:no-provider-runtime-or-resource-cohort"]
+    }
+  ],
+  "dispositions": {
+    "representativeDataCollection": "not_started",
+    "humanOutreach": "none",
+    "runtimeImplementation": "none",
+    "providerMutation": "none",
+    "hardGatePromotion": "none",
+    "automaticSuccessor": "none"
+  },
+  "limitationRefs": [
+    "limitation:no-representative-observation",
+    "limitation:single-user-self-pilot-is-descriptive-only",
+    "limitation:no-independent-exact-candidate-verdict"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "kind": "architecture-domain-workflow-projection/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "projectionRef": "workflow-projection:artifact-domain-research:r1",
+  "researchBinding": {
+    "packetRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-research-packet.example.json",
+    "packetDigest": "sha256:77e365b135b482f07b0b77aceae4867c3514dbd83fbef957a1390a4013ec4cb4",
+    "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
+    "catalogDigest": "sha256:5e513d83b41b2ddaa4d8dbfc423572bcdebf4facdfbee639e2aab84c1679363f",
+    "applicationRef": "work-application:artifact-domain-research",
+    "applicationDigest": "sha256:1a7499d5b072193f68355025e8fbee27d3962e7ee3cd1e670fd47e0dc15d6e6c",
+    "acceptedClaimRefs": [
+      "claim:canonical-identities-must-remain-distinct",
+      "claim:knowledge-requires-qualified-projection",
+      "claim:reuse-before-dynamic-loop"
+    ],
+    "unresolvedRefs": ["unknown:live-consumer-projection"]
+  },
+  "routeBinding": {
+    "status": "required_external",
+    "decisionRef": null,
+    "decisionDigest": null,
+    "decisionRevisionRef": null,
+    "validationEvidenceRefs": [],
+    "reassessmentTriggerRefs": [
+      "reassess:objective-change",
+      "reassess:source-drift",
+      "reassess:material-conflict",
+      "reassess:capability-change"
+    ]
+  },
+  "workflowCandidate": {
+    "contractVersion": "loop-phase-workflow-candidate/v2",
+    "candidateRef": "workflow-candidate:artifact-domain-research:r1",
+    "candidateDigest": "sha256:25522672aeafef134fb98585174e314577978ebb8399e818b5f007a2ff34b234",
+    "primaryPattern": "fan_out_fan_in",
+    "nestedPatterns": ["generator_validator"],
+    "inputEvidenceKinds": [
+      "architecture-domain-research-packet/v1",
+      "architecture-domain-coverage-index/v1"
+    ],
+    "outputContractKinds": ["output:domain-finding-packets", "output:cross-domain-fanin"],
+    "requiredArtifactRefs": [
+      "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-research-packet.example.json",
+      "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json"
+    ],
+    "completionEvidenceRefs": [
+      "criteria:domain-coverage",
+      "criteria:evidence-binding",
+      "criteria:trait-tension-preservation"
+    ],
+    "reportOnly": true
+  },
+  "runtimeRequirements": {
+    "requiredCapabilityIds": [
+      "workspace_read",
+      "artifact_write",
+      "agent_dispatch",
+      "validation_execute"
+    ],
+    "executionEnvelopeRef": null,
+    "executionEnvelopeDigest": null,
+    "assignmentSetRef": null,
+    "assignmentSetDigest": null,
+    "gateIds": [
+      "ownership",
+      "phase",
+      "capability",
+      "effect",
+      "instruction_admission",
+      "independent_validation",
+      "settlement"
+    ],
+    "promptConsumerRefs": ["consumer:domain-researcher", "consumer:domain-synthesizer"],
+    "budgetRef": "budget:artifact-domain-research:r1"
+  },
+  "adoption": {
+    "status": "blocked",
+    "eligibleForWorkflowInput": false,
+    "blockingReasonCodes": [
+      "missing_external_route",
+      "open_research_context",
+      "required_gates_unresolved",
+      "prompt_contracts_unvalidated",
+      "runtime_binding_missing"
+    ],
+    "nextOwnerRef": "owner:pre-route-and-admission",
+    "limitations": [
+      "The projection proves exact research-to-candidate provenance but has no external route, prompt validation, runtime binding, gate satisfaction, activation, acceptance, or settlement evidence."
+    ]
+  },
+  "observationBinding": {
+    "contractRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+    "researchJoinRef": "join:research-application-workflow-candidate:r1",
+    "requiredJoinState": "exact_before_attribution"
+  },
+  "validation": {
+    "checkerRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_workflow_projection.cjs",
+    "decision": "accepted_with_limitations",
+    "limitations": [
+      "Deterministic projection validation cannot accept the route, satisfy gates, activate the workflow, prove runtime capability, or accept an output."
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:9c56036e14d9777de49a973599d08b29d0b092c20c5ec69f0bec1cbabc8c13eb"
+  }
+}

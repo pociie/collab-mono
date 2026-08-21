@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-managed-record-custody-readiness.schema.json",
+  "title": "Engineering Managed Record Custody Readiness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "bindings",
+    "environment",
+    "verifier",
+    "checks",
+    "disposition",
+    "boundaries"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-managed-record-custody-readiness/v1" },
+    "status": {
+      "enum": [
+        "awaiting_provisioning",
+        "awaiting_distinct_verifier",
+        "ready_for_owner_decision",
+        "invalid"
+      ]
+    },
+    "bindings": { "$ref": "#/$defs/bindings" },
+    "environment": { "$ref": "#/$defs/environment" },
+    "verifier": { "$ref": "#/$defs/verifier" },
+    "checks": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "disposition": { "$ref": "#/$defs/disposition" },
+    "boundaries": { "$ref": "#/$defs/boundaries" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "nullableRef": { "type": ["string", "null"], "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "nullableDigest": {
+      "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+    },
+    "refList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateScopeRef",
+        "planRef",
+        "planDigest",
+        "runRef",
+        "runDigest",
+        "operationRef",
+        "operationDigest",
+        "policyRef",
+        "policyDigest"
+      ],
+      "properties": {
+        "candidateScopeRef": { "$ref": "#/$defs/ref" },
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "runDigest": { "$ref": "#/$defs/digest" },
+        "operationRef": { "$ref": "#/$defs/ref" },
+        "operationDigest": { "$ref": "#/$defs/digest" },
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "policyDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configurationStatus",
+        "systemRef",
+        "custodianRef",
+        "assertionOwnerRef",
+        "privateLocatorPublished",
+        "controlReceiptRef",
+        "controlReceiptDigest"
+      ],
+      "properties": {
+        "configurationStatus": {
+          "enum": ["specified_not_provisioned", "provisioned_unverified", "verified"]
+        },
+        "systemRef": { "$ref": "#/$defs/ref" },
+        "custodianRef": { "$ref": "#/$defs/ref" },
+        "assertionOwnerRef": { "$ref": "#/$defs/ref" },
+        "privateLocatorPublished": { "const": false },
+        "controlReceiptRef": { "$ref": "#/$defs/nullableRef" },
+        "controlReceiptDigest": { "$ref": "#/$defs/nullableDigest" }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "verifierRef",
+        "assignmentEvidenceRef",
+        "relationshipEvidenceRef",
+        "conflictEvidenceRef",
+        "verificationEvidenceRef",
+        "verificationEvidenceDigest",
+        "verifiedAt"
+      ],
+      "properties": {
+        "decision": { "enum": ["not_assigned", "assigned", "passed", "failed"] },
+        "verifierRef": { "$ref": "#/$defs/nullableRef" },
+        "assignmentEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "relationshipEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "conflictEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "verificationEvidenceRef": { "$ref": "#/$defs/nullableRef" },
+        "verificationEvidenceDigest": { "$ref": "#/$defs/nullableDigest" },
+        "verifiedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "hard", "status", "evidenceRefs", "limitationRefs"],
+      "properties": {
+        "id": {
+          "enum": [
+            "exact_binding",
+            "verifier_separation",
+            "system_and_custodian_identity",
+            "policy_integrity",
+            "least_privilege_and_audit",
+            "retention_and_deletion",
+            "participant_rights",
+            "incident_and_lineage",
+            "repository_boundary"
+          ]
+        },
+        "hard": { "const": true },
+        "status": { "enum": ["pass", "limited", "fail", "unknown"] },
+        "evidenceRefs": { "$ref": "#/$defs/refList" },
+        "limitationRefs": { "$ref": "#/$defs/refList" }
+      }
+    },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "blockerRefs",
+        "nextWakeCondition",
+        "collectionAuthorizationEffect",
+        "authorityEffect"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "not_ready",
+            "ready_for_distinct_verification",
+            "ready_for_owner_decision",
+            "invalid"
+          ]
+        },
+        "blockerRefs": { "$ref": "#/$defs/refList" },
+        "nextWakeCondition": { "$ref": "#/$defs/nullableRef" },
+        "collectionAuthorizationEffect": { "const": "none" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payloadAccessed",
+        "rawPayloadTracked",
+        "privateLocatorPublished",
+        "storageProvisionedByFinding",
+        "participantResponseProduced",
+        "runtimeImplementation",
+        "providerMutation",
+        "hardGatePromotion",
+        "sourceIntegration"
+      ],
+      "properties": {
+        "payloadAccessed": { "const": false },
+        "rawPayloadTracked": { "const": false },
+        "privateLocatorPublished": { "const": false },
+        "storageProvisionedByFinding": { "const": false },
+        "participantResponseProduced": { "const": false },
+        "runtimeImplementation": { "const": "none" },
+        "providerMutation": { "const": "none" },
+        "hardGatePromotion": { "const": "none" },
+        "sourceIntegration": { "const": "none" }
+      }
+    }
+  }
+}

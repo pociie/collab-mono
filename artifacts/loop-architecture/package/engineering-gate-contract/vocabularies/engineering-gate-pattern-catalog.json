@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "engineering-gate-pattern-catalog/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "placements": [
+    "edge_guard",
+    "stage_entry",
+    "phase_exit",
+    "fan_out_lane",
+    "fan_in_assurance",
+    "resource_fence",
+    "effect_commit",
+    "hitl_hold_resume",
+    "progressive_wave",
+    "postcondition",
+    "continuous_reconciliation",
+    "shadow"
+  ],
+  "compositionKinds": ["all_of", "ordered", "any_of", "quorum", "progressive_wave"],
+  "orderFields": ["dependencyOrder", "evaluationOrder", "schedulePriority", "conflictPrecedence"],
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "sixModePlacementRefs": {
+    "communication": "placement:communication-no-effect-open",
+    "investigation": "placement:investigation-read-admission",
+    "single_task": "placement:single-task-pre-effect",
+    "loop": "placement:loop-phase-and-hitl",
+    "orchestration": "placement:orchestration-lane-fan-in",
+    "session_control": "placement:session-control-exact-revision"
+  },
+  "agentPatternSetRefs": {
+    "pipeline": "gate-set:stage-entry",
+    "fan_out_fan_in": "gate-set:lane-and-aggregate",
+    "expert_pool": "gate-set:competence-and-output",
+    "generator_validator": "gate-set:attempt-bound-validation",
+    "supervisor": "gate-set:wip-and-resource-fence",
+    "hierarchical_delegation": "gate-set:subtree-and-parent"
+  }
+}

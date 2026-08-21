@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-pattern-kernel-registry.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "closedKernelSet",
+    "protectedInvariants",
+    "kernels"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-pattern-kernel-registry/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "closedKernelSet": { "const": true },
+    "protectedInvariants": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "kernels": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/kernel" }
+    }
+  },
+  "$defs": {
+    "nonEmptyUniqueStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slotId", "responsibilityClass", "cardinality", "separateFromSlotIds"],
+      "properties": {
+        "slotId": { "type": "string", "minLength": 1 },
+        "responsibilityClass": {
+          "enum": [
+            "coordination",
+            "contribution",
+            "routing",
+            "validation",
+            "synthesis",
+            "integration"
+          ]
+        },
+        "cardinality": { "enum": ["exactly_one", "one_or_more", "two_or_more"] },
+        "separateFromSlotIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernelId",
+        "label",
+        "summary",
+        "configSchemaRef",
+        "semanticValidatorId",
+        "selectionProfile",
+        "lifecycleSemantics",
+        "outputAccounting",
+        "compatibleModeIds",
+        "baselineDeliveryAdapterId",
+        "responsibilitySlots",
+        "canonicalV2ExampleRef"
+      ],
+      "properties": {
+        "kernelId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "configSchemaRef": { "$ref": "#/$defs/repoRef" },
+        "semanticValidatorId": { "type": "string", "pattern": "^kernel\\.[a-z0-9_]+/v1$" },
+        "selectionProfile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["positiveSignals", "disqualifiers"],
+          "properties": {
+            "positiveSignals": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+            "disqualifiers": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+          }
+        },
+        "lifecycleSemantics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["activation", "completion", "interruption", "resume"],
+          "properties": {
+            "activation": { "type": "string", "minLength": 1 },
+            "completion": { "type": "string", "minLength": 1 },
+            "interruption": { "type": "string", "minLength": 1 },
+            "resume": { "type": "string", "minLength": 1 }
+          }
+        },
+        "outputAccounting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policyId",
+            "requiredStates",
+            "classificationStates",
+            "requiresPresentOutputFor"
+          ],
+          "properties": {
+            "policyId": { "type": "string", "minLength": 1 },
+            "requiredStates": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+            "classificationStates": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+            "requiresPresentOutputFor": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "compatibleModeIds": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "baselineDeliveryAdapterId": { "type": "string", "pattern": "^delivery\\." },
+        "responsibilitySlots": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/slot" }
+        },
+        "canonicalV2ExampleRef": { "$ref": "#/$defs/repoRef" }
+      }
+    },
+    "repoRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+    }
+  }
+}
