@@ -41,6 +41,7 @@ artifacts/loop-architecture/
   core/
     loop-governance.md
     loop-execution-guardrails.md
+    completion-and-successor-governance.md
     plan-execution-efficiency-governance.md
     loop-composition-guide.md
     pre-route-workflow-resolution.md
@@ -48,6 +49,10 @@ artifacts/loop-architecture/
     agent-configuration-governance.md
     agent-knowledge-role-governance.md
     workflow-loop-agent-responsibility-governance.md
+    human-in-the-loop-governance.md
+    engineering-optimization-governance.md
+    engineering-gate-governance.md
+    engineering-calibration-and-review-governance.md
     ai-execution-governance.md
     ai-execution-mode-operation-governance.md
     model-cost-routing-governance.md
@@ -109,6 +114,11 @@ artifacts/loop-architecture/
       examples/external-tool-operation-binding.targeted-lifecycle.example.json
       scripts/check_external_tool_operation_binding.py
     operational-observability-contract/
+    human-decision-loop-contract/
+    engineering-optimization-contract/
+    engineering-gate-contract/
+    engineering-calibration-readiness-contract/
+    successor-activation-contract/
     engineering-ubiquitous-language-vocabulary.json
   lifecycle/
     loop-lifecycle.md
@@ -165,6 +175,35 @@ artifacts/loop-architecture/
 ## Reading Order
 
 For ordinary loop operation:
+
+After pre-route resolution and before a material decision or controlled
+successor, select only the decision-support mechanisms that apply:
+
+- [Human-In-The-Loop Decision Governance](./core/human-in-the-loop-governance.md)
+  for a purpose-specific human review, approval, acceptance, acknowledgement,
+  consent, selection, or exception at the last responsible point;
+- [Engineering Optimization Governance](./core/engineering-optimization-governance.md)
+  for non-compensatory multi-objective comparison, contextual pilot preference,
+  robust sensitivity, experiments, and accepted-outcome observation; and
+- [Engineering Gate Governance](./core/engineering-gate-governance.md) for
+  definitions and exact workflow/effect bindings, acyclic gate sets, ordering,
+  priority, HITL holds, authority, activation, and postconditions; and
+- [Engineering Calibration And Independent Review Governance](./core/engineering-calibration-and-review-governance.md)
+- [Completion And Successor Governance](./core/completion-and-successor-governance.md)
+  when deterministic mechanism evidence must be separated from representative
+  evidence, representative collection needs exact-plan authorization and data
+  settlement, an exact source candidate must be frozen for a non-writer review,
+  or source, runtime, hard-promotion, delivery, and successor dispositions could
+  be conflated.
+- [Successor Activation Contract](./package/successor-activation-contract/README.md)
+  after requested-scope completion, so generic continuation remains an audit,
+  explicit outcomes select only one bounded lane, persona remains a projection,
+  and collection, review, freeze, Git, runtime, provider, and hard-gate effects
+  retain distinct owners and authorizations.
+
+These are report-only common mechanisms. They preserve the authority of
+specialized phase, instruction/effect, source-control, assurance, acceptance,
+and provider contracts.
 
 1. [Loop Governance](./core/loop-governance.md)
 2. [Loop Execution Guardrails](./core/loop-execution-guardrails.md)

@@ -256,6 +256,48 @@
       "defaultOutputContract": "01-shared-manifest-inventory.md"
     },
     {
+      "agentId": "representative-collection-readiness-curator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/representative-collection-readiness-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "representative-collection-readiness-finding/v1"
+    },
+    {
+      "agentId": "managed-record-custody-verifier",
+      "profileRef": "artifacts/agents/evidence-governance/agents/managed-record-custody-verifier.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "engineering-managed-record-custody-readiness/v1"
+    },
+    {
+      "agentId": "successor-activation-coordinator",
+      "profileRef": "artifacts/agents/successor-governance/agents/successor-activation-coordinator.yaml",
+      "responsibilityClass": "orchestrator",
+      "authorityMode": "coordination_only",
+      "defaultOutputContract": "successor-activation/v1"
+    },
+    {
+      "agentId": "engineering-user-persona-curator",
+      "profileRef": "artifacts/agents/successor-governance/agents/engineering-user-persona-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "engineering-user-persona-projection/v1"
+    },
+    {
+      "agentId": "self-pilot-session-facilitator",
+      "profileRef": "artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "single-user-self-pilot-session/v1"
+    },
+    {
+      "agentId": "self-pilot-analysis-settlement-curator",
+      "profileRef": "artifacts/agents/successor-governance/agents/self-pilot-analysis-settlement-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "single-user-self-pilot-analysis-settlement/v1"
+    },
+    {
       "agentId": "independent-knowledge-verifier",
       "profileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
       "responsibilityClass": "validator",

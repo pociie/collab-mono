@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "engineering-gate-adapter-compatibility/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerMappings": [
+    {
+      "ownerType": "harness_hook",
+      "sourceOwnerRef": "owner:harness-pre-post-hook",
+      "positiveSourceState": "continue_recommended",
+      "positiveDisposition": "requires_fresh_gate_evaluation",
+      "negativeSourceState": "stop_recommended",
+      "negativeDisposition": "blocks_successor",
+      "unknownSourceState": "hook_unavailable",
+      "unknownDisposition": "holds_successor",
+      "preservedInvariants": ["recommendation_not_permission", "hook_owner_retained"],
+      "directOpenAllowed": false,
+      "sourceOwnerRetained": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "phase_acceptance",
+      "sourceOwnerRef": "owner:phase-acceptance",
+      "positiveSourceState": "accepted_exact_revision",
+      "positiveDisposition": "requires_fresh_gate_evaluation",
+      "negativeSourceState": "rejected",
+      "negativeDisposition": "blocks_successor",
+      "unknownSourceState": "transition_unsettled",
+      "unknownDisposition": "holds_successor",
+      "preservedInvariants": ["phase_owner_retained", "exact_revision_retained"],
+      "directOpenAllowed": false,
+      "sourceOwnerRetained": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "human_decision",
+      "sourceOwnerRef": "owner:human-decision",
+      "positiveSourceState": "affirmative_exact_receipt",
+      "positiveDisposition": "requires_fresh_gate_evaluation",
+      "negativeSourceState": "denied",
+      "negativeDisposition": "blocks_successor",
+      "unknownSourceState": "silence_or_timeout",
+      "unknownDisposition": "holds_successor",
+      "preservedInvariants": ["decision_not_activation", "decision_owner_retained"],
+      "directOpenAllowed": false,
+      "sourceOwnerRetained": true,
+      "authorityEffect": "none"
+    },
+    {
+      "ownerType": "instruction_admission",
+      "sourceOwnerRef": "owner:instruction-execution-admission",
+      "positiveSourceState": "instruction_admitted",
+      "positiveDisposition": "requires_fresh_gate_evaluation",
+      "negativeSourceState": "instruction_denied",
+      "negativeDisposition": "blocks_successor",
+      "unknownSourceState": "capability_or_effect_unknown",
+      "unknownDisposition": "holds_successor",
+      "preservedInvariants": ["admission_owner_retained", "effect_authority_separate"],
+      "directOpenAllowed": false,
+      "sourceOwnerRetained": true,
+      "authorityEffect": "none"
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "gate-adapter-edge:evaluator-unavailable",
+      "expectedDisposition": "holds_or_closes_by_declared_failure_policy",
+      "prohibitedOutcome": "open"
+    },
+    {
+      "id": "gate-adapter-edge:policy-distribution-drift",
+      "expectedDisposition": "stale_requires_redistribution_and_evaluation",
+      "prohibitedOutcome": "open"
+    },
+    {
+      "id": "gate-adapter-edge:positive-source-receipt",
+      "expectedDisposition": "requires_fresh_gate_evaluation",
+      "prohibitedOutcome": "direct_open"
+    },
+    {
+      "id": "gate-adapter-edge:stale-hitl-resume",
+      "expectedDisposition": "held_requires_new_human_decision_or_evaluation",
+      "prohibitedOutcome": "open"
+    },
+    {
+      "id": "gate-adapter-edge:expired-exception",
+      "expectedDisposition": "closed_requires_owner_review",
+      "prohibitedOutcome": "bypass"
+    },
+    {
+      "id": "gate-adapter-edge:partial-activation",
+      "expectedDisposition": "hold_dependents_and_reconcile_effect",
+      "prohibitedOutcome": "success"
+    },
+    {
+      "id": "gate-adapter-edge:postcondition-failed",
+      "expectedDisposition": "contain_and_reconcile",
+      "prohibitedOutcome": "retroactive_success"
+    },
+    {
+      "id": "gate-adapter-edge:resource-lock-conflict",
+      "expectedDisposition": "hold_with_fairness_and_recovery_policy",
+      "prohibitedOutcome": "priority_override"
+    }
+  ]
+}

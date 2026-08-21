@@ -1,0 +1,15 @@
+{
+  "request": {
+    "intent": "generic_continue",
+    "evidenceRef": "request:continue",
+    "requestedOutcomeRefs": []
+  },
+  "successor": {
+    "state": "selected",
+    "id": "successor:independent-review",
+    "selectionEvidenceRef": "request:continue",
+    "executionRevisionRef": "execution:revision-21",
+    "remainingWorkRefs": ["work:freeze-and-review"],
+    "blockedWakeConditionRefs": []
+  }
+}

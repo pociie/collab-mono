@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "engineering-managed-record-custody-readiness/v1",
+  "status": "awaiting_provisioning",
+  "bindings": {
+    "candidateScopeRef": "candidate-scope:hitl-optimization-gates-report-only-r1",
+    "planRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json",
+    "planDigest": "sha256:ae1ff9dc7fa5a87490824073f9e9873b76aa4366094eddc74644541d40167505",
+    "runRef": "representative-calibration-run:synthetic-awaiting-authorization-r1",
+    "runDigest": "sha256:b05a1d18dd76ad28ce92f35386ba5c3a0a0156396c510f68d66d09f736775358",
+    "operationRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-single-user-self-pilot-operation.example.json",
+    "operationDigest": "sha256:386a5cec828d75c49d25c6800b585be73452f274c5d7686a020ecd2966740223",
+    "policyRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md",
+    "policyDigest": "sha256:a9222136b22605f322773789ea3106f1687b1ff733af1f2f3143051ef8125329"
+  },
+  "environment": {
+    "configurationStatus": "specified_not_provisioned",
+    "systemRef": "managed-record-system:participant-controlled-private-filesystem-v1",
+    "custodianRef": "role:data-steward",
+    "assertionOwnerRef": "role:collection-owner",
+    "privateLocatorPublished": false,
+    "controlReceiptRef": null,
+    "controlReceiptDigest": null
+  },
+  "verifier": {
+    "decision": "not_assigned",
+    "verifierRef": null,
+    "assignmentEvidenceRef": null,
+    "relationshipEvidenceRef": null,
+    "conflictEvidenceRef": null,
+    "verificationEvidenceRef": null,
+    "verificationEvidenceDigest": null,
+    "verifiedAt": null
+  },
+  "checks": [
+    {
+      "id": "exact_binding",
+      "hard": true,
+      "status": "pass",
+      "evidenceRefs": ["evidence:exact-repository-byte-bindings"],
+      "limitationRefs": []
+    },
+    {
+      "id": "verifier_separation",
+      "hard": true,
+      "status": "unknown",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:distinct-verifier-not-assigned"]
+    },
+    {
+      "id": "system_and_custodian_identity",
+      "hard": true,
+      "status": "limited",
+      "evidenceRefs": ["evidence:declared-opaque-system-and-custodian-refs"],
+      "limitationRefs": ["limitation:environment-not-provisioned"]
+    },
+    {
+      "id": "policy_integrity",
+      "hard": true,
+      "status": "pass",
+      "evidenceRefs": ["evidence:exact-policy-bytes"],
+      "limitationRefs": []
+    },
+    {
+      "id": "least_privilege_and_audit",
+      "hard": true,
+      "status": "limited",
+      "evidenceRefs": ["evidence:declared-access-and-audit-controls"],
+      "limitationRefs": ["limitation:controls-not-provisioned"]
+    },
+    {
+      "id": "retention_and_deletion",
+      "hard": true,
+      "status": "limited",
+      "evidenceRefs": ["evidence:four-bounded-retention-rules"],
+      "limitationRefs": ["limitation:enforcement-not-verified"]
+    },
+    {
+      "id": "participant_rights",
+      "hard": true,
+      "status": "limited",
+      "evidenceRefs": ["evidence:declared-rights-routes"],
+      "limitationRefs": ["limitation:routes-not-operated"]
+    },
+    {
+      "id": "incident_and_lineage",
+      "hard": true,
+      "status": "limited",
+      "evidenceRefs": ["evidence:declared-incident-and-lineage-routes"],
+      "limitationRefs": ["limitation:routes-not-operated"]
+    },
+    {
+      "id": "repository_boundary",
+      "hard": true,
+      "status": "pass",
+      "evidenceRefs": ["evidence:no-payload-or-private-locator-in-finding"],
+      "limitationRefs": []
+    }
+  ],
+  "disposition": {
+    "result": "not_ready",
+    "blockerRefs": [
+      "blocker:private-managed-environment-not-provisioned",
+      "blocker:distinct-custody-verifier-not-assigned"
+    ],
+    "nextWakeCondition": "wake:provision-private-managed-environment",
+    "collectionAuthorizationEffect": "none",
+    "authorityEffect": "none"
+  },
+  "boundaries": {
+    "payloadAccessed": false,
+    "rawPayloadTracked": false,
+    "privateLocatorPublished": false,
+    "storageProvisionedByFinding": false,
+    "participantResponseProduced": false,
+    "runtimeImplementation": "none",
+    "providerMutation": "none",
+    "hardGatePromotion": "none",
+    "sourceIntegration": "none"
+  }
+}
