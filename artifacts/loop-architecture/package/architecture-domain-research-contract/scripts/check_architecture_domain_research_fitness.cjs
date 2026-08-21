@@ -10,6 +10,7 @@ const DEFAULTS = {
   packet: path.join(PACKAGE, 'examples/artifact-architecture-research-packet.example.json'),
   projection: path.join(PACKAGE, 'examples/artifact-domain-workflow-projection.example.json'),
   evaluation: path.join(PACKAGE, 'examples/architecture-domain-evaluation-corpus.example.json'),
+  semanticIr: path.join(PACKAGE, 'examples/artifact-architecture-domain-semantic-ir.example.json'),
 };
 
 function loadCheckers(requireFn = require) {
@@ -18,7 +19,8 @@ function loadCheckers(requireFn = require) {
     const coverage = requireFn('./check_architecture_domain_coverage.cjs');
     const projection = requireFn('./check_architecture_domain_workflow_projection.cjs');
     const evaluation = requireFn('./check_architecture_domain_evaluation.cjs');
-    return { available: true, research, coverage, projection, evaluation };
+    const semanticIr = requireFn('./check_architecture_domain_semantic_ir.cjs');
+    return { available: true, research, coverage, projection, evaluation, semanticIr };
   } catch (error) {
     return {
       available: false,
@@ -61,7 +63,10 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
     };
   }
   const packet = records.packet || load(DEFAULTS.packet);
-  const { research, coverage, projection, evaluation } = checkers;
+  const { research, coverage, projection, evaluation, semanticIr } = checkers;
+  const semanticIrReport = semanticIr.reportFromRecord(
+    records.semanticIr || load(DEFAULTS.semanticIr),
+  );
   const checks = [
     { checkId: 'catalog', findings: research.catalogFindings(records.catalog || research.CATALOG) },
     {
@@ -80,9 +85,19 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
       checkId: 'evaluation_corpus',
       findings: evaluation.evaluationFindings(records.evaluation || load(DEFAULTS.evaluation)),
     },
+    {
+      checkId: 'semantic_ir',
+      findings: semanticIrReport.findings,
+      acceptedAsEvidence: semanticIrReport.acceptedAsEvidence,
+      structuralValidity: semanticIrReport.structuralValidity,
+      referentialValidity: semanticIrReport.referentialValidity,
+      freshness: semanticIrReport.freshness,
+      qualificationReady: semanticIrReport.qualificationReady,
+      semanticAcceptance: semanticIrReport.semanticAcceptance,
+    },
   ].map(check => ({
     ...check,
-    acceptedAsEvidence: check.findings.length === 0,
+    acceptedAsEvidence: check.acceptedAsEvidence ?? check.findings.length === 0,
   }));
   return {
     kind: 'architecture-domain-research-fitness-report/v1',

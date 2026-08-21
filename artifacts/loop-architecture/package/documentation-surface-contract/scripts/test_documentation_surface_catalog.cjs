@@ -27,13 +27,25 @@ function redigest(record) {
   return record;
 }
 
-function ids(record) {
-  return catalogFindings(record).map(finding => finding.id);
+function ids(record, options) {
+  return catalogFindings(record, options).map(finding => finding.id);
 }
 
-test('generated catalog and progressive views are accepted', () => {
-  assert.deepEqual(catalogFindings(load()), []);
+test('generated catalog and progressive views retain structural parity', () => {
+  assert.deepEqual(catalogFindings(load(), { boundCoverageFindings: [] }), []);
   assert.deepEqual(load(), buildCatalog());
+});
+
+test('invalid bound architecture-domain coverage is propagated without regenerating outputs', () => {
+  const record = load();
+  const findings = catalogFindings(record);
+  assert(ids(record).includes('bound_coverage_invalid'));
+  assert.equal(
+    findings.find(finding => finding.id === 'bound_coverage_invalid').reason,
+    'bound architecture-domain coverage failed: registry_digest_mismatch',
+  );
+  assert.deepEqual(record, load());
+  assert.deepEqual(record, buildCatalog());
 });
 
 test('registered surface omission is rejected', () => {

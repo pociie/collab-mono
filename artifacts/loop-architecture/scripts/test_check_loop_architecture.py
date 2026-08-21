@@ -6,8 +6,14 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from check_loop_architecture import json_integrity_findings
+from check_loop_architecture import (
+    COMPOSED_CHECKS,
+    REQUIRED_PATHS,
+    composed_check_findings,
+    json_integrity_findings,
+)
 
 
 class JsonIntegrityTest(unittest.TestCase):
@@ -47,6 +53,39 @@ class JsonIntegrityTest(unittest.TestCase):
             '"projection":[{"responsibilityId":"writer"}]}'
         )
         self.assertEqual(findings, [])
+
+
+class SemanticIrCompositionTest(unittest.TestCase):
+    def test_required_paths_cover_the_complete_semantic_ir_mechanism(self) -> None:
+        for relative in (
+            "package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json",
+            "package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
+            "package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+            "package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
+        ):
+            self.assertIn(relative, REQUIRED_PATHS)
+
+    def test_composed_check_ids_are_unique_and_stable(self) -> None:
+        identifiers = [check_id for check_id, _ in COMPOSED_CHECKS]
+        self.assertEqual(
+            identifiers,
+            ["LOOP-ARCH-SEMANTIC-IR-001", "LOOP-ARCH-SEMANTIC-IR-002"],
+        )
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+
+    def test_composed_checks_execute_and_name_a_failure(self) -> None:
+        commands: list[tuple[str, ...]] = []
+
+        def runner(command, **kwargs):
+            commands.append(command)
+            self.assertFalse(kwargs["check"])
+            self.assertTrue(kwargs["capture_output"])
+            return SimpleNamespace(returncode=1 if "--test" in command else 0)
+
+        findings = composed_check_findings(runner=runner)
+        self.assertEqual(commands, [command for _, command in COMPOSED_CHECKS])
+        self.assertEqual(len(findings), 1)
+        self.assertIn("LOOP-ARCH-SEMANTIC-IR-002", findings[0].message)
 
 
 if __name__ == "__main__":

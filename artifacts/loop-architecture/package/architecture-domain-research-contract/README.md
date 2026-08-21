@@ -38,12 +38,14 @@ architecture-domain-research-contract/
     architecture-domain-coverage-index.schema.json
     architecture-domain-evaluation-corpus.schema.json
     architecture-domain-research-packet.schema.json
+    architecture-domain-semantic-ir.schema.json
     architecture-domain-workflow-projection.schema.json
   vocabularies/
     architecture-domain-catalog.json
     architecture-domain-coverage-index.json
   examples/
     artifact-architecture-research-packet.example.json
+    artifact-architecture-domain-semantic-ir.example.json
     architecture-domain-evaluation-corpus.example.json
     artifact-domain-workflow-projection.example.json
   references/
@@ -54,9 +56,11 @@ architecture-domain-research-contract/
     check_architecture_domain_coverage.cjs
     check_architecture_domain_evaluation.cjs
     check_architecture_domain_research_fitness.cjs
+    check_architecture_domain_semantic_ir.cjs
     test_check_architecture_domain_coverage.cjs
     test_check_architecture_domain_evaluation.cjs
     test_check_architecture_domain_research_fitness.cjs
+    test_check_architecture_domain_semantic_ir.cjs
     check_architecture_domain_research.cjs
     check_architecture_domain_workflow_projection.cjs
     test_check_architecture_domain_research.cjs
@@ -65,7 +69,7 @@ architecture-domain-research-contract/
 
 ## Contract Layers
 
-The package keeps four records or decisions distinct:
+The package keeps eight records or decisions distinct:
 
 1. the domain catalog owns stable domain identities, research objectives,
    evidence kinds, artifact classes, trait dimensions, candidate workflow
@@ -82,8 +86,25 @@ The package keeps four records or decisions distinct:
    claims, route state, runtime requirements, and existing workflow candidate;
 6. an evaluation corpus covers every domain and required adversarial family
    with a deterministic non-compensatory oracle; and
-7. the existing workflow-pattern execution record owns actual activation,
+7. the semantic IR normalizes candidate domain, rule, contract, consumer, and
+   context-map edge identities plus their deterministic impact indexes; and
+8. the existing workflow-pattern execution record owns actual activation,
    waves, handoffs, completion, validation, delivery handoff, and settlement.
+
+The additive `architecture-domain-semantic-ir/v1` layer normalizes domain,
+material-rule, contract, consumer, and explicit context-map edge identities.
+Its derived forward/reverse indexes and source invalidation closures are
+deterministic projections rather than separately authored ownership facts. The
+synthetic example preserves the current 14 domain identities, 112 Phase 00
+material-rule candidates, and 13 catalog edge candidates while keeping unknown
+domain, owner, contract, translation, route, and runtime facts pending.
+
+Semantic-IR validation reports structural validity, referential validity,
+freshness, qualification readiness, and external semantic acceptance as five
+separate axes. A structurally valid pending candidate remains
+`qualificationReady: false` and `semanticAcceptance: required_external`;
+neither the schema nor checker accepts domain meaning, owner authority, a phase
+transition, successor activation, or runtime adoption.
 
 ## Guaranteed And Discovered Evidence
 
@@ -186,6 +207,13 @@ The checker verifies:
   raw provider responses, provider-private locators, personal data,
   credential-like values, absolute local paths, or runtime terminal handles.
 
+For the semantic IR it also verifies exact compatibility populations,
+closed domain/rule/contract/edge references, complete declared secondary-domain
+sets, provided/consumed contract direction, translation-owner dispositions,
+deterministic indexes, source-change closure, and full/change-scoped result
+ordering. Directories, artifact/document roles, runtime layers, providers,
+tools, and generated views cannot be used as semantic domain or owner evidence.
+
 The checker does not prove semantic truth, source applicability, research
 completeness, independence in practice, runtime capability, pattern
 activation, quality, authority, acceptance, publication, integration, or
@@ -245,6 +273,10 @@ node --test \
 
 node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_research_fitness.cjs \
   --pretty
+
+node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
+  --pretty \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json
 
 node --test \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_*.cjs

@@ -14,15 +14,33 @@ function load(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-test('package fitness accepts all bound contract layers', () => {
+test('package fitness retains the three pre-existing findings and composes semantic IR', () => {
   const report = fitnessReport();
   assert.equal(report.status, 'report_only');
   assert.equal(report.authorityEffect, 'none');
-  assert.equal(report.acceptedAsEvidence, true);
+  assert.equal(report.acceptedAsEvidence, false);
   assert.deepEqual(
     report.checks.map(check => check.checkId),
-    ['catalog', 'registry_coverage', 'research_packet', 'workflow_projection', 'evaluation_corpus'],
+    [
+      'catalog',
+      'registry_coverage',
+      'research_packet',
+      'workflow_projection',
+      'evaluation_corpus',
+      'semantic_ir',
+    ],
   );
+  assert.deepEqual(
+    report.checks.flatMap(check => check.findings.map(finding => finding.id)),
+    ['registry_digest_mismatch', 'source_digest_mismatch', 'bound_packet_invalid'],
+  );
+  const semantic = report.checks.find(check => check.checkId === 'semantic_ir');
+  assert.equal(semantic.acceptedAsEvidence, true);
+  assert.equal(semantic.structuralValidity, true);
+  assert.equal(semantic.referentialValidity, true);
+  assert.equal(semantic.freshness, true);
+  assert.equal(semantic.qualificationReady, false);
+  assert.equal(semantic.semanticAcceptance, 'required_external');
 });
 
 test('one failed layer fails package fitness without granting authority', () => {

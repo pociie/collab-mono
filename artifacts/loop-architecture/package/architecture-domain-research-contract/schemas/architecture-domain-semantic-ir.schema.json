@@ -1,0 +1,756 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-domain-semantic-ir.schema.json",
+  "title": "Architecture Domain Semantic Intermediate Representation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "irRef",
+    "irRevision",
+    "phaseBinding",
+    "sourceSnapshot",
+    "namespaceFences",
+    "domains",
+    "contracts",
+    "materialRules",
+    "contextMapEdges",
+    "indexes",
+    "coverageDimensions",
+    "conflicts",
+    "ownerPendingItems",
+    "limitationDefinitions",
+    "validation",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-domain-semantic-ir/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "irRef": { "$ref": "#/$defs/semanticRef" },
+    "irRevision": { "type": "integer", "minimum": 1 },
+    "phaseBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phaseRef", "phaseRevision", "predecessorTransitionDigest"],
+      "properties": {
+        "phaseRef": {
+          "const": "phase-05-domain-model-and-context-map-qualification"
+        },
+        "phaseRevision": { "const": 2 },
+        "predecessorTransitionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "sourceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repositoryCommit",
+        "repositoryTree",
+        "materialRuleCandidateBinding",
+        "edgeCandidateBinding",
+        "artifactBindings"
+      ],
+      "properties": {
+        "repositoryCommit": { "$ref": "#/$defs/gitObject" },
+        "repositoryTree": { "$ref": "#/$defs/gitObject" },
+        "materialRuleCandidateBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["candidateCount", "candidateSetDigest", "disposition"],
+          "properties": {
+            "candidateCount": { "const": 112 },
+            "candidateSetDigest": { "$ref": "#/$defs/digest" },
+            "disposition": { "const": "unavailable" }
+          }
+        },
+        "edgeCandidateBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["candidateCount", "candidateSetDigest", "disposition"],
+          "properties": {
+            "candidateCount": { "const": 13 },
+            "candidateSetDigest": { "$ref": "#/$defs/digest" },
+            "disposition": { "const": "unqualified" }
+          }
+        },
+        "artifactBindings": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/artifactBinding" }
+        }
+      }
+    },
+    "namespaceFences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loopDomainIds",
+        "artifactRoles",
+        "productBoundaryRefs",
+        "documentationRoles",
+        "runtimeLayers",
+        "forbiddenOwnerKinds"
+      ],
+      "properties": {
+        "loopDomainIds": {
+          "type": "array",
+          "minItems": 14,
+          "maxItems": 14,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "artifactRoles": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "productBoundaryRefs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "documentationRoles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "runtimeLayers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "forbiddenOwnerKinds": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "directory",
+              "artifact_role",
+              "document_role",
+              "runtime_layer",
+              "provider",
+              "tool",
+              "generated_view"
+            ]
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": { "$ref": "#/$defs/domain" }
+    },
+    "contracts": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/contract" }
+    },
+    "materialRules": {
+      "type": "array",
+      "minItems": 112,
+      "maxItems": 112,
+      "items": { "$ref": "#/$defs/materialRule" }
+    },
+    "contextMapEdges": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": { "$ref": "#/$defs/contextMapEdge" }
+    },
+    "indexes": { "$ref": "#/$defs/indexes" },
+    "coverageDimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "rule", "relationship", "route", "runtime"],
+      "properties": {
+        "file": { "$ref": "#/$defs/coverageDisposition" },
+        "rule": { "$ref": "#/$defs/coverageDisposition" },
+        "relationship": { "$ref": "#/$defs/coverageDisposition" },
+        "route": { "$ref": "#/$defs/coverageDisposition" },
+        "runtime": { "$ref": "#/$defs/coverageDisposition" }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/conflict" }
+    },
+    "ownerPendingItems": {
+      "type": "array",
+      "maxItems": 512,
+      "items": { "$ref": "#/$defs/ownerPendingItem" }
+    },
+    "limitationDefinitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": { "$ref": "#/$defs/limitationDefinition" }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structuralValidity",
+        "referentialValidity",
+        "freshness",
+        "qualificationReady",
+        "semanticAcceptance"
+      ],
+      "properties": {
+        "structuralValidity": { "type": "boolean" },
+        "referentialValidity": { "type": "boolean" },
+        "freshness": { "type": "boolean" },
+        "qualificationReady": { "type": "boolean" },
+        "semanticAcceptance": { "const": "required_external" }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128 },
+    "semanticRef": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*:[a-z0-9][a-z0-9_.:@/-]*$",
+      "maxLength": 256
+    },
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "artifactRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$",
+      "maxLength": 512
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "gitObject": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "artifactBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bindingId", "sourceRef", "digest", "digestKind", "freshnessDisposition"],
+      "properties": {
+        "bindingId": { "$ref": "#/$defs/id" },
+        "sourceRef": { "$ref": "#/$defs/artifactRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "digestKind": { "enum": ["raw_sha256", "canonical_integrity"] },
+        "freshnessDisposition": { "enum": ["current", "stale", "unavailable"] }
+      }
+    },
+    "ownerDisposition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "ownerRef"],
+          "properties": {
+            "status": { "const": "bound" },
+            "ownerRef": { "$ref": "#/$defs/semanticRef" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "owner_pending" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "not_applicable" } }
+        }
+      ]
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainId",
+        "disposition",
+        "responsibilityStatements",
+        "nonResponsibilityStatements",
+        "ubiquitousLanguageTerms",
+        "invariants",
+        "semanticOwner",
+        "validationOwner",
+        "providedContractRefs",
+        "consumedContractRefs",
+        "changeTriggerRefs",
+        "sourceRefs",
+        "limitations"
+      ],
+      "properties": {
+        "domainId": { "$ref": "#/$defs/id" },
+        "disposition": {
+          "enum": [
+            "accepted",
+            "revised",
+            "split",
+            "merged",
+            "deferred",
+            "conflicting",
+            "owner_pending"
+          ]
+        },
+        "responsibilityStatements": { "$ref": "#/$defs/stringList" },
+        "nonResponsibilityStatements": { "$ref": "#/$defs/stringList" },
+        "ubiquitousLanguageTerms": { "$ref": "#/$defs/stringList" },
+        "invariants": { "$ref": "#/$defs/stringList" },
+        "semanticOwner": { "$ref": "#/$defs/ownerDisposition" },
+        "validationOwner": { "$ref": "#/$defs/ownerDisposition" },
+        "providedContractRefs": { "$ref": "#/$defs/refList" },
+        "consumedContractRefs": { "$ref": "#/$defs/refList" },
+        "changeTriggerRefs": { "$ref": "#/$defs/refList" },
+        "sourceRefs": { "$ref": "#/$defs/refList" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractRef",
+        "disposition",
+        "providerDomainIds",
+        "consumerDomainIds",
+        "consumerRefs",
+        "limitations"
+      ],
+      "properties": {
+        "contractRef": { "$ref": "#/$defs/semanticRef" },
+        "disposition": { "enum": ["accepted", "contract_pending", "conflicting"] },
+        "providerDomainIds": { "$ref": "#/$defs/idList" },
+        "consumerDomainIds": { "$ref": "#/$defs/idList" },
+        "consumerRefs": { "$ref": "#/$defs/refList" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "sourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRef", "pointer"],
+      "properties": {
+        "sourceRef": { "$ref": "#/$defs/artifactRef" },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:/.*|:[0-9]+:[0-9]+)?$",
+          "maxLength": 512
+        }
+      }
+    },
+    "primaryDomain": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "domainId"],
+          "properties": {
+            "status": { "const": "bound" },
+            "domainId": { "$ref": "#/$defs/id" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "domain_pending" } }
+        }
+      ]
+    },
+    "secondaryDomainRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domainId", "relationshipKind", "limitations"],
+      "properties": {
+        "domainId": { "$ref": "#/$defs/id" },
+        "relationshipKind": { "$ref": "#/$defs/relationshipKind" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "materialRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "sourceLocations",
+        "primaryDomain",
+        "secondaryDomainDisposition",
+        "secondaryDomainRelations",
+        "providedContractRefs",
+        "consumedContractRefs",
+        "contextMapEdgeRefs",
+        "ownerDisposition",
+        "consumerRefs",
+        "conflictRefs",
+        "limitations"
+      ],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/semanticRef" },
+        "sourceLocations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/sourceLocation" }
+        },
+        "primaryDomain": { "$ref": "#/$defs/primaryDomain" },
+        "secondaryDomainDisposition": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": { "status": { "const": "unavailable" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "expectedDomainIds"],
+              "properties": {
+                "status": { "const": "complete" },
+                "expectedDomainIds": { "$ref": "#/$defs/idList" }
+              }
+            }
+          ]
+        },
+        "secondaryDomainRelations": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/secondaryDomainRelation" }
+        },
+        "providedContractRefs": { "$ref": "#/$defs/refList" },
+        "consumedContractRefs": { "$ref": "#/$defs/refList" },
+        "contextMapEdgeRefs": { "$ref": "#/$defs/refList" },
+        "ownerDisposition": { "$ref": "#/$defs/ownerDisposition" },
+        "consumerRefs": { "$ref": "#/$defs/refList" },
+        "conflictRefs": { "$ref": "#/$defs/refList" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "contractDisposition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "contractRef"],
+          "properties": {
+            "status": { "const": "bound" },
+            "contractRef": { "$ref": "#/$defs/semanticRef" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "contract_pending" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "not_applicable" } }
+        }
+      ]
+    },
+    "translationBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ownerDisposition"],
+      "properties": {
+        "kind": { "enum": ["translation", "anti_corruption", "none"] },
+        "ownerDisposition": { "$ref": "#/$defs/ownerDisposition" }
+      }
+    },
+    "relationshipKind": {
+      "enum": [
+        "dependency",
+        "constraint",
+        "reinforcement",
+        "tension",
+        "conflict",
+        "validation",
+        "observation",
+        "delivery",
+        "reassessment"
+      ]
+    },
+    "contextMapEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edgeRef",
+        "compatibilityTuple",
+        "sourceDomainId",
+        "targetDomainId",
+        "relationshipKind",
+        "direction",
+        "providedContract",
+        "consumedContract",
+        "translationBoundary",
+        "ruleRefs",
+        "limitations",
+        "invalidationTriggerRefs"
+      ],
+      "properties": {
+        "edgeRef": { "$ref": "#/$defs/semanticRef" },
+        "compatibilityTuple": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to", "relation"],
+          "properties": {
+            "from": { "$ref": "#/$defs/id" },
+            "to": { "$ref": "#/$defs/id" },
+            "relation": { "$ref": "#/$defs/id" }
+          }
+        },
+        "sourceDomainId": { "$ref": "#/$defs/id" },
+        "targetDomainId": { "$ref": "#/$defs/id" },
+        "relationshipKind": { "$ref": "#/$defs/relationshipKind" },
+        "direction": { "enum": ["source_to_target", "target_to_source", "reciprocal"] },
+        "providedContract": { "$ref": "#/$defs/contractDisposition" },
+        "consumedContract": { "$ref": "#/$defs/contractDisposition" },
+        "translationBoundary": { "$ref": "#/$defs/translationBoundary" },
+        "ruleRefs": { "$ref": "#/$defs/refList" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" },
+        "invalidationTriggerRefs": { "$ref": "#/$defs/requiredRefList" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "status"],
+      "properties": {
+        "relation": { "enum": ["primary", "secondary"] },
+        "status": { "enum": ["bound", "domain_pending"] },
+        "domainId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "keyedRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "refs"],
+      "properties": {
+        "key": { "$ref": "#/$defs/ref" },
+        "refs": { "$ref": "#/$defs/refList" }
+      }
+    },
+    "ruleRelations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "relations"],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/semanticRef" },
+        "relations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 33,
+          "items": { "$ref": "#/$defs/relation" }
+        }
+      }
+    },
+    "domainRuleRelations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domainId", "relations"],
+      "properties": {
+        "domainId": { "$ref": "#/$defs/id" },
+        "relations": {
+          "type": "array",
+          "maxItems": 112,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ruleId", "relation"],
+            "properties": {
+              "ruleId": { "$ref": "#/$defs/semanticRef" },
+              "relation": { "enum": ["primary", "secondary"] }
+            }
+          }
+        }
+      }
+    },
+    "sourceInvalidationClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceRef",
+        "ruleIds",
+        "domainIds",
+        "contractRefs",
+        "edgeRefs",
+        "consumerRefs",
+        "generatedProjectionRefs"
+      ],
+      "properties": {
+        "sourceRef": { "$ref": "#/$defs/artifactRef" },
+        "ruleIds": { "$ref": "#/$defs/refList" },
+        "domainIds": { "$ref": "#/$defs/idList" },
+        "contractRefs": { "$ref": "#/$defs/refList" },
+        "edgeRefs": { "$ref": "#/$defs/refList" },
+        "consumerRefs": { "$ref": "#/$defs/refList" },
+        "generatedProjectionRefs": { "$ref": "#/$defs/refList" }
+      }
+    },
+    "indexes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceToRuleIds",
+        "ruleToSourceRefs",
+        "ruleToDomainRelations",
+        "domainToRuleRelations",
+        "domainToProvidedContractRefs",
+        "domainToConsumedContractRefs",
+        "contractToProviderDomainIds",
+        "contractToConsumerDomainIds",
+        "contractToConsumerRefs",
+        "consumerToContractRefs",
+        "contextMapForward",
+        "contextMapReverse",
+        "sourceInvalidationClosures"
+      ],
+      "properties": {
+        "sourceToRuleIds": { "$ref": "#/$defs/keyedRefList" },
+        "ruleToSourceRefs": { "$ref": "#/$defs/keyedRefList" },
+        "ruleToDomainRelations": {
+          "type": "array",
+          "maxItems": 112,
+          "items": { "$ref": "#/$defs/ruleRelations" }
+        },
+        "domainToRuleRelations": {
+          "type": "array",
+          "maxItems": 14,
+          "items": { "$ref": "#/$defs/domainRuleRelations" }
+        },
+        "domainToProvidedContractRefs": { "$ref": "#/$defs/keyedRefList" },
+        "domainToConsumedContractRefs": { "$ref": "#/$defs/keyedRefList" },
+        "contractToProviderDomainIds": { "$ref": "#/$defs/keyedRefList" },
+        "contractToConsumerDomainIds": { "$ref": "#/$defs/keyedRefList" },
+        "contractToConsumerRefs": { "$ref": "#/$defs/keyedRefList" },
+        "consumerToContractRefs": { "$ref": "#/$defs/keyedRefList" },
+        "contextMapForward": { "$ref": "#/$defs/keyedRefList" },
+        "contextMapReverse": { "$ref": "#/$defs/keyedRefList" },
+        "sourceInvalidationClosures": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/sourceInvalidationClosure" }
+        }
+      }
+    },
+    "coverageDisposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "limitations"],
+      "properties": {
+        "status": { "enum": ["available", "unavailable", "conflicting", "pending"] },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conflictRef", "status", "fingerprint", "limitations"],
+      "properties": {
+        "conflictRef": { "$ref": "#/$defs/semanticRef" },
+        "status": { "const": "conflicting" },
+        "fingerprint": { "$ref": "#/$defs/digest" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "ownerPendingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetKind", "targetRef", "status", "limitations"],
+      "properties": {
+        "targetKind": { "enum": ["domain", "rule", "contract", "translation"] },
+        "targetRef": { "$ref": "#/$defs/ref" },
+        "status": { "const": "owner_pending" },
+        "limitations": { "$ref": "#/$defs/requiredStringList" }
+      }
+    },
+    "limitationDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limitationRef", "description"],
+      "properties": {
+        "limitationRef": { "$ref": "#/$defs/limitationRef" },
+        "description": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "requiredStringList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/limitationRef" }
+    },
+    "limitationRef": {
+      "type": "string",
+      "pattern": "^limitation:[a-z0-9][a-z0-9_.-]*$",
+      "maxLength": 128
+    },
+    "refList": {
+      "type": "array",
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "requiredRefList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "idList": {
+      "type": "array",
+      "maxItems": 112,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "keyedRefList": {
+      "type": "array",
+      "maxItems": 512,
+      "items": { "$ref": "#/$defs/keyedRefs" }
+    }
+  }
+}

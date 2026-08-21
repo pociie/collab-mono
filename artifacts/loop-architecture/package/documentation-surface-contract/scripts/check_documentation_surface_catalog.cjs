@@ -12,11 +12,18 @@ const {
   generatedViews,
   registryEntries,
 } = require('./build_documentation_surface_catalog.cjs');
+const {
+  coverageFindings,
+} = require('../../architecture-domain-research-contract/scripts/check_architecture_domain_coverage.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const ROOT = path.resolve(PACKAGE, '../../../..');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/documentation-surface-catalog.schema.json'), 'utf8'),
+);
+const COVERAGE_REF = path.resolve(
+  ROOT,
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json',
 );
 
 function issue(id, reason, pointer = '$') {
@@ -44,7 +51,7 @@ function guaranteedReferenceLinks(surfaceRef) {
     .filter(Boolean);
 }
 
-function catalogFindings(record) {
+function catalogFindings(record, options = {}) {
   const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
   const validate = ajv.compile(SCHEMA);
   if (!validate(record)) {
@@ -53,6 +60,20 @@ function catalogFindings(record) {
     );
   }
   const findings = [];
+  const boundCoverageFindings =
+    options.boundCoverageFindings ??
+    coverageFindings(JSON.parse(fs.readFileSync(COVERAGE_REF, 'utf8')));
+  if (boundCoverageFindings.length)
+    findings.push(
+      issue(
+        'bound_coverage_invalid',
+        `bound architecture-domain coverage failed: ${boundCoverageFindings
+          .map(finding => finding.id)
+          .sort()
+          .join(', ')}`,
+        '$.bindings.architectureDomainCoverageRef',
+      ),
+    );
   const surfaces = new Map();
   for (const [index, surface] of record.surfaces.entries()) {
     if (surfaces.has(surface.artifactRef))
@@ -215,4 +236,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { catalogFindings, guaranteedReferenceLinks };
+module.exports = { COVERAGE_REF, catalogFindings, guaranteedReferenceLinks };

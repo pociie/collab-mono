@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from _loop_checks import Finding, LOOP_ARCHITECTURE, exit_code, markdown_files, print_report, read, rel, text_without_fenced_code
@@ -206,6 +207,10 @@ REQUIRED_PATHS = (
     "package/agent-knowledge-consumption-contract/scripts/test_check_agent_knowledge_consumption.py",
     "package/knowledge-repository-gate-policy.json",
     "package/work-history-checkpoint-recovery-catalog.json",
+    "package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json",
+    "package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
+    "package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+    "package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
@@ -600,6 +605,52 @@ CONTEXT_SPECIFIC_PATTERNS = (
     re.compile(r"\bchat-gateway\b"),
 )
 
+COMPOSED_CHECKS = (
+    (
+        "LOOP-ARCH-SEMANTIC-IR-001",
+        (
+            "node",
+            "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+            "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
+        ),
+    ),
+    (
+        "LOOP-ARCH-SEMANTIC-IR-002",
+        (
+            "node",
+            "--test",
+            "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
+        ),
+    ),
+)
+
+
+def composed_check_findings(
+    checks: tuple[tuple[str, tuple[str, ...]], ...] = COMPOSED_CHECKS,
+    runner=subprocess.run,
+) -> list[Finding]:
+    """Execute bounded package mechanisms with stable, non-governance identities."""
+
+    findings: list[Finding] = []
+    repository_root = LOOP_ARCHITECTURE.parents[1]
+    for check_id, command in checks:
+        result = runner(
+            command,
+            cwd=repository_root,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            findings.append(
+                Finding(
+                    "issue",
+                    rel(LOOP_ARCHITECTURE),
+                    f"{check_id} composed mechanism failed with exit {result.returncode}",
+                )
+            )
+    return findings
+
 
 def json_integrity_findings(path: Path) -> list[Finding]:
     """Reject invalid JSON and duplicate object keys before schema validation."""
@@ -678,6 +729,8 @@ def check_architecture() -> list[Finding]:
         path = LOOP_ARCHITECTURE / relative
         if not path.exists():
             findings.append(Finding("issue", rel(path), "missing required loop architecture file"))
+
+    findings.extend(composed_check_findings())
 
     for relative, markers in REQUIRED_CONTENT.items():
         path = LOOP_ARCHITECTURE / relative
