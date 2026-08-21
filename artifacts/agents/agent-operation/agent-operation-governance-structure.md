@@ -9,10 +9,10 @@ artifacts/agents/agent-operation/
 ```
 
 The package owns loop-aware agent roles and skills for context curation,
-Knowledge Projection binding, dynamic-agent composition and validation, safe
-shared-document publication, plan slicing, skill routing, issue execution
-orchestration, incremental execution, and report-only loop-model inspection
-across loop packages. Its current
+architecture-domain qualification, Knowledge Projection binding, dynamic-agent
+composition and validation, safe shared-document publication, plan slicing,
+skill routing, issue execution orchestration, incremental execution, and
+report-only loop-model inspection across loop packages. Its current
 rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -22,6 +22,7 @@ rules are expressed only through local package files under
 artifacts/agents/agent-operation/
   agent-operation-governance-structure.md
   agents/
+    architecture-domain-qualification-curator.yaml
     context-curator.yaml
     external-tool-surface-curator.yaml
     knowledge-projection-curator.yaml
@@ -153,6 +154,11 @@ When this package is used:
     reusable profiles, current owner guides, installed observations and
     adapter refs; it does not execute an effect or infer authority from tool
     availability.
+19. Bind `architecture-domain-qualification-curator` only to one exact,
+    selected report-only qualification slice with frozen domain, rule, and edge
+    populations. It may propose evidence-supported semantic bindings and
+    per-target deferments, but it cannot approve, publish, integrate, activate
+    runtime behavior, accept the candidate, or select a successor.
 
 ## Guardrails
 
@@ -174,6 +180,10 @@ When this package is used:
   new authority mode, or promote an ephemeral blueprint automatically.
 - Do not copy provider manuals, exact mutable locators or raw CLI/API/MCP
   output into common contracts, role profiles or portable readiness reports.
+- Do not let an architecture-domain qualification profile infer a domain or
+  owner from representation, directory, provider, tool, runtime, or generated
+  projection identity, or collapse a population deferment into per-target
+  qualification.
 
 ## Guaranteed Local References
 

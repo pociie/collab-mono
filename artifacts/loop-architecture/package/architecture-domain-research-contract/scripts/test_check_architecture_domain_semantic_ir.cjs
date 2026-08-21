@@ -7,7 +7,9 @@ const test = require('node:test');
 
 const {
   buildIndexes,
+  candidateFromInventory,
   computedDigest,
+  populationDigests,
   reportFromRecord,
   reportFromText,
 } = require('./check_architecture_domain_semantic_ir.cjs');
@@ -16,9 +18,17 @@ const EXAMPLE = path.resolve(
   __dirname,
   '../examples/artifact-architecture-domain-semantic-ir.example.json',
 );
+const CANDIDATE = path.resolve(
+  __dirname,
+  '../examples/artifact-architecture-domain-semantic-ir.candidate.json',
+);
 
 function load() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
+}
+
+function loadCandidate() {
+  return JSON.parse(fs.readFileSync(CANDIDATE, 'utf8'));
 }
 
 function clone(value) {
@@ -88,6 +98,74 @@ test('synthetic pending-state IR preserves exact populations without false quali
   assert.equal(report.semanticAcceptance, 'required_external');
   assert.equal(report.acceptedAsEvidence, true);
   assert.deepEqual(report.findings, []);
+});
+
+test('proposed candidate preserves exact populations, per-target deferments, and no authority', () => {
+  const record = loadCandidate();
+  const report = reportFromRecord(record);
+  assert.equal(record.domains.length, 14);
+  assert.equal(record.materialRules.length, 112);
+  assert.equal(record.contextMapEdges.length, 13);
+  assert.equal(record.deferments.length, 139);
+  assert.equal(
+    record.materialRules.filter(rule => rule.primaryDomain.status === 'bound').length,
+    110,
+  );
+  assert.equal(
+    record.materialRules.filter(rule => rule.primaryDomain.status === 'domain_pending').length,
+    2,
+  );
+  assert.deepEqual(record.populationDigests, populationDigests(record));
+  assert.equal(report.acceptedAsEvidence, true);
+  assert.equal(report.qualificationReady, false);
+  assert.equal(report.semanticAcceptance, 'required_external');
+  assert.equal(report.externalEvidenceReadback, 'not_requested');
+  assert.deepEqual(report.findings, []);
+  assert.equal(record.phase10Consumption.successorActivation, 'none');
+  assert.deepEqual(
+    record.requirementDispositions.map(item => item.requirementId),
+    ['P-EWO-011', 'P-EWO-012'],
+  );
+});
+
+test('candidate generation is deterministic from semantic identities, not source paths', () => {
+  const expected = loadCandidate();
+  const inventory = {
+    materialRuleCandidates: expected.materialRules.map(rule => ({
+      candidateId: rule.ruleId,
+      ruleKind: rule.sourceSemanticIdentity.kind,
+      declaredId: rule.sourceSemanticIdentity.value,
+      sourceRef: rule.sourceLocations[0].sourceRef,
+    })),
+  };
+  const generated = candidateFromInventory(load(), inventory);
+  assert.deepEqual(generated, expected);
+  const relocatedInventory = clone(inventory);
+  for (const item of relocatedInventory.materialRuleCandidates)
+    item.sourceRef = 'artifacts/relocated/semantic-evidence.json';
+  const relocated = candidateFromInventory(load(), relocatedInventory);
+  assert.deepEqual(
+    relocated.materialRules.map(rule => rule.primaryDomain),
+    generated.materialRules.map(rule => rule.primaryDomain),
+  );
+});
+
+test('candidate rejects incomplete target deferments and external digest drift', () => {
+  const incomplete = clone(loadCandidate());
+  incomplete.deferments[0].aspects.pop();
+  incomplete.populationDigests = populationDigests(incomplete);
+  incomplete.integrity.digest = computedDigest(incomplete);
+  assert(ids(reportFromRecord(incomplete)).includes('target_deferment_incomplete'));
+
+  const drift = clone(loadCandidate());
+  const externalEvidence = new Map([
+    ['external-evidence:phase00-final-inventory', { bytes: Buffer.from('{}') }],
+  ]);
+  assert(
+    ids(reportFromRecord(drift, [], { externalEvidence })).includes(
+      'external_evidence_digest_mismatch',
+    ),
+  );
 });
 
 test('duplicate JSON keys are rejected before schema validation', () => {

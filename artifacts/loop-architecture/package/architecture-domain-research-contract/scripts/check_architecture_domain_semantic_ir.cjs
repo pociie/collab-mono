@@ -28,6 +28,14 @@ const EXPECTED_RULE_SET_DIGEST =
   'sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab';
 const EXPECTED_EDGE_SET_DIGEST =
   'sha256:258d22eb01ff7d38ceb7bacec81ceefe0eba1a5e731a4dbe1036948c0baddb63';
+const EXPECTED_PHASE_00_INVENTORY_DIGEST =
+  'sha256:b634dc175bd91600ef755a3b9e7738ffd903f0f8eb7bf43cc4c0a1684196099d';
+const EXPECTED_PHASE_05_AUTHORIZATION_DIGEST =
+  'sha256:e0f2aaaa1ed7a39d2445a40ce3a142cb82d40f37d99fd60c08124318104b3fa0';
+const EXPECTED_PHASE_05_REASSESSMENT_DIGEST =
+  'sha256:2e6d9da323071db5f28b89562393dcf9019b2a56052eb1dedf543ae0128a2e69';
+const EXPECTED_PHASE_05_TRANSITION_DIGEST =
+  'sha256:639243e8c9d2685e2c59ae3fe3fd7f8c1ca78b6734dfc7caf42af806aeaaca3b';
 const CATALOG_EDGE_TRIGGER_REF = 'change-trigger:catalog-edge-candidate';
 const EXPECTED_DOMAIN_IDS = CATALOG.domains.map(domain => domain.id).sort();
 const REQUIRED_BINDINGS = new Map([
@@ -422,6 +430,440 @@ function edgeSetDigest(record) {
   return sha256(JSON.stringify(canonicalize(normalized)));
 }
 
+function setDigest(value) {
+  return sha256(JSON.stringify(canonicalize(value)));
+}
+
+function populationDigests(record) {
+  return {
+    domainPopulation: setDigest(sorted(record.domains.map(domain => domain.domainId))),
+    materialRulePopulation: ruleSetDigest(record),
+    contextMapEdgePopulation: edgeSetDigest(record),
+    domainDispositions: setDigest(
+      record.domains.map(domain => ({
+        domainId: domain.domainId,
+        disposition: domain.disposition,
+        responsibilityStatements: domain.responsibilityStatements,
+        nonResponsibilityStatements: domain.nonResponsibilityStatements,
+        ubiquitousLanguageTerms: domain.ubiquitousLanguageTerms,
+        invariants: domain.invariants,
+        semanticOwner: domain.semanticOwner,
+        validationOwner: domain.validationOwner,
+        providedContractRefs: domain.providedContractRefs,
+        consumedContractRefs: domain.consumedContractRefs,
+        changeTriggerRefs: domain.changeTriggerRefs,
+        qualificationDisposition: domain.qualificationDisposition,
+        defermentRefs: domain.defermentRefs,
+      })),
+    ),
+    materialRuleDispositions: setDigest(
+      record.materialRules.map(rule => ({
+        ruleId: rule.ruleId,
+        primaryDomain: rule.primaryDomain,
+        secondaryDomainDisposition: rule.secondaryDomainDisposition,
+        secondaryDomainRelations: rule.secondaryDomainRelations,
+        providedContractRefs: rule.providedContractRefs,
+        consumedContractRefs: rule.consumedContractRefs,
+        contextMapEdgeRefs: rule.contextMapEdgeRefs,
+        ownerDisposition: rule.ownerDisposition,
+        consumerRefs: rule.consumerRefs,
+        conflictRefs: rule.conflictRefs,
+        qualificationDisposition: rule.qualificationDisposition,
+        defermentRefs: rule.defermentRefs,
+      })),
+    ),
+    contextMapEdgeDispositions: setDigest(
+      record.contextMapEdges.map(edge => ({
+        edgeRef: edge.edgeRef,
+        compatibilityTuple: edge.compatibilityTuple,
+        relationshipKind: edge.relationshipKind,
+        direction: edge.direction,
+        providedContract: edge.providedContract,
+        consumedContract: edge.consumedContract,
+        translationBoundary: edge.translationBoundary,
+        ruleRefs: edge.ruleRefs,
+        qualificationDisposition: edge.qualificationDisposition,
+        defermentRefs: edge.defermentRefs,
+      })),
+    ),
+    deferments: setDigest(record.deferments || []),
+  };
+}
+
+function proposedPrimaryDomain(candidate) {
+  const exact = {
+    documentation_roles: 'architecture_language_and_boundaries',
+    artifact_discovery: 'knowledge_context_and_evidence',
+    workflow_pattern_selection: 'routing_and_pattern_selection',
+    workflow_pattern_execution: 'execution_handoff_synthesis_and_review',
+    pattern_observation: 'observability_feedback_and_improvement',
+    loop_package_lifecycle: 'runtime_state_lifecycle_and_recovery',
+    current_candidate_evidence: 'knowledge_context_and_evidence',
+    'follow_up.source_completion_settlement': 'runtime_state_lifecycle_and_recovery',
+    'follow_up.changed_owned_gap': 'work_coordination_and_phase_control',
+    'follow_up.validation_feasibility': 'quality_gates_evaluation_and_promotion',
+    'follow_up.flow_observation': 'observability_feedback_and_improvement',
+    'engineering-rubric-assessor.prompt-contract/v1':
+      'agent_responsibility_and_instruction_quality',
+    'example.dynamic-agent.prompt-quality': 'agent_responsibility_and_instruction_quality',
+    'admission:owner-document': 'authority_admission_and_assurance',
+    'transient-lifecycle-hardening-rollback': 'runtime_state_lifecycle_and_recovery',
+    'policy:phase-runtime-evidence-retention/v1': 'artifact_memory_privacy_and_retention',
+    phase_transition_policy: 'work_coordination_and_phase_control',
+    authority_policy: 'authority_admission_and_assurance',
+    approval_policy: 'authority_admission_and_assurance',
+    settlement_policy: 'runtime_state_lifecycle_and_recovery',
+    evidence_freshness_policy: 'knowledge_context_and_evidence',
+    'six-mode-non-runtime-readiness-and-review-hardening': 'routing_and_pattern_selection',
+    'six-mode-hitl-feedback-and-improvement-phase-40': 'routing_and_pattern_selection',
+    'KRG-001': 'knowledge_context_and_evidence',
+    'KRG-002': 'knowledge_context_and_evidence',
+    'KRG-003': 'artifact_memory_privacy_and_retention',
+    'KRG-004': 'knowledge_context_and_evidence',
+    'KRG-005': 'artifact_memory_privacy_and_retention',
+    'KRG-006': 'quality_gates_evaluation_and_promotion',
+    'KRG-007': 'knowledge_context_and_evidence',
+    'KRG-008': 'knowledge_context_and_evidence',
+  };
+  if (exact[candidate.declaredId]) return exact[candidate.declaredId];
+  if (candidate.ruleKind === 'patternId') return 'routing_and_pattern_selection';
+  if (candidate.ruleKind === 'phaseId') return 'work_coordination_and_phase_control';
+  if (candidate.ruleKind === 'criterionId') return 'quality_gates_evaluation_and_promotion';
+  if (candidate.ruleKind === 'requirementId') return 'architecture_language_and_boundaries';
+  if (candidate.ruleKind === 'decisionId') return 'routing_and_pattern_selection';
+  if (/^accounting\./.test(candidate.declaredId)) return 'observability_feedback_and_improvement';
+  return null;
+}
+
+function candidateFromInventory(baseline, inventory) {
+  const record = structuredClone(baseline);
+  const candidates = new Map(
+    inventory.materialRuleCandidates.map(candidate => [candidate.candidateId, candidate]),
+  );
+  const limitationDefinitions = [
+    [
+      'limitation:candidate-awaits-external-acceptance',
+      'Every proposed semantic disposition remains subject to independent validation and exact owner acceptance.',
+    ],
+    [
+      'limitation:deterministic-check-no-authority',
+      'Passing deterministic validation grants no owner, phase, capability, effect, acceptance, publication, integration, runtime, settlement, or successor authority.',
+    ],
+    [
+      'limitation:domain-details-deferred',
+      'Unsupported non-responsibility, vocabulary, invariant, validation-owner, contract, and change-trigger details remain explicitly deferred per domain.',
+    ],
+    [
+      'limitation:edge-closure-deferred',
+      'Provided and consumed contracts, translation identity and ownership, and rule-to-edge closure remain explicitly deferred per edge.',
+    ],
+    [
+      'limitation:phase-00-snapshot-only',
+      'Coverage is bounded to the exact accepted Phase 00 snapshot and is not a claim about later repository state.',
+    ],
+    [
+      'limitation:route-readiness-not-inferred',
+      'Route readiness is not inferred from structural or referential validity.',
+    ],
+    [
+      'limitation:rule-facets-deferred',
+      'Secondary domains, contracts, edge relations, rule owner, consumers, delivery, and enforcement remain explicitly deferred per rule.',
+    ],
+    [
+      'limitation:runtime-consumers-unprobed',
+      'Runtime-consumer actuality was not probed by this report-only candidate.',
+    ],
+  ].map(([limitationRef, description]) => ({ limitationRef, description }));
+  const evidenceRef = 'external-evidence:phase00-final-inventory';
+  const deferments = [];
+  record.irRef = 'semantic-ir:artifact-architecture-domain-qualification-candidate';
+  record.irRevision = 2;
+  record.qualificationStage = 'proposed_candidate';
+  record.sourceSnapshot.materialRuleCandidateBinding.disposition = 'qualified_candidate';
+  record.sourceSnapshot.edgeCandidateBinding.disposition = 'qualified_candidate';
+  record.externalEvidenceEnvelope = {
+    version: 'cross-root-evidence-envelope/v1',
+    mode: 'digest_only_read_only',
+    locatorPolicy: 'runtime_supplied_untracked',
+    bindings: [
+      {
+        evidenceRef,
+        revision: 'phase-00/final',
+        digest: EXPECTED_PHASE_00_INVENTORY_DIGEST,
+        mediaType: 'application/json',
+        required: true,
+      },
+      {
+        evidenceRef: 'external-evidence:phase00-completed-transition',
+        revision: 'phase-transition-record/v2',
+        digest: EXPECTED_PHASE_00_DIGEST,
+        mediaType: 'application/json',
+        required: true,
+      },
+      {
+        evidenceRef: 'external-evidence:phase05-first-stage-authorization',
+        revision: 'phase-05/first-stage',
+        digest: EXPECTED_PHASE_05_AUTHORIZATION_DIGEST,
+        mediaType: 'text/markdown',
+        required: true,
+      },
+      {
+        evidenceRef: 'external-evidence:phase05-authorization-reassessment',
+        revision: 'phase-05/reassessment',
+        digest: EXPECTED_PHASE_05_REASSESSMENT_DIGEST,
+        mediaType: 'text/markdown',
+        required: true,
+      },
+      {
+        evidenceRef: 'external-evidence:phase05-executing-transition',
+        revision: 'phase-transition-record/v2',
+        digest: EXPECTED_PHASE_05_TRANSITION_DIGEST,
+        mediaType: 'application/json',
+        required: true,
+      },
+    ],
+  };
+  record.domains = record.domains.map(domain => {
+    const catalogDomain = CATALOG.domains.find(item => item.id === domain.domainId);
+    const defermentRef = `deferment:domain-${domain.domainId}`;
+    deferments.push({
+      defermentRef,
+      targetKind: 'domain',
+      targetRef: domain.domainId,
+      aspects: [
+        'change_triggers',
+        'consumed_contracts',
+        'invariants',
+        'non_responsibilities',
+        'provided_contracts',
+        'ubiquitous_language',
+        'validation_owner',
+      ],
+      status: 'proposed_deferment',
+      reason:
+        'The catalog supplies purpose and research questions, while the authorized evidence does not supply accepted details for these remaining domain facets.',
+      nonEnforcementBoundary:
+        'The proposed domain boundary and common semantic owner do not enforce behavior or establish independent validation or final semantic acceptance.',
+      evidenceRefs: [
+        'artifact-evidence:architecture-domain-catalog',
+        'external-evidence:phase05-first-stage-authorization',
+      ],
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'A domain owner supplies exact responsibility, vocabulary, invariant, validation-owner, contract, or change-trigger evidence for this domain.',
+      ],
+      invalidationConditions: [
+        'The catalog domain identity, Phase 05 revision, or first-stage authorization digest changes.',
+      ],
+    });
+    return {
+      ...domain,
+      disposition: 'revised',
+      responsibilityStatements: [catalogDomain.purpose],
+      nonResponsibilityStatements: [],
+      ubiquitousLanguageTerms: [],
+      invariants: [],
+      semanticOwner: { status: 'bound', ownerRef: 'owner:loop-architecture' },
+      validationOwner: { status: 'owner_pending' },
+      providedContractRefs: [],
+      consumedContractRefs: [],
+      changeTriggerRefs: [],
+      limitations: ['limitation:domain-details-deferred'],
+      qualificationDisposition: 'proposed',
+      evidenceRefs: [
+        'artifact-evidence:architecture-domain-catalog',
+        'external-evidence:phase05-first-stage-authorization',
+      ],
+      defermentRefs: [defermentRef],
+    };
+  });
+  record.materialRules = record.materialRules.map(rule => {
+    const candidate = candidates.get(rule.ruleId);
+    if (!candidate) throw new Error(`inventory candidate missing for ${rule.ruleId}`);
+    const domainId = proposedPrimaryDomain(candidate);
+    const defermentRef = `deferment:rule-${rule.ruleId.slice('material-rule:'.length)}`;
+    const aspects = [
+      'consumed_contracts',
+      'context_map_edges',
+      'delivery_paths',
+      'enforcement',
+      'provided_contracts',
+      'runtime_consumers',
+      'secondary_domains',
+      'semantic_owner',
+    ];
+    if (!domainId) aspects.push('primary_domain');
+    deferments.push({
+      defermentRef,
+      targetKind: 'rule',
+      targetRef: rule.ruleId,
+      aspects: aspects.sort(),
+      status: 'proposed_deferment',
+      reason: domainId
+        ? 'The Phase 00 semantic identifier supports the proposed primary domain, but the remaining rule relationships and ownership were recorded as unavailable.'
+        : 'The Phase 00 semantic identifier does not uniquely support a primary domain, and all remaining rule relationships and ownership were recorded as unavailable.',
+      nonEnforcementBoundary:
+        'The rule disposition is report-only and cannot create semantic ownership, enforcement, consumer adoption, contract identity, or edge membership.',
+      evidenceRefs: [evidenceRef, `artifact-evidence:${candidate.sourceRef}`],
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'The semantic owner supplies exact primary or secondary domain, contract, edge, owner, consumer, delivery, or enforcement evidence for this rule.',
+      ],
+      invalidationConditions: [
+        'The rule identity, source location, source content, Phase 00 inventory digest, or architecture-domain catalog changes.',
+      ],
+    });
+    return {
+      ...rule,
+      sourceSemanticIdentity: { kind: candidate.ruleKind, value: candidate.declaredId },
+      primaryDomain: domainId ? { status: 'bound', domainId } : { status: 'domain_pending' },
+      secondaryDomainDisposition: { status: 'unavailable' },
+      secondaryDomainRelations: [],
+      providedContractRefs: [],
+      consumedContractRefs: [],
+      contextMapEdgeRefs: [],
+      ownerDisposition: { status: 'owner_pending' },
+      consumerRefs: [],
+      conflictRefs: [],
+      limitations: ['limitation:rule-facets-deferred'],
+      qualificationDisposition: domainId ? 'proposed_bound' : 'proposed_deferred',
+      evidenceRefs: [evidenceRef, `artifact-evidence:${candidate.sourceRef}`],
+      defermentRefs: [defermentRef],
+    };
+  });
+  record.contextMapEdges = record.contextMapEdges.map(edge => {
+    const defermentRef = `deferment:edge-${edge.edgeRef.slice('edge-candidate:'.length)}`;
+    deferments.push({
+      defermentRef,
+      targetKind: 'edge',
+      targetRef: edge.edgeRef,
+      aspects: [
+        'consumed_contract',
+        'provided_contract',
+        'rule_mapping',
+        'translation_identity',
+        'translation_owner',
+      ],
+      status: 'proposed_deferment',
+      reason:
+        'The catalog supports the directional relationship tuple but does not name provided or consumed contracts, rule closure, or a translation or anti-corruption identity and owner.',
+      nonEnforcementBoundary:
+        'The context-map relation is descriptive collaboration evidence only and cannot enforce operation order, contract adoption, translation, runtime behavior, or successor readiness.',
+      evidenceRefs: ['artifact-evidence:architecture-domain-catalog'],
+      reassessmentOwnerRef: 'owner:loop-architecture',
+      wakeConditions: [
+        'Both endpoint owners supply exact contract direction, translation or anti-corruption disposition, translation owner, and rule closure evidence.',
+      ],
+      invalidationConditions: [
+        'The catalog edge tuple, endpoint domain, Phase 05 revision, or material-rule population changes.',
+      ],
+    });
+    return {
+      ...edge,
+      providedContract: { status: 'contract_pending' },
+      consumedContract: { status: 'contract_pending' },
+      translationBoundary: { kind: 'pending', ownerDisposition: { status: 'owner_pending' } },
+      ruleRefs: [],
+      limitations: ['limitation:edge-closure-deferred'],
+      qualificationDisposition: 'proposed_deferred',
+      evidenceRefs: ['artifact-evidence:architecture-domain-catalog'],
+      defermentRefs: [defermentRef],
+    };
+  });
+  record.contracts = [];
+  record.deferments = deferments.sort((left, right) =>
+    left.defermentRef.localeCompare(right.defermentRef),
+  );
+  record.ownerPendingItems = [
+    ...record.domains.map(domain => ({
+      targetKind: 'domain',
+      targetRef: domain.domainId,
+      status: 'owner_pending',
+      limitations: ['limitation:domain-details-deferred'],
+    })),
+    ...record.materialRules.map(rule => ({
+      targetKind: 'rule',
+      targetRef: rule.ruleId,
+      status: 'owner_pending',
+      limitations: ['limitation:rule-facets-deferred'],
+    })),
+    ...record.contextMapEdges.map(edge => ({
+      targetKind: 'translation',
+      targetRef: edge.edgeRef,
+      status: 'owner_pending',
+      limitations: ['limitation:edge-closure-deferred'],
+    })),
+  ];
+  record.conflicts = [];
+  record.coverageDimensions = {
+    file: { status: 'available', limitations: ['limitation:phase-00-snapshot-only'] },
+    rule: { status: 'pending', limitations: ['limitation:rule-facets-deferred'] },
+    relationship: { status: 'pending', limitations: ['limitation:edge-closure-deferred'] },
+    route: { status: 'unavailable', limitations: ['limitation:route-readiness-not-inferred'] },
+    runtime: { status: 'unavailable', limitations: ['limitation:runtime-consumers-unprobed'] },
+  };
+  record.limitationDefinitions = limitationDefinitions;
+  record.limitations = [
+    'limitation:candidate-awaits-external-acceptance',
+    'limitation:deterministic-check-no-authority',
+  ];
+  record.observedBaselines = {
+    interpretation: 'observed_baseline_not_budget',
+    bytes: 204637,
+    objectProperties: 3691,
+    graphVertices: 174,
+    undirectedLinks: 151,
+    sourceClosures: 34,
+  };
+  record.phase10Consumption = {
+    status: 'blocked_pending_external_acceptance',
+    authorityEffect: 'none',
+    successorActivation: 'none',
+    domainModelRevision: 2,
+    contextMapRevision: 2,
+    unresolvedDefermentRefs: record.deferments.map(item => item.defermentRef),
+    limitations: ['limitation:candidate-awaits-external-acceptance'],
+    invalidationConditions: [
+      'Any bound source, domain, owner, rule identity, edge tuple, contract, translation, consumer, validation, review, or population digest changes.',
+    ],
+  };
+  record.requirementDispositions = [
+    {
+      requirementId: 'P-EWO-011',
+      status: 'proposed_partial',
+      evidenceRefs: [
+        'artifact-evidence:architecture-domain-catalog',
+        'external-evidence:phase00-final-inventory',
+      ],
+      limitations: ['limitation:candidate-awaits-external-acceptance'],
+      nonEnforcementBoundary:
+        'The normalized domain, context-map, and coverage proposal does not establish owner acceptance or successor consumption.',
+    },
+    {
+      requirementId: 'P-EWO-012',
+      status: 'proposed_partial',
+      evidenceRefs: [
+        'artifact-evidence:architecture-domain-semantic-ir',
+        'external-evidence:phase00-final-inventory',
+      ],
+      limitations: ['limitation:candidate-awaits-external-acceptance'],
+      nonEnforcementBoundary:
+        'The memoized indexes, source closures, observed baselines, and full/change-scoped equivalence remain report-only optimization evidence.',
+    },
+  ];
+  record.indexes = buildIndexes(record);
+  record.populationDigests = populationDigests(record);
+  record.validation = {
+    structuralValidity: true,
+    referentialValidity: true,
+    freshness: true,
+    qualificationReady: false,
+    semanticAcceptance: 'required_external',
+  };
+  record.integrity.digest = computedDigest(record);
+  return record;
+}
+
 function qualificationReady(record, axes) {
   if (!axes.structuralValidity || !axes.referentialValidity || !axes.freshness) return false;
   if (
@@ -499,6 +941,12 @@ function semanticFindings(record, options = {}) {
       '$.limitationDefinitions',
     ],
   ];
+  if (record.deferments)
+    identityCollections.push([
+      'duplicate_deferment',
+      record.deferments.map(item => item.defermentRef),
+      '$.deferments',
+    ]);
   for (const [id, values, pointer] of identityCollections) {
     const repeated = duplicates(values);
     if (repeated.length)
@@ -926,6 +1374,274 @@ function semanticFindings(record, options = {}) {
       ),
     );
 
+  if (record.qualificationStage === 'proposed_candidate') {
+    const requiredCandidateFields = [
+      'externalEvidenceEnvelope',
+      'deferments',
+      'populationDigests',
+      'observedBaselines',
+      'phase10Consumption',
+      'requirementDispositions',
+    ];
+    for (const field of requiredCandidateFields) {
+      if (record[field] === undefined)
+        findings.push(
+          finding(
+            'candidate_field_missing',
+            `${field} is required for a proposed candidate`,
+            `$.${field}`,
+            'structural',
+          ),
+        );
+    }
+    if (record.externalEvidenceEnvelope && record.deferments && record.populationDigests) {
+      const expectedEvidence = new Map([
+        ['external-evidence:phase00-final-inventory', EXPECTED_PHASE_00_INVENTORY_DIGEST],
+        ['external-evidence:phase00-completed-transition', EXPECTED_PHASE_00_DIGEST],
+        [
+          'external-evidence:phase05-first-stage-authorization',
+          EXPECTED_PHASE_05_AUTHORIZATION_DIGEST,
+        ],
+        [
+          'external-evidence:phase05-authorization-reassessment',
+          EXPECTED_PHASE_05_REASSESSMENT_DIGEST,
+        ],
+        ['external-evidence:phase05-executing-transition', EXPECTED_PHASE_05_TRANSITION_DIGEST],
+      ]);
+      const evidenceBindings = new Map(
+        record.externalEvidenceEnvelope.bindings.map(binding => [binding.evidenceRef, binding]),
+      );
+      for (const [evidenceRef, digest] of expectedEvidence) {
+        if (evidenceBindings.get(evidenceRef)?.digest !== digest)
+          findings.push(
+            finding(
+              'external_evidence_binding_mismatch',
+              `${evidenceRef} must bind ${digest}`,
+              '$.externalEvidenceEnvelope.bindings',
+              'freshness',
+              [evidenceRef],
+            ),
+          );
+      }
+      for (const [evidenceRef, observed] of options.externalEvidence || []) {
+        const binding = evidenceBindings.get(evidenceRef);
+        if (!binding)
+          findings.push(
+            finding(
+              'external_evidence_unexpected',
+              `${evidenceRef} is not declared by the candidate`,
+              '$.externalEvidenceEnvelope.bindings',
+              'freshness',
+              [evidenceRef],
+            ),
+          );
+        else if (sha256(observed.bytes) !== binding.digest)
+          findings.push(
+            finding(
+              'external_evidence_digest_mismatch',
+              `${evidenceRef} readback does not match its digest-only binding`,
+              '$.externalEvidenceEnvelope.bindings',
+              'freshness',
+              [evidenceRef],
+            ),
+          );
+      }
+
+      const defermentByRef = new Map(
+        record.deferments.map(deferment => [deferment.defermentRef, deferment]),
+      );
+      const requireDeferment = (target, targetKind, aspects) => {
+        const refs = target.defermentRefs || [];
+        if (refs.length !== 1 || !defermentByRef.has(refs[0])) {
+          findings.push(
+            finding(
+              'target_deferment_missing',
+              'each unresolved candidate target must resolve exactly one proposed deferment',
+              '$.deferments',
+              'referential',
+              [target.domainId || target.ruleId || target.edgeRef],
+            ),
+          );
+          return;
+        }
+        const deferment = defermentByRef.get(refs[0]);
+        const targetRef = target.domainId || target.ruleId || target.edgeRef;
+        if (deferment.targetKind !== targetKind || deferment.targetRef !== targetRef)
+          findings.push(
+            finding(
+              'target_deferment_mismatch',
+              'deferment target identity must match its exact domain, rule, or edge',
+              '$.deferments',
+              'referential',
+              [targetRef, deferment.defermentRef],
+            ),
+          );
+        const missing = aspects.filter(aspect => !deferment.aspects.includes(aspect));
+        if (missing.length)
+          findings.push(
+            finding(
+              'target_deferment_incomplete',
+              `deferment is missing unresolved aspects: ${missing.join(', ')}`,
+              '$.deferments',
+              'referential',
+              [targetRef, deferment.defermentRef],
+            ),
+          );
+      };
+      for (const domain of record.domains) {
+        if (domain.semanticOwner.ownerRef !== 'owner:loop-architecture')
+          findings.push(
+            finding(
+              'authorized_domain_owner_mismatch',
+              'the candidate common semantic owner must be owner:loop-architecture',
+              '$.domains',
+              'referential',
+              [domain.domainId],
+            ),
+          );
+        requireDeferment(domain, 'domain', [
+          'change_triggers',
+          'consumed_contracts',
+          'invariants',
+          'non_responsibilities',
+          'provided_contracts',
+          'ubiquitous_language',
+          'validation_owner',
+        ]);
+      }
+      const inventoryEvidence = options.externalEvidence?.get(
+        'external-evidence:phase00-final-inventory',
+      );
+      let inventoryById;
+      if (inventoryEvidence) {
+        try {
+          const inventory = JSON.parse(inventoryEvidence.bytes.toString('utf8'));
+          inventoryById = new Map(
+            inventory.materialRuleCandidates.map(candidate => [candidate.candidateId, candidate]),
+          );
+        } catch (error) {
+          findings.push(
+            finding(
+              'external_inventory_invalid',
+              error instanceof Error ? error.message : String(error),
+              '$.externalEvidenceEnvelope',
+              'freshness',
+            ),
+          );
+        }
+      }
+      for (const rule of record.materialRules) {
+        const unresolved = [
+          'consumed_contracts',
+          'context_map_edges',
+          'delivery_paths',
+          'enforcement',
+          'provided_contracts',
+          'runtime_consumers',
+          'secondary_domains',
+          'semantic_owner',
+        ];
+        if (rule.primaryDomain.status === 'domain_pending') unresolved.push('primary_domain');
+        requireDeferment(rule, 'rule', unresolved);
+        const sourceCandidate = inventoryById?.get(rule.ruleId);
+        if (
+          sourceCandidate &&
+          (sourceCandidate.ruleKind !== rule.sourceSemanticIdentity?.kind ||
+            sourceCandidate.declaredId !== rule.sourceSemanticIdentity?.value ||
+            proposedPrimaryDomain(sourceCandidate) !==
+              (rule.primaryDomain.status === 'bound' ? rule.primaryDomain.domainId : null))
+        )
+          findings.push(
+            finding(
+              'rule_semantic_evidence_mismatch',
+              'rule semantic identity or proposed primary domain differs from the exact Phase 00 evidence',
+              '$.materialRules',
+              'referential',
+              [rule.ruleId],
+            ),
+          );
+      }
+      for (const edge of record.contextMapEdges) {
+        requireDeferment(edge, 'edge', [
+          'consumed_contract',
+          'provided_contract',
+          'rule_mapping',
+          'translation_identity',
+          'translation_owner',
+        ]);
+        if (
+          edge.providedContract.status !== 'contract_pending' ||
+          edge.consumedContract.status !== 'contract_pending' ||
+          edge.translationBoundary.kind !== 'pending' ||
+          edge.translationBoundary.ownerDisposition.status !== 'owner_pending'
+        )
+          findings.push(
+            finding(
+              'edge_deferment_boundary_mismatch',
+              'unresolved edge contracts and translation identity must remain pending',
+              '$.contextMapEdges',
+              'referential',
+              [edge.edgeRef],
+            ),
+          );
+      }
+      const expectedPopulationDigests = populationDigests(record);
+      if (JSON.stringify(record.populationDigests) !== JSON.stringify(expectedPopulationDigests))
+        findings.push(
+          finding(
+            'population_disposition_digest_mismatch',
+            'population and disposition digests must match the canonical candidate sets',
+            '$.populationDigests',
+            'structural',
+          ),
+        );
+      const allDefermentRefs = record.deferments.map(item => item.defermentRef).sort();
+      if (
+        JSON.stringify(record.phase10Consumption?.unresolvedDefermentRefs || []) !==
+        JSON.stringify(allDefermentRefs)
+      )
+        findings.push(
+          finding(
+            'phase10_deferment_set_mismatch',
+            'Phase 10 consumption must remain blocked on the exact sorted deferment set',
+            '$.phase10Consumption.unresolvedDefermentRefs',
+            'referential',
+            allDefermentRefs,
+          ),
+        );
+      if (
+        JSON.stringify(record.requirementDispositions?.map(item => item.requirementId)) !==
+        JSON.stringify(['P-EWO-011', 'P-EWO-012'])
+      )
+        findings.push(
+          finding(
+            'phase_requirement_disposition_mismatch',
+            'candidate must retain ordered report-only P-EWO-011 and P-EWO-012 dispositions',
+            '$.requirementDispositions',
+            'referential',
+          ),
+        );
+      for (const [pointer, values, key] of [
+        ['$.domains', record.domains, 'domainId'],
+        ['$.materialRules', record.materialRules, 'ruleId'],
+        ['$.contextMapEdges', record.contextMapEdges, 'edgeRef'],
+        ['$.deferments', record.deferments, 'defermentRef'],
+      ]) {
+        const identities = values.map(value => value[key]);
+        if (JSON.stringify(identities) !== JSON.stringify([...identities].sort()))
+          findings.push(
+            finding(
+              'candidate_order_nondeterministic',
+              `${pointer} must use stable identity order`,
+              pointer,
+              'structural',
+              identities,
+            ),
+          );
+      }
+    }
+  }
+
   findings.push(...inspectPrivacy(record));
   return findings;
 }
@@ -939,7 +1655,13 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
       });
     return adjacency;
   };
-  const findings = [...extraFindings, ...semanticFindings(record, { getAdjacency })];
+  const findings = [
+    ...extraFindings,
+    ...semanticFindings(record, {
+      getAdjacency,
+      externalEvidence: options.externalEvidence,
+    }),
+  ];
   const changedIds = options.changedIds || [];
   if (changedIds.length) {
     const unknownChangedIds = sorted(changedIds).filter(
@@ -1014,6 +1736,16 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
     freshness,
     qualificationReady: ready,
     semanticAcceptance: 'required_external',
+    externalEvidenceReadback:
+      record.qualificationStage === 'proposed_candidate'
+        ? options.externalEvidence?.size
+          ? options.externalEvidence.size === record.externalEvidenceEnvelope.bindings.length
+            ? 'verified_supplied_bindings'
+            : 'partial_supplied_bindings'
+          : 'not_requested'
+        : 'not_applicable',
+    populationDigests:
+      record.qualificationStage === 'proposed_candidate' ? populationDigests(record) : null,
     acceptedAsEvidence: structuralValidity && referentialValidity && freshness && claimsMatch,
     findings: scopedFindings,
   };
@@ -1063,20 +1795,65 @@ function main(argv) {
   const pretty = argv.includes('--pretty');
   const digestOnly = argv.includes('--digest-only');
   const printIndexes = argv.includes('--print-indexes');
+  const generateCandidate = argv.includes('--generate-candidate');
   const changedIds = [];
   const positional = [];
+  const externalEvidencePaths = new Map();
+  let inventoryPath;
+  let outputPath;
+  let baselinePath = path.join(
+    PACKAGE,
+    'examples/artifact-architecture-domain-semantic-ir.example.json',
+  );
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === '--changed-id') {
       changedIds.push(argv[index + 1]);
       index += 1;
+    } else if (argument === '--external-evidence') {
+      const binding = argv[index + 1] || '';
+      const separator = binding.indexOf('=');
+      if (separator <= 0) {
+        process.stderr.write('--external-evidence requires <evidence-ref>=<path>\n');
+        return 2;
+      }
+      externalEvidencePaths.set(binding.slice(0, separator), binding.slice(separator + 1));
+      index += 1;
+    } else if (argument === '--inventory') {
+      inventoryPath = argv[index + 1];
+      index += 1;
+    } else if (argument === '--output') {
+      outputPath = argv[index + 1];
+      index += 1;
+    } else if (argument === '--baseline') {
+      baselinePath = argv[index + 1];
+      index += 1;
     } else if (!argument.startsWith('--')) {
       positional.push(argument);
     }
   }
+  if (generateCandidate) {
+    if (!inventoryPath || !outputPath || positional.length) {
+      process.stderr.write(
+        'usage: check_architecture_domain_semantic_ir.cjs --generate-candidate --inventory <phase00-inventory.json> --output <candidate.json> [--baseline <pending-baseline.json>]\n',
+      );
+      return 2;
+    }
+    const baseline = JSON.parse(fs.readFileSync(path.resolve(baselinePath), 'utf8'));
+    const inventoryBytes = fs.readFileSync(path.resolve(inventoryPath));
+    if (sha256(inventoryBytes) !== EXPECTED_PHASE_00_INVENTORY_DIGEST) {
+      process.stderr.write('Phase 00 inventory digest does not match the authorized snapshot\n');
+      return 2;
+    }
+    const inventory = JSON.parse(inventoryBytes.toString('utf8'));
+    const candidate = candidateFromInventory(baseline, inventory);
+    fs.writeFileSync(path.resolve(outputPath), `${JSON.stringify(candidate, null, 2)}\n`);
+    process.stdout.write(`${candidate.integrity.digest}\n`);
+    return 0;
+  }
   if (positional.length !== 1) {
     process.stderr.write(
-      'usage: check_architecture_domain_semantic_ir.cjs [--pretty|--digest-only|--print-indexes] [--changed-id <id>] <semantic-ir.json>\n',
+      'usage: check_architecture_domain_semantic_ir.cjs [--pretty|--digest-only|--print-indexes] [--changed-id <id>] [--external-evidence <evidence-ref>=<path>] <semantic-ir.json>\n',
     );
     return 2;
   }
@@ -1090,7 +1867,13 @@ function main(argv) {
     process.stdout.write(`${JSON.stringify(buildIndexes(record), null, pretty ? 2 : 0)}\n`);
     return 0;
   }
-  const report = reportFromText(text, { changedIds });
+  const externalEvidence = new Map(
+    [...externalEvidencePaths].map(([evidenceRef, file]) => [
+      evidenceRef,
+      { bytes: fs.readFileSync(path.resolve(file)) },
+    ]),
+  );
+  const report = reportFromText(text, { changedIds, externalEvidence });
   process.stdout.write(`${JSON.stringify(report, null, pretty ? 2 : 0)}\n`);
   return report.acceptedAsEvidence ? 0 : 1;
 }
@@ -1101,9 +1884,12 @@ module.exports = {
   CATALOG,
   EXPECTED_DOMAIN_IDS,
   buildIndexes,
+  candidateFromInventory,
   computedDigest,
   duplicateJsonKeys,
   impactClosure,
+  populationDigests,
+  proposedPrimaryDomain,
   reportFromRecord,
   reportFromText,
   ruleSetDigest,

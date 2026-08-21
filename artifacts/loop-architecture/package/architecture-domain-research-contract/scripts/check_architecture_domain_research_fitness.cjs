@@ -11,6 +11,10 @@ const DEFAULTS = {
   projection: path.join(PACKAGE, 'examples/artifact-domain-workflow-projection.example.json'),
   evaluation: path.join(PACKAGE, 'examples/architecture-domain-evaluation-corpus.example.json'),
   semanticIr: path.join(PACKAGE, 'examples/artifact-architecture-domain-semantic-ir.example.json'),
+  semanticIrCandidate: path.join(
+    PACKAGE,
+    'examples/artifact-architecture-domain-semantic-ir.candidate.json',
+  ),
 };
 
 function loadCheckers(requireFn = require) {
@@ -67,6 +71,9 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
   const semanticIrReport = semanticIr.reportFromRecord(
     records.semanticIr || load(DEFAULTS.semanticIr),
   );
+  const semanticIrCandidateReport = semanticIr.reportFromRecord(
+    records.semanticIrCandidate || load(DEFAULTS.semanticIrCandidate),
+  );
   const checks = [
     { checkId: 'catalog', findings: research.catalogFindings(records.catalog || research.CATALOG) },
     {
@@ -86,7 +93,7 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
       findings: evaluation.evaluationFindings(records.evaluation || load(DEFAULTS.evaluation)),
     },
     {
-      checkId: 'semantic_ir',
+      checkId: 'semantic_ir_pending_baseline',
       findings: semanticIrReport.findings,
       acceptedAsEvidence: semanticIrReport.acceptedAsEvidence,
       structuralValidity: semanticIrReport.structuralValidity,
@@ -94,6 +101,18 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
       freshness: semanticIrReport.freshness,
       qualificationReady: semanticIrReport.qualificationReady,
       semanticAcceptance: semanticIrReport.semanticAcceptance,
+    },
+    {
+      checkId: 'semantic_ir_candidate',
+      findings: semanticIrCandidateReport.findings,
+      acceptedAsEvidence: semanticIrCandidateReport.acceptedAsEvidence,
+      structuralValidity: semanticIrCandidateReport.structuralValidity,
+      referentialValidity: semanticIrCandidateReport.referentialValidity,
+      freshness: semanticIrCandidateReport.freshness,
+      qualificationReady: semanticIrCandidateReport.qualificationReady,
+      semanticAcceptance: semanticIrCandidateReport.semanticAcceptance,
+      externalEvidenceReadback: semanticIrCandidateReport.externalEvidenceReadback,
+      populationDigests: semanticIrCandidateReport.populationDigests,
     },
   ].map(check => ({
     ...check,

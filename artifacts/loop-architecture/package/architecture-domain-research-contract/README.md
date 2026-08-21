@@ -46,6 +46,7 @@ architecture-domain-research-contract/
   examples/
     artifact-architecture-research-packet.example.json
     artifact-architecture-domain-semantic-ir.example.json
+    artifact-architecture-domain-semantic-ir.candidate.json
     architecture-domain-evaluation-corpus.example.json
     artifact-domain-workflow-projection.example.json
   references/
@@ -95,9 +96,15 @@ The additive `architecture-domain-semantic-ir/v1` layer normalizes domain,
 material-rule, contract, consumer, and explicit context-map edge identities.
 Its derived forward/reverse indexes and source invalidation closures are
 deterministic projections rather than separately authored ownership facts. The
-synthetic example preserves the current 14 domain identities, 112 Phase 00
-material-rule candidates, and 13 catalog edge candidates while keeping unknown
-domain, owner, contract, translation, route, and runtime facts pending.
+synthetic `.example.json` remains the pending baseline. The additive
+`.candidate.json` preserves the same frozen 14 domain identities, 112 Phase 00
+material-rule candidates, and 13 catalog edge candidates while recording one
+exact proposed disposition for every item. A candidate `bound` relation means
+only that direct semantic-identifier and catalog evidence supports the proposed
+IR relation; it is not owner acceptance. Unsupported primary mappings,
+secondary mappings, contracts, translations, owners, consumers, delivery,
+enforcement, and rule-to-edge closure remain explicit per-target
+`proposed_deferment` records.
 
 Semantic-IR validation reports structural validity, referential validity,
 freshness, qualification readiness, and external semantic acceptance as five
@@ -105,6 +112,23 @@ separate axes. A structurally valid pending candidate remains
 `qualificationReady: false` and `semanticAcceptance: required_external`;
 neither the schema nor checker accepts domain meaning, owner authority, a phase
 transition, successor activation, or runtime adoption.
+
+The candidate keeps canonical content artifact-only. Cross-root Phase 00 and
+Phase 05 evidence is represented by portable evidence IDs, versions, and raw
+SHA-256 digests under a `digest_only_read_only` envelope. Locators are supplied
+only at validation time and are never stored in the tracked IR. A missing
+readback is reported separately from schema, reference, or semantic acceptance;
+when locators are supplied, the checker reads without mutation and rejects any
+digest drift.
+
+Candidate population digests keep identity and disposition distinct. The
+frozen material-rule and edge digests remain unchanged, while the domain,
+rule, edge, and deferment disposition digests bind the exact proposal reviewed
+later. The recorded byte, property, graph-vertex, undirected-link, and
+source-closure measurements are observed Phase 00 baselines, never budgets or
+acceptance thresholds. `P-EWO-011` and `P-EWO-012` remain separately identified
+as proposed-partial, non-enforcing dispositions until independent review and
+owner acceptance bind the exact candidate.
 
 ## Guaranteed And Discovered Evidence
 
@@ -213,6 +237,13 @@ sets, provided/consumed contract direction, translation-owner dispositions,
 deterministic indexes, source-change closure, and full/change-scoped result
 ordering. Directories, artifact/document roles, runtime layers, providers,
 tools, and generated views cannot be used as semantic domain or owner evidence.
+Candidate checks additionally require one per-target deferment for every
+unresolved domain facet, rule mapping or facet, and edge contract or
+translation identity. Each deferment names its reason, non-enforcement
+boundary, evidence, reassessment owner, wake condition, and invalidation
+condition. The thirteen forward/reverse indexes and source closures are
+derived from one memoized semantic adjacency per report, and full and
+change-scoped validation share deterministic result order.
 
 The checker does not prove semantic truth, source applicability, research
 completeness, independence in practice, runtime capability, pattern
@@ -277,6 +308,15 @@ node artifacts/loop-architecture/package/architecture-domain-research-contract/s
 node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
   --pretty \
   artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json
+
+node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
+  --pretty \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json
+
+# Optional read-only cross-root readback; repeat once per declared evidence ID.
+node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
+  --external-evidence external-evidence:phase00-final-inventory=<runtime-local-inventory.json> \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json
 
 node --test \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_*.cjs

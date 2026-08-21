@@ -74,6 +74,13 @@
       "defaultOutputContract": "context-selection-report"
     },
     {
+      "agentId": "architecture-domain-qualification-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/architecture-domain-qualification-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "architecture-domain-semantic-qualification-candidate/v1"
+    },
+    {
       "agentId": "external-tool-surface-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
       "responsibilityClass": "specialist",
