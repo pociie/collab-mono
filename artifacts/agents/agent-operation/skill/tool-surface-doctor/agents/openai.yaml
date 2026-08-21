@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Tool Surface Doctor'
+  short_description: 'Qualify external tool surfaces without granting authority'
+  default_prompt: 'Inspect or evaluate an external tool adapter through the report-only tool-surface doctor.'

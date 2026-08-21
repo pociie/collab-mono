@@ -74,6 +74,13 @@
       "defaultOutputContract": "context-selection-report"
     },
     {
+      "agentId": "external-tool-surface-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "external-tool-surface-readiness-report"
+    },
+    {
       "agentId": "knowledge-projection-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml",
       "responsibilityClass": "specialist",

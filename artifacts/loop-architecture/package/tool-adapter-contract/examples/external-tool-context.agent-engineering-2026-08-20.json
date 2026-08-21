@@ -1,0 +1,176 @@
+{
+  "kind": "external-tool-context/v1",
+  "contextId": "tool-context:agent-engineering:owner-surface-readiness-2026-08-20",
+  "revision": 1,
+  "objectiveRef": "objective:document-external-owner-surfaces-without-runtime-execution",
+  "targetRevisionRef": "git-object:3654f42ee903f703cd3b08aa76855ce5a88cd6c9",
+  "riskClass": "medium",
+  "observedAt": "2026-08-20T11:09:35Z",
+  "authorityEffect": "none",
+  "tools": [
+    {
+      "toolId": "orca",
+      "selectedSurface": "cli",
+      "selectedKnowledgeId": "knowledge:tool:orca-cli",
+      "knowledgeRevision": "profile-observed:orca:1.4.180;installed-observed:orca:1.4.185:2026-08-20",
+      "requiredCapabilities": [
+        "version_matched_owner_guide_discovery",
+        "machine_readable_command_schema",
+        "runtime_readiness_observation"
+      ],
+      "observedCapabilities": [
+        "version_matched_owner_guide_discovery",
+        "machine_readable_command_schema",
+        "runtime_readiness_observation"
+      ],
+      "missingCapabilities": [],
+      "evidenceSources": [
+        { "class": "reusable_knowledge", "ref": "knowledge:tool:orca-cli" },
+        { "class": "version_matched_owner", "ref": "owner-guide:orca-cli:installed-1.4.185" },
+        { "class": "installed_observation", "ref": "observation:orca-status-and-agent-context:2026-08-20" },
+        { "class": "project_owner", "ref": "governance:tool-integration-and-worktree-lifecycle" }
+      ],
+      "freshness": {
+        "status": "current",
+        "observedAt": "2026-08-20T11:09:35Z",
+        "refreshTriggers": [
+          "orca-app-or-cli-change",
+          "owner-guide-change",
+          "environment-change",
+          "required-capability-change"
+        ]
+      },
+      "operationPolicy": {
+        "effectIntent": "read_only",
+        "exactTargetRequired": true,
+        "providerRereadRequired": true,
+        "fallback": "report_only"
+      },
+      "limitations": [
+        "reusable-profile-observation-is-older-than-installed-app",
+        "installed-command-visibility-does-not-grant-project-authority",
+        "runtime-execution-is-out-of-scope"
+      ]
+    },
+    {
+      "toolId": "github",
+      "selectedSurface": "mcp",
+      "selectedKnowledgeId": "knowledge:tool:github",
+      "knowledgeRevision": "official-mcp-toolset-guidance-observed-2026-08-20;local-gh-2.96.0",
+      "requiredCapabilities": [
+        "mcp_toolset_narrowing",
+        "tool_input_output_schema_discovery"
+      ],
+      "observedCapabilities": [
+        "mcp_toolset_narrowing",
+        "tool_input_output_schema_discovery"
+      ],
+      "missingCapabilities": [],
+      "evidenceSources": [
+        { "class": "reusable_knowledge", "ref": "knowledge:tool:github" },
+        { "class": "official_owner", "ref": "official:github-mcp-toolset-configuration:observed-2026-08-20" },
+        { "class": "installed_observation", "ref": "observation:github-cli-2.96.0-not-mcp-parity-evidence" },
+        { "class": "project_owner", "ref": "governance:github-organization-and-integration-flow" }
+      ],
+      "freshness": {
+        "status": "current",
+        "observedAt": "2026-08-20T11:09:35Z",
+        "refreshTriggers": [
+          "github-mcp-server-or-plugin-change",
+          "toolset-configuration-change",
+          "authentication-or-permission-change",
+          "required-capability-change"
+        ]
+      },
+      "operationPolicy": {
+        "effectIntent": "read_only",
+        "exactTargetRequired": true,
+        "providerRereadRequired": true,
+        "fallback": "report_only"
+      },
+      "limitations": [
+        "github-cli-version-does-not-prove-mcp-server-or-plugin-revision",
+        "mcp-tool-visibility-does-not-grant-project-authority",
+        "runtime-execution-is-out-of-scope"
+      ]
+    }
+  ],
+  "targetBindings": [
+    {
+      "toolId": "orca",
+      "kind": "repository-documentation-candidate",
+      "ref": "git:collab-mono@3654f42ee903f703cd3b08aa76855ce5a88cd6c9",
+      "portable": true
+    },
+    {
+      "toolId": "github",
+      "kind": "project-integration-policy",
+      "ref": "reference:github-organization-and-integration-flow",
+      "portable": true
+    }
+  ],
+  "gaps": [
+    {
+      "gapId": "gap:orca:reusable-profile-version-drift-2026-08-20",
+      "toolId": "orca",
+      "topic": "reusable-profile-observation-trails-installed-owner-guide",
+      "classification": "version_unverified",
+      "searchedEvidenceRefs": [
+        "knowledge:tool:orca-cli",
+        "owner-guide:orca-cli:installed-1.4.185",
+        "observation:orca-status-and-agent-context:2026-08-20"
+      ],
+      "blocking": false,
+      "disposition": "knowledge_change_request",
+      "ownerRef": "owner:tool-knowledge",
+      "refreshTrigger": "orca-profile-owner-refresh-or-installed-version-change"
+    },
+    {
+      "gapId": "gap:github:installed-mcp-revision-unobserved-2026-08-20",
+      "toolId": "github",
+      "topic": "installed-github-mcp-server-plugin-and-tool-inventory-revision",
+      "classification": "version_unverified",
+      "searchedEvidenceRefs": [
+        "knowledge:tool:github",
+        "official:github-mcp-toolset-configuration:observed-2026-08-20",
+        "observation:github-cli-2.96.0-not-mcp-parity-evidence"
+      ],
+      "blocking": false,
+      "disposition": "project_compatibility_note",
+      "ownerRef": "owner:github-adapter",
+      "refreshTrigger": "runtime-mcp-selection-or-plugin-capability-change"
+    }
+  ],
+  "unknowns": [
+    {
+      "unknownId": "unknown:generic-mcp-and-openai-tool-context-v1-coverage",
+      "toolId": "github",
+      "reason": "external-tool-context-v1-has-no-generic-mcp-or-openai-tool-id-and-github-cannot-stand-in-for-them",
+      "blocking": false,
+      "ownerRef": "owner:tool-adapter-contract",
+      "resumeCondition": "versioned-schema-and-reusable-tool-profile-plan-is-selected"
+    }
+  ],
+  "decision": {
+    "outcome": "ready_with_limitations",
+    "reason": "documentation-and-report-only-owner-surface-management-is-supported-with-version-and-schema-gaps-preserved",
+    "invalidatedBy": [
+      "runtime-execution-or-effect-requested",
+      "candidate-target-revision-changed",
+      "orca-app-cli-or-owner-guide-changed",
+      "github-mcp-server-plugin-or-toolset-changed",
+      "tool-context-schema-or-project-authority-changed"
+    ]
+  },
+  "privacy": {
+    "portable": true,
+    "containsCredentials": false,
+    "containsMutableHandles": false,
+    "containsAbsoluteLocalPaths": false,
+    "rawOutputRefs": []
+  },
+  "validation": {
+    "contractRef": "schema:external-tool-context/v1",
+    "checkerRef": "check_external_tool_context.py/v1"
+  }
+}

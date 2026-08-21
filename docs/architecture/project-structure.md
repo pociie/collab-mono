@@ -128,6 +128,10 @@ service runtimes.
   workflow surface.
 - `apps/tools/agent-runtime-observer` is the observer tool and design-editor run
   artifact bridge.
+- `apps/tools/loop-operation-modeling` is the private report-only operation
+  document and phase-candidate modeling CLI.
+- `apps/tools/tool-surface-doctor` is the private report-only external-tool
+  qualification and sanitized local inspection CLI.
 - `apps/plugins/*` owns plugin manifests, renderers, transforms, and plugin
   client code.
 - `apps/agent/collab-agent-mcp` owns MCP-facing agent integration.
