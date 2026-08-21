@@ -1,0 +1,222 @@
+# Phase 55: Engineering Operation Binding And Tool Qualification
+
+- Phase ID: `phase-55-engineering-operation-binding-and-tool-qualification`
+- Plan status: `planned`
+- Plan ref: `../00-roadmap.md`
+- Phase revision: `2`
+- Predecessor phase: `phase-50-artifact-package-migration-and-compatibility`
+- Successor phase: `phase-60-runtime-parity-and-operating-handoff`
+- Authority effect: `none`
+
+## Purpose
+
+Bind the migrated reusable artifact model to the actual engineering-operation
+surfaces and qualify exact external-tool adapters before live prompt-ingress
+parity is evaluated. This phase closes the gap between static package
+conformance and runtime adoption without granting an effect or changing the
+effective route.
+
+## Entry Gate
+
+Phase 50 is accepted; the domain/context-map, environment-component,
+rule/owner, operation-order, context/prompt and reusable-artifact candidates
+form one compatible revision; the current agent-runtime,
+worktree/source-control and external-tool owners are known; safe read-only/
+synthetic qualification boundaries and any separately authorized mutating
+pilot are explicit.
+
+## Owned Scope
+
+- AI Execution Envelope, Work Execution Binding, Knowledge Projection/Execution
+  Context, worktree/tool preflight and Instruction Execution Admission
+  composition;
+- actual engineering runtime domain/application/composition/adapter consumer
+  mapping;
+- mode, coordinator, pattern, role, execution-surface and reusable/dynamic
+  composition bindings;
+- Git, GitHub, Orca, model, validation, source-control and observability tool
+  context, adapter manifest and exact-revision qualification;
+- assignment operation binding, runtime-local envelope boundary, effect/readback
+  receipt and normalized failure requirements;
+- worktree, Git, contribution, assignment, session, external-effect and
+  settlement state-axis joins;
+- report-only/synthetic operation pilots and operating handoff prerequisites.
+- provider-neutral domain ports, provider-bound adapter translations and
+  anti-corruption boundary qualification.
+
+## Non-Scope
+
+No effective route change, provider deployment, implicit shell fallback,
+credential or prompt storage, source mutation without separate authority,
+phase acceptance, integration, hard-gate promotion, adapter self-qualification,
+or new reusable package without an accepted Phase 00/05/10 gap, domain and
+admission disposition.
+
+## Execution Contract
+
+1. Freeze the exact migrated contract set, runtime module revision, supported
+   execution surfaces, tool knowledge, adapter manifests, installed-version
+   observations and accepted safe pilot boundary.
+2. Compose one provider-neutral operation chain from AI Execution Envelope to
+   Work Execution Binding, context/prompt refs, worktree/tool preflight,
+   Instruction Execution Admission, provenance, validation, acceptance,
+   delivery/settlement and observation refs.
+3. For every supported mode, bind coordinator mode, pattern stack, role/profile,
+   reusable-artifact selection, execution surface, output, validator,
+   integration owner and settlement policy or a typed non-applicability result.
+4. Verify that registered same-purpose Loop, Agent, Skill, Knowledge and tool
+   profiles were selected or excluded before any bounded dynamic composition;
+   preserve the exact remaining gap and keep the dynamic result run-local.
+5. Construct current `external-tool-context` records for each material tool
+   family with required/observed/missing capability, source freshness, exact
+   portable target, fallback, limitations and authority effect none.
+6. Qualify each exact adapter revision and target class across process/session
+   readiness, capability negotiation, input acceptance, instruction/task
+   acknowledgement, execution, output delivery, completion, archive, Dispatch
+   closure, release and readback as applicable. Keep every stage independently
+   `verified`, `failed`, `unknown` or `not_applicable`.
+7. Bind common intent, provider owner guide, adapter manifest, single-recipient
+   operation, runtime-local mutable locator/auth boundary, separately owned
+   effect authority and normalized provider receipt without copying commands,
+   credentials or raw results into portable artifacts.
+8. Verify worktree eligibility, exact task-root/child topology, branch/base/HEAD,
+   path and mutable-resource claims, delivery target, integration owner and
+   settlement policy. Keep Orca lineage, Git ancestry and contribution lineage
+   independent.
+9. Run report-only, read-only or synthetic pilots for representative operation
+   chains. A mutating pilot requires a separately selected effect owner and
+   current authority; this phase record alone never authorizes it.
+10. Produce conformance observations for `declared`, `delivered`,
+    `structurally_checked`, `runtime_observed`, `effect_enforced` and
+    `outcome_accepted`, reporting only evidence-supported levels.
+11. Classify missing consumer, stale context, adapter mismatch, unsupported
+    capability, failed acknowledgement/readback, state divergence and missing
+    join as typed gaps. Do not replace them with generic success or arbitrary
+    shell execution.
+12. Deliver an immutable Phase 60 readiness packet with exact contracts,
+    adapters, supported/degraded/unavailable paths, rollback, observability
+    requirements and unresolved owner decisions.
+13. Bind each runtime or external-tool adapter to the exact provided/consumed
+    domain contract and translation owner. Provider capability names, statuses,
+    locators and failure vocabulary must remain adapter observations unless an
+    accepted domain owner explicitly adopts a provider-neutral term.
+14. Verify that hooks, commands, checkers and adapters cannot bypass the
+    domain/application decision owner or widen capability/effect semantics while
+    translating provider input, output, acknowledgement, readback or failure.
+
+## Optimization Contract
+
+Use the Phase 00 instrumentation to qualify a shared checker execution model:
+one immutable inventory, bounded file reads, one parse per exact content/schema
+digest, compiled Ajv validator reuse, one canonicalization/hash utility and a
+changed-path→semantic-domain→checker DAG. Standalone compiled validators may be
+evaluated when process startup or repeated compilation is material, but their
+generated code must remain digest-bound and reproducible.
+
+Run independent read-only checks with bounded parallelism when their input and
+output roots do not conflict, then sort normalized findings deterministically.
+Cache keys include tool/runtime, schema, source, config and owner-rule digests;
+stale or missing inputs force re-execution. Never cache installed capability,
+authority, effect outcome, acknowledgement, readback, worktree ownership or
+settlement as if it were durable truth.
+
+Compare the current sequential governance aggregation with candidate batching
+or in-process reuse by subprocess count, files/bytes read, parse/compile/hash
+count, wall/CPU/RSS, cold/warm behavior, failure isolation and exact finding/
+exit-code equivalence. Root workspace and TypeScript references remain guarded
+structure surfaces; do not add package-local fitness scripts or edit root
+workspace policy merely to improve an activity count without the boundary-map
+owner selecting that structure slice.
+
+Produce a report-only reconciliation projection that keeps worktree ID,
+branch/base/HEAD reachability, dirty ownership, current writer, Orca card and
+comment revision, terminal/process state, contribution/PR state, validation and
+workspace-memory settlement as separate columns. Use it to identify stale
+projections, retained resources, exact unmerged contributions and the next
+owner action. Prefer settlement of completed work and reuse of an admitted task
+root before creating equivalent worktrees, but never bulk-close terminals,
+delete branches/worktrees, merge memory, or infer settlement from card status,
+Git reachability or terminal absence alone.
+
+## Completion Contract
+
+- Every representative mode and reusable composition resolves through the
+  existing owner contracts to an exact runtime/tool binding or typed
+  non-applicability/unavailable disposition.
+- Compatibility, selection, activation, completion, acceptance and convergence
+  remain separate for every tested pattern and execution surface.
+- Tool context, adapter qualification, operation binding, runtime-local
+  envelope, effect authority and readback receipt are separately owned and
+  referenceable.
+- No provider command, terminal, Run/Task/Dispatch, worktree, branch or role
+  label is interpreted as capability, authority, acceptance or settlement.
+- Worktree, Git, contribution, assignment, session, effect and settlement state
+  axes have exact joins or typed divergence.
+- Unsupported, failed or unknown adapter behavior cannot silently widen to a
+  different effect surface; fallback preserves output, authority, provenance
+  and settlement requirements.
+- Conformance levels are independently evidenced and a checker-only candidate
+  cannot be reported as runtime-observed or effect-enforced.
+- Every `P-EWO-006`, `P-EWO-007` and `P-EWO-010` requirement has an exact
+  disposition and Phase 60 handoff boundary.
+- Every adapter resolves a provider-neutral domain/application port, exact
+  translation owner and provider-bound implementation or a typed unavailable
+  result; provider vocabulary does not leak into reusable domain invariants.
+- Anti-corruption fixtures prove that provider status, command success or
+  readback shape cannot rewrite domain lifecycle, authority or acceptance.
+- The adapter portion of `P-EWO-011` has exact domain-port, translation-owner,
+  anti-corruption and typed-unavailable evidence.
+- The Phase 55 portion of `P-EWO-012` has shared inventory/parse/validator/hash
+  evidence, change-to-check DAG behavior, bounded parallel execution,
+  deterministic full-check equivalence and safe cache exclusions.
+- The reconciliation projection exposes stale Orca/Git/terminal/memory axes and
+  exact settlement actions without mutating or collapsing their lifecycle
+  owners.
+
+## Validation
+
+Run AI execution envelope, work-execution binding, knowledge/context,
+instruction-admission, tool-adapter qualification, domain-port/adapter-
+translation, anti-corruption, worktree/source-control, runtime-convergence and
+operational-observability contract tests; add positive, degraded, unavailable,
+stale, wrong-target, failed-readback, ambiguous-selector, foreign-recipient and
+fallback fixtures; then run links, loop fitness, package-scoped agent-runtime
+tests and repository fitness as applicable.
+
+## Retry And Replan
+
+One correction is permitted after a changed contract, adapter, target,
+capability or pilot fingerprint. A repeated qualification failure, unsupported
+required effect, unchanged provider blocker or state-join divergence stops the
+affected operation path and routes to its owner, alternate adapter, report-only
+fallback, replan or HITL. It does not create an equivalent adapter or task.
+
+## External Blocker Policy
+
+Unavailable installed-version evidence, provider access, exact target,
+capability, authority, acknowledgement, idempotency, readback or settlement
+keeps the affected path `unavailable` or blocked. Independent adapters and
+read-only mappings may proceed when their ownership and evidence do not overlap.
+
+## Transition And Successor
+
+Phase 60 may be selected only after the exact operation bindings, adapter
+qualifications, state-axis joins, conformance observations, unsupported/fallback
+dispositions, independent review and all phase resources settle. The transition
+does not activate a provider adapter or change the effective runtime route.
+
+## Rollback
+
+Remove candidate bindings and qualification projections, restore the prior
+static package behavior and preserve truthful tool/runtime findings. Do not
+delete provider history, fabricate successful stages or revoke an external
+effect implicitly.
+
+## Evidence
+
+Retain environment/runtime consumer refs, composed operation bindings,
+mode/architecture/reuse matrices, selected/excluded/dynamic-gap evidence,
+tool-context and exact adapter qualification records, worktree/Git/state-axis
+joins, sanitized pilot and readback receipts, conformance-level observations,
+unsupported/fallback dispositions, candidate identity, reviews, Phase 60
+handoff, transition and settlement receipts.

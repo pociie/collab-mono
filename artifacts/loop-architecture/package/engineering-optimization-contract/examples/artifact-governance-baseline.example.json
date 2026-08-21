@@ -1,0 +1,130 @@
+{
+  "kind": "artifact-governance-baseline/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "objective": {
+    "planRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md",
+    "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "phaseRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/00-baseline-and-checker-coverage.md",
+    "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "phaseRevision": 2,
+    "head": "3333333333333333333333333333333333333333",
+    "tree": "4444444444444444444444444444444444444444",
+    "dirtyPathCount": 4,
+    "dirtyManifestDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "measurement": {
+    "capturedAt": "2026-08-21T00:00:00.000Z",
+    "condition": "mixed",
+    "environmentRef": "environment:local-repository-snapshot",
+    "commandRefs": ["command:collect-artifact-governance-baseline"]
+  },
+  "inventory": {
+    "totalFiles": 598,
+    "totalBytes": 6088868,
+    "totalLines": 147086,
+    "manifestRef": "artifact:phase-00-loop-architecture-inventory",
+    "manifestDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "classificationCounts": {
+      "schema": 80,
+      "example": 82,
+      "fixture": 18,
+      "script": 184,
+      "vocabulary": 56,
+      "registry": 12,
+      "owner_document": 122,
+      "implementation_detail": 44
+    },
+    "schemaFiles": 80,
+    "exampleFiles": 82,
+    "scriptFiles": 184,
+    "markdownFiles": 184,
+    "jsonFiles": 226
+  },
+  "documentation": {
+    "surfaceCount": 141,
+    "responsibilityBindingCount": 7,
+    "intentRouteCount": 11,
+    "catalogBytes": 83852,
+    "defaultContext": {
+      "surfaceRefs": [
+        "artifacts/loop-architecture/README.md",
+        "artifacts/loop-architecture/registry/start-here.md"
+      ],
+      "bytes": 85000,
+      "tokenEstimate": 21250,
+      "hopCount": null
+    }
+  },
+  "domainModel": {
+    "domainCount": 14,
+    "edgeCount": 19,
+    "catalogBytes": 60500
+  },
+  "implementationSignals": {
+    "ajvSchemaConsumerFiles": 31,
+    "canonicalizationFiles": 21,
+    "hashFiles": 67,
+    "deepCloneFiles": 12,
+    "governanceConfiguredCheckCount": 101,
+    "governanceSpawnSyncOccurrences": 1
+  },
+  "checkerObservations": [
+    {
+      "id": "check:loop-architecture",
+      "condition": "cold",
+      "status": "passed",
+      "wallMs": 270,
+      "cpuMs": null,
+      "maxRssBytes": null,
+      "processCount": 1,
+      "filesRead": null,
+      "parseCount": null,
+      "hashCount": null,
+      "resultDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "operationReconciliation": {
+    "status": "partial",
+    "worktreeCount": 94,
+    "dirtyWorktreeCount": 5,
+    "liveTerminalCount": 92,
+    "staleProjectionCount": 2,
+    "unsettledResourceCount": 51,
+    "evidenceRefs": ["observation:orca-git-worktree-snapshot-2026-08-21"]
+  },
+  "guardrails": [
+    {
+      "id": "correctness",
+      "status": "not_evaluated",
+      "evidenceRef": "guardrail:correctness:pending"
+    },
+    {
+      "id": "authority",
+      "status": "not_evaluated",
+      "evidenceRef": "guardrail:authority:pending"
+    },
+    {
+      "id": "privacy",
+      "status": "not_evaluated",
+      "evidenceRef": "guardrail:privacy:pending"
+    },
+    {
+      "id": "semantic_closure",
+      "status": "not_evaluated",
+      "evidenceRef": "guardrail:semantic-closure:pending"
+    },
+    {
+      "id": "recoverability",
+      "status": "not_evaluated",
+      "evidenceRef": "guardrail:recoverability:pending"
+    }
+  ],
+  "limitations": [
+    "default-context hop count requires representative reader-route execution",
+    "CPU, RSS, files-read, parse and hash counts were not available from the historical command wrapper",
+    "operation counts are a local snapshot and do not authorize cleanup"
+  ],
+  "disposition": "baseline_available"
+}

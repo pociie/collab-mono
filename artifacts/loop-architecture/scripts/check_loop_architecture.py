@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
+from pathlib import Path
 
 from _loop_checks import Finding, LOOP_ARCHITECTURE, exit_code, markdown_files, print_report, read, rel, text_without_fenced_code
 from check_loop_links import check_links
@@ -103,9 +105,18 @@ REQUIRED_PATHS = (
     "package/engineering-optimization-contract/README.md",
     "package/engineering-optimization-contract/vocabularies/engineering-optimization-criterion-catalog.json",
     "package/engineering-optimization-contract/schemas/engineering-optimization.schema.json",
+    "package/engineering-optimization-contract/schemas/artifact-governance-baseline.schema.json",
     "package/engineering-optimization-contract/examples/engineering-optimization.example.json",
+    "package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json",
     "package/engineering-optimization-contract/scripts/check_engineering_optimization.cjs",
+    "package/engineering-optimization-contract/scripts/check_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/scripts/collect_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/scripts/measure_artifact_governance_checks.cjs",
     "package/engineering-optimization-contract/scripts/test_check_engineering_optimization.cjs",
+    "package/engineering-optimization-contract/scripts/test_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+    "package/engineering-optimization-contract/scripts/check_deprecated_artifact_roots.cjs",
+    "package/engineering-optimization-contract/scripts/test_deprecated_artifact_roots.cjs",
     "package/engineering-gate-contract/README.md",
     "package/engineering-gate-contract/vocabularies/engineering-gate-pattern-catalog.json",
     "package/engineering-gate-contract/schemas/engineering-gate.schema.json",
@@ -212,6 +223,7 @@ REQUIRED_PATHS = (
     "hooks/knowledge-change-publication.md",
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
+    "scripts/test_check_loop_architecture.py",
     "scripts/check_runtime_operation_convergence.py",
     "scripts/test_check_runtime_operation_convergence.py",
     "scripts/check_agent_composition.cjs",
@@ -589,6 +601,40 @@ CONTEXT_SPECIFIC_PATTERNS = (
 )
 
 
+def json_integrity_findings(path: Path) -> list[Finding]:
+    """Reject invalid JSON and duplicate object keys before schema validation."""
+
+    duplicate_keys: list[str] = []
+
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                duplicate_keys.append(key)
+            result[key] = value
+        return result
+
+    try:
+        json.loads(read(path), object_pairs_hook=reject_duplicates)
+    except json.JSONDecodeError as error:
+        return [
+            Finding(
+                "issue",
+                rel(path),
+                f"invalid JSON before schema validation at line {error.lineno}, column {error.colno}",
+            )
+        ]
+
+    return [
+        Finding(
+            "issue",
+            rel(path),
+            f"duplicate JSON object key before schema validation: {key}",
+        )
+        for key in sorted(set(duplicate_keys))
+    ]
+
+
 def check_architecture() -> list[Finding]:
     findings: list[Finding] = []
     for relative in REQUIRED_PATHS:
@@ -634,6 +680,9 @@ def check_architecture() -> list[Finding]:
         text = text_without_fenced_code(read(path))
         if "[TODO" in text or re.search(r"\bTODO:\s", text):
             findings.append(Finding("warning", rel(path), "unresolved scaffold TODO"))
+
+    for path in sorted(LOOP_ARCHITECTURE.rglob("*.json")):
+        findings.extend(json_integrity_findings(path))
 
     findings.extend(check_links(LOOP_ARCHITECTURE))
     return findings

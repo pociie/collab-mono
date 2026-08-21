@@ -16,9 +16,18 @@ engineering-optimization-contract/
   vocabularies/engineering-optimization-criterion-catalog.json
   fixtures/personalization-calibration-fixtures.json
   schemas/engineering-optimization.schema.json
+  schemas/artifact-governance-baseline.schema.json
   examples/engineering-optimization.example.json
+  examples/artifact-governance-baseline.example.json
   scripts/check_engineering_optimization.cjs
+  scripts/check_artifact_governance_baseline.cjs
+  scripts/collect_artifact_governance_baseline.cjs
+  scripts/measure_artifact_governance_checks.cjs
+  scripts/check_deprecated_artifact_roots.cjs
   scripts/test_check_engineering_optimization.cjs
+  scripts/test_artifact_governance_baseline.cjs
+  scripts/test_deprecated_artifact_roots.cjs
+  vocabularies/deprecated-artifact-root-baseline.json
 ```
 
 ## Role Separation
@@ -100,7 +109,46 @@ node artifacts/loop-architecture/package/engineering-optimization-contract/scrip
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_engineering_optimization.cjs \
   --input artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json \
   --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_artifact_governance_baseline.cjs
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_deprecated_artifact_roots.cjs
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_deprecated_artifact_roots.cjs \
+  --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_artifact_governance_baseline.cjs \
+  --input artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json \
+  --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/collect_artifact_governance_baseline.cjs \
+  --captured-at 2026-08-21T00:00:00.000Z --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/measure_artifact_governance_checks.cjs \
+  --input .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.json \
+  --output .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.measured.json \
+  --condition cold --include-repository-fitness --pretty
 ```
+
+## Artifact-Governance Baseline
+
+`artifact-governance-baseline/v1` is the report-only Phase 00 measurement
+envelope for documentation, schema/property, checker, graph, telemetry and
+worktree-operation optimization. It binds measurements to exact plan, phase,
+source and dirty-manifest digests, preserves cold/warm conditions and nullable
+measurements, and requires a limitation whenever a value is unavailable.
+
+The collector performs only repository-local inventory and static signal
+counting. It does not call Orca, GitHub, a model provider or another external
+adapter, and it does not close terminals, mutate worktrees, read workspace-
+memory content, accept a phase or invent a target threshold. Provider and
+lifecycle observations enter only through sanitized refs and aggregate counts
+after their own operation contract is applied.
+
+The deprecated-root baseline freezes the two legacy tracked roots by exact file
+set and digest. Its report-only checker rejects additions, removals, mutations,
+and drift in declared consumer/reference presence. Proposed destinations are
+migration inputs only; they neither relocate history nor grant acceptance.
 
 ## Lifecycle
 

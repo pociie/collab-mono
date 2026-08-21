@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-governance-baseline.schema.json",
+  "title": "Artifact Governance Optimization Baseline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "objective",
+    "measurement",
+    "inventory",
+    "documentation",
+    "domainModel",
+    "implementationSignals",
+    "checkerObservations",
+    "operationReconciliation",
+    "guardrails",
+    "limitations",
+    "disposition"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-governance-baseline/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "objective": { "$ref": "#/$defs/objective" },
+    "measurement": { "$ref": "#/$defs/measurement" },
+    "inventory": { "$ref": "#/$defs/inventory" },
+    "documentation": { "$ref": "#/$defs/documentation" },
+    "domainModel": { "$ref": "#/$defs/domainModel" },
+    "implementationSignals": { "$ref": "#/$defs/implementationSignals" },
+    "checkerObservations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/checkerObservation" }
+    },
+    "operationReconciliation": { "$ref": "#/$defs/operationReconciliation" },
+    "guardrails": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/guardrail" }
+    },
+    "limitations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmpty" }
+    },
+    "disposition": { "enum": ["baseline_available", "unavailable"] }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "ref": { "type": "string", "minLength": 3, "maxLength": 500 },
+    "sha256": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "gitSha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "count": { "type": "integer", "minimum": 0 },
+    "nullableCount": {
+      "oneOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }]
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planRef",
+        "planDigest",
+        "phaseRef",
+        "phaseDigest",
+        "phaseRevision",
+        "head",
+        "tree",
+        "dirtyPathCount",
+        "dirtyManifestDigest"
+      ],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/sha256" },
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "phaseDigest": { "$ref": "#/$defs/sha256" },
+        "phaseRevision": { "type": "integer", "minimum": 1 },
+        "head": { "$ref": "#/$defs/gitSha" },
+        "tree": { "$ref": "#/$defs/gitSha" },
+        "dirtyPathCount": { "$ref": "#/$defs/count" },
+        "dirtyManifestDigest": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "condition", "environmentRef", "commandRefs"],
+      "properties": {
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "condition": { "enum": ["cold", "warm", "mixed"] },
+        "environmentRef": { "$ref": "#/$defs/ref" },
+        "commandRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalFiles",
+        "totalBytes",
+        "totalLines",
+        "manifestRef",
+        "manifestDigest",
+        "classificationCounts",
+        "schemaFiles",
+        "exampleFiles",
+        "scriptFiles",
+        "markdownFiles",
+        "jsonFiles"
+      ],
+      "properties": {
+        "totalFiles": { "$ref": "#/$defs/count" },
+        "totalBytes": { "$ref": "#/$defs/count" },
+        "totalLines": { "$ref": "#/$defs/count" },
+        "manifestRef": { "$ref": "#/$defs/ref" },
+        "manifestDigest": { "$ref": "#/$defs/sha256" },
+        "classificationCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "example",
+            "fixture",
+            "script",
+            "vocabulary",
+            "registry",
+            "owner_document",
+            "implementation_detail"
+          ],
+          "properties": {
+            "schema": { "$ref": "#/$defs/count" },
+            "example": { "$ref": "#/$defs/count" },
+            "fixture": { "$ref": "#/$defs/count" },
+            "script": { "$ref": "#/$defs/count" },
+            "vocabulary": { "$ref": "#/$defs/count" },
+            "registry": { "$ref": "#/$defs/count" },
+            "owner_document": { "$ref": "#/$defs/count" },
+            "implementation_detail": { "$ref": "#/$defs/count" }
+          }
+        },
+        "schemaFiles": { "$ref": "#/$defs/count" },
+        "exampleFiles": { "$ref": "#/$defs/count" },
+        "scriptFiles": { "$ref": "#/$defs/count" },
+        "markdownFiles": { "$ref": "#/$defs/count" },
+        "jsonFiles": { "$ref": "#/$defs/count" }
+      }
+    },
+    "documentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surfaceCount",
+        "responsibilityBindingCount",
+        "intentRouteCount",
+        "catalogBytes",
+        "defaultContext"
+      ],
+      "properties": {
+        "surfaceCount": { "$ref": "#/$defs/count" },
+        "responsibilityBindingCount": { "$ref": "#/$defs/count" },
+        "intentRouteCount": { "$ref": "#/$defs/count" },
+        "catalogBytes": { "$ref": "#/$defs/count" },
+        "defaultContext": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["surfaceRefs", "bytes", "tokenEstimate", "hopCount"],
+          "properties": {
+            "surfaceRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            },
+            "bytes": { "$ref": "#/$defs/count" },
+            "tokenEstimate": { "$ref": "#/$defs/count" },
+            "hopCount": { "$ref": "#/$defs/nullableCount" }
+          }
+        }
+      }
+    },
+    "domainModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domainCount", "edgeCount", "catalogBytes"],
+      "properties": {
+        "domainCount": { "$ref": "#/$defs/count" },
+        "edgeCount": { "$ref": "#/$defs/count" },
+        "catalogBytes": { "$ref": "#/$defs/count" }
+      }
+    },
+    "implementationSignals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ajvSchemaConsumerFiles",
+        "canonicalizationFiles",
+        "hashFiles",
+        "deepCloneFiles",
+        "governanceConfiguredCheckCount",
+        "governanceSpawnSyncOccurrences"
+      ],
+      "properties": {
+        "ajvSchemaConsumerFiles": { "$ref": "#/$defs/count" },
+        "canonicalizationFiles": { "$ref": "#/$defs/count" },
+        "hashFiles": { "$ref": "#/$defs/count" },
+        "deepCloneFiles": { "$ref": "#/$defs/count" },
+        "governanceConfiguredCheckCount": { "$ref": "#/$defs/count" },
+        "governanceSpawnSyncOccurrences": { "$ref": "#/$defs/count" }
+      }
+    },
+    "checkerObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "condition",
+        "status",
+        "wallMs",
+        "cpuMs",
+        "maxRssBytes",
+        "processCount",
+        "filesRead",
+        "parseCount",
+        "hashCount",
+        "resultDigest"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^check:[a-z0-9][a-z0-9._-]+$" },
+        "condition": { "enum": ["cold", "warm", "mixed"] },
+        "status": { "enum": ["passed", "failed", "unavailable"] },
+        "wallMs": { "$ref": "#/$defs/nullableCount" },
+        "cpuMs": { "$ref": "#/$defs/nullableCount" },
+        "maxRssBytes": { "$ref": "#/$defs/nullableCount" },
+        "processCount": { "$ref": "#/$defs/nullableCount" },
+        "filesRead": { "$ref": "#/$defs/nullableCount" },
+        "parseCount": { "$ref": "#/$defs/nullableCount" },
+        "hashCount": { "$ref": "#/$defs/nullableCount" },
+        "resultDigest": {
+          "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }]
+        }
+      }
+    },
+    "operationReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "worktreeCount",
+        "dirtyWorktreeCount",
+        "liveTerminalCount",
+        "staleProjectionCount",
+        "unsettledResourceCount",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["observed", "partial", "unavailable"] },
+        "worktreeCount": { "$ref": "#/$defs/nullableCount" },
+        "dirtyWorktreeCount": { "$ref": "#/$defs/nullableCount" },
+        "liveTerminalCount": { "$ref": "#/$defs/nullableCount" },
+        "staleProjectionCount": { "$ref": "#/$defs/nullableCount" },
+        "unsettledResourceCount": { "$ref": "#/$defs/nullableCount" },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "guardrail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "evidenceRef"],
+      "properties": {
+        "id": {
+          "enum": ["correctness", "authority", "privacy", "semantic_closure", "recoverability"]
+        },
+        "status": { "enum": ["passed", "failed", "not_evaluated"] },
+        "evidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}
