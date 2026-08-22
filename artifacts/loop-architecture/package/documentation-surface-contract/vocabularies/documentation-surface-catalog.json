@@ -5,9 +5,9 @@
   "authorityEffect": "none",
   "bindings": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:2e6b2ef2dddd7a5c551f31b6241ab4d2c2eecf1f01955f291ac67dbf8a9243c8",
+    "registryDigest": "sha256:e0c76578855c65e1f6225c56b55d4ca31c4bdde64b0934360c23bdb28414cf6c",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-    "coverageIndexDigest": "sha256:1787cb9ed3383727460e6f07331a7230a8a9a0ef5e9b5715738c9afa0baf70ca",
+    "coverageIndexDigest": "sha256:74ff0b9e37a5bc92cce7440de404ccb11b9f6f68907295ed228dbe671dbc119b",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
     "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
@@ -1273,44 +1273,6 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
-      "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
-      "title": "Loop Documentation Information-Architecture Review",
-      "documentRole": "review_evidence",
-      "authorityClass": "evidence_only",
-      "lifecycleStatus": "candidate",
-      "disclosureTier": "history_or_explicit_review",
-      "audienceIds": ["reviewer"],
-      "primaryDomainId": "quality_gates_evaluation_and_promotion",
-      "defaultContext": false,
-      "registered": false,
-      "secondaryDomainIds": [],
-      "ownedRuleIds": [],
-      "providedContractRefs": [],
-      "consumedContractRefs": [],
-      "crossDomainEdgeRefs": [],
-      "limitationRefs": [],
-      "ownerTerminalStatus": "canonical_owner"
-    },
-    {
-      "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md",
-      "title": "Loop Documentation Progressive-Disclosure Improvement Plan",
-      "documentRole": "candidate_plan",
-      "authorityClass": "evidence_only",
-      "lifecycleStatus": "candidate",
-      "disclosureTier": "history_or_explicit_review",
-      "audienceIds": ["reviewer"],
-      "primaryDomainId": "architecture_language_and_boundaries",
-      "defaultContext": false,
-      "registered": false,
-      "secondaryDomainIds": [],
-      "ownedRuleIds": [],
-      "providedContractRefs": [],
-      "consumedContractRefs": [],
-      "crossDomainEdgeRefs": [],
-      "limitationRefs": [],
-      "ownerTerminalStatus": "canonical_owner"
-    },
-    {
       "artifactRef": "artifacts/loop-architecture/lifecycle/loop-lifecycle.md",
       "title": "Loop Lifecycle",
       "registered": true,
@@ -1606,6 +1568,25 @@
       "primaryDomainId": "knowledge_context_and_evidence",
       "defaultContext": false,
       "registered": false,
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
+      "title": "Artifact Package Migration Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "architecture_language_and_boundaries",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -2943,6 +2924,63 @@
       "crossDomainEdgeRefs": [],
       "limitationRefs": [],
       "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
+      "title": "Loop Documentation Information-Architecture Review",
+      "documentRole": "review_evidence",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["reviewer"],
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "defaultContext": false,
+      "registered": false,
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "docs/report/documentation-progressive-disclosure/improvement-plan.md",
+      "title": "Loop Documentation Progressive-Disclosure Improvement Plan",
+      "documentRole": "candidate_plan",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["reviewer"],
+      "primaryDomainId": "architecture_language_and_boundaries",
+      "defaultContext": false,
+      "registered": false,
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md",
+      "title": "Phase 50 Artifact-Package Migration Candidate",
+      "documentRole": "review_evidence",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["package_owner", "reviewer"],
+      "primaryDomainId": "execution_handoff_synthesis_and_review",
+      "defaultContext": false,
+      "registered": false,
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
     }
   ],
   "responsibilityBindings": [
@@ -2986,7 +3024,7 @@
     },
     {
       "responsibilityId": "current_candidate_evidence",
-      "canonicalOwnerRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
+      "canonicalOwnerRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
       "consumerRefs": []
     }
   ],
@@ -3159,7 +3197,7 @@
       {
         "sourceId": "reportIndex",
         "ref": "docs/report/README.md",
-        "digest": "sha256:8a085f8f188af0531bf573a1b1cc8983b99f9d9d4ab94ccfd380ecab65191602",
+        "digest": "sha256:896711e17ae419042e8c5ebcdf38f3890fcc78b5de5e9b59041bf40fc37c6d77",
         "digestKind": "raw_sha256",
         "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
@@ -3837,26 +3875,6 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
-        "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
-        "secondaryDomainIds": [],
-        "ownedRuleIds": [],
-        "providedContractRefs": [],
-        "consumedContractRefs": [],
-        "crossDomainEdgeRefs": [],
-        "limitationRefs": [],
-        "ownerTerminalStatus": "canonical_owner"
-      },
-      {
-        "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md",
-        "secondaryDomainIds": [],
-        "ownedRuleIds": [],
-        "providedContractRefs": [],
-        "consumedContractRefs": [],
-        "crossDomainEdgeRefs": [],
-        "limitationRefs": [],
-        "ownerTerminalStatus": "canonical_owner"
-      },
-      {
         "artifactRef": "artifacts/loop-architecture/lifecycle/loop-lifecycle.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -4008,6 +4026,16 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/references/current-artifact-architecture-domain-research.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -4708,6 +4736,36 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/registry/start-here.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "docs/report/documentation-progressive-disclosure/improvement-plan.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -10385,6 +10443,16 @@
         "terminalStatus": "canonical_owner"
       },
       {
+        "topicId": "documentation-progressive-disclosure",
+        "problemRef": "docs/report/documentation-progressive-disclosure/problem.md",
+        "solutionRef": "docs/report/documentation-progressive-disclosure/solution.md",
+        "stableProblemIds": ["P-DPD-001", "P-DPD-002"],
+        "indexDisposition": "indexed",
+        "canonicalNarrativeRef": "docs/report/documentation-progressive-disclosure/solution.md",
+        "statusBoundary": "Topic narrative is not canonical runtime, phase, review, acceptance, or settlement state.",
+        "terminalStatus": "canonical_owner"
+      },
+      {
         "topicId": "engineering-work-operation",
         "problemRef": "docs/report/engineering-work-operation/problem.md",
         "solutionRef": "docs/report/engineering-work-operation/solution.md",
@@ -10458,6 +10526,26 @@
         ],
         "indexDisposition": "indexed",
         "canonicalNarrativeRef": "docs/report/hitl-optimization-gates-architecture/solution.md",
+        "statusBoundary": "Topic narrative is not canonical runtime, phase, review, acceptance, or settlement state.",
+        "terminalStatus": "canonical_owner"
+      },
+      {
+        "topicId": "loop-architecture-artifact-migration",
+        "problemRef": "docs/report/loop-architecture-artifact-migration/problem.md",
+        "solutionRef": "docs/report/loop-architecture-artifact-migration/solution.md",
+        "stableProblemIds": [
+          "P-APM-001",
+          "P-APM-002",
+          "P-APM-003",
+          "P-APM-004",
+          "P-APM-005",
+          "P-APM-006",
+          "P-APM-007",
+          "P-EWO-011",
+          "P-EWO-012"
+        ],
+        "indexDisposition": "indexed",
+        "canonicalNarrativeRef": "docs/report/loop-architecture-artifact-migration/solution.md",
         "statusBoundary": "Topic narrative is not canonical runtime, phase, review, acceptance, or settlement state.",
         "terminalStatus": "canonical_owner"
       },
@@ -10631,46 +10719,6 @@
       }
     ],
     "admissionFindings": [
-      {
-        "path": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.sha256",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
-      {
-        "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.sha256",
-        "finding": "deprecated_root_read_only_source",
-        "disposition": "not_default_not_current_not_new_output"
-      },
       {
         "path": "docs/report/github-work-item-shadow-pilot-pre-entry.md",
         "finding": "wrong_root_standalone_report",
@@ -11181,8 +11229,8 @@
     },
     "coverage": {
       "files": {
-        "total": 154,
-        "routed": 154,
+        "total": 156,
+        "routed": 156,
         "status": "complete_projection"
       },
       "rules": {
@@ -11273,9 +11321,9 @@
       },
       "candidate": {
         "defaultFiles": 1,
-        "sourceBytes": 3682,
+        "sourceBytes": 3886,
         "generatedRoutePayloadBytes": 137049,
-        "deterministicTokenEstimate": 921,
+        "deterministicTokenEstimate": 972,
         "representativeHops": 2
       },
       "shiftedCost": "Readers add one generated-view hop for facet comparison; maintainers regenerate one digest-bound catalog and its projections.",
@@ -11303,6 +11351,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:94c4041352badb046994dc461d7f5f1f918fb469683e138a6a3636318f3f60e6"
+    "digest": "sha256:6b271e3e2ea8eeceb4d983fa6f955890cc25f77ea79e987fe0a4dc8067361079"
   }
 }

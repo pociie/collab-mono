@@ -73,8 +73,10 @@ only for exhaustive lookup. Candidate plans and history stay opt-in.
 
 ## Safety And Privacy Boundary
 
-`artifacts/loop-architecture/evidence/**` and `artifacts/review/**` are
-deprecated read-only migration inputs, never default/current/new-output roots.
+`artifacts/loop-architecture/evidence/**` and `artifacts/review/**` are retired,
+absent compatibility roots, never default/current/new-output destinations.
+Their exact portable history and one-way relocation map are available through
+the [Phase 50 migration report](../../docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md).
 Tracked routes must not contain prompt bodies, transcripts, private reasoning,
 credentials, personal data, absolute local paths, or mutable runtime handles.
 

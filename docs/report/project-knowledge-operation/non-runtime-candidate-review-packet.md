@@ -5,8 +5,8 @@
 - Topic: `project-knowledge-operation`
 - Prepared: `2026-08-20`
 - Candidate state: `candidate-v3 content-addressed scoped working-tree subject; no commit`
-- Last reviewed subject manifest: `artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256`
-- Current review subject manifest: `artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.sha256`
+- Last reviewed subject manifest: `review-evidence/non-runtime-candidate-v2.sha256`
+- Current review subject manifest: `review-evidence/non-runtime-candidate-v3.sha256`
 - Manifest SHA-256: `bound by immutable non-runtime-candidate-v2.metadata.json outside the review subject`
 - Review state: `candidate-v1 revise; candidate-v2 revise; corrected candidate-v3 frozen; independent re-review pending`
 - Required lenses: `knowledge, privacy, architecture, publication/checker`

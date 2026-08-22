@@ -52,7 +52,7 @@ lifecycle, or admissibility equivalent.
 ## Sources And Provenance
 
 Local sources changed by candidate v2 bind the exact entry digest in
-`artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256`.
+`../../../docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.sha256`.
 The aggregate digest is recorded in the candidate metadata outside the review
 subject so the subject does not contain a circular self-attestation.
 Unchanged local sources bind the full base commit

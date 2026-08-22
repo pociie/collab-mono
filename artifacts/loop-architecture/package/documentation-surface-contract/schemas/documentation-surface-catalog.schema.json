@@ -144,7 +144,7 @@
     "code": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
     "artifactRef": {
       "type": "string",
-      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
+      "pattern": "^(?:artifacts|docs/report)/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
     },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "codes": {

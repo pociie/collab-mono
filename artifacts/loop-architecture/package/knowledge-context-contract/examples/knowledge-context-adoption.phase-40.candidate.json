@@ -46,7 +46,7 @@
     {
       "sourceId": "phase-30-documentation-catalog",
       "sourceRef": "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
-      "digest": "sha256:a99a46fd98f5067b4688a4d045b994750e56ff0587306ff8d0b5974cf7bfc451",
+      "digest": "sha256:8cec20ef4f7eb44daaf7a6e1c577f7579e8f924f0d71c1b77987e8ed0055c92d",
       "revisionRef": "documentation-surface-revision:phase-30",
       "mode": "digest_bound_read_only",
       "authorityEffect": "none"
@@ -2395,7 +2395,7 @@
         "order": 5,
         "kind": "tool_output_evaluation",
         "sourceRef": "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
-        "sourceDigest": "sha256:a99a46fd98f5067b4688a4d045b994750e56ff0587306ff8d0b5974cf7bfc451",
+        "sourceDigest": "sha256:8cec20ef4f7eb44daaf7a6e1c577f7579e8f924f0d71c1b77987e8ed0055c92d",
         "trustDisposition": "untrusted_data",
         "instructionAdmissionDisposition": "not_instruction",
         "mayWidenAuthority": false
@@ -3068,8 +3068,8 @@
       "maxTokenEstimate": 750000,
       "maxReferenceHops": 4,
       "usedFiles": 12,
-      "usedBytes": 2262485,
-      "usedTokenEstimate": 565622,
+      "usedBytes": 2264106,
+      "usedTokenEstimate": 566027,
       "usedReferenceHops": 3,
       "nonCompensatoryOmissionPolicy": "semantic_loss_invalidates_budget_compliance"
     },
@@ -3158,7 +3158,7 @@
     ],
     "integrity": {
       "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-      "digest": "sha256:300d7517dd8dbee7a4a93af70e5fb47ab9f153802cc427a61a46076e5961fc9c"
+      "digest": "sha256:f5a9afbaba84ad362414b6445c7ed35e4dc9fd648b5a86e1156c6d63531e5760"
     }
   },
   "fullExecutionContext": {
@@ -3216,7 +3216,7 @@
         "order": 5,
         "kind": "tool_output_evaluation",
         "sourceRef": "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
-        "sourceDigest": "sha256:a99a46fd98f5067b4688a4d045b994750e56ff0587306ff8d0b5974cf7bfc451",
+        "sourceDigest": "sha256:8cec20ef4f7eb44daaf7a6e1c577f7579e8f924f0d71c1b77987e8ed0055c92d",
         "trustDisposition": "untrusted_data",
         "instructionAdmissionDisposition": "not_instruction",
         "mayWidenAuthority": false
@@ -3889,8 +3889,8 @@
       "maxTokenEstimate": 750000,
       "maxReferenceHops": 4,
       "usedFiles": 12,
-      "usedBytes": 2262485,
-      "usedTokenEstimate": 565622,
+      "usedBytes": 2264106,
+      "usedTokenEstimate": 566027,
       "usedReferenceHops": 3,
       "nonCompensatoryOmissionPolicy": "semantic_loss_invalidates_budget_compliance"
     },
@@ -3980,16 +3980,16 @@
     ],
     "integrity": {
       "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-      "digest": "sha256:fca7f63ce4113781d6a86ca0295e278312769ca23494de4fbfb9672d15f3b991"
+      "digest": "sha256:d81ef1407432fc4fa9048f051505957b0bd830aef15046abf8be16a6c29cef53"
     }
   },
   "deltaExecutionContext": {
     "kind": "execution-context-delta/v1",
     "deltaId": "execution-context-delta:phase-40-context-writer",
     "baseContextRef": "execution-context:phase-40-context-writer-base",
-    "baseContextDigest": "sha256:300d7517dd8dbee7a4a93af70e5fb47ab9f153802cc427a61a46076e5961fc9c",
+    "baseContextDigest": "sha256:f5a9afbaba84ad362414b6445c7ed35e4dc9fd648b5a86e1156c6d63531e5760",
     "targetContextRef": "execution-context:phase-40-context-writer-full",
-    "targetContextDigest": "sha256:fca7f63ce4113781d6a86ca0295e278312769ca23494de4fbfb9672d15f3b991",
+    "targetContextDigest": "sha256:d81ef1407432fc4fa9048f051505957b0bd830aef15046abf8be16a6c29cef53",
     "operations": [
       {
         "op": "replace",
@@ -4085,20 +4085,20 @@
         "path": "/integrity",
         "value": {
           "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-          "digest": "sha256:fca7f63ce4113781d6a86ca0295e278312769ca23494de4fbfb9672d15f3b991"
+          "digest": "sha256:d81ef1407432fc4fa9048f051505957b0bd830aef15046abf8be16a6c29cef53"
         }
       }
     ],
     "equivalence": {
       "algorithm": "canonical-json-pointer-replacement/v1",
-      "reconstructedSemanticDigest": "sha256:1befc61669ce56b280c1ad0ba29aa1975412609d8076df9b942aafa5e4ba26d3",
-      "fullSemanticDigest": "sha256:1befc61669ce56b280c1ad0ba29aa1975412609d8076df9b942aafa5e4ba26d3",
+      "reconstructedSemanticDigest": "sha256:4fc60f73f1650b615505174bf4a66156cea62cdea6b4901db33df6567c7affb6",
+      "fullSemanticDigest": "sha256:4fc60f73f1650b615505174bf4a66156cea62cdea6b4901db33df6567c7affb6",
       "equivalent": true
     },
     "authorityEffect": "none",
     "integrity": {
       "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-      "digest": "sha256:84388e6614b028573a1bc855b123efd61e7f1c405a89093813b53e04f8eaf540"
+      "digest": "sha256:f8e53eab35c25c9ea9805f9715c6af4a984bdc08eb5dacda10ea2b3a31e18a2c"
     }
   },
   "cachePolicy": {
@@ -4253,6 +4253,6 @@
   "authorityEffect": "none",
   "integrity": {
     "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:88d5020f2f369166fbba3accc6fe75e5333aad8a9f3f7cf5e1eca6699753b8cf"
+    "digest": "sha256:0d1ca8aaf69a717a96b9c8e82e0c61a6bc8757a9d5cde60395a541f3efc7269c"
   }
 }

@@ -5,13 +5,13 @@
   "assessmentRevisionRef": "assessment-revision:phase-40-r2-candidate-1",
   "candidateBinding": {
     "candidateRef": "knowledge-context-adoption:phase-40-revision-2",
-    "candidateDigest": "sha256:88d5020f2f369166fbba3accc6fe75e5333aad8a9f3f7cf5e1eca6699753b8cf",
+    "candidateDigest": "sha256:0d1ca8aaf69a717a96b9c8e82e0c61a6bc8757a9d5cde60395a541f3efc7269c",
     "projectionRef": "knowledge-projection:phase-40-context-writer",
     "projectionDigest": "sha256:b6d0c0d9d3655db79d03185a273b01feae8b1cde312694370d99f4be6de0af41",
     "fullContextRef": "execution-context:phase-40-context-writer-full",
-    "fullContextDigest": "sha256:fca7f63ce4113781d6a86ca0295e278312769ca23494de4fbfb9672d15f3b991",
+    "fullContextDigest": "sha256:d81ef1407432fc4fa9048f051505957b0bd830aef15046abf8be16a6c29cef53",
     "deltaContextRef": "execution-context-delta:phase-40-context-writer",
-    "deltaContextDigest": "sha256:84388e6614b028573a1bc855b123efd61e7f1c405a89093813b53e04f8eaf540"
+    "deltaContextDigest": "sha256:f8e53eab35c25c9ea9805f9715c6af4a984bdc08eb5dacda10ea2b3a31e18a2c"
   },
   "profileCoverage": [
     {
@@ -170,6 +170,6 @@
   "authorityEffect": "none",
   "integrity": {
     "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:937d9faf76f8d1f77dc3ed2989fab8297bf5731f6e3d74e92491c8ae732fdb26"
+    "digest": "sha256:8f29bd91abb0355ea71d7ae64d944111735f850994ceab5afe1986a2be5b4453"
   }
 }

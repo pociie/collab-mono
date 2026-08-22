@@ -17,8 +17,8 @@ function seal(record) {
   return record;
 }
 
-function buildAssessment() {
-  const candidate = buildCandidate();
+function buildAssessment(options = {}) {
+  const candidate = buildCandidate(options);
   const results = evaluateCorpus(candidate, buildFixtureCorpus());
   const writer = candidate.profileCatalog.find(profile => profile.profileId === PROFILE_IDS.writer);
   return seal({

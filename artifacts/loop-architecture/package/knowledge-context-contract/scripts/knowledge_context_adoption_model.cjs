@@ -103,6 +103,16 @@ function readJson(relativePath) {
   return JSON.parse(read(relativePath).toString('utf8'));
 }
 
+function sourceReader(sourceOverrides = {}) {
+  return relativePath => {
+    if (Object.prototype.hasOwnProperty.call(sourceOverrides, relativePath)) {
+      const value = sourceOverrides[relativePath];
+      return Buffer.isBuffer(value) ? value : Buffer.from(value);
+    }
+    return read(relativePath);
+  };
+}
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -122,11 +132,11 @@ function seal(record) {
   return record;
 }
 
-function sourceBinding(sourceId, sourceRef, revisionRef) {
+function sourceBinding(sourceId, sourceRef, revisionRef, readSource = read) {
   return {
     sourceId,
     sourceRef,
-    digest: sha(read(sourceRef)),
+    digest: sha(readSource(sourceRef)),
     revisionRef,
     mode: 'digest_bound_read_only',
     authorityEffect: 'none',
@@ -488,7 +498,7 @@ function makeReceipt(stage, contextRevisionRef) {
   };
 }
 
-function buildInstructionLayers(projection) {
+function buildInstructionLayers(projection, readSource = read) {
   const bindings = [
     [
       'platform_framework_authority',
@@ -522,7 +532,7 @@ function buildInstructionLayers(projection) {
         sourceRef === PROJECTION_ID
           ? projection.integrity.digest
           : PATHS[Object.keys(PATHS).find(key => PATHS[key] === sourceRef)]
-            ? sha(read(sourceRef))
+            ? sha(readSource(sourceRef))
             : sha(sourceRef),
       trustDisposition,
       instructionAdmissionDisposition,
@@ -553,8 +563,8 @@ function applyDelta(base, delta) {
   return output;
 }
 
-function buildContexts(projection, writer, sourceBindings) {
-  const layer = buildInstructionLayers(projection);
+function buildContexts(projection, writer, sourceBindings, readSource = read) {
+  const layer = buildInstructionLayers(projection, readSource);
   const findingRefs = projection.contractClosure.map(item => item.findingRef);
   const contentRefs = [
     projection.projectionId,
@@ -565,7 +575,7 @@ function buildContexts(projection, writer, sourceBindings) {
     'cache-policy:phase-40-context-profile',
   ];
   const sourceBytes = sourceBindings.reduce(
-    (sum, item) => sum + read(item.sourceRef).byteLength,
+    (sum, item) => sum + readSource(item.sourceRef).byteLength,
     0,
   );
   const common = {
@@ -580,7 +590,7 @@ function buildContexts(projection, writer, sourceBindings) {
     reusableArtifacts: projection.reusableArtifacts,
     instructionAdmission: {
       contractRef: 'contract:instruction-execution-admission/v1',
-      contractDigest: sha(read(PATHS.admissionSchema)),
+      contractDigest: sha(readSource(PATHS.admissionSchema)),
       adoptionDisposition: 'bound',
       runtimeDecision: 'typed_unavailable_runtime_private_not_claimed',
       currentTruthCacheDisposition:
@@ -706,10 +716,14 @@ function buildCachePolicy(projection, writer) {
   };
 }
 
-function buildCandidate() {
-  const phase05 = readJson(PATHS.phase05);
-  const phase10 = readJson(PATHS.phase10);
-  const phase20 = readJson(PATHS.phase20);
+function buildCandidate(options = {}) {
+  const readSource = sourceReader(options.sourceOverrides);
+  const readJsonSource = relativePath => JSON.parse(readSource(relativePath).toString('utf8'));
+  const bindSource = (sourceId, sourceRef, revisionRef) =>
+    sourceBinding(sourceId, sourceRef, revisionRef, readSource);
+  const phase05 = readJsonSource(PATHS.phase05);
+  const phase10 = readJsonSource(PATHS.phase10);
+  const phase20 = readJsonSource(PATHS.phase20);
   const domains = phase05.domains.map(domain => domain.domainId).sort();
   const findings = phase20.findings.slice().sort((a, b) => a.findingId.localeCompare(b.findingId));
   const closure = buildContractClosure(findings);
@@ -720,65 +734,57 @@ function buildCandidate() {
   );
   const writer = profiles[0];
   const sources = [
-    sourceBinding('phase-40-plan', PATHS.phase40, 'plan-revision:phase-40-r2'),
-    sourceBinding(
-      'phase-05-semantic-ir',
-      PATHS.phase05,
-      `semantic-ir-revision:${phase05.irRevision}`,
-    ),
-    sourceBinding(
+    bindSource('phase-40-plan', PATHS.phase40, 'plan-revision:phase-40-r2'),
+    bindSource('phase-05-semantic-ir', PATHS.phase05, `semantic-ir-revision:${phase05.irRevision}`),
+    bindSource(
       'phase-10-responsibility-catalog',
       PATHS.phase10,
       `semantic-responsibility-revision:${phase10.catalogRevision}`,
     ),
-    sourceBinding(
+    bindSource(
       'phase-20-operation-lifecycle',
       PATHS.phase20,
       `operation-lifecycle-revision:${phase20.candidateRevision}`,
     ),
-    sourceBinding(
+    bindSource(
       'phase-30-documentation-catalog',
       PATHS.phase30,
       'documentation-surface-revision:phase-30',
     ),
-    sourceBinding(
+    bindSource(
       'ai-execution-routing-policy',
       PATHS.routing,
       'routing-policy-revision:current-at-base',
     ),
-    sourceBinding(
+    bindSource(
       'prompt-design-quality-knowledge',
       PATHS.promptKnowledge,
       'knowledge-revision:current-at-base',
     ),
-    sourceBinding(
-      'prompt-contract-v1',
-      PATHS.promptSchema,
-      'prompt-contract-revision:v1-read-only',
-    ),
-    sourceBinding(
+    bindSource('prompt-contract-v1', PATHS.promptSchema, 'prompt-contract-revision:v1-read-only'),
+    bindSource(
       'instruction-admission-contract',
       PATHS.admissionSchema,
       'instruction-admission-revision:v1',
     ),
-    sourceBinding(
+    bindSource(
       'knowledge-context-adoption-contract',
       PATHS.adoptionSchema,
       'knowledge-context-adoption-contract-revision:v1',
     ),
-    sourceBinding(
+    bindSource(
       'knowledge-context-adoption-assessment-contract',
       PATHS.assessmentSchema,
       'knowledge-context-adoption-assessment-contract-revision:v1',
     ),
-    sourceBinding(
+    bindSource(
       'reasoning-evidence-policy',
       PATHS.reasoning,
       'reasoning-retention-revision:activation-off',
     ),
   ];
   const projection = buildProjection(writer, closure, findings, phase10.semanticRules);
-  const contexts = buildContexts(projection, writer, sources);
+  const contexts = buildContexts(projection, writer, sources, readSource);
   const candidate = {
     kind: 'knowledge-context-adoption/v1',
     schemaVersion: 1,
@@ -812,7 +818,7 @@ function buildCandidate() {
       runtimeAdoptionClaimed: false,
       binding: {
         contractRevisionRef: 'contract-revision:knowledge-context-adoption-v1',
-        contractDigest: sha(read(PATHS.adoptionSchema)),
+        contractDigest: sha(readSource(PATHS.adoptionSchema)),
         contextRevisionRef: contexts.full.contextRevisionRef,
         modelRevision: {
           status: 'unavailable',
@@ -897,6 +903,7 @@ module.exports = {
   digestRecord,
   read,
   readJson,
+  sourceReader,
   replacePointer,
   seal,
   semanticContextDigest,

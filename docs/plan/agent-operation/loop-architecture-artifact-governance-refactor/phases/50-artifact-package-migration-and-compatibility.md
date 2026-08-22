@@ -3,7 +3,7 @@
 - Phase ID: `phase-50-artifact-package-migration-and-compatibility`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `4`
 - Predecessor phase: `phase-40-knowledge-context-and-prompt-contract-binding`
 - Successor phase: `phase-55-engineering-operation-binding-and-tool-qualification`
 - Authority effect: `none`
@@ -20,6 +20,54 @@ The accepted domain/context-map, rule, responsibility, order, lifecycle,
 documentation, context, and prompt contracts form one compatible candidate
 set; all affected semantic-domain, package and consumer owners and active-plan
 overlaps are resolved.
+
+### Revision 3 Replan Decision And Entry Amendment
+
+The explicit `approve_replan` resolution for
+`hitl:phase-50-r2-integrity-metadata-contract` admits one bounded revision-3
+attempt with fingerprint
+`sha256:d52b14782f88eb3dc64cbf9fe7e27de2f60bd9ab98dba98e960241f66ec080e1`.
+The attempt may make `sha256` and
+`sorted-json-without-integrity-digest/v1` immutable integrity-contract
+constants for the candidate and measurement receipt, constrain their schemas,
+make the independent checker reject every other value before digest
+validation, and add fully resealed adversarial coverage for both fields.
+
+The retry budget is one writer and one author-separated validator. Any
+revision-3 rejection exhausts this budget and returns Phase 50 to HITL; it does
+not permit an equivalent correction attempt. The eight relocation pairs,
+stable public IDs, inventory/adoption/family/composition/requirement semantics,
+storage budgets, deprecated-root behavior, unavailable measurements, Phase 55,
+integration, delivery, and runtime activation remain outside this amendment.
+This durable decision records no mutable execution state.
+
+### Revision 4 Replan Decision And Entry Amendment
+
+The explicit `@judangs:bootstrap-domain-steward approve_replan` resolution for
+`hitl:phase-50-r3-knowledge-projection-reconciliation` admits one bounded
+revision-4 attempt with fingerprint
+`sha256:5c1055f849db31a46bc303d7be0036502af83350563701d953d44b2a1989db15`.
+The attempt may refresh the Phase 40 knowledge-context source binding,
+candidate integrity, full and delta Execution Contexts, bound assessment, and
+their dependent Phase 50 candidate, measurement receipt, and plan bindings
+after the `P-APM-007` documentation-catalog addition. It may also add one
+deterministic regression test proving the stale catalog projection is
+invalidated and the refreshed candidate and assessment remain equivalent and
+valid.
+
+Revision 3's accepted immutable integrity-metadata contract remains unchanged:
+candidate and receipt integrity use only `sha256` with
+`sorted-json-without-integrity-digest/v1`, their schemas retain those exact
+constants, and the independent checker continues to select its own digest and
+canonicalization implementation. The eight relocation pairs, stable IDs,
+inventory, adoption, family, composition, requirement, storage, unavailable,
+and deprecated-root facts remain semantically unchanged. Phase 55,
+integration, delivery, runtime activation, and external effects remain outside
+this amendment.
+
+The retry budget is one revision-4 writer and one author-separated validator.
+Any revision-4 rejection returns Phase 50 to HITL and permits no equivalent
+correction attempt. This durable approval records no mutable execution state.
 
 ## Owned Scope
 
@@ -155,9 +203,13 @@ package-scoped type checks for generated consumers.
 
 ## Retry And Replan
 
-One correction is permitted per package fingerprint after evidence changes.
-Repeated incompatibility, owner ambiguity, or public-ID conflict stops that
-package slice without blocking truthful progress on independent packages.
+Revision 4 has exactly one writer attempt and one author-separated validation
+attempt under the approved fingerprint above, with no automatic correction.
+Any rejection returns the phase to HITL. The exhausted revision-3 attempt is
+preserved as history and grants no revision-4 retry. Outside this bounded
+amendment, one correction is permitted per package fingerprint after evidence
+changes; repeated incompatibility, owner ambiguity, or public-ID conflict stops
+that package slice without blocking truthful progress on independent packages.
 
 ## External Blocker Policy
 
