@@ -1,0 +1,411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.dev/schemas/engineering-operation-binding.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "phase",
+    "sources",
+    "domainContracts",
+    "applicationPorts",
+    "adapterTranslations",
+    "operationBindings",
+    "runtimeEnvelopeBoundary",
+    "antiCorruptionRules",
+    "modeBindings",
+    "stateReconciliation",
+    "conformance",
+    "requirementDispositions",
+    "checkerExecutionModel",
+    "phase60Readiness",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "engineering-operation-binding/v1" },
+    "phase": {
+      "type": "object",
+      "required": ["id", "revision", "baseCommit", "baseTree", "selectedMode", "candidateState"],
+      "properties": {
+        "id": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
+        "revision": { "const": 2 },
+        "baseCommit": { "$ref": "#/$defs/sha" },
+        "baseTree": { "$ref": "#/$defs/sha" },
+        "selectedMode": { "const": "orchestration" },
+        "candidateState": { "const": "report_only_candidate" }
+      },
+      "additionalProperties": false
+    },
+    "sources": { "type": "array", "minItems": 12, "items": { "$ref": "#/$defs/source" } },
+    "domainContracts": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/domainContract" }
+    },
+    "applicationPorts": {
+      "type": "array",
+      "minItems": 6,
+      "items": { "$ref": "#/$defs/applicationPort" }
+    },
+    "adapterTranslations": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/adapterTranslation" }
+    },
+    "operationBindings": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/operationBinding" }
+    },
+    "runtimeEnvelopeBoundary": { "$ref": "#/$defs/runtimeEnvelope" },
+    "antiCorruptionRules": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/antiCorruptionRule" }
+    },
+    "modeBindings": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/modeBinding" }
+    },
+    "stateReconciliation": { "$ref": "#/$defs/stateReconciliation" },
+    "conformance": { "type": "array", "minItems": 6, "items": { "$ref": "#/$defs/conformance" } },
+    "requirementDispositions": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "checkerExecutionModel": { "$ref": "#/$defs/checkerModelRef" },
+    "phase60Readiness": { "$ref": "#/$defs/phase60Ref" },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "portableRef": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "pattern": "(^/|term_|ctx_|task_|run_|BEGIN |prompt|transcript)" }
+    },
+    "source": {
+      "type": "object",
+      "required": ["ref", "digest", "role", "sourceClass"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "role": { "type": "string", "minLength": 1 },
+        "sourceClass": { "enum": ["repository", "sanitized_external_evidence"] }
+      },
+      "additionalProperties": false
+    },
+    "domainContract": {
+      "type": "object",
+      "required": ["id", "ownerRef", "invariant", "providerNeutral"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^domain-contract:" },
+        "ownerRef": { "$ref": "#/$defs/portableRef" },
+        "invariant": { "type": "string", "minLength": 20 },
+        "providerNeutral": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "applicationPort": {
+      "type": "object",
+      "required": [
+        "id",
+        "domainContractId",
+        "ownerRef",
+        "capability",
+        "inputContract",
+        "outputContract",
+        "failureContract"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^application-port:" },
+        "domainContractId": { "type": "string", "pattern": "^domain-contract:" },
+        "ownerRef": { "$ref": "#/$defs/portableRef" },
+        "capability": { "type": "string", "minLength": 1 },
+        "inputContract": { "type": "string", "minLength": 1 },
+        "outputContract": { "type": "string", "minLength": 1 },
+        "failureContract": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "required", "status", "evidenceRefs", "limitation"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "status": { "enum": ["verified", "failed", "unknown", "not_applicable"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/portableRef" } },
+        "limitation": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "adapterTranslation": {
+      "type": "object",
+      "required": [
+        "id",
+        "providerFamily",
+        "applicationPortIds",
+        "implementationRef",
+        "translationOwnerRef",
+        "providerRevision",
+        "providerVocabulary",
+        "targetPolicy",
+        "fallback",
+        "decision",
+        "stages",
+        "authorityEffect"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^adapter:" },
+        "providerFamily": { "enum": ["git", "orca", "validation", "model", "github"] },
+        "applicationPortIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^application-port:" }
+        },
+        "implementationRef": { "$ref": "#/$defs/portableRef" },
+        "translationOwnerRef": { "$ref": "#/$defs/portableRef" },
+        "providerRevision": { "type": "string", "minLength": 1 },
+        "providerVocabulary": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "targetPolicy": { "type": "string", "minLength": 10 },
+        "fallback": { "enum": ["fail_closed", "report_only", "typed_no_op"] },
+        "decision": {
+          "enum": ["qualified", "qualified_with_limitations", "incomplete", "unavailable"]
+        },
+        "stages": { "type": "array", "minItems": 8, "items": { "$ref": "#/$defs/stage" } },
+        "authorityEffect": { "const": "none" }
+      },
+      "additionalProperties": false
+    },
+    "modeBinding": {
+      "type": "object",
+      "required": [
+        "mode",
+        "disposition",
+        "applicationPortIds",
+        "adapterIds",
+        "ownerContractRef",
+        "limitation"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "disposition": { "enum": ["bound", "not_applicable", "unavailable"] },
+        "applicationPortIds": { "type": "array", "items": { "type": "string" } },
+        "adapterIds": { "type": "array", "items": { "type": "string" } },
+        "ownerContractRef": { "$ref": "#/$defs/portableRef" },
+        "limitation": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "operationBinding": {
+      "type": "object",
+      "required": [
+        "id",
+        "eventClass",
+        "deliveryScope",
+        "recipientPolicy",
+        "adapterIds",
+        "effectClass",
+        "exactTargetRequired",
+        "providerReread",
+        "foreignRecipientDisposition",
+        "fallback",
+        "authorityEffect"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^operation-binding:" },
+        "eventClass": {
+          "enum": [
+            "ambient_observation",
+            "targeted_instruction",
+            "lifecycle_signal",
+            "source_effect"
+          ]
+        },
+        "deliveryScope": { "enum": ["worktree_observers", "single_recipient"] },
+        "recipientPolicy": { "type": "string", "minLength": 10 },
+        "adapterIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^adapter:" }
+        },
+        "effectClass": { "enum": ["none", "local_source_mutation"] },
+        "exactTargetRequired": { "type": "boolean" },
+        "providerReread": { "enum": ["required", "not_applicable"] },
+        "foreignRecipientDisposition": { "const": "ignore_and_preserve_assignment" },
+        "fallback": { "enum": ["fail_closed", "report_only", "typed_no_op"] },
+        "authorityEffect": { "const": "none" }
+      },
+      "additionalProperties": false
+    },
+    "runtimeEnvelope": {
+      "type": "object",
+      "required": [
+        "storageClass",
+        "allowedContent",
+        "prohibitedPortableContent",
+        "retainedInTrackedCandidate"
+      ],
+      "properties": {
+        "storageClass": { "const": "runtime_private" },
+        "allowedContent": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+        "prohibitedPortableContent": {
+          "type": "array",
+          "minItems": 7,
+          "items": { "type": "string" }
+        },
+        "retainedInTrackedCandidate": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "antiCorruptionRule": {
+      "type": "object",
+      "required": ["id", "providerObservation", "normalizedMeaning", "forbiddenInference"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^anti-corruption:" },
+        "providerObservation": { "type": "string", "minLength": 1 },
+        "normalizedMeaning": { "type": "string", "minLength": 10 },
+        "forbiddenInference": { "type": "string", "minLength": 10 }
+      },
+      "additionalProperties": false
+    },
+    "axis": {
+      "type": "object",
+      "required": ["id", "ownerRef", "observedState", "freshness", "evidenceRefs"],
+      "properties": {
+        "id": {
+          "enum": [
+            "worktree",
+            "git",
+            "contribution",
+            "assignment",
+            "session",
+            "orca_workspace",
+            "terminal_process",
+            "effect",
+            "validation",
+            "settlement",
+            "workspace_memory"
+          ]
+        },
+        "ownerRef": { "$ref": "#/$defs/portableRef" },
+        "observedState": { "type": "string", "minLength": 1 },
+        "freshness": { "enum": ["current", "stale", "unknown", "not_applicable"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/portableRef" } }
+      },
+      "additionalProperties": false
+    },
+    "join": {
+      "type": "object",
+      "required": ["from", "to", "status", "evidenceRefs", "nextOwnerAction"],
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "status": { "enum": ["exact", "divergent", "unavailable", "not_applicable"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/portableRef" } },
+        "nextOwnerAction": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "stateReconciliation": {
+      "type": "object",
+      "required": ["projectionId", "axes", "joins", "deterministicOrder", "mutationAllowed"],
+      "properties": {
+        "projectionId": { "const": "phase-55-state-axis-reconciliation" },
+        "axes": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "items": { "$ref": "#/$defs/axis" }
+        },
+        "joins": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/join" } },
+        "deterministicOrder": { "const": "axis-id-then-join-tuple/v1" },
+        "mutationAllowed": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "conformance": {
+      "type": "object",
+      "required": ["level", "status", "evidenceRefs", "authorityEffect"],
+      "properties": {
+        "level": {
+          "enum": [
+            "declared",
+            "delivered",
+            "structurally_checked",
+            "runtime_observed",
+            "effect_enforced",
+            "outcome_accepted"
+          ]
+        },
+        "status": { "enum": ["verified", "unavailable", "not_applicable"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/portableRef" } },
+        "authorityEffect": { "const": "none" }
+      },
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "status", "evidenceRefs", "phase60Boundary"],
+      "properties": {
+        "id": { "enum": ["P-EWO-006", "P-EWO-007", "P-EWO-010", "P-EWO-011", "P-EWO-012"] },
+        "status": {
+          "enum": ["candidate_complete", "candidate_complete_with_unavailable_runtime_evidence"]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/portableRef" }
+        },
+        "phase60Boundary": { "type": "string", "minLength": 20 }
+      },
+      "additionalProperties": false
+    },
+    "checkerModelRef": {
+      "type": "object",
+      "required": ["ref", "digest", "decision"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "decision": { "const": "qualified_report_only" }
+      },
+      "additionalProperties": false
+    },
+    "phase60Ref": {
+      "type": "object",
+      "required": ["ref", "digest", "decision"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "decision": { "const": "ready_with_limitations" }
+      },
+      "additionalProperties": false
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

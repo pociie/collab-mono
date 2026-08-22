@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.dev/schemas/checker-execution-model.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "catalogRef",
+    "catalogDigest",
+    "inventory",
+    "reuse",
+    "dag",
+    "boundedParallelism",
+    "cache",
+    "equivalence",
+    "measurement",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "checker-execution-model/v1" },
+    "catalogRef": { "type": "string", "pattern": "^artifacts/" },
+    "catalogDigest": { "$ref": "#/$defs/digest" },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["immutable", "sourceCount", "entries", "digest"],
+      "properties": {
+        "immutable": { "const": true },
+        "sourceCount": { "type": "integer", "minimum": 1 },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "contentDigest", "bytes", "semanticDomains", "checkerIds"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^artifacts/" },
+              "contentDigest": { "$ref": "#/$defs/digest" },
+              "bytes": { "type": "integer", "minimum": 1 },
+              "semanticDomains": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "checkerIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^checker:" }
+              }
+            }
+          }
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "reuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contentReadPerPath",
+        "parsePerContentDigest",
+        "hashUtility",
+        "validatorCompilePerSchemaDigest",
+        "ajvStandalone"
+      ],
+      "properties": {
+        "contentReadPerPath": { "const": 1 },
+        "parsePerContentDigest": { "const": 1 },
+        "hashUtility": { "const": "sha256-sorted-json/v1" },
+        "validatorCompilePerSchemaDigest": { "const": 1 },
+        "ajvStandalone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "limitation"],
+          "properties": {
+            "status": { "enum": ["evaluated", "unavailable"] },
+            "limitation": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "dag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changedPathToDomainToChecker",
+        "semanticDomainRoutes",
+        "nodes",
+        "edges",
+        "acyclic",
+        "deterministicOrder"
+      ],
+      "properties": {
+        "changedPathToDomainToChecker": { "const": true },
+        "semanticDomainRoutes": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["semanticDomain", "checkerIds"],
+            "properties": {
+              "semanticDomain": { "type": "string" },
+              "checkerIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^checker:" }
+              }
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "type": "string", "pattern": "^checker:" }
+        },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+        "acyclic": { "const": true },
+        "deterministicOrder": { "type": "array", "minItems": 4, "items": { "type": "string" } }
+      }
+    },
+    "boundedParallelism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximumWorkers", "readOnlyOnly", "conflictRule", "findingOrder"],
+      "properties": {
+        "maximumWorkers": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "readOnlyOnly": { "const": true },
+        "conflictRule": { "type": "string" },
+        "findingOrder": { "type": "string" }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keyDimensions", "exclusions", "staleOrMissingForcesExecution"],
+      "properties": {
+        "keyDimensions": { "type": "array", "minItems": 5, "items": { "type": "string" } },
+        "exclusions": { "type": "array", "minItems": 7, "items": { "type": "string" } },
+        "staleOrMissingForcesExecution": { "const": true }
+      }
+    },
+    "equivalence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fullCheckerIds",
+        "changeScopedCheckerIds",
+        "normalizedFindingDigest",
+        "exitCode",
+        "equivalent"
+      ],
+      "properties": {
+        "fullCheckerIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "changeScopedCheckerIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "normalizedFindingDigest": { "$ref": "#/$defs/digest" },
+        "exitCode": { "const": 0 },
+        "equivalent": { "const": true }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimeReceiptRequired",
+        "supportedConditions",
+        "metrics",
+        "deterministicSourceEmbedsTiming"
+      ],
+      "properties": {
+        "runtimeReceiptRequired": { "const": true },
+        "supportedConditions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "enum": ["cold", "warm"] }
+        },
+        "metrics": { "type": "array", "minItems": 8, "items": { "type": "string" } },
+        "deterministicSourceEmbedsTiming": { "const": false }
+      }
+    },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

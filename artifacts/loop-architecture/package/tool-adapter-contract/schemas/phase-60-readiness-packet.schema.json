@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.dev/schemas/phase-60-readiness-packet.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "predecessor",
+    "contractBindings",
+    "adapterDispositions",
+    "supportedPaths",
+    "degradedPaths",
+    "unavailablePaths",
+    "rollback",
+    "observabilityRequirements",
+    "unresolvedOwnerDecisions",
+    "measurement",
+    "limitations",
+    "decision",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "phase-60-readiness-packet/v1" },
+    "predecessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phaseId",
+        "phaseRevision",
+        "candidateRef",
+        "candidateIdentity",
+        "exactCommitBinding"
+      ],
+      "properties": {
+        "phaseId": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
+        "phaseRevision": { "const": 2 },
+        "candidateRef": { "$ref": "#/$defs/portableRef" },
+        "candidateIdentity": { "type": "string", "minLength": 1 },
+        "exactCommitBinding": { "const": "run_local_post_commit_receipt_required" }
+      }
+    },
+    "contractBindings": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "digest", "role"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/portableRef" },
+          "digest": { "$ref": "#/$defs/digest" },
+          "role": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "adapterDispositions": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["adapterId", "disposition"],
+        "properties": {
+          "adapterId": { "type": "string", "pattern": "^adapter:" },
+          "disposition": {
+            "enum": ["qualified", "qualified_with_limitations", "incomplete", "unavailable"]
+          }
+        }
+      }
+    },
+    "supportedPaths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "degradedPaths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "unavailablePaths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerRef", "action", "externalCompensationRequired"],
+      "properties": {
+        "ownerRef": { "$ref": "#/$defs/portableRef" },
+        "action": { "type": "string", "minLength": 20 },
+        "externalCompensationRequired": { "const": false }
+      }
+    },
+    "observabilityRequirements": { "type": "array", "minItems": 4, "items": { "type": "string" } },
+    "unresolvedOwnerDecisions": { "type": "array", "minItems": 4, "items": { "type": "string" } },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceModelRef",
+        "sourceModelDigest",
+        "runLocalReceiptRequired",
+        "acceptedConditions"
+      ],
+      "properties": {
+        "sourceModelRef": { "$ref": "#/$defs/portableRef" },
+        "sourceModelDigest": { "$ref": "#/$defs/digest" },
+        "runLocalReceiptRequired": { "const": true },
+        "acceptedConditions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "enum": ["cold", "warm"] }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "type": "string", "minLength": 10 }
+    },
+    "decision": { "const": "ready_with_limitations" },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "portableRef": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "pattern": "(^/|term_|ctx_|task_|run_)" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

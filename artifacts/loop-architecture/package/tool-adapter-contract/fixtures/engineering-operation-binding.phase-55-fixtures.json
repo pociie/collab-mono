@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "engineering-operation-binding-fixture-corpus/v1",
+  "cases": [
+    {
+      "id": "positive-phase-55-candidate",
+      "mutation": "none",
+      "expectedFinding": null
+    },
+    {
+      "id": "anti-corruption-provider-status-cannot-accept",
+      "mutation": "provider_status_rewrites_acceptance",
+      "expectedFinding": "conformance_overclaimed"
+    },
+    {
+      "id": "wrong-target-branch-head",
+      "mutation": "wrong_target",
+      "expectedFinding": "effect_target_or_readback_missing"
+    },
+    {
+      "id": "stale-source-evidence",
+      "mutation": "stale_source",
+      "expectedFinding": "source_digest_stale"
+    },
+    {
+      "id": "failed-readback-cannot-qualify",
+      "mutation": "failed_readback",
+      "expectedFinding": "qualification_overclaimed"
+    },
+    {
+      "id": "ambiguous-selector",
+      "mutation": "ambiguous_selector",
+      "expectedFinding": "ambiguous_selector"
+    },
+    {
+      "id": "foreign-recipient-preserves-assignment",
+      "mutation": "foreign_recipient_actionable",
+      "expectedFinding": "foreign_recipient_not_ignored"
+    },
+    {
+      "id": "fallback-cannot-widen-to-shell",
+      "mutation": "fallback_widens",
+      "expectedFinding": "fallback_widened"
+    },
+    {
+      "id": "workspace-card-cannot-rewrite-git",
+      "mutation": "state_axis_collapsed",
+      "expectedFinding": "state_axis_inventory_mismatch"
+    }
+  ],
+  "authorityEffect": "none"
+}

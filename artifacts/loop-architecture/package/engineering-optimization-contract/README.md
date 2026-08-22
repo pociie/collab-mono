@@ -19,15 +19,23 @@ engineering-optimization-contract/
   fixtures/artifact-governance-finding-delta-fixtures.json
   schemas/engineering-optimization.schema.json
   schemas/artifact-governance-baseline.schema.json
+  schemas/checker-execution-model.schema.json
   examples/engineering-optimization.example.json
   examples/artifact-governance-baseline.example.json
+  examples/checker-execution-model.phase-55.example.json
+  vocabularies/checker-execution-source-catalog.json
   scripts/check_engineering_optimization.cjs
   scripts/check_artifact_governance_baseline.cjs
   scripts/collect_artifact_governance_baseline.cjs
   scripts/measure_artifact_governance_checks.cjs
+  scripts/shared_checker_execution_model.cjs
+  scripts/generate_checker_execution_model.cjs
+  scripts/check_checker_execution_model.cjs
+  scripts/measure_checker_execution_model.cjs
   scripts/check_deprecated_artifact_roots.cjs
   scripts/test_check_engineering_optimization.cjs
   scripts/test_artifact_governance_baseline.cjs
+  scripts/test_checker_execution_model.cjs
   scripts/test_deprecated_artifact_roots.cjs
   vocabularies/deprecated-artifact-root-baseline.json
 ```
@@ -135,6 +143,15 @@ node artifacts/loop-architecture/package/engineering-optimization-contract/scrip
   --input .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.json \
   --output .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-00/artifact-governance-baseline.measured.json \
   --condition both --repetitions 2 --include-repository-fitness --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs --check
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_checker_execution_model.cjs --pretty
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_checker_execution_model.cjs
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/measure_checker_execution_model.cjs \
+  --output .collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/checker-execution-measurement.json
 ```
 
 ## Artifact-Governance Baseline
@@ -245,6 +262,25 @@ adapter, and it does not close terminals, mutate worktrees, read workspace-
 memory content, accept a phase or invent a target threshold. Provider and
 lifecycle observations enter only through sanitized refs and aggregate counts
 after their own operation contract is applied.
+
+## Shared Checker Execution Model
+
+`checker-execution-model/v1` is the report-only Phase 55 projection for
+reusing one immutable source inventory, one content parse per digest, one
+validator compilation per schema digest, and one canonical hash utility across
+independent governance checks. Its catalog maps changed paths to semantic
+domains and then to an acyclic checker DAG. The executor applies bounded
+parallelism only to read-only nodes with disjoint output roots, sorts normalized
+findings deterministically, and equality-checks full and change-scoped results.
+
+Cache keys bind tool/runtime, schema, source, config and owner-rule digests.
+Installed capability, current authority, effect outcome, acknowledgement,
+readback, worktree ownership and settlement are explicit exclusions and force
+fresh owner observation. A runtime measurement receipt records cold and warm
+wall/CPU/RSS plus parse/hash/validator counts outside the deterministic source
+candidate. Ajv standalone generation remains an optional evaluation and is
+reported unavailable when no direct project-owned Ajv runtime surface exists;
+the model never relies on a transitive dependency.
 
 The deprecated-root baseline preserves the accepted v1 frozen inventory and its
 exact source digests while v2 records the completed one-way relocation. Its
