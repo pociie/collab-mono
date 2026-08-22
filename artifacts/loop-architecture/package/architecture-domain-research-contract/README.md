@@ -262,13 +262,34 @@ source, rule, domain, contract, edge, consumer, and trigger identity.
 ## Optimization Accounting
 
 The candidate records exact observed—not budgeted—measurements for the Phase 00
-baseline and its own pretty-serialized form: bytes, physical lines, recursive
+baseline and its final repository-formatted form: tracked bytes, physical lines, recursive
 object properties, recursive array items, derived index rows/refs/bytes,
 derivable-copy counts, lookup hops, exhaustive fan-out distribution,
 selectivity checks, shifted storage-to-derivation cost, and checker/schema
 maintenance deltas. The checker recomputes every value from the current files;
 changing a recorded number without changing the measured source produces
 `optimization_measurement_drift`.
+
+Candidate generation uses the repository formatting wrapper, then repeats
+format, physical measurement, internal digesting, and regeneration until the
+formatted bytes reach a fixed point. The generator writes those final bytes
+once. Regeneration must equal the tracked file byte-for-byte, and a second
+repository-format pass must be a no-op. `--print-candidate-binding` prints the
+full raw file digest, canonical internal digest, tracked byte and physical-line
+counts, baseline deltas, population/disposition/deferment digests, and compact
+index-projection digest from the same final bytes.
+
+Phase 05 Revision 4 is an object-validation parity correction, not a new
+semantic model revision. The candidate therefore retains semantic IR, phase,
+domain-model, and context-map revision `2`, while its existing fifth
+`digest_only_read_only` external evidence binding points to the authoritative
+Revision-4 executing transition at
+`sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53`.
+The current fixed point is 291,782 tracked bytes and 8,217 physical lines
+(baseline deltas +87,145 bytes and +1,826 lines), with raw digest
+`sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf`
+and internal digest
+`sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1`.
 
 High-cardinality index rows remain available through `--print-indexes`. The
 candidate does not store them. Its compact projection must match the same
@@ -340,6 +361,10 @@ node artifacts/loop-architecture/package/architecture-domain-research-contract/s
 
 node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
   --pretty \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json
+
+node artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs \
+  --pretty --print-candidate-binding \
   artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json
 
 # Optional read-only cross-root readback; repeat once per declared evidence ID.

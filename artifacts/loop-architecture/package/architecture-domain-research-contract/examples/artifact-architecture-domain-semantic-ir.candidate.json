@@ -71,15 +71,7 @@
       "workflow_loop_and_dynamic_composition",
       "worktree_source_control_and_delivery"
     ],
-    "artifactRoles": [
-      "core",
-      "generated_view",
-      "hook",
-      "package",
-      "registry",
-      "schema",
-      "script"
-    ],
+    "artifactRoles": ["core", "generated_view", "hook", "package", "registry", "schema", "script"],
     "productBoundaryRefs": [
       "feature-agent-runtime",
       "feature-conversation",
@@ -141,17 +133,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-agent_responsibility_and_instruction_quality"
-      ]
+      "defermentRefs": ["deferment:domain-agent_responsibility_and_instruction_quality"]
     },
     {
       "domainId": "architecture_language_and_boundaries",
@@ -175,17 +163,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-architecture_language_and_boundaries"
-      ]
+      "defermentRefs": ["deferment:domain-architecture_language_and_boundaries"]
     },
     {
       "domainId": "artifact_memory_privacy_and_retention",
@@ -209,17 +193,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-artifact_memory_privacy_and_retention"
-      ]
+      "defermentRefs": ["deferment:domain-artifact_memory_privacy_and_retention"]
     },
     {
       "domainId": "authority_admission_and_assurance",
@@ -243,17 +223,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-authority_admission_and_assurance"
-      ]
+      "defermentRefs": ["deferment:domain-authority_admission_and_assurance"]
     },
     {
       "domainId": "execution_handoff_synthesis_and_review",
@@ -277,17 +253,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-execution_handoff_synthesis_and_review"
-      ]
+      "defermentRefs": ["deferment:domain-execution_handoff_synthesis_and_review"]
     },
     {
       "domainId": "knowledge_context_and_evidence",
@@ -311,17 +283,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-knowledge_context_and_evidence"
-      ]
+      "defermentRefs": ["deferment:domain-knowledge_context_and_evidence"]
     },
     {
       "domainId": "observability_feedback_and_improvement",
@@ -345,17 +313,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-observability_feedback_and_improvement"
-      ]
+      "defermentRefs": ["deferment:domain-observability_feedback_and_improvement"]
     },
     {
       "domainId": "quality_gates_evaluation_and_promotion",
@@ -379,17 +343,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-quality_gates_evaluation_and_promotion"
-      ]
+      "defermentRefs": ["deferment:domain-quality_gates_evaluation_and_promotion"]
     },
     {
       "domainId": "routing_and_pattern_selection",
@@ -413,17 +373,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-routing_and_pattern_selection"
-      ]
+      "defermentRefs": ["deferment:domain-routing_and_pattern_selection"]
     },
     {
       "domainId": "runtime_capability_tools_and_environment",
@@ -447,17 +403,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-runtime_capability_tools_and_environment"
-      ]
+      "defermentRefs": ["deferment:domain-runtime_capability_tools_and_environment"]
     },
     {
       "domainId": "runtime_state_lifecycle_and_recovery",
@@ -481,17 +433,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-runtime_state_lifecycle_and_recovery"
-      ]
+      "defermentRefs": ["deferment:domain-runtime_state_lifecycle_and_recovery"]
     },
     {
       "domainId": "work_coordination_and_phase_control",
@@ -515,17 +463,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-work_coordination_and_phase_control"
-      ]
+      "defermentRefs": ["deferment:domain-work_coordination_and_phase_control"]
     },
     {
       "domainId": "workflow_loop_and_dynamic_composition",
@@ -549,17 +493,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-workflow_loop_and_dynamic_composition"
-      ]
+      "defermentRefs": ["deferment:domain-workflow_loop_and_dynamic_composition"]
     },
     {
       "domainId": "worktree_source_control_and_delivery",
@@ -583,17 +523,13 @@
       "sourceRefs": [
         "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
       ],
-      "limitations": [
-        "limitation:domain-details-deferred"
-      ],
+      "limitations": ["limitation:domain-details-deferred"],
       "qualificationDisposition": "proposed",
       "evidenceRefs": [
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase05-first-stage-authorization"
       ],
-      "defermentRefs": [
-        "deferment:domain-worktree_source_control_and_delivery"
-      ]
+      "defermentRefs": ["deferment:domain-worktree_source_control_and_delivery"]
     }
   ],
   "contracts": [],
@@ -622,9 +558,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:maintainability"
@@ -634,9 +568,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_check_engineering_optimization.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-011272a1f5d49bf3"
-      ]
+      "defermentRefs": ["deferment:rule-011272a1f5d49bf3"]
     },
     {
       "ruleId": "material-rule:01a6a451609de16f",
@@ -662,9 +594,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.supervisor/v1"
@@ -674,9 +604,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-01a6a451609de16f"
-      ]
+      "defermentRefs": ["deferment:rule-01a6a451609de16f"]
     },
     {
       "ruleId": "material-rule:040049f90fa00086",
@@ -702,9 +630,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "follow_up.source_completion_settlement"
@@ -714,9 +640,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-040049f90fa00086"
-      ]
+      "defermentRefs": ["deferment:rule-040049f90fa00086"]
     },
     {
       "ruleId": "material-rule:08672f7af4d5ad6f",
@@ -742,9 +666,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "generator_validator"
@@ -754,9 +676,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-08672f7af4d5ad6f"
-      ]
+      "defermentRefs": ["deferment:rule-08672f7af4d5ad6f"]
     },
     {
       "ruleId": "material-rule:08e90cb5a7baa6c6",
@@ -782,9 +702,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "workflow_pattern_execution"
@@ -794,9 +712,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-08e90cb5a7baa6c6"
-      ]
+      "defermentRefs": ["deferment:rule-08e90cb5a7baa6c6"]
     },
     {
       "ruleId": "material-rule:0ae544bb59d03855",
@@ -822,9 +738,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "documentation_roles"
@@ -834,9 +748,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-0ae544bb59d03855"
-      ]
+      "defermentRefs": ["deferment:rule-0ae544bb59d03855"]
     },
     {
       "ruleId": "material-rule:0b0e218157c37641",
@@ -862,9 +774,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "hierarchical_delegation"
@@ -874,9 +784,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-0b0e218157c37641"
-      ]
+      "defermentRefs": ["deferment:rule-0b0e218157c37641"]
     },
     {
       "ruleId": "material-rule:0ce985573cadba1e",
@@ -902,9 +810,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "contractId",
         "value": "engineering-rubric-assessor.prompt-contract/v1"
@@ -914,9 +820,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-0ce985573cadba1e"
-      ]
+      "defermentRefs": ["deferment:rule-0ce985573cadba1e"]
     },
     {
       "ruleId": "material-rule:118d5fea5ef67d21",
@@ -942,9 +846,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "follow_up.validation_feasibility"
@@ -954,9 +856,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-118d5fea5ef67d21"
-      ]
+      "defermentRefs": ["deferment:rule-118d5fea5ef67d21"]
     },
     {
       "ruleId": "material-rule:1411aa30541604c0",
@@ -982,9 +882,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "loop_package_lifecycle"
@@ -994,9 +892,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-1411aa30541604c0"
-      ]
+      "defermentRefs": ["deferment:rule-1411aa30541604c0"]
     },
     {
       "ruleId": "material-rule:17a804a5feed0158",
@@ -1022,9 +918,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-lifecycle-hardening"
@@ -1034,9 +928,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-release-rejected-after-stop-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-17a804a5feed0158"
-      ]
+      "defermentRefs": ["deferment:rule-17a804a5feed0158"]
     },
     {
       "ruleId": "material-rule:18c40d769fac4162",
@@ -1062,9 +954,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-001"
@@ -1074,9 +964,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-18c40d769fac4162"
-      ]
+      "defermentRefs": ["deferment:rule-18c40d769fac4162"]
     },
     {
       "ruleId": "material-rule:18e083559d1edc15",
@@ -1102,9 +990,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "fan_out_fan_in"
@@ -1114,9 +1000,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-18e083559d1edc15"
-      ]
+      "defermentRefs": ["deferment:rule-18e083559d1edc15"]
     },
     {
       "ruleId": "material-rule:1974eac2aa6eb26d",
@@ -1142,9 +1026,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "harness-loop-phase-lifecycle-hardening"
@@ -1154,9 +1036,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-rollback-policy-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-1974eac2aa6eb26d"
-      ]
+      "defermentRefs": ["deferment:rule-1974eac2aa6eb26d"]
     },
     {
       "ruleId": "material-rule:19c8c34f2220fae0",
@@ -1182,9 +1062,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "supervisor"
@@ -1194,9 +1072,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-19c8c34f2220fae0"
-      ]
+      "defermentRefs": ["deferment:rule-19c8c34f2220fae0"]
     },
     {
       "ruleId": "material-rule:1dd8fdf1ededca86",
@@ -1222,9 +1098,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.pipeline/v1"
@@ -1234,9 +1108,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-1dd8fdf1ededca86"
-      ]
+      "defermentRefs": ["deferment:rule-1dd8fdf1ededca86"]
     },
     {
       "ruleId": "material-rule:1df95cc283a6e222",
@@ -1262,9 +1134,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "pipeline"
@@ -1274,9 +1144,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-1df95cc283a6e222"
-      ]
+      "defermentRefs": ["deferment:rule-1df95cc283a6e222"]
     },
     {
       "ruleId": "material-rule:254ef03e238fb722",
@@ -1302,9 +1170,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.fan_out_fan_in/v1"
@@ -1314,9 +1180,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-254ef03e238fb722"
-      ]
+      "defermentRefs": ["deferment:rule-254ef03e238fb722"]
     },
     {
       "ruleId": "material-rule:26450f0f5a284fbc",
@@ -1342,9 +1206,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "loop_package_lifecycle"
@@ -1354,9 +1216,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-26450f0f5a284fbc"
-      ]
+      "defermentRefs": ["deferment:rule-26450f0f5a284fbc"]
     },
     {
       "ruleId": "material-rule:28e2b0f5b2d5affb",
@@ -1382,9 +1242,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -1394,9 +1252,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-28e2b0f5b2d5affb"
-      ]
+      "defermentRefs": ["deferment:rule-28e2b0f5b2d5affb"]
     },
     {
       "ruleId": "material-rule:2a7269b2db64e9ec",
@@ -1422,9 +1278,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-current"
@@ -1434,9 +1288,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-stale-retention-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2a7269b2db64e9ec"
-      ]
+      "defermentRefs": ["deferment:rule-2a7269b2db64e9ec"]
     },
     {
       "ruleId": "material-rule:2a80fcd42a0886f7",
@@ -1462,9 +1314,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-current"
@@ -1474,9 +1324,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-unknown-release-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2a80fcd42a0886f7"
-      ]
+      "defermentRefs": ["deferment:rule-2a80fcd42a0886f7"]
     },
     {
       "ruleId": "material-rule:2aa8fdb669c0edfd",
@@ -1502,9 +1350,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:delivery-speed"
@@ -1514,9 +1360,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2aa8fdb669c0edfd"
-      ]
+      "defermentRefs": ["deferment:rule-2aa8fdb669c0edfd"]
     },
     {
       "ruleId": "material-rule:2ad97e83fae21a35",
@@ -1542,9 +1386,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "requirementId",
         "value": "requirement:domain-vocabulary"
@@ -1554,9 +1396,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-context-assessment-contract/examples/knowledge-context-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2ad97e83fae21a35"
-      ]
+      "defermentRefs": ["deferment:rule-2ad97e83fae21a35"]
     },
     {
       "ruleId": "material-rule:2c85fd4a16912f60",
@@ -1582,9 +1422,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "pattern_observation"
@@ -1594,9 +1432,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2c85fd4a16912f60"
-      ]
+      "defermentRefs": ["deferment:rule-2c85fd4a16912f60"]
     },
     {
       "ruleId": "material-rule:2e40b1f9625d9bd9",
@@ -1622,9 +1458,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "agent-runtime-preparation"
@@ -1634,9 +1468,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/module-phase-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-2e40b1f9625d9bd9"
-      ]
+      "defermentRefs": ["deferment:rule-2e40b1f9625d9bd9"]
     },
     {
       "ruleId": "material-rule:31d435cd2fffeec2",
@@ -1661,9 +1493,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "findingId",
         "value": "schema_catalog_principle_cardinality_mismatch"
@@ -1673,9 +1503,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/check_operation_modeling_framework_contract.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-31d435cd2fffeec2"
-      ]
+      "defermentRefs": ["deferment:rule-31d435cd2fffeec2"]
     },
     {
       "ruleId": "material-rule:325e7d2383ad0fff",
@@ -1701,9 +1529,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "expert_pool"
@@ -1713,9 +1539,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-325e7d2383ad0fff"
-      ]
+      "defermentRefs": ["deferment:rule-325e7d2383ad0fff"]
     },
     {
       "ruleId": "material-rule:32c4b6bcdcfbaf26",
@@ -1741,9 +1565,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "generator_validator"
@@ -1753,9 +1575,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-32c4b6bcdcfbaf26"
-      ]
+      "defermentRefs": ["deferment:rule-32c4b6bcdcfbaf26"]
     },
     {
       "ruleId": "material-rule:340cfa618659323d",
@@ -1781,9 +1601,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "workflow_pattern_selection"
@@ -1793,9 +1611,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-340cfa618659323d"
-      ]
+      "defermentRefs": ["deferment:rule-340cfa618659323d"]
     },
     {
       "ruleId": "material-rule:34eaadedbeda08f3",
@@ -1821,9 +1637,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -1833,9 +1647,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-34eaadedbeda08f3"
-      ]
+      "defermentRefs": ["deferment:rule-34eaadedbeda08f3"]
     },
     {
       "ruleId": "material-rule:36d989fc74860983",
@@ -1861,9 +1673,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "topology-contract-convergence"
@@ -1873,9 +1683,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operational-observability-contract/examples/workflow-pattern-observation.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-36d989fc74860983"
-      ]
+      "defermentRefs": ["deferment:rule-36d989fc74860983"]
     },
     {
       "ruleId": "material-rule:373d98d0ff5a9cf1",
@@ -1901,9 +1709,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:maintainability"
@@ -1913,9 +1719,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-373d98d0ff5a9cf1"
-      ]
+      "defermentRefs": ["deferment:rule-373d98d0ff5a9cf1"]
     },
     {
       "ruleId": "material-rule:37e39c241c9d980c",
@@ -1941,9 +1745,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:safety"
@@ -1953,9 +1755,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-37e39c241c9d980c"
-      ]
+      "defermentRefs": ["deferment:rule-37e39c241c9d980c"]
     },
     {
       "ruleId": "material-rule:3a1a7f444f286825",
@@ -1981,9 +1781,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-previous"
@@ -1993,9 +1791,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-mixed-phase-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-3a1a7f444f286825"
-      ]
+      "defermentRefs": ["deferment:rule-3a1a7f444f286825"]
     },
     {
       "ruleId": "material-rule:401e5e46ed5165f9",
@@ -2021,9 +1817,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-current"
@@ -2033,9 +1827,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-unknown-release-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-401e5e46ed5165f9"
-      ]
+      "defermentRefs": ["deferment:rule-401e5e46ed5165f9"]
     },
     {
       "ruleId": "material-rule:40a251d080720320",
@@ -2061,9 +1853,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "expert_pool"
@@ -2073,9 +1863,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-40a251d080720320"
-      ]
+      "defermentRefs": ["deferment:rule-40a251d080720320"]
     },
     {
       "ruleId": "material-rule:40d75e472931a9c7",
@@ -2101,9 +1889,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "follow_up.changed_owned_gap"
@@ -2113,9 +1899,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-40d75e472931a9c7"
-      ]
+      "defermentRefs": ["deferment:rule-40d75e472931a9c7"]
     },
     {
       "ruleId": "material-rule:41282051cb947111",
@@ -2141,9 +1925,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "follow_up.authority_privacy_semantics"
@@ -2153,9 +1935,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-41282051cb947111"
-      ]
+      "defermentRefs": ["deferment:rule-41282051cb947111"]
     },
     {
       "ruleId": "material-rule:43bfca786a83c5e2",
@@ -2181,9 +1961,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "harness-loop-phase-lifecycle-hardening"
@@ -2193,9 +1971,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-transition-decision-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-43bfca786a83c5e2"
-      ]
+      "defermentRefs": ["deferment:rule-43bfca786a83c5e2"]
     },
     {
       "ruleId": "material-rule:4afba79466078efa",
@@ -2221,9 +1997,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "skill-binding-improvement"
@@ -2233,9 +2007,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/improvement-routing-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-4afba79466078efa"
-      ]
+      "defermentRefs": ["deferment:rule-4afba79466078efa"]
     },
     {
       "ruleId": "material-rule:4ca1c2a8fd8772e2",
@@ -2261,9 +2033,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "pipeline"
@@ -2273,9 +2043,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-4ca1c2a8fd8772e2"
-      ]
+      "defermentRefs": ["deferment:rule-4ca1c2a8fd8772e2"]
     },
     {
       "ruleId": "material-rule:4ca85a58d95a9e9c",
@@ -2301,9 +2069,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "requirementId",
         "value": "requirement:domain-vocabulary"
@@ -2313,9 +2079,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-context-assessment-contract/examples/knowledge-context-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-4ca85a58d95a9e9c"
-      ]
+      "defermentRefs": ["deferment:rule-4ca85a58d95a9e9c"]
     },
     {
       "ruleId": "material-rule:4f8de1435607136e",
@@ -2341,9 +2105,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "loop-package-observation-hardening"
@@ -2353,9 +2115,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/improvement-routing-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-4f8de1435607136e"
-      ]
+      "defermentRefs": ["deferment:rule-4f8de1435607136e"]
     },
     {
       "ruleId": "material-rule:5136cd79d25cb724",
@@ -2381,9 +2141,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "follow_up.flow_observation"
@@ -2393,9 +2151,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-5136cd79d25cb724"
-      ]
+      "defermentRefs": ["deferment:rule-5136cd79d25cb724"]
     },
     {
       "ruleId": "material-rule:54e23f0a8b39bdd6",
@@ -2421,9 +2177,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "current_candidate_evidence"
@@ -2433,9 +2187,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-54e23f0a8b39bdd6"
-      ]
+      "defermentRefs": ["deferment:rule-54e23f0a8b39bdd6"]
     },
     {
       "ruleId": "material-rule:55378a6a4365627f",
@@ -2461,9 +2213,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "contractId",
         "value": "example.dynamic-agent.prompt-quality"
@@ -2473,9 +2223,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/prompt-engineering-contract/examples/prompt-engineering-contract.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-55378a6a4365627f"
-      ]
+      "defermentRefs": ["deferment:rule-55378a6a4365627f"]
     },
     {
       "ruleId": "material-rule:55f0e06f2224f4c8",
@@ -2501,9 +2249,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "fan_out_fan_in"
@@ -2513,9 +2259,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-55f0e06f2224f4c8"
-      ]
+      "defermentRefs": ["deferment:rule-55f0e06f2224f4c8"]
     },
     {
       "ruleId": "material-rule:5646fb38aab8017a",
@@ -2541,9 +2285,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "admission:owner-document"
@@ -2553,9 +2295,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-5646fb38aab8017a"
-      ]
+      "defermentRefs": ["deferment:rule-5646fb38aab8017a"]
     },
     {
       "ruleId": "material-rule:5735a957ddc4b816",
@@ -2581,9 +2321,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "pipeline"
@@ -2593,9 +2331,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-5735a957ddc4b816"
-      ]
+      "defermentRefs": ["deferment:rule-5735a957ddc4b816"]
     },
     {
       "ruleId": "material-rule:5937c4243ef3b094",
@@ -2621,9 +2357,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -2633,9 +2367,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_schemas.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-5937c4243ef3b094"
-      ]
+      "defermentRefs": ["deferment:rule-5937c4243ef3b094"]
     },
     {
       "ruleId": "material-rule:59601d49499bbdf1",
@@ -2661,9 +2393,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "artifact_discovery"
@@ -2673,9 +2403,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-59601d49499bbdf1"
-      ]
+      "defermentRefs": ["deferment:rule-59601d49499bbdf1"]
     },
     {
       "ruleId": "material-rule:5cd48d13f636f022",
@@ -2701,9 +2429,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "admission:owner-document"
@@ -2713,9 +2439,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/scripts/collect_artifact_governance_baseline.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-5cd48d13f636f022"
-      ]
+      "defermentRefs": ["deferment:rule-5cd48d13f636f022"]
     },
     {
       "ruleId": "material-rule:5d4dc687855d4089",
@@ -2741,9 +2465,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-lifecycle-hardening"
@@ -2753,9 +2475,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-release-rejected-after-stop-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-5d4dc687855d4089"
-      ]
+      "defermentRefs": ["deferment:rule-5d4dc687855d4089"]
     },
     {
       "ruleId": "material-rule:60a2c14aa7148a58",
@@ -2781,9 +2501,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:maintainability"
@@ -2793,9 +2511,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-60a2c14aa7148a58"
-      ]
+      "defermentRefs": ["deferment:rule-60a2c14aa7148a58"]
     },
     {
       "ruleId": "material-rule:6259a11a45144291",
@@ -2821,9 +2537,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:delivery-speed"
@@ -2833,9 +2547,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-6259a11a45144291"
-      ]
+      "defermentRefs": ["deferment:rule-6259a11a45144291"]
     },
     {
       "ruleId": "material-rule:6651df77668a31ef",
@@ -2861,9 +2573,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "workflow_pattern_selection"
@@ -2873,9 +2583,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-6651df77668a31ef"
-      ]
+      "defermentRefs": ["deferment:rule-6651df77668a31ef"]
     },
     {
       "ruleId": "material-rule:67d82d70b3feea01",
@@ -2901,9 +2609,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "conversation-route-contract"
@@ -2913,9 +2619,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/module-phase-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-67d82d70b3feea01"
-      ]
+      "defermentRefs": ["deferment:rule-67d82d70b3feea01"]
     },
     {
       "ruleId": "material-rule:68779bf728a30b15",
@@ -2941,9 +2645,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "generator_validator"
@@ -2953,9 +2655,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-68779bf728a30b15"
-      ]
+      "defermentRefs": ["deferment:rule-68779bf728a30b15"]
     },
     {
       "ruleId": "material-rule:68ac1a56ebf68da1",
@@ -2981,9 +2681,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -2993,9 +2691,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-68ac1a56ebf68da1"
-      ]
+      "defermentRefs": ["deferment:rule-68ac1a56ebf68da1"]
     },
     {
       "ruleId": "material-rule:6c5d78aee76481b6",
@@ -3021,9 +2717,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "hierarchical_delegation"
@@ -3033,9 +2727,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-6c5d78aee76481b6"
-      ]
+      "defermentRefs": ["deferment:rule-6c5d78aee76481b6"]
     },
     {
       "ruleId": "material-rule:6db2f790bc40fed8",
@@ -3061,9 +2753,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.hierarchical_delegation/v1"
@@ -3073,9 +2763,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-6db2f790bc40fed8"
-      ]
+      "defermentRefs": ["deferment:rule-6db2f790bc40fed8"]
     },
     {
       "ruleId": "material-rule:6f49770665f7c57f",
@@ -3101,9 +2789,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "settlement_policy"
@@ -3113,9 +2799,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-6f49770665f7c57f"
-      ]
+      "defermentRefs": ["deferment:rule-6f49770665f7c57f"]
     },
     {
       "ruleId": "material-rule:78fc1b5033014fd0",
@@ -3141,9 +2825,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-current"
@@ -3153,9 +2835,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-mixed-phase-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-78fc1b5033014fd0"
-      ]
+      "defermentRefs": ["deferment:rule-78fc1b5033014fd0"]
     },
     {
       "ruleId": "material-rule:7d4f3b9c58b53b6c",
@@ -3181,9 +2861,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:safety"
@@ -3193,9 +2871,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-7d4f3b9c58b53b6c"
-      ]
+      "defermentRefs": ["deferment:rule-7d4f3b9c58b53b6c"]
     },
     {
       "ruleId": "material-rule:8768e90a75091dc9",
@@ -3221,9 +2897,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "workflow_pattern_execution"
@@ -3233,9 +2907,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-8768e90a75091dc9"
-      ]
+      "defermentRefs": ["deferment:rule-8768e90a75091dc9"]
     },
     {
       "ruleId": "material-rule:87ddd413dda5e9c0",
@@ -3261,9 +2933,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "supervisor"
@@ -3273,9 +2943,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/artifact-governance-baseline-source.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-87ddd413dda5e9c0"
-      ]
+      "defermentRefs": ["deferment:rule-87ddd413dda5e9c0"]
     },
     {
       "ruleId": "material-rule:8aafdd1648d08ebb",
@@ -3301,9 +2969,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-004"
@@ -3313,9 +2979,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-8aafdd1648d08ebb"
-      ]
+      "defermentRefs": ["deferment:rule-8aafdd1648d08ebb"]
     },
     {
       "ruleId": "material-rule:8ad3f32497a89154",
@@ -3341,9 +3005,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "fan_out_fan_in"
@@ -3353,9 +3015,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-research-packet.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-8ad3f32497a89154"
-      ]
+      "defermentRefs": ["deferment:rule-8ad3f32497a89154"]
     },
     {
       "ruleId": "material-rule:8b7b90abd56a3b0e",
@@ -3381,9 +3041,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "current_candidate_evidence"
@@ -3393,9 +3051,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-8b7b90abd56a3b0e"
-      ]
+      "defermentRefs": ["deferment:rule-8b7b90abd56a3b0e"]
     },
     {
       "ruleId": "material-rule:8e46e65f09d592bb",
@@ -3421,9 +3077,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "personal-harness-configuration-resolution"
@@ -3433,9 +3087,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/personal-harness-configuration-resolution-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-8e46e65f09d592bb"
-      ]
+      "defermentRefs": ["deferment:rule-8e46e65f09d592bb"]
     },
     {
       "ruleId": "material-rule:9758f688c6ac89f1",
@@ -3461,9 +3113,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:maintainability"
@@ -3473,9 +3123,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-9758f688c6ac89f1"
-      ]
+      "defermentRefs": ["deferment:rule-9758f688c6ac89f1"]
     },
     {
       "ruleId": "material-rule:9819a0884bfcbe0f",
@@ -3501,9 +3149,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "authority_policy"
@@ -3513,9 +3159,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-9819a0884bfcbe0f"
-      ]
+      "defermentRefs": ["deferment:rule-9819a0884bfcbe0f"]
     },
     {
       "ruleId": "material-rule:989720312d8279a6",
@@ -3541,9 +3185,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -3553,9 +3195,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-989720312d8279a6"
-      ]
+      "defermentRefs": ["deferment:rule-989720312d8279a6"]
     },
     {
       "ruleId": "material-rule:9b6f4f6d1a6ee822",
@@ -3581,9 +3221,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-005"
@@ -3593,9 +3231,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-9b6f4f6d1a6ee822"
-      ]
+      "defermentRefs": ["deferment:rule-9b6f4f6d1a6ee822"]
     },
     {
       "ruleId": "material-rule:9e813bcf1666b12f",
@@ -3621,9 +3257,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.expert_pool/v1"
@@ -3633,9 +3267,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-9e813bcf1666b12f"
-      ]
+      "defermentRefs": ["deferment:rule-9e813bcf1666b12f"]
     },
     {
       "ruleId": "material-rule:a316b2d62af70d1e",
@@ -3661,9 +3293,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "supervisor"
@@ -3673,9 +3303,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a316b2d62af70d1e"
-      ]
+      "defermentRefs": ["deferment:rule-a316b2d62af70d1e"]
     },
     {
       "ruleId": "material-rule:a36e7922a09805bb",
@@ -3701,9 +3329,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-006"
@@ -3713,9 +3339,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a36e7922a09805bb"
-      ]
+      "defermentRefs": ["deferment:rule-a36e7922a09805bb"]
     },
     {
       "ruleId": "material-rule:a40238bcf73a967c",
@@ -3741,9 +3365,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "approval_policy"
@@ -3753,9 +3375,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a40238bcf73a967c"
-      ]
+      "defermentRefs": ["deferment:rule-a40238bcf73a967c"]
     },
     {
       "ruleId": "material-rule:a573ec68d2274771",
@@ -3781,9 +3401,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "six-mode-hitl-feedback-and-improvement-phase-40"
@@ -3793,9 +3411,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/vocabularies/phase-40-non-runtime-candidate-scope-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a573ec68d2274771"
-      ]
+      "defermentRefs": ["deferment:rule-a573ec68d2274771"]
     },
     {
       "ruleId": "material-rule:a6e20aa30c952e8d",
@@ -3821,9 +3437,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "six-mode-non-runtime-readiness-and-review-hardening"
@@ -3833,9 +3447,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/vocabularies/non-runtime-scope-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a6e20aa30c952e8d"
-      ]
+      "defermentRefs": ["deferment:rule-a6e20aa30c952e8d"]
     },
     {
       "ruleId": "material-rule:a81e455204ae5fc4",
@@ -3861,9 +3473,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-003"
@@ -3873,9 +3483,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a81e455204ae5fc4"
-      ]
+      "defermentRefs": ["deferment:rule-a81e455204ae5fc4"]
     },
     {
       "ruleId": "material-rule:a88ec7806cfc8327",
@@ -3901,9 +3509,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "evidence_freshness_policy"
@@ -3913,9 +3519,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-a88ec7806cfc8327"
-      ]
+      "defermentRefs": ["deferment:rule-a88ec7806cfc8327"]
     },
     {
       "ruleId": "material-rule:abca1b32eaac61ea",
@@ -3941,9 +3545,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "pipeline"
@@ -3953,9 +3555,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-abca1b32eaac61ea"
-      ]
+      "defermentRefs": ["deferment:rule-abca1b32eaac61ea"]
     },
     {
       "ruleId": "material-rule:ae0ee21043325021",
@@ -3981,9 +3581,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "expert_pool"
@@ -3993,9 +3591,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-ae0ee21043325021"
-      ]
+      "defermentRefs": ["deferment:rule-ae0ee21043325021"]
     },
     {
       "ruleId": "material-rule:ae1a2a729c666845",
@@ -4020,9 +3616,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "findingId",
         "value": "schema_catalog_language_ref_cardinality_mismatch"
@@ -4032,9 +3626,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/check_operation_modeling_framework_contract.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-ae1a2a729c666845"
-      ]
+      "defermentRefs": ["deferment:rule-ae1a2a729c666845"]
     },
     {
       "ruleId": "material-rule:c573c89551b8d189",
@@ -4060,9 +3652,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "fan_out_fan_in"
@@ -4072,9 +3662,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-c573c89551b8d189"
-      ]
+      "defermentRefs": ["deferment:rule-c573c89551b8d189"]
     },
     {
       "ruleId": "material-rule:c704fb44ba5faecb",
@@ -4100,9 +3688,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "generator_validator"
@@ -4112,9 +3698,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-c704fb44ba5faecb"
-      ]
+      "defermentRefs": ["deferment:rule-c704fb44ba5faecb"]
     },
     {
       "ruleId": "material-rule:c7a47ff53c5d0ae3",
@@ -4140,9 +3724,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "criterionId",
         "value": "criterion:delivery-speed"
@@ -4152,9 +3734,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/engineering-optimization.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-c7a47ff53c5d0ae3"
-      ]
+      "defermentRefs": ["deferment:rule-c7a47ff53c5d0ae3"]
     },
     {
       "ruleId": "material-rule:cb938c7c8e49bcd8",
@@ -4180,9 +3760,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "transient-lifecycle-hardening-rollback"
@@ -4192,9 +3770,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-rollback-policy-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-cb938c7c8e49bcd8"
-      ]
+      "defermentRefs": ["deferment:rule-cb938c7c8e49bcd8"]
     },
     {
       "ruleId": "material-rule:ce0d37deb7c2507f",
@@ -4220,9 +3796,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "accounting.generator_validator/v1"
@@ -4232,9 +3806,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-ce0d37deb7c2507f"
-      ]
+      "defermentRefs": ["deferment:rule-ce0d37deb7c2507f"]
     },
     {
       "ruleId": "material-rule:d1c0441453ccc469",
@@ -4260,9 +3832,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-0"
@@ -4272,9 +3842,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-d1c0441453ccc469"
-      ]
+      "defermentRefs": ["deferment:rule-d1c0441453ccc469"]
     },
     {
       "ruleId": "material-rule:d2519ffe7a2b41ff",
@@ -4300,9 +3868,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-current"
@@ -4312,9 +3878,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-mixed-phase-observation.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-d2519ffe7a2b41ff"
-      ]
+      "defermentRefs": ["deferment:rule-d2519ffe7a2b41ff"]
     },
     {
       "ruleId": "material-rule:d278a5ee2f41265b",
@@ -4340,9 +3904,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "project-harness-configuration-resolution"
@@ -4352,9 +3914,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/project-harness-configuration-resolution-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-d278a5ee2f41265b"
-      ]
+      "defermentRefs": ["deferment:rule-d278a5ee2f41265b"]
     },
     {
       "ruleId": "material-rule:d912995542932a68",
@@ -4380,9 +3940,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-007"
@@ -4392,9 +3950,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-d912995542932a68"
-      ]
+      "defermentRefs": ["deferment:rule-d912995542932a68"]
     },
     {
       "ruleId": "material-rule:d9cd2733f66f6734",
@@ -4420,9 +3976,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "pattern_observation"
@@ -4432,9 +3986,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-d9cd2733f66f6734"
-      ]
+      "defermentRefs": ["deferment:rule-d9cd2733f66f6734"]
     },
     {
       "ruleId": "material-rule:da32ae44c670b012",
@@ -4460,9 +4012,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "decisionId",
         "value": "follow-up-route:synthetic-pattern-gap"
@@ -4472,9 +4022,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/examples/six-mode-follow-up-loop-routing.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-da32ae44c670b012"
-      ]
+      "defermentRefs": ["deferment:rule-da32ae44c670b012"]
     },
     {
       "ruleId": "material-rule:db83a49e6204d8e5",
@@ -4500,9 +4048,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "phase_transition_policy"
@@ -4512,9 +4058,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-db83a49e6204d8e5"
-      ]
+      "defermentRefs": ["deferment:rule-db83a49e6204d8e5"]
     },
     {
       "ruleId": "material-rule:de80f2ab808b6649",
@@ -4540,9 +4084,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "supervisor"
@@ -4552,9 +4094,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-de80f2ab808b6649"
-      ]
+      "defermentRefs": ["deferment:rule-de80f2ab808b6649"]
     },
     {
       "ruleId": "material-rule:e15164b019efa999",
@@ -4580,9 +4120,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "hierarchical_delegation"
@@ -4592,9 +4130,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-e15164b019efa999"
-      ]
+      "defermentRefs": ["deferment:rule-e15164b019efa999"]
     },
     {
       "ruleId": "material-rule:e5f7dc72f2d8b2d9",
@@ -4620,9 +4156,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-0"
@@ -4632,9 +4166,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-e5f7dc72f2d8b2d9"
-      ]
+      "defermentRefs": ["deferment:rule-e5f7dc72f2d8b2d9"]
     },
     {
       "ruleId": "material-rule:eeb6c785176acac1",
@@ -4660,9 +4192,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "fan_out_fan_in"
@@ -4672,9 +4202,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-eeb6c785176acac1"
-      ]
+      "defermentRefs": ["deferment:rule-eeb6c785176acac1"]
     },
     {
       "ruleId": "material-rule:f0316cade3531779",
@@ -4700,9 +4228,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "policyId",
         "value": "policy:phase-runtime-evidence-retention/v1"
@@ -4712,9 +4238,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/phase-runtime-evidence-policy.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-f0316cade3531779"
-      ]
+      "defermentRefs": ["deferment:rule-f0316cade3531779"]
     },
     {
       "ruleId": "material-rule:f05d5c78787eb7ec",
@@ -4740,9 +4264,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "documentation_roles"
@@ -4752,9 +4274,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-f05d5c78787eb7ec"
-      ]
+      "defermentRefs": ["deferment:rule-f05d5c78787eb7ec"]
     },
     {
       "ruleId": "material-rule:f3b8ffa02b1e4f50",
@@ -4780,9 +4300,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-008"
@@ -4792,9 +4310,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-f3b8ffa02b1e4f50"
-      ]
+      "defermentRefs": ["deferment:rule-f3b8ffa02b1e4f50"]
     },
     {
       "ruleId": "material-rule:f53658ea701118ea",
@@ -4820,9 +4336,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-1"
@@ -4832,9 +4346,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_operation_schemas.cjs"
       ],
-      "defermentRefs": [
-        "deferment:rule-f53658ea701118ea"
-      ]
+      "defermentRefs": ["deferment:rule-f53658ea701118ea"]
     },
     {
       "ruleId": "material-rule:f54536fa05106de0",
@@ -4860,9 +4372,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "chat-gateway-prompt-run-phase-projection"
@@ -4872,9 +4382,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/module-phase-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-f54536fa05106de0"
-      ]
+      "defermentRefs": ["deferment:rule-f54536fa05106de0"]
     },
     {
       "ruleId": "material-rule:f59dabcdcfb32c00",
@@ -4900,9 +4408,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "hierarchical_delegation"
@@ -4912,9 +4418,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-f59dabcdcfb32c00"
-      ]
+      "defermentRefs": ["deferment:rule-f59dabcdcfb32c00"]
     },
     {
       "ruleId": "material-rule:fccf3f81188c0dc1",
@@ -4940,9 +4444,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "patternId",
         "value": "expert_pool"
@@ -4952,9 +4454,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-fccf3f81188c0dc1"
-      ]
+      "defermentRefs": ["deferment:rule-fccf3f81188c0dc1"]
     },
     {
       "ruleId": "material-rule:fe3768614c1257dc",
@@ -4980,9 +4480,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "phaseId",
         "value": "phase-lifecycle-model-change-review"
@@ -4992,9 +4490,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/harness-phase-contract/examples/improvement-routing-observation-mapping-example.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-fe3768614c1257dc"
-      ]
+      "defermentRefs": ["deferment:rule-fe3768614c1257dc"]
     },
     {
       "ruleId": "material-rule:ff071004eef7b054",
@@ -5020,9 +4516,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "responsibilityId",
         "value": "artifact_discovery"
@@ -5032,9 +4526,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-ff071004eef7b054"
-      ]
+      "defermentRefs": ["deferment:rule-ff071004eef7b054"]
     },
     {
       "ruleId": "material-rule:ff9c56c04c1cc5bd",
@@ -5060,9 +4552,7 @@
       },
       "consumerRefs": [],
       "conflictRefs": [],
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ],
+      "limitations": ["limitation:rule-facets-deferred"],
       "sourceSemanticIdentity": {
         "kind": "ruleId",
         "value": "KRG-002"
@@ -5072,9 +4562,7 @@
         "external-evidence:phase00-final-inventory",
         "artifact-evidence:artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"
       ],
-      "defermentRefs": [
-        "deferment:rule-ff9c56c04c1cc5bd"
-      ]
+      "defermentRefs": ["deferment:rule-ff9c56c04c1cc5bd"]
     }
   ],
   "contextMapEdges": [
@@ -5102,19 +4590,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-001"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-001"]
     },
     {
       "edgeRef": "edge-candidate:catalog-002",
@@ -5140,19 +4620,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-002"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-002"]
     },
     {
       "edgeRef": "edge-candidate:catalog-003",
@@ -5178,19 +4650,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-003"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-003"]
     },
     {
       "edgeRef": "edge-candidate:catalog-004",
@@ -5216,19 +4680,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-004"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-004"]
     },
     {
       "edgeRef": "edge-candidate:catalog-005",
@@ -5254,19 +4710,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-005"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-005"]
     },
     {
       "edgeRef": "edge-candidate:catalog-006",
@@ -5292,19 +4740,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-006"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-006"]
     },
     {
       "edgeRef": "edge-candidate:catalog-007",
@@ -5330,19 +4770,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-007"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-007"]
     },
     {
       "edgeRef": "edge-candidate:catalog-008",
@@ -5368,19 +4800,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-008"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-008"]
     },
     {
       "edgeRef": "edge-candidate:catalog-009",
@@ -5406,19 +4830,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-009"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-009"]
     },
     {
       "edgeRef": "edge-candidate:catalog-010",
@@ -5444,19 +4860,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-010"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-010"]
     },
     {
       "edgeRef": "edge-candidate:catalog-011",
@@ -5482,19 +4890,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-011"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-011"]
     },
     {
       "edgeRef": "edge-candidate:catalog-012",
@@ -5520,19 +4920,11 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-012"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-012"]
     },
     {
       "edgeRef": "edge-candidate:catalog-013",
@@ -5558,51 +4950,33 @@
         }
       },
       "ruleRefs": [],
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ],
-      "invalidationTriggerRefs": [
-        "change-trigger:catalog-edge-candidate"
-      ],
+      "limitations": ["limitation:edge-closure-deferred"],
+      "invalidationTriggerRefs": ["change-trigger:catalog-edge-candidate"],
       "qualificationDisposition": "proposed_deferred",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
-      "defermentRefs": [
-        "deferment:edge-catalog-013"
-      ]
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
+      "defermentRefs": ["deferment:edge-catalog-013"]
     }
   ],
   "coverageDimensions": {
     "file": {
       "status": "available",
-      "limitations": [
-        "limitation:phase-00-snapshot-only"
-      ]
+      "limitations": ["limitation:phase-00-snapshot-only"]
     },
     "rule": {
       "status": "pending",
-      "limitations": [
-        "limitation:rule-facets-deferred"
-      ]
+      "limitations": ["limitation:rule-facets-deferred"]
     },
     "relationship": {
       "status": "pending",
-      "limitations": [
-        "limitation:edge-closure-deferred"
-      ]
+      "limitations": ["limitation:edge-closure-deferred"]
     },
     "route": {
       "status": "unavailable",
-      "limitations": [
-        "limitation:route-readiness-not-inferred"
-      ]
+      "limitations": ["limitation:route-readiness-not-inferred"]
     },
     "runtime": {
       "status": "unavailable",
-      "limitations": [
-        "limitation:runtime-consumers-unprobed"
-      ]
+      "limitations": ["limitation:runtime-consumers-unprobed"]
     }
   },
   "conflicts": [],
@@ -5620,7 +4994,7 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:53b78afe0354451f439b5d9dbfd25b45a1f6e7cb6a1da800880e56fa4a29b590"
+    "digest": "sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1"
   },
   "limitationDefinitions": [
     {
@@ -5693,7 +5067,7 @@
       {
         "evidenceRef": "external-evidence:phase05-executing-transition",
         "revision": "phase-transition-record/v2",
-        "digest": "sha256:639243e8c9d2685e2c59ae3fe3fd7f8c1ca78b6734dfc7caf42af806aeaaca3b",
+        "digest": "sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53",
         "mediaType": "application/json",
         "required": true
       }
@@ -6042,9 +5416,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6059,9 +5431,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6076,9 +5446,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6093,9 +5461,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6110,9 +5476,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6127,9 +5491,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6144,9 +5506,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6161,9 +5521,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6178,9 +5536,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6195,9 +5551,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6212,9 +5566,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6229,9 +5581,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -6246,9 +5596,7 @@
         "translation_owner"
       ],
       "status": "proposed_deferment",
-      "evidenceRefs": [
-        "artifact-evidence:architecture-domain-catalog"
-      ],
+      "evidenceRefs": ["artifact-evidence:architecture-domain-catalog"],
       "policyRef": "deferment-policy:edge-closure"
     },
     {
@@ -8622,9 +7970,7 @@
     "contextMapRevision": 2,
     "unresolvedDefermentCount": 139,
     "unresolvedDefermentSetDigest": "sha256:ace3bcb6a3a7968e7d31404831085efe21adfcf81e01a6a2f85e7e567bcd62c5",
-    "limitations": [
-      "limitation:candidate-awaits-external-acceptance"
-    ],
+    "limitations": ["limitation:candidate-awaits-external-acceptance"],
     "invalidationConditions": [
       "Any bound source, domain, owner, rule identity, edge tuple, contract, translation, consumer, validation, review, or population digest changes."
     ]
@@ -8637,9 +7983,7 @@
         "artifact-evidence:architecture-domain-catalog",
         "external-evidence:phase00-final-inventory"
       ],
-      "limitations": [
-        "limitation:candidate-awaits-external-acceptance"
-      ],
+      "limitations": ["limitation:candidate-awaits-external-acceptance"],
       "nonEnforcementBoundary": "The normalized domain, context-map, and coverage proposal does not establish owner acceptance or successor consumption."
     },
     {
@@ -8649,9 +7993,7 @@
         "artifact-evidence:architecture-domain-semantic-ir",
         "external-evidence:phase00-final-inventory"
       ],
-      "limitations": [
-        "limitation:candidate-awaits-external-acceptance"
-      ],
+      "limitations": ["limitation:candidate-awaits-external-acceptance"],
       "nonEnforcementBoundary": "The memoized indexes, source closures, observed baselines, and full/change-scoped equivalence remain report-only optimization evidence."
     }
   ],
@@ -8709,8 +8051,8 @@
       }
     },
     "candidate": {
-      "bytes": 297026,
-      "lines": 8875,
+      "bytes": 291782,
+      "lines": 8217,
       "objectProperties": 4568,
       "arrayItems": 2413,
       "indexes": {
@@ -8730,8 +8072,8 @@
       }
     },
     "baselineToCandidateDelta": {
-      "bytes": 92389,
-      "lines": 2484,
+      "bytes": 87145,
+      "lines": 1826,
       "objectProperties": 877,
       "arrayItems": 1048,
       "indexRows": 0,
@@ -8853,11 +8195,11 @@
     "maintenance": {
       "checker": {
         "baselineLines": 1111,
-        "candidateLines": 2372,
-        "deltaLines": 1261,
+        "candidateLines": 2476,
+        "deltaLines": 1365,
         "baselineBytes": 38902,
-        "candidateBytes": 90595,
-        "deltaBytes": 51693
+        "candidateBytes": 94531,
+        "deltaBytes": 55629
       },
       "schema": {
         "baselineLines": 761,

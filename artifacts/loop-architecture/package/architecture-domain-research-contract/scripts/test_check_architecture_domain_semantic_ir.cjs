@@ -8,13 +8,16 @@ const test = require('node:test');
 const {
   buildIndexProjection,
   buildIndexes,
+  candidateByteBinding,
   candidateFromInventory,
   computedDigest,
   derivedOwnerPendingItems,
+  generateCandidateText,
   impactClosure,
   populationDigests,
   reportFromRecord,
   reportFromText,
+  repositoryFormatJsonText,
   resolvedDeferments,
 } = require('./check_architecture_domain_semantic_ir.cjs');
 
@@ -26,6 +29,26 @@ const CANDIDATE = path.resolve(
   __dirname,
   '../examples/artifact-architecture-domain-semantic-ir.candidate.json',
 );
+const EXPECTED_POPULATION_DIGESTS = {
+  domainPopulation: 'sha256:4cef44079324741ef0fdda3380f195e4133f38a181a886205fe0439199048cd9',
+  materialRulePopulation: 'sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab',
+  contextMapEdgePopulation:
+    'sha256:258d22eb01ff7d38ceb7bacec81ceefe0eba1a5e731a4dbe1036948c0baddb63',
+  domainDispositions: 'sha256:149643916f74b7ce4f723bd0533867462739d931ed7d9584cbf1dcaf403ad5a0',
+  materialRuleDispositions:
+    'sha256:4cced39179167e6ff2f09556d0eef72eb96813278364e828feacdf5af135683e',
+  contextMapEdgeDispositions:
+    'sha256:6f2b7bb54d08e2cfb0b1e43d25e407a6f1ad9f698e95f17024c3852789df8655',
+  deferments: 'sha256:58ce83777a8df0dcddd60ba897d6f5d0b648be6233e8d30d58f71da42b4dd3ec',
+};
+const EXPECTED_INDEX_PROJECTION_DIGEST =
+  'sha256:72142aa130d7823cfa212345bb176359e29fa4897c9801f0923cd4fb460c175d';
+const EXPECTED_REVISION_4_TRANSITION_DIGEST =
+  'sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53';
+const EXPECTED_RAW_DIGEST =
+  'sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf';
+const EXPECTED_INTERNAL_DIGEST =
+  'sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1';
 
 function load() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
@@ -105,8 +128,10 @@ test('synthetic pending-state IR preserves exact populations without false quali
 });
 
 test('proposed candidate preserves exact populations, per-target deferments, and no authority', () => {
+  const trackedText = fs.readFileSync(CANDIDATE, 'utf8');
   const record = loadCandidate();
   const report = reportFromRecord(record);
+  const trackedReport = reportFromText(trackedText);
   assert.equal(record.domains.length, 14);
   assert.equal(record.materialRules.length, 112);
   assert.equal(record.contextMapEdges.length, 13);
@@ -127,6 +152,20 @@ test('proposed candidate preserves exact populations, per-target deferments, and
     2,
   );
   assert.deepEqual(record.populationDigests, populationDigests(record));
+  assert.deepEqual(record.populationDigests, EXPECTED_POPULATION_DIGESTS);
+  assert.equal(record.indexProjection.digest, EXPECTED_INDEX_PROJECTION_DIGEST);
+  assert.equal(record.irRevision, 2);
+  assert.equal(record.phaseBinding.phaseRevision, 2);
+  assert.equal(record.phase10Consumption.domainModelRevision, 2);
+  assert.equal(record.phase10Consumption.contextMapRevision, 2);
+  assert.equal(
+    record.externalEvidenceEnvelope.bindings.find(
+      binding => binding.evidenceRef === 'external-evidence:phase05-executing-transition',
+    ).digest,
+    EXPECTED_REVISION_4_TRANSITION_DIGEST,
+  );
+  assert.deepEqual(report, trackedReport);
+  assert.deepEqual(report.candidateByteBinding, candidateByteBinding(record, trackedText));
   assert.equal(report.acceptedAsEvidence, true);
   assert.equal(report.qualificationReady, false);
   assert.equal(report.semanticAcceptance, 'required_external');
@@ -159,6 +198,35 @@ test('candidate generation is deterministic from semantic identities, not source
     relocated.materialRules.map(rule => rule.primaryDomain),
     generated.materialRules.map(rule => rule.primaryDomain),
   );
+});
+
+test('candidate generator equals tracked repository-formatted bytes', () => {
+  const expectedText = fs.readFileSync(CANDIDATE, 'utf8');
+  const expected = JSON.parse(expectedText);
+  const inventory = {
+    materialRuleCandidates: expected.materialRules.map(rule => ({
+      candidateId: rule.ruleId,
+      ruleKind: rule.sourceSemanticIdentity.kind,
+      declaredId: rule.sourceSemanticIdentity.value,
+      sourceRef: rule.sourceLocations[0].sourceRef,
+    })),
+  };
+  const generated = generateCandidateText(load(), inventory);
+  assert.equal(generated.text, expectedText);
+  assert.deepEqual(generated.binding, candidateByteBinding(expected, expectedText));
+  assert.deepEqual(generated.binding.populationDigests, EXPECTED_POPULATION_DIGESTS);
+  assert.equal(generated.binding.compactIndexProjectionDigest, EXPECTED_INDEX_PROJECTION_DIGEST);
+  assert.equal(generated.binding.rawDigest, EXPECTED_RAW_DIGEST);
+  assert.equal(generated.binding.internalDigest, EXPECTED_INTERNAL_DIGEST);
+  assert.equal(generated.binding.trackedBytes, 291782);
+  assert.equal(generated.binding.physicalLines, 8217);
+  assert.equal(generated.binding.baselineDeltaBytes, 87145);
+  assert.equal(generated.binding.baselineDeltaLines, 1826);
+});
+
+test('tracked candidate is unchanged by a second repository-format pass', () => {
+  const tracked = fs.readFileSync(CANDIDATE, 'utf8');
+  assert.equal(repositoryFormatJsonText(tracked), tracked);
 });
 
 test('candidate rejects incomplete target deferments and external digest drift', () => {

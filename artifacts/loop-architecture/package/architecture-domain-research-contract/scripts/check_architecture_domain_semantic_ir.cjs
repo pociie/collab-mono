@@ -2,7 +2,9 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const childProcess = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const Ajv2020 = require('ajv/dist/2020').default;
 
@@ -14,6 +16,7 @@ const BASELINE_IR_PATH = path.join(
 );
 const CHECKER_PATH = __filename;
 const SCHEMA_PATH = path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json');
+const FORMATTER_PATH = path.join(REPOSITORY_ROOT, 'config/formatting/run-prettier.mjs');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json')),
 );
@@ -41,7 +44,9 @@ const EXPECTED_PHASE_05_AUTHORIZATION_DIGEST =
 const EXPECTED_PHASE_05_REASSESSMENT_DIGEST =
   'sha256:2e6d9da323071db5f28b89562393dcf9019b2a56052eb1dedf543ae0128a2e69';
 const EXPECTED_PHASE_05_TRANSITION_DIGEST =
-  'sha256:639243e8c9d2685e2c59ae3fe3fd7f8c1ca78b6734dfc7caf42af806aeaaca3b';
+  'sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53';
+const EXPECTED_CANDIDATE_RAW_DIGEST =
+  'sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf';
 const CATALOG_EDGE_TRIGGER_REF = 'change-trigger:catalog-edge-candidate';
 const EXPECTED_DOMAIN_IDS = CATALOG.domains.map(domain => domain.id).sort();
 const REQUIRED_BINDINGS = new Map([
@@ -69,6 +74,7 @@ const FORBIDDEN_OWNER_PREFIXES = [
   'runtime-layer:',
   'tool:',
 ];
+const repositoryFormattedRecordTextCache = new WeakMap();
 
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -227,6 +233,40 @@ function textMeasurements(text) {
     bytes: Buffer.byteLength(text),
     lines: text.endsWith('\n') ? text.split('\n').length - 1 : text.split('\n').length,
   };
+}
+
+function repositoryFormatJsonText(text) {
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'semantic-ir-format-'));
+  const temporaryPath = path.join(temporaryDirectory, 'candidate.json');
+  try {
+    fs.writeFileSync(temporaryPath, text);
+    const result = childProcess.spawnSync(
+      process.execPath,
+      [FORMATTER_PATH, '--write', temporaryPath],
+      {
+        cwd: REPOSITORY_ROOT,
+        encoding: 'utf8',
+        env: process.env,
+      },
+    );
+    if (result.error) throw result.error;
+    if (result.status !== 0)
+      throw new Error(
+        `repository formatter failed (${result.status}): ${result.stderr || result.stdout}`,
+      );
+    return fs.readFileSync(temporaryPath, 'utf8');
+  } finally {
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+}
+
+function repositoryFormattedRecordText(record) {
+  const serializedText = `${JSON.stringify(record, null, 2)}\n`;
+  const cached = repositoryFormattedRecordTextCache.get(record);
+  if (cached?.serializedText === serializedText) return cached.formattedText;
+  const formattedText = repositoryFormatJsonText(serializedText);
+  repositoryFormattedRecordTextCache.set(record, { serializedText, formattedText });
+  return formattedText;
 }
 
 function indexMeasurements(indexes) {
@@ -825,6 +865,42 @@ function optimizationMeasurements(record, sourceText) {
   };
 }
 
+function candidateByteBinding(record, sourceText) {
+  const physical = textMeasurements(sourceText);
+  return {
+    serialization: 'repository-prettier-final-bytes/v1',
+    trackedBytes: physical.bytes,
+    physicalLines: physical.lines,
+    baselineDeltaBytes: record.optimizationMeasurements.baselineToCandidateDelta.bytes,
+    baselineDeltaLines: record.optimizationMeasurements.baselineToCandidateDelta.lines,
+    rawDigest: sha256(sourceText),
+    internalDigest: computedDigest(record),
+    populationDigests: populationDigests(record),
+    compactIndexProjectionDigest: buildIndexProjection(record).digest,
+  };
+}
+
+function stabilizeCandidate(record) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    record.integrity.digest = computedDigest(record);
+    const formattedText = repositoryFormattedRecordText(record);
+    const measured = optimizationMeasurements(record, formattedText);
+    if (JSON.stringify(measured) !== JSON.stringify(record.optimizationMeasurements)) {
+      record.optimizationMeasurements = measured;
+      continue;
+    }
+    const internalDigest = computedDigest(record);
+    if (record.integrity.digest !== internalDigest) {
+      record.integrity.digest = internalDigest;
+      continue;
+    }
+    const secondPass = repositoryFormatJsonText(formattedText);
+    if (secondPass !== formattedText) continue;
+    return formattedText;
+  }
+  throw new Error('candidate format-measure-digest cycle did not reach a stable fixed point');
+}
+
 function populationDigests(record) {
   return {
     domainPopulation: setDigest(sorted(record.domains.map(domain => domain.domainId))),
@@ -1260,12 +1336,6 @@ function candidateFromInventory(baseline, inventory) {
   delete record.indexes;
   record.indexProjection = buildIndexProjection(record);
   record.optimizationMeasurements = {};
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    record.integrity.digest = computedDigest(record);
-    const measured = optimizationMeasurements(record);
-    if (JSON.stringify(measured) === JSON.stringify(record.optimizationMeasurements)) break;
-    record.optimizationMeasurements = measured;
-  }
   record.validation = {
     structuralValidity: true,
     referentialValidity: true,
@@ -1273,8 +1343,14 @@ function candidateFromInventory(baseline, inventory) {
     qualificationReady: false,
     semanticAcceptance: 'required_external',
   };
-  record.integrity.digest = computedDigest(record);
+  stabilizeCandidate(record);
   return record;
+}
+
+function generateCandidateText(baseline, inventory) {
+  const record = candidateFromInventory(baseline, inventory);
+  const text = stabilizeCandidate(record);
+  return { record, text, binding: candidateByteBinding(record, text) };
 }
 
 function qualificationReady(record, axes) {
@@ -2080,6 +2156,15 @@ function semanticFindings(record, options = {}) {
             'structural',
           ),
         );
+      if (options.sourceText && sha256(options.sourceText) !== EXPECTED_CANDIDATE_RAW_DIGEST)
+        findings.push(
+          finding(
+            'candidate_raw_digest_mismatch',
+            `final repository-formatted bytes must hash to ${EXPECTED_CANDIDATE_RAW_DIGEST}`,
+            '$',
+            'structural',
+          ),
+        );
       if (
         JSON.stringify(record.requirementDispositions?.map(item => item.requirementId)) !==
         JSON.stringify(['P-EWO-011', 'P-EWO-012'])
@@ -2118,6 +2203,11 @@ function semanticFindings(record, options = {}) {
 }
 
 function reportFromRecord(record, extraFindings = [], options = {}) {
+  const sourceText =
+    options.sourceText ??
+    (record.qualificationStage === 'proposed_candidate'
+      ? repositoryFormattedRecordText(record)
+      : undefined);
   let adjacency;
   const getAdjacency = () => {
     if (!adjacency)
@@ -2131,7 +2221,7 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
     ...semanticFindings(record, {
       getAdjacency,
       externalEvidence: options.externalEvidence,
-      sourceText: options.sourceText,
+      sourceText,
     }),
   ];
   const changedIds = options.changedIds || [];
@@ -2218,6 +2308,10 @@ function reportFromRecord(record, extraFindings = [], options = {}) {
         : 'not_applicable',
     populationDigests:
       record.qualificationStage === 'proposed_candidate' ? populationDigests(record) : null,
+    candidateByteBinding:
+      record.qualificationStage === 'proposed_candidate' && sourceText
+        ? candidateByteBinding(record, sourceText)
+        : null,
     acceptedAsEvidence: structuralValidity && referentialValidity && freshness && claimsMatch,
     findings: scopedFindings,
   };
@@ -2267,6 +2361,7 @@ function main(argv) {
   const pretty = argv.includes('--pretty');
   const digestOnly = argv.includes('--digest-only');
   const printIndexes = argv.includes('--print-indexes');
+  const printCandidateBinding = argv.includes('--print-candidate-binding');
   const generateCandidate = argv.includes('--generate-candidate');
   const changedIds = [];
   const positional = [];
@@ -2318,9 +2413,9 @@ function main(argv) {
       return 2;
     }
     const inventory = JSON.parse(inventoryBytes.toString('utf8'));
-    const candidate = candidateFromInventory(baseline, inventory);
-    fs.writeFileSync(path.resolve(outputPath), `${JSON.stringify(candidate, null, 2)}\n`);
-    process.stdout.write(`${candidate.integrity.digest}\n`);
+    const generated = generateCandidateText(baseline, inventory);
+    fs.writeFileSync(path.resolve(outputPath), generated.text);
+    process.stdout.write(`${generated.record.integrity.digest}\n`);
     return 0;
   }
   if (positional.length !== 1) {
@@ -2331,6 +2426,12 @@ function main(argv) {
   }
   const text = fs.readFileSync(path.resolve(positional[0]), 'utf8');
   const record = JSON.parse(text);
+  if (printCandidateBinding) {
+    process.stdout.write(
+      `${JSON.stringify(candidateByteBinding(record, text), null, pretty ? 2 : 0)}\n`,
+    );
+    return 0;
+  }
   if (digestOnly) {
     process.stdout.write(`${computedDigest(record)}\n`);
     return 0;
@@ -2357,15 +2458,18 @@ module.exports = {
   EXPECTED_DOMAIN_IDS,
   buildIndexProjection,
   buildIndexes,
+  candidateByteBinding,
   candidateFromInventory,
   computedDigest,
   derivedOwnerPendingItems,
   duplicateJsonKeys,
+  generateCandidateText,
   impactClosure,
   populationDigests,
   proposedPrimaryDomain,
   reportFromRecord,
   reportFromText,
+  repositoryFormatJsonText,
   resolvedDeferments,
   ruleSetDigest,
   semanticFindings,
