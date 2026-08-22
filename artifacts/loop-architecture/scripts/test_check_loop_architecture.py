@@ -62,6 +62,12 @@ class SemanticIrCompositionTest(unittest.TestCase):
             "package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
             "package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
             "package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
+            "package/semantic-rule-responsibility-contract/README.md",
+            "package/semantic-rule-responsibility-contract/schemas/semantic-rule-responsibility-catalog.schema.json",
+            "package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json",
+            "package/semantic-rule-responsibility-contract/scripts/generate_semantic_rule_responsibility_candidate.cjs",
+            "package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs",
+            "package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs",
         ):
             self.assertIn(relative, REQUIRED_PATHS)
 
@@ -69,7 +75,12 @@ class SemanticIrCompositionTest(unittest.TestCase):
         identifiers = [check_id for check_id, _ in COMPOSED_CHECKS]
         self.assertEqual(
             identifiers,
-            ["LOOP-ARCH-SEMANTIC-IR-001", "LOOP-ARCH-SEMANTIC-IR-002"],
+            [
+                "LOOP-ARCH-SEMANTIC-IR-001",
+                "LOOP-ARCH-SEMANTIC-IR-002",
+                "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-001",
+                "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-002",
+            ],
         )
         self.assertEqual(len(identifiers), len(set(identifiers)))
 

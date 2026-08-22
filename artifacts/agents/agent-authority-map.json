@@ -81,6 +81,13 @@
       "defaultOutputContract": "architecture-domain-semantic-qualification-candidate/v1"
     },
     {
+      "agentId": "semantic-rule-responsibility-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/semantic-rule-responsibility-curator.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "semantic-rule-responsibility-catalog/v1"
+    },
+    {
       "agentId": "external-tool-surface-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
       "responsibilityClass": "specialist",
