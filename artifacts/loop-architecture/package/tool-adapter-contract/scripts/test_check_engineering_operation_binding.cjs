@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
+  CHECKER_MODEL_REF,
+  REQUIRED_GENERATION_SOURCES,
   buildCandidate,
   evaluateCandidate,
   evaluatePhase60Packet,
@@ -23,6 +25,18 @@ const corpus = JSON.parse(
 const built = buildCandidate(repoRoot);
 const baseline = built.candidate;
 assert.deepEqual(evaluatePhase60Packet(built.phase60, repoRoot), []);
+for (const sourceRef of REQUIRED_GENERATION_SOURCES) {
+  const candidateSource = baseline.sources.find(source => source.ref === sourceRef);
+  const packetBinding = built.phase60.contractBindings.find(binding => binding.ref === sourceRef);
+  assert.ok(candidateSource, `${sourceRef} must be bound into the operation candidate`);
+  assert.ok(packetBinding, `${sourceRef} must be bound into the Phase 60 packet`);
+  assert.equal(packetBinding.digest, candidateSource.digest);
+}
+assert.equal(
+  built.phase60.measurement.sourceModelDigest,
+  baseline.sources.find(source => source.ref === CHECKER_MODEL_REF).digest,
+  'the binding and Phase 60 packet must share the checker model identity',
+);
 
 function mutate(candidate, mutation) {
   if (mutation === 'none') return;

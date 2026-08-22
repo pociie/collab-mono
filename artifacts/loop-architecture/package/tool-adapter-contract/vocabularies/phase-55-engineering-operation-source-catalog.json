@@ -96,6 +96,10 @@
       "role": "generator_json_renderer"
     },
     {
+      "path": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs",
+      "role": "phase_55_binding_generator"
+    },
+    {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
       "role": "shared_checker_execution_model"
     },

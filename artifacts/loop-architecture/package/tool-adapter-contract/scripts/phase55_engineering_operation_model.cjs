@@ -17,6 +17,9 @@ const PHASE60_REF =
   'artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json';
 const CHECKER_MODEL_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json';
+const REQUIRED_GENERATION_SOURCES = [
+  'artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs',
+];
 const STAGE_IDS = [
   'process_start',
   'session_readiness',
@@ -38,6 +41,19 @@ function readJson(repoRoot, relativePath) {
 
 function contentDigest(repoRoot, relativePath) {
   return sha256Bytes(fs.readFileSync(path.join(repoRoot, relativePath)));
+}
+
+function resolvedContentDigest(repoRoot, relativePath, options = {}) {
+  return options.contentDigestOverrides?.get(relativePath) || contentDigest(repoRoot, relativePath);
+}
+
+function requireGenerationSources(catalog) {
+  const sourcePaths = new Set(catalog.repositorySources.map(source => source.path));
+  for (const requiredPath of REQUIRED_GENERATION_SOURCES) {
+    if (!sourcePaths.has(requiredPath)) {
+      throw new Error(`required_generation_source_missing:${requiredPath}`);
+    }
+  }
 }
 
 function contentKind(relativePath) {
@@ -168,10 +184,10 @@ function stagesFor(providerFamily, sourcesByRef) {
   });
 }
 
-function buildSources(repoRoot, catalog) {
+function buildSources(repoRoot, catalog, options = {}) {
   const repository = catalog.repositorySources.map(source => ({
     ref: source.path,
-    digest: contentDigest(repoRoot, source.path),
+    digest: resolvedContentDigest(repoRoot, source.path, options),
     role: source.role,
     sourceClass: 'repository',
     contentKind: contentKind(source.path),
@@ -181,7 +197,7 @@ function buildSources(repoRoot, catalog) {
   );
 }
 
-function buildPhase60Packet(repoRoot, catalog, sources) {
+function buildPhase60Packet(repoRoot, catalog, sources, options = {}) {
   return withIntegrity({
     schemaVersion: 'phase-60-readiness-packet/v1',
     predecessor: {
@@ -227,7 +243,7 @@ function buildPhase60Packet(repoRoot, catalog, sources) {
     ],
     measurement: {
       sourceModelRef: CHECKER_MODEL_REF,
-      sourceModelDigest: contentDigest(repoRoot, CHECKER_MODEL_REF),
+      sourceModelDigest: resolvedContentDigest(repoRoot, CHECKER_MODEL_REF, options),
       runLocalReceiptRequired: true,
       acceptedConditions: ['cold', 'warm'],
     },
@@ -241,12 +257,13 @@ function buildPhase60Packet(repoRoot, catalog, sources) {
   });
 }
 
-function buildCandidate(repoRoot) {
-  const catalog = readJson(repoRoot, SOURCE_CATALOG_REF);
-  const sources = buildSources(repoRoot, catalog);
+function buildCandidate(repoRoot, options = {}) {
+  const catalog = options.catalog || readJson(repoRoot, SOURCE_CATALOG_REF);
+  requireGenerationSources(catalog);
+  const sources = buildSources(repoRoot, catalog, options);
   const sourcesByRef = new Map(sources.map(source => [source.ref, source]));
-  const phase60 = buildPhase60Packet(repoRoot, catalog, sources);
-  const checkerModelDigest = contentDigest(repoRoot, CHECKER_MODEL_REF);
+  const phase60 = buildPhase60Packet(repoRoot, catalog, sources, options);
+  const checkerModelDigest = resolvedContentDigest(repoRoot, CHECKER_MODEL_REF, options);
   const owner = 'artifacts/loop-architecture/core/tool-integration-governance.md';
   const domainContracts = [
     {
@@ -969,6 +986,7 @@ module.exports = {
   CANDIDATE_REF,
   CHECKER_MODEL_REF,
   PHASE60_REF,
+  REQUIRED_GENERATION_SOURCES,
   SOURCE_CATALOG_REF,
   STAGE_IDS,
   buildCandidate,

@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   SharedInventory,
+  REQUIRED_CHECKER_GENERATION_SOURCES,
+  REQUIRED_NESTED_GENERATION_SOURCES,
   buildCheckerExecutionModel,
   digestValue,
   evaluateCheckerExecutionModel,
@@ -13,6 +15,11 @@ const {
   withIntegrity,
 } = require('./shared_checker_execution_model.cjs');
 const { readIdentity, verifyFormatterIdentity } = require('./render_prettier_json.cjs');
+const {
+  CHECKER_MODEL_REF,
+  SOURCE_CATALOG_REF,
+  buildCandidate,
+} = require('../../tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs');
 
 const repoRoot = path.resolve(__dirname, '../../../../..');
 const fixtureRef =
@@ -46,6 +53,113 @@ assert.throws(
 
 const { model, catalog } = buildCheckerExecutionModel(repoRoot);
 assert.deepEqual(evaluateCheckerExecutionModel(model, repoRoot), []);
+
+const operationCatalog = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, SOURCE_CATALOG_REF), 'utf8'),
+);
+const operationGeneratorRef = REQUIRED_NESTED_GENERATION_SOURCES[0];
+for (const sourceRef of REQUIRED_CHECKER_GENERATION_SOURCES) {
+  assert.ok(
+    catalog.inventorySources.some(source => source.path === sourceRef),
+    `${sourceRef} must be present in its checker source catalog`,
+  );
+}
+assert.ok(
+  operationCatalog.repositorySources.some(
+    source => source.path === operationGeneratorRef && source.role === 'phase_55_binding_generator',
+  ),
+  `${operationGeneratorRef} must be present in its operation source catalog`,
+);
+for (const sourceRef of [
+  ...REQUIRED_CHECKER_GENERATION_SOURCES,
+  ...REQUIRED_NESTED_GENERATION_SOURCES,
+]) {
+  assert.ok(
+    model.inventory.entries.some(entry => entry.path === sourceRef),
+    `${sourceRef} must be serialized in the checker model inventory`,
+  );
+}
+
+for (const sourceRef of REQUIRED_CHECKER_GENERATION_SOURCES) {
+  const omittedCatalog = structuredClone(catalog);
+  omittedCatalog.inventorySources = omittedCatalog.inventorySources.filter(
+    source => source.path !== sourceRef,
+  );
+  assert.throws(
+    () => buildCheckerExecutionModel(repoRoot, { catalog: omittedCatalog }),
+    new RegExp(`required_generation_source_missing:${sourceRef.replaceAll('.', '\\.')}`),
+    `omitting ${sourceRef} must stop model generation`,
+  );
+}
+
+const omittedOperationCatalog = structuredClone(operationCatalog);
+omittedOperationCatalog.repositorySources = omittedOperationCatalog.repositorySources.filter(
+  source => source.path !== operationGeneratorRef,
+);
+const omittedOperationInventory = new SharedInventory(repoRoot);
+omittedOperationInventory.bytesByPath.set(
+  SOURCE_CATALOG_REF,
+  Buffer.from(JSON.stringify(omittedOperationCatalog)),
+);
+assert.throws(
+  () => buildCheckerExecutionModel(repoRoot, { inventory: omittedOperationInventory }),
+  /required_generation_source_role_invalid/,
+  'omitting the operation generator must stop checker model generation',
+);
+assert.throws(
+  () => buildCandidate(repoRoot, { catalog: omittedOperationCatalog }),
+  /required_generation_source_missing/,
+  'omitting the operation generator must stop binding and packet generation',
+);
+
+const deterministicRunner = () => ({
+  status: 0,
+  signal: null,
+  stdout: '{"findings":[]}\n',
+  stderr: '',
+});
+const chainControlModel = buildCheckerExecutionModel(repoRoot, {
+  runner: deterministicRunner,
+}).model;
+const chainControl = buildCandidate(repoRoot);
+for (const sourceRef of [
+  ...REQUIRED_CHECKER_GENERATION_SOURCES,
+  ...REQUIRED_NESTED_GENERATION_SOURCES,
+]) {
+  const changedInventory = new SharedInventory(repoRoot);
+  changedInventory.bytesByPath.set(
+    sourceRef,
+    Buffer.concat([
+      fs.readFileSync(path.join(repoRoot, sourceRef)),
+      Buffer.from('\n// byte-change\n'),
+    ]),
+  );
+  const changedModel = buildCheckerExecutionModel(repoRoot, {
+    inventory: changedInventory,
+    runner: deterministicRunner,
+  }).model;
+  assert.notEqual(
+    digestValue(changedModel),
+    digestValue(chainControlModel),
+    `${sourceRef} byte changes must invalidate the checker model identity`,
+  );
+
+  const contentDigestOverrides = new Map([[CHECKER_MODEL_REF, digestValue(changedModel)]]);
+  if (sourceRef === operationGeneratorRef) {
+    contentDigestOverrides.set(sourceRef, changedInventory.digest(sourceRef));
+  }
+  const changedChain = buildCandidate(repoRoot, { contentDigestOverrides });
+  assert.notEqual(
+    digestValue(changedChain.candidate),
+    digestValue(chainControl.candidate),
+    `${sourceRef} byte changes must invalidate the operation binding identity`,
+  );
+  assert.notEqual(
+    digestValue(changedChain.phase60),
+    digestValue(chainControl.phase60),
+    `${sourceRef} byte changes must invalidate the Phase 60 packet identity`,
+  );
+}
 
 const inventory = new SharedInventory(repoRoot);
 buildCheckerExecutionModel(repoRoot, { inventory });

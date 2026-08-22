@@ -10,7 +10,8 @@
       "semanticDomains": [
         "runtime_capability_tools_and_environment",
         "worktree_source_control_and_delivery"
-      ]
+      ],
+      "includeRepositorySourceRoles": ["phase_55_binding_generator"]
     },
     {
       "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
@@ -34,6 +35,20 @@
     {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/schemas/checker-execution-model.schema.json",
       "semanticDomains": ["observability_evaluation_and_improvement"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
     },
     {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",

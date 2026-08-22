@@ -30,7 +30,7 @@
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-      "digest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
+      "digest": "sha256:0bc0d4be69c032667081f205650f8b8995c1bbc80d31ccc5ca77955c1af5f02c",
       "role": "shared_checker_execution_model"
     },
     {
@@ -74,8 +74,13 @@
       "role": "phase_60_readiness_schema"
     },
     {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs",
+      "digest": "sha256:d95f637dcdf0e17c5063fa246f246ec57676d693e9a34666c149547a7c716f5f",
+      "role": "phase_55_binding_generator"
+    },
+    {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-      "digest": "sha256:072a5e7f781ba7c4a6d5eaa16cd8289fb50d461ea1229c19141ab7794182d466",
+      "digest": "sha256:81fecf40e05a7c8addbd860ae8efb1c2e5eeaa6f773b2af67ac608125d38e76b",
       "role": "phase_55_source_catalog"
     },
     {
@@ -123,7 +128,7 @@
   ],
   "measurement": {
     "sourceModelRef": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-    "sourceModelDigest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
+    "sourceModelDigest": "sha256:0bc0d4be69c032667081f205650f8b8995c1bbc80d31ccc5ca77955c1af5f02c",
     "runLocalReceiptRequired": true,
     "acceptedConditions": ["cold", "warm"]
   },
@@ -137,6 +142,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:7504ce7d13d8cd2c66b8d20541598e3deae16a9739550429e00442742087e84d"
+    "digest": "sha256:d43e9baba17d00749876ff9acd4ccbacdbfeb17d937f2a20257fe80efc8e44f4"
   }
 }

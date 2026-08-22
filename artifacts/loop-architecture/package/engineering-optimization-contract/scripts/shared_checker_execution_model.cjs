@@ -10,6 +10,13 @@ const CATALOG_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json';
 const MODEL_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json';
+const REQUIRED_CHECKER_GENERATION_SOURCES = [
+  'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs',
+  'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs',
+];
+const REQUIRED_NESTED_GENERATION_SOURCES = [
+  'artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs',
+];
 const REQUIRED_CACHE_KEYS = [
   'catalog_digest',
   'config_digest',
@@ -158,10 +165,10 @@ function topologicalOrder(checkers) {
   return ordered;
 }
 
-function selectCheckers(catalog, changedPaths) {
+function selectCheckers(catalog, changedPaths, inventorySources = catalog.inventorySources) {
   const changedDomains = new Set();
   for (const changedPath of changedPaths) {
-    const source = catalog.inventorySources.find(entry => entry.path === changedPath);
+    const source = inventorySources.find(entry => entry.path === changedPath);
     if (!source) throw new Error(`unknown changed path route ${changedPath}`);
     for (const semanticDomain of source.semanticDomains) changedDomains.add(semanticDomain);
   }
@@ -187,6 +194,49 @@ function selectCheckers(catalog, changedPaths) {
   }
   for (const id of [...selected]) addDependencies(id);
   return topologicalOrder(catalog.checkers).filter(id => selected.has(id));
+}
+
+function resolveInventorySources(catalog, inventory) {
+  const directPaths = new Set(catalog.inventorySources.map(source => source.path));
+  for (const requiredPath of REQUIRED_CHECKER_GENERATION_SOURCES) {
+    if (!directPaths.has(requiredPath)) {
+      throw new Error(`required_generation_source_missing:${requiredPath}`);
+    }
+  }
+
+  const sources = catalog.inventorySources.map(source => ({
+    path: source.path,
+    semanticDomains: [...source.semanticDomains],
+  }));
+  for (const sourceCatalog of catalog.inventorySources) {
+    const requiredRoles = sourceCatalog.includeRepositorySourceRoles || [];
+    if (requiredRoles.length === 0) continue;
+    const nestedCatalog = inventory.parseJson(sourceCatalog.path);
+    for (const role of requiredRoles) {
+      const matches = (nestedCatalog.repositorySources || []).filter(entry => entry.role === role);
+      if (matches.length !== 1) {
+        throw new Error(`required_generation_source_role_invalid:${sourceCatalog.path}:${role}`);
+      }
+      sources.push({
+        path: matches[0].path,
+        semanticDomains: [...sourceCatalog.semanticDomains],
+      });
+    }
+  }
+
+  const paths = sources.map(source => source.path);
+  if (new Set(paths).size !== paths.length) {
+    throw new Error('inventory_source_path_duplicate');
+  }
+  const nestedPaths = new Set(
+    sources.filter(source => !directPaths.has(source.path)).map(source => source.path),
+  );
+  for (const requiredPath of REQUIRED_NESTED_GENERATION_SOURCES) {
+    if (!nestedPaths.has(requiredPath)) {
+      throw new Error(`required_nested_generation_source_missing:${requiredPath}`);
+    }
+  }
+  return sources;
 }
 
 function bindRefs(inventory, refs) {
@@ -487,7 +537,8 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
     catalogDigest: digestValue(catalog),
     semanticDomainRouteDigest: digestValue(canonicalSemanticDomainRoutes(catalog)),
   };
-  const entries = [...catalog.inventorySources]
+  const inventorySources = resolveInventorySources(catalog, inventory);
+  const entries = [...inventorySources]
     .sort((left, right) => left.path.localeCompare(right.path))
     .map(source => {
       const bytes = inventory.read(source.path);
@@ -507,7 +558,7 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
     });
   const order = topologicalOrder(catalog.checkers);
   const allPaths = entries.map(entry => entry.path);
-  const changeScoped = selectCheckers(catalog, options.changedPaths || allPaths);
+  const changeScoped = selectCheckers(catalog, options.changedPaths || allPaths, inventorySources);
   const edges = catalog.checkers
     .flatMap(checker =>
       checker.dependencies.map(dependency => ({ from: dependency, to: checker.id })),
@@ -781,6 +832,8 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
         'checker_binding_mismatch',
         'checker implementation/config/schema/input binding is stale',
       );
+    if (canonicalJson(candidate.inventory) !== canonicalJson(expected.inventory))
+      add('inventory_identity_mismatch', 'serialized source inventory is stale or incomplete');
     if (canonicalJson(candidate.execution) !== canonicalJson(expected.execution))
       add('actual_execution_mismatch', 'recorded execution does not match fresh checker results');
   } catch (error) {
@@ -799,6 +852,8 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
 module.exports = {
   CATALOG_REF,
   MODEL_REF,
+  REQUIRED_CHECKER_GENERATION_SOURCES,
+  REQUIRED_NESTED_GENERATION_SOURCES,
   REQUIRED_CACHE_EXCLUSIONS,
   REQUIRED_CACHE_KEYS,
   SharedInventory,
@@ -809,6 +864,7 @@ module.exports = {
   evaluateCheckerExecutionModel,
   executeDag,
   executionEquivalence,
+  resolveInventorySources,
   selectCheckers,
   sha256Bytes,
   sortValue,
