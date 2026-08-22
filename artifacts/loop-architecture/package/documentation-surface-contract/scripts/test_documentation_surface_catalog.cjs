@@ -193,9 +193,11 @@ test('cross-domain translation and generated-authority termination are enforced'
 
 test('deprecated roots and incomplete report topics remain typed findings', () => {
   const record = clone(load());
-  record.phase30.admissionFindings.find(item =>
-    item.path.startsWith('artifacts/review/'),
-  ).disposition = 'current';
+  record.phase30.admissionFindings.push({
+    path: 'artifacts/review/recreated-live-output.json',
+    finding: 'deprecated_root_read_only_source',
+    disposition: 'current',
+  });
   record.phase30.reportTopics[0].solutionRef = null;
   const findings = ids(redigest(record), { boundCoverageFindings: [] });
   assert(findings.includes('deprecated_root_admitted'));

@@ -53,5 +53,36 @@ assert(evaluate(root, baseline).some(item => item.id === 'DAR-NEW-WRITE-001'));
 fs.rmSync(path.join(root, 'artifacts/review/new.json'));
 fs.writeFileSync(path.join(root, frozen), '{"changed":true}\n');
 assert(evaluate(root, baseline).some(item => item.id === 'DAR-MODIFIED-001'));
+
+const retiredRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'retired-artifact-root-'));
+const destination = 'docs/report/topic/evidence.json';
+fs.mkdirSync(path.dirname(path.join(retiredRoot, destination)), { recursive: true });
+fs.writeFileSync(path.join(retiredRoot, destination), '{"preserved":true}\n');
+const retired = {
+  kind: 'deprecated-artifact-root-baseline/v2',
+  status: 'report_only',
+  authorityEffect: 'none',
+  roots: [
+    {
+      rootRef: 'artifacts/review',
+      writePolicy: 'retired_absent_no_recreation',
+      entries: [
+        {
+          path: frozen,
+          digest: sha256('{"preserved":true}\n'),
+          canonicalDestination: destination,
+          destinationDigest: sha256('{"preserved":true}\n'),
+        },
+      ],
+    },
+  ],
+};
+assert.deepEqual(evaluate(retiredRoot, retired), []);
+fs.mkdirSync(path.join(retiredRoot, 'artifacts/review'), { recursive: true });
+assert(evaluate(retiredRoot, retired).some(item => item.id === 'DAR-ROOT-RECREATED-001'));
+fs.rmSync(path.join(retiredRoot, 'artifacts/review'), { recursive: true });
+fs.writeFileSync(path.join(retiredRoot, destination), '{"changed":true}\n');
+assert(evaluate(retiredRoot, retired).some(item => item.id === 'DAR-CONTENT-PARITY-001'));
 fs.rmSync(root, { recursive: true, force: true });
+fs.rmSync(retiredRoot, { recursive: true, force: true });
 process.stdout.write('deprecated artifact root tests passed\n');

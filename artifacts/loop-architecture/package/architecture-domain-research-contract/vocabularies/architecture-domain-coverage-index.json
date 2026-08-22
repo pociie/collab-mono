@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:2e6b2ef2dddd7a5c551f31b6241ab4d2c2eecf1f01955f291ac67dbf8a9243c8"
+    "registryDigest": "sha256:e0c76578855c65e1f6225c56b55d4ca31c4bdde64b0934360c23bdb28414cf6c"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -13,7 +13,7 @@
   },
   "population": {
     "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
-    "uniqueArtifactCount": 130,
+    "uniqueArtifactCount": 131,
     "limitations": [
       "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
       "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
@@ -27,6 +27,7 @@
         "artifacts/agents/project-structure/project-structure-governance-structure.md",
         "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
         "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+        "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
         "artifacts/loop-architecture/package/context-documentation-governance.md",
         "artifacts/loop-architecture/package/documentation-surface-contract/README.md"
       ],
@@ -287,6 +288,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:1787cb9ed3383727460e6f07331a7230a8a9a0ef5e9b5715738c9afa0baf70ca"
+    "digest": "sha256:74ff0b9e37a5bc92cce7440de404ccb11b9f6f68907295ed228dbe671dbc119b"
   }
 }

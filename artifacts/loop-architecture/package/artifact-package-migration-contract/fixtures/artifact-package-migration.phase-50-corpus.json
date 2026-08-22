@@ -1,0 +1,43 @@
+{
+  "kind": "artifact-package-migration-fixture-corpus/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "cases": [
+    { "caseId": "valid-current-candidate", "mutation": "none", "expectedCodes": [] },
+    {
+      "caseId": "reject-dual-write",
+      "mutation": "set-dual-write",
+      "expectedCodes": ["APM-DUAL-WRITE-001"]
+    },
+    {
+      "caseId": "reject-content-parity-drift",
+      "mutation": "change-destination-digest",
+      "expectedCodes": ["APM-PARITY-001"]
+    },
+    {
+      "caseId": "reject-lifecycle-collapse",
+      "mutation": "claim-activation-from-selection",
+      "expectedCodes": ["APM-LIFECYCLE-001"]
+    },
+    {
+      "caseId": "reject-dynamic-promotion",
+      "mutation": "automatic-promotion",
+      "expectedCodes": ["APM-PROMOTION-001"]
+    },
+    {
+      "caseId": "reject-mode-coverage-loss",
+      "mutation": "drop-session-control",
+      "expectedCodes": ["APM-MODE-COVERAGE-001"]
+    },
+    {
+      "caseId": "reject-inventory-loss",
+      "mutation": "drop-loop-inventory",
+      "expectedCodes": ["APM-INVENTORY-001"]
+    },
+    {
+      "caseId": "reject-root-recreation",
+      "mutation": "recreate-retired-root",
+      "expectedCodes": ["APM-ROOT-ABSENCE-001"]
+    }
+  ]
+}

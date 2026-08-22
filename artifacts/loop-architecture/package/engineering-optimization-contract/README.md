@@ -246,13 +246,13 @@ memory content, accept a phase or invent a target threshold. Provider and
 lifecycle observations enter only through sanitized refs and aggregate counts
 after their own operation contract is applied.
 
-The deprecated-root baseline freezes the two legacy tracked roots by exact file
-set and digest. Its report-only checker rejects additions, removals, mutations,
-and drift in the exact discovered inbound and outbound reference sets. Large
-content-addressed manifests may bind the emitted exact reference list by count
-and digest. Omitted-consumer and omitted-outbound fixtures prove set equality;
-proposed destinations remain migration inputs only and neither relocate history
-nor grant acceptance.
+The deprecated-root baseline preserves the accepted v1 frozen inventory and its
+exact source digests while v2 records the completed one-way relocation. Its
+report-only checker rejects recreated roots, dual writes, destination drift,
+duplicate destinations, and live exact-path consumers. Historical plans,
+semantic guards, and immutable relocated metadata may still name retired paths;
+those strings are not readers. The canonical portable evidence destinations
+remain report-only history and grant no acceptance or runtime authority.
 
 ## Lifecycle
 

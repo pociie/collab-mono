@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-package-migration.schema.json",
+  "title": "Artifact Package Migration Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "candidateId",
+    "objectiveBinding",
+    "routingDecision",
+    "inventories",
+    "reusableResolution",
+    "representativeCompositions",
+    "relocation",
+    "measurements",
+    "requirementEvidence",
+    "validation",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-package-migration-candidate/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_candidate" },
+    "authorityEffect": { "const": "none" },
+    "candidateId": { "type": "string", "minLength": 1 },
+    "objectiveBinding": { "type": "object" },
+    "routingDecision": { "type": "object" },
+    "inventories": { "type": "object" },
+    "reusableResolution": { "type": "object" },
+    "representativeCompositions": { "type": "array", "minItems": 6, "maxItems": 6 },
+    "relocation": { "type": "object" },
+    "measurements": { "type": "array", "minItems": 2 },
+    "requirementEvidence": { "type": "array", "minItems": 2 },
+    "validation": { "type": "object" },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "integrity": { "type": "object" }
+  }
+}

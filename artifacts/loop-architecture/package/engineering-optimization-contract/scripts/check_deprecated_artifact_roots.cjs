@@ -120,11 +120,95 @@ function setDifference(left, right) {
 function evaluate(repoRoot, baseline) {
   const findings = [];
   if (
-    baseline.kind !== 'deprecated-artifact-root-baseline/v1' ||
+    !['deprecated-artifact-root-baseline/v1', 'deprecated-artifact-root-baseline/v2'].includes(
+      baseline.kind,
+    ) ||
     baseline.status !== 'report_only' ||
     baseline.authorityEffect !== 'none'
   ) {
     return [{ id: 'DAR-BASELINE-001', reason: 'baseline envelope is not report-only v1' }];
+  }
+
+  if (baseline.kind === 'deprecated-artifact-root-baseline/v2') {
+    const destinations = new Set();
+    const allowedHistoricalPrefixes = [
+      'docs/plan/',
+      'artifacts/loop-architecture/package/artifact-package-migration-contract/',
+      'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json',
+      'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/',
+      'artifacts/loop-architecture/registry/by-admission.md',
+      'artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json',
+      'docs/report/project-knowledge-operation/review-evidence/',
+    ];
+    const repository = repositoryFiles(repoRoot);
+    const textByRef = new Map(
+      repository
+        .filter(ref => !allowedHistoricalPrefixes.some(prefix => ref.startsWith(prefix)))
+        .map(ref => [ref, readableText(repoRoot, ref)])
+        .filter(([, text]) => text !== null),
+    );
+    for (const root of baseline.roots || []) {
+      if (root.writePolicy !== 'retired_absent_no_recreation') {
+        findings.push({
+          id: 'DAR-POLICY-001',
+          path: root.rootRef,
+          reason: 'retired root must use the absent no-recreation policy',
+        });
+      }
+      if (fs.existsSync(path.join(repoRoot, root.rootRef))) {
+        findings.push({
+          id: 'DAR-ROOT-RECREATED-001',
+          path: root.rootRef,
+          reason: 'retired root exists, including as an empty directory',
+        });
+      }
+      for (const entry of root.entries || []) {
+        if (fs.existsSync(path.join(repoRoot, entry.path))) {
+          findings.push({
+            id: 'DAR-DUAL-WRITE-001',
+            path: entry.path,
+            reason: 'legacy source exists after one-way relocation',
+          });
+        }
+        if (!entry.canonicalDestination || destinations.has(entry.canonicalDestination)) {
+          findings.push({
+            id: 'DAR-DESTINATION-IDENTITY-001',
+            path: entry.path,
+            reason: 'canonical destination is missing or duplicated',
+          });
+          continue;
+        }
+        destinations.add(entry.canonicalDestination);
+        const destination = path.join(repoRoot, entry.canonicalDestination);
+        if (!fs.existsSync(destination)) {
+          findings.push({
+            id: 'DAR-DESTINATION-MISSING-001',
+            path: entry.canonicalDestination,
+            reason: 'canonical relocation destination is missing',
+          });
+        } else {
+          const digest = sha256(fs.readFileSync(destination));
+          if (digest !== entry.digest || digest !== entry.destinationDigest) {
+            findings.push({
+              id: 'DAR-CONTENT-PARITY-001',
+              path: entry.canonicalDestination,
+              reason: 'canonical destination does not preserve the source digest',
+            });
+          }
+        }
+        for (const [ref, text] of textByRef) {
+          if (text.includes(entry.path)) {
+            findings.push({
+              id: 'DAR-LIVE-CONSUMER-001',
+              path: entry.path,
+              ref,
+              reason: 'live consumer still targets the retired exact path',
+            });
+          }
+        }
+      }
+    }
+    return findings;
   }
 
   const discovered = new Map(referenceInventory(repoRoot, baseline).map(item => [item.path, item]));
