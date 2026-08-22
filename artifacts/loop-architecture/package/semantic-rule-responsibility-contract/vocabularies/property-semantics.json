@@ -215,6 +215,126 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/contentDigest",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/consumerResolution",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/declared",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/delivered",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/effectEnforced",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/outcomeAccepted",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/ownerResolution",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/runtimeObserved",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/sourceResolution",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceLevelDefinition/properties/value/properties/structurallyChecked",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/conformanceRecord/properties/envelope",
       "semanticOwnerRef": "owner:conformance-reporting",
       "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
@@ -235,7 +355,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels",
+      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/declaredEvidenceRefs",
       "semanticOwnerRef": "owner:conformance-reporting",
       "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -245,57 +365,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/declared",
-      "semanticOwnerRef": "owner:conformance-reporting",
-      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/delivered",
-      "semanticOwnerRef": "owner:conformance-reporting",
-      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/effectEnforced",
-      "semanticOwnerRef": "owner:conformance-reporting",
-      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/outcomeAccepted",
-      "semanticOwnerRef": "owner:conformance-reporting",
-      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/runtimeObserved",
-      "semanticOwnerRef": "owner:conformance-reporting",
-      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levels/properties/structurallyChecked",
+      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/levelDefinitionRef",
       "semanticOwnerRef": "owner:conformance-reporting",
       "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -316,6 +386,16 @@
     },
     {
       "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/maximumReportableLevel",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/conformanceRecord/properties/payload/properties/sourceRuleRecordRef",
       "semanticOwnerRef": "owner:conformance-reporting",
       "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -445,6 +525,106 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/contentDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/acceptance",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/activation",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/compatibility",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/completion",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/convergence",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/recordState",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/lifecycleDefinition/properties/value/properties/selection",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/matrixAxis/properties/affectedSetDigest",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
@@ -475,6 +655,16 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/matrixAxis/properties/conflictSetDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/matrixAxis/properties/disposition",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
@@ -495,7 +685,37 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/matrixAxis/properties/inventoryCount",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/matrixAxis/properties/inventoryDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/matrixAxis/properties/omissionCount",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/matrixAxis/properties/omissionSetDigest",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -645,7 +865,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/inlineOwnerProseCopies",
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/method",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -655,7 +875,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/runtimeIdentifierCopies",
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/minimumStringBytes",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -665,7 +885,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/sharedDispositionDefinitions",
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/prohibitedRuntimeIdentifierMatches",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -675,7 +895,37 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/storedIndexRows",
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/repeatedStringBytes",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/repeatedStringDigest",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/repeatedStringOccurrences",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/duplication/properties/repeatedStringValueCount",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -686,6 +936,16 @@
     },
     {
       "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/changeScopedFullEquivalent",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -715,7 +975,97 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/incrementalFullEquivalent",
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/fullOracleDigest",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/identityUniverseDigest",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/admissions",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/conformanceRecords",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/deferments",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/domains",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/edges",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/rules",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/equivalence/properties/populations/properties/sharedResponsibilities",
       "semanticOwnerRef": "owner:engineering-optimization",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -885,6 +1235,16 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/optimizationMeasurements/properties/rejectedCandidate",
+      "semanticOwnerRef": "owner:engineering-optimization",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/ownerDisposition/properties/defermentRef",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
@@ -906,6 +1266,46 @@
     },
     {
       "propertyPointer": "#/$defs/ownerDisposition/properties/status",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/ownerPendingDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/ownerPendingDefinition/properties/nonEnforcementBoundary",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/ownerPendingDefinition/properties/reason",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/ownerPendingDefinition/properties/status",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1175,77 +1575,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/acceptance",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/activation",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/compatibility",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/completion",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/convergence",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/recordState",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycle/properties/selection",
+      "propertyPointer": "#/$defs/recordEnvelope/properties/lifecycleRef",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1275,47 +1605,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/retention",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/retention/properties/publicationBoundary",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/retention/properties/retentionClass",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/retention/properties/retirementCondition",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/retention/properties/stateClass",
+      "propertyPointer": "#/$defs/recordEnvelope/properties/retentionRef",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1345,37 +1635,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/sourceProvenance",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/sourceProvenance/properties/phase05RecordRef",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/sourceProvenance/properties/projectionKind",
-      "semanticOwnerRef": "owner:loop-architecture",
-      "consumerRefs": ["consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/recordEnvelope/properties/sourceProvenance/properties/sourceLocations",
+      "propertyPointer": "#/$defs/recordEnvelope/properties/sourceProvenanceRef",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1495,26 +1755,6 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/defaultDisposition",
-      "semanticOwnerRef": "owner:responsibility-binding",
-      "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
-      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/notApplicableDisposition",
-      "semanticOwnerRef": "owner:responsibility-binding",
-      "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
       "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/omissionDisposition",
       "semanticOwnerRef": "owner:responsibility-binding",
       "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
@@ -1526,6 +1766,26 @@
     },
     {
       "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/owner",
+      "semanticOwnerRef": "owner:responsibility-binding",
+      "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/ownerEvidenceRefs",
+      "semanticOwnerRef": "owner:responsibility-binding",
+      "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/policyRef",
       "semanticOwnerRef": "owner:responsibility-binding",
       "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1565,7 +1825,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/retirementCondition",
+      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/subjectRef",
       "semanticOwnerRef": "owner:responsibility-binding",
       "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1575,9 +1835,119 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/responsibilityBinding/properties/payload/properties/subjectRef",
-      "semanticOwnerRef": "owner:responsibility-binding",
-      "consumerRefs": ["consumer:agent-composition", "consumer:semantic-rule-checker"],
+      "propertyPointer": "#/$defs/responsibilityPolicyDefinition/properties/contentDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityPolicyDefinition/properties/defaultDisposition",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityPolicyDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityPolicyDefinition/properties/notApplicableDisposition",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/responsibilityPolicyDefinition/properties/retirementCondition",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/contentDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/value",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/value/properties/publicationBoundary",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/value/properties/retentionClass",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/value/properties/retirementCondition",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/retentionDefinition/properties/value/properties/stateClass",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
       "omissionMeaning": "invalid_record",
       "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
@@ -1705,6 +2075,16 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/defermentAspects",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/defermentRefs",
       "semanticOwnerRef": "owner:semantic-rule-responsibility",
       "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
@@ -1805,16 +2185,6 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/projectionRefs",
-      "semanticOwnerRef": "owner:semantic-rule-responsibility",
-      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
-      "requiredState": "required",
-      "omissionMeaning": "invalid_record",
-      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
-      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
-      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
-    },
-    {
       "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/providedContracts",
       "semanticOwnerRef": "owner:semantic-rule-responsibility",
       "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
@@ -1846,6 +2216,56 @@
     },
     {
       "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/semanticDisposition",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/sourceDisposition",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/sourceDisposition/properties/ownerStatus",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/sourceDisposition/properties/primaryDomainStatus",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/sourceDisposition/properties/qualificationDisposition",
+      "semanticOwnerRef": "owner:semantic-rule-responsibility",
+      "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/semanticRuleRecord/properties/payload/properties/sourceDisposition/properties/secondaryDomainStatus",
       "semanticOwnerRef": "owner:semantic-rule-responsibility",
       "consumerRefs": ["consumer:phase20-operation-model", "consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1905,6 +2325,76 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/conformanceLevelDefinitions",
+      "semanticOwnerRef": "owner:conformance-reporting",
+      "consumerRefs": ["consumer:assurance-review", "consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/lifecycleDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/ownerPendingDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/responsibilityPolicyDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/retentionDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/sourceLocationDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sharedDefinitions/properties/sourceProvenanceDefinitions",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
       "propertyPointer": "#/$defs/sizeObservation/properties/arrayItems",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
@@ -1935,7 +2425,7 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/validation/properties/deterministicGeneration",
+      "propertyPointer": "#/$defs/sourceLocationDefinition/properties/contentDigest",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -1945,7 +2435,87 @@
       "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
     },
     {
-      "propertyPointer": "#/$defs/validation/properties/incrementalFullEquivalent",
+      "propertyPointer": "#/$defs/sourceLocationDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceLocationDefinition/properties/sourceLocations",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceProvenanceDefinition/properties/contentDigest",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceProvenanceDefinition/properties/definitionRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceProvenanceDefinition/properties/phase05RecordRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceProvenanceDefinition/properties/projectionKind",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/sourceProvenanceDefinition/properties/sourceLocationRef",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/validation/properties/changeScopedFullEquivalent",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/$defs/validation/properties/deterministicGeneration",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",
@@ -2176,6 +2746,16 @@
     },
     {
       "propertyPointer": "#/properties/semanticRules",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": ["consumer:semantic-rule-checker"],
+      "requiredState": "required",
+      "omissionMeaning": "invalid_record",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; producers must emit the field or its typed disposition",
+      "retirementCondition": "The property is absent from an independently accepted successor schema and no current consumer requires it."
+    },
+    {
+      "propertyPointer": "#/properties/sharedDefinitions",
       "semanticOwnerRef": "owner:loop-architecture",
       "consumerRefs": ["consumer:semantic-rule-checker"],
       "requiredState": "required",

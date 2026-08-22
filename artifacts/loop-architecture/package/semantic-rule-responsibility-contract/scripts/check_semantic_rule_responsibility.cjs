@@ -9,6 +9,8 @@ const {
   countStructure,
   graphFor,
   closure,
+  repeatedStringObservation,
+  sourceLocationsFor,
   integrityDigest,
   sha256Text,
   sha256Value,
@@ -27,6 +29,11 @@ const DEFAULT_CANDIDATE_PATH = path.join(
   PACKAGE,
   'examples/artifact-semantic-rule-responsibility-catalog.candidate.json',
 );
+const CHECKER_INVENTORY = [
+  'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs',
+  'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/generate_semantic_rule_responsibility_candidate.cjs',
+  'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs',
+];
 
 const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
 const schemaValidator = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
@@ -86,6 +93,27 @@ function phase05SecondaryIds(rule) {
       .map(relation => relation.domainId || relation.secondaryDomainId)
       .filter(Boolean),
   );
+}
+
+function phase05Locations(rule) {
+  return sorted(rule.sourceLocations.map(location => `${location.sourceRef}${location.pointer}`));
+}
+
+function phase05DefermentAspects(rule, source) {
+  const byRef = new Map(source.deferments.map(item => [item.defermentRef, item]));
+  return sorted(rule.defermentRefs.flatMap(ref => byRef.get(ref)?.aspects || []));
+}
+
+function expectedRuleOwner(rule, source) {
+  if (rule.ownerDisposition.status === 'bound') {
+    return { status: 'bound', ownerRef: rule.ownerDisposition.ownerRef, defermentRef: null };
+  }
+  const semanticOwnerDeferment = rule.defermentRefs.find(ref =>
+    (source.deferments.find(item => item.defermentRef === ref)?.aspects || []).includes(
+      'semantic_owner',
+    ),
+  );
+  return { status: 'owner_pending', ownerRef: null, defermentRef: semanticOwnerDeferment };
 }
 
 function checkSchema(record, findings) {
@@ -166,6 +194,194 @@ function checkBindings(record, source, sourceText, findings) {
   }
 }
 
+function checkSharedDefinitions(record, source, findings) {
+  const definitions = record.sharedDefinitions;
+  const lifecycle = definitions.lifecycleDefinitions;
+  const retention = definitions.retentionDefinitions;
+  if (
+    lifecycle.length !== 1 ||
+    lifecycle[0].definitionRef !== 'def:lifecycle:report-only' ||
+    lifecycle[0].contentDigest !== sha256Value(lifecycle[0].value)
+  )
+    findings.push(
+      issue(
+        'SEMRESP-DEFINITION-001',
+        'the report-only lifecycle must resolve through one exact digest-bound definition',
+        '$.sharedDefinitions.lifecycleDefinitions',
+      ),
+    );
+  if (
+    retention.length !== 1 ||
+    retention[0].definitionRef !== 'def:retention:until-superseded' ||
+    retention[0].contentDigest !== sha256Value(retention[0].value)
+  )
+    findings.push(
+      issue(
+        'SEMRESP-DEFINITION-002',
+        'retention and publication prose must resolve through one exact digest-bound definition',
+        '$.sharedDefinitions.retentionDefinitions',
+      ),
+    );
+  const locationsByRef = new Map();
+  const locationDigests = new Set();
+  for (const [index, definition] of definitions.sourceLocationDefinitions.entries()) {
+    if (
+      locationsByRef.has(definition.definitionRef) ||
+      locationDigests.has(definition.contentDigest) ||
+      definition.contentDigest !== sha256Value(definition.sourceLocations)
+    )
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-003',
+          'source-location definitions must be unique and digest exact source locations',
+          `$.sharedDefinitions.sourceLocationDefinitions[${index}]`,
+        ),
+      );
+    locationsByRef.set(definition.definitionRef, definition);
+    locationDigests.add(definition.contentDigest);
+  }
+  const provenanceByRef = new Map();
+  const provenanceDigests = new Set();
+  for (const [index, definition] of definitions.sourceProvenanceDefinitions.entries()) {
+    const value = {
+      phase05RecordRef: definition.phase05RecordRef,
+      sourceLocationRef: definition.sourceLocationRef,
+      projectionKind: definition.projectionKind,
+    };
+    if (
+      provenanceByRef.has(definition.definitionRef) ||
+      provenanceDigests.has(definition.contentDigest) ||
+      !locationsByRef.has(definition.sourceLocationRef) ||
+      definition.contentDigest !== sha256Value(value)
+    )
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-004',
+          'source-provenance definitions must be unique, digest exact and reference a location definition',
+          `$.sharedDefinitions.sourceProvenanceDefinitions[${index}]`,
+        ),
+      );
+    provenanceByRef.set(definition.definitionRef, definition);
+    provenanceDigests.add(definition.contentDigest);
+  }
+  const records = [
+    ...record.semanticRules,
+    ...record.responsibilityBindings,
+    ...record.admissionRecords,
+    ...record.conformanceRecords,
+  ];
+  const responsibilityPolicies = new Map();
+  for (const [index, definition] of definitions.responsibilityPolicyDefinitions.entries()) {
+    const value = {
+      notApplicableDisposition: definition.notApplicableDisposition,
+      defaultDisposition: definition.defaultDisposition,
+      retirementCondition: definition.retirementCondition,
+    };
+    if (
+      responsibilityPolicies.has(definition.definitionRef) ||
+      definition.contentDigest !== sha256Value(value)
+    )
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-007',
+          'responsibility policies must be unique and digest exact reusable disposition prose',
+          `$.sharedDefinitions.responsibilityPolicyDefinitions[${index}]`,
+        ),
+      );
+    responsibilityPolicies.set(definition.definitionRef, definition);
+  }
+  for (const [index, binding] of record.responsibilityBindings.entries())
+    if (!responsibilityPolicies.has(binding.payload.policyRef))
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-008',
+          'every responsibility must resolve one reusable policy definition',
+          `$.responsibilityBindings[${index}].payload.policyRef`,
+        ),
+      );
+  const conformanceDefinitions = definitions.conformanceLevelDefinitions;
+  if (
+    conformanceDefinitions.length !== 1 ||
+    conformanceDefinitions[0].definitionRef !== 'def:conformance:declared-only' ||
+    conformanceDefinitions[0].contentDigest !== sha256Value(conformanceDefinitions[0].value)
+  )
+    findings.push(
+      issue(
+        'SEMRESP-DEFINITION-009',
+        'conformance levels must resolve through one exact declared-only definition',
+        '$.sharedDefinitions.conformanceLevelDefinitions',
+      ),
+    );
+  for (const [index, item] of records.entries()) {
+    if (!provenanceByRef.has(item.envelope.sourceProvenanceRef))
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-005',
+          'every record envelope must resolve one source-provenance definition',
+          `$.records[${index}].envelope.sourceProvenanceRef`,
+        ),
+      );
+  }
+  if (
+    !same(
+      sorted(records.map(item => item.envelope.sourceProvenanceRef)),
+      sorted(provenanceByRef.keys()),
+    ) ||
+    !same(
+      sorted([...provenanceByRef.values()].map(item => item.sourceLocationRef)),
+      sorted(locationsByRef.keys()),
+    )
+  )
+    findings.push(
+      issue(
+        'SEMRESP-DEFINITION-010',
+        'shared source definitions must be exactly referenced with no copied or unused definition',
+        '$.sharedDefinitions',
+      ),
+    );
+  const sourceById = new Map(source.materialRules.map(rule => [rule.ruleId, rule]));
+  for (const rule of record.semanticRules) {
+    const sourceRule = sourceById.get(rule.payload.ruleId);
+    if (
+      sourceRule &&
+      !same(sourceLocationsFor(record, rule.envelope), phase05Locations(sourceRule))
+    )
+      findings.push(
+        issue(
+          'SEMRESP-DEFINITION-006',
+          'normalized source locations must preserve exact Phase 05 location parity',
+          '$.sharedDefinitions.sourceLocationDefinitions',
+          [rule.payload.ruleId],
+        ),
+      );
+  }
+}
+
+function checkRootVocabulary(record, rootText, findings) {
+  let rootVocabulary;
+  try {
+    rootVocabulary = JSON.parse(rootText);
+  } catch (error) {
+    findings.push(issue('SEMRESP-ROOT-002', `root vocabulary is invalid JSON: ${error.message}`));
+    return;
+  }
+  const deprecated = rootVocabulary.roots
+    .filter(root => root.admission === 'forbidden_deprecated_root')
+    .map(root => [root.rootId, root.pathPrefix]);
+  const expected = [
+    ['root:retired-loop-architecture-evidence', 'artifacts/loop-architecture/evidence/'],
+    ['root:retired-review', 'artifacts/review/'],
+  ];
+  if (!same(deprecated, expected))
+    findings.push(
+      issue(
+        'SEMRESP-ROOT-003',
+        'deprecated roots must exactly match the two roadmap-owned read-only migration roots',
+        '$.rootVocabularyBinding',
+      ),
+    );
+}
+
 function checkRules(record, source, findings) {
   const sourceById = new Map(source.materialRules.map(rule => [rule.ruleId, rule]));
   const ruleIds = record.semanticRules.map(rule => rule.payload.ruleId);
@@ -193,9 +409,54 @@ function checkRules(record, source, findings) {
     const rule = recordRule.payload;
     const sourceRule = sourceById.get(rule.ruleId);
     if (!sourceRule) continue;
+    const expectedOwner = expectedRuleOwner(sourceRule, source);
+    if (
+      !same(recordRule.envelope.semanticOwner, expectedOwner) ||
+      !same(rule.sourceSemanticIdentity, sourceRule.sourceSemanticIdentity)
+    ) {
+      findings.push(
+        issue(
+          'SEMRESP-OWNER-002',
+          'a Phase 05-deferred rule cannot infer a bound owner or change source identity',
+          pointer,
+          [rule.ruleId],
+        ),
+      );
+    }
+    const expectedDisposition = {
+      qualificationDisposition: sourceRule.qualificationDisposition,
+      ownerStatus: sourceRule.ownerDisposition.status,
+      primaryDomainStatus: sourceRule.primaryDomain.status,
+      secondaryDomainStatus: sourceRule.secondaryDomainDisposition.status,
+    };
+    if (
+      !same(rule.sourceDisposition, expectedDisposition) ||
+      rule.semanticDisposition !== sourceRule.qualificationDisposition
+    )
+      findings.push(
+        issue(
+          'SEMRESP-DISPOSITION-001',
+          'Phase 10 must preserve the exact Phase 05 reference disposition',
+          `${pointer}.payload.sourceDisposition`,
+          [rule.ruleId],
+        ),
+      );
+    if (!same(rule.defermentAspects, phase05DefermentAspects(sourceRule, source)))
+      findings.push(
+        issue(
+          'SEMRESP-DEFERMENT-003',
+          'Phase 10 must preserve exact Phase 05 per-rule deferment aspects',
+          `${pointer}.payload.defermentAspects`,
+          [rule.ruleId],
+        ),
+      );
     const expectedPrimary =
       sourceRule.primaryDomain.status === 'bound' ? [sourceRule.primaryDomain.domainId] : [];
-    if (!same(rule.primaryDomain.refs, expectedPrimary)) {
+    const expectedPrimaryStatus = sourceRule.primaryDomain.status === 'bound' ? 'bound' : 'pending';
+    if (
+      !same(rule.primaryDomain.refs, expectedPrimary) ||
+      rule.primaryDomain.status !== expectedPrimaryStatus
+    ) {
       findings.push(
         issue(
           'SEMRESP-DOMAIN-001',
@@ -206,7 +467,10 @@ function checkRules(record, source, findings) {
       );
     }
     const expectedSecondary = phase05SecondaryIds(sourceRule);
-    if (!same(rule.secondaryDomains.refs, expectedSecondary)) {
+    if (
+      !same(rule.secondaryDomains.refs, expectedSecondary) ||
+      rule.secondaryDomains.status !== sourceRule.secondaryDomainDisposition.status
+    ) {
       findings.push(
         issue(
           'SEMRESP-DOMAIN-002',
@@ -222,7 +486,9 @@ function checkRules(record, source, findings) {
       ['crossDomainEdges', 'contextMapEdgeRefs'],
       ['consumerBindings', 'consumerRefs'],
     ]) {
-      if (!same(rule[field].refs, sorted(sourceRule[sourceField]))) {
+      const expectedRefs = sorted(sourceRule[sourceField]);
+      const expectedStatus = expectedRefs.length ? 'bound' : 'unavailable';
+      if (!same(rule[field].refs, expectedRefs) || rule[field].status !== expectedStatus) {
         findings.push(
           issue('SEMRESP-PARITY-001', `${field} projection drift`, `${pointer}.payload.${field}`, [
             rule.ruleId,
@@ -260,6 +526,27 @@ function checkRules(record, source, findings) {
         ),
       );
     }
+    if (
+      rule.normativeLevel !== 'unavailable' ||
+      rule.enforcementState !== 'report_only' ||
+      rule.translationOwner.status !== 'owner_pending' ||
+      rule.operationalBinding.effectClass.status !== 'unavailable' ||
+      [
+        rule.operationalBinding.capabilityOwner,
+        rule.operationalBinding.evidenceProducer,
+        rule.operationalBinding.validator,
+        rule.operationalBinding.acceptanceOwner,
+      ].some(owner => owner.status !== 'owner_pending') ||
+      recordRule.envelope.lifecycleRef !== 'def:lifecycle:report-only'
+    )
+      findings.push(
+        issue(
+          'SEMRESP-PROMOTION-001',
+          'Phase 05-deferred rules cannot promote normative force, enforcement, effect, lifecycle or acceptance',
+          pointer,
+          [rule.ruleId],
+        ),
+      );
     const ownerRefs = [
       recordRule.envelope.semanticOwner.ownerRef,
       rule.translationOwner.ownerRef,
@@ -288,6 +575,7 @@ function checkRules(record, source, findings) {
 }
 
 function checkResponsibilities(record, source, findings) {
+  const sourceById = new Map(source.materialRules.map(rule => [rule.ruleId, rule]));
   const responsibilityIds = record.responsibilityBindings.map(
     binding => binding.payload.responsibilityId,
   );
@@ -326,6 +614,53 @@ function checkResponsibilities(record, source, findings) {
         ),
       );
     }
+    if (binding.payload.responsibilityClass === 'semantic_rule_owner') {
+      const sourceRule = sourceById.get(binding.payload.subjectRef);
+      if (
+        !sourceRule ||
+        !same(owner, expectedRuleOwner(sourceRule, source)) ||
+        !same(binding.payload.ownerEvidenceRefs, [`phase05-rule:${binding.payload.subjectRef}`])
+      )
+        findings.push(
+          issue(
+            'SEMRESP-RESPONSIBILITY-005',
+            'rule semantic-owner responsibility must preserve the exact Phase 05 owner disposition',
+            `$.responsibilityBindings[${index}].payload.owner`,
+            [binding.payload.subjectRef],
+          ),
+        );
+    } else if (owner.status === 'bound') {
+      const supported = binding.payload.ownerEvidenceRefs.some(ref => {
+        const prefix = 'phase05-domain-owner:';
+        if (!ref.startsWith(prefix)) return false;
+        const domain = source.domains.find(item => item.domainId === ref.slice(prefix.length));
+        return (
+          domain?.semanticOwner.status === 'bound' &&
+          domain.semanticOwner.ownerRef === owner.ownerRef
+        );
+      });
+      if (!supported)
+        findings.push(
+          issue(
+            'SEMRESP-RESPONSIBILITY-006',
+            'a bound shared-responsibility owner requires an exact current owner-contract reference',
+            `$.responsibilityBindings[${index}].payload.ownerEvidenceRefs`,
+            [binding.payload.subjectRef],
+          ),
+        );
+    } else if (
+      owner.status !== 'owner_pending' ||
+      owner.defermentRef !== 'deferment:phase10-shared-responsibility-owner' ||
+      binding.payload.ownerEvidenceRefs.length !== 0
+    )
+      findings.push(
+        issue(
+          'SEMRESP-RESPONSIBILITY-007',
+          'unbound shared responsibilities must remain typed owner_pending without invented evidence',
+          `$.responsibilityBindings[${index}].payload.owner`,
+          [binding.payload.subjectRef],
+        ),
+      );
     if (binding.envelope.contentDigest !== sha256Value(binding.payload)) {
       findings.push(
         issue(
@@ -340,7 +675,14 @@ function checkResponsibilities(record, source, findings) {
     'work-context:report',
     'work-context:runtime',
     'work-context:evidence',
+    'work-context:reference-direction',
+    'work-context:retention',
+    'work-context:publication',
     'docs/report/<topic>/solution.md',
+    'review:independent-investigation',
+    'review:semantic-owner-disposition',
+    'knowledge:projection',
+    'knowledge:publication',
     'tracked-file:admission',
     'deprecated-root:relocation',
     'deprecated-root:deletion',
@@ -350,9 +692,11 @@ function checkResponsibilities(record, source, findings) {
     'operation:adapter-manifest',
     'operation:binding',
     'operation:local-execution-envelope',
+    'operation:effect-owner',
     'operation:effect-receipt',
     'operation:provider-readback',
     'operation:normalized-receipt',
+    'conformance:declaration',
   ];
   const actualSubjects = new Set(
     record.responsibilityBindings.map(binding => binding.payload.subjectRef),
@@ -367,6 +711,18 @@ function checkResponsibilities(record, source, findings) {
       ),
     );
   }
+  for (const checkerPath of CHECKER_INVENTORY) {
+    const admission = record.admissionRecords.find(item => item.payload.path === checkerPath);
+    if (!admission || admission.payload.indexDisposition !== 'composed_checker')
+      findings.push(
+        issue(
+          'SEMRESP-RESPONSIBILITY-008',
+          'the exact checker inventory requires composed-checker admission',
+          '$.admissionRecords',
+          [checkerPath],
+        ),
+      );
+  }
 }
 
 function walkFiles(directory) {
@@ -380,6 +736,7 @@ function walkFiles(directory) {
 }
 
 function checkAdmissions(record, findings) {
+  const deprecatedRoots = ['artifacts/loop-architecture/evidence/', 'artifacts/review/'];
   const admissionsByPath = new Map(
     record.admissionRecords.map(admission => [admission.payload.path, admission]),
   );
@@ -424,8 +781,7 @@ function checkAdmissions(record, findings) {
   }
   for (const [index, admission] of record.admissionRecords.entries()) {
     const payload = admission.payload;
-    const deprecated =
-      payload.path.startsWith('resources/') || payload.path.startsWith('.collab.artifact/');
+    const deprecated = deprecatedRoots.some(root => payload.path.startsWith(root));
     if (deprecated && payload.admissionDisposition !== 'forbidden_deprecated_root') {
       findings.push(
         issue(
@@ -459,27 +815,35 @@ function checkAdmissions(record, findings) {
       );
     }
   }
+  for (const root of deprecatedRoots) {
+    const rootAdmission = admissionsByPath.get(root);
+    if (
+      !rootAdmission ||
+      rootAdmission.payload.admissionDisposition !== 'forbidden_deprecated_root'
+    )
+      findings.push(
+        issue(
+          'SEMRESP-ADMISSION-006',
+          'each roadmap-owned deprecated root requires an exact no-new-admission tombstone',
+          '$.admissionRecords',
+          [root],
+        ),
+      );
+  }
+  for (const obsolete of ['resources/', '.collab.artifact/'])
+    if (admissionsByPath.has(obsolete))
+      findings.push(
+        issue(
+          'SEMRESP-ADMISSION-007',
+          'obsolete non-roadmap root vocabulary cannot replace a roadmap-owned deprecated root',
+          '$.admissionRecords',
+          [obsolete],
+        ),
+      );
 }
 
-const LEVEL_ORDER = [
-  'declared',
-  'delivered',
-  'structurallyChecked',
-  'runtimeObserved',
-  'effectEnforced',
-  'outcomeAccepted',
-];
-const MAXIMUM_TO_KEY = {
-  declared: 'declared',
-  delivered: 'delivered',
-  structurally_checked: 'structurallyChecked',
-  runtime_observed: 'runtimeObserved',
-  effect_enforced: 'effectEnforced',
-  outcome_accepted: 'outcomeAccepted',
-  none: null,
-};
-
 function checkConformance(record, source, findings) {
+  const sourceById = new Map(source.materialRules.map(rule => [rule.ruleId, rule]));
   const bySubject = new Map(record.conformanceRecords.map(item => [item.payload.subjectRef, item]));
   if (bySubject.size !== record.conformanceRecords.length)
     findings.push(
@@ -500,47 +864,23 @@ function checkConformance(record, source, findings) {
   }
   for (const [index, item] of record.conformanceRecords.entries()) {
     const payload = item.payload;
-    const maximumKey = MAXIMUM_TO_KEY[payload.maximumReportableLevel];
-    const maximumIndex = maximumKey === null ? -1 : LEVEL_ORDER.indexOf(maximumKey);
-    for (const [levelIndex, levelName] of LEVEL_ORDER.entries()) {
-      const level = payload.levels[levelName];
+    const sourceRule = sourceById.get(payload.subjectRef);
+    if (sourceRule) {
       if (
-        level.status === 'supported' &&
-        (!level.sourceRefs.length || !level.evidenceRefs.length)
-      ) {
+        payload.sourceRuleRecordRef !== `rule-record:${sourceRule.ruleId}` ||
+        payload.levelDefinitionRef !== 'def:conformance:declared-only' ||
+        !same(payload.declaredEvidenceRefs, [`phase05-rule:${sourceRule.ruleId}`]) ||
+        payload.maximumReportableLevel !== 'declared' ||
+        !same(item.envelope.semanticOwner, expectedRuleOwner(sourceRule, source))
+      )
         findings.push(
           issue(
-            'SEMRESP-CONFORMANCE-003',
-            'supported conformance requires exact source and evidence refs',
-            `$.conformanceRecords[${index}].payload.levels.${levelName}`,
+            'SEMRESP-CONFORMANCE-006',
+            'Phase 05 supplies declaration provenance only; invented delivery or higher evidence cannot promote conformance',
+            `$.conformanceRecords[${index}].payload`,
             [payload.subjectRef],
           ),
         );
-      }
-      if (levelIndex > maximumIndex && level.status === 'supported') {
-        findings.push(
-          issue(
-            'SEMRESP-CONFORMANCE-004',
-            'conformance level exceeds maximum reportable evidence',
-            `$.conformanceRecords[${index}].payload.levels.${levelName}`,
-            [payload.subjectRef],
-          ),
-        );
-      }
-      if (
-        levelIndex >= LEVEL_ORDER.indexOf('runtimeObserved') &&
-        level.status === 'supported' &&
-        !level.consumerRefs.length
-      ) {
-        findings.push(
-          issue(
-            'SEMRESP-CONFORMANCE-005',
-            'runtime or higher conformance requires an exact consumer ref',
-            `$.conformanceRecords[${index}].payload.levels.${levelName}`,
-            [payload.subjectRef],
-          ),
-        );
-      }
     }
     if (item.envelope.contentDigest !== sha256Value(payload))
       findings.push(
@@ -561,7 +901,7 @@ function checkDeferments(record, source, findings) {
       targetRef: deferment.targetRef,
       aspects: sorted(deferment.aspects),
       policyRef: deferment.policyRef,
-      status: 'accepted_deferment_non_enforcing',
+      status: deferment.status,
     }))
     .sort((a, b) => a.defermentRef.localeCompare(b.defermentRef));
   if (!same(record.defermentProjection, expected))
@@ -628,6 +968,86 @@ function checkPropertySemantics(record, propertyText, findings) {
   }
 }
 
+function expectedMatrixAxis(axisName, inventoryRefs, conflictRefs, omissionRefs, disposition) {
+  const inventory = sorted(inventoryRefs);
+  const conflicts = sorted(conflictRefs);
+  const omissions = sorted(omissionRefs);
+  return {
+    axis: axisName,
+    inventoryCount: inventory.length,
+    inventoryDigest: sha256Value(inventory),
+    conflictCount: conflicts.length,
+    omissionCount: omissions.length,
+    conflictSetDigest: sha256Value(conflicts),
+    omissionSetDigest: sha256Value(omissions),
+    affectedSetDigest: sha256Value(sorted([...conflicts, ...omissions])),
+    disposition,
+    ownerRef: 'owner:loop-architecture',
+    invalidationCondition:
+      'The accepted Phase 05 population, disposition, source, owner, consumer, checker or generated-view digest changes.',
+  };
+}
+
+function checkConflictOmissionMatrix(record, source, findings) {
+  const defermentsByRef = new Map(source.deferments.map(item => [item.defermentRef, item]));
+  const ruleIds = source.materialRules.map(rule => rule.ruleId);
+  const ruleOmissions = source.materialRules.flatMap(rule =>
+    rule.defermentRefs.flatMap(ref =>
+      (defermentsByRef.get(ref)?.aspects || []).map(aspect => `${rule.ruleId}#${aspect}`),
+    ),
+  );
+  const domainOmissions = source.domains.flatMap(domain =>
+    domain.defermentRefs.flatMap(ref =>
+      (defermentsByRef.get(ref)?.aspects || []).map(aspect => `${domain.domainId}#${aspect}`),
+    ),
+  );
+  const ownerInventory = record.responsibilityBindings.map(item => item.payload.subjectRef);
+  const ownerOmissions = record.responsibilityBindings
+    .filter(item => item.payload.owner.status === 'owner_pending')
+    .map(item => item.payload.subjectRef);
+  const checkerInventory = CHECKER_INVENTORY;
+  const generatedViewInventory = [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/vocabularies/property-semantics.json',
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json',
+  ];
+  const expected = [
+    expectedMatrixAxis(
+      'rules',
+      ruleIds,
+      source.materialRules.flatMap(rule => rule.conflictRefs),
+      ruleOmissions,
+      'accepted_deferment',
+    ),
+    expectedMatrixAxis(
+      'domains',
+      source.domains.map(domain => domain.domainId),
+      [],
+      domainOmissions,
+      'accepted_deferment',
+    ),
+    expectedMatrixAxis('owner_sources', ownerInventory, [], ownerOmissions, 'owner_pending'),
+    expectedMatrixAxis(
+      'consumers',
+      ruleIds,
+      [],
+      source.materialRules
+        .filter(rule => rule.consumerRefs.length === 0)
+        .map(rule => `${rule.ruleId}#runtime_consumer`),
+      'accepted_deferment',
+    ),
+    expectedMatrixAxis('checkers', checkerInventory, [], [], 'none'),
+    expectedMatrixAxis('generated_views', generatedViewInventory, [], [], 'none'),
+  ];
+  if (!same(record.conflictOmissionMatrix, expected))
+    findings.push(
+      issue(
+        'SEMRESP-MATRIX-001',
+        'conflict and omission axes must derive exactly from complete bound inventories',
+        '$.conflictOmissionMatrix',
+      ),
+    );
+}
+
 function checkOptimization(record, recordText, source, sourceText, findings) {
   const measurements = record.optimizationMeasurements;
   const structure = countStructure(record);
@@ -643,6 +1063,22 @@ function checkOptimization(record, recordText, source, sourceText, findings) {
         '$.optimizationMeasurements.candidate',
       ),
     );
+  if (
+    !same(measurements.rejectedCandidate, {
+      bytes: 1568258,
+      objectProperties: 30418,
+      arrayItems: 3545,
+    }) ||
+    measurements.candidate.bytes >= measurements.rejectedCandidate.bytes ||
+    measurements.candidate.objectProperties >= measurements.rejectedCandidate.objectProperties
+  )
+    findings.push(
+      issue(
+        'SEMRESP-OPT-005',
+        'normalization must retain the measured rejected baseline and materially reduce bytes and properties',
+        '$.optimizationMeasurements',
+      ),
+    );
   const phase05Structure = countStructure(source);
   if (
     measurements.phase05.bytes !== Buffer.byteLength(sourceText) ||
@@ -656,7 +1092,7 @@ function checkOptimization(record, recordText, source, sourceText, findings) {
         '$.optimizationMeasurements.phase05',
       ),
     );
-  const graph = graphFor(record);
+  const graph = graphFor(record, source);
   const counts = [...graph.keys()].sort().map(identity => closure(graph, identity).length);
   const total = counts.reduce((sum, value) => sum + value, 0);
   const distribution = [...new Set(counts)]
@@ -689,6 +1125,15 @@ function checkOptimization(record, recordText, source, sourceText, findings) {
         '$.optimizationMeasurements.equivalence.checkedIdentityCount',
       ),
     );
+  const expectedDuplication = repeatedStringObservation(record);
+  if (!same(measurements.duplication, expectedDuplication))
+    findings.push(
+      issue(
+        'SEMRESP-OPT-006',
+        'repeated-string observations must be recomputed from the normalized candidate',
+        '$.optimizationMeasurements.duplication',
+      ),
+    );
   const serialized = JSON.stringify(record);
   if (/term_[a-z0-9-]+|ctx_[a-z0-9-]+|dcap_[a-zA-Z0-9_-]+/.test(serialized))
     findings.push(
@@ -703,8 +1148,12 @@ function checkOptimization(record, recordText, source, sourceText, findings) {
     );
 }
 
-function impactReport(record, changedIds = []) {
-  const graph = graphFor(record);
+function impactReport(
+  record,
+  changedIds = [],
+  source = JSON.parse(fs.readFileSync(PHASE_05_PATH, 'utf8')),
+) {
+  const graph = graphFor(record, source);
   const identities = changedIds.length
     ? sorted(changedIds.flatMap(identity => closure(graph, identity)))
     : [...graph.keys()].sort();
@@ -729,12 +1178,132 @@ function impactReport(record, changedIds = []) {
   return { mode: changedIds.length ? 'incremental' : 'full', identities, records };
 }
 
-function checkEquivalence(record, findings) {
-  const graph = graphFor(record);
-  const full = impactReport(record);
-  for (const identity of [...graph.keys()].sort()) {
-    const incremental = impactReport(record, [identity]);
-    const expectedIds = closure(graph, identity);
+function buildIndependentOracle(record, source) {
+  const relations = [];
+  const identities = new Set();
+  const addIdentity = identity => identities.add(identity);
+  const relate = (from, to) => {
+    identities.add(from);
+    identities.add(to);
+    relations.push([from, to]);
+  };
+  for (const domain of source.domains) addIdentity(`domain:${domain.domainId}`);
+  for (const edge of source.contextMapEdges) addIdentity(`edge:${edge.edgeRef}`);
+  for (const deferment of source.deferments) addIdentity(deferment.defermentRef);
+  for (const rule of source.materialRules) {
+    addIdentity(rule.ruleId);
+    for (const location of phase05Locations(rule)) relate(`source:${location}`, rule.ruleId);
+    if (rule.primaryDomain.status === 'bound')
+      relate(`domain:${rule.primaryDomain.domainId}`, rule.ruleId);
+    for (const domainId of phase05SecondaryIds(rule)) relate(`domain:${domainId}`, rule.ruleId);
+    for (const edgeRef of rule.contextMapEdgeRefs) relate(`edge:${edgeRef}`, rule.ruleId);
+    for (const defermentRef of rule.defermentRefs) relate(defermentRef, rule.ruleId);
+    for (const conflictRef of rule.conflictRefs) relate(conflictRef, rule.ruleId);
+    relate(rule.ruleId, `responsibility:semantic-owner:${rule.ruleId}`);
+    relate(rule.ruleId, `conformance-record:${rule.ruleId}`);
+  }
+  for (const domain of source.domains)
+    for (const defermentRef of domain.defermentRefs)
+      relate(`domain:${domain.domainId}`, defermentRef);
+  for (const edge of source.contextMapEdges) {
+    const edgeIdentity = `edge:${edge.edgeRef}`;
+    relate(`domain:${edge.sourceDomainId}`, edgeIdentity);
+    relate(`domain:${edge.targetDomainId}`, edgeIdentity);
+    for (const defermentRef of edge.defermentRefs) relate(edgeIdentity, defermentRef);
+    for (const ruleRef of edge.ruleRefs) relate(edgeIdentity, ruleRef);
+  }
+  for (const responsibility of record.responsibilityBindings)
+    addIdentity(responsibility.payload.responsibilityId);
+  for (const conformance of record.conformanceRecords) addIdentity(conformance.envelope.recordId);
+  for (const admission of record.admissionRecords)
+    relate(`path:${admission.payload.path}`, admission.envelope.recordId);
+  return { identities: [...identities].sort(), relations };
+}
+
+function oracleClosure(oracle, start) {
+  const affected = new Set([start]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [from, to] of oracle.relations) {
+      if (affected.has(from) && !affected.has(to)) {
+        affected.add(to);
+        changed = true;
+      }
+    }
+  }
+  return [...affected].sort();
+}
+
+function recordsForIdentities(record, identities) {
+  const included = new Set(identities);
+  return [
+    ...record.semanticRules,
+    ...record.responsibilityBindings,
+    ...record.conformanceRecords,
+    ...record.admissionRecords,
+  ]
+    .filter(item =>
+      [item.envelope.recordId, item.payload.ruleId, item.payload.responsibilityId]
+        .filter(Boolean)
+        .some(identity => included.has(identity)),
+    )
+    .map(item => item.envelope.recordId)
+    .sort();
+}
+
+function checkEquivalence(record, source, findings) {
+  const graph = graphFor(record, source);
+  const oracle = buildIndependentOracle(record, source);
+  const graphIdentities = [...graph.keys()].sort();
+  const full = impactReport(record, [], source);
+  const fullOracleRecords = recordsForIdentities(record, oracle.identities);
+  if (!same(graphIdentities, oracle.identities) || !same(full.identities, oracle.identities))
+    findings.push(
+      issue(
+        'SEMRESP-EQUIVALENCE-003',
+        'graph and full report must cover the independently derived complete identity universe',
+        '$.optimizationMeasurements.equivalence',
+      ),
+    );
+  if (!same(full.records, fullOracleRecords))
+    findings.push(
+      issue(
+        'SEMRESP-EQUIVALENCE-004',
+        'full report records must equal the independent full-oracle record projection',
+        '$.optimizationMeasurements.equivalence',
+      ),
+    );
+  const expectedPopulations = {
+    domains: source.domains.length,
+    rules: source.materialRules.length,
+    edges: source.contextMapEdges.length,
+    deferments: source.deferments.length,
+    sharedResponsibilities: record.responsibilityBindings.filter(
+      item => item.payload.responsibilityClass !== 'semantic_rule_owner',
+    ).length,
+    admissions: record.admissionRecords.length,
+    conformanceRecords: record.conformanceRecords.length,
+  };
+  const expectedMeasurement = {
+    deterministicGeneration: true,
+    changeScopedFullEquivalent: true,
+    checkedIdentityCount: oracle.identities.length,
+    identityUniverseDigest: sha256Value(oracle.identities),
+    fullOracleDigest: sha256Value({ identities: oracle.identities, records: fullOracleRecords }),
+    populations: expectedPopulations,
+  };
+  if (!same(record.optimizationMeasurements.equivalence, expectedMeasurement))
+    findings.push(
+      issue(
+        'SEMRESP-EQUIVALENCE-005',
+        'stored equivalence observation must bind the independent full oracle and exact populations',
+        '$.optimizationMeasurements.equivalence',
+      ),
+    );
+  for (const identity of oracle.identities) {
+    const incremental = impactReport(record, [identity], source);
+    const expectedIds = oracleClosure(oracle, identity);
     if (!same(incremental.identities, expectedIds)) {
       findings.push(
         issue(
@@ -746,11 +1315,12 @@ function checkEquivalence(record, findings) {
       );
       break;
     }
-    if (incremental.records.some(recordId => !full.records.includes(recordId))) {
+    const expectedRecords = recordsForIdentities(record, expectedIds);
+    if (!same(incremental.records, expectedRecords)) {
       findings.push(
         issue(
           'SEMRESP-EQUIVALENCE-002',
-          'incremental record projection is not a subset of the deterministic full projection',
+          'change-scoped record projection differs from the independent oracle projection',
           '$.optimizationMeasurements.equivalence',
           [identity],
         ),
@@ -796,15 +1366,18 @@ function validateRecord(record, options = {}) {
         '$.rootVocabularyBinding.digest',
       ),
     );
+  checkRootVocabulary(record, rootText, findings);
   checkBindings(record, source, sourceText, findings);
+  checkSharedDefinitions(record, source, findings);
   checkRules(record, source, findings);
   checkResponsibilities(record, source, findings);
   checkAdmissions(record, findings);
   checkConformance(record, source, findings);
   checkDeferments(record, source, findings);
   checkPropertySemantics(record, propertyText, findings);
+  checkConflictOmissionMatrix(record, source, findings);
   checkOptimization(record, recordText, source, sourceText, findings);
-  checkEquivalence(record, findings);
+  checkEquivalence(record, source, findings);
   checkIntegrity(record, findings);
   if (options.checkGeneration) {
     const generated = buildArtifacts();

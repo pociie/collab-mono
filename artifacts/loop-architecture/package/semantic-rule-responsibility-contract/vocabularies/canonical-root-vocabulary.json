@@ -40,15 +40,15 @@
       "stateClasses": ["report_only_evidence"]
     },
     {
-      "rootId": "root:retired-resources",
-      "pathPrefix": "resources/",
+      "rootId": "root:retired-loop-architecture-evidence",
+      "pathPrefix": "artifacts/loop-architecture/evidence/",
       "admission": "forbidden_deprecated_root",
       "semanticOwnerRef": "owner:loop-architecture",
       "stateClasses": ["deprecated_root"]
     },
     {
-      "rootId": "root:retired-collab-artifact",
-      "pathPrefix": ".collab.artifact/",
+      "rootId": "root:retired-review",
+      "pathPrefix": "artifacts/review/",
       "admission": "forbidden_deprecated_root",
       "semanticOwnerRef": "owner:loop-architecture",
       "stateClasses": ["deprecated_root"]

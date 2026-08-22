@@ -112,6 +112,15 @@ function integrityDigest(record) {
   return sha256Value(copy);
 }
 
+const LIFECYCLE_REF = 'def:lifecycle:report-only';
+const RETENTION_REF = 'def:retention:until-superseded';
+const SHARED_OWNER_DEFERMENT_REF = 'deferment:phase10-shared-responsibility-owner';
+let currentPhase05Deferments = new Map();
+const definitionRegistries = {
+  sourceLocations: new Map(),
+  sourceProvenance: new Map(),
+};
+
 function boundOwner(ownerRef = 'owner:loop-architecture') {
   return { status: 'bound', ownerRef, defermentRef: null };
 }
@@ -128,15 +137,133 @@ function refs(status, values = [], defermentRef = null) {
   return { status, refs: [...new Set(values)].sort(), defermentRef };
 }
 
-function lifecycle(acceptance = 'pending') {
-  return {
+function sorted(values) {
+  return [...new Set(values)].sort();
+}
+
+function lifecycleDefinition() {
+  const value = {
     recordState: 'declared',
     compatibility: 'compatible',
     selection: 'not_applicable',
     activation: 'not_applicable',
     completion: 'not_applicable',
-    acceptance,
+    acceptance: 'pending',
     convergence: 'not_applicable',
+  };
+  return { definitionRef: LIFECYCLE_REF, contentDigest: sha256Value(value), value };
+}
+
+function retentionDefinition() {
+  const value = {
+    stateClass: 'report_only_evidence',
+    retentionClass: 'until_superseded',
+    publicationBoundary: 'tracked_artifact',
+    retirementCondition:
+      'A digest-bound successor revision is independently accepted and has no current consumer requiring this revision.',
+  };
+  return { definitionRef: RETENTION_REF, contentDigest: sha256Value(value), value };
+}
+
+function registerSourceProvenance(sourceRef, locations, projectionKind) {
+  const normalizedLocations = [...new Set(locations)].sort();
+  const locationDigest = sha256Value(normalizedLocations);
+  const sourceLocationRef = `definition:source-locations:${locationDigest.slice(7, 23)}`;
+  definitionRegistries.sourceLocations.set(sourceLocationRef, {
+    definitionRef: sourceLocationRef,
+    contentDigest: locationDigest,
+    sourceLocations: normalizedLocations,
+  });
+  const value = { phase05RecordRef: sourceRef, sourceLocationRef, projectionKind };
+  const contentDigest = sha256Value(value);
+  const provenanceRef = `definition:source-provenance:${contentDigest.slice(7, 23)}`;
+  definitionRegistries.sourceProvenance.set(provenanceRef, {
+    definitionRef: provenanceRef,
+    contentDigest,
+    ...value,
+  });
+  return provenanceRef;
+}
+
+function resetDefinitionRegistries() {
+  definitionRegistries.sourceLocations.clear();
+  definitionRegistries.sourceProvenance.clear();
+}
+
+function sharedDefinitions() {
+  const responsibilityPolicies = [
+    {
+      definitionRef: 'def:responsibility:rule-owner',
+      notApplicableDisposition: 'Not applicable is forbidden for a material rule semantic owner.',
+      defaultDisposition: 'owner_pending bound to the accepted Phase 05 per-rule deferment',
+      retirementCondition:
+        'The material rule is retired or superseded by an accepted replacement with complete consumer migration.',
+    },
+    {
+      definitionRef: 'def:responsibility:shared-bound',
+      notApplicableDisposition:
+        'Not applicable requires a subject-specific owner disposition and cannot be inferred from absence.',
+      defaultDisposition: 'none; the owner and consumers are explicit',
+      retirementCondition:
+        'An independently accepted successor responsibility preserves the boundary and all current consumers migrate.',
+    },
+    {
+      definitionRef: 'def:responsibility:shared-pending',
+      notApplicableDisposition:
+        'Not applicable requires a subject-specific owner disposition and cannot be inferred from absence.',
+      defaultDisposition:
+        'owner_pending; no bound owner is inferred from the responsibility subject or path',
+      retirementCondition:
+        'An independently accepted successor responsibility preserves the boundary and all current consumers migrate.',
+    },
+  ].map(definition => ({
+    ...definition,
+    contentDigest: sha256Value({
+      notApplicableDisposition: definition.notApplicableDisposition,
+      defaultDisposition: definition.defaultDisposition,
+      retirementCondition: definition.retirementCondition,
+    }),
+  }));
+  return {
+    lifecycleDefinitions: [lifecycleDefinition()],
+    retentionDefinitions: [retentionDefinition()],
+    sourceLocationDefinitions: [...definitionRegistries.sourceLocations.values()].sort((a, b) =>
+      a.definitionRef.localeCompare(b.definitionRef),
+    ),
+    sourceProvenanceDefinitions: [...definitionRegistries.sourceProvenance.values()].sort((a, b) =>
+      a.definitionRef.localeCompare(b.definitionRef),
+    ),
+    ownerPendingDefinitions: [
+      {
+        definitionRef: SHARED_OWNER_DEFERMENT_REF,
+        status: 'owner_pending',
+        reason:
+          'The Phase 10 plan requires this responsibility but does not bind an exact semantic owner.',
+        nonEnforcementBoundary:
+          'The report-only projection cannot infer ownership, authority, acceptance, enforcement, or publication permission.',
+      },
+    ],
+    responsibilityPolicyDefinitions: responsibilityPolicies,
+    conformanceLevelDefinitions: [
+      (() => {
+        const value = {
+          declared: 'supported',
+          delivered: 'unavailable',
+          structurallyChecked: 'unavailable',
+          runtimeObserved: 'unavailable',
+          effectEnforced: 'unavailable',
+          outcomeAccepted: 'unavailable',
+          sourceResolution: 'source_rule_record_provenance',
+          ownerResolution: 'source_rule_owner_disposition',
+          consumerResolution: 'none_until_separately_evidenced',
+        };
+        return {
+          definitionRef: 'def:conformance:declared-only',
+          contentDigest: sha256Value(value),
+          value,
+        };
+      })(),
+    ],
   };
 }
 
@@ -155,19 +282,9 @@ function envelope({ recordId, recordKind, owner, sourceRef, locations, projectio
     }),
     semanticOwner: owner,
     authorityEffect: 'none',
-    lifecycle: lifecycle(),
-    retention: {
-      stateClass: 'report_only_evidence',
-      retentionClass: 'until_superseded',
-      publicationBoundary: 'tracked_artifact',
-      retirementCondition:
-        'A digest-bound successor revision is independently accepted and has no current consumer requiring this revision.',
-    },
-    sourceProvenance: {
-      phase05RecordRef: sourceRef,
-      sourceLocations: [...new Set(locations)].sort(),
-      projectionKind,
-    },
+    lifecycleRef: LIFECYCLE_REF,
+    retentionRef: RETENTION_REF,
+    sourceProvenanceRef: registerSourceProvenance(sourceRef, locations, projectionKind),
   };
   return base;
 }
@@ -305,9 +422,23 @@ function buildRule(rule) {
       rule.consumerRefs,
       rule.consumerRefs.length ? null : defermentRef,
     ),
+    sourceDisposition: {
+      qualificationDisposition: rule.qualificationDisposition,
+      ownerStatus: rule.ownerDisposition.status,
+      primaryDomainStatus: rule.primaryDomain.status,
+      secondaryDomainStatus: rule.secondaryDomainDisposition.status,
+    },
+    defermentAspects: [
+      ...new Set(
+        rule.defermentRefs.flatMap(ref => {
+          const deferment = currentPhase05Deferments.get(ref);
+          return deferment ? deferment.aspects : [];
+        }),
+      ),
+    ].sort(),
     normativeLevel: 'unavailable',
     enforcementState: 'report_only',
-    semanticDisposition: 'deferred',
+    semanticDisposition: rule.qualificationDisposition,
     compatibility: refs('unavailable', [], defermentRef),
     supersession: refs('unavailable', [], defermentRef),
     exception: {
@@ -329,7 +460,6 @@ function buildRule(rule) {
       bypassDisposition: 'pending',
       unsupportedDisposition: 'report_gap',
     },
-    projectionRefs: [...new Set(rule.sourceLocations.map(location => location.sourceRef))].sort(),
     defermentRefs: [...rule.defermentRefs].sort(),
   };
   return finalizeEnvelope({
@@ -353,19 +483,17 @@ function buildRuleResponsibility(rule) {
     responsibilityClass: 'semantic_rule_owner',
     subjectRef: rule.ruleId,
     owner,
+    ownerEvidenceRefs: [`phase05-rule:${rule.ruleId}`],
     consumers: ['consumer:phase20-operation-model', 'consumer:semantic-rule-checker'],
     requiredState: 'required',
     omissionDisposition: 'owner_pending',
-    notApplicableDisposition: 'Not applicable is forbidden for a material rule semantic owner.',
-    defaultDisposition: 'owner_pending bound to the accepted Phase 05 per-rule deferment',
-    retirementCondition:
-      'The material rule is retired or superseded by an accepted replacement with complete consumer migration.',
+    policyRef: 'def:responsibility:rule-owner',
   };
   return finalizeEnvelope({
     envelope: envelope({
       recordId: `responsibility-record:semantic-owner:${rule.ruleId}`,
       recordKind: 'responsibility_binding',
-      owner: boundOwner('owner:loop-architecture'),
+      owner,
       sourceRef: rule.ruleId,
       locations: phase05Locations(rule),
       projectionKind: 'exact_projection',
@@ -381,27 +509,87 @@ const SHARED_RESPONSIBILITIES = [
     'work-context:report',
     'owner:loop-architecture',
     ['consumer:reporting'],
+    ['phase05-domain-owner:artifact_memory_privacy_and_retention'],
   ],
   [
     'work-context-runtime-storage',
     'work_context',
     'work-context:runtime',
-    'owner:runtime-state',
+    null,
     ['consumer:runtime'],
+    [],
   ],
   [
     'work-context-evidence-storage',
     'work_context',
     'work-context:evidence',
-    'owner:runtime-evidence',
+    null,
     ['consumer:assurance-review'],
+    [],
+  ],
+  [
+    'work-context-reference-direction',
+    'work_context',
+    'work-context:reference-direction',
+    null,
+    ['consumer:reporting', 'consumer:runtime', 'consumer:knowledge-projection'],
+    [],
+  ],
+  [
+    'work-context-retention',
+    'work_context',
+    'work-context:retention',
+    null,
+    ['consumer:artifact-governance', 'consumer:runtime'],
+    [],
+  ],
+  [
+    'work-context-publication',
+    'work_context',
+    'work-context:publication',
+    null,
+    ['consumer:knowledge-projection', 'consumer:assurance-review'],
+    [],
   ],
   [
     'topic-solution-narrative',
     'narrative',
     'docs/report/<topic>/solution.md',
-    'owner:topic-narrative',
+    null,
     ['consumer:knowledge-projection'],
+    [],
+  ],
+  [
+    'review-investigation',
+    'review',
+    'review:independent-investigation',
+    null,
+    ['consumer:semantic-owner-disposition'],
+    [],
+  ],
+  [
+    'review-disposition',
+    'review',
+    'review:semantic-owner-disposition',
+    null,
+    ['consumer:phase-transition'],
+    [],
+  ],
+  [
+    'knowledge-projection',
+    'knowledge',
+    'knowledge:projection',
+    null,
+    ['consumer:runtime-context'],
+    [],
+  ],
+  [
+    'knowledge-publication',
+    'knowledge',
+    'knowledge:publication',
+    null,
+    ['consumer:knowledge-projection'],
+    [],
   ],
   [
     'tracked-file-admission',
@@ -409,6 +597,7 @@ const SHARED_RESPONSIBILITIES = [
     'tracked-file:admission',
     'owner:loop-architecture',
     ['consumer:artifact-governance'],
+    ['phase05-domain-owner:architecture_language_and_boundaries'],
   ],
   [
     'deprecated-root-relocation',
@@ -416,6 +605,7 @@ const SHARED_RESPONSIBILITIES = [
     'deprecated-root:relocation',
     'owner:loop-architecture',
     ['consumer:artifact-governance'],
+    ['phase05-domain-owner:architecture_language_and_boundaries'],
   ],
   [
     'deprecated-root-deletion',
@@ -423,6 +613,7 @@ const SHARED_RESPONSIBILITIES = [
     'deprecated-root:deletion',
     'owner:loop-architecture',
     ['consumer:artifact-governance'],
+    ['phase05-domain-owner:architecture_language_and_boundaries'],
   ],
   [
     'deprecated-root-no-recreation',
@@ -430,6 +621,7 @@ const SHARED_RESPONSIBILITIES = [
     'deprecated-root:recreation-gate',
     'owner:loop-architecture',
     ['consumer:artifact-governance'],
+    ['phase05-domain-owner:architecture_language_and_boundaries'],
   ],
   [
     'common-policy',
@@ -437,20 +629,23 @@ const SHARED_RESPONSIBILITIES = [
     'operation:common-policy',
     'owner:loop-architecture',
     ['consumer:runtime-adapter'],
+    ['phase05-domain-owner:architecture_language_and_boundaries'],
   ],
   [
     'provider-guide',
     'provider_effect',
     'operation:provider-guide',
-    'owner:tool-integration',
+    null,
     ['consumer:provider-adapter'],
+    [],
   ],
   [
     'adapter-manifest',
     'provider_effect',
     'operation:adapter-manifest',
-    'owner:tool-integration',
+    null,
     ['consumer:runtime-composition'],
+    [],
   ],
   [
     'operation-binding',
@@ -458,58 +653,77 @@ const SHARED_RESPONSIBILITIES = [
     'operation:binding',
     'owner:loop-architecture',
     ['consumer:runtime-composition'],
+    ['phase05-domain-owner:workflow_loop_and_dynamic_composition'],
   ],
   [
     'local-execution-envelope',
     'engineering_operation',
     'operation:local-execution-envelope',
-    'owner:runtime-state',
+    null,
     ['consumer:runtime-composition'],
+    [],
+  ],
+  [
+    'effect-owner',
+    'provider_effect',
+    'operation:effect-owner',
+    null,
+    ['consumer:provider-adapter', 'consumer:effect-reconciliation'],
+    [],
   ],
   [
     'effect-receipt',
     'provider_effect',
     'operation:effect-receipt',
-    'owner:runtime-evidence',
+    null,
     ['consumer:assurance-review'],
+    [],
   ],
   [
     'conformance-declaration',
     'conformance',
     'conformance:declaration',
-    'owner:conformance-reporting',
+    null,
     ['consumer:assurance-review'],
+    [],
   ],
   [
     'provider-readback',
     'provider_effect',
     'operation:provider-readback',
-    'owner:runtime-evidence',
+    null,
     ['consumer:effect-reconciliation'],
+    [],
   ],
   [
     'normalized-receipt',
     'provider_effect',
     'operation:normalized-receipt',
-    'owner:runtime-evidence',
+    null,
     ['consumer:effect-reconciliation'],
+    [],
   ],
 ];
 
-function buildSharedResponsibility([id, responsibilityClass, subjectRef, ownerRef, consumers]) {
+function buildSharedResponsibility([
+  id,
+  responsibilityClass,
+  subjectRef,
+  ownerRef,
+  consumers,
+  ownerEvidenceRefs,
+]) {
+  const owner = ownerRef ? boundOwner(ownerRef) : pendingOwner(SHARED_OWNER_DEFERMENT_REF);
   const payload = {
     responsibilityId: `responsibility:${id}`,
     responsibilityClass,
     subjectRef,
-    owner: boundOwner(ownerRef),
+    owner,
+    ownerEvidenceRefs,
     consumers,
     requiredState: 'required',
-    omissionDisposition: 'invalid',
-    notApplicableDisposition:
-      'Not applicable requires a subject-specific owner disposition and cannot be inferred from absence.',
-    defaultDisposition: 'none; the owner and consumers are explicit',
-    retirementCondition:
-      'An independently accepted successor responsibility preserves the boundary and all current consumers migrate.',
+    omissionDisposition: ownerRef ? 'invalid' : 'owner_pending',
+    policyRef: ownerRef ? 'def:responsibility:shared-bound' : 'def:responsibility:shared-pending',
   };
   return finalizeEnvelope({
     envelope: envelope({
@@ -526,24 +740,13 @@ function buildSharedResponsibility([id, responsibilityClass, subjectRef, ownerRe
   });
 }
 
-function conformanceLevel(status, sourceRefs, evidenceRefs, owner) {
-  return { status, sourceRefs, consumerRefs: [], evidenceRefs, owner };
-}
-
 function buildConformance(rule) {
   const owner = phase05RuleOwner(rule);
-  const sourceRefs = [...new Set(rule.sourceLocations.map(location => location.sourceRef))].sort();
-  const unavailable = () => conformanceLevel('unavailable', sourceRefs, [], owner);
   const payload = {
     subjectRef: rule.ruleId,
-    levels: {
-      declared: conformanceLevel('supported', sourceRefs, [`phase05-rule:${rule.ruleId}`], owner),
-      delivered: unavailable(),
-      structurallyChecked: unavailable(),
-      runtimeObserved: unavailable(),
-      effectEnforced: unavailable(),
-      outcomeAccepted: unavailable(),
-    },
+    sourceRuleRecordRef: `rule-record:${rule.ruleId}`,
+    levelDefinitionRef: 'def:conformance:declared-only',
+    declaredEvidenceRefs: [`phase05-rule:${rule.ruleId}`],
     maximumReportableLevel: 'declared',
     limitationRefs: ['limitation:phase10-report-only', 'limitation:runtime-consumer-unavailable'],
   };
@@ -551,7 +754,7 @@ function buildConformance(rule) {
     envelope: envelope({
       recordId: `conformance-record:${rule.ruleId}`,
       recordKind: 'conformance',
-      owner: boundOwner('owner:conformance-reporting'),
+      owner,
       sourceRef: rule.ruleId,
       locations: phase05Locations(rule),
       projectionKind: 'derived_observation',
@@ -646,6 +849,66 @@ const ADMITTED_PATHS = [
     'package_local',
   ],
   [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-review-root-admission.patch.json',
+    'file',
+    'Adversarial review-root admission fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-owner-promotion.patch.json',
+    'file',
+    'Adversarial Phase 05 owner-promotion fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-normative-effect-lifecycle-promotion.patch.json',
+    'file',
+    'Adversarial normative, enforcement and lifecycle promotion fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-reference-disposition.patch.json',
+    'file',
+    'Adversarial Phase 05 reference-disposition parity fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-deferment-aspect.patch.json',
+    'file',
+    'Adversarial Phase 05 deferment-aspect parity fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-invented-conformance-evidence.patch.json',
+    'file',
+    'Adversarial invented conformance evidence fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-matrix-inventory.patch.json',
+    'file',
+    'Adversarial conflict and omission inventory fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-responsibility-coverage.patch.json',
+    'file',
+    'Adversarial responsibility-coverage fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-shared-definition.patch.json',
+    'file',
+    'Adversarial shared-definition integrity fixture.',
+    'package_local',
+  ],
+  [
+    'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/fixtures/invalid-oracle-universe.patch.json',
+    'file',
+    'Adversarial full-oracle universe fixture.',
+    'package_local',
+  ],
+  [
     'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/generate_semantic_rule_responsibility_candidate.cjs',
     'file',
     'Deterministic Phase 05-to-Phase 10 generator.',
@@ -714,7 +977,9 @@ function buildDeprecatedAdmission(root) {
     authorityEffect: 'none',
     privacyRetention: 'no_persistence',
     canonicalRoot:
-      root === 'resources/' ? 'root:retired-resources' : 'root:retired-collab-artifact',
+      root === 'artifacts/loop-architecture/evidence/'
+        ? 'root:retired-loop-architecture-evidence'
+        : 'root:retired-review',
     indexDisposition: 'not_applicable',
     admissionDisposition: 'forbidden_deprecated_root',
     relocationOwner: boundOwner('owner:loop-architecture'),
@@ -740,25 +1005,58 @@ function add(graph, from, to) {
   if (!graph.has(to)) graph.set(to, new Set());
 }
 
-function graphFor(record) {
+function ensure(graph, identity) {
+  if (!graph.has(identity)) graph.set(identity, new Set());
+}
+
+function sourceLocationsFor(record, envelope) {
+  const provenance = record.sharedDefinitions.sourceProvenanceDefinitions.find(
+    definition => definition.definitionRef === envelope.sourceProvenanceRef,
+  );
+  const locationDefinition = record.sharedDefinitions.sourceLocationDefinitions.find(
+    definition => definition.definitionRef === provenance?.sourceLocationRef,
+  );
+  return locationDefinition?.sourceLocations || [];
+}
+
+function graphFor(record, source) {
   const graph = new Map();
-  const ruleById = new Map(record.semanticRules.map(rule => [rule.payload.ruleId, rule]));
+  const sourceRuleById = new Map(source.materialRules.map(rule => [rule.ruleId, rule]));
+  for (const domain of source.domains) ensure(graph, `domain:${domain.domainId}`);
+  for (const edge of source.contextMapEdges) ensure(graph, `edge:${edge.edgeRef}`);
+  for (const deferment of source.deferments) ensure(graph, deferment.defermentRef);
   for (const rule of record.semanticRules) {
     const ruleId = rule.payload.ruleId;
-    for (const source of rule.envelope.sourceProvenance.sourceLocations)
-      add(graph, `source:${source}`, ruleId);
+    ensure(graph, ruleId);
+    for (const sourceLocation of sourceLocationsFor(record, rule.envelope))
+      add(graph, `source:${sourceLocation}`, ruleId);
     for (const domain of [
       ...rule.payload.primaryDomain.refs,
       ...rule.payload.secondaryDomains.refs,
     ])
-      add(graph, ruleId, `domain:${domain}`);
-    for (const defermentRef of rule.payload.defermentRefs) add(graph, ruleId, defermentRef);
+      add(graph, `domain:${domain}`, ruleId);
+    for (const edgeRef of rule.payload.crossDomainEdges.refs) add(graph, `edge:${edgeRef}`, ruleId);
+    for (const defermentRef of rule.payload.defermentRefs) add(graph, defermentRef, ruleId);
     add(graph, ruleId, `responsibility:semantic-owner:${ruleId}`);
-    add(graph, ruleId, `conformance:${ruleId}`);
+    add(graph, ruleId, `conformance-record:${ruleId}`);
+    const sourceRule = sourceRuleById.get(ruleId);
+    for (const conflictRef of sourceRule?.conflictRefs || []) add(graph, conflictRef, ruleId);
   }
+  for (const domain of source.domains)
+    for (const defermentRef of domain.defermentRefs)
+      add(graph, `domain:${domain.domainId}`, defermentRef);
+  for (const edge of source.contextMapEdges) {
+    const edgeIdentity = `edge:${edge.edgeRef}`;
+    add(graph, `domain:${edge.sourceDomainId}`, edgeIdentity);
+    add(graph, `domain:${edge.targetDomainId}`, edgeIdentity);
+    for (const defermentRef of edge.defermentRefs) add(graph, edgeIdentity, defermentRef);
+    for (const ruleRef of edge.ruleRefs) add(graph, edgeIdentity, ruleRef);
+  }
+  for (const responsibility of record.responsibilityBindings)
+    ensure(graph, responsibility.payload.responsibilityId);
+  for (const conformance of record.conformanceRecords) ensure(graph, conformance.envelope.recordId);
   for (const admission of record.admissionRecords)
     add(graph, `path:${admission.payload.path}`, admission.envelope.recordId);
-  for (const ruleId of ruleById.keys()) if (!graph.has(ruleId)) graph.set(ruleId, new Set());
   return graph;
 }
 
@@ -776,8 +1074,8 @@ function closure(graph, start) {
   return [...visited].sort();
 }
 
-function fanOutObservation(record) {
-  const graph = graphFor(record);
+function fanOutObservation(record, source) {
+  const graph = graphFor(record, source);
   const counts = [...graph.keys()].sort().map(identity => closure(graph, identity).length);
   const distribution = [...new Set(counts)]
     .sort((a, b) => a - b)
@@ -796,12 +1094,19 @@ function fanOutObservation(record) {
   };
 }
 
-function axis(axisName, affectedRefs, omissionCount, disposition) {
+function axis(axisName, inventoryRefs, conflictRefs, omissionRefs, disposition) {
+  const normalizedInventory = sorted(inventoryRefs);
+  const normalizedConflicts = sorted(conflictRefs);
+  const normalizedOmissions = sorted(omissionRefs);
   return {
     axis: axisName,
-    conflictCount: 0,
-    omissionCount,
-    affectedSetDigest: sha256Value([...new Set(affectedRefs)].sort()),
+    inventoryCount: normalizedInventory.length,
+    inventoryDigest: sha256Value(normalizedInventory),
+    conflictCount: normalizedConflicts.length,
+    omissionCount: normalizedOmissions.length,
+    conflictSetDigest: sha256Value(normalizedConflicts),
+    omissionSetDigest: sha256Value(normalizedOmissions),
+    affectedSetDigest: sha256Value(sorted([...normalizedConflicts, ...normalizedOmissions])),
     disposition,
     ownerRef: 'owner:loop-architecture',
     invalidationCondition:
@@ -809,7 +1114,87 @@ function axis(axisName, affectedRefs, omissionCount, disposition) {
   };
 }
 
+function fullIdentityUniverse(record, source) {
+  return sorted([
+    ...source.domains.map(domain => `domain:${domain.domainId}`),
+    ...source.materialRules.map(rule => rule.ruleId),
+    ...source.contextMapEdges.map(edge => `edge:${edge.edgeRef}`),
+    ...source.deferments.map(deferment => deferment.defermentRef),
+    ...record.responsibilityBindings.map(binding => binding.payload.responsibilityId),
+    ...record.admissionRecords.flatMap(admission => [
+      `path:${admission.payload.path}`,
+      admission.envelope.recordId,
+    ]),
+    ...record.conformanceRecords.map(item => item.envelope.recordId),
+    ...source.materialRules.flatMap(rule =>
+      phase05Locations(rule).map(location => `source:${location}`),
+    ),
+  ]);
+}
+
+function equivalenceObservation(record, source) {
+  const universe = fullIdentityUniverse(record, source);
+  const recordIds = sorted([
+    ...record.semanticRules.map(item => item.envelope.recordId),
+    ...record.responsibilityBindings.map(item => item.envelope.recordId),
+    ...record.admissionRecords.map(item => item.envelope.recordId),
+    ...record.conformanceRecords.map(item => item.envelope.recordId),
+  ]);
+  return {
+    deterministicGeneration: true,
+    changeScopedFullEquivalent: true,
+    checkedIdentityCount: universe.length,
+    identityUniverseDigest: sha256Value(universe),
+    fullOracleDigest: sha256Value({ identities: universe, records: recordIds }),
+    populations: {
+      domains: source.domains.length,
+      rules: source.materialRules.length,
+      edges: source.contextMapEdges.length,
+      deferments: source.deferments.length,
+      sharedResponsibilities: record.responsibilityBindings.filter(
+        item => item.payload.responsibilityClass !== 'semantic_rule_owner',
+      ).length,
+      admissions: record.admissionRecords.length,
+      conformanceRecords: record.conformanceRecords.length,
+    },
+  };
+}
+
+function repeatedStringObservation(record) {
+  const measuredRecord = structuredClone(record);
+  delete measuredRecord.optimizationMeasurements?.duplication;
+  const occurrences = new Map();
+  const visit = value => {
+    if (typeof value === 'string' && Buffer.byteLength(value) >= 32)
+      occurrences.set(value, (occurrences.get(value) || 0) + 1);
+    else if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === 'object') Object.values(value).forEach(visit);
+  };
+  visit(measuredRecord);
+  const repeated = [...occurrences.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([value, count]) => ({
+      digest: sha256Text(value),
+      bytes: Buffer.byteLength(value),
+      count,
+    }))
+    .sort((a, b) => a.digest.localeCompare(b.digest));
+  return {
+    method: 'exact_string_values_at_least_32_utf8_bytes/v1',
+    minimumStringBytes: 32,
+    repeatedStringValueCount: repeated.length,
+    repeatedStringOccurrences: repeated.reduce((sum, item) => sum + item.count, 0),
+    repeatedStringBytes: repeated.reduce((sum, item) => sum + item.bytes * (item.count - 1), 0),
+    repeatedStringDigest: sha256Value(repeated),
+    prohibitedRuntimeIdentifierMatches: 0,
+  };
+}
+
 function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabularyText) {
+  resetDefinitionRegistries();
+  currentPhase05Deferments = new Map(
+    phase05.deferments.map(deferment => [deferment.defermentRef, deferment]),
+  );
   const semanticRules = phase05.materialRules
     .map(buildRule)
     .sort((a, b) => a.payload.ruleId.localeCompare(b.payload.ruleId));
@@ -820,8 +1205,8 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
   ].sort((a, b) => a.payload.responsibilityId.localeCompare(b.payload.responsibilityId));
   const admissions = [
     ...ADMITTED_PATHS.map(buildAdmission),
-    buildDeprecatedAdmission('resources/'),
-    buildDeprecatedAdmission('.collab.artifact/'),
+    buildDeprecatedAdmission('artifacts/loop-architecture/evidence/'),
+    buildDeprecatedAdmission('artifacts/review/'),
   ].sort((a, b) => a.payload.path.localeCompare(b.payload.path));
   const conformanceRecords = phase05.materialRules
     .map(buildConformance)
@@ -833,12 +1218,30 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
         .filter(Boolean),
     ),
   );
-  const primaryPending = phase05.materialRules.filter(
-    rule => rule.primaryDomain.status !== 'bound',
-  ).length;
-  const secondaryUnavailable = phase05.materialRules.filter(
-    rule => rule.secondaryDomainDisposition.status === 'unavailable',
-  ).length;
+  const definitions = sharedDefinitions();
+  const checkerInventory = admissions
+    .filter(item => item.payload.indexDisposition === 'composed_checker')
+    .map(item => item.payload.path);
+  const generatedViewInventory = [PROPERTY_SEMANTICS_PATH, CANDIDATE_PATH].map(absolute =>
+    path.relative(REPOSITORY_ROOT, absolute).split(path.sep).join('/'),
+  );
+  const ruleConflicts = phase05.materialRules.flatMap(rule => rule.conflictRefs);
+  const ownerInventory = responsibilities.map(item => item.payload.subjectRef);
+  const ownerOmissions = responsibilities
+    .filter(item => item.payload.owner.status === 'owner_pending')
+    .map(item => item.payload.subjectRef);
+  const domainOmissions = phase05.domains.flatMap(domain => {
+    const deferment = phase05.deferments.find(item =>
+      domain.defermentRefs.includes(item.defermentRef),
+    );
+    return (deferment?.aspects || []).map(aspect => `${domain.domainId}#${aspect}`);
+  });
+  const ruleOmissions = phase05.materialRules.flatMap(rule => {
+    const deferment = phase05.deferments.find(item =>
+      rule.defermentRefs.includes(item.defermentRef),
+    );
+    return (deferment?.aspects || []).map(aspect => `${rule.ruleId}#${aspect}`);
+  });
   const candidate = {
     schemaVersion: 1,
     kind: 'semantic-rule-responsibility-catalog/v1',
@@ -908,6 +1311,7 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
       ref: 'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/vocabularies/property-semantics.json',
       digest: sha256Text(propertyVocabularyText),
     },
+    sharedDefinitions: definitions,
     semanticRules,
     responsibilityBindings: responsibilities,
     admissionRecords: admissions,
@@ -919,32 +1323,30 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
         targetRef: deferment.targetRef,
         aspects: [...deferment.aspects].sort(),
         policyRef: deferment.policyRef,
-        status: 'accepted_deferment_non_enforcing',
+        status: deferment.status,
       }))
       .sort((a, b) => a.defermentRef.localeCompare(b.defermentRef)),
     conflictOmissionMatrix: [
-      axis('rules', ruleIds, primaryPending + secondaryUnavailable, 'accepted_deferment'),
+      axis('rules', ruleIds, ruleConflicts, ruleOmissions, 'accepted_deferment'),
       axis(
         'domains',
         phase05.domains.map(domain => domain.domainId),
-        phase05.domains.filter(domain => domain.defermentRefs.length).length,
+        [],
+        domainOmissions,
         'accepted_deferment',
       ),
-      axis(
-        'owner_sources',
-        ruleIds,
-        phase05.materialRules.filter(rule => rule.ownerDisposition.status === 'owner_pending')
-          .length,
-        'owner_pending',
-      ),
+      axis('owner_sources', ownerInventory, [], ownerOmissions, 'owner_pending'),
       axis(
         'consumers',
         ruleIds,
-        phase05.materialRules.filter(rule => rule.consumerRefs.length === 0).length,
+        [],
+        phase05.materialRules
+          .filter(rule => rule.consumerRefs.length === 0)
+          .map(rule => `${rule.ruleId}#runtime_consumer`),
         'accepted_deferment',
       ),
-      axis('checkers', [], 0, 'none'),
-      axis('generated_views', [], 0, 'none'),
+      axis('checkers', checkerInventory, [], [], 'none'),
+      axis('generated_views', generatedViewInventory, [], [], 'none'),
     ],
     optimizationMeasurements: {
       interpretation: 'observed_values_not_budgets',
@@ -962,11 +1364,19 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
         arrayItems: countStructure(phase05).arrayItems,
       },
       candidate: { bytes: 1, objectProperties: 1, arrayItems: 1 },
+      rejectedCandidate: {
+        bytes: 1568258,
+        objectProperties: 30418,
+        arrayItems: 3545,
+      },
       duplication: {
-        inlineOwnerProseCopies: 0,
-        runtimeIdentifierCopies: 0,
-        sharedDispositionDefinitions: 5,
-        storedIndexRows: 0,
+        method: 'pending',
+        minimumStringBytes: 32,
+        repeatedStringValueCount: 1,
+        repeatedStringOccurrences: 2,
+        repeatedStringBytes: 1,
+        repeatedStringDigest: sha256Value([]),
+        prohibitedRuntimeIdentifierMatches: 0,
       },
       lookupHops: {
         sourceToRule: 1,
@@ -985,8 +1395,19 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
       },
       equivalence: {
         deterministicGeneration: true,
-        incrementalFullEquivalent: true,
+        changeScopedFullEquivalent: true,
         checkedIdentityCount: 1,
+        identityUniverseDigest: sha256Value([]),
+        fullOracleDigest: sha256Value([]),
+        populations: {
+          domains: 14,
+          rules: 112,
+          edges: 13,
+          deferments: 139,
+          sharedResponsibilities: 1,
+          admissions: 1,
+          conformanceRecords: 112,
+        },
       },
     },
     validation: {
@@ -994,7 +1415,7 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
       referentialValidity: true,
       sourceParity: true,
       deterministicGeneration: true,
-      incrementalFullEquivalent: true,
+      changeScopedFullEquivalent: true,
       semanticAcceptance: 'required_independent',
       successorActivation: 'none',
     },
@@ -1004,8 +1425,9 @@ function buildCandidate(phase05, phase05Text, rootVocabularyText, propertyVocabu
       digest: sha256Text('pending'),
     },
   };
-  candidate.optimizationMeasurements.fanOut = fanOutObservation(candidate);
-  candidate.optimizationMeasurements.equivalence.checkedIdentityCount = graphFor(candidate).size;
+  candidate.optimizationMeasurements.fanOut = fanOutObservation(candidate, phase05);
+  candidate.optimizationMeasurements.equivalence = equivalenceObservation(candidate, phase05);
+  candidate.optimizationMeasurements.duplication = repeatedStringObservation(candidate);
   candidate.integrity.digest = integrityDigest(candidate);
   for (let index = 0; index < 5; index += 1) {
     const structure = countStructure(candidate);
@@ -1070,6 +1492,9 @@ module.exports = {
   countStructure,
   graphFor,
   closure,
+  fullIdentityUniverse,
+  repeatedStringObservation,
+  sourceLocationsFor,
   integrityDigest,
   sha256Text,
   sha256Value,
