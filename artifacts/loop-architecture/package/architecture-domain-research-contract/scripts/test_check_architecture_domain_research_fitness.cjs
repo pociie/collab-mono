@@ -14,7 +14,7 @@ function load(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-test('package fitness retains the three pre-existing findings and composes both semantic IR states', () => {
+test('package fitness retains the two inherited findings and composes both semantic IR states', () => {
   const report = fitnessReport();
   assert.equal(report.status, 'report_only');
   assert.equal(report.authorityEffect, 'none');
@@ -33,7 +33,7 @@ test('package fitness retains the three pre-existing findings and composes both 
   );
   assert.deepEqual(
     report.checks.flatMap(check => check.findings.map(finding => finding.id)),
-    ['registry_digest_mismatch', 'source_digest_mismatch', 'bound_packet_invalid'],
+    ['source_digest_mismatch', 'bound_packet_invalid'],
   );
   for (const checkId of ['semantic_ir_pending_baseline', 'semantic_ir_candidate']) {
     const semantic = report.checks.find(check => check.checkId === checkId);

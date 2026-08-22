@@ -560,10 +560,10 @@ function buildPhase30(surfaces, intentRoutes) {
     ],
     knownLimitations: [
       {
-        finding: 'accepted_phase05_coverage_registry_binding_stale',
-        disposition: 'typed_predecessor_limitation',
+        finding: 'accepted_phase05_coverage_is_versioned_snapshot',
+        disposition: 'typed_versioned_boundary',
         effect:
-          'Phase 30 binds current source bytes directly and does not rewrite the Phase 05 owner source.',
+          'Phase 05 source bindings verify at its recorded repository commit; Phase 30 binds the current coverage projection separately without rewriting the accepted semantic IR.',
       },
       {
         finding: 'secondary_domain_relations_unavailable_for_material_rules',
