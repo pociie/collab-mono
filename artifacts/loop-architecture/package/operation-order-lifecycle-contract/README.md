@@ -12,8 +12,14 @@ deferments into guessed owners, contracts, translations, or operation order.
 A valid report grants no phase, authority, approval, acceptance, integration,
 settlement, Git, provider-effect, or runtime-activation effect. The tracked
 candidate intentionally remains `report_only_candidate_with_blocking_findings`
-while accepted predecessor bindings are owner-, rule-, contract-, or
-translation-pending.
+while exact predecessor bindings are owner-, rule-, contract-, translation-,
+or context-map-pair-pending.
+
+The corrected candidate binds both predecessor artifacts by raw and internal
+digest and by compatible artifact identity. Phase 05's accepted semantic IR and
+context-map contract remain artifact revision/contract-phase revision `2`; the
+current Phase 05 plan is revision `4`. Those are distinct identities, while the
+Phase 10 catalog and plan contract remain revision `2`.
 
 ## Package Layout
 
@@ -44,13 +50,20 @@ six-mode routing, architecture, domain/contract closure, reusable-artifact
 resolution, parallel readiness with an exact join, worktree/tool preflight,
 instruction admission, execution, validation, acceptance, delivery,
 settlement, and observation. A preliminary routing hypothesis is explicitly
-non-effective and cannot reach protected work through a hard bypass.
+non-effective and cannot reach protected work through a hard bypass. The
+checker pins the complete hard-edge set, all four readiness inputs and fan-in
+edges, and the separately owned authority, admission, validation, acceptance,
+delivery, and settlement gates; it rejects both added skips and removed gates.
 
 Every edge references one normalized binding. A binding names its Phase 05
 domain/context-map disposition, Phase 10 owner binding and rule, provided and
 consumed contract dispositions, translation disposition, sources, deferments,
 and blocking/non-blocking result. Missing accepted facts are findings, never
 inferred from a checker, registry, adapter, path, framework, or nearby domain.
+The 42 binding findings have three honest dispositions: two exact Phase 05
+context-edge deferments, 32 absent context-map domain-pair contracts that do
+not claim a deferment, and eight same-domain rule decisions for which contract
+and translation are explicitly not applicable.
 
 ## Context Map Separation
 
@@ -59,8 +72,10 @@ The Phase 05 context map is a revision-bound
 `operation_order_graph`. Reciprocal domain collaboration is permitted and does
 not create a hard execution cycle. A context edge contributes compatibility
 evidence only after its provided/consumed contracts, translation owner, rule,
-and bypass disposition resolve. The current thirteen Phase 05 edges remain
-explicitly deferred, so their affected operation bindings remain blocking.
+and bypass disposition resolve. All thirteen Phase 05 context edges remain
+part of the accepted predecessor; only two match an operation-edge domain pair
+exactly. Other cross-domain operation pairs remain missing-context-map-contract
+blockers rather than being projected onto a nearby deferment.
 
 ## Lifecycle And Decision Semantics
 
@@ -73,7 +88,9 @@ activated, completed, accepted, and converged pattern states remain distinct;
 declared, delivered, structurally checked, runtime observed, effect enforced,
 and outcome accepted conformance states remain distinct.
 
-The divergence rules prohibit inference such as worker completion → phase
+The checker compares the complete namespace state vocabularies, exact mapping
+joins, and divergence rules rather than checking only their presence. The
+divergence rules prohibit inference such as worker completion → phase
 acceptance, commit → integration, validation pass → acceptance, provider
 readback → settlement, or worktree settlement → session close. Every mapping
 names its exact join refs and carries `authorityEffect: none`.
@@ -96,14 +113,18 @@ owner-rule promotion is optional and carries no authority propagation.
 read-only migration inputs, never output targets. Deletion cannot precede
 source-digest preservation, destination materialization, consumer cutover,
 relocation validation, zero-consumer confirmation, and owner acceptance.
+The Phase 10 relocation, deletion, and no-recreation responsibility digests are
+bound exactly; disabling any output-target, preservation, materialization,
+zero-consumer, validation, authority, or acceptance gate is invalid.
 No-recreation enforcement follows deletion as a separate responsibility.
 
 ## Invalidation And Optimization
 
 Objective, context, instruction, HEAD/tree, assignment, adapter/capability,
 owner/rule/contract, and lifecycle changes seed the minimum affected hard-edge
-subgraph. The memoized adjacency implementation and a separate full edge-scan
-oracle must produce identical affected nodes and finding order. Missing graph
+subgraph. The on-demand adjacency implementation and a separate full edge-scan
+oracle must produce identical affected nodes/edges plus cycle, reachability,
+owner, mapping, and stable ordered semantic findings. Missing graph
 schema, owner-rule, source, or lifecycle digests forces full validation or
 `unavailable`, never a pass.
 
@@ -114,11 +135,13 @@ CPU, RSS, and finding-order digests are emitted by `--measure` into the local
 execution envelope because they are environment observations. All values are
 observations, never automatic gates or proof of improvement.
 
-Every candidate property has a property-semantics row with semantic owner,
-consumers, required state, omission and not-applicable meanings, compatibility
-default, retirement condition, and overhead disposition. Shared rows and
-binding refs reduce repeated payload while preserving explicit unknown and
-not-applicable states.
+Every candidate property is covered exactly once by a material semantic group
+with semantic owner, consumers, required state, omission and not-applicable
+meanings, compatibility default, retirement condition, and overhead
+disposition. Identity, predecessor, blocker, graph, invalidation, lifecycle,
+context, causal, legacy, validation, generated-effect, measurement, catalog,
+and integrity meanings are distinct. Grouped pointer arrays replace one
+repeated generic row per pointer at lower serialized catalog overhead.
 
 ## CLI Capability And Generated Effect
 
@@ -136,12 +159,11 @@ prepared executable cannot be built or probed, the candidate records
 `capability_unproven`; no CLI diagnostic or capability is fabricated. Neither
 build output nor CLI exit status has authority effect.
 
-For this candidate the build and `capabilities --json` probe succeeded after a
-lockfile-scoped workspace preparation, but the executing Node `v24.16.0` is
-outside the repository requirement `>=22.22 <23`. The surface observation is
-therefore retained as `ready` while runtime compatibility and the overall
-capability remain `capability_unproven` for an independent validator on the
-supported Node line.
+For the corrected candidate the build uses existing prepared dependencies and
+the `capabilities --json` probe runs on installed Node `v22.23.1`, inside the
+repository requirement `>=22.22 <23`. The surface observation is `ready` and
+remains report-only; no explicit `.loopop` set or complete phase request is
+inferred from capability readiness.
 
 ## Validation
 
@@ -153,9 +175,12 @@ node artifacts/loop-architecture/package/operation-order-lifecycle-contract/scri
 node --test artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs
 ```
 
-The adversarial corpus covers hard cycles, preliminary promotion/bypass,
-context-map conflation, owner/rule/contract drift, lifecycle collapse,
-deprecated-root deletion bypass, and incremental-oracle incompleteness. A
+The adversarial corpus covers predecessor raw/internal/revision drift, hard
+cycles, preliminary promotion/bypass, readiness fan-in and protected-gate
+bypass, context-map conflation/revision/compatibility drift, blocker evidence,
+lifecycle joins/divergence/collapse, causal collapse, every legacy deletion
+gate, semantic incremental-oracle incompleteness, and property-semantics
+definitions and pointer coverage. Mutations are resealed before validation. A
 structurally valid report may still have candidate-level blocking findings;
 exit success means only that the report represents them correctly.
 

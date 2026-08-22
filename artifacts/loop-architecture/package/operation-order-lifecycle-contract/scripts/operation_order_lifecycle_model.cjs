@@ -10,6 +10,10 @@ const PHASE05_PATH =
   'artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json';
 const PHASE10_PATH =
   'artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json';
+const PHASE05_PLAN_PATH =
+  'docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/05-domain-model-and-context-map-qualification.md';
+const PHASE10_PLAN_PATH =
+  'docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/10-semantic-rules-and-responsibility-ownership.md';
 const SCHEMA_PATH =
   'artifacts/loop-architecture/package/operation-order-lifecycle-contract/schemas/operation-order-lifecycle-contract.schema.json';
 const PROPERTY_PATH =
@@ -58,6 +62,8 @@ const SOURCE_PATHS = [
   'docs/report/engineering-work-operation/solution.md',
   'artifacts/loop-architecture/core/pre-route-workflow-resolution.md',
   'artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md',
+  PHASE05_PLAN_PATH,
+  PHASE10_PLAN_PATH,
   PHASE05_PATH,
   PHASE10_PATH,
   SCHEMA_PATH,
@@ -80,6 +86,24 @@ function canonical(value) {
 
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, relativePath), 'utf8'));
+}
+
+function internalDigest(record, physicalMeasurementPaths = []) {
+  const copy = JSON.parse(JSON.stringify(record));
+  delete copy.integrity.digest;
+  for (const pathParts of physicalMeasurementPaths) {
+    let cursor = copy;
+    for (const part of pathParts.slice(0, -1)) cursor = cursor?.[part];
+    if (cursor) delete cursor[pathParts.at(-1)];
+  }
+  return sha(canonical(copy));
+}
+
+function planRevision(relativePath) {
+  const text = fs.readFileSync(path.join(REPOSITORY_ROOT, relativePath), 'utf8');
+  const match = text.match(/^- Phase revision: `([0-9]+)`$/m);
+  if (!match) throw new Error(`phase revision missing from ${relativePath}`);
+  return Number(match[1]);
 }
 
 function sourceBinding(relativePath) {
@@ -640,6 +664,36 @@ for (const claim of CLAIMS)
     .map(item => item.edgeId)
     .sort();
 
+const REQUIRED_HARD_EDGE_SPECS = EDGES.filter(item => item.type === 'hard')
+  .map(({ edgeId, type, from, to }) => ({ edgeId, type, from, to }))
+  .sort((a, b) => a.edgeId.localeCompare(b.edgeId));
+
+const READINESS_GATE_REFS = [
+  'node:readiness:capability',
+  'node:readiness:effect-authority',
+  'node:readiness:phase',
+  'node:readiness:responsibility',
+];
+
+const PROTECTED_MAIN_CHAIN_REFS = [
+  'node:intake:current-facts',
+  'node:scope:bounded-active-slice',
+  'node:routing:effective-six-mode',
+  'node:architecture:workflow-agent',
+  'node:domain:contract-closure',
+  'node:artifact:reusable-resolution',
+  'node:readiness:inputs-frozen',
+  'node:readiness:exact-join',
+  'node:preflight:worktree-tool',
+  'node:admission:instruction',
+  'node:execution:materialization',
+  'node:validation:exact-candidate',
+  'node:acceptance:owner-decision',
+  'node:delivery:integration',
+  'node:settlement:resources',
+  'node:observation:joined-outcome',
+];
+
 const LIFECYCLE_STATES = {
   mode: ['preliminary', 'effective_selected', 'invalidated'],
   coordinator: ['unbound', 'bound', 'active', 'closing', 'settled'],
@@ -987,34 +1041,255 @@ function propertyPointers(value, pointer = '#', output = new Set()) {
   return [...output].sort();
 }
 
+const PROPERTY_SEMANTIC_DEFINITIONS = [
+  [
+    'identity',
+    [
+      '#/schemaVersion',
+      '#/kind',
+      '#/candidateRef',
+      '#/candidateRevision',
+      '#/status',
+      '#/authorityEffect',
+      '#/stateMutationPerformed',
+      '#/runtimeIntegrationAuthorized',
+      '#/routingDecision',
+    ],
+    ['consumer:operation-order-lifecycle-checker', 'consumer:phase20-independent-validator'],
+    'required_closed_candidate_identity',
+    'invalid_candidate_identity',
+    'not_applicable_is_not_permitted',
+    'none',
+    'accepted_successor_replaces_the_v1_identity',
+    'small_required_identity_cost',
+  ],
+  [
+    'predecessor-evidence',
+    ['#/phaseBinding', '#/sourceBindings'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:phase20-successor-readiness',
+    ],
+    'required_exact_raw_internal_and_revision_binding',
+    'predecessor_identity_unavailable_and_candidate_invalid',
+    'only_explicit_artifact_or_plan_revision_separation_can_be_not_applicable',
+    'no_digest_or_revision_default',
+    'accepted_predecessor_rebinding_supersedes_the_exact_source',
+    'shared_once_instead_of_repeated_per_edge',
+  ],
+  [
+    'edge-blocker-evidence',
+    ['#/sharedDefinitions/bindingDefinitions', '#/findings'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:semantic-owner-disposition',
+    ],
+    'required_for_every_operation_edge_binding',
+    'unresolved_edge_evidence_would_be_silently_lost',
+    'same_domain_contract_and_translation_fields_require_explicit_not_applicable',
+    'pending_without_an_exact_owner_disposition',
+    'all_bound_edges_resolve_or_an_accepted_successor_changes_the_binding_contract',
+    'normalized_binding_and_digest_refs_avoid_per_edge_evidence_copying',
+  ],
+  [
+    'graph-topology',
+    ['#/operationGraph', '#/topologyProjection'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:operation-graph-inspector',
+    ],
+    'required_stable_graph_and_hard_order_projection',
+    'topology_or_protected_gate_evidence_invalid',
+    'non_hard_edge_serial_order_is_explicitly_not_applicable',
+    'derive_indexes_on_demand',
+    'accepted_graph_schema_or_operation_order_revision_replaces_v1',
+    'stable_ids_plus_on_demand_indexes',
+  ],
+  [
+    'invalidation-oracle',
+    ['#/invalidation'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:change-impact-validator',
+    ],
+    'required_per_change_trigger',
+    'full_validation_or_unavailable',
+    'not_applicable_only_when_the_trigger_is_removed_by_an_accepted_graph_revision',
+    'full_validation',
+    'accepted_oracle_revision_replaces_the_algorithm',
+    'digests_and_counts_preserve_semantic_equivalence_without_serializing_findings',
+  ],
+  [
+    'lifecycle-joins',
+    ['#/lifecycle'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:lifecycle-reconciler',
+    ],
+    'required_namespace_specific_state_join_and_divergence_evidence',
+    'lifecycle_axis_is_unavailable_not_converged',
+    'only_a_named_namespace_state_can_be_explicitly_not_applicable',
+    'no_cross_namespace_state_equivalence',
+    'accepted_lifecycle_contract_revision_replaces_the_namespace_or_join',
+    'shared_namespace_and_mapping definitions',
+  ],
+  [
+    'context-map-boundary',
+    ['#/contextMapBoundary'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:domain-context-map-owner',
+    ],
+    'required_revision_separation_and_compatibility_evidence',
+    'context_map_compatibility_unavailable',
+    'reciprocal_collaboration_is_explicitly_allowed_not_omitted',
+    'no_operation_order_inference',
+    'accepted_context_map_or_operation_graph_revision_rebinds_the_boundary',
+    'single_boundary_record',
+  ],
+  [
+    'causal-boundary',
+    ['#/causalBoundary'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:causal-assessment-owner',
+    ],
+    'required_event_causal_and_narrative_separation',
+    'causal_disposition_unavailable',
+    'not_applicable_requires_an_explicit_evidence_bound_causal_disposition',
+    'causation_id_is_event_lineage_only',
+    'accepted_causal_claim_contract_revision_replaces_the_boundary',
+    'compact_required-field vocabulary',
+  ],
+  [
+    'deprecated-root-gates',
+    ['#/deprecatedRootProtocol'],
+    [
+      'consumer:operation-order-lifecycle-checker',
+      'consumer:phase20-independent-validator',
+      'consumer:deprecated-root-owner',
+    ],
+    'required_before_any_legacy_deletion',
+    'deletion_remains_forbidden',
+    'not_applicable_only_after_an_accepted_owner_decision_removes_the_legacy_root',
+    'legacy_roots_are_read_only_inputs_never_output_targets',
+    'accepted_zero_consumer_deletion_and_no_recreation_receipts_retire_the_protocol',
+    'one_shared_gate_record_for_both_deprecated_roots',
+  ],
+  [
+    'requirement-and-validation',
+    ['#/requirementDispositions', '#/validation'],
+    ['consumer:phase20-independent-validator', 'consumer:phase20-acceptance-owner'],
+    'required_report_only_completion_evidence',
+    'completion_contract_unavailable',
+    'not_applicable_requires_a_typed_requirement_disposition',
+    'semantic_acceptance_required_independent',
+    'accepted_phase_transition_supersedes_candidate_validation_only',
+    'bounded_five_requirement_projection',
+  ],
+  [
+    'generated-effect',
+    ['#/generatedEffect'],
+    ['consumer:phase20-independent-validator', 'consumer:loop-operation-modeling-cli'],
+    'required_when_prepared_cli_output_is_retained',
+    'capability_unproven',
+    'explicit_no_generated_effect_is_required_when_no_output_exists',
+    'no_authority_effect',
+    'validator_settlement_or_a_new_source_commit_invalidates_the_observation',
+    'one_source_bound_effect_receipt',
+  ],
+  [
+    'optimization-observation',
+    ['#/optimizationMeasurements'],
+    ['consumer:phase20-independent-validator', 'consumer:engineering-optimization-review'],
+    'required_observation_not_gate',
+    'measurement_unavailable_without_semantic_pass',
+    'environment_specific_runtime_measurements_may_be_explicitly_unavailable',
+    'no_budget_or_acceptance_default',
+    'accepted_measurement_method_revision_replaces_the_observation',
+    'counts_and_digests_preferred_to_repeated_semantic_payload',
+  ],
+  [
+    'property-catalog-binding',
+    [
+      '#/sharedDefinitions/propertySemanticsRef',
+      '#/sharedDefinitions/propertySemanticsDigest',
+      '#/propertySemanticsBinding',
+    ],
+    ['consumer:operation-order-lifecycle-checker', 'consumer:phase20-independent-validator'],
+    'required_complete_pointer_coverage',
+    'property_meaning_unavailable_and_candidate_invalid',
+    'not_applicable_is_defined_by_the_resolved_semantic_group',
+    'no_generic_semantics_default',
+    'accepted_successor_schema_and_consumers_retire_the_catalog',
+    'grouped_pointer_lists_remove_repeated_semantics_refs',
+  ],
+  [
+    'integrity',
+    ['#/integrity'],
+    ['consumer:operation-order-lifecycle-checker', 'consumer:phase20-independent-validator'],
+    'required_candidate_fingerprint',
+    'candidate_identity_unavailable',
+    'not_applicable_is_not_permitted',
+    'sha256_sorted_json',
+    'accepted_successor_integrity_contract_replaces_v1',
+    'single_digest',
+  ],
+];
+
+function propertySemanticDefinitionRows() {
+  return PROPERTY_SEMANTIC_DEFINITIONS.map(
+    ([
+      id,
+      ,
+      consumerRefs,
+      requiredState,
+      omissionMeaning,
+      notApplicableMeaning,
+      compatibilityDefault,
+      retirementCondition,
+      overheadDisposition,
+    ]) => ({
+      semanticsRef: `property-semantics:${id}/v1`,
+      semanticOwnerRef: 'owner:loop-architecture',
+      consumerRefs,
+      requiredState,
+      omissionMeaning,
+      notApplicableMeaning,
+      compatibilityDefault,
+      retirementCondition,
+      overheadDisposition,
+    }),
+  );
+}
+
+function semanticsRefForPointer(pointer) {
+  for (const [id, prefixes] of PROPERTY_SEMANTIC_DEFINITIONS)
+    if (prefixes.some(prefix => pointer === prefix || pointer.startsWith(`${prefix}/`)))
+      return `property-semantics:${id}/v1`;
+  return 'property-semantics:identity/v1';
+}
+
 function propertySemantics(candidate) {
+  const grouped = new Map(propertySemanticDefinitionRows().map(item => [item.semanticsRef, []]));
+  for (const pointer of propertyPointers(candidate))
+    grouped.get(semanticsRefForPointer(pointer)).push(pointer);
   return {
     schemaVersion: 1,
     kind: 'operation-order-lifecycle-property-semantics/v1',
     status: 'report_only',
     authorityEffect: 'none',
-    semanticDefinitions: [
-      {
-        semanticsRef: 'property-semantics:required-report-only-observation/v1',
-        semanticOwnerRef: 'owner:loop-architecture',
-        consumerRefs: [
-          'consumer:operation-order-lifecycle-checker',
-          'consumer:phase20-independent-validator',
-        ],
-        requiredState: 'required_in_closed_candidate_shape',
-        omissionMeaning: 'invalid_or_typed_finding_required',
-        notApplicableMeaning:
-          'Only an explicit typed not_applicable value carries this meaning; omission never does.',
-        compatibilityDefault: 'none; a producer must emit the property or a typed disposition',
-        retirementCondition:
-          'An independently accepted successor schema removes the property and every current consumer no longer requires it.',
-        overheadDisposition: 'measured_observation_not_gate',
-      },
-    ],
-    properties: propertyPointers(candidate).map(propertyPointer => ({
-      propertyPointer,
-      semanticsRef: 'property-semantics:required-report-only-observation/v1',
-    })),
+    semanticDefinitions: propertySemanticDefinitionRows(),
+    propertyGroups: [...grouped]
+      .filter(([, pointers]) => pointers.length)
+      .map(([semanticsRef, propertyPointers]) => ({ semanticsRef, propertyPointers })),
   };
 }
 
@@ -1054,6 +1329,7 @@ function countShape(value) {
 function deriveBindings(phase05, phase10, nodes, edges) {
   const nodeDomains = new Map(nodes.map(item => [item.nodeId, item.domainId]));
   const contextEdges = phase05.contextMapEdges;
+  const deferments = new Map(phase05.deferments.map(item => [item.defermentRef, item]));
   const responsibilities = new Map(
     phase10.responsibilityBindings.map(item => [item.payload.responsibilityId, item]),
   );
@@ -1073,8 +1349,22 @@ function deriveBindings(phase05, phase10, nodes, edges) {
         item => item.sourceDomainId === sourceDomainRef && item.targetDomainId === targetDomainRef,
       );
       const contextEdge = matches.length === 1 ? matches[0] : null;
+      const exactDeferments = (contextEdge?.defermentRefs || [])
+        .map(ref => deferments.get(ref))
+        .filter(Boolean)
+        .sort((a, b) => a.defermentRef.localeCompare(b.defermentRef));
+      const disposition = sameDomain
+        ? 'blocking_same_domain_rule_pending'
+        : contextEdge
+          ? 'blocking_accepted_predecessor_deferment'
+          : 'blocking_missing_context_map_contract';
+      const bindingRef = `binding:domain-pair:${sourceDomainRef}:to:${targetDomainRef}`;
       return {
-        bindingRef: `binding:domain-pair:${sourceDomainRef}:to:${targetDomainRef}`,
+        bindingRef,
+        edgeRefs: edges
+          .filter(item => item.bindingRef === bindingRef)
+          .map(item => item.edgeId)
+          .sort(),
         phase05: {
           sourceDomainRef,
           targetDomainRef,
@@ -1082,35 +1372,267 @@ function deriveBindings(phase05, phase10, nodes, edges) {
           relationshipDisposition: sameDomain
             ? 'not_applicable_same_domain'
             : contextEdge?.qualificationDisposition || 'missing_context_map_contract',
+          relationshipEvidenceDigest: contextEdge ? sha(canonical(contextEdge)) : null,
         },
         phase10: {
           ruleRef: null,
           ruleDisposition: 'operation_edge_rule_pending',
           ownerBindingRef: 'responsibility:operation-binding',
           ownerDisposition: operationOwner?.payload.owner.status || 'unavailable',
+          ownerRef: operationOwner?.payload.owner.ownerRef || null,
+          ownerBindingContentDigest: operationOwner?.envelope.contentDigest || null,
         },
         providedContract: sameDomain
           ? { status: 'not_applicable', refs: [] }
-          : { status: contextEdge?.providedContract.status || 'contract_pending', refs: [] },
+          : {
+              status: contextEdge?.providedContract.status || 'missing_context_map_contract',
+              refs: [],
+            },
         consumedContract: sameDomain
           ? { status: 'not_applicable', refs: [] }
-          : { status: contextEdge?.consumedContract.status || 'contract_pending', refs: [] },
+          : {
+              status: contextEdge?.consumedContract.status || 'missing_context_map_contract',
+              refs: [],
+            },
         translation: sameDomain
           ? { status: 'not_applicable', ownerRef: null }
-          : { status: contextEdge?.translationBoundary.kind || 'pending', ownerRef: null },
-        sourceRefs: [PHASE05_PATH, PHASE10_PATH, SOURCE_PATHS[0]],
-        defermentRefs: [...(contextEdge?.defermentRefs || [])].sort(),
-        disposition: sameDomain
-          ? 'blocking_rule_pending'
-          : 'blocking_rule_contract_translation_pending',
+          : {
+              status: contextEdge?.translationBoundary.kind || 'missing_context_map_contract',
+              ownerRef: contextEdge?.translationBoundary.ownerDisposition?.ownerRef || null,
+              ownerDisposition:
+                contextEdge?.translationBoundary.ownerDisposition?.status ||
+                'missing_context_map_contract',
+            },
+        sourceEvidenceRef: 'phaseBinding.predecessors',
+        defermentRefs: exactDeferments.map(item => item.defermentRef),
+        defermentEvidence: exactDeferments.map(item => ({
+          defermentRef: item.defermentRef,
+          targetRef: item.targetRef,
+          status: item.status,
+          aspects: [...item.aspects].sort(),
+          policyRef: item.policyRef,
+          digest: sha(canonical(item)),
+        })),
+        disposition,
       };
     })
     .sort((a, b) => a.bindingRef.localeCompare(b.bindingRef));
 }
 
+function predecessorBindings(phase05, phase10) {
+  const phase05RawDigest = sha(fs.readFileSync(path.join(REPOSITORY_ROOT, PHASE05_PATH)));
+  const phase10RawDigest = sha(fs.readFileSync(path.join(REPOSITORY_ROOT, PHASE10_PATH)));
+  const operationOwner = phase10.responsibilityBindings.find(
+    item => item.payload.responsibilityId === 'responsibility:operation-binding',
+  );
+  return {
+    phase05: {
+      artifactRef: PHASE05_PATH,
+      artifactKind: phase05.kind,
+      artifactRefIdentity: phase05.irRef,
+      artifactRevision: phase05.irRevision,
+      artifactPhaseId: phase05.phaseBinding.phaseRef,
+      artifactContractPhaseRevision: phase05.phaseBinding.phaseRevision,
+      contextMapRevision: phase05.phase10Consumption.contextMapRevision,
+      currentPlanRef: PHASE05_PLAN_PATH,
+      currentPlanRevision: planRevision(PHASE05_PLAN_PATH),
+      rawDigest: phase05RawDigest,
+      internalDigest: internalDigest(phase05),
+      acceptedInputEvidenceRef: `${PHASE10_PATH}#/phaseBinding/phase05Candidate`,
+      acceptedInputDisposition: phase10.phaseBinding.phase05Candidate.status,
+      compatibilityDisposition: 'artifact_revision_2_accepted_input_plan_revision_4_distinct',
+    },
+    phase10: {
+      artifactRef: PHASE10_PATH,
+      artifactKind: phase10.kind,
+      artifactRefIdentity: phase10.catalogRef,
+      artifactRevision: phase10.catalogRevision,
+      artifactPhaseId: phase10.phaseBinding.phaseId,
+      artifactContractPhaseRevision: phase10.phaseBinding.phaseRevision,
+      currentPlanRef: PHASE10_PLAN_PATH,
+      currentPlanRevision: planRevision(PHASE10_PLAN_PATH),
+      rawDigest: phase10RawDigest,
+      internalDigest: internalDigest(phase10, [
+        ['optimizationMeasurements', 'candidate', 'bytes'],
+        ['optimizationMeasurements', 'candidate', 'objectProperties'],
+        ['optimizationMeasurements', 'candidate', 'arrayItems'],
+      ]),
+      operationBindingRef: 'responsibility:operation-binding',
+      operationBindingContentDigest: operationOwner?.envelope.contentDigest || null,
+      acceptedInputDisposition: 'accepted_predecessor_by_phase20_dispatch',
+      compatibilityDisposition: 'artifact_and_plan_revision_2_compatible',
+    },
+    compatibility: {
+      phase05RawDigestMatchesPhase10:
+        phase05RawDigest === phase10.phaseBinding.phase05Candidate.rawDigest,
+      phase05InternalDigestMatchesPhase10:
+        internalDigest(phase05) === phase10.phaseBinding.phase05Candidate.internalDigest,
+      phase05PopulationDigestsMatchPhase10:
+        phase05.populationDigests.domainPopulation ===
+          phase10.phaseBinding.populationDigests.domains &&
+        phase05.populationDigests.materialRulePopulation ===
+          phase10.phaseBinding.populationDigests.rules &&
+        phase05.populationDigests.contextMapEdgePopulation ===
+          phase10.phaseBinding.populationDigests.edges &&
+        phase05.populationDigests.deferments === phase10.phaseBinding.populationDigests.deferments,
+      authorityEffect: 'none',
+    },
+  };
+}
+
+function findingForBinding(binding) {
+  const types = {
+    blocking_accepted_predecessor_deferment: {
+      code: 'operation_edge_rule_contract_translation_deferred',
+      disposition: 'blocked_by_accepted_predecessor_deferment',
+    },
+    blocking_missing_context_map_contract: {
+      code: 'operation_edge_context_map_contract_missing',
+      disposition: 'blocked_by_missing_context_map_contract',
+    },
+    blocking_same_domain_rule_pending: {
+      code: 'operation_edge_rule_pending',
+      disposition: 'blocked_by_same_domain_operation_rule_decision',
+    },
+  };
+  const type = types[binding.disposition];
+  if (!type) throw new Error(`unknown binding disposition ${binding.disposition}`);
+  return {
+    findingId: `finding:${binding.bindingRef.replaceAll(':', '-')}`,
+    severity: 'blocking',
+    code: type.code,
+    subjectRef: binding.bindingRef,
+    edgeRefs: [...binding.edgeRefs],
+    bindingDigest: sha(canonical(binding)),
+    disposition: type.disposition,
+  };
+}
+
+function semanticFindingSort(a, b) {
+  return [a.category, a.code, a.subjectRef]
+    .join('\u0000')
+    .localeCompare([b.category, b.code, b.subjectRef].join('\u0000'));
+}
+
+function semanticOracle(candidate, seedRefs, closureAlgorithm) {
+  const edges = candidate.operationGraph.edges;
+  const closure =
+    closureAlgorithm === 'adjacency'
+      ? closureByAdjacency(seedRefs, edges)
+      : closureByScan(seedRefs, edges);
+  const affected = new Set(closure.refs);
+  const findings = [];
+  const add = (category, code, subjectRef) => findings.push({ category, code, subjectRef });
+  const hardWithinClosure = edges.filter(
+    item => item.type === 'hard' && affected.has(item.from) && affected.has(item.to),
+  );
+  const scopedNodes = candidate.operationGraph.nodeDefinitions.filter(item =>
+    affected.has(item.nodeId),
+  );
+  if (topological(scopedNodes, hardWithinClosure).cycle)
+    add('cycle', 'hard_cycle', 'affected-closure');
+
+  for (const required of REQUIRED_HARD_EDGE_SPECS) {
+    if (!affected.has(required.from)) continue;
+    const actual = edges.find(item => item.edgeId === required.edgeId);
+    if (
+      !actual ||
+      actual.type !== required.type ||
+      actual.from !== required.from ||
+      actual.to !== required.to
+    )
+      add('reachability', 'required_hard_edge_missing_or_drifted', required.edgeId);
+  }
+
+  const relevantBindingRefs = new Set(
+    edges.filter(item => affected.has(item.from)).map(item => item.bindingRef),
+  );
+  for (const bindingRef of [...relevantBindingRefs].sort()) {
+    const binding = candidate.sharedDefinitions.bindingDefinitions.find(
+      item => item.bindingRef === bindingRef,
+    );
+    if (!binding) {
+      add('owner', 'edge_binding_missing', bindingRef);
+      continue;
+    }
+    const expectedEdges = edges
+      .filter(item => item.bindingRef === bindingRef)
+      .map(item => item.edgeId)
+      .sort();
+    if (canonical(binding.edgeRefs) !== canonical(expectedEdges))
+      add('owner', 'edge_binding_parity_drift', bindingRef);
+    if (
+      !binding.phase05 ||
+      !binding.phase10?.ownerBindingContentDigest ||
+      binding.sourceEvidenceRef !== 'phaseBinding.predecessors' ||
+      !binding.defermentEvidence ||
+      !binding.disposition
+    )
+      add('owner', 'edge_owner_evidence_incomplete', bindingRef);
+    else add('owner', binding.disposition, bindingRef);
+  }
+
+  const mappingById = new Map(
+    (candidate.lifecycle.mappings || []).map(item => [item.mappingId, item]),
+  );
+  for (const expected of LIFECYCLE_MAPPINGS.filter(item => affected.has(item.operationNodeRef))) {
+    if (canonical(mappingById.get(expected.mappingId)) !== canonical(expected))
+      add('mapping', 'lifecycle_mapping_drift', expected.mappingId);
+  }
+
+  const ordered = findings.sort(semanticFindingSort);
+  const categoryCounts = Object.fromEntries(
+    ['cycle', 'reachability', 'owner', 'mapping'].map(category => [
+      category,
+      ordered.filter(item => item.category === category).length,
+    ]),
+  );
+  return {
+    affectedNodeRefs: closure.refs,
+    affectedEdgeRefs: edges
+      .filter(item => affected.has(item.from))
+      .map(item => item.edgeId)
+      .sort(),
+    nodeVisits: closure.nodeVisits,
+    edgeVisits: closure.edgeVisits,
+    findings: ordered,
+    findingDigest: sha(canonical(ordered)),
+    categoryCounts,
+  };
+}
+
+function semanticOracleProjection(candidate, seedRefs) {
+  const scoped = semanticOracle(candidate, seedRefs, 'adjacency');
+  const full = semanticOracle(candidate, seedRefs, 'scan');
+  return {
+    affectedEdgeCount: scoped.affectedEdgeRefs.length,
+    affectedEdgeDigest: sha(canonical(scoped.affectedEdgeRefs)),
+    findingCategoryCounts: scoped.categoryCounts,
+    changeScoped: {
+      nodeVisits: scoped.nodeVisits,
+      edgeVisits: scoped.edgeVisits,
+      findingCount: scoped.findings.length,
+      orderedFindingDigest: scoped.findingDigest,
+    },
+    fullOracle: {
+      nodeVisits: full.nodeVisits,
+      edgeVisits: full.edgeVisits,
+      findingCount: full.findings.length,
+      orderedFindingDigest: full.findingDigest,
+    },
+    semanticEquivalent:
+      canonical(scoped.affectedNodeRefs) === canonical(full.affectedNodeRefs) &&
+      canonical(scoped.affectedEdgeRefs) === canonical(full.affectedEdgeRefs) &&
+      canonical(scoped.findings) === canonical(full.findings),
+    stableOrder:
+      canonical([...scoped.findings].sort(semanticFindingSort)) === canonical(scoped.findings),
+  };
+}
+
 function candidateSkeleton(propertyDigest = 'sha256:pending') {
   const phase05 = readJson(PHASE05_PATH);
   const phase10 = readJson(PHASE10_PATH);
+  const predecessors = predecessorBindings(phase05, phase10);
   const nodes = [...NODE_SPECS].sort((a, b) => a.nodeId.localeCompare(b.nodeId));
   const edges = EDGES.map(item => ({ ...item })).sort((a, b) => a.edgeId.localeCompare(b.edgeId));
   const bindings = deriveBindings(phase05, phase10, nodes, edges);
@@ -1136,26 +1658,12 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
     .sort((a, b) => a.triggerRef.localeCompare(b.triggerRef));
   const bindingFindings = bindings
     .filter(item => item.disposition.startsWith('blocking'))
-    .map(item => ({
-      findingId: `finding:${item.bindingRef.replaceAll(':', '-')}`,
-      severity: 'blocking',
-      code:
-        item.disposition === 'blocking_rule_pending'
-          ? 'operation_edge_rule_pending'
-          : 'operation_edge_rule_contract_translation_pending',
-      subjectRef: item.bindingRef,
-      edgeRefs: edges
-        .filter(edgeItem => edgeItem.bindingRef === item.bindingRef)
-        .map(edgeItem => edgeItem.edgeId)
-        .sort(),
-      bindingDigest: sha(canonical(item)),
-      disposition: 'blocked_by_accepted_predecessor_deferment',
-    }));
+    .map(findingForBinding);
   const candidate = {
     schemaVersion: 1,
     kind: 'operation-order-lifecycle-contract/v1',
     candidateRef: 'operation-order-lifecycle:artifact-governance-phase20-revision2',
-    candidateRevision: 1,
+    candidateRevision: 2,
     status: 'report_only_candidate_with_blocking_findings',
     authorityEffect: 'none',
     stateMutationPerformed: false,
@@ -1165,15 +1673,23 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
       phaseRevision: 2,
       assignmentBaseCommit: 'e700c134e910ea385dfee729dbd7c79f3be1c952',
       assignmentBaseTree: '447a41119284a70bc85f03c0b79abc244a40a7ac',
-      phase05RawDigest: sha(fs.readFileSync(path.join(REPOSITORY_ROOT, PHASE05_PATH))),
-      phase10RawDigest: sha(fs.readFileSync(path.join(REPOSITORY_ROOT, PHASE10_PATH))),
+      rejectedCandidateCommit: '472ddbc3fe0293bcad71e64529c65a628735bed4',
+      rejectedCandidateTree: '0f1e232adf14a8d37d222f3e23af9dd76129c658',
+      correctionFingerprint:
+        'sha256:d91f5654001415c8ee6662bd8f5d1c61e7dbadca1915de0358659382accaa82d',
+      predecessors,
       authorityEffect: 'none',
     },
     routingDecision: {
-      mode: 'single_task',
+      mode: 'orchestration',
       primaryPattern: 'pipeline',
+      nestedPattern: 'generator_validator',
       executionSurface: 'orca_orchestration',
       writerCount: 1,
+      contributionShape: 'multiple_dependent',
+      aggregationOwnerRef: 'owner:loop-architecture',
+      revisionLimit: 1,
+      stopPolicy: 'replan_on_rejection_or_material_owner_or_framework_change',
       materialChangeReassessment: 'required',
       authorityEffect: 'none',
     },
@@ -1195,6 +1711,26 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
     topologyProjection: {
       projectionKind: 'deterministic_hard_edge_topology',
       hardEdgeTypes: ['hard'],
+      requiredHardEdgeRefs: hardEdges.map(item => item.edgeId).sort(),
+      protectedMainChainNodeRefs: PROTECTED_MAIN_CHAIN_REFS,
+      readinessFanIn: {
+        sourceNodeRef: 'node:readiness:inputs-frozen',
+        gateNodeRefs: READINESS_GATE_REFS,
+        joinNodeRef: 'node:readiness:exact-join',
+        semantics: 'all_required_gates_must_reach_exact_join',
+      },
+      separatelyOwnedGateNodeRefs: [
+        'node:readiness:responsibility',
+        'node:readiness:capability',
+        'node:readiness:effect-authority',
+        'node:readiness:phase',
+        'node:preflight:worktree-tool',
+        'node:admission:instruction',
+        'node:validation:exact-candidate',
+        'node:acceptance:owner-decision',
+        'node:delivery:integration',
+        'node:settlement:resources',
+      ],
       topologicalOrder: topo.order,
       rootNodeRefs: topo.order.filter(nodeId => !hardEdges.some(item => item.to === nodeId)).sort(),
       forwardAdjacency: { materialization: 'on_demand', digest: sha(canonical(forward)) },
@@ -1204,7 +1740,7 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
       cycleDetected: topo.cycle,
     },
     invalidation: {
-      algorithm: 'minimum-hard-forward-closure/v1',
+      algorithm: 'minimum-hard-forward-semantic-closure/v2',
       cacheKeyInputs: [
         'graph-schema-digest',
         'owner-rule-digest',
@@ -1213,8 +1749,8 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
       ],
       missingInputDisposition: 'full_validation_or_unavailable',
       triggers: invalidationTriggers,
-      fullChangeScopedFindingEquivalence: invalidationTriggers.every(item => item.oracleEquivalent),
-      findingOrder: 'severity-code-subject-finding-id',
+      fullChangeScopedFindingEquivalence: false,
+      findingOrder: 'category-code-subject',
     },
     lifecycle: {
       namespaceDefinitions: REQUIRED_LIFECYCLES.map(namespaceId => ({
@@ -1228,14 +1764,19 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
     },
     contextMapBoundary: {
       contextMapRef: 'semantic-ir:artifact-architecture-domain-qualification-candidate',
-      contextMapRevision: 2,
+      contextMapArtifactRevision: phase05.irRevision,
+      contextMapRevision: phase05.phase10Consumption.contextMapRevision,
+      contextMapArtifactContractPhaseRevision: phase05.phaseBinding.phaseRevision,
+      currentPhase05PlanRevision: planRevision(PHASE05_PLAN_PATH),
       contextMapObjectType: 'domain_collaboration_context_map',
       operationGraphRef: 'operation-graph:engineering-operation/v1',
       operationGraphRevision: 1,
       operationGraphObjectType: 'operation_order_graph',
       reciprocalCollaborationAllowed: true,
       contextEdgesImplyOperationOrder: false,
-      compatibilityCheck: 'exact_revision_bound_contract_translation_and_bypass_review',
+      compatibilityCheck: 'exact_artifact_revision_bound_contract_translation_and_bypass_review',
+      compatibilityDisposition:
+        'artifact_contract_revision_2_is_distinct_from_current_plan_revision_4',
       unresolvedContextEdgeRefs: phase05.contextMapEdges.map(item => item.edgeRef).sort(),
     },
     causalBoundary: {
@@ -1257,13 +1798,30 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
     deprecatedRootProtocol: {
       roots: ['artifacts/loop-architecture/evidence/**', 'artifacts/review/**'],
       activeOutputTarget: false,
+      outputTargetDisposition: 'read_only_migration_input_never_active_output',
       orderedNodeRefs: legacyChain
         .map(([, from]) => from)
         .concat('node:legacy:no-recreation-enforced'),
+      sourceDigestPreservationRequired: true,
+      destinationMaterializationRequired: true,
       zeroConsumerRequiredBeforeDeletion: true,
+      relocationValidationRequiredBeforeDeletion: true,
+      authorityGateRequiredBeforeDeletion: true,
+      ownerAcceptanceRequiredBeforeDeletion: true,
       deletionAuthorityRef: 'responsibility:deprecated-root-deletion',
       relocationAuthorityRef: 'responsibility:deprecated-root-relocation',
       noRecreationAuthorityRef: 'responsibility:deprecated-root-no-recreation',
+      responsibilityBindingDigests: {
+        deletion: phase10.responsibilityBindings.find(
+          item => item.payload.responsibilityId === 'responsibility:deprecated-root-deletion',
+        )?.envelope.contentDigest,
+        relocation: phase10.responsibilityBindings.find(
+          item => item.payload.responsibilityId === 'responsibility:deprecated-root-relocation',
+        )?.envelope.contentDigest,
+        noRecreation: phase10.responsibilityBindings.find(
+          item => item.payload.responsibilityId === 'responsibility:deprecated-root-no-recreation',
+        )?.envelope.contentDigest,
+      },
     },
     requirementDispositions: [
       ['P-EWO-002', 'represented_with_blocking_owner_bindings'],
@@ -1295,16 +1853,16 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
       trackingDisposition: 'ignored_reproducible_generated_effect',
       sourceRef: 'final_candidate_commit_required',
       retainPolicy: 'retain_for_independent_validator_when_build_succeeds',
-      observedStatus: 'capability_unproven',
-      buildStatus: 'succeeded_after_lockfile_workspace_preparation',
+      observedStatus: 'ready_on_supported_runtime',
+      buildStatus: 'succeeded_with_existing_prepared_dependencies',
       capabilitiesOutcome: 'ready',
       toolVersion: '0.1.0',
       nodeCompatibility: {
         repositoryRequirement: '>=22.22 <23',
-        observedRuntime: 'v24.16.0',
-        disposition: 'unsupported_runtime_compatibility_unproven',
+        observedRuntime: 'v22.23.1',
+        disposition: 'supported_runtime',
       },
-      failureCode: 'node_runtime_outside_repository_engine',
+      failureCode: null,
       authorityEffect: 'none',
     },
     propertySemanticsBinding: {
@@ -1362,6 +1920,16 @@ function candidateSkeleton(propertyDigest = 'sha256:pending') {
       digest: 'sha256:pending',
     },
   };
+  for (const trigger of candidate.invalidation.triggers)
+    trigger.semanticOracle = semanticOracleProjection(candidate, trigger.seedRefs);
+  candidate.invalidation.fullChangeScopedFindingEquivalence = candidate.invalidation.triggers.every(
+    item =>
+      item.oracleEquivalent &&
+      item.semanticOracle.semanticEquivalent &&
+      item.semanticOracle.stableOrder,
+  );
+  candidate.validation.changeScopedFullEquivalent =
+    candidate.invalidation.fullChangeScopedFindingEquivalence;
   return candidate;
 }
 
@@ -1494,6 +2062,30 @@ function validateCandidate(candidate, propertyCatalog = null) {
         'A digest-bound source is absent or changed.',
       );
   }
+  const phase05 = readJson(PHASE05_PATH);
+  const phase10 = readJson(PHASE10_PATH);
+  const expectedPredecessors = predecessorBindings(phase05, phase10);
+  if (canonical(candidate.phaseBinding?.predecessors) !== canonical(expectedPredecessors))
+    add(
+      'error',
+      'predecessor_identity_drift',
+      'phaseBinding.predecessors',
+      'Phase 05/10 raw, internal, accepted artifact, contract revision, current plan revision, or compatibility evidence drifted.',
+    );
+  if (
+    expectedPredecessors.phase05.rawDigest !== phase10.phaseBinding.phase05Candidate.rawDigest ||
+    expectedPredecessors.phase05.internalDigest !==
+      phase10.phaseBinding.phase05Candidate.internalDigest ||
+    !Object.values(expectedPredecessors.compatibility)
+      .filter(value => typeof value === 'boolean')
+      .every(Boolean)
+  )
+    add(
+      'error',
+      'predecessor_compatibility_drift',
+      'phaseBinding.predecessors.compatibility',
+      'Accepted Phase 05 and Phase 10 artifact identities are not compatible.',
+    );
   const nodes = candidate.operationGraph?.nodeDefinitions || [];
   const edges = candidate.operationGraph?.edges || [];
   const nodeIds = nodes.map(item => item.nodeId);
@@ -1541,22 +2133,54 @@ function validateCandidate(candidate, propertyCatalog = null) {
       'topologyProjection',
       'Stored topological projection differs from the deterministic derivation.',
     );
-  const milestones = [
-    'node:intake:current-facts',
-    'node:scope:bounded-active-slice',
-    'node:routing:effective-six-mode',
-    'node:architecture:workflow-agent',
-    'node:artifact:reusable-resolution',
-    'node:readiness:exact-join',
-    'node:preflight:worktree-tool',
-    'node:admission:instruction',
-    'node:execution:materialization',
-    'node:validation:exact-candidate',
-    'node:acceptance:owner-decision',
-    'node:delivery:integration',
-    'node:settlement:resources',
-    'node:observation:joined-outcome',
-  ];
+  const actualHardSpecs = edges
+    .filter(item => item.type === 'hard')
+    .map(({ edgeId, type, from, to }) => ({ edgeId, type, from, to }))
+    .sort((a, b) => a.edgeId.localeCompare(b.edgeId));
+  if (canonical(actualHardSpecs) !== canonical(REQUIRED_HARD_EDGE_SPECS))
+    add(
+      'error',
+      'protected_stage_bypass',
+      'operationGraph.edges',
+      'The complete minimum hard chain, investigation chain, legacy chain, or protected gate set drifted.',
+    );
+  if (
+    canonical(candidate.topologyProjection?.requiredHardEdgeRefs) !==
+      canonical(REQUIRED_HARD_EDGE_SPECS.map(item => item.edgeId)) ||
+    canonical(candidate.topologyProjection?.protectedMainChainNodeRefs) !==
+      canonical(PROTECTED_MAIN_CHAIN_REFS) ||
+    canonical(candidate.topologyProjection?.readinessFanIn) !==
+      canonical({
+        sourceNodeRef: 'node:readiness:inputs-frozen',
+        gateNodeRefs: READINESS_GATE_REFS,
+        joinNodeRef: 'node:readiness:exact-join',
+        semantics: 'all_required_gates_must_reach_exact_join',
+      })
+  )
+    add(
+      'error',
+      'readiness_fan_in_bypass',
+      'topologyProjection',
+      'Protected chain or all-required readiness fan-in declaration drifted.',
+    );
+  for (const gateRef of READINESS_GATE_REFS) {
+    const requiredInput = edges.some(
+      item =>
+        item.type === 'hard' && item.from === 'node:readiness:inputs-frozen' && item.to === gateRef,
+    );
+    const requiredJoin = edges.some(
+      item =>
+        item.type === 'hard' && item.from === gateRef && item.to === 'node:readiness:exact-join',
+    );
+    if (!requiredInput || !requiredJoin)
+      add(
+        'error',
+        'readiness_fan_in_bypass',
+        gateRef,
+        'Every separately owned readiness gate must receive frozen inputs and reach the exact join.',
+      );
+  }
+  const milestones = PROTECTED_MAIN_CHAIN_REFS;
   for (let index = 0; index < milestones.length - 1; index += 1)
     if (!hasPath(candidate, milestones[index], milestones[index + 1]))
       add(
@@ -1619,16 +2243,92 @@ function validateCandidate(candidate, propertyCatalog = null) {
   }
   if (candidate.lifecycle?.collapsePolicy !== 'separate_axes_exact_joins_only')
     add('error', 'lifecycle_collapse', 'lifecycle', 'Lifecycle axes must remain separate.');
+  const expectedNamespaces = REQUIRED_LIFECYCLES.map(namespaceId => ({
+    namespaceId,
+    states: LIFECYCLE_STATES[namespaceId],
+    authorityEffect: 'none',
+  }));
   if (
-    candidate.contextMapBoundary?.contextMapObjectType ===
-      candidate.contextMapBoundary?.operationGraphObjectType ||
-    candidate.contextMapBoundary?.contextEdgesImplyOperationOrder !== false
+    canonical(lifecycleNamespaces) !== canonical(expectedNamespaces) ||
+    canonical(candidate.lifecycle?.mappings) !== canonical(LIFECYCLE_MAPPINGS) ||
+    canonical(candidate.lifecycle?.divergenceRules) !== canonical(DIVERGENCE_RULES)
   )
+    add(
+      'error',
+      'lifecycle_semantics_drift',
+      'lifecycle',
+      'Namespace-specific states, exact joins, or divergence prohibitions drifted.',
+    );
+  const expectedContextMapBoundary = {
+    contextMapRef: phase05.irRef,
+    contextMapArtifactRevision: phase05.irRevision,
+    contextMapRevision: phase05.phase10Consumption.contextMapRevision,
+    contextMapArtifactContractPhaseRevision: phase05.phaseBinding.phaseRevision,
+    currentPhase05PlanRevision: planRevision(PHASE05_PLAN_PATH),
+    contextMapObjectType: 'domain_collaboration_context_map',
+    operationGraphRef: 'operation-graph:engineering-operation/v1',
+    operationGraphRevision: 1,
+    operationGraphObjectType: 'operation_order_graph',
+    reciprocalCollaborationAllowed: true,
+    contextEdgesImplyOperationOrder: false,
+    compatibilityCheck: 'exact_artifact_revision_bound_contract_translation_and_bypass_review',
+    compatibilityDisposition:
+      'artifact_contract_revision_2_is_distinct_from_current_plan_revision_4',
+    unresolvedContextEdgeRefs: phase05.contextMapEdges.map(item => item.edgeRef).sort(),
+  };
+  if (canonical(candidate.contextMapBoundary) !== canonical(expectedContextMapBoundary))
     add(
       'error',
       'context_map_conflation',
       'contextMapBoundary',
-      'Context map and operation-order graph are distinct records.',
+      'Context map and operation-order graph revisions, object types and compatibility must remain exact and separate.',
+    );
+  const expectedBindings = deriveBindings(
+    phase05,
+    phase10,
+    nodes.map(item => ({ ...item })),
+    edges.map(item => ({ ...item })),
+  );
+  if (
+    canonical(candidate.sharedDefinitions?.bindingDefinitions || []) !== canonical(expectedBindings)
+  )
+    add(
+      'error',
+      'predecessor_binding_drift',
+      'sharedDefinitions.bindingDefinitions',
+      'Every edge binding must reproduce the exact Phase 05/10 domain pair, rule, contract, translation, source and deferment evidence.',
+    );
+  const expectedBindingFindings = expectedBindings.map(findingForBinding).sort(findingSort);
+  if (canonical(candidate.findings || []) !== canonical(expectedBindingFindings))
+    add(
+      'error',
+      'blocking_finding_parity_drift',
+      'findings',
+      'Typed blocker code, edge refs, binding digest and disposition must exactly match each unresolved binding.',
+    );
+  const blockerDistribution = Object.fromEntries(
+    [
+      'blocking_accepted_predecessor_deferment',
+      'blocking_missing_context_map_contract',
+      'blocking_same_domain_rule_pending',
+    ].map(disposition => [
+      disposition,
+      expectedBindings.filter(item => item.disposition === disposition).length,
+    ]),
+  );
+  if (
+    canonical(blockerDistribution) !==
+    canonical({
+      blocking_accepted_predecessor_deferment: 2,
+      blocking_missing_context_map_contract: 32,
+      blocking_same_domain_rule_pending: 8,
+    })
+  )
+    add(
+      'error',
+      'blocking_finding_distribution_drift',
+      'sharedDefinitions.bindingDefinitions',
+      'The exact predecessor blocker distribution must remain 2 accepted deferments, 32 missing context-map contracts and 8 same-domain rules.',
     );
   for (const binding of candidate.sharedDefinitions?.bindingDefinitions || []) {
     if (
@@ -1637,8 +2337,10 @@ function validateCandidate(candidate, propertyCatalog = null) {
       !binding.providedContract ||
       !binding.consumedContract ||
       !binding.translation ||
-      !binding.sourceRefs ||
-      !binding.defermentRefs
+      binding.sourceEvidenceRef !== 'phaseBinding.predecessors' ||
+      !binding.defermentRefs ||
+      !binding.defermentEvidence ||
+      !binding.edgeRefs
     )
       add(
         'error',
@@ -1657,6 +2359,44 @@ function validateCandidate(candidate, propertyCatalog = null) {
         'missing_blocking_finding',
         binding.bindingRef,
         'Unresolved binding must remain a typed blocking finding.',
+      );
+    if (
+      binding.disposition === 'blocking_accepted_predecessor_deferment' &&
+      (!binding.phase05.contextMapEdgeRef ||
+        binding.defermentRefs.length !== 1 ||
+        binding.defermentEvidence.length !== 1)
+    )
+      add(
+        'error',
+        'accepted_deferment_evidence_missing',
+        binding.bindingRef,
+        'Accepted predecessor deferment blockers require one exact context edge and deferment record.',
+      );
+    if (
+      binding.disposition === 'blocking_missing_context_map_contract' &&
+      (binding.phase05.contextMapEdgeRef ||
+        binding.defermentRefs.length ||
+        binding.defermentEvidence.length)
+    )
+      add(
+        'error',
+        'missing_context_map_disposition_drift',
+        binding.bindingRef,
+        'A missing-context-map blocker must not claim an accepted predecessor deferment.',
+      );
+    if (
+      binding.disposition === 'blocking_same_domain_rule_pending' &&
+      (binding.phase05.sourceDomainRef !== binding.phase05.targetDomainRef ||
+        binding.providedContract.status !== 'not_applicable' ||
+        binding.consumedContract.status !== 'not_applicable' ||
+        binding.translation.status !== 'not_applicable' ||
+        binding.defermentRefs.length)
+    )
+      add(
+        'error',
+        'same_domain_rule_disposition_drift',
+        binding.bindingRef,
+        'Same-domain blockers require explicit contract/translation non-applicability and a distinct pending-rule disposition.',
       );
     for (const item of edges.filter(edgeItem => edgeItem.bindingRef === binding.bindingRef)) {
       if (
@@ -1693,12 +2433,54 @@ function validateCandidate(candidate, propertyCatalog = null) {
       'deprecatedRootProtocol',
       'Deletion requires preservation, materialization, cutover, validation and owner acceptance.',
     );
+  const responsibilityDigest = responsibilityId =>
+    phase10.responsibilityBindings.find(item => item.payload.responsibilityId === responsibilityId)
+      ?.envelope.contentDigest;
+  const expectedLegacyProtocol = {
+    roots: ['artifacts/loop-architecture/evidence/**', 'artifacts/review/**'],
+    activeOutputTarget: false,
+    outputTargetDisposition: 'read_only_migration_input_never_active_output',
+    orderedNodeRefs: expectedLegacy,
+    sourceDigestPreservationRequired: true,
+    destinationMaterializationRequired: true,
+    zeroConsumerRequiredBeforeDeletion: true,
+    relocationValidationRequiredBeforeDeletion: true,
+    authorityGateRequiredBeforeDeletion: true,
+    ownerAcceptanceRequiredBeforeDeletion: true,
+    deletionAuthorityRef: 'responsibility:deprecated-root-deletion',
+    relocationAuthorityRef: 'responsibility:deprecated-root-relocation',
+    noRecreationAuthorityRef: 'responsibility:deprecated-root-no-recreation',
+    responsibilityBindingDigests: {
+      deletion: responsibilityDigest('responsibility:deprecated-root-deletion'),
+      relocation: responsibilityDigest('responsibility:deprecated-root-relocation'),
+      noRecreation: responsibilityDigest('responsibility:deprecated-root-no-recreation'),
+    },
+  };
+  if (canonical(candidate.deprecatedRootProtocol) !== canonical(expectedLegacyProtocol))
+    add(
+      'error',
+      'deprecated_root_semantics_drift',
+      'deprecatedRootProtocol',
+      'Legacy digest preservation, materialization, zero-consumer, output-target, authority and acceptance deletion gates must remain enabled and exact.',
+    );
   const causal = candidate.causalBoundary || {};
-  if (
-    causal.causationIdMeaning !== 'event_lineage_only' ||
-    causal.missingCriticalJoinDisposition !== 'unavailable' ||
-    (causal.causalClaimRequiredFields || []).length !== 6
-  )
+  const expectedCausalBoundary = {
+    causationIdMeaning: 'event_lineage_only',
+    timestampMeaning: 'observation_time_only',
+    narrativeMeaning: 'authored_topic_context_only',
+    causalClaimRequiredFields: [
+      'competingHypotheses',
+      'falsificationEvidence',
+      'joinCoverage',
+      'confidence',
+      'limitations',
+      'disposition',
+    ],
+    missingCriticalJoinDisposition: 'unavailable',
+    legacyReconstructionStates: ['complete', 'partial', 'unavailable'],
+    authorityPropagation: 'none',
+  };
+  if (canonical(causal) !== canonical(expectedCausalBoundary))
     add(
       'error',
       'causal_boundary_collapse',
@@ -1717,6 +2499,14 @@ function validateCandidate(candidate, propertyCatalog = null) {
         'incremental_oracle_incomplete',
         trigger.triggerRef,
         'Change-scoped closure differs from the full independent oracle.',
+      );
+    const expectedSemanticOracle = semanticOracleProjection(candidate, trigger.seedRefs);
+    if (canonical(trigger.semanticOracle) !== canonical(expectedSemanticOracle))
+      add(
+        'error',
+        'incremental_semantic_oracle_incomplete',
+        trigger.triggerRef,
+        'Change-scoped cycle, reachability, owner, mapping and stable ordered findings differ from the full affected-closure oracle.',
       );
   }
   if (candidate.invalidation?.fullChangeScopedFindingEquivalence !== true)
@@ -1747,8 +2537,9 @@ function validateCandidate(candidate, propertyCatalog = null) {
     );
   if (propertyCatalog) {
     const actualPointers = propertyPointers(candidate);
-    const declaredPointers =
-      propertyCatalog.properties?.map(item => item.propertyPointer).sort() || [];
+    const declaredPointers = (propertyCatalog.propertyGroups || [])
+      .flatMap(item => item.propertyPointers || [])
+      .sort();
     if (canonical(actualPointers) !== canonical(declaredPointers))
       add(
         'error',
@@ -1759,14 +2550,25 @@ function validateCandidate(candidate, propertyCatalog = null) {
     const semantics = new Map(
       (propertyCatalog.semanticDefinitions || []).map(item => [item.semanticsRef, item]),
     );
-    for (const item of propertyCatalog.properties || []) {
-      const definition = semantics.get(item.semanticsRef);
-      if (!definition)
+    if (
+      canonical(propertyCatalog.semanticDefinitions || []) !==
+      canonical(propertySemanticDefinitionRows())
+    )
+      add(
+        'error',
+        'property_semantics_material_difference_missing',
+        'propertySemanticsBinding',
+        'Identity, predecessor, blocker, topology, invalidation, lifecycle, context, causal, legacy, validation, generated-effect, observation and integrity properties require distinct semantics.',
+      );
+    const pointerCounts = new Map();
+    for (const group of propertyCatalog.propertyGroups || []) {
+      const definition = semantics.get(group.semanticsRef);
+      if (!definition || !(group.propertyPointers || []).length)
         add(
           'error',
           'property_semantics_incomplete',
-          item.propertyPointer,
-          'Property semantics ref does not resolve.',
+          group.semanticsRef || 'missing-semantics-ref',
+          'Property semantic group must resolve and contain pointers.',
         );
       for (const key of [
         'semanticOwnerRef',
@@ -1782,10 +2584,28 @@ function validateCandidate(candidate, propertyCatalog = null) {
           add(
             'error',
             'property_semantics_incomplete',
-            item.propertyPointer,
+            group.semanticsRef || 'missing-semantics-ref',
             `Resolved semantics are missing ${key}.`,
           );
+      for (const propertyPointer of group.propertyPointers || []) {
+        pointerCounts.set(propertyPointer, (pointerCounts.get(propertyPointer) || 0) + 1);
+        if (semanticsRefForPointer(propertyPointer) !== group.semanticsRef)
+          add(
+            'error',
+            'property_semantics_group_drift',
+            propertyPointer,
+            'Property pointer resolved to the wrong material semantic group.',
+          );
+      }
     }
+    for (const [propertyPointer, count] of pointerCounts)
+      if (count !== 1)
+        add(
+          'error',
+          'property_semantics_coverage',
+          propertyPointer,
+          'Every candidate property pointer must occur exactly once.',
+        );
     if (sha(canonical(propertyCatalog)) !== candidate.propertySemanticsBinding?.digest)
       add(
         'error',
@@ -1814,6 +2634,8 @@ module.exports = {
   validateCandidate,
   closureByAdjacency,
   closureByScan,
+  semanticOracle,
+  semanticOracleProjection,
   propertyPointers,
   findingSort,
   countShape,

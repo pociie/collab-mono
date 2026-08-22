@@ -55,7 +55,7 @@ function execute(options) {
     ),
     limitations: [
       'Deterministic validation does not establish semantic acceptance, authority, phase transition, integration, settlement or runtime activation.',
-      'Accepted predecessor deferments remain blocking findings and are not guessed by this report.',
+      'Exact accepted predecessor deferments, missing context-map contracts and same-domain rule decisions remain distinct blocking findings and are not guessed by this report.',
     ],
   };
   if (options.measure) {

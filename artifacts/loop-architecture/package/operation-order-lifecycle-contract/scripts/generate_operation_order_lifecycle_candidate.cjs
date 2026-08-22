@@ -46,7 +46,12 @@ async function main() {
           candidateBytes: Buffer.byteLength(artifacts.candidateText),
           propertySemanticsDigest: sha(canonical(artifacts.semantics)),
           propertySemanticsRawDigest: sha(artifacts.semanticsText),
-          propertyCount: artifacts.semantics.properties.length,
+          propertyCount: artifacts.semantics.propertyGroups.reduce(
+            (sum, group) => sum + group.propertyPointers.length,
+            0,
+          ),
+          propertySemanticDefinitionCount: artifacts.semantics.semanticDefinitions.length,
+          propertySemanticsBytes: Buffer.byteLength(artifacts.semanticsText),
           findingCount: artifacts.candidate.findings.length,
           authorityEffect: 'none',
         },
