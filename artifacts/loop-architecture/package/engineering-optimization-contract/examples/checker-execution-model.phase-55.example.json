@@ -10,59 +10,83 @@
         "path": "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
         "contentDigest": "sha256:a914d89c2b57a89ac93c9a4c7b26fedadde255173ad8e98bec34de2206f1ae1e",
         "bytes": 16134,
-        "semanticDomains": ["worktree_source_control_and_delivery"],
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "semanticDomains": [
+          "worktree_source_control_and_delivery"
+        ],
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/engineering-optimization-contract/schemas/checker-execution-model.schema.json",
         "contentDigest": "sha256:6fb879dc807be95a5de6d14e6d2e30b60bbfb2471930e0cd67f2f3f32ee1b1f6",
         "bytes": 14599,
-        "semanticDomains": ["observability_evaluation_and_improvement"],
-        "checkerIds": ["checker:operational-observability"]
+        "semanticDomains": [
+          "observability_evaluation_and_improvement"
+        ],
+        "checkerIds": [
+          "checker:operational-observability"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
         "contentDigest": "sha256:74268b93c28644ae10d56e8444152bdbc2a216761ab7459db2da7ea8ece4e32a",
         "bytes": 13566,
-        "semanticDomains": ["work_coordination_and_phase_control"],
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "semanticDomains": [
+          "work_coordination_and_phase_control"
+        ],
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
         "contentDigest": "sha256:fbb1759deb5f0474771b0374b6558317f460f21153a9f0c6eaf96c8c528b8af8",
         "bytes": 7303,
-        "semanticDomains": ["observability_evaluation_and_improvement"],
-        "checkerIds": ["checker:operational-observability"]
+        "semanticDomains": [
+          "observability_evaluation_and_improvement"
+        ],
+        "checkerIds": [
+          "checker:operational-observability"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
-        "contentDigest": "sha256:5912be2fe5896cbd1a3a34408180e06117db9c8534203d2d154c388d4eb7126e",
+        "contentDigest": "sha256:84ca4d2071dc0cfc613096e422b99bc14c2eab6218355020c61fbc46a62b57d7",
         "bytes": 14902,
-        "semanticDomains": ["runtime_capability_tools_and_environment"],
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "semanticDomains": [
+          "runtime_capability_tools_and_environment"
+        ],
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
-        "contentDigest": "sha256:a1907b89841f2da754779e1419d65ec6eaa9727b61d10cda9f85c4da85676770",
+        "contentDigest": "sha256:090c48cdf7b12da48c7a0c48fbf7b20fd8d5cd022c305f95924465e2d976db0c",
         "bytes": 4403,
         "semanticDomains": [
           "runtime_capability_tools_and_environment",
           "work_coordination_and_phase_control"
         ],
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "path": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-        "contentDigest": "sha256:109397b58bb349900460e5dad7ddf77e43b6dffd8ec5bfc7614b598078d6095d",
+        "contentDigest": "sha256:74c827566247d8211c936467c227588b41c67cd7bdd4f32108a2101b28409cfe",
         "bytes": 5222,
         "semanticDomains": [
           "runtime_capability_tools_and_environment",
           "worktree_source_control_and_delivery"
         ],
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       }
     ],
-    "digest": "sha256:9ab1bc53dbc12789362c457e4b7579156dc9cd387c05393a9e0bad4ab8358129"
+    "digest": "sha256:ef2e743bc1ada0047ee72279be740596782db766958c077ec940c1ea22c9cbff"
   },
   "reuse": {
     "contentReadPerPath": 1,
@@ -79,22 +103,33 @@
     "semanticDomainRoutes": [
       {
         "semanticDomain": "observability_evaluation_and_improvement",
-        "checkerIds": ["checker:operational-observability"]
+        "checkerIds": [
+          "checker:operational-observability"
+        ]
       },
       {
         "semanticDomain": "runtime_capability_tools_and_environment",
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "semanticDomain": "work_coordination_and_phase_control",
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       },
       {
         "semanticDomain": "worktree_source_control_and_delivery",
-        "checkerIds": ["checker:engineering-operation-binding"]
+        "checkerIds": [
+          "checker:engineering-operation-binding"
+        ]
       }
     ],
-    "nodes": ["checker:engineering-operation-binding", "checker:operational-observability"],
+    "nodes": [
+      "checker:engineering-operation-binding",
+      "checker:operational-observability"
+    ],
     "edges": [],
     "checkerBindings": [
       {
@@ -116,17 +151,17 @@
         "schemaBindings": [
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
-            "digest": "sha256:5912be2fe5896cbd1a3a34408180e06117db9c8534203d2d154c388d4eb7126e"
+            "digest": "sha256:84ca4d2071dc0cfc613096e422b99bc14c2eab6218355020c61fbc46a62b57d7"
           },
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
-            "digest": "sha256:a1907b89841f2da754779e1419d65ec6eaa9727b61d10cda9f85c4da85676770"
+            "digest": "sha256:090c48cdf7b12da48c7a0c48fbf7b20fd8d5cd022c305f95924465e2d976db0c"
           }
         ],
         "configBindings": [
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-            "digest": "sha256:109397b58bb349900460e5dad7ddf77e43b6dffd8ec5bfc7614b598078d6095d"
+            "digest": "sha256:74c827566247d8211c936467c227588b41c67cd7bdd4f32108a2101b28409cfe"
           }
         ],
         "inputBindings": [
@@ -136,7 +171,7 @@
           },
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs",
-            "digest": "sha256:138121d4bb0a12b12ad88dcbacc4fdc91822aebffb078c94a087d4ae5f0be652"
+            "digest": "sha256:eaadb35b0143d51f70dfef379301b2379d3fc71235662ba018393b6220778525"
           },
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs",
@@ -149,13 +184,13 @@
         "cacheKeyInputs": {
           "catalog_digest": "sha256:f808526275b74cdfe34aa4f033a042d2e3ecb77260d58b595934bec61e5560b9",
           "tool_runtime_digest": "sha256:4d5602fb640253db16ed05535838336e6efd11b4028b0e298e03dce45706912a",
-          "schema_digest": "sha256:c41d82604cfc55b14d6ff800ef55f871278ec049d7dbe9c530240554e71f31c1",
+          "schema_digest": "sha256:075166c0451639e0c5ebfdd1eb156a1f9c8b443e36a6b464062e597cb7712487",
           "semantic_domain_route_digest": "sha256:992f09ee855c7d122f69fb58c57e7851e53f379c0a8770e07af94c577906d229",
-          "source_digest": "sha256:001185af0d7e1e7746527323a25dc863226853f88ad9df6614c8566504865a19",
-          "config_digest": "sha256:a46785cab2f18cb7b1e0f1fb903d5f8389e3958dc49d9602a5341fa881b6f42f",
+          "source_digest": "sha256:7b03e9441a2003cf25f78ad440214ef898380f239770e209ddff58032f4f85e1",
+          "config_digest": "sha256:ff0f0a14d7ae89027b65f9db742caa45ae231ecb952d672aa84923d0f1c49490",
           "owner_rule_digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947"
         },
-        "cacheKey": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e"
+        "cacheKey": "sha256:86d4f7d3d4e58ac4d244883b5cf90db9fbfd94c307e2bbcd2e6c2826c490b7bf"
       },
       {
         "id": "checker:operational-observability",
@@ -251,7 +286,10 @@
   "execution": {
     "mode": "bounded-process-dag/v1",
     "full": {
-      "checkerIds": ["checker:engineering-operation-binding", "checker:operational-observability"],
+      "checkerIds": [
+        "checker:engineering-operation-binding",
+        "checker:operational-observability"
+      ],
       "results": [
         {
           "checkerId": "checker:engineering-operation-binding",
@@ -262,9 +300,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:7f51d2969db7eeffcd0ccff2d443e50e7a7f52fd01ca9cfba94d286715b73638",
+          "bindingDigest": "sha256:4df97e33d55edc502d30c84ad27af14e220032724f1355f1ceac4d9e8c7d41a9",
           "cache": {
-            "key": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e",
+            "key": "sha256:86d4f7d3d4e58ac4d244883b5cf90db9fbfd94c307e2bbcd2e6c2826c490b7bf",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -289,10 +327,13 @@
       "normalizedFindings": [],
       "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "exitCode": 0,
-      "executionDigest": "sha256:76968afc2c6e4a8062d6c64bb6963c059fb33fda3eeaefcdc5f18f725abf4404"
+      "executionDigest": "sha256:0d431168ec7e9e6ee179758a2e3de6b16aa0d8124936a7e43bfbcdc9b5dbbed6"
     },
     "changeScoped": {
-      "checkerIds": ["checker:engineering-operation-binding", "checker:operational-observability"],
+      "checkerIds": [
+        "checker:engineering-operation-binding",
+        "checker:operational-observability"
+      ],
       "results": [
         {
           "checkerId": "checker:engineering-operation-binding",
@@ -303,9 +344,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:7f51d2969db7eeffcd0ccff2d443e50e7a7f52fd01ca9cfba94d286715b73638",
+          "bindingDigest": "sha256:4df97e33d55edc502d30c84ad27af14e220032724f1355f1ceac4d9e8c7d41a9",
           "cache": {
-            "key": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e",
+            "key": "sha256:86d4f7d3d4e58ac4d244883b5cf90db9fbfd94c307e2bbcd2e6c2826c490b7bf",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -330,7 +371,7 @@
       "normalizedFindings": [],
       "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "exitCode": 0,
-      "executionDigest": "sha256:76968afc2c6e4a8062d6c64bb6963c059fb33fda3eeaefcdc5f18f725abf4404"
+      "executionDigest": "sha256:0d431168ec7e9e6ee179758a2e3de6b16aa0d8124936a7e43bfbcdc9b5dbbed6"
     }
   },
   "equivalence": {
@@ -346,8 +387,8 @@
     "fullNormalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "changeScopedNormalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "findingStatus": "matching",
-    "fullPerCheckerResultDigest": "sha256:394ef8c8f090a53f28af9cc10b49a0ed281802b49cd7572db3848d4e23f30822",
-    "changeScopedPerCheckerResultDigest": "sha256:394ef8c8f090a53f28af9cc10b49a0ed281802b49cd7572db3848d4e23f30822",
+    "fullPerCheckerResultDigest": "sha256:4981de0a7596454312fca6e095b089f6ae89487e97407511988be14fbd03e427",
+    "changeScopedPerCheckerResultDigest": "sha256:4981de0a7596454312fca6e095b089f6ae89487e97407511988be14fbd03e427",
     "perCheckerResultStatus": "matching",
     "fullExitCode": 0,
     "changeScopedExitCode": 0,
@@ -360,7 +401,10 @@
   },
   "measurement": {
     "runtimeReceiptRequired": true,
-    "supportedConditions": ["cold", "warm"],
+    "supportedConditions": [
+      "cold",
+      "warm"
+    ],
     "metrics": [
       "subprocess_count",
       "files_read",
@@ -378,6 +422,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:760ee48e1cb3af4e1d303bddd43364097104ea1ca01fa48a61b8cf8a4fc9d512"
+    "digest": "sha256:7325ca71c479c83d08da2c26b5505e0f1ee4281be0f184af936a90d1b7cc0332"
   }
 }

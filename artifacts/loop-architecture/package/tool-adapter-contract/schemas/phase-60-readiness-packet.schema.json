@@ -34,7 +34,7 @@
       ],
       "properties": {
         "phaseId": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
-        "phaseRevision": { "const": 2 },
+        "phaseRevision": { "const": 3 },
         "candidateRef": { "$ref": "#/$defs/portableRef" },
         "candidateIdentity": { "type": "string", "minLength": 1 },
         "exactCommitBinding": { "const": "run_local_post_commit_receipt_required" }
