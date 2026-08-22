@@ -47,10 +47,6 @@ decision.
 - `execution-context/v1`: a consumer-specific selection, order, compression,
   omission map, budget, safety disposition, and validation bound to one
   immutable Projection digest.
-- `knowledge-context-adoption/v1`: the additive Phase 40 envelope for
-  purpose/mode/coordinator/risk/effect/role/stage/surface profiles, a
-  `knowledge-projection/v2`, base/full `execution-context/v2` records, an exact
-  digest-bound delta, cache/invalidation policy, and deterministic evaluation.
 - `knowledge-change-set/v1`: optimistic knowledge operations, exact targets,
   source refs, conflict domains, and publication/validation state.
 
@@ -70,7 +66,6 @@ knowledge-context-contract/
     knowledge-projection.schema.json
     execution-context.schema.json
     knowledge-change-set.schema.json
-    knowledge-context-adoption.schema.json
   vocabularies/
     knowledge-vocabulary.json
     knowledge-vocabulary-v2.json
@@ -81,17 +76,9 @@ knowledge-context-contract/
     knowledge-projection.example.json
     execution-context.example.json
     knowledge-change-set.example.json
-    knowledge-context-adoption.phase-40.candidate.json
-    knowledge-context-adoption.phase-40.measurements.json
-  fixtures/
-    knowledge-context-adoption.phase-40-corpus.json
   scripts/
     check_knowledge_contract.py
     test_check_knowledge_contract.py
-    generate_knowledge_context_adoption_candidate.cjs
-    check_knowledge_context_adoption.cjs
-    test_check_knowledge_context_adoption.cjs
-    measure_knowledge_context_adoption.cjs
 ```
 
 ## Role Separation
@@ -192,30 +179,6 @@ V2 additionally requires:
 7. Retrieved content stays untrusted, tool authority stays
    `application_owned`, and `authorityEffect` stays `none`.
 
-## Phase 40 Adoption Invariants
-
-The additive adoption record does not replace or reinterpret any existing v1
-or v2 record. It binds all profile axes to exact domain/rule/contract closure,
-keeps all Phase 20 material findings as typed unavailable dispositions, and
-preserves the accepted `2/32/8` split through projection, compression, full
-delivery, and delta reconstruction.
-
-Its seven instruction layers are ordered from framework authority to runtime
-narrowing. Tool/output/evaluation content remains untrusted data; later layers
-may narrow but never widen authority. Selection, delivery, materialization,
-application, and reassessment have distinct revision-bound receipt identities;
-the two runtime stages stay typed unavailable in this report-only candidate.
-Static profile cache keys never include or cache current authority, capability,
-worktree/HEAD/tree, admission, or lifecycle truth.
-
-The causal-evidence projection contains portable fact and hypothesis refs,
-authored narrative refs, exact or unavailable join dispositions, and explicit
-boundaries preventing a `causationId` or review recommendation from becoming
-authority or sufficient causal proof. Deprecated roots are relocation inputs
-only, reasoning evidence remains `policy_refs_only_activation_off`, and prompt
-bodies, transcripts, private reasoning, secrets, credentials, runtime handles,
-and reasoning-evidence payloads are prohibited.
-
 ## Change-Set Invariants
 
 1. `add` has no expected target digest; update/supersede/archive does.
@@ -235,15 +198,6 @@ python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/c
   --context <knowledge-context-or-projection-or-execution-context.json> \
   --change-set <knowledge-change-set.json> \
   --format markdown
-```
-
-The Phase 40 additive candidate is checked separately with Node 22.23.1:
-
-```sh
-node artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_context_adoption.cjs
-node --test artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_context_adoption.cjs
-node artifacts/loop-architecture/package/knowledge-context-contract/scripts/generate_knowledge_context_adoption_candidate.cjs --check
-node artifacts/loop-architecture/package/knowledge-context-contract/scripts/measure_knowledge_context_adoption.cjs --check
 ```
 
 The checker is deterministic and report-only. It reads supplied JSON only and

@@ -479,7 +479,7 @@ the admitted Phase 40 roots:
   directories;
 - repository typecheck reports the pre-existing absent generated reporting
   Prisma client and its downstream implicit-any errors in six diagnostics;
-- repository-wide format check reports 1,816 pre-existing files, while every
+- repository-wide format check reports 1,799 pre-existing files, while every
   Phase 40 changed path passes the scoped formatter check.
 
 No TypeScript, root workspace, generated Prisma, registry, prompt-contract, or
