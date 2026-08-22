@@ -273,21 +273,36 @@ independent governance checks. Its catalog maps changed paths to semantic
 domains and then to an acyclic checker DAG. The executor launches every selected
 checker as a bounded, isolated read-only process, derives status, exit code and
 normalized findings from the actual result, sorts findings deterministically,
-and equality-checks separately executed full and change-scoped results. A
-catalog projection, empty invented finding set, or forged exit code is never an
-execution receipt.
+and equality-checks the selected closure, normalized findings, per-checker
+deterministic result projection and exit state across separately executed full
+and change-scoped results. Matching nonzero executions are equivalent but remain
+failed and not qualified; nonzero never becomes success. A catalog projection,
+empty invented finding set, or forged exit code is never an execution receipt.
 
-Cache keys bind tool/runtime, schema, source, config and owner-rule digests.
+Cache keys bind canonical catalog and semantic-domain route digests in addition
+to tool/runtime, schema, source, config and owner-rule digests. Catalog or route
+changes, including a changed selected checker closure, invalidate the affected
+identity and force fresh execution; retaining an old key after either mutation
+is a forgery.
 Installed capability, current authority, effect outcome, acknowledgement,
 readback, worktree ownership and settlement are explicit exclusions and force
 fresh owner observation. Checker bindings retain exact implementation, owner,
 schema, configuration and input digests; a zero/stale catalog digest, unknown
 route or checker, missing executable, stale input/cache key, subprocess failure,
-or full/change result mismatch keeps qualification closed. A runtime measurement receipt records cold and warm
-wall/CPU/RSS plus parse/hash/validator counts outside the deterministic source
-candidate. Ajv standalone generation remains an optional evaluation and is
-reported unavailable when no direct project-owned Ajv runtime surface exists;
-the model never relies on a transitive dependency.
+or full/change result mismatch keeps qualification closed. A runtime measurement
+receipt records cold and warm wall/CPU/RSS plus parse/hash/validator counts and
+preserves equivalence, closure, finding, per-checker result, exit and
+qualification statuses outside the deterministic source candidate. Ajv
+standalone generation remains an optional evaluation and is reported
+unavailable when no direct project-owned Ajv runtime surface exists; the model
+never relies on a transitive dependency.
+
+The engineering-operation fixture leaf projects its downstream Phase 60 packet
+in memory from current sources while running the unchanged 16-case tool-adapter
+suite. This avoids a generated-output recursion in which the checker model would
+need its own future digest through the Phase 60 packet; it neither writes nor
+accepts the downstream tracked candidate, whose independent generator/checker
+pair remains the owner of publication.
 
 The deprecated-root baseline preserves the accepted v1 frozen inventory and its
 exact source digests while v2 records the completed one-way relocation. Its

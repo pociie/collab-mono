@@ -1,7 +1,7 @@
 {
   "schemaVersion": "checker-execution-model/v1",
   "catalogRef": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json",
-  "catalogDigest": "sha256:470cfed62ea5b2934954f980948b2ac6efcb673386f7d67aaee5b1d0ccfab3e0",
+  "catalogDigest": "sha256:2d8436e61c2aaec6c1813f9716392217cc171a66305ba1822351c99c8bc8cd22",
   "inventory": {
     "immutable": true,
     "sourceCount": 7,
@@ -15,8 +15,8 @@
       },
       {
         "path": "artifacts/loop-architecture/package/engineering-optimization-contract/schemas/checker-execution-model.schema.json",
-        "contentDigest": "sha256:4c314c343fcc3e53bdebd7c61bc7ae08083bb9b7479f81fd46e1ffa04a9534f0",
-        "bytes": 13647,
+        "contentDigest": "sha256:6fb879dc807be95a5de6d14e6d2e30b60bbfb2471930e0cd67f2f3f32ee1b1f6",
+        "bytes": 14599,
         "semanticDomains": ["observability_evaluation_and_improvement"],
         "checkerIds": ["checker:operational-observability"]
       },
@@ -62,7 +62,7 @@
         "checkerIds": ["checker:engineering-operation-binding"]
       }
     ],
-    "digest": "sha256:71ecb903a43e697bb43076e90f89eaca2393cee0d4d5eb71f7b783bac0f136a7"
+    "digest": "sha256:9ab1bc53dbc12789362c457e4b7579156dc9cd387c05393a9e0bad4ab8358129"
   },
   "reuse": {
     "contentReadPerPath": 1,
@@ -104,8 +104,8 @@
           "digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947"
         },
         "implementation": {
-          "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs",
-          "digest": "sha256:0b92b0462d3ef4f9f069175738f17672bcb4d7dacdb65dfa001c13ed8b7d0200"
+          "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/run_phase55_engineering_operation_fixture_leaf.cjs",
+          "digest": "sha256:17d54b7476da6874ab938e4cd8c16a8123ee5d54e592ef1476bce9c7c8edbc47"
         },
         "runtime": {
           "runtime": "node",
@@ -133,19 +133,29 @@
           {
             "ref": "artifacts/loop-architecture/package/tool-adapter-contract/fixtures/engineering-operation-binding.phase-55-fixtures.json",
             "digest": "sha256:3f6a0b61588f77edb3744671f74e67d985ad03733caffceb698ce4befb011826"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs",
+            "digest": "sha256:138121d4bb0a12b12ad88dcbacc4fdc91822aebffb078c94a087d4ae5f0be652"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs",
+            "digest": "sha256:0b92b0462d3ef4f9f069175738f17672bcb4d7dacdb65dfa001c13ed8b7d0200"
           }
         ],
         "dependencies": [],
         "outputRoot": "stdout:engineering-operation-binding",
         "readOnly": true,
         "cacheKeyInputs": {
+          "catalog_digest": "sha256:f808526275b74cdfe34aa4f033a042d2e3ecb77260d58b595934bec61e5560b9",
           "tool_runtime_digest": "sha256:4d5602fb640253db16ed05535838336e6efd11b4028b0e298e03dce45706912a",
           "schema_digest": "sha256:c41d82604cfc55b14d6ff800ef55f871278ec049d7dbe9c530240554e71f31c1",
-          "source_digest": "sha256:8d007b9862e709245ebe00c02e888be34501c2721a8466844cf3c54009056ce3",
+          "semantic_domain_route_digest": "sha256:992f09ee855c7d122f69fb58c57e7851e53f379c0a8770e07af94c577906d229",
+          "source_digest": "sha256:001185af0d7e1e7746527323a25dc863226853f88ad9df6614c8566504865a19",
           "config_digest": "sha256:a46785cab2f18cb7b1e0f1fb903d5f8389e3958dc49d9602a5341fa881b6f42f",
           "owner_rule_digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947"
         },
-        "cacheKey": "sha256:8701d6ec8302a5cc6355656979cef736ac46873219fa37340f1ab21cf0576993"
+        "cacheKey": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e"
       },
       {
         "id": "checker:operational-observability",
@@ -190,13 +200,15 @@
         "outputRoot": "stdout:operational-observability",
         "readOnly": true,
         "cacheKeyInputs": {
+          "catalog_digest": "sha256:f808526275b74cdfe34aa4f033a042d2e3ecb77260d58b595934bec61e5560b9",
           "tool_runtime_digest": "sha256:3d9a0e07d3877bfafcbcf01085e1e9363a78b7c0cdf69f193ca3f90fdef6dd45",
           "schema_digest": "sha256:d7abbc12e05c27628a6661d19ee6ed16ea5d6a2cc28631e993d2b5a6e8ac1417",
+          "semantic_domain_route_digest": "sha256:992f09ee855c7d122f69fb58c57e7851e53f379c0a8770e07af94c577906d229",
           "source_digest": "sha256:6166db27ec7c9b2f0ea22f5f9d2daadcb32cc671148d23a698e018e94c0cc230",
           "config_digest": "sha256:98310facbead106ac52c74d4af5715977a6b29e3a2d082c79f780391a3c0b715",
           "owner_rule_digest": "sha256:fbb1759deb5f0474771b0374b6558317f460f21153a9f0c6eaf96c8c528b8af8"
         },
-        "cacheKey": "sha256:db9ea9553b5c7f072b045860e94475f8ddec2d970e768141834626c9ae21c548"
+        "cacheKey": "sha256:d109618759bc9d23adac4b808de0d4a38cb71d324d16b49163946071a1811cca"
       }
     ],
     "acyclic": true,
@@ -216,9 +228,11 @@
   },
   "cache": {
     "keyDimensions": [
+      "catalog_digest",
       "config_digest",
       "owner_rule_digest",
       "schema_digest",
+      "semantic_domain_route_digest",
       "source_digest",
       "tool_runtime_digest"
     ],
@@ -248,9 +262,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:6177972eebea9d121c1ef8aa865f6444f7f920ef40bb7f105d5419c517f6fe56",
+          "bindingDigest": "sha256:7f51d2969db7eeffcd0ccff2d443e50e7a7f52fd01ca9cfba94d286715b73638",
           "cache": {
-            "key": "sha256:8701d6ec8302a5cc6355656979cef736ac46873219fa37340f1ab21cf0576993",
+            "key": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -264,9 +278,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:9169c4edac2e920c26285127f4f17e6311c0c30b328b0f89f855539b34e24ab0",
+          "bindingDigest": "sha256:7f460ab66bfbf3caa7853ebcc333c1f1bec8df243c0421fdb3218d311b14a084",
           "cache": {
-            "key": "sha256:db9ea9553b5c7f072b045860e94475f8ddec2d970e768141834626c9ae21c548",
+            "key": "sha256:d109618759bc9d23adac4b808de0d4a38cb71d324d16b49163946071a1811cca",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -275,7 +289,7 @@
       "normalizedFindings": [],
       "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "exitCode": 0,
-      "executionDigest": "sha256:0eda3ad27c5f2f99187de2915d03cd9e0c4e770fe708102e3d450eec8fb4bb83"
+      "executionDigest": "sha256:76968afc2c6e4a8062d6c64bb6963c059fb33fda3eeaefcdc5f18f725abf4404"
     },
     "changeScoped": {
       "checkerIds": ["checker:engineering-operation-binding", "checker:operational-observability"],
@@ -289,9 +303,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:6177972eebea9d121c1ef8aa865f6444f7f920ef40bb7f105d5419c517f6fe56",
+          "bindingDigest": "sha256:7f51d2969db7eeffcd0ccff2d443e50e7a7f52fd01ca9cfba94d286715b73638",
           "cache": {
-            "key": "sha256:8701d6ec8302a5cc6355656979cef736ac46873219fa37340f1ab21cf0576993",
+            "key": "sha256:8c804c9938dbe6678e42c1d501428026cb5f3a192d75a51797a67ec27476bb5e",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -305,9 +319,9 @@
           "stderrDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "normalizedFindings": [],
           "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "bindingDigest": "sha256:9169c4edac2e920c26285127f4f17e6311c0c30b328b0f89f855539b34e24ab0",
+          "bindingDigest": "sha256:7f460ab66bfbf3caa7853ebcc333c1f1bec8df243c0421fdb3218d311b14a084",
           "cache": {
-            "key": "sha256:db9ea9553b5c7f072b045860e94475f8ddec2d970e768141834626c9ae21c548",
+            "key": "sha256:d109618759bc9d23adac4b808de0d4a38cb71d324d16b49163946071a1811cca",
             "status": "bypassed_fresh_execution",
             "invalidationVerified": true
           }
@@ -316,7 +330,7 @@
       "normalizedFindings": [],
       "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "exitCode": 0,
-      "executionDigest": "sha256:0eda3ad27c5f2f99187de2915d03cd9e0c4e770fe708102e3d450eec8fb4bb83"
+      "executionDigest": "sha256:76968afc2c6e4a8062d6c64bb6963c059fb33fda3eeaefcdc5f18f725abf4404"
     }
   },
   "equivalence": {
@@ -328,10 +342,16 @@
       "checker:engineering-operation-binding",
       "checker:operational-observability"
     ],
+    "selectedClosureStatus": "matching",
     "fullNormalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "changeScopedNormalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "findingStatus": "matching",
+    "fullPerCheckerResultDigest": "sha256:394ef8c8f090a53f28af9cc10b49a0ed281802b49cd7572db3848d4e23f30822",
+    "changeScopedPerCheckerResultDigest": "sha256:394ef8c8f090a53f28af9cc10b49a0ed281802b49cd7572db3848d4e23f30822",
+    "perCheckerResultStatus": "matching",
     "fullExitCode": 0,
     "changeScopedExitCode": 0,
+    "exitStatus": "matching",
     "equivalent": true
   },
   "qualification": {
@@ -358,6 +378,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:532a12ad791e04b9f223a2a3db72b0f89357e4df53cdda88b1602e748141d5ac"
+    "digest": "sha256:760ee48e1cb3af4e1d303bddd43364097104ea1ca01fa48a61b8cf8a4fc9d512"
   }
 }

@@ -78,6 +78,13 @@ const receipt = withIntegrity({
       observedModel.execution.full.results.length +
       observedModel.execution.changeScoped.results.length,
     deterministicEquivalence: observedModel.equivalence.equivalent,
+    selectedClosureStatus: observedModel.equivalence.selectedClosureStatus,
+    findingStatus: observedModel.equivalence.findingStatus,
+    perCheckerResultStatus: observedModel.equivalence.perCheckerResultStatus,
+    exitStatus: observedModel.equivalence.exitStatus,
+    fullExitCode: observedModel.equivalence.fullExitCode,
+    changeScopedExitCode: observedModel.equivalence.changeScopedExitCode,
+    qualificationStatus: observedModel.qualification.status,
     resultDigest: digestValue(observedModel),
     interpretation: 'observed_run_local_measurement_not_acceptance_or_budget',
   },

@@ -51,6 +51,34 @@
       "id": "cached-result-cannot-substitute-for-execution",
       "mutation": "cache_reused",
       "expectedFinding": "execution_cache_reused"
+    },
+    {
+      "id": "matching-nonzero-is-equivalent-but-not-qualified",
+      "source": "matching_nonzero",
+      "mutation": "none",
+      "expectedFinding": "checker_execution_failed",
+      "unexpectedFindings": ["deterministic_equivalence_failed"]
+    },
+    {
+      "id": "mismatched-nonzero-is-not-equivalent",
+      "source": "mismatched_nonzero",
+      "mutation": "none",
+      "expectedFinding": "deterministic_equivalence_failed"
+    },
+    {
+      "id": "catalog-digest-mutation-invalidates-cache-identity",
+      "mutation": "catalog_digest_mutation",
+      "expectedFinding": "checker_catalog_digest_stale"
+    },
+    {
+      "id": "route-digest-mutation-invalidates-cache-identity",
+      "mutation": "route_digest_mutation",
+      "expectedFinding": "checker_semantic_domain_route_stale"
+    },
+    {
+      "id": "unchanged-cache-key-after-catalog-mutation-is-forgery",
+      "mutation": "unchanged_key_forgery",
+      "expectedFinding": "checker_cache_key_stale"
     }
   ],
   "authorityEffect": "none"

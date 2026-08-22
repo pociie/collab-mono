@@ -129,7 +129,7 @@
       "additionalProperties": false,
       "required": ["keyDimensions", "exclusions", "policy", "staleOrMissingForcesExecution"],
       "properties": {
-        "keyDimensions": { "type": "array", "minItems": 5, "items": { "type": "string" } },
+        "keyDimensions": { "type": "array", "minItems": 7, "items": { "type": "string" } },
         "exclusions": { "type": "array", "minItems": 7, "items": { "type": "string" } },
         "policy": { "const": "fresh-execution-no-result-cache/v1" },
         "staleOrMissingForcesExecution": { "const": true }
@@ -151,10 +151,16 @@
       "required": [
         "fullCheckerIds",
         "changeScopedCheckerIds",
+        "selectedClosureStatus",
         "fullNormalizedFindingDigest",
         "changeScopedNormalizedFindingDigest",
+        "findingStatus",
+        "fullPerCheckerResultDigest",
+        "changeScopedPerCheckerResultDigest",
+        "perCheckerResultStatus",
         "fullExitCode",
         "changeScopedExitCode",
+        "exitStatus",
         "equivalent"
       ],
       "properties": {
@@ -168,11 +174,17 @@
           "minItems": 1,
           "items": { "type": "string", "pattern": "^checker:" }
         },
+        "selectedClosureStatus": { "enum": ["matching", "mismatched"] },
         "fullNormalizedFindingDigest": { "$ref": "#/$defs/digest" },
         "changeScopedNormalizedFindingDigest": { "$ref": "#/$defs/digest" },
-        "fullExitCode": { "const": 0 },
-        "changeScopedExitCode": { "const": 0 },
-        "equivalent": { "const": true }
+        "findingStatus": { "enum": ["matching", "mismatched"] },
+        "fullPerCheckerResultDigest": { "$ref": "#/$defs/digest" },
+        "changeScopedPerCheckerResultDigest": { "$ref": "#/$defs/digest" },
+        "perCheckerResultStatus": { "enum": ["matching", "mismatched"] },
+        "fullExitCode": { "type": "integer", "minimum": 0 },
+        "changeScopedExitCode": { "type": "integer", "minimum": 0 },
+        "exitStatus": { "enum": ["matching", "mismatched"] },
+        "equivalent": { "type": "boolean" }
       }
     },
     "qualification": {
@@ -180,7 +192,7 @@
       "additionalProperties": false,
       "required": ["status", "authorityEffect"],
       "properties": {
-        "status": { "const": "qualified_report_only" },
+        "status": { "enum": ["qualified_report_only", "not_qualified"] },
         "authorityEffect": { "const": "none" }
       }
     },
@@ -275,15 +287,19 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "catalog_digest",
         "tool_runtime_digest",
         "schema_digest",
+        "semantic_domain_route_digest",
         "source_digest",
         "config_digest",
         "owner_rule_digest"
       ],
       "properties": {
+        "catalog_digest": { "$ref": "#/$defs/digest" },
         "tool_runtime_digest": { "$ref": "#/$defs/digest" },
         "schema_digest": { "$ref": "#/$defs/digest" },
+        "semantic_domain_route_digest": { "$ref": "#/$defs/digest" },
         "source_digest": { "$ref": "#/$defs/digest" },
         "config_digest": { "$ref": "#/$defs/digest" },
         "owner_rule_digest": { "$ref": "#/$defs/digest" }
@@ -366,9 +382,9 @@
       ],
       "properties": {
         "checkerId": { "type": "string", "pattern": "^checker:" },
-        "status": { "const": "passed" },
-        "exitCode": { "const": 0 },
-        "signal": { "type": "null" },
+        "status": { "enum": ["passed", "failed", "unavailable"] },
+        "exitCode": { "type": "integer", "minimum": 0 },
+        "signal": { "type": ["string", "null"] },
         "stdoutDigest": { "$ref": "#/$defs/digest" },
         "stderrDigest": { "$ref": "#/$defs/digest" },
         "normalizedFindings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
@@ -410,7 +426,7 @@
         },
         "normalizedFindings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
         "normalizedFindingDigest": { "$ref": "#/$defs/digest" },
-        "exitCode": { "const": 0 },
+        "exitCode": { "type": "integer", "minimum": 0 },
         "executionDigest": { "$ref": "#/$defs/digest" }
       }
     },

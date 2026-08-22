@@ -11,9 +11,11 @@ const CATALOG_REF =
 const MODEL_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json';
 const REQUIRED_CACHE_KEYS = [
+  'catalog_digest',
   'config_digest',
   'owner_rule_digest',
   'schema_digest',
+  'semantic_domain_route_digest',
   'source_digest',
   'tool_runtime_digest',
 ];
@@ -191,6 +193,15 @@ function bindRefs(inventory, refs) {
   return [...refs].sort().map(ref => ({ ref, digest: inventory.digest(ref) }));
 }
 
+function canonicalSemanticDomainRoutes(catalog) {
+  return [...catalog.semanticDomainRoutes]
+    .map(route => ({
+      semanticDomain: route.semanticDomain,
+      checkerIds: [...route.checkerIds].sort(),
+    }))
+    .sort((left, right) => left.semanticDomain.localeCompare(right.semanticDomain));
+}
+
 function observeRuntime(repoRoot, runtime) {
   const executable = runtime === 'node' ? process.execPath : runtime;
   const result = childProcess.spawnSync(executable, ['--version'], {
@@ -209,7 +220,7 @@ function observeRuntime(repoRoot, runtime) {
   return { runtime, status: 'verified', versionDigest: digestValue({ runtime, version }) };
 }
 
-function buildCheckerBindings(repoRoot, catalog, inventory) {
+function buildCheckerBindings(repoRoot, catalog, inventory, cacheCatalogDigests) {
   return [...catalog.checkers]
     .sort((left, right) => left.id.localeCompare(right.id))
     .map(checker => {
@@ -223,8 +234,10 @@ function buildCheckerBindings(repoRoot, catalog, inventory) {
       const configBindings = bindRefs(inventory, checker.configRefs);
       const inputBindings = bindRefs(inventory, checker.inputRefs);
       const cacheKeyInputs = {
+        catalog_digest: cacheCatalogDigests.catalogDigest,
         tool_runtime_digest: runtime.versionDigest,
         schema_digest: digestValue(schemaBindings),
+        semantic_domain_route_digest: cacheCatalogDigests.semanticDomainRouteDigest,
         source_digest: digestValue([implementation, ...inputBindings]),
         config_digest: digestValue(configBindings),
         owner_rule_digest: ownerRule.digest,
@@ -414,10 +427,66 @@ function executeDag(repoRoot, catalog, checkerIds, bindings, options = {}) {
   return execution;
 }
 
+function deterministicCheckerResults(execution) {
+  return (execution?.results || []).map(result => ({
+    checkerId: result.checkerId,
+    status: result.status,
+    exitCode: result.exitCode,
+    signal: result.signal,
+    normalizedFindingDigest: result.normalizedFindingDigest,
+    bindingDigest: result.bindingDigest,
+    cacheKey: result.cache?.key,
+  }));
+}
+
+function executionEquivalence(fullExecution, changeScopedExecution) {
+  const fullCheckerIds = [...(fullExecution?.checkerIds || [])];
+  const changeScopedCheckerIds = [...(changeScopedExecution?.checkerIds || [])];
+  const fullPerCheckerResultDigest = digestValue(deterministicCheckerResults(fullExecution));
+  const changeScopedPerCheckerResultDigest = digestValue(
+    deterministicCheckerResults(changeScopedExecution),
+  );
+  const selectedClosureStatus =
+    canonicalJson(fullCheckerIds) === canonicalJson(changeScopedCheckerIds)
+      ? 'matching'
+      : 'mismatched';
+  const findingStatus =
+    fullExecution?.normalizedFindingDigest === changeScopedExecution?.normalizedFindingDigest
+      ? 'matching'
+      : 'mismatched';
+  const perCheckerResultStatus =
+    fullPerCheckerResultDigest === changeScopedPerCheckerResultDigest ? 'matching' : 'mismatched';
+  const exitStatus =
+    fullExecution?.exitCode === changeScopedExecution?.exitCode ? 'matching' : 'mismatched';
+  return {
+    fullCheckerIds,
+    changeScopedCheckerIds,
+    selectedClosureStatus,
+    fullNormalizedFindingDigest: fullExecution?.normalizedFindingDigest,
+    changeScopedNormalizedFindingDigest: changeScopedExecution?.normalizedFindingDigest,
+    findingStatus,
+    fullPerCheckerResultDigest,
+    changeScopedPerCheckerResultDigest,
+    perCheckerResultStatus,
+    fullExitCode: fullExecution?.exitCode,
+    changeScopedExitCode: changeScopedExecution?.exitCode,
+    exitStatus,
+    equivalent:
+      selectedClosureStatus === 'matching' &&
+      findingStatus === 'matching' &&
+      perCheckerResultStatus === 'matching' &&
+      exitStatus === 'matching',
+  };
+}
+
 function buildCheckerExecutionModel(repoRoot, options = {}) {
   const inventory = options.inventory || new SharedInventory(repoRoot);
   const catalog = options.catalog || inventory.parseJson(CATALOG_REF);
   const catalogDigest = options.catalog ? digestValue(catalog) : inventory.digest(CATALOG_REF);
+  const cacheCatalogDigests = {
+    catalogDigest: digestValue(catalog),
+    semanticDomainRouteDigest: digestValue(canonicalSemanticDomainRoutes(catalog)),
+  };
   const entries = [...catalog.inventorySources]
     .sort((left, right) => left.path.localeCompare(right.path))
     .map(source => {
@@ -444,7 +513,7 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
       checker.dependencies.map(dependency => ({ from: dependency, to: checker.id })),
     )
     .sort((left, right) => `${left.from}\0${left.to}`.localeCompare(`${right.from}\0${right.to}`));
-  const checkerBindings = buildCheckerBindings(repoRoot, catalog, inventory);
+  const checkerBindings = buildCheckerBindings(repoRoot, catalog, inventory, cacheCatalogDigests);
   const fullExecution = executeDag(repoRoot, catalog, order, checkerBindings, options);
   const changeScopedExecution = executeDag(
     repoRoot,
@@ -453,9 +522,7 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
     checkerBindings,
     options,
   );
-  const equivalent =
-    fullExecution.exitCode === changeScopedExecution.exitCode &&
-    fullExecution.normalizedFindingDigest === changeScopedExecution.normalizedFindingDigest;
+  const equivalence = executionEquivalence(fullExecution, changeScopedExecution);
 
   return {
     model: withIntegrity({
@@ -481,12 +548,7 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
       },
       dag: {
         changedPathToDomainToChecker: true,
-        semanticDomainRoutes: [...catalog.semanticDomainRoutes]
-          .map(route => ({
-            semanticDomain: route.semanticDomain,
-            checkerIds: [...route.checkerIds].sort(),
-          }))
-          .sort((left, right) => left.semanticDomain.localeCompare(right.semanticDomain)),
+        semanticDomainRoutes: canonicalSemanticDomainRoutes(catalog),
         nodes: order,
         edges,
         checkerBindings,
@@ -515,18 +577,12 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
         full: fullExecution,
         changeScoped: changeScopedExecution,
       },
-      equivalence: {
-        fullCheckerIds: order,
-        changeScopedCheckerIds: changeScoped,
-        fullNormalizedFindingDigest: fullExecution.normalizedFindingDigest,
-        changeScopedNormalizedFindingDigest: changeScopedExecution.normalizedFindingDigest,
-        fullExitCode: fullExecution.exitCode,
-        changeScopedExitCode: changeScopedExecution.exitCode,
-        equivalent,
-      },
+      equivalence,
       qualification: {
         status:
-          fullExecution.exitCode === 0 && changeScopedExecution.exitCode === 0 && equivalent
+          fullExecution.exitCode === 0 &&
+          changeScopedExecution.exitCode === 0 &&
+          equivalence.equivalent
             ? 'qualified_report_only'
             : 'not_qualified',
         authorityEffect: 'none',
@@ -571,14 +627,11 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
   if (!candidate.dag?.changedPathToDomainToChecker || !candidate.dag?.semanticDomainRoutes?.length)
     add('semantic_domain_route_missing', 'changed paths must route through semantic domains');
   const catalog = JSON.parse(fs.readFileSync(path.join(repoRoot, CATALOG_REF), 'utf8'));
+  const expectedCacheCatalogDigest = digestValue(catalog);
+  const expectedSemanticDomainRouteDigest = digestValue(canonicalSemanticDomainRoutes(catalog));
   const knownCheckerIds = new Set(catalog.checkers.map(checker => checker.id));
   const knownDomains = new Set(catalog.semanticDomainRoutes.map(route => route.semanticDomain));
-  const expectedRoutes = [...catalog.semanticDomainRoutes]
-    .map(route => ({
-      semanticDomain: route.semanticDomain,
-      checkerIds: [...route.checkerIds].sort(),
-    }))
-    .sort((left, right) => left.semanticDomain.localeCompare(right.semanticDomain));
+  const expectedRoutes = canonicalSemanticDomainRoutes(catalog);
   if (canonicalJson(candidate.dag?.semanticDomainRoutes || []) !== canonicalJson(expectedRoutes))
     add('semantic_domain_route_mismatch', 'semantic-domain routes differ from the catalog');
   for (const route of candidate.dag?.semanticDomainRoutes || []) {
@@ -653,6 +706,10 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
           add(staleCode, `${binding.id}:${item.ref}`);
       }
     }
+    if (binding.cacheKeyInputs?.catalog_digest !== expectedCacheCatalogDigest)
+      add('checker_catalog_digest_stale', binding.id);
+    if (binding.cacheKeyInputs?.semantic_domain_route_digest !== expectedSemanticDomainRouteDigest)
+      add('checker_semantic_domain_route_stale', binding.id);
     if (binding.cacheKey !== digestValue(binding.cacheKeyInputs))
       add('checker_cache_key_stale', binding.id);
   }
@@ -689,19 +746,22 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
     if (observedExecutionDigest !== digestValue(executionInput))
       add('execution_digest_mismatch', executionName);
   }
+  const observedEquivalence = executionEquivalence(
+    candidate.execution?.full,
+    candidate.execution?.changeScoped,
+  );
   if (
-    !candidate.equivalence?.equivalent ||
-    candidate.equivalence?.fullExitCode !== 0 ||
-    candidate.equivalence?.changeScopedExitCode !== 0 ||
-    candidate.equivalence?.fullNormalizedFindingDigest !==
-      candidate.execution?.full?.normalizedFindingDigest ||
-    candidate.equivalence?.changeScopedNormalizedFindingDigest !==
-      candidate.execution?.changeScoped?.normalizedFindingDigest ||
-    candidate.equivalence?.fullNormalizedFindingDigest !==
-      candidate.equivalence?.changeScopedNormalizedFindingDigest
+    !observedEquivalence.equivalent ||
+    canonicalJson(candidate.equivalence) !== canonicalJson(observedEquivalence)
   )
     add('deterministic_equivalence_failed', 'actual full and change-scoped results differ');
-  if (candidate.qualification?.status !== 'qualified_report_only')
+  const expectedQualification =
+    candidate.execution?.full?.exitCode === 0 &&
+    candidate.execution?.changeScoped?.exitCode === 0 &&
+    observedEquivalence.equivalent
+      ? 'qualified_report_only'
+      : 'not_qualified';
+  if (candidate.qualification?.status !== expectedQualification)
     add('checker_execution_not_qualified', 'execution cannot qualify');
   if (
     candidate.reuse?.contentReadPerPath !== 1 ||
@@ -743,10 +803,12 @@ module.exports = {
   REQUIRED_CACHE_KEYS,
   SharedInventory,
   buildCheckerExecutionModel,
+  canonicalSemanticDomainRoutes,
   canonicalJson,
   digestValue,
   evaluateCheckerExecutionModel,
   executeDag,
+  executionEquivalence,
   selectCheckers,
   sha256Bytes,
   sortValue,

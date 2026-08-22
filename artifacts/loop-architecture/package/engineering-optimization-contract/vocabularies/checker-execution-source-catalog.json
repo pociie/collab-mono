@@ -58,7 +58,7 @@
     {
       "id": "checker:engineering-operation-binding",
       "ownerRef": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
-      "implementationRef": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs",
+      "implementationRef": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/run_phase55_engineering_operation_fixture_leaf.cjs",
       "runtime": "node",
       "arguments": [],
       "configRefs": [
@@ -69,7 +69,9 @@
         "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json"
       ],
       "inputRefs": [
-        "artifacts/loop-architecture/package/tool-adapter-contract/fixtures/engineering-operation-binding.phase-55-fixtures.json"
+        "artifacts/loop-architecture/package/tool-adapter-contract/fixtures/engineering-operation-binding.phase-55-fixtures.json",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs"
       ],
       "dependencies": [],
       "outputRoot": "stdout:engineering-operation-binding",
@@ -115,8 +117,10 @@
     "settlement"
   ],
   "cacheKeyDimensions": [
+    "catalog_digest",
     "tool_runtime_digest",
     "schema_digest",
+    "semantic_domain_route_digest",
     "source_digest",
     "config_digest",
     "owner_rule_digest"
