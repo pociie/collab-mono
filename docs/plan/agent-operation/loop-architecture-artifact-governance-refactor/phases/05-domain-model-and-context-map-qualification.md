@@ -3,7 +3,7 @@
 - Phase ID: `phase-05-domain-model-and-context-map-qualification`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Predecessor phase: `phase-00-baseline-and-checker-coverage`
 - Successor phase: `phase-10-semantic-rules-and-responsibility-ownership`
 - Authority effect: `none`
@@ -48,6 +48,31 @@ No product-domain reclassification, source-module move, artifact-package move,
 semantic rule rewrite, owner acceptance by the checker, runtime activation,
 generated-router switch, public-ID rename, or enforcement promotion.
 
+## Revision 3 Replan Binding
+
+This amendment candidate binds the rejected predecessor commit
+`58c4ca2985a3ac8893d69fe30cd53f1913a55262`, tree
+`303fb295656cd567ed91d6f4903a653082a1872c`, finding
+`PH05-FORMAT-VALIDATION-001`, and finding fingerprint
+`sha256:2c75e107c5de6f2811e73aeb6c7e543914c65cb996dd1511d489e81cf599a0ae`.
+Revision 2's one-correction budget is consumed. Only after `@judangs` approves
+the exact revision-3 amendment digest does revision 3 grant exactly one
+correction for that finding.
+
+That correction writer may modify exactly these four paths:
+
+1. `artifacts/loop-architecture/package/architecture-domain-research-contract/README.md`
+2. `artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json`
+3. `artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs`
+4. `artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs`
+
+Schema, formatting-ignore, root package or workspace, and module-boundary-map
+edits are forbidden. A bounded plan-slicer document writer may produce only
+this amendment candidate; the candidate grants no approval, semantic
+acceptance, phase transition, correction-writer admission, integration,
+publication, or settlement effect. The separate exact approval admits the
+one correction writer.
+
 ## Execution Contract
 
 1. Bind the exact Phase 00 inventory, architecture-domain catalog, coverage
@@ -80,9 +105,14 @@ generated-router switch, public-ID rename, or enforcement promotion.
    index, documentation surfaces, owner sources, consumers, and context-map
    edges. Preserve gaps, conflicts, and unavailable relationships rather than
    assigning a convenient directory owner.
-10. Regenerate report-only domain research and coverage candidates against the
-    exact source snapshot, then run deterministic checks and independent
-    semantic review separately.
+10. Regenerate the report-only domain research and coverage candidates against
+    the exact source snapshot. Format through the repository wrapper, then bind
+    the tracked byte count, tracked physical-line count, their baseline deltas,
+    raw digest, and internal digest to the final repository-formatted byte
+    representation. Repeat format, measure, digest, and regeneration until
+    they reach a stable fixed point; write once, regenerate, and require
+    generator output to equal the tracked bytes exactly. Run deterministic
+    checks and independent semantic review separately.
 11. Publish a Phase 10 consumption packet containing the accepted domain-model
     revision, context-map revision, rule projection, limitations, unresolved
     conflicts, owner-pending items, and invalidation conditions.
@@ -148,15 +178,18 @@ set comparison; orphan/duplicate/ambiguous-domain fixtures; cross-domain edge,
 translation, and hidden-secondary-domain fixtures; ubiquitous-language, link,
 loop, and repository fitness; and independent semantic-domain/context-map
 review. Record report-only limitations and pre-existing stale digests
-separately from phase-introduced findings.
+separately from phase-introduced findings. Prove generator-to-tracked byte
+equality, repository-format idempotence with no second-pass change, final-byte
+physical accounting, and raw and internal digest readback while preserving the
+semantic population, disposition, deferment, and index-projection digests.
 
 ## Retry And Replan
 
-One correction is permitted after a changed domain, rule, edge, source, or
-owner fingerprint. A repeated boundary conflict, unchanged owner dispute,
-unresolved translation responsibility, or attempt to use a directory as the
-semantic owner stops the candidate and routes to replan or the material domain
-owner.
+Revision 3 permits only the correction bound above. An unchanged repeat,
+semantic population, disposition, deferment, or index-projection digest drift,
+any formatting-ignore change, scope growth, or any further rejection stops the
+candidate and routes to replan and the material owner; no equivalent retry is
+admissible.
 
 ## External Blocker Policy
 
@@ -167,11 +200,13 @@ an inferred context-map edge, or implicit acceptance of the current catalog.
 
 ## Transition And Successor
 
-Phase 10 may be selected only after the exact domain model, context map,
-rule-domain projection, limitations, independent semantic review, transition,
-and resource settlement are accepted together. Any material source, owner,
-domain, edge, or consumer change invalidates the affected qualification before
-Phase 10 uses it.
+Phase 10 remains closed. After the one correction and exact-commit independent
+validation, final unseen-packet approval by `@judangs` is a separate later gate;
+approval of this amendment cannot satisfy it. Phase 10 may be selected only
+after the exact domain model, context map, rule-domain projection, limitations,
+independent semantic review, transition, and resource settlement are accepted
+together. Any material source, owner, domain, edge, or consumer change
+invalidates the affected qualification before Phase 10 uses it.
 
 ## Rollback
 
