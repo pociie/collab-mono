@@ -3,7 +3,7 @@
 - Phase ID: `phase-55-engineering-operation-binding-and-tool-qualification`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Predecessor phase: `phase-50-artifact-package-migration-and-compatibility`
 - Successor phase: `phase-60-runtime-parity-and-operating-handoff`
 - Authority effect: `none`
@@ -39,6 +39,24 @@ This replan does not change user-owned behavior, public compatibility,
 authority, acceptance criteria, budget or successor selection. It grants no
 runtime or external effect. Revision-2 candidates and validation findings
 remain immutable evidence and must not be amended or rewritten.
+
+## Revision 5 Replan Basis
+
+Revision 4 produced a Node `v24.16.0` candidate whose generator, checker and
+formatter observations were internally self-consistent, but that runtime is not
+repository-compatible: the root `.nvmrc` selects exact Node `22.22.0` and
+`package.json#/engines/node` admits `>=22.22 <23`. Integration therefore
+rejected finding `P55R4-RUNTIME-001` with fingerprint
+`sha256:d26f2ef539f1d05f6ad8d08c8ee0a848a5a092217dfd3b9567f68cbc5d006e90`.
+
+Revision 5 preserves all Revision 4 history and corrections, and accepts
+strategy fingerprint
+`sha256:0ea4a5a56918b772ac270a86de499723ff7c13312d1406289609af1685df8a79`.
+It adds repository-runtime selection as the first generation and validation
+boundary, then regenerates the complete cross-package candidate under exact
+Node `22.22.0`. This is an append-only correction: do not amend the rejected
+candidate, rewrite its evidence or Git history, or relabel the Revision 4
+runtime as repository-compatible.
 
 ## Entry Gate
 
@@ -186,6 +204,96 @@ root before creating equivalent worktrees, but never bulk-close terminals,
 delete branches/worktrees, merge memory, or infer settlement from card status,
 Git reachability or terminal absence alone.
 
+## Revision 5 Runtime-Selection Convergence Contract
+
+Before any Phase 55 model or output construction, read two repository-root
+compatibility-authority inputs: `.nvmrc`, which must contain one exact `x.y.z`
+Node selector, and the string at `package.json#/engines/node`. Bind each input
+by repository-relative source ref and raw-byte SHA-256 digest; bind the engine
+range to JSON Pointer `/engines/node`. These inputs are catalog leaves with
+distinct `repository_node_selector` and `repository_node_engine_range` roles.
+They are read-only for this phase and must never appear in its mutable source or
+generated-output sets.
+
+Project those inputs as one portable `repositoryRuntime` value exposing
+`selectedVersion`, `engineRange`, both source refs and digests, the engine JSON
+Pointer, `executablePathStored: false`, and an identity digest over that
+canonical projection. Do not store a machine-local executable path in tracked
+artifacts. Every Node-bound checker binding derives `tool_runtime_digest` from
+the `repositoryRuntime` identity rather than an ambient version probe; Python
+remains a separately observed runtime with its own digest and must not be
+folded into the Node identity.
+
+Every Node generator, generator `--check`, semantic checker and fixture-suite
+entrypoint must compare `process.versions.node` with `selectedVersion` and
+verify that the exact selection satisfies `engineRange`. On any difference,
+fail closed with `repository_node_runtime_mismatch` before model construction,
+checker subprocess launch, formatter invocation, candidate or generated-output
+read, or stale-output diagnostics. The mismatch path performs no write and
+must not print a stale-file line.
+
+Keep both runtime authority leaves in the source catalogs and semantic roles so
+their digest changes invalidate the shared model and every downstream binding,
+packet and cache key. Preserve an acyclic three-generator closure:
+
+1. generate the checker execution model under exact Node `22.22.0`;
+2. generate the engineering-operation binding from that model; and
+3. generate the Phase 60 readiness packet from the same binding/model closure.
+
+The admitted renderer may produce canonical bytes inside generation, but no
+formatter write is allowed before or after freeze. Freeze the three raw output
+byte hashes and one scoped manifest after the ordered generation pass, then run
+two identical no-write passes over that frozen candidate. Each pass must run
+the two generator/checker pairs and their complete suites, reproduce the same
+bytes, hashes, manifest, findings and exit codes, and leave the scoped tree
+unchanged.
+
+Actual Node 24 and Node 26 probes are runtime-private negative evidence, not
+tracked candidate fields. Each probe must enter through a real executable of
+that major version and first fail with `repository_node_runtime_mismatch`, no
+stale-file line, no generated-output read and no write. Runtime-private proof
+may retain the executable path for validation; the tracked
+`repositoryRuntime` projection may not.
+
+The accepted strategy bounds the mutable implementation source set to exactly
+these 14 paths; an implementation need not change every path, but it may not
+change any other source path:
+
+1. `artifacts/loop-architecture/package/engineering-optimization-contract/README.md`
+2. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs`
+3. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs`
+4. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs`
+5. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_checker_execution_model.cjs`
+6. `artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json`
+7. `artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json`
+8. `artifacts/loop-architecture/package/tool-adapter-contract/README.md`
+9. `artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json`
+10. `artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json`
+11. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs`
+12. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs`
+13. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs`
+14. `artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json`
+
+The only generated outputs are:
+
+1. `artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json`
+2. `artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json`
+3. `artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json`
+
+`.nvmrc` and `package.json#/engines/node` are additional read-only inputs, not
+modified files. Preserve both existing 16-case corpora and every prior
+Revision 2-4 attack. Add six Revision 5 attack classes: actual Node 24, actual
+Node 26, selector/engine incompatibility, hidden `repositoryRuntime` or
+`tool_runtime_digest` drift, noncanonical generation, and noncanonical
+validator/evaluator entry. Every attack must preserve the same fail-closed,
+no-write and deterministic-finding contract.
+
+Runtime selection adds at most two source leaves, two content hashes, one
+`package.json` parse and constant-time version/range checks. It must not add a
+checker-DAG node, checker subprocess, formatter pass, validator compilation,
+or output root; the existing DAG, subprocess, formatter, validator and output
+roots remain unchanged.
+
 ## Completion Contract
 
 - Every representative mode and reusable composition resolves through the
@@ -250,17 +358,39 @@ digest is unchanged. A generated JSON file that becomes compliant only after a
 separate write-mode formatter is a failed candidate, even when its parsed value
 is equivalent.
 
+Revision 5 governs current execution. Validation must prove the selected
+executable is an actual Node `22.22.0` process by recording its runtime-private
+resolved path and `process.versions.node`, while the tracked projection stores
+no path. Under that exact process, run in dependency order both generator
+`--check`/semantic-checker pairs, both complete 16-case suites, the exact scoped
+Prettier check over the 14 source files and three generated outputs, then
+`npm run format:check`, `npm run typecheck`, and `npm run fitness`. Freeze the
+three raw-byte hashes and scoped manifest before two identical no-write passes
+and prove the scoped tree is unchanged afterward. Finally run actual Node 24
+and Node 26 mismatch probes plus selector/engine, hidden-identity,
+noncanonical-generation and noncanonical-entry negative tests, verifying that
+each cross-runtime mismatch is first, emits no stale-output diagnostic and
+writes nothing.
+
 ## Retry And Replan
 
-Revision 4 admits one formatter-aware cross-package convergence attempt and one
-independent review. No revision-2/3 correction, split-generation retry or
-post-freeze formatting is admitted. If either
-`stale-cross-package-phase55-projections` or
-`candidate-prettier-format-drift` recurs, if either package requires
-regeneration after candidate freeze, or if the strategy creates a new
-authority/runtime effect, stop and route to the owner-bound replan/HITL path. A
-different finding may be corrected only through a newly approved phase
-revision; it does not create an equivalent adapter or task.
+Revision 4's formatter-aware attempt and review remain immutable history.
+Revision 5 admits one repository-runtime-aware cross-package convergence
+attempt and one independent review. No Revision 2-4 correction,
+split-generation retry, ambient Node substitution, post-freeze formatting or
+history rewrite is admitted. A repeat of rejected finding fingerprint
+`sha256:d26f2ef539f1d05f6ad8d08c8ee0a848a5a092217dfd3b9567f68cbc5d006e90`,
+or any unchanged failure fingerprint from this attempt, stops equivalent Tasks
+and routes to the owner-bound replan/HITL path. Also stop if either prior stale
+projection/format-drift finding recurs, the selector and engine range conflict,
+any output requires regeneration after freeze, or the strategy creates a new
+authority/runtime effect. A materially different finding requires a newly
+approved phase revision; it does not create an automatic retry.
+
+Revision 5 retains `authorityEffect: none`: it authorizes no Phase 60
+activation, transition, integration, push, pull request, provider operation or
+network access. The one attempt and one review end with local evidence and
+resource settlement only.
 
 ## External Blocker Policy
 
