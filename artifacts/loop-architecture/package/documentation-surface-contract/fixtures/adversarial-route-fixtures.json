@@ -1,0 +1,18 @@
+{
+  "kind": "documentation-surface-adversarial-fixtures/v1",
+  "authorityEffect": "none",
+  "fixtures": [
+    { "id": "duplicate-default", "expectedFinding": "default_router_not_unique" },
+    { "id": "orphan-domain", "expectedFinding": "orphan_domain" },
+    { "id": "orphan-rule", "expectedFinding": "orphan_rule" },
+    { "id": "orphan-relationship", "expectedFinding": "orphan_relationship" },
+    { "id": "hidden-secondary-domain", "expectedFinding": "hidden_secondary_domain" },
+    { "id": "missing-owner-terminal", "expectedFinding": "owner_terminal_missing" },
+    { "id": "missing-contract-translation", "expectedFinding": "contract_translation_hidden" },
+    { "id": "generated-authority-terminal", "expectedFinding": "generated_authority_terminal" },
+    { "id": "deprecated-root-admitted", "expectedFinding": "deprecated_root_admitted" },
+    { "id": "report-topic-pair-missing", "expectedFinding": "report_topic_pair_missing" },
+    { "id": "incremental-full-mismatch", "expectedFinding": "incremental_full_mismatch" },
+    { "id": "semantic-loss-compensated", "expectedFinding": "optimization_semantic_loss" }
+  ]
+}

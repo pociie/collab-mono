@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { buildPhase30, digestBytes } = require('./phase30_documentation_model.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const ROOT = path.resolve(PACKAGE, '../../../..');
@@ -31,6 +32,18 @@ const VIEW_REFS = {
   lifecycle: 'artifacts/loop-architecture/registry/by-lifecycle.md',
   pattern: 'artifacts/loop-architecture/registry/by-pattern.md',
   strategy: 'artifacts/loop-architecture/registry/by-execution-strategy.md',
+  domain: 'artifacts/loop-architecture/registry/by-domain.md',
+  relationship: 'artifacts/loop-architecture/registry/by-cross-domain-relationship.md',
+  responsibility: 'artifacts/loop-architecture/registry/by-responsibility-owner.md',
+  stage: 'artifacts/loop-architecture/registry/by-stage.md',
+  mode: 'artifacts/loop-architecture/registry/by-effective-mode.md',
+  role: 'artifacts/loop-architecture/registry/by-role.md',
+  riskEffect: 'artifacts/loop-architecture/registry/by-risk-effect.md',
+  tool: 'artifacts/loop-architecture/registry/by-tool-family.md',
+  conformance: 'artifacts/loop-architecture/registry/by-conformance.md',
+  runtimeConsumer: 'artifacts/loop-architecture/registry/by-runtime-consumer.md',
+  reportTopic: 'artifacts/loop-architecture/registry/by-report-topic.md',
+  admission: 'artifacts/loop-architecture/registry/by-admission.md',
 };
 const formatCache = new Map();
 
@@ -211,6 +224,31 @@ function buildCatalog() {
     ...surface,
     registered: false,
   }));
+  const generatedSurfaceRefs = new Set(additional.map(surface => surface.artifactRef));
+  for (const ref of Object.values(VIEW_REFS)) {
+    if (generatedSurfaceRefs.has(ref)) continue;
+    additional.push({
+      artifactRef: ref,
+      title: path.posix.basename(ref, '.md').replaceAll('-', ' '),
+      documentRole: 'generated_navigation',
+      authorityClass: 'generated_projection',
+      lifecycleStatus: 'candidate',
+      disclosureTier: 'overview',
+      audienceIds: ['loop_worker'],
+      primaryDomainId: 'architecture_language_and_boundaries',
+      defaultContext: false,
+      registered: false,
+    });
+  }
+  const surfaces = [...registered, ...additional].sort((a, b) =>
+    a.artifactRef.localeCompare(b.artifactRef),
+  );
+  const phase30 = buildPhase30(surfaces, overrides.intentRoutes);
+  const facets = new Map(phase30.surfaceFacets.map(item => [item.artifactRef, item]));
+  const enrichedSurfaces = surfaces.map(surface => ({
+    ...surface,
+    ...facets.get(surface.artifactRef),
+  }));
   const catalog = {
     kind: 'documentation-surface-catalog/v1',
     schemaVersion: 1,
@@ -230,9 +268,7 @@ function buildCatalog() {
       deliveryRegistryRef: DELIVERY_REGISTRY_REF,
       deliveryRegistryDigest: fileDigest(DELIVERY_REGISTRY_REF),
     },
-    surfaces: [...registered, ...additional].sort((a, b) =>
-      a.artifactRef.localeCompare(b.artifactRef),
-    ),
+    surfaces: enrichedSurfaces,
     responsibilityBindings: overrides.responsibilityBindings,
     intentRoutes: overrides.intentRoutes,
     patternRepresentation: {
@@ -248,6 +284,7 @@ function buildCatalog() {
             ?.selectionSignal || kernel.summary,
       })),
     },
+    phase30,
     validation: {
       checkerRef:
         'artifacts/loop-architecture/package/documentation-surface-contract/scripts/check_documentation_surface_catalog.cjs',
@@ -273,6 +310,12 @@ function markdownLink(fromRef, toRef, label) {
 }
 
 function generatedViews(catalog) {
+  const sourceNotice = [
+    '> Generated projection; lifecycle `report_only_candidate`; authority effect `none`. Generated pages never own meaning.',
+    ...catalog.phase30.sourceBindings.map(
+      binding => `> Source: \`${binding.ref}\` @ \`${binding.digest}\`.`,
+    ),
+  ].join('\n');
   const candidates = catalog.surfaces.filter(surface => surface.lifecycleStatus === 'candidate');
   const lifecycleCounts = Object.entries(
     catalog.surfaces.reduce((counts, surface) => {
@@ -283,7 +326,7 @@ function generatedViews(catalog) {
   const start = [
     '# Loop Architecture Start Here',
     '',
-    '> Generated from `documentation-surface-catalog/v1`. Do not edit this projection directly.',
+    sourceNotice,
     '',
     'Choose one intent. Each route names one entry owner, optional next contracts, and a stop condition.',
     '',
@@ -306,13 +349,25 @@ function generatedViews(catalog) {
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.lifecycle, 'By lifecycle')}`,
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.pattern, 'By workflow pattern')}`,
     `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.strategy, 'By execution strategy')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.domain, 'By domain')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.relationship, 'By cross-domain relationship')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.responsibility, 'By responsibility owner')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.stage, 'By operation stage')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.mode, 'By effective mode')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.role, 'By role')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.riskEffect, 'By risk/effect class')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.tool, 'By tool family')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.conformance, 'By conformance')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.runtimeConsumer, 'By runtime consumer')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.reportTopic, 'By report topic')}`,
+    `- ${markdownLink(VIEW_REFS.start, VIEW_REFS.admission, 'Tracked-file admission diagnostics')}`,
     `- ${markdownLink(VIEW_REFS.start, REGISTRY_REF, 'Exhaustive compatibility registry')}`,
     '',
   ].join('\n');
   const intent = [
     '# Loop Architecture By Intent',
     '',
-    '> Generated projection. Entry order grants no authority.',
+    sourceNotice,
     '',
     ...catalog.intentRoutes.flatMap(route => [
       `## \`${route.intentId}\``,
@@ -326,7 +381,7 @@ function generatedViews(catalog) {
   const lifecycle = [
     '# Loop Architecture By Lifecycle',
     '',
-    '> Generated projection. Lifecycle metadata is report-only until accepted by its owner.',
+    sourceNotice,
     '',
     ...['candidate', 'draft', 'operating', 'hardening', 'superseded', 'retired'].flatMap(status => {
       const surfaces = catalog.surfaces.filter(surface => surface.lifecycleStatus === status);
@@ -346,7 +401,7 @@ function generatedViews(catalog) {
   const pattern = [
     '# Workflow Patterns',
     '',
-    '> Generated projection. Pattern names are selection hypotheses, not execution evidence.',
+    sourceNotice,
     '',
     '| Pattern | Select when | Protocol | Checked example |',
     '| --- | --- | --- | --- |',
@@ -371,7 +426,7 @@ function generatedViews(catalog) {
   const strategy = [
     '# Execution Strategies',
     '',
-    '> Generated projection. Strategy registration grants no capability, authority, validation, acceptance, delivery, or settlement effect.',
+    sourceNotice,
     '',
     '| Strategy | Surface category | Supported canonical kernels | Fallback | Example |',
     '| --- | --- | --- | --- | --- |',
@@ -397,6 +452,95 @@ function generatedViews(catalog) {
       : ['- None registered.']),
     '',
   ].join('\n');
+  const terminalText = item =>
+    item.terminal?.status === 'canonical_owner'
+      ? markdownLink(
+          VIEW_REFS.domain,
+          item.terminal.ownerContractRef,
+          item.terminal.ownerId || 'canonical owner',
+        )
+      : `\`${item.terminal?.status || 'missing'}\` (${item.terminal?.limitationRefs?.join(', ') || 'typed source disposition'})`;
+  const domain = [
+    '# Loop Architecture By Domain',
+    '',
+    sourceNotice,
+    '',
+    '| Domain | Secondary domains | Relationships | Limitations | Terminal |',
+    '| --- | --- | --- | --- | --- |',
+    ...catalog.phase30.domainRoutes.map(
+      item =>
+        `| \`${item.domainId}\` | ${item.secondaryDomainIds.map(id => `\`${id}\``).join(', ') || 'none represented'} | ${item.relationshipRefs.length} | ${item.limitationRefs.join(', ') || 'none'} | ${terminalText(item)} |`,
+    ),
+    '',
+  ].join('\n');
+  const relationship = [
+    '# Loop Architecture By Cross-Domain Relationship',
+    '',
+    sourceNotice,
+    '',
+    '| Relationship | Boundary | Contracts | Translation | Terminal |',
+    '| --- | --- | --- | --- | --- |',
+    ...catalog.phase30.relationshipRoutes.map(
+      item =>
+        `| \`${item.relationshipRef}\` | \`${item.sourceDomainId}\` → \`${item.targetDomainId}\` (\`${item.relationshipKind}\`) | provided \`${item.providedContract?.status || 'missing'}\`; consumed \`${item.consumedContract?.status || 'missing'}\` | \`${item.translationBoundary?.kind || 'missing'}\` / \`${item.translationBoundary?.ownerDisposition?.status || 'missing'}\` | ${terminalText(item)} |`,
+    ),
+    '',
+  ].join('\n');
+  const responsibility = [
+    '# Loop Architecture By Responsibility Owner',
+    '',
+    sourceNotice,
+    '',
+    '| Responsibility | Subject | Consumers | Terminal |',
+    '| --- | --- | ---: | --- |',
+    ...catalog.phase30.responsibilityRoutes.map(
+      item =>
+        `| \`${item.responsibilityId}\` | \`${item.subjectRef}\` | ${item.consumerRefs.length} | ${terminalText(item)} |`,
+    ),
+    '',
+  ].join('\n');
+  const familyView = (title, rows) =>
+    [
+      `# ${title}`,
+      '',
+      sourceNotice,
+      '',
+      '| Route | Subjects | Terminal |',
+      '| --- | ---: | --- |',
+      ...rows.map(
+        item => `| \`${item.routeId}\` | ${item.subjectRefs.length} | ${terminalText(item)} |`,
+      ),
+      '',
+    ].join('\n');
+  const reportTopic = [
+    '# Loop Architecture By Report Topic',
+    '',
+    sourceNotice,
+    '',
+    'Each `solution.md` is the canonical topic narrative only; runtime, phase, review, acceptance, and settlement truth stays with its owner.',
+    '',
+    '| Topic | Problem IDs | Index | Narrative | Terminal |',
+    '| --- | ---: | --- | --- | --- |',
+    ...catalog.phase30.reportTopics.map(
+      item =>
+        `| \`${item.topicId}\` | ${item.stableProblemIds.length} | \`${item.indexDisposition}\` | ${item.canonicalNarrativeRef ? markdownLink(VIEW_REFS.reportTopic, item.canonicalNarrativeRef, 'solution') : 'missing'} | \`${item.terminalStatus}\` |`,
+    ),
+    '',
+  ].join('\n');
+  const admission = [
+    '# Tracked-File Admission Diagnostics',
+    '',
+    sourceNotice,
+    '',
+    'Deprecated roots are never default, current, or new-output destinations. Findings preserve compatibility sources without admitting new content.',
+    '',
+    '| Path | Finding | Disposition |',
+    '| --- | --- | --- |',
+    ...catalog.phase30.admissionFindings.map(
+      item => `| \`${item.path}\` | \`${item.finding}\` | \`${item.disposition}\` |`,
+    ),
+    '',
+  ].join('\n');
   return Object.fromEntries(
     Object.entries({
       [VIEW_REFS.start]: start,
@@ -404,6 +548,39 @@ function generatedViews(catalog) {
       [VIEW_REFS.lifecycle]: lifecycle,
       [VIEW_REFS.pattern]: pattern,
       [VIEW_REFS.strategy]: strategy,
+      [VIEW_REFS.domain]: domain,
+      [VIEW_REFS.relationship]: relationship,
+      [VIEW_REFS.responsibility]: responsibility,
+      [VIEW_REFS.stage]: familyView(
+        'Loop Architecture By Operation Stage',
+        catalog.phase30.routeFamilies.byStage,
+      ),
+      [VIEW_REFS.mode]: familyView(
+        'Loop Architecture By Effective Mode',
+        catalog.phase30.routeFamilies.byEffectiveMode,
+      ),
+      [VIEW_REFS.role]: familyView(
+        'Loop Architecture By Role',
+        catalog.phase30.routeFamilies.byRole,
+      ),
+      [VIEW_REFS.riskEffect]: familyView(
+        'Loop Architecture By Risk And Effect',
+        catalog.phase30.routeFamilies.byRiskEffect,
+      ),
+      [VIEW_REFS.tool]: familyView(
+        'Loop Architecture By Tool Family',
+        catalog.phase30.routeFamilies.byToolFamily,
+      ),
+      [VIEW_REFS.conformance]: familyView(
+        'Loop Architecture By Conformance',
+        catalog.phase30.routeFamilies.byConformance,
+      ),
+      [VIEW_REFS.runtimeConsumer]: familyView(
+        'Loop Architecture By Runtime Consumer',
+        catalog.phase30.routeFamilies.byRuntimeConsumer,
+      ),
+      [VIEW_REFS.reportTopic]: reportTopic,
+      [VIEW_REFS.admission]: admission,
     }).map(([ref, content]) => [ref, formatContent(`${content}\n`, ref)]),
   );
 }
@@ -418,6 +595,31 @@ function writeOutputs() {
   for (const [ref, content] of Object.entries(generatedViews(catalog))) {
     fs.writeFileSync(path.resolve(ROOT, ref), content);
   }
+  const views = generatedViews(catalog);
+  const evidenceRef = path.resolve(
+    PACKAGE,
+    'vocabularies/documentation-surface-generation-evidence.json',
+  );
+  const generated = Object.entries(views).map(([ref, content]) => ({
+    ref,
+    bytes: Buffer.byteLength(content),
+    digest: digestBytes(content),
+  }));
+  const evidence = {
+    kind: 'documentation-surface-generation-evidence/v1',
+    status: 'report_only_candidate',
+    authorityEffect: 'none',
+    catalogDigest: catalog.integrity.digest,
+    sourceBindings: catalog.phase30.sourceBindings,
+    generated,
+    generatedBytes: generated.reduce((sum, item) => sum + item.bytes, 0),
+    candidateDigest: digestBytes(generated.map(item => `${item.ref}:${item.digest}`).join('\n')),
+    deterministicTokenEstimate: Math.ceil(generated.reduce((sum, item) => sum + item.bytes, 0) / 4),
+  };
+  fs.writeFileSync(
+    evidenceRef,
+    formatContent(`${JSON.stringify(evidence, null, 2)}\n`, path.relative(ROOT, evidenceRef)),
+  );
   return catalog;
 }
 

@@ -1,8 +1,13 @@
 # Loop Architecture By Lifecycle
 
-> Generated projection. Lifecycle metadata is report-only until accepted by its owner.
+> Generated projection; lifecycle `report_only_candidate`; authority effect `none`. Generated pages never own meaning.
+> Source: `artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json` @ `sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf`.
+> Source: `artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json` @ `sha256:151661e7fd4ac50af9710245655803b08c532b481314a54b5d5a7241231b2a99`.
+> Source: `artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json` @ `sha256:e4fc8fec6d1644e7b380bec60bbe078a9dc56d4abbd7ad09373a997568b8af52`.
+> Source: `artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json` @ `sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57`.
+> Source: `docs/report/README.md` @ `sha256:8a085f8f188af0531bf573a1b1cc8983b99f9d9d4ab94ccfd380ecab65191602`.
 
-## `candidate` (11)
+## `candidate` (24)
 
 - [Loop Documentation Information-Architecture Review](../evidence/documentation-progressive-disclosure/architecture-review.md) — `review_evidence`, `history_or_explicit_review`
 - [Loop Documentation Progressive-Disclosure Improvement Plan](../evidence/documentation-progressive-disclosure/improvement-plan.md) — `candidate_plan`, `history_or_explicit_review`
@@ -11,10 +16,23 @@
 - [Architecture Domain Quality Review](../package/architecture-domain-research-contract/references/architecture-domain-quality-review.md) — `review_evidence`, `history_or_explicit_review`
 - [Artifact Architecture Domain Research Candidate Reference](../package/architecture-domain-research-contract/references/current-artifact-architecture-domain-research.md) — `research_reference`, `history_or_explicit_review`
 - [Documentation Surface Contract](../package/documentation-surface-contract/README.md) — `contract_entry`, `owner_contract`
+- [by admission](./by-admission.md) — `generated_navigation`, `overview`
+- [by conformance](./by-conformance.md) — `generated_navigation`, `overview`
+- [by cross domain relationship](./by-cross-domain-relationship.md) — `generated_navigation`, `overview`
+- [by domain](./by-domain.md) — `generated_navigation`, `overview`
+- [by effective mode](./by-effective-mode.md) — `generated_navigation`, `overview`
+- [by execution strategy](./by-execution-strategy.md) — `generated_navigation`, `overview`
 - [Generated Intent View](./by-intent.md) — `generated_navigation`, `overview`
 - [Generated Lifecycle View](./by-lifecycle.md) — `generated_navigation`, `overview`
 - [Generated Workflow Pattern View](./by-pattern.md) — `generated_navigation`, `overview`
-- [Generated Loop Intent Router](./start-here.md) — `generated_navigation`, `routing`, default context
+- [by report topic](./by-report-topic.md) — `generated_navigation`, `overview`
+- [by responsibility owner](./by-responsibility-owner.md) — `generated_navigation`, `overview`
+- [by risk effect](./by-risk-effect.md) — `generated_navigation`, `overview`
+- [by role](./by-role.md) — `generated_navigation`, `overview`
+- [by runtime consumer](./by-runtime-consumer.md) — `generated_navigation`, `overview`
+- [by stage](./by-stage.md) — `generated_navigation`, `overview`
+- [by tool family](./by-tool-family.md) — `generated_navigation`, `overview`
+- [Generated Loop Intent Router](./start-here.md) — `generated_navigation`, `routing`
 
 ## `draft` (0)
 

@@ -1,0 +1,133 @@
+{
+  "kind": "documentation-surface-generation-evidence/v1",
+  "status": "report_only_candidate",
+  "authorityEffect": "none",
+  "catalogDigest": "sha256:5dc1785a41c95a5b111d27a91e62535eb10a404557da84aab7c8cf353c8db29a",
+  "sourceBindings": [
+    {
+      "sourceId": "domain",
+      "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+      "digest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "rule",
+      "ref": "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json",
+      "digest": "sha256:151661e7fd4ac50af9710245655803b08c532b481314a54b5d5a7241231b2a99",
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "lifecycle",
+      "ref": "artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
+      "digest": "sha256:e4fc8fec6d1644e7b380bec60bbe078a9dc56d4abbd7ad09373a997568b8af52",
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "routing",
+      "ref": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+      "digest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "reportIndex",
+      "ref": "docs/report/README.md",
+      "digest": "sha256:8a085f8f188af0531bf573a1b1cc8983b99f9d9d4ab94ccfd380ecab65191602",
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    }
+  ],
+  "generated": [
+    {
+      "ref": "artifacts/loop-architecture/registry/start-here.md",
+      "bytes": 6621,
+      "digest": "sha256:bba721e924e693bfaf836dc531146969a166c1108bf61b9ef72e5b60eeb154ea"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-intent.md",
+      "bytes": 5484,
+      "digest": "sha256:2520b89051114b6a337576205ec792cdce41b1c72fe76a3d7482bba8ba4fe327"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-lifecycle.md",
+      "bytes": 22304,
+      "digest": "sha256:26044ff38afa5deefad74d1257f6800ae20262b94e09424ba10eea75ce837ca6"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-pattern.md",
+      "bytes": 4607,
+      "digest": "sha256:35a631199892599b2744e280ea2f757a1e8d0e5046ed3ba2f8d6596e471ebc52"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-execution-strategy.md",
+      "bytes": 3156,
+      "digest": "sha256:a5d7ace89b6ef1e33902e803b97eee45d94662fba0b728bffefe4b0fedcf6599"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-domain.md",
+      "bytes": 6795,
+      "digest": "sha256:5a5e78cc1e685a6642aab48cd31ee2c9cba595076d644ce766f4d6b98d2b7f6e"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-cross-domain-relationship.md",
+      "bytes": 5359,
+      "digest": "sha256:67fcda0d65e4f496bd1d1250c8258cf4568cb4f31a3b62a074b8a96d17d40b59"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-responsibility-owner.md",
+      "bytes": 29747,
+      "digest": "sha256:9328381d79af68c75440b72ac950ef731145359a9145df282b36350bb24a3f19"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-stage.md",
+      "bytes": 4228,
+      "digest": "sha256:df0da288e17c646855c16adf7e284bae9749f29bc032eb54c842b7da8acdf47f"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-effective-mode.md",
+      "bytes": 2027,
+      "digest": "sha256:def6790a82e8dc427c42246e8f543ecc684478bddb576369438850f08cb5c3ab"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-role.md",
+      "bytes": 2081,
+      "digest": "sha256:ae15ead5542cbd6c475059da53e711018d1c270ba70d3bccb72238284ca44152"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-risk-effect.md",
+      "bytes": 1572,
+      "digest": "sha256:c03add352bb6480be270745f370acd1a32ea1e9f1fd701511997aff85713a8f6"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-tool-family.md",
+      "bytes": 1794,
+      "digest": "sha256:fc902cd16254a89b752b0d94b36106d6c259ce0e659bd4dffdce6819f8a414d7"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-conformance.md",
+      "bytes": 2128,
+      "digest": "sha256:aebc53904509e01186bbe56742fdfee2c9c7b0df56b0a36f1279da4ef8e56c87"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-runtime-consumer.md",
+      "bytes": 1370,
+      "digest": "sha256:c42090353d39ce905c83cc189ef137722ac3ef16a7d6a3444904ff9ac2415264"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-report-topic.md",
+      "bytes": 4171,
+      "digest": "sha256:1a9c39b4726844a8393d71ce544ac00e4270a2e81de5a7153397c33c8b88dd26"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-admission.md",
+      "bytes": 3555,
+      "digest": "sha256:4030a463eac4526dbc0441ac1862b3883b548a614c7d0abceedda74f57baa3c2"
+    }
+  ],
+  "generatedBytes": 106999,
+  "candidateDigest": "sha256:325eb33e2550367bafa885d59b048fb34855605956dada6e85c1a517a591e576",
+  "deterministicTokenEstimate": 26750
+}

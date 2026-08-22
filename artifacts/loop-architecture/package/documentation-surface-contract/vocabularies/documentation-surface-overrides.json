@@ -36,7 +36,7 @@
       "disclosureTier": "routing",
       "audienceIds": ["loop_worker"],
       "primaryDomainId": "architecture_language_and_boundaries",
-      "defaultContext": true
+      "defaultContext": false
     },
     {
       "artifactRef": "artifacts/loop-architecture/registry/by-intent.md",
