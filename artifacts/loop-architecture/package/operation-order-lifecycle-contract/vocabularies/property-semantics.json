@@ -1,0 +1,948 @@
+{
+  "schemaVersion": 1,
+  "kind": "operation-order-lifecycle-property-semantics/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "semanticDefinitions": [
+    {
+      "semanticsRef": "property-semantics:required-report-only-observation/v1",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "consumerRefs": [
+        "consumer:operation-order-lifecycle-checker",
+        "consumer:phase20-independent-validator"
+      ],
+      "requiredState": "required_in_closed_candidate_shape",
+      "omissionMeaning": "invalid_or_typed_finding_required",
+      "notApplicableMeaning": "Only an explicit typed not_applicable value carries this meaning; omission never does.",
+      "compatibilityDefault": "none; a producer must emit the property or a typed disposition",
+      "retirementCondition": "An independently accepted successor schema removes the property and every current consumer no longer requires it.",
+      "overheadDisposition": "measured_observation_not_gate"
+    }
+  ],
+  "properties": [
+    {
+      "propertyPointer": "#/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/candidateRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/candidateRevision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/authorityPropagation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/causalClaimRequiredFields",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/causationIdMeaning",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/legacyReconstructionStates",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/missingCriticalJoinDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/narrativeMeaning",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/causalBoundary/timestampMeaning",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/compatibilityCheck",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/contextEdgesImplyOperationOrder",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/contextMapObjectType",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/contextMapRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/contextMapRevision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/operationGraphObjectType",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/operationGraphRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/operationGraphRevision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/reciprocalCollaborationAllowed",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/contextMapBoundary/unresolvedContextEdgeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/activeOutputTarget",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/deletionAuthorityRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/noRecreationAuthorityRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/orderedNodeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/relocationAuthorityRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/roots",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/deprecatedRootProtocol/zeroConsumerRequiredBeforeDeletion",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/bindingDigest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/code",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/disposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/edgeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/findingId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/severity",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/findings/*/subjectRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/buildStatus",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/capabilitiesOutcome",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/failureCode",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/nodeCompatibility",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/nodeCompatibility/disposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/nodeCompatibility/observedRuntime",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/nodeCompatibility/repositoryRequirement",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/observedStatus",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/outputRoot",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/producerCommand",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/retainPolicy",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/sourceRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/toolVersion",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/generatedEffect/trackingDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/integrity",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/integrity/algorithm",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/integrity/canonicalization",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/integrity/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/algorithm",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/cacheKeyInputs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/findingOrder",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/fullChangeScopedFindingEquivalence",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/missingInputDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/affectedNodeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/affectedSubgraphDigest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/edgeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/nodeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/oracleEquivalent",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/seedRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/invalidation/triggers/*/triggerRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/kind",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/collapsePolicy",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/disposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/findingCode",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/ruleId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/sourceNamespace",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/sourceState",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/targetNamespace",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/divergenceRules/*/targetState",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/joinRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/mappingId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/mappingKind",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/namespaceRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/operationNodeRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/mappings/*/state",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/namespaceDefinitions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/namespaceDefinitions/*/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/namespaceDefinitions/*/namespaceId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/lifecycle/namespaceDefinitions/*/states",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edgeTypeVocabulary",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/bindingRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/claimRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/edgeId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/from",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/to",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/edges/*/type",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/graphRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/graphRevision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions/*/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions/*/decisionSemantics",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions/*/domainId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions/*/nodeId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/nodeDefinitions/*/stage",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/objectType",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/sourceClaims",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/sourceClaims/*/claimId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/sourceClaims/*/edgeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/sourceClaims/*/exclusion",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/operationGraph/sourceClaims/*/statement",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/averageInvalidationFanOutMilli",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/edges",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/forwardLookupHops",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/hardEdgeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/hardNodeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/maximumInvalidationFanOut",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/nodes",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/graph/reverseLookupHops",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/interpretation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/methods",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/payload",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/payload/arrayItems",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/payload/bytes",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/payload/objectProperties",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings/minimumStringBytes",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings/occurrences",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings/repeatedBytes",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/repeatedStrings/valueCount",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/runtimeObservation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/runtimeObservation/coldWarmRequired",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/runtimeObservation/dimensions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/runtimeObservation/status",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/optimizationMeasurements/thresholds",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/assignmentBaseCommit",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/assignmentBaseTree",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/phase05RawDigest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/phase10RawDigest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/phaseId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/phaseBinding/phaseRevision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding/coverage",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding/digestKind",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding/overheadDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/propertySemanticsBinding/ref",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/requirementDispositions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/requirementDispositions/*/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/requirementDispositions/*/disposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/requirementDispositions/*/requirementId",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/authorityEffect",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/executionSurface",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/materialChangeReassessment",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/mode",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/primaryPattern",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/routingDecision/writerCount",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/runtimeIntegrationAuthorized",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/schemaVersion",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/bindingRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/consumedContract",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/consumedContract/refs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/consumedContract/status",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/defermentRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/disposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase05",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase05/contextMapEdgeRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase05/relationshipDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase05/sourceDomainRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase05/targetDomainRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase10",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase10/ownerBindingRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase10/ownerDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase10/ruleDisposition",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/phase10/ruleRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/providedContract",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/providedContract/refs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/providedContract/status",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/sourceRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/translation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/translation/ownerRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/bindingDefinitions/*/translation/status",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/propertySemanticsDigest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sharedDefinitions/propertySemanticsRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sourceBindings",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sourceBindings/*/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sourceBindings/*/mode",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/sourceBindings/*/sourceRef",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/stateMutationPerformed",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/status",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/cycleDetected",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/edgeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/forwardAdjacency",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/forwardAdjacency/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/forwardAdjacency/materialization",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/hardEdgeTypes",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/nodeVisits",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/projectionKind",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/reverseAdjacency",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/reverseAdjacency/digest",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/reverseAdjacency/materialization",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/rootNodeRefs",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/topologyProjection/topologicalOrder",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/changeScopedFullEquivalent",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/hardGraphAcyclic",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/lifecycleDivergenceProtected",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/mappingValid",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/orphanFree",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/proseDriftFree",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/reachabilityValid",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/semanticAcceptance",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/structuralValidity",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    },
+    {
+      "propertyPointer": "#/validation/successorActivation",
+      "semanticsRef": "property-semantics:required-report-only-observation/v1"
+    }
+  ]
+}

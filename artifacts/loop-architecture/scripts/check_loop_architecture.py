@@ -223,6 +223,15 @@ REQUIRED_PATHS = (
     "package/semantic-rule-responsibility-contract/scripts/generate_semantic_rule_responsibility_candidate.cjs",
     "package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs",
     "package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs",
+    "package/operation-order-lifecycle-contract/README.md",
+    "package/operation-order-lifecycle-contract/schemas/operation-order-lifecycle-contract.schema.json",
+    "package/operation-order-lifecycle-contract/vocabularies/property-semantics.json",
+    "package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
+    "package/operation-order-lifecycle-contract/fixtures/adversarial-fixtures.json",
+    "package/operation-order-lifecycle-contract/scripts/operation_order_lifecycle_model.cjs",
+    "package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs",
+    "package/operation-order-lifecycle-contract/scripts/check_operation_order_lifecycle.cjs",
+    "package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
@@ -647,6 +656,21 @@ COMPOSED_CHECKS = (
         (
             "node",
             "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs",
+        ),
+    ),
+    (
+        "LOOP-ARCH-OPERATION-ORDER-001",
+        (
+            "node",
+            "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs",
+            "--check",
+        ),
+    ),
+    (
+        "LOOP-ARCH-OPERATION-ORDER-002",
+        (
+            "node",
+            "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs",
         ),
     ),
 )

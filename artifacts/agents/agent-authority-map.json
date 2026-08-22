@@ -88,6 +88,13 @@
       "defaultOutputContract": "semantic-rule-responsibility-catalog/v1"
     },
     {
+      "agentId": "operation-order-lifecycle-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/operation-order-lifecycle-curator.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "operation-order-lifecycle-contract/v1"
+    },
+    {
       "agentId": "external-tool-surface-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
       "responsibilityClass": "specialist",

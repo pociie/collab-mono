@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "operation-order-lifecycle-adversarial-fixtures/v1",
+  "authorityEffect": "none",
+  "fixtures": [
+    {
+      "fixtureId": "hard-cycle",
+      "mutation": "add_hard_cycle",
+      "expectedCode": "hard_cycle"
+    },
+    {
+      "fixtureId": "preliminary-bypass-promotion",
+      "mutation": "add_preliminary_execution_bypass",
+      "expectedCode": "preliminary_promotion_bypass"
+    },
+    {
+      "fixtureId": "instruction-admission-bypass",
+      "mutation": "add_preflight_execution_bypass",
+      "expectedCode": "protected_stage_bypass"
+    },
+    {
+      "fixtureId": "context-map-conflation",
+      "mutation": "conflate_context_and_operation_types",
+      "expectedCode": "context_map_conflation"
+    },
+    {
+      "fixtureId": "owner-rule-contract-drift",
+      "mutation": "remove_translation_binding",
+      "expectedCode": "owner_rule_contract_drift"
+    },
+    {
+      "fixtureId": "lifecycle-collapse",
+      "mutation": "collapse_lifecycle_axes",
+      "expectedCode": "lifecycle_collapse"
+    },
+    {
+      "fixtureId": "deprecated-root-deletion-bypass",
+      "mutation": "bypass_deprecated_root_cutover",
+      "expectedCode": "deprecated_root_deletion_bypass"
+    },
+    {
+      "fixtureId": "incremental-oracle-incompleteness",
+      "mutation": "truncate_affected_closure",
+      "expectedCode": "incremental_oracle_incomplete"
+    }
+  ]
+}
