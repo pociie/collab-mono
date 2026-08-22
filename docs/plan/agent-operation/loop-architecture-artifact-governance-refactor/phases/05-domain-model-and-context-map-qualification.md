@@ -3,7 +3,7 @@
 - Phase ID: `phase-05-domain-model-and-context-map-qualification`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Predecessor phase: `phase-00-baseline-and-checker-coverage`
 - Successor phase: `phase-10-semantic-rules-and-responsibility-ownership`
 - Authority effect: `none`
@@ -48,30 +48,64 @@ No product-domain reclassification, source-module move, artifact-package move,
 semantic rule rewrite, owner acceptance by the checker, runtime activation,
 generated-router switch, public-ID rename, or enforcement promotion.
 
-## Revision 3 Replan Binding
+## Revision 4 Replan Binding
 
-This amendment candidate binds the rejected predecessor commit
-`58c4ca2985a3ac8893d69fe30cd53f1913a55262`, tree
-`303fb295656cd567ed91d6f4903a653082a1872c`, finding
-`PH05-FORMAT-VALIDATION-001`, and finding fingerprint
-`sha256:2c75e107c5de6f2811e73aeb6c7e543914c65cb996dd1511d489e81cf599a0ae`.
-Revision 2's one-correction budget is consumed. Only after `@judangs` approves
-the exact revision-3 amendment digest does revision 3 grant exactly one
-correction for that finding.
+This plan candidate binds the Revision 3 plan commit
+`dd68bf9e73745a88724c261d506640ecd51efc7e`, tree
+`760ee9f35aa7259122b56552ab0e1eae86399f55`, and the consumed Revision 3
+single-correction budget. The failed contribution remains dirty and uncommitted
+in the preserved Revision 3 worktree with dirty-diff digest
+`sha256:a3e0d7e70561bf616403dd7e8eee0f460884671234ab9e2c1cc6166b95b2b460`
+and changed-path-set digest
+`sha256:8d9a11cdc6d33c017396c5686ff53a45da57cd9e79caf975bfa0d13880d6c740`.
+The plan-only Revision 4 branch does not contain that dirty source
+contribution. A later approved correction must transfer or resume that exact
+contribution under a fresh settlement receipt; Orca lineage does not prove
+content transfer.
 
-That correction writer may modify exactly these four paths:
+The one failing targeted test was
+`proposed candidate preserves exact populations, per-target deferments, and no authority`.
+Object-only `reportFromRecord(record)` did not receive the tracked
+repository-formatted source text, so physical accounting was recomputed from a
+different serialization and emitted `optimization_measurement_drift` at
+`$.optimizationMeasurements`, followed by `validation_claim_mismatch` at
+`$.validation`. The other 25 targeted tests passed. The canonical finding-set
+fingerprint is
+`sha256:b80f6f5a4e8e7e2cf026e4f956a6de986c972ac1abf8bfbf33e270524d122349`.
+
+The preserved candidate is `291782` physical bytes and `8217` physical lines,
+with raw digest
+`sha256:5b1dfea4c1c80e5f9894c4970902d18852c070607fc3cabe4b27cda00f909169`,
+internal digest
+`sha256:5f118caf00d74dab88368afbbad3ff2d9b2a5ab018122ee7178703d6753bd33f`,
+and projection digest
+`sha256:72142aa130d7823cfa212345bb176359e29fa4897c9801f0923cd4fb460c175d`.
+Domain, rule, edge, disposition, deferment, and projection semantic digests did
+not drift.
+
+Only after `@judangs` approves the exact Revision 4 plan digest does Revision 4
+grant exactly one correction for the bound `b80f` finding. That correction must
+begin from the preserved four-path dirty contribution and repair only that
+finding by making object-only and tracked-file validation consume or derive one
+canonical repository-formatted byte representation, then recompute the
+validation claim from that same representation. The correction writer may
+modify exactly these four paths:
 
 1. `artifacts/loop-architecture/package/architecture-domain-research-contract/README.md`
 2. `artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json`
 3. `artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs`
 4. `artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs`
 
-Schema, formatting-ignore, root package or workspace, and module-boundary-map
-edits are forbidden. A bounded plan-slicer document writer may produce only
-this amendment candidate; the candidate grants no approval, semantic
-acceptance, phase transition, correction-writer admission, integration,
-publication, or settlement effect. The separate exact approval admits the
-one correction writer.
+Schema, property-model, formatting-ignore, root package or workspace, and
+module-boundary-map edits are forbidden. The correction must preserve semantic
+populations, per-target deferments, authority `none`, and every semantic and
+index digest. It must not discard the preserved contribution or regenerate from
+the clean base unless deterministic equivalence to the preserved diff is
+proven. A bounded plan-slicer document writer may produce only this plan
+candidate; the candidate grants no approval, semantic acceptance, phase
+transition, correction-writer admission, integration, publication, or
+settlement effect. The separate exact approval admits the one correction
+writer.
 
 ## Execution Contract
 
@@ -180,14 +214,18 @@ loop, and repository fitness; and independent semantic-domain/context-map
 review. Record report-only limitations and pre-existing stale digests
 separately from phase-introduced findings. Prove generator-to-tracked byte
 equality, repository-format idempotence with no second-pass change, final-byte
-physical accounting, and raw and internal digest readback while preserving the
-semantic population, disposition, deferment, and index-projection digests.
+physical accounting, object-only and tracked-file validation parity, raw and
+internal digest readback, and all targeted tests while preserving the semantic
+population, disposition, per-target deferment, authority, and index-projection
+digests.
 
 ## Retry And Replan
 
-Revision 3 permits only the correction bound above. An unchanged repeat,
-semantic population, disposition, deferment, or index-projection digest drift,
-any formatting-ignore change, scope growth, or any further rejection stops the
+Revision 4 permits only the one correction bound above after exact-digest
+approval. Any additional failure, unchanged finding fingerprint, scope growth,
+schema or property-model growth, semantic drift, semantic population,
+disposition, per-target deferment, authority, or semantic/index-projection
+digest drift, formatting-ignore change, or need for another property stops the
 candidate and routes to replan and the material owner; no equivalent retry is
 admissible.
 
@@ -201,12 +239,12 @@ an inferred context-map edge, or implicit acceptance of the current catalog.
 ## Transition And Successor
 
 Phase 10 remains closed. After the one correction and exact-commit independent
-validation, final unseen-packet approval by `@judangs` is a separate later gate;
-approval of this amendment cannot satisfy it. Phase 10 may be selected only
-after the exact domain model, context map, rule-domain projection, limitations,
-independent semantic review, transition, and resource settlement are accepted
-together. Any material source, owner, domain, edge, or consumer change
-invalidates the affected qualification before Phase 10 uses it.
+validation, final unseen semantic packet approval by `@judangs` is a separate
+later gate; approval of this Revision 4 plan cannot satisfy it. Phase 10 may be
+selected only after the exact domain model, context map, rule-domain projection,
+limitations, independent semantic review, transition, and resource settlement
+are accepted together. Any material source, owner, domain, edge, or consumer
+change invalidates the affected qualification before Phase 10 uses it.
 
 ## Rollback
 
