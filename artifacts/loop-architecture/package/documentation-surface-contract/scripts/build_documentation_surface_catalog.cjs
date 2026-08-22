@@ -4,6 +4,7 @@
 const crypto = require('node:crypto');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { buildPhase30, digestBytes } = require('./phase30_documentation_model.cjs');
 
@@ -69,22 +70,26 @@ function formatContent(content, filepath) {
     "const fs = require('node:fs');",
     "const prettier = require('prettier');",
     '(async () => {',
-    "  const input = fs.readFileSync(0, 'utf8');",
-    '  const filepath = process.argv[1];',
-    '  const configLookupPath = process.argv[2];',
+    "  const input = fs.readFileSync(process.argv[1], 'utf8');",
+    '  const filepath = process.argv[2];',
+    '  const configLookupPath = process.argv[3];',
     '  const config = (await prettier.resolveConfig(configLookupPath)) || {};',
     '  process.stdout.write(await prettier.format(input, { ...config, filepath }));',
     '})().catch(error => { console.error(error); process.exitCode = 1; });',
   ].join('\n');
-  const result = childProcess.spawnSync(
-    process.execPath,
-    ['-e', formatter, path.resolve(ROOT, filepath), formattingConfigLookupPath()],
-    {
-      cwd: ROOT,
-      encoding: 'utf8',
-      input: content,
-    },
-  );
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'phase30-format-'));
+  const temporaryInput = path.join(temporaryDirectory, 'input');
+  fs.writeFileSync(temporaryInput, content);
+  let result;
+  try {
+    result = childProcess.spawnSync(
+      process.execPath,
+      ['-e', formatter, temporaryInput, path.resolve(ROOT, filepath), formattingConfigLookupPath()],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+  } finally {
+    fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
   if (result.status !== 0) {
     throw new Error(
       `generated output formatting failed for ${filepath}: ${result.stderr || result.error}`,
@@ -313,7 +318,8 @@ function generatedViews(catalog) {
   const sourceNotice = [
     '> Generated projection; lifecycle `report_only_candidate`; authority effect `none`. Generated pages never own meaning.',
     ...catalog.phase30.sourceBindings.map(
-      binding => `> Source: \`${binding.ref}\` @ \`${binding.digest}\`.`,
+      binding =>
+        `> Source: \`${binding.ref}\` projection \`${binding.projectionFields.join(', ')}\` (${binding.digestKind}) @ \`${binding.digest}\`.`,
     ),
   ].join('\n');
   const candidates = catalog.surfaces.filter(surface => surface.lifecycleStatus === 'candidate');

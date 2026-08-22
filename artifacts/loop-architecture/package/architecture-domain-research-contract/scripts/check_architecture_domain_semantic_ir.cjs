@@ -16,6 +16,10 @@ const BASELINE_IR_PATH = path.join(
 );
 const CHECKER_PATH = __filename;
 const SCHEMA_PATH = path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json');
+const CHECKER_REF =
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs';
+const SCHEMA_REF =
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json';
 const FORMATTER_PATH = path.join(REPOSITORY_ROOT, 'config/formatting/run-prettier.mjs');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/architecture-domain-semantic-ir.schema.json')),
@@ -47,6 +51,9 @@ const EXPECTED_PHASE_05_TRANSITION_DIGEST =
   'sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53';
 const EXPECTED_CANDIDATE_RAW_DIGEST =
   'sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf';
+const EXPECTED_CANDIDATE_INTERNAL_DIGEST =
+  'sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1';
+const ACCEPTED_PHASE_05_COMMIT = '2fcf9c55723ca5bbc1e00756ed88c7ff749326c9';
 const CATALOG_EDGE_TRIGGER_REF = 'change-trigger:catalog-edge-candidate';
 const EXPECTED_DOMAIN_IDS = CATALOG.domains.map(domain => domain.id).sort();
 const REQUIRED_BINDINGS = new Map([
@@ -576,15 +583,55 @@ function inspectPrivacy(value, pointer = '$', findings = []) {
   return findings;
 }
 
-function bindingDigest(binding, caches) {
+function snapshotBindingBytes(repositoryCommit, sourceRef, caches) {
+  if (!/^[0-9a-f]{40}$/.test(repositoryCommit)) {
+    const error = new Error('source snapshot repositoryCommit is not a full Git object ID');
+    error.findingId = 'binding_snapshot_commit_unavailable';
+    throw error;
+  }
+  if (!caches.commits.has(repositoryCommit)) {
+    try {
+      childProcess.execFileSync('git', ['cat-file', '-e', `${repositoryCommit}^{commit}`], {
+        cwd: REPOSITORY_ROOT,
+        stdio: 'pipe',
+      });
+    } catch {
+      const error = new Error(`source snapshot commit ${repositoryCommit} is unavailable`);
+      error.findingId = 'binding_snapshot_commit_unavailable';
+      throw error;
+    }
+    caches.commits.add(repositoryCommit);
+  }
+  const key = `${repositoryCommit}\0${sourceRef}`;
+  if (!caches.bytes.has(key)) {
+    try {
+      caches.bytes.set(
+        key,
+        childProcess.execFileSync('git', ['show', `${repositoryCommit}:${sourceRef}`], {
+          cwd: REPOSITORY_ROOT,
+          maxBuffer: 16 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }),
+      );
+    } catch {
+      const error = new Error(
+        `source snapshot path ${sourceRef} is unavailable at ${repositoryCommit}`,
+      );
+      error.findingId = 'binding_snapshot_path_unavailable';
+      throw error;
+    }
+  }
+  return caches.bytes.get(key);
+}
+
+function bindingDigest(binding, repositoryCommit, caches) {
   const absolute = path.resolve(REPOSITORY_ROOT, binding.sourceRef);
   if (!absolute.startsWith(path.resolve(REPOSITORY_ROOT, 'artifacts') + path.sep)) return null;
-  if (!caches.bytes.has(absolute)) caches.bytes.set(absolute, fs.readFileSync(absolute));
-  const bytes = caches.bytes.get(absolute);
+  const bytes = snapshotBindingBytes(repositoryCommit, binding.sourceRef, caches);
   if (binding.digestKind === 'raw_sha256') return sha256(bytes);
-  if (!caches.documents.has(absolute))
-    caches.documents.set(absolute, JSON.parse(bytes.toString('utf8')));
-  return computedDigest(caches.documents.get(absolute));
+  const key = `${repositoryCommit}\0${binding.sourceRef}`;
+  if (!caches.documents.has(key)) caches.documents.set(key, JSON.parse(bytes.toString('utf8')));
+  return computedDigest(caches.documents.get(key));
 }
 
 function ruleSetDigest(record) {
@@ -770,7 +817,59 @@ function documentMeasurements(record, text) {
   };
 }
 
-function optimizationMeasurements(record, sourceText) {
+function maintenanceMeasurements(checkerText, schemaText) {
+  const checker = textMeasurements(checkerText);
+  const schema = {
+    ...textMeasurements(schemaText),
+    objectProperties: countStructure(JSON.parse(schemaText)).objectProperties,
+  };
+  return {
+    checker: {
+      baselineLines: 1111,
+      candidateLines: checker.lines,
+      deltaLines: checker.lines - 1111,
+      baselineBytes: 38902,
+      candidateBytes: checker.bytes,
+      deltaBytes: checker.bytes - 38902,
+    },
+    schema: {
+      baselineLines: 761,
+      candidateLines: schema.lines,
+      deltaLines: schema.lines - 761,
+      baselineBytes: 23922,
+      candidateBytes: schema.bytes,
+      deltaBytes: schema.bytes - 23922,
+      baselineObjectProperties: 677,
+      candidateObjectProperties: schema.objectProperties,
+      deltaObjectProperties: schema.objectProperties - 677,
+    },
+  };
+}
+
+function acceptedMaintenanceMeasurements() {
+  const caches = { bytes: new Map(), commits: new Set(), documents: new Map() };
+  return maintenanceMeasurements(
+    snapshotBindingBytes(ACCEPTED_PHASE_05_COMMIT, CHECKER_REF, caches).toString('utf8'),
+    snapshotBindingBytes(ACCEPTED_PHASE_05_COMMIT, SCHEMA_REF, caches).toString('utf8'),
+  );
+}
+
+function currentMaintenanceMeasurements() {
+  return maintenanceMeasurements(
+    fs.readFileSync(CHECKER_PATH, 'utf8'),
+    fs.readFileSync(SCHEMA_PATH, 'utf8'),
+  );
+}
+
+function isAcceptedCandidate(record, sourceText) {
+  if (sourceText) return sha256(sourceText) === EXPECTED_CANDIDATE_RAW_DIGEST;
+  return (
+    record.integrity?.digest === EXPECTED_CANDIDATE_INTERNAL_DIGEST &&
+    computedDigest(record) === EXPECTED_CANDIDATE_INTERNAL_DIGEST
+  );
+}
+
+function optimizationMeasurements(record, sourceText, options = {}) {
   const baselineText = fs.readFileSync(BASELINE_IR_PATH, 'utf8');
   const baseline = JSON.parse(baselineText);
   const candidateText = sourceText || `${JSON.stringify(record, null, 2)}\n`;
@@ -780,14 +879,6 @@ function optimizationMeasurements(record, sourceText) {
   const candidateIndexMeasurements = indexMeasurements(candidateIndexes);
   const baselineDocument = documentMeasurements(baseline, baselineText);
   const candidateDocument = documentMeasurements(record, candidateText);
-  const checkerText = fs.readFileSync(CHECKER_PATH, 'utf8');
-  const schemaText = fs.readFileSync(SCHEMA_PATH, 'utf8');
-  const schemaDocument = JSON.parse(schemaText);
-  const checker = textMeasurements(checkerText);
-  const schema = {
-    ...textMeasurements(schemaText),
-    objectProperties: countStructure(schemaDocument).objectProperties,
-  };
   return {
     interpretation: 'observed_values_not_budgets',
     measurementVersion: 'phase-05-optimization-accounting/v1',
@@ -841,27 +932,9 @@ function optimizationMeasurements(record, sourceText) {
       onDemandIndexBytes: candidateIndexMeasurements.bytes,
       adjacencyConstructionsPerReport: 1,
     },
-    maintenance: {
-      checker: {
-        baselineLines: 1111,
-        candidateLines: checker.lines,
-        deltaLines: checker.lines - 1111,
-        baselineBytes: 38902,
-        candidateBytes: checker.bytes,
-        deltaBytes: checker.bytes - 38902,
-      },
-      schema: {
-        baselineLines: 761,
-        candidateLines: schema.lines,
-        deltaLines: schema.lines - 761,
-        baselineBytes: 23922,
-        candidateBytes: schema.bytes,
-        deltaBytes: schema.bytes - 23922,
-        baselineObjectProperties: 677,
-        candidateObjectProperties: schema.objectProperties,
-        deltaObjectProperties: schema.objectProperties - 677,
-      },
-    },
+    maintenance: options.acceptedCandidate
+      ? acceptedMaintenanceMeasurements()
+      : currentMaintenanceMeasurements(),
   };
 }
 
@@ -1821,7 +1894,7 @@ function semanticFindings(record, options = {}) {
     );
   }
 
-  const caches = { bytes: new Map(), documents: new Map() };
+  const caches = { bytes: new Map(), commits: new Set(), documents: new Map() };
   const bindingById = new Map(
     record.sourceSnapshot.artifactBindings.map(binding => [binding.bindingId, binding]),
   );
@@ -1841,11 +1914,11 @@ function semanticFindings(record, options = {}) {
     const pointer = `$.sourceSnapshot.artifactBindings.${index}`;
     let observed;
     try {
-      observed = bindingDigest(binding, caches);
+      observed = bindingDigest(binding, record.sourceSnapshot.repositoryCommit, caches);
     } catch (error) {
       findings.push(
         finding(
-          'binding_unavailable',
+          error?.findingId || 'binding_unavailable',
           error instanceof Error ? error.message : String(error),
           pointer,
           'freshness',
@@ -2146,7 +2219,9 @@ function semanticFindings(record, options = {}) {
             allDefermentRefs,
           ),
         );
-      const expectedMeasurements = optimizationMeasurements(record, options.sourceText);
+      const expectedMeasurements = optimizationMeasurements(record, options.sourceText, {
+        acceptedCandidate: isAcceptedCandidate(record, options.sourceText),
+      });
       if (JSON.stringify(record.optimizationMeasurements) !== JSON.stringify(expectedMeasurements))
         findings.push(
           finding(

@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -49,6 +50,12 @@ const EXPECTED_RAW_DIGEST =
   'sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf';
 const EXPECTED_INTERNAL_DIGEST =
   'sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1';
+const ACCEPTED_PHASE_05_COMMIT = '2fcf9c55723ca5bbc1e00756ed88c7ff749326c9';
+const CHECKER_REF =
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs';
+const SCHEMA_REF =
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json';
+const REPOSITORY_ROOT = path.resolve(__dirname, '../../../../..');
 
 function load() {
   return JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
@@ -78,6 +85,13 @@ function seal(record, validation = {}) {
 
 function ids(report) {
   return report.findings.map(finding => finding.id);
+}
+
+function textMeasurements(text) {
+  return {
+    bytes: Buffer.byteLength(text),
+    lines: text.endsWith('\n') ? text.split('\n').length - 1 : text.split('\n').length,
+  };
 }
 
 function qualifyEverythingExceptRequiredCandidates(record) {
@@ -189,7 +203,11 @@ test('candidate generation is deterministic from semantic identities, not source
     })),
   };
   const generated = candidateFromInventory(load(), inventory);
-  assert.deepEqual(generated, expected);
+  assert.deepEqual(populationDigests(generated), populationDigests(expected));
+  assert.notDeepEqual(
+    generated.optimizationMeasurements.maintenance.checker,
+    expected.optimizationMeasurements.maintenance.checker,
+  );
   const relocatedInventory = clone(inventory);
   for (const item of relocatedInventory.materialRuleCandidates)
     item.sourceRef = 'artifacts/relocated/semantic-evidence.json';
@@ -200,7 +218,7 @@ test('candidate generation is deterministic from semantic identities, not source
   );
 });
 
-test('candidate generator equals tracked repository-formatted bytes', () => {
+test('accepted snapshot validation and new-candidate maintenance measurement remain distinct', () => {
   const expectedText = fs.readFileSync(CANDIDATE, 'utf8');
   const expected = JSON.parse(expectedText);
   const inventory = {
@@ -212,16 +230,49 @@ test('candidate generator equals tracked repository-formatted bytes', () => {
     })),
   };
   const generated = generateCandidateText(load(), inventory);
-  assert.equal(generated.text, expectedText);
-  assert.deepEqual(generated.binding, candidateByteBinding(expected, expectedText));
+  const acceptedChecker = childProcess.execFileSync(
+    'git',
+    ['show', `${ACCEPTED_PHASE_05_COMMIT}:${CHECKER_REF}`],
+    { cwd: REPOSITORY_ROOT, encoding: 'utf8' },
+  );
+  const acceptedSchema = childProcess.execFileSync(
+    'git',
+    ['show', `${ACCEPTED_PHASE_05_COMMIT}:${SCHEMA_REF}`],
+    { cwd: REPOSITORY_ROOT, encoding: 'utf8' },
+  );
+  const currentChecker = fs.readFileSync(path.join(__dirname, path.basename(CHECKER_REF)), 'utf8');
+  const currentSchema = fs.readFileSync(path.resolve(REPOSITORY_ROOT, SCHEMA_REF), 'utf8');
+  const trackedBinding = candidateByteBinding(expected, expectedText);
+  assert.deepEqual(reportFromText(expectedText).findings, []);
+  assert.deepEqual(expected.optimizationMeasurements.maintenance.checker, {
+    baselineLines: 1111,
+    candidateLines: textMeasurements(acceptedChecker).lines,
+    deltaLines: textMeasurements(acceptedChecker).lines - 1111,
+    baselineBytes: 38902,
+    candidateBytes: textMeasurements(acceptedChecker).bytes,
+    deltaBytes: textMeasurements(acceptedChecker).bytes - 38902,
+  });
+  assert.equal(
+    expected.optimizationMeasurements.maintenance.schema.candidateBytes,
+    textMeasurements(acceptedSchema).bytes,
+  );
+  assert.equal(
+    generated.record.optimizationMeasurements.maintenance.checker.candidateBytes,
+    textMeasurements(currentChecker).bytes,
+  );
+  assert.equal(
+    generated.record.optimizationMeasurements.maintenance.schema.candidateBytes,
+    textMeasurements(currentSchema).bytes,
+  );
+  assert.notEqual(generated.text, expectedText);
   assert.deepEqual(generated.binding.populationDigests, EXPECTED_POPULATION_DIGESTS);
   assert.equal(generated.binding.compactIndexProjectionDigest, EXPECTED_INDEX_PROJECTION_DIGEST);
-  assert.equal(generated.binding.rawDigest, EXPECTED_RAW_DIGEST);
-  assert.equal(generated.binding.internalDigest, EXPECTED_INTERNAL_DIGEST);
-  assert.equal(generated.binding.trackedBytes, 291782);
-  assert.equal(generated.binding.physicalLines, 8217);
-  assert.equal(generated.binding.baselineDeltaBytes, 87145);
-  assert.equal(generated.binding.baselineDeltaLines, 1826);
+  assert.equal(trackedBinding.rawDigest, EXPECTED_RAW_DIGEST);
+  assert.equal(trackedBinding.internalDigest, EXPECTED_INTERNAL_DIGEST);
+  assert.equal(trackedBinding.trackedBytes, 291782);
+  assert.equal(trackedBinding.physicalLines, 8217);
+  assert.equal(trackedBinding.baselineDeltaBytes, 87145);
+  assert.equal(trackedBinding.baselineDeltaLines, 1826);
 });
 
 test('tracked candidate is unchanged by a second repository-format pass', () => {
@@ -414,7 +465,7 @@ test('required unavailable or unqualified candidate sources fence qualification 
   assert(ids(report).includes('validation_claim_mismatch'));
 });
 
-test('stale digests are freshness failures, not semantic decisions', () => {
+test('digest mismatch at the versioned source snapshot is a freshness failure', () => {
   const record = clone(load());
   record.sourceSnapshot.artifactBindings.find(binding => binding.bindingId === 'registry').digest =
     `sha256:${'0'.repeat(64)}`;
@@ -423,6 +474,26 @@ test('stale digests are freshness failures, not semantic decisions', () => {
   assert(ids(report).includes('stale_digest'));
   assert.equal(report.freshness, false);
   assert.equal(report.semanticAcceptance, 'required_external');
+});
+
+test('missing or unreadable source snapshot commit fails closed', () => {
+  const record = clone(load());
+  record.sourceSnapshot.repositoryCommit = '0'.repeat(40);
+  seal(record, { freshness: false });
+  const report = reportFromRecord(record);
+  assert(ids(report).includes('binding_snapshot_commit_unavailable'));
+  assert.equal(report.freshness, false);
+});
+
+test('missing or unreadable path at the source snapshot commit fails closed', () => {
+  const record = clone(load());
+  record.sourceSnapshot.artifactBindings.find(
+    binding => binding.bindingId === 'registry',
+  ).sourceRef = 'artifacts/loop-architecture/registry/missing-at-source-snapshot.md';
+  seal(record, { freshness: false });
+  const report = reportFromRecord(record);
+  assert(ids(report).includes('binding_snapshot_path_unavailable'));
+  assert.equal(report.freshness, false);
 });
 
 test('privacy content and false semantic acceptance never pass', () => {

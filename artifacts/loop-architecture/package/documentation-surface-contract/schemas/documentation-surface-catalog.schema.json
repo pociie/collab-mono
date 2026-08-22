@@ -114,7 +114,13 @@
         "phaseId": { "const": "phase-30-progressive-disclosure-and-documentation-surfaces" },
         "phaseRevision": { "const": 2 },
         "lifecycle": { "const": "report_only_candidate" },
-        "authorityEffect": { "const": "none" }
+        "authorityEffect": { "const": "none" },
+        "sourceBindings": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/sourceBinding" }
+        }
       }
     },
     "validation": {
@@ -151,6 +157,35 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/artifactRef" }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "ref",
+        "digest",
+        "digestKind",
+        "projectionFields",
+        "lifecycle",
+        "authorityEffect"
+      ],
+      "properties": {
+        "sourceId": { "enum": ["domain", "rule", "lifecycle", "routing", "reportIndex"] },
+        "ref": { "$ref": "#/$defs/nonEmpty" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "digestKind": {
+          "enum": ["canonical_route_input_projection_sha256", "raw_sha256"]
+        },
+        "projectionFields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "lifecycle": { "const": "accepted_input_or_current_owner_projection" },
+        "authorityEffect": { "const": "none" }
+      }
     },
     "surface": {
       "type": "object",

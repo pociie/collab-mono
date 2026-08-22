@@ -11,6 +11,11 @@ const {
   computedDigest,
 } = require('./build_documentation_surface_catalog.cjs');
 const { catalogFindings } = require('./check_documentation_surface_catalog.cjs');
+const {
+  DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS,
+  SOURCE_REFS,
+  canonicalRouteInputDigest,
+} = require('./phase30_documentation_model.cjs');
 
 const ROOT = path.resolve(__dirname, '../../../../..');
 
@@ -36,10 +41,48 @@ test('generated catalog and progressive views retain structural parity', () => {
   assert.deepEqual(load(), buildCatalog());
 });
 
+test('domain route-input projection excludes source-binding, validation, integrity, and byte churn', () => {
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'));
+  const baseline = canonicalRouteInputDigest(source);
+  const changed = clone(source);
+  changed.sourceSnapshot.artifactBindings[0].digest = `sha256:${'1'.repeat(64)}`;
+  changed.validation.structuralValidity = 'changed_without_route_input_effect';
+  changed.integrity.digest = `sha256:${'2'.repeat(64)}`;
+  changed.optimizationMeasurements.candidate.bytes += 1;
+  assert.equal(canonicalRouteInputDigest(changed), baseline);
+});
+
+test('every consumed domain route-input population invalidates its projection digest', () => {
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'));
+  const baseline = canonicalRouteInputDigest(source);
+  for (const field of DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS) {
+    const changed = clone(source);
+    if (field === 'conflicts') changed[field].push({ conflictId: 'projection-regression' });
+    else changed[field][0] = { ...changed[field][0], projectionRegression: true };
+    assert.notEqual(canonicalRouteInputDigest(changed), baseline, field);
+  }
+});
+
+test('source projection metadata and checker digest calculation remain in parity', () => {
+  const record = clone(load());
+  const domainBinding = record.phase30.sourceBindings.find(
+    binding => binding.sourceId === 'domain',
+  );
+  assert.equal(domainBinding.digestKind, 'canonical_route_input_projection_sha256');
+  assert.deepEqual(domainBinding.projectionFields, DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS);
+  domainBinding.projectionFields = ['domains'];
+  assert(
+    ids(redigest(record), { boundCoverageFindings: [] }).includes(
+      'phase30_source_projection_drift',
+    ),
+  );
+});
+
 test('invalid bound architecture-domain coverage is propagated without regenerating outputs', () => {
   const record = load();
-  const findings = catalogFindings(record);
-  assert(ids(record).includes('bound_coverage_invalid'));
+  const options = { boundCoverageFindings: [{ id: 'registry_digest_mismatch' }] };
+  const findings = catalogFindings(record, options);
+  assert(ids(record, options).includes('bound_coverage_invalid'));
   assert.equal(
     findings.find(finding => finding.id === 'bound_coverage_invalid').reason,
     'bound architecture-domain coverage failed: registry_digest_mismatch',

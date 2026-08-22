@@ -7,7 +7,7 @@
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
     "registryDigest": "sha256:2e6b2ef2dddd7a5c551f31b6241ab4d2c2eecf1f01955f291ac67dbf8a9243c8",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-    "coverageIndexDigest": "sha256:80e46cbede5320f4138ee1b1498d5f7634de8d53faee33586ceab9a58ccb70f3",
+    "coverageIndexDigest": "sha256:1787cb9ed3383727460e6f07331a7230a8a9a0ef5e9b5715738c9afa0baf70ca",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
     "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
@@ -3123,7 +3123,9 @@
       {
         "sourceId": "domain",
         "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json",
-        "digest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+        "digest": "sha256:86598c44f95d0fc93f372bfede923430843186369e5a2b7979f6a2eb88aaa406",
+        "digestKind": "canonical_route_input_projection_sha256",
+        "projectionFields": ["domains", "contextMapEdges", "conflicts"],
         "lifecycle": "accepted_input_or_current_owner_projection",
         "authorityEffect": "none"
       },
@@ -3131,6 +3133,8 @@
         "sourceId": "rule",
         "ref": "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json",
         "digest": "sha256:151661e7fd4ac50af9710245655803b08c532b481314a54b5d5a7241231b2a99",
+        "digestKind": "raw_sha256",
+        "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
         "authorityEffect": "none"
       },
@@ -3138,6 +3142,8 @@
         "sourceId": "lifecycle",
         "ref": "artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
         "digest": "sha256:e4fc8fec6d1644e7b380bec60bbe078a9dc56d4abbd7ad09373a997568b8af52",
+        "digestKind": "raw_sha256",
+        "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
         "authorityEffect": "none"
       },
@@ -3145,6 +3151,8 @@
         "sourceId": "routing",
         "ref": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
         "digest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+        "digestKind": "raw_sha256",
+        "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
         "authorityEffect": "none"
       },
@@ -3152,6 +3160,8 @@
         "sourceId": "reportIndex",
         "ref": "docs/report/README.md",
         "digest": "sha256:8a085f8f188af0531bf573a1b1cc8983b99f9d9d4ab94ccfd380ecab65191602",
+        "digestKind": "raw_sha256",
+        "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
         "authorityEffect": "none"
       }
@@ -10746,9 +10756,9 @@
     ],
     "knownLimitations": [
       {
-        "finding": "accepted_phase05_coverage_registry_binding_stale",
-        "disposition": "typed_predecessor_limitation",
-        "effect": "Phase 30 binds current source bytes directly and does not rewrite the Phase 05 owner source."
+        "finding": "accepted_phase05_coverage_is_versioned_snapshot",
+        "disposition": "typed_versioned_boundary",
+        "effect": "Phase 05 source bindings verify at its recorded repository commit; Phase 30 binds the current coverage projection separately without rewriting the accepted semantic IR."
       },
       {
         "finding": "secondary_domain_relations_unavailable_for_material_rules",
@@ -11293,6 +11303,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:5dc1785a41c95a5b111d27a91e62535eb10a404557da84aab7c8cf353c8db29a"
+    "digest": "sha256:94c4041352badb046994dc461d7f5f1f918fb469683e138a6a3636318f3f60e6"
   }
 }

@@ -116,6 +116,18 @@ separate axes. A structurally valid pending candidate remains
 neither the schema nor checker accepts domain meaning, owner authority, a phase
 transition, successor activation, or runtime adoption.
 
+`sourceSnapshot.artifactBindings` are versioned cross-root evidence, not claims
+about mutable working-tree paths. The checker performs provider-neutral local
+Git object reads at the exact full `sourceSnapshot.repositoryCommit`, then
+computes each declared raw or canonical digest from those historical bytes. An
+unavailable commit, unavailable path at that commit, or digest mismatch fails
+freshness without changing the accepted semantic-IR artifact bytes.
+Revision-2 checker/schema byte measurements are derived from accepted commit
+`2fcf9c55723ca5bbc1e00756ed88c7ff749326c9` when validating the exact accepted
+candidate. Newly generated or non-accepted candidates measure current
+checker/schema bytes, so evolving implementation cost remains truthful without
+rewriting the accepted artifact or its downstream identity.
+
 The candidate keeps canonical content artifact-only. Cross-root Phase 00 and
 Phase 05 evidence is represented by portable evidence IDs, versions, and raw
 SHA-256 digests under a `digest_only_read_only` envelope. Locators are supplied

@@ -12,7 +12,13 @@ const {
   generatedViews,
   registryEntries,
 } = require('./build_documentation_surface_catalog.cjs');
-const { SOURCE_REFS, digestBytes, rawDigest } = require('./phase30_documentation_model.cjs');
+const {
+  DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS,
+  SOURCE_REFS,
+  digestBytes,
+  rawDigest,
+  sourceDigest,
+} = require('./phase30_documentation_model.cjs');
 const {
   coverageFindings,
 } = require('../../architecture-domain-research-contract/scripts/check_architecture_domain_coverage.cjs');
@@ -168,12 +174,23 @@ function catalogFindings(record, options = {}) {
     }
   }
   const phase30 = record.phase30;
-  const sourceDigests = new Map(
-    phase30.sourceBindings.map(binding => [binding.ref, binding.digest]),
+  const sourceBindings = new Map(
+    phase30.sourceBindings.map(binding => [binding.sourceId, binding]),
   );
-  for (const ref of Object.values(SOURCE_REFS)) {
-    if (sourceDigests.get(ref) !== rawDigest(ref))
+  for (const [sourceId, ref] of Object.entries(SOURCE_REFS)) {
+    const binding = sourceBindings.get(sourceId);
+    if (!binding || binding.ref !== ref || binding.digest !== sourceDigest(sourceId, ref))
       findings.push(issue('phase30_source_digest_drift', ref, '$.phase30.sourceBindings'));
+    const expectedDigestKind =
+      sourceId === 'domain' ? 'canonical_route_input_projection_sha256' : 'raw_sha256';
+    const expectedProjectionFields =
+      sourceId === 'domain' ? DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS : ['$rawBytes'];
+    if (
+      !binding ||
+      binding.digestKind !== expectedDigestKind ||
+      JSON.stringify(binding.projectionFields || []) !== JSON.stringify(expectedProjectionFields)
+    )
+      findings.push(issue('phase30_source_projection_drift', ref, '$.phase30.sourceBindings'));
   }
   const acceptedDomain = JSON.parse(
     fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'),

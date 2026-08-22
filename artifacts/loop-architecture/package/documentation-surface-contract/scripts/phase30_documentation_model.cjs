@@ -37,6 +37,35 @@ function rawDigest(ref) {
   return digestBytes(fs.readFileSync(path.resolve(ROOT, ref)));
 }
 
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map(key => [key, canonicalize(value[key])]),
+    );
+  }
+  return value;
+}
+
+const DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS = ['domains', 'contextMapEdges', 'conflicts'];
+
+function domainRouteInputProjection(record) {
+  return Object.fromEntries(
+    DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS.map(field => [field, record[field]]),
+  );
+}
+
+function canonicalRouteInputDigest(record) {
+  return digestBytes(JSON.stringify(canonicalize(domainRouteInputProjection(record))));
+}
+
+function sourceDigest(sourceId, ref) {
+  if (sourceId !== 'domain') return rawDigest(ref);
+  return canonicalRouteInputDigest(load(ref));
+}
+
 function unique(values) {
   return [...new Set(values.filter(Boolean))].sort();
 }
@@ -424,7 +453,10 @@ function buildPhase30(surfaces, intentRoutes) {
     sourceBindings: Object.entries(SOURCE_REFS).map(([sourceId, ref]) => ({
       sourceId,
       ref,
-      digest: rawDigest(ref),
+      digest: sourceDigest(sourceId, ref),
+      digestKind: sourceId === 'domain' ? 'canonical_route_input_projection_sha256' : 'raw_sha256',
+      projectionFields:
+        sourceId === 'domain' ? DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS : ['$rawBytes'],
       lifecycle: 'accepted_input_or_current_owner_projection',
       authorityEffect: 'none',
     })),
@@ -650,4 +682,14 @@ function buildPhase30(surfaces, intentRoutes) {
   };
 }
 
-module.exports = { OWNER_CONTRACTS, SOURCE_REFS, buildPhase30, digestBytes, rawDigest };
+module.exports = {
+  OWNER_CONTRACTS,
+  SOURCE_REFS,
+  DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS,
+  buildPhase30,
+  canonicalRouteInputDigest,
+  domainRouteInputProjection,
+  digestBytes,
+  rawDigest,
+  sourceDigest,
+};
