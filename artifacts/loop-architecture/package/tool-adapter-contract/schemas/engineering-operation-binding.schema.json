@@ -29,7 +29,7 @@
       "required": ["id", "revision", "baseCommit", "baseTree", "selectedMode", "candidateState"],
       "properties": {
         "id": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
-        "revision": { "const": 3 },
+        "revision": { "const": 4 },
         "baseCommit": { "$ref": "#/$defs/sha" },
         "baseTree": { "$ref": "#/$defs/sha" },
         "selectedMode": { "const": "orchestration" },

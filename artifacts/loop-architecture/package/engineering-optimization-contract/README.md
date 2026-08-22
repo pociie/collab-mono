@@ -25,11 +25,13 @@ engineering-optimization-contract/
   examples/artifact-governance-baseline.example.json
   examples/checker-execution-model.phase-55.example.json
   vocabularies/checker-execution-source-catalog.json
+  vocabularies/formatter-identity.json
   scripts/check_engineering_optimization.cjs
   scripts/check_artifact_governance_baseline.cjs
   scripts/collect_artifact_governance_baseline.cjs
   scripts/measure_artifact_governance_checks.cjs
   scripts/shared_checker_execution_model.cjs
+  scripts/render_prettier_json.cjs
   scripts/generate_checker_execution_model.cjs
   scripts/check_checker_execution_model.cjs
   scripts/measure_checker_execution_model.cjs

@@ -2,9 +2,9 @@
   "schemaVersion": "phase-55-engineering-operation-source-catalog/v1",
   "phase": {
     "id": "phase-55-engineering-operation-binding-and-tool-qualification",
-    "revision": 3,
-    "baseCommit": "2c63cc022a8f9f510ce870770a34f75699ef7ea8",
-    "baseTree": "66d9629c7541d124f39de4316b9e930bd56e4c6b"
+    "revision": 4,
+    "baseCommit": "f616de40f2c2d7624ba89d4feff6b6bcc1f74d35",
+    "baseTree": "3f999a627c0b97878feb28db9e3e745d34cd3d2d"
   },
   "externalEvidence": [
     {
@@ -86,6 +86,14 @@
     {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
       "role": "checker_optimization_owner"
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "role": "formatter_identity"
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "role": "generator_json_renderer"
     },
     {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",

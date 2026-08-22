@@ -8,12 +8,15 @@ const {
   CANDIDATE_REF,
   PHASE60_REF,
 } = require('./phase55_engineering_operation_model.cjs');
+const {
+  renderPrettierJson,
+} = require('../../engineering-optimization-contract/scripts/render_prettier_json.cjs');
 
 const repoRoot = path.resolve(__dirname, '../../../../..');
 const { candidate, phase60 } = buildCandidate(repoRoot);
 const outputs = [
-  [CANDIDATE_REF, `${JSON.stringify(candidate, null, 2)}\n`],
-  [PHASE60_REF, `${JSON.stringify(phase60, null, 2)}\n`],
+  [CANDIDATE_REF, renderPrettierJson(candidate, CANDIDATE_REF, repoRoot)],
+  [PHASE60_REF, renderPrettierJson(phase60, PHASE60_REF, repoRoot)],
 ];
 const check = process.argv.includes('--check');
 
@@ -23,9 +26,9 @@ for (const [relativePath, expected] of outputs) {
   if (check) {
     let current = null;
     try {
-      current = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
+      current = fs.readFileSync(outputPath);
     } catch {}
-    if (JSON.stringify(current) !== JSON.stringify(JSON.parse(expected))) {
+    if (!current || !current.equals(Buffer.from(expected))) {
       stale = true;
       process.stderr.write(`${relativePath} is stale; run the generator without --check\n`);
     }

@@ -2,9 +2,9 @@
   "schemaVersion": "phase-60-readiness-packet/v1",
   "predecessor": {
     "phaseId": "phase-55-engineering-operation-binding-and-tool-qualification",
-    "phaseRevision": 3,
+    "phaseRevision": 4,
     "candidateRef": "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
-    "candidateIdentity": "phase-55-revision-3-pre-delivery-candidate",
+    "candidateIdentity": "phase-55-revision-4-pre-delivery-candidate",
     "exactCommitBinding": "run_local_post_commit_receipt_required"
   },
   "contractBindings": [
@@ -30,13 +30,23 @@
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-      "digest": "sha256:34ccc8d6ba5fb259ada979594d72d8206bc46b1ba92bdcc31e9dfd39e78fa358",
+      "digest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
       "role": "shared_checker_execution_model"
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
-      "digest": "sha256:57d1a6ad8df87e1f99785cd5ddaf257b7b46d959b25169ce91d2ca7604a3feda",
+      "digest": "sha256:2f4b94ebc76b1a12e14421d0bde89b293da4dee6cea579021ad5b0017c57c520",
       "role": "checker_optimization_owner"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "digest": "sha256:3b4793f7faef15897b1b70e1426ac174b4a2548039936f9ae4a9189d92c9a7b3",
+      "role": "generator_json_renderer"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "digest": "sha256:ce73ddd75779a2e06a165cbfd61b2d41f128e38552626e0cb3e7b25a249e33fe",
+      "role": "formatter_identity"
     },
     {
       "ref": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
@@ -50,22 +60,22 @@
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
-      "digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947",
+      "digest": "sha256:205f70dd64a50d82c9d253e99a06ca08e99f4d58d9ba84f2d968a0428e6eeaec",
       "role": "adapter_contract_owner"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
-      "digest": "sha256:84ca4d2071dc0cfc613096e422b99bc14c2eab6218355020c61fbc46a62b57d7",
+      "digest": "sha256:a1db31fdf4c9f38b8f45b0f1e3477c2c8de9b3c2280b842b6993bac05b50e47a",
       "role": "phase_55_binding_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
-      "digest": "sha256:090c48cdf7b12da48c7a0c48fbf7b20fd8d5cd022c305f95924465e2d976db0c",
+      "digest": "sha256:a3512732d71a85f787c396a2dc1e76ff1548c0562bb67e85197a6dbf24f0a3b8",
       "role": "phase_60_readiness_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-      "digest": "sha256:74c827566247d8211c936467c227588b41c67cd7bdd4f32108a2101b28409cfe",
+      "digest": "sha256:072a5e7f781ba7c4a6d5eaa16cd8289fb50d461ea1229c19141ab7794182d466",
       "role": "phase_55_source_catalog"
     },
     {
@@ -75,46 +85,25 @@
     },
     {
       "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/55-engineering-operation-binding-and-tool-qualification.md",
-      "digest": "sha256:49c9ab5eb896286a44d53f83522b9c16f38bdc2db3a3e94252cd2a3587ed3dba",
+      "digest": "sha256:769419ccac1363b8430098930b1b7d81f13114c4d3a9fff249fbe313bfcd020f",
       "role": "phase_contract"
     }
   ],
   "adapterDispositions": [
-    {
-      "adapterId": "adapter:git-cli-local",
-      "disposition": "incomplete"
-    },
-    {
-      "adapterId": "adapter:orca-orchestration-public-cli",
-      "disposition": "incomplete"
-    },
-    {
-      "adapterId": "adapter:local-validation-process",
-      "disposition": "incomplete"
-    },
-    {
-      "adapterId": "adapter:model-provider",
-      "disposition": "unavailable"
-    },
-    {
-      "adapterId": "adapter:github-provider",
-      "disposition": "unavailable"
-    }
+    { "adapterId": "adapter:git-cli-local", "disposition": "incomplete" },
+    { "adapterId": "adapter:orca-orchestration-public-cli", "disposition": "incomplete" },
+    { "adapterId": "adapter:local-validation-process", "disposition": "incomplete" },
+    { "adapterId": "adapter:model-provider", "disposition": "unavailable" },
+    { "adapterId": "adapter:github-provider", "disposition": "unavailable" }
   ],
-  "supportedPaths": [
-    "isolated_local_source_candidate",
-    "deterministic_contract_validation"
-  ],
+  "supportedPaths": ["isolated_local_source_candidate", "deterministic_contract_validation"],
   "degradedPaths": [
     "git_run_local_stage_evidence_unavailable",
     "orca_process_session_capability_input_and_instruction_evidence_unavailable",
     "orca_output_completion_closure_archive_release",
     "validation_receipt_pending"
   ],
-  "unavailablePaths": [
-    "model_provider_runtime_parity",
-    "github_provider_readback_and_delivery"
-  ],
+  "unavailablePaths": ["model_provider_runtime_parity", "github_provider_readback_and_delivery"],
   "rollback": {
     "ownerRef": "owner:phase-55-local-candidate-delivery",
     "action": "remove candidate bindings and projections while preserving truthful qualification findings",
@@ -134,12 +123,9 @@
   ],
   "measurement": {
     "sourceModelRef": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-    "sourceModelDigest": "sha256:34ccc8d6ba5fb259ada979594d72d8206bc46b1ba92bdcc31e9dfd39e78fa358",
+    "sourceModelDigest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
     "runLocalReceiptRequired": true,
-    "acceptedConditions": [
-      "cold",
-      "warm"
-    ]
+    "acceptedConditions": ["cold", "warm"]
   },
   "limitations": [
     "The tracked packet is pre-delivery and cannot contain its own future commit identity.",
@@ -151,6 +137,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:9d954f2bc47b6420c494f54b5840410dd7baadac01d8f694032db1f3e5d43b5a"
+    "digest": "sha256:7504ce7d13d8cd2c66b8d20541598e3deae16a9739550429e00442742087e84d"
   }
 }

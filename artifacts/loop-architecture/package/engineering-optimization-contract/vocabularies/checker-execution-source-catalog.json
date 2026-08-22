@@ -34,6 +34,20 @@
     {
       "path": "artifacts/loop-architecture/package/engineering-optimization-contract/schemas/checker-execution-model.schema.json",
       "semanticDomains": ["observability_evaluation_and_improvement"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
     }
   ],
   "semanticDomainRoutes": [
@@ -62,6 +76,7 @@
       "runtime": "node",
       "arguments": [],
       "configRefs": [
+        "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
         "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
       ],
       "schemaRefs": [
@@ -69,6 +84,7 @@
         "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json"
       ],
       "inputRefs": [
+        "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
         "artifacts/loop-architecture/package/tool-adapter-contract/fixtures/engineering-operation-binding.phase-55-fixtures.json",
         "artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs",
         "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs"

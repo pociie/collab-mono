@@ -75,7 +75,8 @@ references those owner contracts and verifies their joins.
 - `scripts/test_check_external_tool_operation_binding.py`: positive and
   adversarial operation-binding tests;
 - `scripts/generate_engineering_operation_binding.cjs`: deterministic Phase 55
-  candidate and Phase 60 packet generator;
+  candidate and Phase 60 packet generator using the shared formatter-identity-
+  checked JSON renderer;
 - `scripts/check_engineering_operation_binding.cjs`: independent semantic and
   integrity checker;
 - `scripts/test_check_engineering_operation_binding.cjs`: positive and

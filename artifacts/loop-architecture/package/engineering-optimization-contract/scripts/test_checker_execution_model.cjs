@@ -12,11 +12,38 @@ const {
   selectCheckers,
   withIntegrity,
 } = require('./shared_checker_execution_model.cjs');
+const { readIdentity, verifyFormatterIdentity } = require('./render_prettier_json.cjs');
 
 const repoRoot = path.resolve(__dirname, '../../../../..');
 const fixtureRef =
   'artifacts/loop-architecture/package/engineering-optimization-contract/fixtures/checker-execution-model-fixtures.json';
 const corpus = JSON.parse(fs.readFileSync(path.join(repoRoot, fixtureRef), 'utf8'));
+const formatterIdentity = readIdentity(repoRoot);
+assert.doesNotThrow(() => verifyFormatterIdentity(repoRoot));
+
+const mismatchedFormatterIdentity = structuredClone(formatterIdentity);
+mismatchedFormatterIdentity.lockedFormatter.executable.digest = `sha256:${'0'.repeat(64)}`;
+assert.throws(
+  () => verifyFormatterIdentity(repoRoot, { identity: mismatchedFormatterIdentity }),
+  /formatter_identity_digest_mismatch:install\.formatter_executable/,
+);
+
+const missingFormatterIdentity = structuredClone(formatterIdentity);
+missingFormatterIdentity.lockedFormatter.executable.ref =
+  'node_modules/prettier/bin/missing-prettier.cjs';
+assert.throws(
+  () => verifyFormatterIdentity(repoRoot, { identity: missingFormatterIdentity }),
+  /formatter_identity_source_missing:install\.formatter_executable/,
+);
+
+const missingFormatterConfigIdentity = structuredClone(formatterIdentity);
+missingFormatterConfigIdentity.packageRunner.config.ref =
+  'config/formatting/missing-prettier.config.js';
+assert.throws(
+  () => verifyFormatterIdentity(repoRoot, { identity: missingFormatterConfigIdentity }),
+  /formatter_identity_source_missing:source\.config/,
+);
+
 const { model, catalog } = buildCheckerExecutionModel(repoRoot);
 assert.deepEqual(evaluateCheckerExecutionModel(model, repoRoot), []);
 

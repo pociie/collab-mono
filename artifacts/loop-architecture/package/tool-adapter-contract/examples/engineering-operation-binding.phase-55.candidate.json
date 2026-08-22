@@ -2,9 +2,9 @@
   "schemaVersion": "engineering-operation-binding/v1",
   "phase": {
     "id": "phase-55-engineering-operation-binding-and-tool-qualification",
-    "revision": 3,
-    "baseCommit": "2c63cc022a8f9f510ce870770a34f75699ef7ea8",
-    "baseTree": "66d9629c7541d124f39de4316b9e930bd56e4c6b",
+    "revision": 4,
+    "baseCommit": "f616de40f2c2d7624ba89d4feff6b6bcc1f74d35",
+    "baseTree": "3f999a627c0b97878feb28db9e3e745d34cd3d2d",
     "selectedMode": "orchestration",
     "candidateState": "report_only_candidate"
   },
@@ -39,17 +39,31 @@
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-      "digest": "sha256:34ccc8d6ba5fb259ada979594d72d8206bc46b1ba92bdcc31e9dfd39e78fa358",
+      "digest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
       "role": "shared_checker_execution_model",
       "sourceClass": "repository",
       "contentKind": "json"
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
-      "digest": "sha256:57d1a6ad8df87e1f99785cd5ddaf257b7b46d959b25169ce91d2ca7604a3feda",
+      "digest": "sha256:2f4b94ebc76b1a12e14421d0bde89b293da4dee6cea579021ad5b0017c57c520",
       "role": "checker_optimization_owner",
       "sourceClass": "repository",
       "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "digest": "sha256:3b4793f7faef15897b1b70e1426ac174b4a2548039936f9ae4a9189d92c9a7b3",
+      "role": "generator_json_renderer",
+      "sourceClass": "repository",
+      "contentKind": "text"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "digest": "sha256:ce73ddd75779a2e06a165cbfd61b2d41f128e38552626e0cb3e7b25a249e33fe",
+      "role": "formatter_identity",
+      "sourceClass": "repository",
+      "contentKind": "json"
     },
     {
       "ref": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
@@ -67,28 +81,28 @@
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
-      "digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947",
+      "digest": "sha256:205f70dd64a50d82c9d253e99a06ca08e99f4d58d9ba84f2d968a0428e6eeaec",
       "role": "adapter_contract_owner",
       "sourceClass": "repository",
       "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
-      "digest": "sha256:84ca4d2071dc0cfc613096e422b99bc14c2eab6218355020c61fbc46a62b57d7",
+      "digest": "sha256:a1db31fdf4c9f38b8f45b0f1e3477c2c8de9b3c2280b842b6993bac05b50e47a",
       "role": "phase_55_binding_schema",
       "sourceClass": "repository",
       "contentKind": "json_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
-      "digest": "sha256:090c48cdf7b12da48c7a0c48fbf7b20fd8d5cd022c305f95924465e2d976db0c",
+      "digest": "sha256:a3512732d71a85f787c396a2dc1e76ff1548c0562bb67e85197a6dbf24f0a3b8",
       "role": "phase_60_readiness_schema",
       "sourceClass": "repository",
       "contentKind": "json_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-      "digest": "sha256:74c827566247d8211c936467c227588b41c67cd7bdd4f32108a2101b28409cfe",
+      "digest": "sha256:072a5e7f781ba7c4a6d5eaa16cd8289fb50d461ea1229c19141ab7794182d466",
       "role": "phase_55_source_catalog",
       "sourceClass": "repository",
       "contentKind": "json"
@@ -102,7 +116,7 @@
     },
     {
       "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/55-engineering-operation-binding-and-tool-qualification.md",
-      "digest": "sha256:49c9ab5eb896286a44d53f83522b9c16f38bdc2db3a3e94252cd2a3587ed3dba",
+      "digest": "sha256:769419ccac1363b8430098930b1b7d81f13114c4d3a9fff249fbe313bfcd020f",
       "role": "phase_contract",
       "sourceClass": "repository",
       "contentKind": "markdown"
@@ -218,18 +232,11 @@
     {
       "id": "adapter:git-cli-local",
       "providerFamily": "git",
-      "applicationPortIds": [
-        "application-port:observe-source-state"
-      ],
+      "applicationPortIds": ["application-port:observe-source-state"],
       "implementationRef": "artifacts/loop-architecture/core/source-control-governance.md",
       "translationOwnerRef": "owner:source-control",
       "providerRevision": "git-version-2.39.3-apple-git-146",
-      "providerVocabulary": [
-        "branch",
-        "HEAD",
-        "worktree",
-        "commit"
-      ],
+      "providerVocabulary": ["branch", "HEAD", "worktree", "commit"],
       "targetPolicy": "exact repository, branch, base commit and HEAD; no inference from remote name or Orca lineage",
       "fallback": "fail_closed",
       "decision": "incomplete",
@@ -334,13 +341,7 @@
       "implementationRef": "artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-pilot-adapter.example.json",
       "translationOwnerRef": "owner:external-tool-qualification",
       "providerRevision": "orca-runtime-1.4.188",
-      "providerVocabulary": [
-        "Run",
-        "Task",
-        "Dispatch",
-        "worker_done",
-        "worker_release"
-      ],
+      "providerVocabulary": ["Run", "Task", "Dispatch", "worker_done", "worker_release"],
       "targetPolicy": "exact Phase 55 task-root, branch, HEAD, Task acknowledgement and assignment revision; no ambiguous current or active selector",
       "fallback": "fail_closed",
       "decision": "incomplete",
@@ -442,11 +443,7 @@
       "implementationRef": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
       "translationOwnerRef": "owner:engineering-optimization",
       "providerRevision": "v24.16.0+python-3.9.6",
-      "providerVocabulary": [
-        "process_exit",
-        "stdout",
-        "stderr"
-      ],
+      "providerVocabulary": ["process_exit", "stdout", "stderr"],
       "targetPolicy": "exact source and schema digests from one immutable repository-local inventory",
       "fallback": "report_only",
       "decision": "incomplete",
@@ -472,7 +469,7 @@
           "evidenceRefs": [
             {
               "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-              "expectedDigest": "sha256:74c827566247d8211c936467c227588b41c67cd7bdd4f32108a2101b28409cfe",
+              "expectedDigest": "sha256:072a5e7f781ba7c4a6d5eaa16cd8289fb50d461ea1229c19141ab7794182d466",
               "expectedSourceKind": "repository",
               "expectedContentKind": "json"
             }
@@ -548,17 +545,11 @@
     {
       "id": "adapter:model-provider",
       "providerFamily": "model",
-      "applicationPortIds": [
-        "application-port:resolve-tool-context"
-      ],
+      "applicationPortIds": ["application-port:resolve-tool-context"],
       "implementationRef": "artifacts/loop-architecture/package/model-execution-policy-catalog.json",
       "translationOwnerRef": "owner:model-execution-policy",
       "providerRevision": "unavailable",
-      "providerVocabulary": [
-        "model_id",
-        "reasoning_effort",
-        "usage"
-      ],
+      "providerVocabulary": ["model_id", "reasoning_effort", "usage"],
       "targetPolicy": "exact provider model and instruction contract receipt required before any runtime parity claim",
       "fallback": "report_only",
       "decision": "unavailable",
@@ -653,17 +644,11 @@
     {
       "id": "adapter:github-provider",
       "providerFamily": "github",
-      "applicationPortIds": [
-        "application-port:observe-effect-readback"
-      ],
+      "applicationPortIds": ["application-port:observe-effect-readback"],
       "implementationRef": "artifacts/loop-architecture/core/branch-operation-governance.md",
       "translationOwnerRef": "owner:source-publication",
       "providerRevision": "unavailable",
-      "providerVocabulary": [
-        "pull_request",
-        "check_status",
-        "repository"
-      ],
+      "providerVocabulary": ["pull_request", "check_status", "repository"],
       "targetPolicy": "exact repository, head, base and provider reread required; external delivery is prohibited in Phase 55",
       "fallback": "typed_no_op",
       "decision": "unavailable",
@@ -762,9 +747,7 @@
       "eventClass": "ambient_observation",
       "deliveryScope": "worktree_observers",
       "recipientPolicy": "observers receive no task instruction or acknowledgement request",
-      "adapterIds": [
-        "adapter:orca-orchestration-public-cli"
-      ],
+      "adapterIds": ["adapter:orca-orchestration-public-cli"],
       "effectClass": "none",
       "exactTargetRequired": false,
       "providerReread": "not_applicable",
@@ -777,9 +760,7 @@
       "eventClass": "lifecycle_signal",
       "deliveryScope": "single_recipient",
       "recipientPolicy": "bind the exact acknowledged assignment and current run consumer in runtime-private state",
-      "adapterIds": [
-        "adapter:orca-orchestration-public-cli"
-      ],
+      "adapterIds": ["adapter:orca-orchestration-public-cli"],
       "effectClass": "none",
       "exactTargetRequired": true,
       "providerReread": "required",
@@ -792,9 +773,7 @@
       "eventClass": "source_effect",
       "deliveryScope": "single_recipient",
       "recipientPolicy": "bind only the admitted Phase 55 writer and exact task-root source target",
-      "adapterIds": [
-        "adapter:git-cli-local"
-      ],
+      "adapterIds": ["adapter:git-cli-local"],
       "effectClass": "local_source_mutation",
       "exactTargetRequired": true,
       "providerReread": "required",
@@ -805,11 +784,7 @@
   ],
   "runtimeEnvelopeBoundary": {
     "storageClass": "runtime_private",
-    "allowedContent": [
-      "mutable_locator",
-      "credential_reference",
-      "raw_provider_receipt"
-    ],
+    "allowedContent": ["mutable_locator", "credential_reference", "raw_provider_receipt"],
     "prohibitedPortableContent": [
       "prompt_body",
       "transcript",
@@ -950,7 +925,7 @@
       {
         "id": "git",
         "ownerRef": "owner:source-control",
-        "observedState": "base_and_head_2c63cc022a8f9f510ce870770a34f75699ef7ea8",
+        "observedState": "base_and_head_f616de40f2c2d7624ba89d4feff6b6bcc1f74d35",
         "freshness": "current",
         "evidenceRefs": [
           "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
@@ -1208,18 +1183,18 @@
   ],
   "checkerExecutionModel": {
     "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-    "digest": "sha256:34ccc8d6ba5fb259ada979594d72d8206bc46b1ba92bdcc31e9dfd39e78fa358",
+    "digest": "sha256:d0ff22c127744217184f2f9b40812a31f2f983a7bfc3df80df4bc7c8494894db",
     "decision": "qualified_report_only"
   },
   "phase60Readiness": {
     "ref": "artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json",
-    "digest": "sha256:3fcd4640aca4a0f4897c198e2ed441bd28245eecee52d80ef26dfacb1ced8a91",
+    "digest": "sha256:16241fb11f3f7b4f3bd1c78d69bac090313b2566fbddc9b3075a904cfd95a146",
     "decision": "ready_with_limitations"
   },
   "authorityEffect": "none",
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:e08a5b28b3b87c639d51be504fe26092a585047efde69477c6fa1aacffc34146"
+    "digest": "sha256:1381f8ccbff5b82c8ffe0311780ecdd3ac05d8641e3e76cb94398e0998f809ac"
   }
 }

@@ -188,7 +188,7 @@ function buildPhase60Packet(repoRoot, catalog, sources) {
       phaseId: catalog.phase.id,
       phaseRevision: catalog.phase.revision,
       candidateRef: CANDIDATE_REF,
-      candidateIdentity: 'phase-55-revision-3-pre-delivery-candidate',
+      candidateIdentity: 'phase-55-revision-4-pre-delivery-candidate',
       exactCommitBinding: 'run_local_post_commit_receipt_required',
     },
     contractBindings: sources.map(({ ref, digest, role }) => ({ ref, digest, role })),
