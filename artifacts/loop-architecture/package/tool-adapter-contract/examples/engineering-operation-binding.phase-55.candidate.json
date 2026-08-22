@@ -13,121 +13,99 @@
       "ref": "artifacts/loop-architecture/core/source-control-governance.md",
       "digest": "sha256:57fc5ef52c2a6482900fa15459314f77da15efd9c42cfddf3c74a6eac9ddd769",
       "role": "git_state_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/core/tool-integration-governance.md",
       "digest": "sha256:b3b178574f524289ea1bd3d9deb3859512ab03818da0b3c46db8062b45d2100e",
       "role": "tool_integration_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
       "digest": "sha256:a914d89c2b57a89ac93c9a4c7b26fedadde255173ad8e98bec34de2206f1ae1e",
       "role": "worktree_state_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
       "digest": "sha256:97eb864d9d11099125695faf6d13ee8b12248434f54343af19a3f1016a5f56e5",
       "role": "predecessor_migration_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-      "digest": "sha256:e58818a39c906c06ff044c6cd71c5014bf8c429a8477d8f3470468c307459d2a",
+      "digest": "sha256:66153f135b364a46eddeaac258394f51a000590f617a568f983f52a4309a479e",
       "role": "shared_checker_execution_model",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "json"
     },
     {
       "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
-      "digest": "sha256:11253ac391877b896e6181ad7ac9f5221d841ab69cb2803bf35b9743629a1f0e",
+      "digest": "sha256:c614ae01620b16749999c5d68a5474ac31d8479177aaaf1fd9ebc97bb5783954",
       "role": "checker_optimization_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
       "digest": "sha256:74268b93c28644ae10d56e8444152bdbc2a216761ab7459db2da7ea8ece4e32a",
       "role": "instruction_admission_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
       "digest": "sha256:fbb1759deb5f0474771b0374b6558317f460f21153a9f0c6eaf96c8c528b8af8",
       "role": "observation_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
-      "digest": "sha256:0404c005d22c533e0e57df174b9c1b5fa06ae964eede466b201b553aad9a7946",
+      "digest": "sha256:81caa1af94764c0b9a79d94ec9867aec0fd62a02bbc01ec2c626b0009b236947",
       "role": "adapter_contract_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
-      "digest": "sha256:974d6eccc858c5b2001c1db0ddf617fb20ff93e4f58de07b26751efd9cf58ceb",
+      "digest": "sha256:5912be2fe5896cbd1a3a34408180e06117db9c8534203d2d154c388d4eb7126e",
       "role": "phase_55_binding_schema",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "json_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
       "digest": "sha256:a1907b89841f2da754779e1419d65ec6eaa9727b61d10cda9f85c4da85676770",
       "role": "phase_60_readiness_schema",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "json_schema"
     },
     {
       "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
-      "digest": "sha256:aa38464b1583fe983292432117156292b1ac7859411eccb5407d00f0958e233f",
+      "digest": "sha256:109397b58bb349900460e5dad7ddf77e43b6dffd8ec5bfc7614b598078d6095d",
       "role": "phase_55_source_catalog",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "json"
     },
     {
       "ref": "artifacts/loop-architecture/package/work-execution-binding-contract/README.md",
       "digest": "sha256:ce2169038b8e2e9777eebbf18f7685925712958a578a1b1a76cacde5551614e5",
       "role": "work_binding_owner",
-      "sourceClass": "repository"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     },
     {
       "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/55-engineering-operation-binding-and-tool-qualification.md",
       "digest": "sha256:2d01d54215d8dbb440b81083bf2081fc82da0c39dbfe86e0a53da2b0f33470b1",
       "role": "phase_contract",
-      "sourceClass": "repository"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-50/phase-transition.completed.json",
-      "digest": "sha256:28ca6fa817365c6c8c512aa174fcaeb6506d69f7797486bb07ff4e1f4d642a39",
-      "role": "accepted_predecessor_transition",
-      "sourceClass": "sanitized_external_evidence"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-50/validation.revision-4.accepted.json",
-      "digest": "sha256:52866fdc32bf91d37ab5e1a36ab742906c4da47aa1827b4e58e3c155de01cd2f",
-      "role": "accepted_predecessor_validation",
-      "sourceClass": "sanitized_external_evidence"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/activation-context.md",
-      "digest": "sha256:819362bd051b17d1bf6009375d9d8bf54a64cd66fd22aed9f8658bc11de28004",
-      "role": "phase_activation_context",
-      "sourceClass": "sanitized_external_evidence"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md",
-      "digest": "sha256:dbef036c847f2f604b31c3b1793fa625fdc290f01905daf80aaa25a0b04be5cd",
-      "role": "external_tool_readiness",
-      "sourceClass": "sanitized_external_evidence"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/routing-decision.md",
-      "digest": "sha256:d3351e86682e27ea73a0ae55d9121f2b92b412f47d909e9800188b0b10877c77",
-      "role": "six_mode_routing_decision",
-      "sourceClass": "sanitized_external_evidence"
-    },
-    {
-      "ref": ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/shared-worktree-preflight.json",
-      "digest": "sha256:589e686b9aec26b73c70542146c6e8f2ee1bc0b4c670ec1e30005e62c2055339",
-      "role": "isolated_writer_preflight",
-      "sourceClass": "sanitized_external_evidence"
+      "sourceClass": "repository",
+      "contentKind": "markdown"
     }
   ],
   "domainContracts": [
@@ -247,16 +225,14 @@
       "providerVocabulary": ["branch", "HEAD", "worktree", "commit"],
       "targetPolicy": "exact repository, branch, base commit and HEAD; no inference from remote name or Orca lineage",
       "fallback": "fail_closed",
-      "decision": "qualified_with_limitations",
+      "decision": "incomplete",
       "stages": [
         {
           "id": "process_start",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/shared-worktree-preflight.json"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
         },
         {
           "id": "session_readiness",
@@ -268,11 +244,9 @@
         {
           "id": "capability_negotiation",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/shared-worktree-preflight.json"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
         },
         {
           "id": "input_acceptance",
@@ -333,11 +307,9 @@
         {
           "id": "readback",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/shared-worktree-preflight.json"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
         }
       ],
       "authorityEffect": "none"
@@ -363,47 +335,37 @@
         {
           "id": "process_start",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
         },
         {
           "id": "session_readiness",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
         },
         {
           "id": "capability_negotiation",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
         },
         {
           "id": "input_acceptance",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
         },
         {
           "id": "instruction_acknowledgement",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
         },
         {
           "id": "execution",
@@ -475,11 +437,9 @@
         {
           "id": "process_start",
           "required": true,
-          "status": "verified",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
-          ],
-          "limitation": null
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "A tracked source catalog cannot prove a run-local validation process start."
         },
         {
           "id": "session_readiness",
@@ -493,7 +453,12 @@
           "required": true,
           "status": "verified",
           "evidenceRefs": [
-            "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+            {
+              "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
+              "expectedDigest": "sha256:109397b58bb349900460e5dad7ddf77e43b6dffd8ec5bfc7614b598078d6095d",
+              "expectedSourceKind": "repository",
+              "expectedContentKind": "json"
+            }
           ],
           "limitation": null
         },
@@ -1138,10 +1103,8 @@
     },
     {
       "level": "runtime_observed",
-      "status": "verified",
-      "evidenceRefs": [
-        ".collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md"
-      ],
+      "status": "unavailable",
+      "evidenceRefs": [],
       "authorityEffect": "none"
     },
     {
@@ -1206,18 +1169,18 @@
   ],
   "checkerExecutionModel": {
     "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
-    "digest": "sha256:e58818a39c906c06ff044c6cd71c5014bf8c429a8477d8f3470468c307459d2a",
+    "digest": "sha256:66153f135b364a46eddeaac258394f51a000590f617a568f983f52a4309a479e",
     "decision": "qualified_report_only"
   },
   "phase60Readiness": {
     "ref": "artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json",
-    "digest": "sha256:190cd6063322e6e652366460bfb2ef8026ac400ce70bcf95e5b5ec123c6b0ee6",
+    "digest": "sha256:ee9965911326a9271dd83570aeb9eedec46771d67a44edf6c442de8fafe901a6",
     "decision": "ready_with_limitations"
   },
   "authorityEffect": "none",
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:171385307d93dfd1b621a8b575e23eac20157c5084fcf9383425d5dcfc39b5d1"
+    "digest": "sha256:0b840643ba84740e7ffa200cbe46097418c05ec57e38dc2e38313e9f393458fd"
   }
 }

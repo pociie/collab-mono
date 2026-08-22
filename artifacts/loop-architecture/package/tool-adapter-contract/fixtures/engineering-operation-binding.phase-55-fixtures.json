@@ -22,6 +22,41 @@
       "expectedFinding": "source_digest_stale"
     },
     {
+      "id": "missing-stage-evidence-accepted-attack",
+      "mutation": "verified_stage_without_evidence",
+      "expectedFinding": "stage_verified_evidence_empty"
+    },
+    {
+      "id": "verified-stage-missing-evidence-ref",
+      "mutation": "missing_stage_evidence_ref",
+      "expectedFinding": "stage_evidence_missing"
+    },
+    {
+      "id": "verified-stage-false-evidence-digest",
+      "mutation": "false_stage_evidence_digest",
+      "expectedFinding": "stage_evidence_digest_mismatch"
+    },
+    {
+      "id": "verified-stage-stale-evidence",
+      "mutation": "stale_stage_evidence",
+      "expectedFinding": "stage_evidence_stale"
+    },
+    {
+      "id": "verified-stage-wrong-evidence-kind",
+      "mutation": "wrong_stage_evidence_kind",
+      "expectedFinding": "stage_evidence_kind_mismatch"
+    },
+    {
+      "id": "verified-stage-nonportable-evidence",
+      "mutation": "nonportable_stage_evidence",
+      "expectedFinding": "stage_evidence_nonportable"
+    },
+    {
+      "id": "verified-stage-run-local-evidence-unavailable",
+      "mutation": "run_local_stage_evidence",
+      "expectedFinding": "stage_evidence_unavailable"
+    },
+    {
       "id": "failed-readback-cannot-qualify",
       "mutation": "failed_readback",
       "expectedFinding": "qualification_overclaimed"

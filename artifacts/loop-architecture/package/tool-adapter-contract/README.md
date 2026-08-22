@@ -62,7 +62,8 @@ references those owner contracts and verifies their joins.
 - `examples/phase-60-readiness.phase-55.example.json`: sanitized successor
   readiness packet that remains non-activating and pre-delivery;
 - `fixtures/engineering-operation-binding.phase-55-fixtures.json`: positive,
-  anti-corruption, wrong-target, stale, failed-readback, ambiguous-selector,
+  anti-corruption, wrong-target, missing/empty/stale/false-digest/wrong-kind/
+  nonportable/run-local stage evidence, failed-readback, ambiguous-selector,
   foreign-recipient, fallback and state-axis-collapse cases;
 - `scripts/check_tool_adapter_manifest.py`: deterministic boundary checker;
 - `scripts/check_tool_adapter_qualification.py`: lifecycle, evidence, privacy,
@@ -130,6 +131,14 @@ Qualification keeps these observations independent:
 - coordinator/provider/worker/external stop provenance;
 - confirmed, suspected or unproven root cause;
 - common failure category and provider-specific detail code.
+
+A verified stage requires at least one evidence binding that resolves uniquely
+through the admitted source catalog and binds its exact digest, repository or
+run-local source kind, and content kind. Repository evidence is reread and
+hashed; run-local evidence remains unavailable in the deterministic tracked
+candidate even when the catalog records its expected sanitized identity. Empty,
+missing, stale, false-digest, wrong-kind and nonportable evidence produces a
+typed finding and cannot be converted into a verified stage.
 
 `qualified` and `qualified_with_limitations` require every declared required
 stage to be verified. `closed_unsuccessful` requires a terminal observation

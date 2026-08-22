@@ -92,12 +92,13 @@
     },
     "source": {
       "type": "object",
-      "required": ["ref", "digest", "role", "sourceClass"],
+      "required": ["ref", "digest", "role", "sourceClass", "contentKind"],
       "properties": {
         "ref": { "$ref": "#/$defs/portableRef" },
         "digest": { "$ref": "#/$defs/digest" },
         "role": { "type": "string", "minLength": 1 },
-        "sourceClass": { "enum": ["repository", "sanitized_external_evidence"] }
+        "sourceClass": { "enum": ["repository", "run_local"] },
+        "contentKind": { "enum": ["json", "json_schema", "markdown", "text"] }
       },
       "additionalProperties": false
     },
@@ -140,9 +141,25 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "required": { "type": "boolean" },
-        "status": { "enum": ["verified", "failed", "unknown", "not_applicable"] },
-        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/portableRef" } },
+        "status": {
+          "enum": ["verified", "failed", "unknown", "unavailable", "not_applicable"]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stageEvidenceBinding" }
+        },
         "limitation": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "stageEvidenceBinding": {
+      "type": "object",
+      "required": ["ref", "expectedDigest", "expectedSourceKind", "expectedContentKind"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "expectedDigest": { "$ref": "#/$defs/digest" },
+        "expectedSourceKind": { "enum": ["repository", "run_local"] },
+        "expectedContentKind": { "enum": ["json", "json_schema", "markdown", "text"] }
       },
       "additionalProperties": false
     },

@@ -88,6 +88,10 @@
       "role": "checker_optimization_owner"
     },
     {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
+      "role": "shared_checker_execution_model"
+    },
+    {
       "path": "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
       "role": "predecessor_migration_owner"
     }

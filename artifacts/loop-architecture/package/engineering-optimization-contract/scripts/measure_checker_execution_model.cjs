@@ -58,6 +58,7 @@ function measure(condition, sharedInventory) {
 
 const warmInventory = new SharedInventory(repoRoot);
 buildCheckerExecutionModel(repoRoot, { inventory: warmInventory });
+const observedModel = buildCheckerExecutionModel(repoRoot).model;
 const receipt = withIntegrity({
   schemaVersion: 'checker-execution-measurement/v1',
   candidateRef:
@@ -73,9 +74,11 @@ const receipt = withIntegrity({
   repetitions,
   observations: [measure('cold'), measure('warm', warmInventory)],
   comparison: {
-    subprocessCount: 0,
-    deterministicEquivalence: true,
-    resultDigest: digestValue(buildCheckerExecutionModel(repoRoot).model),
+    subprocessCount:
+      observedModel.execution.full.results.length +
+      observedModel.execution.changeScoped.results.length,
+    deterministicEquivalence: observedModel.equivalence.equivalent,
+    resultDigest: digestValue(observedModel),
     interpretation: 'observed_run_local_measurement_not_acceptance_or_budget',
   },
   authorityEffect: 'none',

@@ -36,6 +36,59 @@ function mutate(candidate, mutation) {
   } else if (mutation === 'stale_source') {
     candidate.sources.find(entry => entry.sourceClass === 'repository').digest =
       `sha256:${'0'.repeat(64)}`;
+  } else if (mutation === 'verified_stage_without_evidence') {
+    const adapter = candidate.adapterTranslations.find(entry => entry.providerFamily === 'git');
+    const item = adapter.stages.find(entry => entry.id === 'process_start');
+    item.status = 'verified';
+    item.evidenceRefs = [];
+    item.limitation = null;
+  } else if (mutation === 'missing_stage_evidence_ref') {
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    item.evidenceRefs[0].ref = 'artifacts/loop-architecture/package/missing-evidence.json';
+  } else if (mutation === 'false_stage_evidence_digest') {
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    item.evidenceRefs[0].expectedDigest = `sha256:${'0'.repeat(64)}`;
+  } else if (mutation === 'stale_stage_evidence') {
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    const source = candidate.sources.find(entry => entry.ref === item.evidenceRefs[0].ref);
+    source.digest = `sha256:${'0'.repeat(64)}`;
+    item.evidenceRefs[0].expectedDigest = source.digest;
+  } else if (mutation === 'wrong_stage_evidence_kind') {
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    item.evidenceRefs[0].expectedContentKind = 'markdown';
+  } else if (mutation === 'nonportable_stage_evidence') {
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    item.evidenceRefs[0].ref = '../runtime-private-evidence.json';
+  } else if (mutation === 'run_local_stage_evidence') {
+    const source = {
+      ref: '.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md',
+      digest: 'sha256:dbef036c847f2f604b31c3b1793fa625fdc290f01905daf80aaa25a0b04be5cd',
+      role: 'external_tool_readiness',
+      sourceClass: 'run_local',
+      contentKind: 'markdown',
+    };
+    candidate.sources.push(source);
+    const item = candidate.adapterTranslations
+      .find(entry => entry.providerFamily === 'validation')
+      .stages.find(entry => entry.id === 'capability_negotiation');
+    item.evidenceRefs = [
+      {
+        ref: source.ref,
+        expectedDigest: source.digest,
+        expectedSourceKind: source.sourceClass,
+        expectedContentKind: source.contentKind,
+      },
+    ];
   } else if (mutation === 'failed_readback') {
     const adapter = candidate.adapterTranslations.find(entry => entry.providerFamily === 'git');
     adapter.stages.find(entry => entry.id === 'readback').status = 'failed';

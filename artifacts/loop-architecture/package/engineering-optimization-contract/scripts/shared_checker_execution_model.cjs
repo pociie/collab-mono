@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,6 +10,22 @@ const CATALOG_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json';
 const MODEL_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json';
+const REQUIRED_CACHE_KEYS = [
+  'config_digest',
+  'owner_rule_digest',
+  'schema_digest',
+  'source_digest',
+  'tool_runtime_digest',
+];
+const REQUIRED_CACHE_EXCLUSIONS = [
+  'acknowledgement',
+  'current_authority',
+  'effect_outcome',
+  'installed_capability',
+  'readback',
+  'settlement',
+  'worktree_ownership',
+];
 
 function sortValue(value) {
   if (Array.isArray(value)) return value.map(sortValue);
@@ -45,6 +62,20 @@ function withIntegrity(value) {
   delete digestInput.integrity.digest;
   candidate.integrity.digest = digestValue(digestInput);
   return candidate;
+}
+
+function compareFinding(left, right) {
+  return `${left.checkerId}\0${left.code}\0${left.path}\0${left.message}`.localeCompare(
+    `${right.checkerId}\0${right.code}\0${right.path}\0${right.message}`,
+  );
+}
+
+function sanitizeMessage(value, repoRoot) {
+  return String(value || '')
+    .replaceAll(repoRoot, '<repo-root>')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 500);
 }
 
 class SharedInventory {
@@ -127,51 +158,266 @@ function topologicalOrder(checkers) {
 
 function selectCheckers(catalog, changedPaths) {
   const changedDomains = new Set();
-  for (const source of catalog.inventorySources) {
-    if (changedPaths.includes(source.path)) {
-      for (const semanticDomain of source.semanticDomains) changedDomains.add(semanticDomain);
-    }
+  for (const changedPath of changedPaths) {
+    const source = catalog.inventorySources.find(entry => entry.path === changedPath);
+    if (!source) throw new Error(`unknown changed path route ${changedPath}`);
+    for (const semanticDomain of source.semanticDomains) changedDomains.add(semanticDomain);
   }
-
-  const selected = new Set();
-  for (const route of catalog.semanticDomainRoutes) {
-    if (changedDomains.has(route.semanticDomain)) {
-      for (const checkerId of route.checkerIds) selected.add(checkerId);
-    }
-  }
-
   const byId = new Map(catalog.checkers.map(checker => [checker.id, checker]));
-  const directlySelected = [...selected];
+  const selected = new Set();
+  for (const semanticDomain of [...changedDomains].sort()) {
+    const route = catalog.semanticDomainRoutes.find(
+      entry => entry.semanticDomain === semanticDomain,
+    );
+    if (!route) throw new Error(`unknown semantic domain route ${semanticDomain}`);
+    for (const checkerId of route.checkerIds) {
+      if (!byId.has(checkerId)) throw new Error(`unknown routed checker ${checkerId}`);
+      selected.add(checkerId);
+    }
+  }
   function addDependencies(id) {
     const checker = byId.get(id);
-    if (!checker) return;
+    if (!checker) throw new Error(`unknown checker dependency ${id}`);
     for (const dependency of checker.dependencies) {
-      if (!selected.has(dependency)) selected.add(dependency);
+      selected.add(dependency);
       addDependencies(dependency);
     }
   }
-  for (const id of directlySelected) addDependencies(id);
-
-  let expanded = true;
-  while (expanded) {
-    expanded = false;
-    for (const checker of catalog.checkers) {
-      if (
-        !selected.has(checker.id) &&
-        checker.dependencies.some(dependency => selected.has(dependency))
-      ) {
-        selected.add(checker.id);
-        expanded = true;
-      }
-    }
-  }
+  for (const id of [...selected]) addDependencies(id);
   return topologicalOrder(catalog.checkers).filter(id => selected.has(id));
+}
+
+function bindRefs(inventory, refs) {
+  return [...refs].sort().map(ref => ({ ref, digest: inventory.digest(ref) }));
+}
+
+function observeRuntime(repoRoot, runtime) {
+  const executable = runtime === 'node' ? process.execPath : runtime;
+  const result = childProcess.spawnSync(executable, ['--version'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  const version = sanitizeMessage(`${result.stdout || ''} ${result.stderr || ''}`, repoRoot);
+  if (result.error || result.status !== 0 || !version) {
+    return {
+      runtime,
+      status: 'unavailable',
+      versionDigest: digestValue({ runtime, unavailable: true }),
+    };
+  }
+  return { runtime, status: 'verified', versionDigest: digestValue({ runtime, version }) };
+}
+
+function buildCheckerBindings(repoRoot, catalog, inventory) {
+  return [...catalog.checkers]
+    .sort((left, right) => left.id.localeCompare(right.id))
+    .map(checker => {
+      const runtime = observeRuntime(repoRoot, checker.runtime);
+      const implementation = {
+        ref: checker.implementationRef,
+        digest: inventory.digest(checker.implementationRef),
+      };
+      const ownerRule = { ref: checker.ownerRef, digest: inventory.digest(checker.ownerRef) };
+      const schemaBindings = bindRefs(inventory, checker.schemaRefs);
+      const configBindings = bindRefs(inventory, checker.configRefs);
+      const inputBindings = bindRefs(inventory, checker.inputRefs);
+      const cacheKeyInputs = {
+        tool_runtime_digest: runtime.versionDigest,
+        schema_digest: digestValue(schemaBindings),
+        source_digest: digestValue([implementation, ...inputBindings]),
+        config_digest: digestValue(configBindings),
+        owner_rule_digest: ownerRule.digest,
+      };
+      return {
+        id: checker.id,
+        ownerRule,
+        implementation,
+        runtime,
+        arguments: [...checker.arguments],
+        schemaBindings,
+        configBindings,
+        inputBindings,
+        dependencies: [...checker.dependencies].sort(),
+        outputRoot: checker.outputRoot,
+        readOnly: checker.readOnly,
+        cacheKeyInputs,
+        cacheKey: digestValue(cacheKeyInputs),
+      };
+    });
+}
+
+function normalizeOutputFindings(checkerId, parsed, repoRoot) {
+  if (!parsed || !Array.isArray(parsed.findings)) return [];
+  return parsed.findings
+    .map(item => ({
+      checkerId,
+      code: String(item.code || item.id || item.severity || 'finding'),
+      path: String(item.path || item.pointer || '$'),
+      message: sanitizeMessage(item.message || item.reason || canonicalJson(item), repoRoot),
+    }))
+    .sort(compareFinding);
+}
+
+function executionFailure(checkerId, code, message, repoRoot) {
+  return {
+    checkerId,
+    code,
+    path: '$',
+    message: sanitizeMessage(message, repoRoot) || code,
+  };
+}
+
+function executeChecker(repoRoot, binding, dependencyResults, runner = childProcess.spawnSync) {
+  const dependencyFailure = binding.dependencies.find(
+    dependency => dependencyResults.get(dependency)?.status !== 'passed',
+  );
+  if (dependencyFailure) {
+    const normalizedFindings = [
+      executionFailure(
+        binding.id,
+        'checker_dependency_failed',
+        `dependency ${dependencyFailure} did not pass`,
+        repoRoot,
+      ),
+    ];
+    return executionReceipt(binding, 'failed', 1, null, '', '', normalizedFindings);
+  }
+  const implementationPath = path.join(repoRoot, binding.implementation.ref);
+  if (!fs.existsSync(implementationPath)) {
+    const normalizedFindings = [
+      executionFailure(
+        binding.id,
+        'checker_executable_missing',
+        binding.implementation.ref,
+        repoRoot,
+      ),
+    ];
+    return executionReceipt(binding, 'unavailable', 1, null, '', '', normalizedFindings);
+  }
+  if (binding.runtime.status !== 'verified') {
+    const normalizedFindings = [
+      executionFailure(
+        binding.id,
+        'checker_runtime_unavailable',
+        binding.runtime.runtime,
+        repoRoot,
+      ),
+    ];
+    return executionReceipt(binding, 'unavailable', 1, null, '', '', normalizedFindings);
+  }
+  const executable =
+    binding.runtime.runtime === 'node' ? process.execPath : binding.runtime.runtime;
+  const result = runner(executable, [binding.implementation.ref, ...binding.arguments], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    timeout: 120_000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  const stdout = result?.stdout || '';
+  const stderr = result?.stderr || '';
+  let parsed = null;
+  try {
+    parsed = JSON.parse(stdout);
+  } catch {}
+  const normalizedFindings = normalizeOutputFindings(binding.id, parsed, repoRoot);
+  if (result?.error || result?.status !== 0 || result?.signal) {
+    normalizedFindings.push(
+      executionFailure(
+        binding.id,
+        result?.error?.code === 'ENOENT'
+          ? 'checker_executable_missing'
+          : 'checker_execution_failure',
+        result?.error?.message || stderr || stdout || `exit ${result?.status}`,
+        repoRoot,
+      ),
+    );
+  }
+  normalizedFindings.sort(compareFinding);
+  const status = result?.error ? 'unavailable' : result?.status === 0 ? 'passed' : 'failed';
+  return executionReceipt(
+    binding,
+    status,
+    Number.isInteger(result?.status) ? result.status : 1,
+    result?.signal || null,
+    stdout,
+    stderr,
+    normalizedFindings,
+  );
+}
+
+function executionReceipt(binding, status, exitCode, signal, stdout, stderr, normalizedFindings) {
+  return {
+    checkerId: binding.id,
+    status,
+    exitCode,
+    signal,
+    stdoutDigest: sha256Bytes(Buffer.from(stdout)),
+    stderrDigest: sha256Bytes(Buffer.from(stderr)),
+    normalizedFindings,
+    normalizedFindingDigest: digestValue(normalizedFindings),
+    bindingDigest: digestValue(binding),
+    cache: {
+      key: binding.cacheKey,
+      status: 'bypassed_fresh_execution',
+      invalidationVerified: true,
+    },
+  };
+}
+
+function executeDag(repoRoot, catalog, checkerIds, bindings, options = {}) {
+  const bindingById = new Map(bindings.map(binding => [binding.id, binding]));
+  const resultById = new Map();
+  const results = [];
+  for (const checkerId of checkerIds) {
+    const binding = bindingById.get(checkerId);
+    if (!binding) {
+      const normalizedFindings = [
+        executionFailure(checkerId, 'unknown_checker', checkerId, repoRoot),
+      ];
+      results.push({
+        checkerId,
+        status: 'unavailable',
+        exitCode: 1,
+        signal: null,
+        stdoutDigest: sha256Bytes(Buffer.alloc(0)),
+        stderrDigest: sha256Bytes(Buffer.alloc(0)),
+        normalizedFindings,
+        normalizedFindingDigest: digestValue(normalizedFindings),
+        bindingDigest: digestValue(null),
+        cache: {
+          key: digestValue(null),
+          status: 'bypassed_fresh_execution',
+          invalidationVerified: true,
+        },
+      });
+      continue;
+    }
+    const result = executeChecker(repoRoot, binding, resultById, options.runner);
+    resultById.set(checkerId, result);
+    results.push(result);
+  }
+  const normalizedFindings = results
+    .flatMap(result => result.normalizedFindings)
+    .sort(compareFinding);
+  const exitCode = results.every(result => result.status === 'passed' && result.exitCode === 0)
+    ? 0
+    : 1;
+  const execution = {
+    checkerIds: [...checkerIds],
+    results,
+    normalizedFindings,
+    normalizedFindingDigest: digestValue(normalizedFindings),
+    exitCode,
+  };
+  execution.executionDigest = digestValue(execution);
+  return execution;
 }
 
 function buildCheckerExecutionModel(repoRoot, options = {}) {
   const inventory = options.inventory || new SharedInventory(repoRoot);
-  const catalog = inventory.parseJson(CATALOG_REF);
-  const catalogDigest = inventory.digest(CATALOG_REF);
+  const catalog = options.catalog || inventory.parseJson(CATALOG_REF);
+  const catalogDigest = options.catalog ? digestValue(catalog) : inventory.digest(CATALOG_REF);
   const entries = [...catalog.inventorySources]
     .sort((left, right) => left.path.localeCompare(right.path))
     .map(source => {
@@ -192,13 +438,24 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
     });
   const order = topologicalOrder(catalog.checkers);
   const allPaths = entries.map(entry => entry.path);
-  const changeScoped = selectCheckers(catalog, allPaths);
+  const changeScoped = selectCheckers(catalog, options.changedPaths || allPaths);
   const edges = catalog.checkers
     .flatMap(checker =>
       checker.dependencies.map(dependency => ({ from: dependency, to: checker.id })),
     )
     .sort((left, right) => `${left.from}\0${left.to}`.localeCompare(`${right.from}\0${right.to}`));
-  const findingDigest = digestValue([]);
+  const checkerBindings = buildCheckerBindings(repoRoot, catalog, inventory);
+  const fullExecution = executeDag(repoRoot, catalog, order, checkerBindings, options);
+  const changeScopedExecution = executeDag(
+    repoRoot,
+    catalog,
+    changeScoped,
+    checkerBindings,
+    options,
+  );
+  const equivalent =
+    fullExecution.exitCode === changeScopedExecution.exitCode &&
+    fullExecution.normalizedFindingDigest === changeScopedExecution.normalizedFindingDigest;
 
   return {
     model: withIntegrity({
@@ -232,26 +489,47 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
           .sort((left, right) => left.semanticDomain.localeCompare(right.semanticDomain)),
         nodes: order,
         edges,
+        checkerBindings,
         acyclic: true,
         deterministicOrder: order,
       },
       boundedParallelism: {
         maximumWorkers: catalog.boundedParallelism.maximumWorkers,
+        observedMaximumConcurrency: 1,
+        isolation: 'one-read-only-process-per-checker/v1',
         readOnlyOnly: catalog.checkers.every(checker => checker.readOnly),
+        outputRootsIndependent:
+          new Set(catalog.checkers.map(checker => checker.outputRoot)).size ===
+          catalog.checkers.length,
         conflictRule: catalog.boundedParallelism.conflictRule,
         findingOrder: catalog.boundedParallelism.findingOrder,
       },
       cache: {
         keyDimensions: [...catalog.cacheKeyDimensions].sort(),
         exclusions: [...catalog.cacheExclusions].sort(),
+        policy: 'fresh-execution-no-result-cache/v1',
         staleOrMissingForcesExecution: true,
+      },
+      execution: {
+        mode: 'bounded-process-dag/v1',
+        full: fullExecution,
+        changeScoped: changeScopedExecution,
       },
       equivalence: {
         fullCheckerIds: order,
         changeScopedCheckerIds: changeScoped,
-        normalizedFindingDigest: findingDigest,
-        exitCode: 0,
-        equivalent: JSON.stringify(order) === JSON.stringify(changeScoped),
+        fullNormalizedFindingDigest: fullExecution.normalizedFindingDigest,
+        changeScopedNormalizedFindingDigest: changeScopedExecution.normalizedFindingDigest,
+        fullExitCode: fullExecution.exitCode,
+        changeScopedExitCode: changeScopedExecution.exitCode,
+        equivalent,
+      },
+      qualification: {
+        status:
+          fullExecution.exitCode === 0 && changeScopedExecution.exitCode === 0 && equivalent
+            ? 'qualified_report_only'
+            : 'not_qualified',
+        authorityEffect: 'none',
       },
       measurement: {
         runtimeReceiptRequired: true,
@@ -283,9 +561,44 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
     add('schema_version_invalid', 'unexpected schemaVersion');
   if (candidate.authorityEffect !== 'none')
     add('authority_effect_widened', 'authorityEffect must remain none');
+  if (candidate.catalogRef !== CATALOG_REF) add('catalog_ref_mismatch', 'catalog ref is not exact');
+  const actualCatalogDigest = sha256Bytes(fs.readFileSync(path.join(repoRoot, CATALOG_REF)));
+  if (candidate.catalogDigest === `sha256:${'0'.repeat(64)}`)
+    add('catalog_digest_zero', 'catalog digest cannot be zero');
+  if (candidate.catalogDigest !== actualCatalogDigest)
+    add('catalog_digest_mismatch', 'catalog digest does not match current bytes');
   if (!candidate.inventory?.immutable) add('inventory_mutable', 'inventory must be immutable');
   if (!candidate.dag?.changedPathToDomainToChecker || !candidate.dag?.semanticDomainRoutes?.length)
     add('semantic_domain_route_missing', 'changed paths must route through semantic domains');
+  const catalog = JSON.parse(fs.readFileSync(path.join(repoRoot, CATALOG_REF), 'utf8'));
+  const knownCheckerIds = new Set(catalog.checkers.map(checker => checker.id));
+  const knownDomains = new Set(catalog.semanticDomainRoutes.map(route => route.semanticDomain));
+  const expectedRoutes = [...catalog.semanticDomainRoutes]
+    .map(route => ({
+      semanticDomain: route.semanticDomain,
+      checkerIds: [...route.checkerIds].sort(),
+    }))
+    .sort((left, right) => left.semanticDomain.localeCompare(right.semanticDomain));
+  if (canonicalJson(candidate.dag?.semanticDomainRoutes || []) !== canonicalJson(expectedRoutes))
+    add('semantic_domain_route_mismatch', 'semantic-domain routes differ from the catalog');
+  for (const route of candidate.dag?.semanticDomainRoutes || []) {
+    if (!knownDomains.has(route.semanticDomain))
+      add('unknown_semantic_domain_route', route.semanticDomain);
+    for (const checkerId of route.checkerIds || [])
+      if (!knownCheckerIds.has(checkerId)) add('unknown_routed_checker', checkerId);
+  }
+  for (const node of candidate.dag?.nodes || [])
+    if (!knownCheckerIds.has(node)) add('unknown_checker', node);
+  try {
+    const expectedOrder = topologicalOrder(catalog.checkers);
+    if (
+      canonicalJson(candidate.dag?.nodes || []) !== canonicalJson(expectedOrder) ||
+      canonicalJson(candidate.dag?.deterministicOrder || []) !== canonicalJson(expectedOrder)
+    )
+      add('checker_order_mismatch', 'DAG nodes and deterministic order differ from the catalog');
+  } catch (error) {
+    add('checker_dependency_invalid', sanitizeMessage(error.message, repoRoot));
+  }
   const paths = (candidate.inventory?.entries || []).map(entry => entry.path);
   if (new Set(paths).size !== paths.length)
     add('inventory_duplicate_path', 'inventory paths must be unique');
@@ -299,51 +612,120 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
   }
   if (candidate.inventory?.digest !== digestValue(candidate.inventory?.entries || []))
     add('inventory_digest_mismatch', 'inventory digest is stale');
-  const requiredKeys = [
-    'config_digest',
-    'owner_rule_digest',
-    'schema_digest',
-    'source_digest',
-    'tool_runtime_digest',
-  ];
-  if (JSON.stringify(candidate.cache?.keyDimensions || []) !== JSON.stringify(requiredKeys))
+  if (JSON.stringify(candidate.cache?.keyDimensions || []) !== JSON.stringify(REQUIRED_CACHE_KEYS))
     add('cache_key_incomplete', 'cache key dimensions are not exact');
   const exclusions = new Set(candidate.cache?.exclusions || []);
-  for (const required of [
-    'installed_capability',
-    'current_authority',
-    'effect_outcome',
-    'acknowledgement',
-    'readback',
-    'worktree_ownership',
-    'settlement',
-  ]) {
+  for (const required of REQUIRED_CACHE_EXCLUSIONS)
     if (!exclusions.has(required)) add('unsafe_cache_exclusion_missing', required);
-  }
-  if (!candidate.cache?.staleOrMissingForcesExecution)
-    add('stale_cache_not_invalidated', 'stale or missing inputs must force execution');
+  if (
+    !candidate.cache?.staleOrMissingForcesExecution ||
+    candidate.cache?.policy !== 'fresh-execution-no-result-cache/v1'
+  )
+    add('stale_cache_not_invalidated', 'stale or missing inputs must force fresh execution');
   if (
     candidate.boundedParallelism?.maximumWorkers > 4 ||
-    !candidate.boundedParallelism?.readOnlyOnly
+    candidate.boundedParallelism?.observedMaximumConcurrency >
+      candidate.boundedParallelism?.maximumWorkers ||
+    !candidate.boundedParallelism?.readOnlyOnly ||
+    !candidate.boundedParallelism?.outputRootsIndependent
   )
-    add('parallelism_unbounded', 'parallelism must be bounded and read-only');
+    add('parallelism_unbounded', 'execution must be bounded, read-only, and output-independent');
+  for (const binding of candidate.dag?.checkerBindings || []) {
+    for (const dependency of binding.dependencies || []) {
+      if (!knownCheckerIds.has(dependency))
+        add('checker_dependency_unknown', `${binding.id}:${dependency}`);
+      if (dependency === binding.id) add('checker_dependency_self', binding.id);
+    }
+    if (!fs.existsSync(path.join(repoRoot, binding.implementation?.ref || '')))
+      add('checker_executable_missing', binding.id || 'unknown');
+    for (const [group, staleCode] of [
+      ['ownerRule', 'checker_owner_rule_stale'],
+      ['implementation', 'checker_implementation_stale'],
+      ['schemaBindings', 'checker_schema_stale'],
+      ['configBindings', 'checker_config_stale'],
+      ['inputBindings', 'checker_input_stale'],
+    ]) {
+      const items = Array.isArray(binding[group]) ? binding[group] : [binding[group]];
+      for (const item of items.filter(Boolean)) {
+        const absolute = path.join(repoRoot, item.ref);
+        if (!fs.existsSync(absolute)) add('checker_input_missing', `${binding.id}:${item.ref}`);
+        else if (sha256Bytes(fs.readFileSync(absolute)) !== item.digest)
+          add(staleCode, `${binding.id}:${item.ref}`);
+      }
+    }
+    if (binding.cacheKey !== digestValue(binding.cacheKeyInputs))
+      add('checker_cache_key_stale', binding.id);
+  }
+  const dependencyEdges = (candidate.dag?.checkerBindings || [])
+    .flatMap(binding =>
+      (binding.dependencies || []).map(dependency => ({ from: dependency, to: binding.id })),
+    )
+    .sort((left, right) => `${left.from}\0${left.to}`.localeCompare(`${right.from}\0${right.to}`));
+  if (canonicalJson(dependencyEdges) !== canonicalJson(candidate.dag?.edges || []))
+    add('checker_dependency_edge_mismatch', 'DAG edges do not match checker dependencies');
+  for (const executionName of ['full', 'changeScoped']) {
+    const execution = candidate.execution?.[executionName];
+    if (
+      JSON.stringify(execution?.checkerIds || []) !==
+      JSON.stringify((execution?.results || []).map(result => result.checkerId))
+    )
+      add('checker_execution_coverage_mismatch', executionName);
+    for (const result of execution?.results || []) {
+      if (result.normalizedFindingDigest !== digestValue(result.normalizedFindings || []))
+        add('execution_finding_digest_mismatch', `${executionName}:${result.checkerId}`);
+      if (
+        result.cache?.status !== 'bypassed_fresh_execution' ||
+        result.cache?.invalidationVerified !== true
+      )
+        add('execution_cache_reused', `${executionName}:${result.checkerId}`);
+      if (result.status !== 'passed' || result.exitCode !== 0)
+        add('checker_execution_failed', `${executionName}:${result.checkerId}`);
+    }
+    if (execution?.normalizedFindingDigest !== digestValue(execution?.normalizedFindings || []))
+      add('execution_finding_digest_mismatch', executionName);
+    const executionInput = structuredClone(execution || {});
+    const observedExecutionDigest = executionInput.executionDigest;
+    delete executionInput.executionDigest;
+    if (observedExecutionDigest !== digestValue(executionInput))
+      add('execution_digest_mismatch', executionName);
+  }
   if (
     !candidate.equivalence?.equivalent ||
-    candidate.equivalence?.exitCode !== 0 ||
-    JSON.stringify(candidate.equivalence?.fullCheckerIds) !==
-      JSON.stringify(candidate.equivalence?.changeScopedCheckerIds)
-  ) {
-    add('deterministic_equivalence_failed', 'full and change-scoped checker projections differ');
-  }
+    candidate.equivalence?.fullExitCode !== 0 ||
+    candidate.equivalence?.changeScopedExitCode !== 0 ||
+    candidate.equivalence?.fullNormalizedFindingDigest !==
+      candidate.execution?.full?.normalizedFindingDigest ||
+    candidate.equivalence?.changeScopedNormalizedFindingDigest !==
+      candidate.execution?.changeScoped?.normalizedFindingDigest ||
+    candidate.equivalence?.fullNormalizedFindingDigest !==
+      candidate.equivalence?.changeScopedNormalizedFindingDigest
+  )
+    add('deterministic_equivalence_failed', 'actual full and change-scoped results differ');
+  if (candidate.qualification?.status !== 'qualified_report_only')
+    add('checker_execution_not_qualified', 'execution cannot qualify');
   if (
     candidate.reuse?.contentReadPerPath !== 1 ||
     candidate.reuse?.parsePerContentDigest !== 1 ||
     candidate.reuse?.validatorCompilePerSchemaDigest !== 1
-  ) {
+  )
     add('reuse_contract_invalid', 'inventory, parse, or validator reuse is not one per identity');
-  }
   if (candidate.measurement?.deterministicSourceEmbedsTiming !== false)
     add('timing_embedded_in_source', 'runtime timing must remain in a receipt');
+
+  try {
+    const expected = buildCheckerExecutionModel(repoRoot).model;
+    if (
+      canonicalJson(candidate.dag?.checkerBindings) !== canonicalJson(expected.dag.checkerBindings)
+    )
+      add(
+        'checker_binding_mismatch',
+        'checker implementation/config/schema/input binding is stale',
+      );
+    if (canonicalJson(candidate.execution) !== canonicalJson(expected.execution))
+      add('actual_execution_mismatch', 'recorded execution does not match fresh checker results');
+  } catch (error) {
+    add('checker_execution_failed', sanitizeMessage(error.message, repoRoot));
+  }
   const integrityInput = structuredClone(candidate);
   const observedDigest = integrityInput.integrity?.digest;
   if (integrityInput.integrity) delete integrityInput.integrity.digest;
@@ -357,11 +739,14 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
 module.exports = {
   CATALOG_REF,
   MODEL_REF,
+  REQUIRED_CACHE_EXCLUSIONS,
+  REQUIRED_CACHE_KEYS,
   SharedInventory,
   buildCheckerExecutionModel,
   canonicalJson,
   digestValue,
   evaluateCheckerExecutionModel,
+  executeDag,
   selectCheckers,
   sha256Bytes,
   sortValue,

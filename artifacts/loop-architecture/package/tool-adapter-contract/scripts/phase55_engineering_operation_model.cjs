@@ -40,19 +40,48 @@ function contentDigest(repoRoot, relativePath) {
   return sha256Bytes(fs.readFileSync(path.join(repoRoot, relativePath)));
 }
 
+function contentKind(relativePath) {
+  if (relativePath.endsWith('.schema.json')) return 'json_schema';
+  if (relativePath.endsWith('.json')) return 'json';
+  if (relativePath.endsWith('.md')) return 'markdown';
+  return 'text';
+}
+
+function portableEvidenceRef(ref) {
+  return (
+    typeof ref === 'string' &&
+    ref.length > 0 &&
+    !path.isAbsolute(ref) &&
+    !ref.split('/').includes('..') &&
+    !/(?:^|[/:])(term|ctx|task|run)_[a-z0-9_-]+|BEGIN |credential:|secret:/i.test(ref)
+  );
+}
+
+function evidenceBinding(source) {
+  return {
+    ref: source.ref,
+    expectedDigest: source.digest,
+    expectedSourceKind: source.sourceClass,
+    expectedContentKind: source.contentKind,
+  };
+}
+
 function stage(id, required, status, evidenceRefs = [], limitation = null) {
   return { id, required, status, evidenceRefs, limitation };
 }
 
-function stagesFor(providerFamily) {
-  const readiness =
-    '.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md';
-  const preflight =
-    '.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/shared-worktree-preflight.json';
+function stagesFor(providerFamily, sourcesByRef) {
+  const sourceCatalogEvidence = evidenceBinding(sourcesByRef.get(SOURCE_CATALOG_REF));
   if (providerFamily === 'git') {
     return STAGE_IDS.map(id => {
       if (['process_start', 'capability_negotiation', 'readback'].includes(id))
-        return stage(id, true, 'verified', [preflight]);
+        return stage(
+          id,
+          true,
+          'unavailable',
+          [],
+          'The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage.',
+        );
       return stage(
         id,
         false,
@@ -73,7 +102,13 @@ function stagesFor(providerFamily) {
           'instruction_acknowledgement',
         ].includes(id)
       ) {
-        return stage(id, true, 'verified', [readiness]);
+        return stage(
+          id,
+          true,
+          'unavailable',
+          [],
+          'The tracked candidate has no repository-resolvable run-local Orca receipt for this stage.',
+        );
       }
       return stage(
         id,
@@ -86,8 +121,16 @@ function stagesFor(providerFamily) {
   }
   if (providerFamily === 'validation') {
     return STAGE_IDS.map(id => {
-      if (['process_start', 'capability_negotiation'].includes(id))
-        return stage(id, true, 'verified', [SOURCE_CATALOG_REF]);
+      if (id === 'capability_negotiation')
+        return stage(id, true, 'verified', [sourceCatalogEvidence]);
+      if (id === 'process_start')
+        return stage(
+          id,
+          true,
+          'unavailable',
+          [],
+          'A tracked source catalog cannot prove a run-local validation process start.',
+        );
       if (['execution', 'output_delivery', 'readback'].includes(id))
         return stage(
           id,
@@ -131,20 +174,9 @@ function buildSources(repoRoot, catalog) {
     digest: contentDigest(repoRoot, source.path),
     role: source.role,
     sourceClass: 'repository',
+    contentKind: contentKind(source.path),
   }));
-  repository.push({
-    ref: CHECKER_MODEL_REF,
-    digest: contentDigest(repoRoot, CHECKER_MODEL_REF),
-    role: 'shared_checker_execution_model',
-    sourceClass: 'repository',
-  });
-  const external = catalog.externalEvidence.map(source => ({
-    ref: source.ref,
-    digest: source.digest,
-    role: source.role,
-    sourceClass: 'sanitized_external_evidence',
-  }));
-  return [...repository, ...external].sort((left, right) =>
+  return repository.sort((left, right) =>
     `${left.sourceClass}\0${left.ref}`.localeCompare(`${right.sourceClass}\0${right.ref}`),
   );
 }
@@ -161,18 +193,19 @@ function buildPhase60Packet(repoRoot, catalog, sources) {
     },
     contractBindings: sources.map(({ ref, digest, role }) => ({ ref, digest, role })),
     adapterDispositions: [
-      { adapterId: 'adapter:git-cli-local', disposition: 'qualified_with_limitations' },
+      { adapterId: 'adapter:git-cli-local', disposition: 'incomplete' },
       { adapterId: 'adapter:orca-orchestration-public-cli', disposition: 'incomplete' },
       { adapterId: 'adapter:local-validation-process', disposition: 'incomplete' },
       { adapterId: 'adapter:model-provider', disposition: 'unavailable' },
       { adapterId: 'adapter:github-provider', disposition: 'unavailable' },
     ],
-    supportedPaths: [
-      'local_git_observation',
-      'isolated_local_source_candidate',
-      'deterministic_contract_validation',
+    supportedPaths: ['isolated_local_source_candidate', 'deterministic_contract_validation'],
+    degradedPaths: [
+      'git_run_local_stage_evidence_unavailable',
+      'orca_process_session_capability_input_and_instruction_evidence_unavailable',
+      'orca_output_completion_closure_archive_release',
+      'validation_receipt_pending',
     ],
-    degradedPaths: ['orca_output_completion_closure_archive_release', 'validation_receipt_pending'],
     unavailablePaths: ['model_provider_runtime_parity', 'github_provider_readback_and_delivery'],
     rollback: {
       ownerRef: 'owner:phase-55-local-candidate-delivery',
@@ -211,6 +244,7 @@ function buildPhase60Packet(repoRoot, catalog, sources) {
 function buildCandidate(repoRoot) {
   const catalog = readJson(repoRoot, SOURCE_CATALOG_REF);
   const sources = buildSources(repoRoot, catalog);
+  const sourcesByRef = new Map(sources.map(source => [source.ref, source]));
   const phase60 = buildPhase60Packet(repoRoot, catalog, sources);
   const checkerModelDigest = contentDigest(repoRoot, CHECKER_MODEL_REF);
   const owner = 'artifacts/loop-architecture/core/tool-integration-governance.md';
@@ -286,8 +320,8 @@ function buildCandidate(repoRoot) {
       targetPolicy:
         'exact repository, branch, base commit and HEAD; no inference from remote name or Orca lineage',
       fallback: 'fail_closed',
-      decision: 'qualified_with_limitations',
-      stages: stagesFor('git'),
+      decision: 'incomplete',
+      stages: stagesFor('git', sourcesByRef),
       authorityEffect: 'none',
     },
     {
@@ -309,7 +343,7 @@ function buildCandidate(repoRoot) {
         'exact Phase 55 task-root, branch, HEAD, Task acknowledgement and assignment revision; no ambiguous current or active selector',
       fallback: 'fail_closed',
       decision: 'incomplete',
-      stages: stagesFor('orca'),
+      stages: stagesFor('orca', sourcesByRef),
       authorityEffect: 'none',
     },
     {
@@ -326,7 +360,7 @@ function buildCandidate(repoRoot) {
       targetPolicy: 'exact source and schema digests from one immutable repository-local inventory',
       fallback: 'report_only',
       decision: 'incomplete',
-      stages: stagesFor('validation'),
+      stages: stagesFor('validation', sourcesByRef),
       authorityEffect: 'none',
     },
     {
@@ -341,7 +375,7 @@ function buildCandidate(repoRoot) {
         'exact provider model and instruction contract receipt required before any runtime parity claim',
       fallback: 'report_only',
       decision: 'unavailable',
-      stages: stagesFor('model'),
+      stages: stagesFor('model', sourcesByRef),
       authorityEffect: 'none',
     },
     {
@@ -356,7 +390,7 @@ function buildCandidate(repoRoot) {
         'exact repository, head, base and provider reread required; external delivery is prohibited in Phase 55',
       fallback: 'typed_no_op',
       decision: 'unavailable',
-      stages: stagesFor('github'),
+      stages: stagesFor('github', sourcesByRef),
       authorityEffect: 'none',
     },
   ];
@@ -576,13 +610,7 @@ function buildCandidate(repoRoot) {
       ['declared', 'verified', [CANDIDATE_REF]],
       ['delivered', 'verified', [PHASE60_REF]],
       ['structurally_checked', 'verified', [CHECKER_MODEL_REF]],
-      [
-        'runtime_observed',
-        'verified',
-        [
-          '.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-55/external-tool-surface-readiness.md',
-        ],
-      ],
+      ['runtime_observed', 'unavailable', []],
       ['effect_enforced', 'unavailable', []],
       ['outcome_accepted', 'unavailable', []],
     ].map(([level, status, evidenceRefs]) => ({
@@ -681,6 +709,27 @@ function evaluatePhase60Packet(packet, repoRoot) {
 function evaluateCandidate(candidate, repoRoot) {
   const findings = [];
   const add = (code, message) => findings.push({ code, message });
+  const sourceCatalog = readJson(repoRoot, SOURCE_CATALOG_REF);
+  const admittedSources = new Map([
+    ...sourceCatalog.repositorySources.map(source => [
+      source.path,
+      {
+        role: source.role,
+        sourceClass: 'repository',
+        contentKind: contentKind(source.path),
+        digest: contentDigest(repoRoot, source.path),
+      },
+    ]),
+    ...sourceCatalog.externalEvidence.map(source => [
+      source.ref,
+      {
+        role: source.role,
+        sourceClass: 'run_local',
+        contentKind: contentKind(source.ref),
+        digest: source.digest,
+      },
+    ]),
+  ]);
   const forbidden =
     /(^\/|term_[a-z0-9]|ctx_[a-z0-9]|task_[a-z0-9]|run_[a-z0-9]|BEGIN |credential:|secret:)/i;
   if (candidate.schemaVersion !== 'engineering-operation-binding/v1')
@@ -698,7 +747,24 @@ function evaluateCandidate(candidate, repoRoot) {
     return new Set(values);
   };
   const sourceRefs = unique(candidate.sources, 'ref', 'source_ref_duplicate');
+  const candidateSources = new Map((candidate.sources || []).map(source => [source.ref, source]));
   for (const source of candidate.sources || []) {
+    if (!portableEvidenceRef(source.ref)) {
+      add('source_ref_nonportable', String(source.ref));
+      continue;
+    }
+    const admitted = admittedSources.get(source.ref);
+    if (!admitted) {
+      add('source_not_admitted', source.ref);
+      continue;
+    }
+    if (
+      source.role !== admitted.role ||
+      source.sourceClass !== admitted.sourceClass ||
+      source.contentKind !== admitted.contentKind
+    )
+      add('source_kind_mismatch', source.ref);
+    if (source.digest !== admitted.digest) add('source_catalog_digest_mismatch', source.ref);
     if (source.sourceClass === 'repository') {
       const absolute = path.join(repoRoot, source.ref);
       if (!fs.existsSync(absolute)) add('source_missing', source.ref);
@@ -717,6 +783,48 @@ function evaluateCandidate(candidate, repoRoot) {
       if (!portIds.has(portId)) add('adapter_port_unresolved', `${adapter.id}:${portId}`);
     if (JSON.stringify((adapter.stages || []).map(item => item.id)) !== expectedStages)
       add('adapter_stage_inventory_mismatch', adapter.id);
+    for (const item of adapter.stages || []) {
+      const evidenceRefs = Array.isArray(item.evidenceRefs) ? item.evidenceRefs : [];
+      const stageIdentity = `${adapter.id}:${item.id}`;
+      if (item.required && item.status === 'not_applicable')
+        add('required_stage_not_applicable', stageIdentity);
+      if (item.status === 'verified' && evidenceRefs.length === 0)
+        add('stage_verified_evidence_empty', stageIdentity);
+      if (['failed', 'unknown', 'unavailable'].includes(item.status) && !item.limitation)
+        add('stage_status_limitation_missing', stageIdentity);
+      for (const binding of evidenceRefs) {
+        if (!binding || typeof binding !== 'object' || !portableEvidenceRef(binding.ref)) {
+          add('stage_evidence_nonportable', stageIdentity);
+          continue;
+        }
+        const source = candidateSources.get(binding.ref);
+        if (!source) {
+          add('stage_evidence_missing', `${stageIdentity}:${binding.ref}`);
+          continue;
+        }
+        if (
+          binding.expectedSourceKind !== source.sourceClass ||
+          binding.expectedContentKind !== source.contentKind
+        )
+          add('stage_evidence_kind_mismatch', `${stageIdentity}:${binding.ref}`);
+        if (
+          binding.expectedDigest === `sha256:${'0'.repeat(64)}` ||
+          binding.expectedDigest !== source.digest
+        )
+          add('stage_evidence_digest_mismatch', `${stageIdentity}:${binding.ref}`);
+        const admitted = admittedSources.get(binding.ref);
+        if (!admitted) add('stage_evidence_not_admitted', `${stageIdentity}:${binding.ref}`);
+        else if (
+          admitted.sourceClass !== binding.expectedSourceKind ||
+          admitted.contentKind !== binding.expectedContentKind
+        )
+          add('stage_evidence_catalog_kind_mismatch', `${stageIdentity}:${binding.ref}`);
+        else if (admitted.digest !== binding.expectedDigest)
+          add('stage_evidence_stale', `${stageIdentity}:${binding.ref}`);
+        if (item.status === 'verified' && source.sourceClass !== 'repository')
+          add('stage_evidence_unavailable', `${stageIdentity}:${binding.ref}`);
+      }
+    }
     const required = (adapter.stages || []).filter(item => item.required);
     const allVerified = required.every(item => item.status === 'verified');
     const failedReadback = required.some(

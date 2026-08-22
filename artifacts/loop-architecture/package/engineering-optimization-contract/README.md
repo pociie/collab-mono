@@ -17,6 +17,7 @@ engineering-optimization-contract/
   vocabularies/artifact-governance-baseline-source.json
   fixtures/personalization-calibration-fixtures.json
   fixtures/artifact-governance-finding-delta-fixtures.json
+  fixtures/checker-execution-model-fixtures.json
   schemas/engineering-optimization.schema.json
   schemas/artifact-governance-baseline.schema.json
   schemas/checker-execution-model.schema.json
@@ -269,14 +270,20 @@ after their own operation contract is applied.
 reusing one immutable source inventory, one content parse per digest, one
 validator compilation per schema digest, and one canonical hash utility across
 independent governance checks. Its catalog maps changed paths to semantic
-domains and then to an acyclic checker DAG. The executor applies bounded
-parallelism only to read-only nodes with disjoint output roots, sorts normalized
-findings deterministically, and equality-checks full and change-scoped results.
+domains and then to an acyclic checker DAG. The executor launches every selected
+checker as a bounded, isolated read-only process, derives status, exit code and
+normalized findings from the actual result, sorts findings deterministically,
+and equality-checks separately executed full and change-scoped results. A
+catalog projection, empty invented finding set, or forged exit code is never an
+execution receipt.
 
 Cache keys bind tool/runtime, schema, source, config and owner-rule digests.
 Installed capability, current authority, effect outcome, acknowledgement,
 readback, worktree ownership and settlement are explicit exclusions and force
-fresh owner observation. A runtime measurement receipt records cold and warm
+fresh owner observation. Checker bindings retain exact implementation, owner,
+schema, configuration and input digests; a zero/stale catalog digest, unknown
+route or checker, missing executable, stale input/cache key, subprocess failure,
+or full/change result mismatch keeps qualification closed. A runtime measurement receipt records cold and warm
 wall/CPU/RSS plus parse/hash/validator counts outside the deterministic source
 candidate. Ajv standalone generation remains an optional evaluation and is
 reported unavailable when no direct project-owned Ajv runtime surface exists;

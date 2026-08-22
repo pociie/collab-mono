@@ -12,7 +12,9 @@
     "dag",
     "boundedParallelism",
     "cache",
+    "execution",
     "equivalence",
+    "qualification",
     "measurement",
     "authorityEffect",
     "integrity"
@@ -31,22 +33,7 @@
         "entries": {
           "type": "array",
           "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["path", "contentDigest", "bytes", "semanticDomains", "checkerIds"],
-            "properties": {
-              "path": { "type": "string", "pattern": "^artifacts/" },
-              "contentDigest": { "$ref": "#/$defs/digest" },
-              "bytes": { "type": "integer", "minimum": 1 },
-              "semanticDomains": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-              "checkerIds": {
-                "type": "array",
-                "minItems": 1,
-                "items": { "type": "string", "pattern": "^checker:" }
-              }
-            }
-          }
+          "items": { "$ref": "#/$defs/inventoryEntry" }
         },
         "digest": { "$ref": "#/$defs/digest" }
       }
@@ -85,6 +72,7 @@
         "semanticDomainRoutes",
         "nodes",
         "edges",
+        "checkerBindings",
         "acyclic",
         "deterministicOrder"
       ],
@@ -93,49 +81,68 @@
         "semanticDomainRoutes": {
           "type": "array",
           "minItems": 4,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["semanticDomain", "checkerIds"],
-            "properties": {
-              "semanticDomain": { "type": "string" },
-              "checkerIds": {
-                "type": "array",
-                "minItems": 1,
-                "items": { "type": "string", "pattern": "^checker:" }
-              }
-            }
-          }
+          "items": { "$ref": "#/$defs/route" }
         },
         "nodes": {
           "type": "array",
-          "minItems": 4,
+          "minItems": 2,
           "items": { "type": "string", "pattern": "^checker:" }
         },
         "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+        "checkerBindings": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/checkerBinding" }
+        },
         "acyclic": { "const": true },
-        "deterministicOrder": { "type": "array", "minItems": 4, "items": { "type": "string" } }
+        "deterministicOrder": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "pattern": "^checker:" }
+        }
       }
     },
     "boundedParallelism": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["maximumWorkers", "readOnlyOnly", "conflictRule", "findingOrder"],
+      "required": [
+        "maximumWorkers",
+        "observedMaximumConcurrency",
+        "isolation",
+        "readOnlyOnly",
+        "outputRootsIndependent",
+        "conflictRule",
+        "findingOrder"
+      ],
       "properties": {
         "maximumWorkers": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "observedMaximumConcurrency": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "isolation": { "const": "one-read-only-process-per-checker/v1" },
         "readOnlyOnly": { "const": true },
-        "conflictRule": { "type": "string" },
-        "findingOrder": { "type": "string" }
+        "outputRootsIndependent": { "const": true },
+        "conflictRule": { "type": "string", "minLength": 1 },
+        "findingOrder": { "const": "checker-id-code-path-message/v1" }
       }
     },
     "cache": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["keyDimensions", "exclusions", "staleOrMissingForcesExecution"],
+      "required": ["keyDimensions", "exclusions", "policy", "staleOrMissingForcesExecution"],
       "properties": {
         "keyDimensions": { "type": "array", "minItems": 5, "items": { "type": "string" } },
         "exclusions": { "type": "array", "minItems": 7, "items": { "type": "string" } },
+        "policy": { "const": "fresh-execution-no-result-cache/v1" },
         "staleOrMissingForcesExecution": { "const": true }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "full", "changeScoped"],
+      "properties": {
+        "mode": { "const": "bounded-process-dag/v1" },
+        "full": { "$ref": "#/$defs/execution" },
+        "changeScoped": { "$ref": "#/$defs/execution" }
       }
     },
     "equivalence": {
@@ -144,16 +151,37 @@
       "required": [
         "fullCheckerIds",
         "changeScopedCheckerIds",
-        "normalizedFindingDigest",
-        "exitCode",
+        "fullNormalizedFindingDigest",
+        "changeScopedNormalizedFindingDigest",
+        "fullExitCode",
+        "changeScopedExitCode",
         "equivalent"
       ],
       "properties": {
-        "fullCheckerIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "changeScopedCheckerIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-        "normalizedFindingDigest": { "$ref": "#/$defs/digest" },
-        "exitCode": { "const": 0 },
+        "fullCheckerIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^checker:" }
+        },
+        "changeScopedCheckerIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^checker:" }
+        },
+        "fullNormalizedFindingDigest": { "$ref": "#/$defs/digest" },
+        "changeScopedNormalizedFindingDigest": { "$ref": "#/$defs/digest" },
+        "fullExitCode": { "const": 0 },
+        "changeScopedExitCode": { "const": 0 },
         "equivalent": { "const": true }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "authorityEffect"],
+      "properties": {
+        "status": { "const": "qualified_report_only" },
+        "authorityEffect": { "const": "none" }
       }
     },
     "measurement": {
@@ -182,11 +210,209 @@
   },
   "$defs": {
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "fileBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^artifacts/" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "inventoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "contentDigest", "bytes", "semanticDomains", "checkerIds"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^artifacts/" },
+        "contentDigest": { "$ref": "#/$defs/digest" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "semanticDomains": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "checkerIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^checker:" }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticDomain", "checkerIds"],
+      "properties": {
+        "semanticDomain": { "type": "string", "minLength": 1 },
+        "checkerIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^checker:" }
+        }
+      }
+    },
     "edge": {
       "type": "object",
       "additionalProperties": false,
       "required": ["from", "to"],
-      "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+      "properties": {
+        "from": { "type": "string", "pattern": "^checker:" },
+        "to": { "type": "string", "pattern": "^checker:" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "status", "versionDigest"],
+      "properties": {
+        "runtime": { "enum": ["node", "python3"] },
+        "status": { "const": "verified" },
+        "versionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "cacheKeyInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_runtime_digest",
+        "schema_digest",
+        "source_digest",
+        "config_digest",
+        "owner_rule_digest"
+      ],
+      "properties": {
+        "tool_runtime_digest": { "$ref": "#/$defs/digest" },
+        "schema_digest": { "$ref": "#/$defs/digest" },
+        "source_digest": { "$ref": "#/$defs/digest" },
+        "config_digest": { "$ref": "#/$defs/digest" },
+        "owner_rule_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "checkerBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ownerRule",
+        "implementation",
+        "runtime",
+        "arguments",
+        "schemaBindings",
+        "configBindings",
+        "inputBindings",
+        "dependencies",
+        "outputRoot",
+        "readOnly",
+        "cacheKeyInputs",
+        "cacheKey"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^checker:" },
+        "ownerRule": { "$ref": "#/$defs/fileBinding" },
+        "implementation": { "$ref": "#/$defs/fileBinding" },
+        "runtime": { "$ref": "#/$defs/runtime" },
+        "arguments": { "type": "array", "items": { "type": "string" } },
+        "schemaBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fileBinding" }
+        },
+        "configBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fileBinding" }
+        },
+        "inputBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fileBinding" }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^checker:" }
+        },
+        "outputRoot": { "type": "string", "pattern": "^stdout:" },
+        "readOnly": { "const": true },
+        "cacheKeyInputs": { "$ref": "#/$defs/cacheKeyInputs" },
+        "cacheKey": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkerId", "code", "path", "message"],
+      "properties": {
+        "checkerId": { "type": "string", "pattern": "^checker:" },
+        "code": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "executionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkerId",
+        "status",
+        "exitCode",
+        "signal",
+        "stdoutDigest",
+        "stderrDigest",
+        "normalizedFindings",
+        "normalizedFindingDigest",
+        "bindingDigest",
+        "cache"
+      ],
+      "properties": {
+        "checkerId": { "type": "string", "pattern": "^checker:" },
+        "status": { "const": "passed" },
+        "exitCode": { "const": 0 },
+        "signal": { "type": "null" },
+        "stdoutDigest": { "$ref": "#/$defs/digest" },
+        "stderrDigest": { "$ref": "#/$defs/digest" },
+        "normalizedFindings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "normalizedFindingDigest": { "$ref": "#/$defs/digest" },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "cache": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "status", "invalidationVerified"],
+          "properties": {
+            "key": { "$ref": "#/$defs/digest" },
+            "status": { "const": "bypassed_fresh_execution" },
+            "invalidationVerified": { "const": true }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkerIds",
+        "results",
+        "normalizedFindings",
+        "normalizedFindingDigest",
+        "exitCode",
+        "executionDigest"
+      ],
+      "properties": {
+        "checkerIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^checker:" }
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/executionResult" }
+        },
+        "normalizedFindings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "normalizedFindingDigest": { "$ref": "#/$defs/digest" },
+        "exitCode": { "const": 0 },
+        "executionDigest": { "$ref": "#/$defs/digest" }
+      }
     },
     "integrity": {
       "type": "object",
