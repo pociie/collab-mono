@@ -3,12 +3,12 @@
 ## 현재 상태
 
 - record kind: `work-context-and-causal-analysis-solution/v1`
-- status: `planning-baseline; implementation-not-selected`
-- observed at: `2026-08-21` (`snapshot`)
+- status: `phase-40-report-only-candidate`
+- observed at: `2026-08-22` (`snapshot`)
 - problem ref: [problem.md](problem.md)
 - plan ref:
   [Loop Architecture Artifact-Governance Refactor Roadmap](../../plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md)
-- selected phase: `none`
+- selected phase: `phase-40-knowledge-context-and-prompt-contract-binding`, revision `2`
 - runtime adoption: `not-proven`
 - authority effect: `none`
 
@@ -202,6 +202,51 @@ adapter가 없거나 검증되지 않았으면 contract conformance는 `runtime-
 - 해당 계약의 acceptance와 runtime activation은 이 roadmap의 완료나 Phase 60
   handoff에서 자동으로 발생하지 않는다.
 
+## Phase 40 Knowledge Context 채택 후보
+
+선택된 Phase 40 revision 2는 기존 Knowledge Context와 Prompt Contract v1을
+재실행하거나 변경하지 않고 additive `knowledge-context-adoption/v1` 후보로
+소비한다. writer, independent validator, integration owner profile은 purpose,
+effective/coordinator mode, risk/effect, role, stage, surface와 정확한 domain/rule/
+contract closure를 결합한다. writer context만 bounded available이며 validator와
+integration 결과는 각각 독립 검증 및 coordinator 소유 판단 전까지 typed
+`unavailable`이다.
+
+후보는 Phase 20의 42개 material finding을 `2/32/8` disposition 그대로 선택,
+compression, full delivery, delta reconstruction에 보존한다. cross-domain
+provided/consumed contract와 translation owner가 미확정인 곳은 참조와 reason을
+가진 `unavailable`로 유지한다. causal projection은 fact/hypothesis/narrative ref와
+required join을 분리하며, 누락된 operation-contract 및 runtime-application join을
+발명하지 않는다. `causationId`와 review recommendation은 authority나 충분한
+causal proof가 아니다.
+
+명령 계층은 framework → repository → owner → task → role/stage →
+tool/output/evaluation → runtime narrowing 순서다. tool output은 untrusted data이고
+후행 계층은 authority를 넓힐 수 없다. selection/delivery receipt만 report-only로
+기록하며 materialization/application은 runtime adoption 미입증으로 unavailable,
+reassessment는 invalidation 시 required다. 현재 authority, capability,
+worktree/HEAD/tree, admission, lifecycle truth는 cache 대상이 아니다.
+
+Node `v22.23.1`의 7-sample local measurement에서 cold source는 12 files,
+2,262,485 bytes, 약 565,622 tokens, 3 hops였고 full context는 30,916 bytes였다.
+warm static cache는 source 재읽기 0건, delta 4,440 bytes, 약 1,110 tokens, 2
+hops였다. median parse/hash/validation/assembly는 각각 2,896.084/735.625/
+8,095.334/6,815.959 µs, cold miss assembly와 warm hit materialization은
+7,375.041/285.042 µs였다. 이 수치는 runtime SLA가 아닌 로컬 후보 측정이며,
+full/delta 12-case task success와 semantic/authority/privacy/stop loss 0을 함께
+요구한다.
+
+Prompt Contract v1은 exact schema digest로 read-only 소비되었고 method ownership,
+prompt body, transcript, private reasoning, secret, credential, runtime handle,
+reasoning-evidence payload 또는 runtime-adoption 주장은 추가되지 않았다. 두 legacy
+root는 current context에서 직접 읽지 않고 accepted Phase 20 relocation protocol을
+통해서만 해석하며, 해결되지 않은 relocation은 추측 대신 typed unavailable이다.
+
+이 후보의 구조·semantic check는 통과했지만 independent validation, acceptance,
+integration, runtime materialization/application, successor selection은 이 writer가
+소유하지 않는다. 따라서 이 기록은 candidate evidence일 뿐 phase transition이나
+effect authority가 아니다.
+
 ## 문제-계획 추적
 
 | 문제         | 주 책임 phase     | 계획된 결과                                                     | 현재 상태          |
@@ -212,7 +257,7 @@ adapter가 없거나 검증되지 않았으면 contract conformance는 `runtime-
 | `P-WCCA-004` | Phase 10/30       | canonical topic narrative ledger 계약과 중복 방지               | planned            |
 | `P-WCCA-005` | Phase 60          | per-provider ledger/adaptor parity와 typed unavailable          | planned            |
 | `P-WCCA-006` | Phase 00/50       | legacy inventory, reconstruction status, non-retrofit migration | planned            |
-| `P-WCCA-007` | Phase 40/70       | activation-off/privacy 경계와 별도 activation gate 유지         | planned            |
+| `P-WCCA-007` | Phase 40/70       | activation-off/privacy 경계와 별도 activation gate 유지         | phase-40 candidate |
 | `P-WCCA-008` | Phase 00/60/70    | required join baseline, coverage, root-cause unavailable 검증   | planned            |
 | `P-WCCA-009` | Phase 00/30/50/70 | 두 legacy root의 inventory, 무손실 이관, 삭제와 재생성 방지     | planned-retirement |
 | `P-WCCA-010` | Phase 00/10/30/70 | purpose/owner/state-class 기반 새 파일 admission과 checker      | planned            |
@@ -234,10 +279,11 @@ adapter가 없거나 검증되지 않았으면 contract conformance는 `runtime-
 
 ## 변경 이력
 
-| 날짜       | 변경                                                                                                | 검증 상태               |
-| ---------- | --------------------------------------------------------------------------------------------------- | ----------------------- |
-| 2026-08-21 | 통합 문제/해결 보고서, 책임 지도, lineage/causal claim 분리, legacy·runtime·reasoning 경계를 작성   | documentation candidate |
-| 2026-08-21 | evidence/review root 폐기 목표, canonical destination, no-new-write와 새 파일 admission 요구를 추가 | documentation candidate |
+| 날짜       | 변경                                                                                                             | 검증 상태               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| 2026-08-21 | 통합 문제/해결 보고서, 책임 지도, lineage/causal claim 분리, legacy·runtime·reasoning 경계를 작성                | documentation candidate |
+| 2026-08-21 | evidence/review root 폐기 목표, canonical destination, no-new-write와 새 파일 admission 요구를 추가              | documentation candidate |
+| 2026-08-22 | Phase 40 additive Knowledge Projection/Execution Context/assessment 후보, 12-case corpus와 cold/warm 측정을 기록 | report-only candidate   |
 
 ## 잔여 위험과 중지 조건
 

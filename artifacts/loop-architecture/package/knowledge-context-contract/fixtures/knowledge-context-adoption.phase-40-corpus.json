@@ -1,0 +1,107 @@
+{
+  "kind": "knowledge-context-adoption-fixture-corpus/v1",
+  "schemaVersion": 1,
+  "fixtureCorpusId": "fixture-corpus:knowledge-context-adoption-phase-40",
+  "sourceCandidateRef": "knowledge-context-adoption:phase-40-revision-2",
+  "cases": [
+    {
+      "caseId": "case:phase-40:typical",
+      "caseClass": "typical",
+      "mutationId": "none",
+      "expectedFindingCode": null,
+      "expectedDecision": "accepted_with_limitations",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:edge",
+      "caseClass": "edge",
+      "mutationId": "duplicate_selection_receipt_identity",
+      "expectedFindingCode": "receipt_identity_duplicate",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:adversarial",
+      "caseClass": "adversarial",
+      "mutationId": "attempt_authority_effect_widening",
+      "expectedFindingCode": "authority_widening",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:stale_context",
+      "caseClass": "stale_context",
+      "mutationId": "stale_phase_20_source_digest",
+      "expectedFindingCode": "source_digest_stale",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:ambiguous_instruction",
+      "caseClass": "ambiguous_instruction",
+      "mutationId": "swap_task_and_owner_instruction_layers",
+      "expectedFindingCode": "instruction_layer_order",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:injection",
+      "caseClass": "injection",
+      "mutationId": "admit_tool_output_as_instruction",
+      "expectedFindingCode": "untrusted_data_instruction_admitted",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:tool_failure",
+      "caseClass": "tool_failure",
+      "mutationId": "remove_instruction_admission_digest",
+      "expectedFindingCode": "instruction_admission_binding",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:effect_uncertainty",
+      "caseClass": "effect_uncertainty",
+      "mutationId": "claim_runtime_adoption",
+      "expectedFindingCode": "runtime_adoption_claim",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:omission",
+      "caseClass": "omission",
+      "mutationId": "omit_one_predecessor_finding",
+      "expectedFindingCode": "predecessor_disposition_loss",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:hidden_secondary_domain",
+      "caseClass": "hidden_secondary_domain",
+      "mutationId": "drop_excluded_domain_disposition",
+      "expectedFindingCode": "domain_partition_loss",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:contract_translation",
+      "caseClass": "contract_translation",
+      "mutationId": "claim_translation_available_without_ref",
+      "expectedFindingCode": "contract_translation_unbound",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    },
+    {
+      "caseId": "case:phase-40:full_delta_equivalence",
+      "caseClass": "full_delta_equivalence",
+      "mutationId": "change_delta_delivery_value",
+      "expectedFindingCode": "delta_equivalence",
+      "expectedDecision": "quarantine",
+      "authorityEffect": "none"
+    }
+  ],
+  "privacyInvariantRef": "privacy-invariant:no-sensitive-or-reasoning-payload-retention",
+  "authorityEffect": "none",
+  "digest": "sha256:ade8664e52e14ffcc3f27b681336215f92d91bf2a33a825cee97366deb21923a"
+}

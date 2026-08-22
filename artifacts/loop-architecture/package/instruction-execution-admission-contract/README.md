@@ -23,6 +23,15 @@ Both remain `report_only`, have
 validity and operational verification are independent. A structurally valid
 packet may still be `require_context`, `not_admitted`, or `legacy_unverified`.
 
+Phase 40 adds an optional, backward-compatible `contextAdoption` consumer
+binding to both packet versions. When present, it digest-binds the selected
+projection, full and delta contexts, profile, and five distinct receipt
+identities; preserves the exact framework-to-runtime instruction-layer order;
+defaults tool output to untrusted data; forbids later-layer authority widening
+and caching of current authority, capability, worktree, admission, or lifecycle
+truth; and explicitly declines runtime-adoption effect. Its absence preserves
+all existing v1 and v2 packet behavior.
+
 ## Layout
 
 ```text

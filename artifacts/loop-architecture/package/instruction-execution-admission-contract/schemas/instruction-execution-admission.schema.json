@@ -51,6 +51,69 @@
         "contentDigest": { "$ref": "#/$defs/digest" }
       }
     },
+    "contextAdoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateRef",
+        "candidateDigest",
+        "projectionRef",
+        "projectionDigest",
+        "executionContextRef",
+        "executionContextDigest",
+        "deltaContextRef",
+        "deltaContextDigest",
+        "profileRef",
+        "selectionReceiptRef",
+        "deliveryReceiptRef",
+        "materializationReceiptRef",
+        "applicationReceiptRef",
+        "reassessmentReceiptRef",
+        "instructionLayerOrder",
+        "untrustedDataDefault",
+        "laterLayersMayWidenAuthority",
+        "currentTruthCached",
+        "runtimeAdoptionClaimed",
+        "authorityEffect"
+      ],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" },
+        "executionContextRef": { "$ref": "#/$defs/ref" },
+        "executionContextDigest": { "$ref": "#/$defs/digest" },
+        "deltaContextRef": { "$ref": "#/$defs/ref" },
+        "deltaContextDigest": { "$ref": "#/$defs/digest" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "selectionReceiptRef": { "$ref": "#/$defs/ref" },
+        "deliveryReceiptRef": { "$ref": "#/$defs/ref" },
+        "materializationReceiptRef": { "$ref": "#/$defs/ref" },
+        "applicationReceiptRef": { "$ref": "#/$defs/ref" },
+        "reassessmentReceiptRef": { "$ref": "#/$defs/ref" },
+        "instructionLayerOrder": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "platform_framework_authority",
+              "repository_routing_and_safety",
+              "canonical_owner_rules",
+              "task_objective",
+              "role_stage_projection",
+              "tool_output_evaluation",
+              "runtime_narrowing"
+            ]
+          }
+        },
+        "untrustedDataDefault": { "const": true },
+        "laterLayersMayWidenAuthority": { "const": false },
+        "currentTruthCached": { "const": false },
+        "runtimeAdoptionClaimed": { "const": false },
+        "authorityEffect": { "const": "none" }
+      }
+    },
     "mode": {
       "enum": [
         "communication",

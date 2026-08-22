@@ -425,6 +425,66 @@ Observed on `2026-08-21`:
 The duplicate-key finding demonstrates that this snapshot proves only the
 current checks' declared scope.
 
+## Phase 40 Candidate Snapshot
+
+Observed on `2026-08-22`, the additive Phase 40 revision 2 candidate binds 14
+accepted domain identities, 112 accepted material-rule identities, and all 42
+Phase 20 material findings. The finding dispositions remain exactly two
+accepted predecessor deferments, 32 missing context-map contracts, and eight
+same-domain rule decisions pending. The writer profile selects 13 domains and
+101 bound rules; the validator selects all 14 domains and 110 bound rules while
+the two Phase 10 primary-domain-pending rules remain typed unavailable; the
+integration profile selects six domains and 52 rules. Excluded domains and
+rules remain explicit rather than disappearing under token pressure.
+
+The candidate record digest is
+`sha256:88d5020f2f369166fbba3accc6fe75e5333aad8a9f3f7cf5e1eca6699753b8cf`;
+its Projection, full-context, delta, and assessment digests are respectively
+`sha256:b6d0c0d9d3655db79d03185a273b01feae8b1cde312694370d99f4be6de0af41`,
+`sha256:fca7f63ce4113781d6a86ca0295e278312769ca23494de4fbfb9672d15f3b991`,
+`sha256:84388e6614b028573a1bc855b123efd61e7f1c405a89093813b53e04f8eaf540`,
+and `sha256:937d9faf76f8d1f77dc3ed2989fab8297bf5731f6e3d74e92491c8ae732fdb26`.
+The measurement record digest is
+`sha256:d7bf6add8d2f31fede7c59bbc47adc5c7bf6a32e44379719d475dbe7a2f9ecb7`.
+
+The deterministic corpus covers typical, edge, adversarial, stale context,
+ambiguous instruction, injection, tool failure, effect uncertainty, omission,
+hidden secondary domain, contract translation, and full-vs-delta equivalence.
+All expected findings match. Materialization, application, independent
+validation, acceptance, integration, and current runtime-private truth remain
+typed unavailable or separately owned; this writer assessment has no authority
+effect and cannot accept its own candidate.
+
+### Phase 40 validation and inherited baseline findings
+
+Node `v22.23.1` checks passed for generated-source parity, adoption schema and
+semantic validation, five adoption-model tests, measurement validation, the
+assessment checker and two assessment tests, and the targeted optional
+instruction-admission consumer-binding test. Existing suites also passed for
+Knowledge Context (52 tests), Knowledge Context Assessment (15), Knowledge
+Consumption (14), Prompt Contract (11 plus the exact example), and the Phase 30
+documentation catalog (19 plus generated-catalog validation). Touched-file
+Prettier, strict Loop Architecture, strict Loop links, AI execution-contract,
+and repository `npm run fitness` checks passed.
+
+The following failures are inherited from the exact base and remain outside
+the admitted Phase 40 roots:
+
+- the full instruction-admission suite passes 68 of 71 tests, but its fixture
+  matrix and missing-worker-done incident both retain catalog digest
+  `sha256:4d2a6642d49c0f7fe44f4a221e38845d1aa165b2d64f52e2b2e4d65f08f63375`
+  while the exact-base catalog hashes to
+  `sha256:60940d906e2c0c65ee9708901d97be4e34ea7b744a1e7428b03f9a7c771fdb1a`;
+- strict Loop registry reports three pre-existing unregistered local skill
+  directories;
+- repository typecheck reports the pre-existing absent generated reporting
+  Prisma client and its downstream implicit-any errors in six diagnostics;
+- repository-wide format check reports 1,816 pre-existing files, while every
+  Phase 40 changed path passes the scoped formatter check.
+
+No TypeScript, root workspace, generated Prisma, registry, prompt-contract, or
+unrelated formatting file was changed to mask those baseline findings.
+
 ## Residual Risks And Decision Needs
 
 - A complete semantic disposition of every eligible document is still pending.

@@ -29,6 +29,15 @@ validation. It does not mean the current need is sufficient. Conversely, a
 context cannot be sufficient when its bound Projection or Execution Context is
 quarantined.
 
+`knowledge-context-adoption-assessment/v1` is the additive Phase 40 assessment
+of the exact adoption candidate. It verifies the three role/stage profiles,
+domain/rule/contract closure, `2/32/8` predecessor dispositions, five distinct
+receipt identities, instruction admission, full/delta equivalence, twelve
+deterministic case classes, privacy, typed unavailable runtime and integration
+results, and the report-only authority boundary. It never promotes the
+candidate or claims runtime materialization, application, acceptance, or
+integration.
+
 ## Retrieval Observation Vocabulary
 
 - `candidates_found`
@@ -70,6 +79,14 @@ adapter-private receipt. The portable assessment may retain only an opaque
 python3 artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_context_assessment.py \
   --input artifacts/loop-architecture/package/knowledge-context-assessment-contract/examples/knowledge-context-assessment.example.json \
   --strict
+```
+
+The additive Phase 40 assessment uses Node 22.23.1:
+
+```sh
+node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_context_adoption_assessment.cjs
+node --test artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_adoption_assessment.cjs
+node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/generate_knowledge_context_adoption_assessment.cjs --check
 ```
 
 The checker is deterministic and report-only. Semantic usefulness still

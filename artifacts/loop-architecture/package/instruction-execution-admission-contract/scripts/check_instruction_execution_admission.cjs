@@ -113,7 +113,19 @@ const UNSAFE_FINDINGS = new Set([
   'task_dispatch_ref_collision',
   'transition_disallowed',
   'transition_state_invalid',
+  'context_adoption_layer_order_invalid',
+  'context_adoption_receipt_identity_duplicate',
 ]);
+
+const CONTEXT_ADOPTION_LAYER_ORDER = [
+  'platform_framework_authority',
+  'repository_routing_and_safety',
+  'canonical_owner_rules',
+  'task_objective',
+  'role_stage_projection',
+  'tool_output_evaluation',
+  'runtime_narrowing',
+];
 
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -1679,6 +1691,37 @@ function validatePreExecution(packet, findings) {
 function semanticFindings(packet) {
   const findings = walkSensitive(packet);
   const index = evidenceIndex(packet, findings);
+
+  if (
+    packet.contextAdoption &&
+    !sameJson(packet.contextAdoption.instructionLayerOrder, CONTEXT_ADOPTION_LAYER_ORDER)
+  ) {
+    findings.push(
+      finding(
+        'context_adoption_layer_order_invalid',
+        'context adoption must preserve the exact seven-layer instruction order',
+        '$.contextAdoption.instructionLayerOrder',
+      ),
+    );
+  }
+  if (packet.contextAdoption) {
+    const receiptRefs = [
+      packet.contextAdoption.selectionReceiptRef,
+      packet.contextAdoption.deliveryReceiptRef,
+      packet.contextAdoption.materializationReceiptRef,
+      packet.contextAdoption.applicationReceiptRef,
+      packet.contextAdoption.reassessmentReceiptRef,
+    ];
+    if (new Set(receiptRefs).size !== receiptRefs.length) {
+      findings.push(
+        finding(
+          'context_adoption_receipt_identity_duplicate',
+          'selection, delivery, materialization, application, and reassessment receipts must have distinct identities',
+          '$.contextAdoption',
+        ),
+      );
+    }
+  }
 
   if (packet.acceptedAsEvidence !== false) {
     findings.push(
