@@ -3,7 +3,7 @@
 - Phase ID: `phase-60-runtime-parity-and-operating-handoff`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `4`
+- Phase revision: `5`
 - Predecessor phase: `phase-55-engineering-operation-binding-and-tool-qualification`
 - Successor phase: `phase-70-evaluation-promotion-and-retirement`
 - Authority effect: `none`
@@ -22,27 +22,31 @@ The candidate composes existing Phase 55 tool-qualification and workflow
 observation evidence by immutable refs and digests, measures whether the
 required joins could be represented without semantic or authority loss, and
 produces an immutable operating handoff. It does not observe or change the
-product runtime. Revision 4 closes the rejected revision-3 strict-validation
-fingerprint `P60R3-STRICT-001` without widening that boundary.
+product runtime. Revision 5 preserves every accepted revision-4 contract and
+closes only the revision-4 validation rejection for non-finite JSON-number
+admission and privacy-finding content reflection without widening that
+boundary.
 
 ## Entry Gate
 
 Phase 55 is accepted at exact source HEAD and tree, and the immutable
-revision-3 rejection record identifies `P60R3-STRICT-001`. A digest-bound Phase
-60 revision-4 replan decision and `allow_current_writer` settlement receipt
-must name the single writer, the changed fingerprint, and the exact five-file
-scope. The runtime integration hold remains in force. Any changed source tree,
+revision-4 validation rejection records the non-finite-number and
+privacy-finding gaps without accepting or retrying that candidate. A
+digest-bound Phase 60 revision-5 strategy review, changed-fingerprint owner
+decision, and `allow_current_writer` settlement receipt must name the single
+writer, the preserved revision-4 contracts, and the exact three-file scope.
+The runtime integration hold remains in force. Any changed source tree,
 instruction revision, ownership fact, runtime hold, rejection fact, or selected
 scope invalidates admission and requires a fresh owner selection before
 writing.
 
 ## Inputs And Evidence
 
-- the immutable revision-3 candidate and independent-validator rejection
-  evidence bound to finding `P60R3-STRICT-001`;
-- the Phase 60 revision-4 replan review, changed-fingerprint owner decision,
+- the immutable revision-4 candidate and independent-validator rejection
+  evidence for non-finite JSON numbers and privacy-finding content reflection;
+- the Phase 60 revision-5 strategy review, changed-fingerprint owner decision,
   and `allow_current_writer` worktree-settlement receipt;
-- Phase 60 revision 3 and the accepted Phase 55 candidate, readiness packet,
+- Phase 60 revision 4 and the accepted Phase 55 candidate, readiness packet,
   tool qualifications, and validation digests;
 - the operational-observability contract and the exact
   `architecture-domain-catalog/v1` revision;
@@ -50,30 +54,39 @@ writing.
   immutable refs or typed unavailable results;
 - exact worktree, HEAD, tree, status, instruction, and candidate digests.
 
-## Revision-4 Replan Context And Strict Closure
+## Revision-5 Replan Context And Exact Closure
 
-Revision 3 is rejected rather than accepted or retried because strict mode did
-not prove the schema as a closed world. The revision-4 fingerprint changes only
-the schema/checker/test/fixture/example closure needed for
-`P60R3-STRICT-001`: schema-driven recursive validation, portable-ref privacy,
-runtime-hold preservation, provider/live-fact agreement, derived join counts,
-critical-join claim suppression, and their adversarial tests. All other Phase
-60 limits and non-authority boundaries remain unchanged.
+Revision 4 is rejected rather than accepted, corrected, or retried because its
+dependency-free checker did not prove that Python's non-standard `NaN`,
+positive-infinity, and negative-infinity values fail before numeric constraints
+and did not prove that privacy findings remain content-free for runtime identity
+and credential-token families. The revision-5 strategy review selects only
+checker, checker-test, and fixture hardening. The revision-4 schema and example
+remain frozen, and all accepted revision-4 contracts remain in force:
+schema-driven recursive validation, portable-ref privacy, runtime-hold
+preservation, provider/live-fact agreement, derived join counts, critical-join
+claim suppression, exact 6/16/256 budgets, and their adversarial tests.
 
-Revision 4 admits exactly one changed-fingerprint candidate. It admits zero
-same-fingerprint retries: any writer, checker, or independent-validator
-rejection stops the candidate and returns to replan/HITL. A correction is not a
-new Task unless an owner accepts a newly digest-bound plan revision and changed
-candidate fingerprint.
+Revision 5 admits exactly one changed-fingerprint candidate and zero
+post-rejection correction or retry. Any writer, checker, or
+independent-validator rejection stops the candidate and returns to replan/HITL;
+a correction is not a new Task. The metadata `Same-fingerprint retry limit`
+remains `1` solely within the phase-plan checker's accepted `1..2` vocabulary;
+it grants no executable retry authority.
 
 ## Owned Scope
 
 The executable scope is artifact-only, offline, and report-only. It may change
-only the existing five files named below to close:
+only the existing three files named below to close:
 
-- the `runtime-parity-observation/v1` schema;
-- its dependency-free runtime checker and runtime checker tests;
-- its Phase 60 runtime fixture and runtime example.
+- the dependency-free runtime checker;
+- its runtime checker tests;
+- its Phase 60 runtime fixture.
+
+The `runtime-parity-observation/v1` schema and Phase 60 runtime example are
+frozen accepted revision-4 inputs. They must remain byte-for-byte unchanged.
+No dependency, dependency declaration, schema, example, or new path is needed
+or permitted.
 
 The envelope continues to reference rather than duplicate existing Phase 55
 tool qualifications, workflow-pattern observations, operational snapshots, and
@@ -83,25 +96,25 @@ outside tracked source after the exact artifact candidate is committed and
 independently validated.
 
 No runtime source, adapter, provider, ledger, route, or phase-state mutation is
-owned by this phase.
+owned by this phase. No external delivery, pull request, push, deployment, or
+provider effect is authorized.
 
 ## Exact Implementation Files
 
-After this plan commit, the artifact writer may modify only these five existing
+After this plan commit, the artifact writer may modify only these three existing
 tracked files, and the candidate manifest must contain exactly the changed
 subset of them:
 
-1. `artifacts/loop-architecture/package/operational-observability-contract/schemas/runtime-parity-observation.schema.json`
-2. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py`
-3. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py`
-4. `artifacts/loop-architecture/package/operational-observability-contract/fixtures/runtime-parity-observation.phase-60-fixtures.json`
-5. `artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json`
+1. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py`
+2. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py`
+3. `artifacts/loop-architecture/package/operational-observability-contract/fixtures/runtime-parity-observation.phase-60-fixtures.json`
 
-README files, catalogs, the operational checker and its tests, other examples,
-manifests, lockfiles, dependency declarations, dependencies, new paths, and all
-other tracked files are explicitly excluded. Any excluded-path change, frozen
-Phase 55 change, or new tracked or generated implementation path requires
-replan. The post-validation handoff is generated only at
+The runtime-parity schema and example, README files, catalogs, the operational
+checker and its tests, all other schemas, fixtures and examples, manifests,
+lockfiles, dependency declarations, dependencies, new paths, and all other
+tracked files are explicitly excluded. Any excluded-path change, frozen Phase
+55 or revision-4 input change, or new tracked or generated implementation path
+requires replan. The post-validation handoff is generated only at
 `.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-60/runtime-parity-handoff.<candidate-digest>.json`;
 it is local, immutable evidence and is not a tracked implementation file.
 
@@ -134,7 +147,7 @@ behavior only and must never be relabeled as live evidence.
 
 ## Allowed Task Kinds
 
-- one `artifact_contract_writer` Task over the exact five implementation files;
+- one `artifact_contract_writer` Task over the exact three implementation files;
 - one subsequent `independent_no_write_validator` Task bound to the exact
   candidate commit/tree/digest;
 - one coordinator-owned immutable-handoff generation step after validation and
@@ -193,9 +206,13 @@ ambiguous `oneOf` evaluation fails closed before packet acceptance.
 Strict mode rejects missing required fields at every nesting depth, unexpected
 properties wherever `additionalProperties` closes an object, wrong JSON types,
 and numeric `minimum` or `maximum` violations. Python booleans are not accepted
-as integers or numbers. Schema success is necessary but not sufficient: the
-existing semantic checks and every revision-4 cross-field rule below must also
-pass.
+as integers or numbers. Every numeric value must also be finite: `NaN`, positive
+infinity, and negative infinity are rejected immediately after numeric type
+recognition and before `minimum`, `maximum`, summary, budget, comparison, or
+other numeric constraints. The same ordering applies to values admitted from
+CLI JSON parsing and to values supplied directly to the in-memory checker API.
+Schema success is necessary but not sufficient: the existing semantic checks
+and every accepted revision-4 cross-field rule below must also pass.
 
 Every portable singular `*Ref`, every item in portable `*Refs`, and every
 adapter revision is a lowercase `sha256:<64-hex>` digest, or `null` only where
@@ -204,7 +221,14 @@ schema/catalog locator fields are repository-relative resolution paths paired
 with exact digests and are not portable refs. Strict mode rejects other
 non-digest portable refs and recursively rejects secrets, credentials, prompt
 bodies, private reasoning, transcript content, source contents, and runtime
-handles wherever they carry data or identity. Their closed exclusion labels may
+handles wherever they carry data or identity. The content-free privacy fence
+explicitly covers runtime capability, message, terminal, Run, Task, Dispatch,
+worker, and session identifier families plus credential and token families,
+including values shaped like `dcap_`, `msg_`, and `ghp_` identifiers. A privacy
+finding contains only its stable finding ID and the RFC 6901 JSON pointer to the
+offending location; it must not copy, quote, serialize, interpolate, or retain
+the matched value, matched prefix, excerpt, or source content in CLI output,
+returned in-memory findings, or exception text. Closed exclusion labels may
 appear only in the privacy declaration. The required
 `runtime_hold_preserved` stop finding is closed-world evidence of preservation
 only; deleting it, changing it, or presenting a hold-release claim rejects the
@@ -292,7 +316,9 @@ and source-content identities are forbidden as metric attributes or values.
 They may occur only in a content-free trace/evidence record referenced by an
 opaque `sha256:<64-lowercase-hex>` digest; prompt bodies, transcripts, private
 reasoning, credentials, secrets, source contents, and runtime handles are never
-copied into the envelope.
+copied into the envelope. Rejection diagnostics preserve only the stable finding
+kind and JSON pointer, never matched runtime capability, message, terminal,
+Run, Task, Dispatch, worker, session, credential, or token content.
 
 Budget violations are typed as `attribute_budget_overflow`,
 `attribute_value_budget_overflow`, or `series_budget_overflow`. A critical join
@@ -339,18 +365,26 @@ effect, validation, acceptance, delivery, or settlement join becomes missing.
 These are candidate contract budgets and observations, not inferred promotion
 thresholds or runtime authority.
 
-## Revision-4 Adversarial Matrix
+## Revision-5 Adversarial Matrix
 
-The schema, checker tests, fixture matrix, and example must exercise both
-accepted boundaries and rejected adversarial mutations. The matrix includes:
+The frozen revision-4 schema and example remain unchanged inputs. The checker
+tests and fixture matrix must continue to exercise every accepted revision-4
+boundary and rejected adversarial mutation, plus the revision-5 gaps. The matrix
+includes:
 
 - deletion of nested required fields and insertion of unexpected nested and
   top-level properties;
-- wrong scalar, array, and object types, numeric booleans, and values below a
-  schema `minimum`;
+- wrong scalar, array, and object types, numeric booleans, values below a schema
+  `minimum`, and `NaN`, positive infinity, and negative infinity before numeric
+  constraints;
 - portable refs and adapter revisions containing paths, opaque identifiers,
-  secrets, private reasoning, transcripts, or runtime handles instead of a
-  digest-or-allowed-null;
+  secrets, private reasoning, transcripts, runtime handles, runtime capability,
+  message, terminal, Run, Task, Dispatch, worker, session, credential, or token
+  identifiers instead of a digest-or-allowed-null, including adversarial
+  `dcap_`, `msg_`, and `ghp_` values;
+- privacy-finding assertions that expose only the stable finding ID and exact
+  JSON pointer and prove sentinel values, matched prefixes, excerpts, and source
+  content are absent from CLI output and returned in-memory findings;
 - exact provider evidence contradicted by unavailable or mismatched live write
   or readback facts, and exact live facts lacking owner-supplied immutable
   evidence;
@@ -364,22 +398,28 @@ accepted boundaries and rejected adversarial mutations. The matrix includes:
   the corresponding N+1 values of seven attributes, 17 values, and 257 series.
 
 The sweep mutates nested positions, not only top-level samples, and each
-negative case must assert a stable typed finding. The clean example and every
-exact-boundary case must pass strict mode; every N+1, privacy, contradiction,
-hold-deletion, and falsified-claim case must fail strict mode.
+negative case must assert a stable typed finding. Non-finite cases run through
+both the CLI parser and direct in-memory invocation so neither entry surface can
+bypass the finite-number fence. Privacy-family cases likewise cover both entry
+surfaces and assert that findings retain pointers but no matched content. The
+clean frozen example and every exact-boundary case must pass strict mode; every
+N+1, privacy, non-finite, contradiction, hold-deletion, and falsified-claim case
+must fail strict mode.
 
 ## Execution Contract
 
 1. Rebind the exact plan, catalog, Phase 55 evidence, HEAD/tree/status, owner
-   decision, revision-3 rejection, instruction revision, and writer settlement
+   decision, revision-4 rejection, instruction revision, and writer settlement
    receipt.
-2. Run a single serialized artifact writer over only the exact five existing
+2. Run a single serialized artifact writer over only the exact three existing
    implementation files.
-3. Compose existing evidence by refs/digests and implement the schema-driven
-   closed-world evaluator, cross-field closure, fixtures, and example without
-   querying product runtime or providers or adding a dependency.
+3. Compose existing evidence by refs/digests and harden the schema-driven
+   closed-world evaluator, checker tests, and fixtures while keeping the schema
+   and example unchanged and without querying product runtime or providers or
+   adding a dependency.
 4. Run deterministic positive, schema-adversarial, privacy, provider-
-   contradiction, hold-preservation, join-claim, exact-budget, N+1-budget,
+   contradiction, finite-number CLI and in-memory, content-free-finding,
+   hold-preservation, join-claim, exact-budget, N+1-budget,
    unavailable-provider, fourteen-domain, and thirteen-edge cases.
 5. Commit the exact candidate, freeze its commit/tree/digest and file manifest,
    then run one independent no-write validator against that exact candidate.
@@ -392,7 +432,7 @@ hold-deletion, and falsified-claim case must fail strict mode.
 
 ## Agent Workflow Architecture
 
-The revision-4 routing decision selects `single_task` and a simple serialized
+The revision-5 routing decision selects `single_task` and a simple serialized
 pipeline. Its supervised execution surface is `orca_orchestration` only for
 exact Task, Dispatch, candidate, validation, and settlement provenance; that
 surface grants no authority or runtime effect. The plan is written by one
@@ -410,16 +450,20 @@ passing unrelated checks cannot substitute for those states.
 
 ## Completion Contract
 
-- Every one of the exact five implementation files is either unchanged or part
-  of one exact candidate manifest, and no other path changed.
+- Every one of the exact three implementation files is either unchanged or part
+  of one exact candidate manifest, the frozen schema and example remain
+  byte-for-byte unchanged, and no other path changed.
 - The dependency-free schema-driven evaluator fails closed on unsupported
   schema keywords and strict mode rejects nested required/additional-property,
-  type, numeric-bound, privacy, portable-ref, hold, provider, join-summary, and
-  claim violations.
-- The schema/checker/tests/example prove all six modes, fourteen separate
-  domain rows, thirteen separate edge rows, typed unavailable live facts,
-  provider/live-fact agreement, derived join coverage, exact 6/16/256 budgets,
-  N+1 overflow, privacy, and comparable-load burden.
+  type, non-finite-before-constraint, numeric-bound, privacy, portable-ref,
+  hold, provider, join-summary, and claim violations.
+- The frozen schema and example plus the checker, tests, and fixtures prove all
+  six modes, fourteen separate domain rows, thirteen separate edge rows, typed
+  unavailable live facts, provider/live-fact agreement, derived join coverage,
+  exact 6/16/256 budgets, N+1 overflow, privacy, and comparable-load burden.
+- CLI and direct in-memory adversarial cases reject `NaN` and both infinities
+  before numeric constraints and prove privacy findings expose a pointer but no
+  matched runtime-identity, credential, or token content.
 - Every critical join is observed exactly or explicitly missing/unavailable;
   no causal, accepted-outcome, efficiency, or overall comparable-load
   improvement claim survives any non-exact critical join.
@@ -438,7 +482,7 @@ Run exactly this ladder from repository Node `22.22.0`; ambient Node
 
 ```sh
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py docs/plan/agent-operation/loop-architecture-artifact-governance-refactor --pretty
-npx prettier --check docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md
+npx prettier --check --no-config --no-editorconfig docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md
 git diff --check
 
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
@@ -451,16 +495,20 @@ python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-
 npm run fitness -- --no-cache
 ```
 
-During this plan-only revision, run only the phase-plan checker as far as its
-directory-scoped baseline permits, scoped Prettier, and `git diff --check`.
-The remaining commands become mandatory only after the exact five-file writer
-is admitted following this plan commit.
+During this plan-only revision, run the directory-scoped phase-plan checker and
+record its existing baseline separately, then verify that no finding reason
+names `60-runtime-parity-and-operating-handoff.md`. Also run neutral
+non-writing scoped Prettier, the scoped loop-link check, and
+`git diff --check`. The remaining commands become mandatory only after the
+exact three-file writer is admitted following this plan commit.
 
 ## Retry And Replan
 
-Allow one revision-4 candidate only because its fingerprint differs from the
-rejected revision-3 candidate. Allow zero same-fingerprint correction or retry.
-Any checker or validator rejection, scope expansion, missing owner,
+Allow one revision-5 candidate only because its fingerprint differs from the
+rejected revision-4 candidate. Allow zero correction or retry after any
+rejection and zero same-fingerprint retry. The checker-compatible metadata
+value `1` is vocabulary only and does not weaken this execution rule. Any
+checker or validator rejection, scope expansion, missing owner,
 runtime-owned requirement, provider/live-fact contradiction, critical join
 loss, or hold-preservation failure stops equivalent work and follows phase
 replan/HITL policy. Typed unavailable is a valid artifact result, not
@@ -471,8 +519,10 @@ permission to retry the live surface.
 Stop before another write or Task when the source/candidate fingerprint drifts,
 the exact scope expands, a runtime-owned requirement is discovered, a critical
 join is dropped, privacy or a cardinality budget fails, numeric promotion
-thresholds would be inferred, validation rejects the exact candidate, the
-owner is missing, or `runtime_hold_preserved` is absent or contradicted.
+thresholds would be inferred, a non-finite number reaches numeric constraints,
+a privacy finding reflects matched content, validation rejects the exact
+candidate, the owner is missing, or `runtime_hold_preserved` is absent or
+contradicted.
 
 ## HITL Conditions
 
@@ -527,8 +577,10 @@ that runtime promotion.
 ## Outputs
 
 - one exact tracked runtime-parity artifact candidate limited to the changed
-  subset of the five exact implementation files;
-- deterministic schema/checker/test/fixture/example validation receipts;
+  subset of the three exact implementation files, with the schema and example
+  unchanged;
+- deterministic frozen-schema/example plus checker/test/fixture validation
+  receipts;
 - one exact-candidate independent no-write validation receipt;
 - one immutable local handoff packet and, when later supplied, one separate
   runtime-owner disposition bound to its digest;
@@ -543,11 +595,11 @@ state, or the runtime hold as implicit rollback.
 
 ## Evidence
 
-Retain the revision-3 `P60R3-STRICT-001` rejection, revision-4 replan selection
-and owner decision, writer settlement receipt, exact candidate
+Retain the revision-4 validation rejection, revision-5 strategy review and
+owner decision, writer settlement receipt, exact candidate
 commit/tree/document and manifest digests, checker/test/format/link/fitness
 receipts, independent validation, separate domain and edge rows, derived join
-and burden comparisons, exact-boundary/N+1 and privacy findings, provider/live-
-fact agreement or typed unavailability, `runtime_hold_preserved`, immutable
-handoff, separate runtime disposition when available, and final resource
-settlement.
+and burden comparisons, finite-number CLI and in-memory findings,
+exact-boundary/N+1 and content-free privacy findings, provider/live-fact
+agreement or typed unavailability, `runtime_hold_preserved`, immutable handoff,
+separate runtime disposition when available, and final resource settlement.
