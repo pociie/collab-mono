@@ -21,9 +21,11 @@ engineering-optimization-contract/
   schemas/engineering-optimization.schema.json
   schemas/artifact-governance-baseline.schema.json
   schemas/checker-execution-model.schema.json
+  schemas/artifact-governance-optimization-profile.schema.json
   examples/engineering-optimization.example.json
   examples/artifact-governance-baseline.example.json
   examples/checker-execution-model.phase-55.example.json
+  examples/artifact-governance-optimization-profile.example.json
   vocabularies/checker-execution-source-catalog.json
   vocabularies/formatter-identity.json
   scripts/check_engineering_optimization.cjs
@@ -40,6 +42,8 @@ engineering-optimization-contract/
   scripts/test_artifact_governance_baseline.cjs
   scripts/test_checker_execution_model.cjs
   scripts/test_deprecated_artifact_roots.cjs
+  scripts/artifact_governance_execution_plan.cjs
+  scripts/test_artifact_governance_execution_plan.cjs
   vocabularies/deprecated-artifact-root-baseline.json
 ```
 
@@ -114,6 +118,26 @@ single-user population promotion, and independent-sample treatment of unknown
 within-person dependence. These cases validate mechanism behavior; they do not
 substitute for a consented representative pilot cohort.
 
+## Artifact-Governance Execution Optimization
+
+`artifact-governance-optimization-profile/v1` turns the Phase 55 execution
+model into reusable policy inputs: bidirectional dependency closure, bounded
+parallel groups, exclusive resources, periodic full canaries, content-addressed
+cache keys, mutable-fact exclusions, no-write enforcement, and property/payload
+budgets.
+
+The planner selects and batches checkers but never executes their commands. A
+changed upstream checker includes downstream dependents, while every selected
+checker also includes its prerequisites. Mutable authority, capability, effect,
+readback, worktree, and settlement facts always require fresh observation.
+
+```sh
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/artifact_governance_execution_plan.cjs \
+  --profile artifacts/loop-architecture/package/engineering-optimization-contract/examples/artifact-governance-optimization-profile.example.json \
+  --changed docs/plan/example.md \
+  --run-sequence 1
+```
+
 ## Validation
 
 ```sh
@@ -126,6 +150,8 @@ node artifacts/loop-architecture/package/engineering-optimization-contract/scrip
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_artifact_governance_baseline.cjs
 
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_deprecated_artifact_roots.cjs
+
+node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_artifact_governance_execution_plan.cjs
 
 node artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_deprecated_artifact_roots.cjs \
   --pretty

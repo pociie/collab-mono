@@ -94,3 +94,11 @@ package-local checker existence alone does not prove central or CI execution.
 The [Documentation Surface Contract](./package/documentation-surface-contract/README.md)
 owns this report-only projection and its deterministic checks. Its passing
 checker does not make this candidate accepted or runtime-effective.
+
+## Realization And Optimization
+
+Use [Artifact Realization And Optimization Governance](./core/artifact-realization-optimization-governance.md)
+when comparing an authored plan with generated evidence, reconciling a legacy
+phase-root, selecting incremental checks, deciding safe cache reuse, bounding
+property overhead, or defining improvement observations. The flow preserves
+historical conclusions while keeping present-day qualification explicit.

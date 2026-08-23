@@ -1,0 +1,55 @@
+{
+  "kind": "artifact-governance-observation/v1",
+  "schemaVersion": 1,
+  "observationId": "observation:loop-governance-reconciliation",
+  "observedAt": "2026-08-23T00:00:00Z",
+  "authorityEffect": "none",
+  "subjectRefs": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+  "metrics": [
+    {
+      "metricId": "realization.output_coverage_ratio",
+      "state": "observed",
+      "value": 1,
+      "unit": "ratio",
+      "dimensions": { "scope": "phase", "artifact_class": "plan" },
+      "numerator": 10,
+      "denominator": 10,
+      "sourceRefs": ["sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+      "limitationCodes": []
+    },
+    {
+      "metricId": "artifact.bundle_manifest_coverage_ratio",
+      "state": "observed",
+      "value": 0,
+      "unit": "ratio",
+      "dimensions": { "scope": "run", "artifact_class": "bundle" },
+      "numerator": 0,
+      "denominator": 1,
+      "sourceRefs": ["sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      "limitationCodes": ["legacy_layout"]
+    },
+    {
+      "metricId": "execution.cpu_seconds",
+      "state": "unavailable",
+      "value": null,
+      "unit": "second",
+      "dimensions": { "scope": "run", "execution_scope": "full" },
+      "numerator": null,
+      "denominator": null,
+      "sourceRefs": ["sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"],
+      "limitationCodes": ["runtime_measurement_unavailable"]
+    },
+    {
+      "metricId": "property.recursive_property_count",
+      "state": "observed",
+      "value": 74416,
+      "unit": "count",
+      "dimensions": { "scope": "repository", "artifact_class": "evidence" },
+      "numerator": null,
+      "denominator": null,
+      "sourceRefs": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],
+      "limitationCodes": []
+    }
+  ],
+  "limitations": ["historical_evidence_not_yet_materialized_as_bundle"]
+}

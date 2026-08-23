@@ -25,7 +25,14 @@ function lineCount(text) {
 }
 
 function git(root, args, encoding = 'utf8') {
-  return execFileSync('git', args, { cwd: root, encoding });
+  return execFileSync('git', args, {
+    cwd: root,
+    encoding,
+    // The semantic-rule catalog is intentionally larger than Node's 1 MiB
+    // child-process default. Keep the bound explicit so repository growth
+    // fails at a governed ceiling instead of an environment-dependent ENOBUFS.
+    maxBuffer: 64 * 1024 * 1024,
+  });
 }
 
 function countSignalFiles(files, pattern) {

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-governance-observation.schema.json",
+  "title": "Artifact Governance Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "observationId",
+    "observedAt",
+    "authorityEffect",
+    "subjectRefs",
+    "metrics",
+    "limitations"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-governance-observation/v1" },
+    "schemaVersion": { "const": 1 },
+    "observationId": { "$ref": "#/$defs/id" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "authorityEffect": { "const": "none" },
+    "subjectRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/digest" }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "limitations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metricId",
+        "state",
+        "value",
+        "unit",
+        "dimensions",
+        "numerator",
+        "denominator",
+        "sourceRefs",
+        "limitationCodes"
+      ],
+      "properties": {
+        "metricId": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["observed", "unavailable", "not_applicable", "omitted"] },
+        "value": { "type": ["number", "null"] },
+        "unit": { "enum": ["ratio", "count", "byte", "second"] },
+        "dimensions": {
+          "type": "object",
+          "maxProperties": 6,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "numerator": { "type": ["number", "null"] },
+        "denominator": { "type": ["number", "null"] },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "limitationCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    }
+  }
+}

@@ -21,6 +21,29 @@ reviews. Validated bundles are tracked in Git; removing the broad `.collab/`
 ignore rule does not make memory, session, runtime, cache, or unreviewed archive
 content publishable.
 
+## Role Separation
+
+Artifact producers create sanitized subjects; the materializer writes one new
+bundle; the deterministic checker reports manifest and closure findings; the
+reconciliation inspector inventories legacy evidence. Phase, validation,
+acceptance, runtime, publication, retention, and requalification owners remain
+separate and are never replaced by these tools.
+
+## Guaranteed And Discovered Evidence
+
+Schemas, examples, checkers, and source-governance links in this package are
+guaranteed local references. Historical file populations, source digests,
+sanitation findings, current qualification, runtime state, approvals,
+acceptance, and settlement are discovered evidence and must be observed from
+their owning surfaces.
+
+## Governance And Guardrails
+
+Runtime Artifact Governance owns the reusable/generated/mutable boundary. The
+schema, inspector, materializer, and checker are report-only guardrails for
+portable paths, privacy, integrity, producer closure, and lifecycle shape.
+Passing a guardrail grants no owner decision or external effect.
+
 ## Required Boundary
 
 | Root                   | State class             | Mutation rule                                                 |
@@ -47,6 +70,35 @@ improvement/composition-review.json
 The exact set is task-dependent. A settled bundle must include validation,
 settlement, and improvement-review roles even when there is no promotion
 candidate.
+
+## Legacy Phase-Root Reconciliation
+
+Historical evidence may predate the per-run layout and appear directly below
+`.collab/artifacts/<work-id>/phase-*`. Do not relabel or rewrite that evidence
+as a valid bundle. `legacy-artifact-reconciliation/v1` creates a report-only,
+digest-preserving bridge with phase/byte summaries, sanitation counts, property
+shape, target identity, and bitemporal currentness. It emits no source content
+or runtime-handle values. Inspection admits only root files and `phase-*`
+directories; canonical per-run directories are excluded so a newly materialized
+bridge cannot recursively ingest itself.
+
+```sh
+node artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/inspect_legacy_artifact_root.cjs \
+  --repo-root . \
+  --source-root .collab/artifacts/<work-id> \
+  --work-id <work-id> \
+  --run-id <reconciliation-run-id> \
+  --observed-at <ISO-8601> \
+  --snapshot-ref <immutable-observation-ref> \
+  > /tmp/legacy-reconciliation.json
+
+node artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/check_legacy_artifact_reconciliation.cjs \
+  --input /tmp/legacy-reconciliation.json
+```
+
+`bridge_candidate` is not a materialized bundle or an acceptance decision. A
+sanitation finding, symlink, or malformed JSON keeps qualification
+`incompatible` until a separately authorized projection is produced.
 
 ## Multi-Perspective Manifest
 
@@ -120,6 +172,8 @@ acceptance owner remain in
 ```sh
 node --test \
   artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/test_runtime_artifact_bundle.cjs
+
+node artifacts/loop-architecture/package/runtime-artifact-bundle-contract/scripts/test_legacy_artifact_reconciliation.cjs
 ```
 
 The checker validates declared shape, digest, path, origin, privacy,

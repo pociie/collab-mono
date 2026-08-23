@@ -16,6 +16,27 @@ The offline runtime-parity record kind is `runtime-parity-observation/v1`. It
 checks whether existing observations and architecture contracts can be joined
 without semantic loss; it does not observe, activate, or modify a runtime.
 
+The bounded artifact-governance record kind is
+`artifact-governance-observation/v1`. Its separate metric profile covers plan
+realization, bundle/currentness, sanitation, execution/cache cost, context
+weight, recovery, checker quality, and property overhead without adding dynamic
+identities to metric dimensions.
+
+## Role Separation
+
+Source adapters observe facts; projection builders aggregate them; catalog
+owners define bounded metric semantics; deterministic checkers report data-
+quality findings; decision and response owners interpret signals. No metric,
+snapshot, checker, exporter, or dashboard accepts work or performs an effect.
+
+## Guaranteed And Discovered Evidence
+
+Schemas, metric profiles, examples, fixtures, checkers, and governance links
+in this package are guaranteed local references. Live populations, source
+completeness, current joins, metric values, thresholds, provider facts, costs,
+acceptance, delivery, and settlement are discovered evidence and must retain
+their source refs and limitations.
+
 ## Layout
 
 ```text
@@ -24,9 +45,12 @@ operational-observability-contract/
   schemas/operational-observation-snapshot.schema.json
   schemas/workflow-pattern-observation.schema.json
   schemas/runtime-parity-observation.schema.json
+  schemas/artifact-governance-observation.schema.json
   vocabularies/operational-metric-catalog.json
+  vocabularies/artifact-governance-metric-profile.json
   examples/orca-history-baseline.example.json
   examples/workflow-pattern-observation.example.json
+  examples/artifact-governance-observation.example.json
   examples/runtime-parity-observation.phase-60.example.json
   examples/operational-observation-snapshot.phase-60.example.json
   examples/workflow-pattern-observation.phase-60.example.json
@@ -37,6 +61,8 @@ operational-observability-contract/
   scripts/test_check_workflow_pattern_observation.py
   scripts/check_runtime_parity_observation.py
   scripts/test_check_runtime_parity_observation.py
+  scripts/check_artifact_governance_observation.py
+  scripts/test_check_artifact_governance_observation.py
 ```
 
 ## Contract Boundaries
@@ -156,6 +182,21 @@ The workflow-pattern checker additionally validates pattern-specific evidence,
 state ordering, completion-signal delivery, projection convergence, join
 quality, and cost attribution. It does not query Orca, Codex, Git, a provider,
 or billing system and performs no reconciliation.
+
+Artifact-governance observations preserve `observed`, `unavailable`,
+`not_applicable`, and `omitted` as distinct states. Ratios require numerator and
+denominator, unavailable values remain null with a limitation, and all source
+and subject joins are content-addressed. User, worker, session, terminal, Run,
+Task, Dispatch, worktree, branch, commit, candidate, path, prompt, and transcript
+identities are forbidden dimensions.
+
+```sh
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_artifact_governance_observation.py \
+  --input artifacts/loop-architecture/package/operational-observability-contract/examples/artifact-governance-observation.example.json \
+  --strict
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_artifact_governance_observation.py
+```
 
 ## Runtime Parity Composition
 
