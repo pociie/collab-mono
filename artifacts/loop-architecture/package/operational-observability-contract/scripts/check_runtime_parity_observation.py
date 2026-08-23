@@ -15,6 +15,7 @@ from typing import Any
 KIND = "runtime-parity-observation/v1"
 CONTRACT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = CONTRACT_ROOT / "vocabularies/operational-metric-catalog.json"
+DEFAULT_SCHEMA = CONTRACT_ROOT / "schemas/runtime-parity-observation.schema.json"
 DEFAULT_DOMAIN_CATALOG = (
     CONTRACT_ROOT.parent
     / "architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
@@ -152,10 +153,272 @@ HIGH_CARDINALITY_VALUE = re.compile(
     r"(?:^|[-_:/.])(run|task|dispatch|worktree|commit|candidate|output|receipt|user|worker|branch|transcript)(?:[-_:/.]|$)",
     re.IGNORECASE,
 )
+RUNTIME_PRIVATE_IDENTITY = re.compile(
+    r"^(?:(?:term|ctx)_[A-Za-z0-9-]+|(?:run|task|dispatch|worker|session)_(?:[a-f0-9-]{8,}|[A-Za-z0-9-]*\d[A-Za-z0-9-]*))$",
+    re.IGNORECASE,
+)
+SENSITIVE_VALUE = re.compile(
+    r"(?:secret|credential|prompt[_-]?bod|private[_-]?reason|transcript|source[_-]?content|runtime[_-]?handle)",
+    re.IGNORECASE,
+)
+HOLD_RELEASE_CLAIM = re.compile(
+    r"(?:runtime[_-]?hold.*(?:release|remove|disable)|(?:release|remove|disable).*runtime[_-]?hold)",
+    re.IGNORECASE,
+)
+SCHEMA_KEYWORDS = {
+    "$schema",
+    "$id",
+    "$defs",
+    "$ref",
+    "title",
+    "type",
+    "required",
+    "properties",
+    "additionalProperties",
+    "items",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
+    "minProperties",
+    "maxProperties",
+    "propertyNames",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "format",
+    "enum",
+    "const",
+    "minimum",
+    "maximum",
+    "oneOf",
+}
+SCHEMA_TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
+LOCAL_PATH_REFS = {
+    "$.bindings.schemaRef",
+    "$.bindings.metricCatalogRef",
+    "$.bindings.architectureDomainCatalogRef",
+    "$.bindings.sourcePlanRef",
+}
 
 
 def add(findings: list[tuple[str, str, str]], code: str, message: str) -> None:
     findings.append(("issue", code, message))
+
+
+def json_equal(left: Any, right: Any) -> bool:
+    """Compare JSON values without Python's bool/int equality shortcut."""
+    return json.dumps(left, sort_keys=True, separators=(",", ":")) == json.dumps(
+        right, sort_keys=True, separators=(",", ":")
+    )
+
+
+def resolve_local_ref(root: dict[str, Any], ref: Any) -> dict[str, Any] | None:
+    if not isinstance(ref, str) or not ref.startswith("#/"):
+        return None
+    current: Any = root
+    for encoded in ref[2:].split("/"):
+        token = encoded.replace("~1", "/").replace("~0", "~")
+        if not isinstance(current, dict) or token not in current:
+            return None
+        current = current[token]
+    return current if isinstance(current, dict) else None
+
+
+def inspect_schema(
+    schema: Any,
+    root: dict[str, Any],
+    findings: list[tuple[str, str, str]],
+    pointer: str = "#",
+) -> None:
+    """Fail closed unless the schema uses exactly the finite supported vocabulary."""
+    if not isinstance(schema, dict):
+        add(findings, "schema_invalid_definition", f"{pointer} must be a schema object")
+        return
+    for keyword in schema:
+        if keyword not in SCHEMA_KEYWORDS:
+            add(
+                findings,
+                "schema_unsupported_keyword",
+                f"{pointer} uses unsupported schema keyword {keyword}",
+            )
+    schema_type = schema.get("type")
+    declared_types = schema_type if isinstance(schema_type, list) else [schema_type]
+    if schema_type is not None and (
+        not declared_types
+        or any(item not in SCHEMA_TYPES for item in declared_types)
+        or len(set(declared_types)) != len(declared_types)
+    ):
+        add(findings, "schema_invalid_definition", f"{pointer}.type is invalid")
+    if "$ref" in schema and resolve_local_ref(root, schema["$ref"]) is None:
+        add(
+            findings,
+            "schema_unresolved_ref",
+            f"{pointer} contains an unresolved or non-local $ref",
+        )
+    if "pattern" in schema:
+        try:
+            re.compile(schema["pattern"])
+        except (TypeError, re.error):
+            add(findings, "schema_invalid_definition", f"{pointer}.pattern is invalid")
+    if "format" in schema and schema["format"] != "date-time":
+        add(
+            findings,
+            "schema_unsupported_format",
+            f"{pointer}.format is not supported",
+        )
+    for container in ("$defs", "properties"):
+        children = schema.get(container)
+        if children is None:
+            continue
+        if not isinstance(children, dict):
+            add(findings, "schema_invalid_definition", f"{pointer}.{container} must be an object")
+            continue
+        for name, child in children.items():
+            inspect_schema(child, root, findings, f"{pointer}/{container}/{name}")
+    for keyword in ("items", "propertyNames"):
+        if keyword in schema:
+            inspect_schema(schema[keyword], root, findings, f"{pointer}/{keyword}")
+    additional = schema.get("additionalProperties")
+    if additional is not None and not isinstance(additional, bool):
+        inspect_schema(additional, root, findings, f"{pointer}/additionalProperties")
+    alternatives = schema.get("oneOf")
+    if alternatives is not None:
+        if not isinstance(alternatives, list) or not alternatives:
+            add(findings, "schema_invalid_definition", f"{pointer}.oneOf must be a non-empty array")
+        else:
+            for index, child in enumerate(alternatives):
+                inspect_schema(child, root, findings, f"{pointer}/oneOf/{index}")
+
+
+def instance_matches_type(value: Any, expected: str) -> bool:
+    return {
+        "object": lambda: isinstance(value, dict),
+        "array": lambda: isinstance(value, list),
+        "string": lambda: isinstance(value, str),
+        "integer": lambda: isinstance(value, int) and not isinstance(value, bool),
+        "number": lambda: isinstance(value, (int, float)) and not isinstance(value, bool),
+        "boolean": lambda: isinstance(value, bool),
+        "null": lambda: value is None,
+    }[expected]()
+
+
+def valid_date_time(value: str) -> bool:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", value):
+        return False
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
+
+
+def validate_instance(
+    value: Any,
+    schema: dict[str, Any],
+    root: dict[str, Any],
+    findings: list[tuple[str, str, str]],
+    pointer: str = "$",
+) -> None:
+    """Evaluate every validation keyword used by the checked-in finite schema."""
+    if "$ref" in schema:
+        target = resolve_local_ref(root, schema["$ref"])
+        if target is None:
+            add(findings, "schema_unresolved_ref", f"{pointer} uses an unresolved or non-local $ref")
+            return
+        validate_instance(value, target, root, findings, pointer)
+
+    alternatives = schema.get("oneOf")
+    if isinstance(alternatives, list):
+        matches = 0
+        for alternative in alternatives:
+            branch_findings: list[tuple[str, str, str]] = []
+            validate_instance(value, alternative, root, branch_findings, pointer)
+            if not branch_findings:
+                matches += 1
+        if matches != 1:
+            add(
+                findings,
+                "schema_one_of",
+                f"{pointer} must match exactly one oneOf branch; matched {matches}",
+            )
+
+    if "type" in schema:
+        declared = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+        if not any(instance_matches_type(value, expected) for expected in declared):
+            add(findings, "schema_type", f"{pointer} has the wrong JSON type")
+            return
+    if "enum" in schema and not any(json_equal(value, allowed) for allowed in schema["enum"]):
+        add(findings, "schema_enum", f"{pointer} is outside the closed enum")
+    if "const" in schema and not json_equal(value, schema["const"]):
+        add(findings, "schema_const", f"{pointer} does not equal the required constant")
+
+    if isinstance(value, dict):
+        required = schema.get("required", [])
+        for name in required:
+            if name not in value:
+                add(findings, "schema_required", f"{pointer}.{name} is required")
+        if "minProperties" in schema and len(value) < schema["minProperties"]:
+            add(findings, "schema_min_properties", f"{pointer} has too few properties")
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
+            add(findings, "schema_max_properties", f"{pointer} has too many properties")
+        properties = schema.get("properties", {})
+        additional = schema.get("additionalProperties", True)
+        for name, child in value.items():
+            child_pointer = f"{pointer}.{name}"
+            if name in properties:
+                validate_instance(child, properties[name], root, findings, child_pointer)
+            elif additional is False:
+                add(
+                    findings,
+                    "schema_additional_properties",
+                    f"{child_pointer} is not allowed",
+                )
+            elif isinstance(additional, dict):
+                validate_instance(child, additional, root, findings, child_pointer)
+        if "propertyNames" in schema:
+            for name in value:
+                validate_instance(name, schema["propertyNames"], root, findings, f"{pointer}.<propertyName>")
+
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            add(findings, "schema_min_items", f"{pointer} has too few items")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            add(findings, "schema_max_items", f"{pointer} has too many items")
+        if schema.get("uniqueItems") is True:
+            encoded = [json.dumps(item, sort_keys=True, separators=(",", ":")) for item in value]
+            if len(encoded) != len(set(encoded)):
+                add(findings, "schema_unique_items", f"{pointer} contains duplicate items")
+        if isinstance(schema.get("items"), dict):
+            for index, child in enumerate(value):
+                validate_instance(child, schema["items"], root, findings, f"{pointer}[{index}]")
+
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            add(findings, "schema_min_length", f"{pointer} is too short")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            add(findings, "schema_max_length", f"{pointer} is too long")
+        if "pattern" in schema and re.search(schema["pattern"], value) is None:
+            add(findings, "schema_pattern", f"{pointer} does not match the required pattern")
+        if schema.get("format") == "date-time" and not valid_date_time(value):
+            add(findings, "schema_format", f"{pointer} is not a date-time")
+
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            add(findings, "schema_minimum", f"{pointer} is below its minimum")
+        if "maximum" in schema and value > schema["maximum"]:
+            add(findings, "schema_maximum", f"{pointer} exceeds its maximum")
+
+
+def schema_findings(packet: Any, schema: Any) -> list[tuple[str, str, str]]:
+    findings: list[tuple[str, str, str]] = []
+    if not isinstance(schema, dict):
+        add(findings, "schema_invalid_definition", "root schema must be an object")
+        return findings
+    inspect_schema(schema, schema, findings)
+    if findings:
+        return findings
+    validate_instance(packet, schema, schema, findings)
+    return findings
 
 
 def normalized_key(value: str) -> str:
@@ -220,6 +483,58 @@ def sensitive_pointers(value: Any, pointer: str = "$") -> list[str]:
     return found
 
 
+def private_value_pointers(value: Any, pointer: str = "$") -> list[str]:
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            found.extend(private_value_pointers(child, f"{pointer}.{key}"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            child_pointer = f"{pointer}[{index}]"
+            if pointer == "$.privacy.excludedContent":
+                continue
+            found.extend(private_value_pointers(child, child_pointer))
+    elif isinstance(value, str):
+        if RUNTIME_PRIVATE_IDENTITY.fullmatch(value) or SENSITIVE_VALUE.search(value):
+            found.append(pointer)
+    return found
+
+
+def hold_release_pointers(value: Any, pointer: str = "$") -> list[str]:
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            found.extend(hold_release_pointers(child, f"{pointer}.{key}"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            found.extend(hold_release_pointers(child, f"{pointer}[{index}]"))
+    elif isinstance(value, str) and HOLD_RELEASE_CLAIM.search(value):
+        found.append(pointer)
+    return found
+
+
+def check_portable_refs(
+    value: Any,
+    findings: list[tuple[str, str, str]],
+    pointer: str = "$",
+) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_pointer = f"{pointer}.{key}"
+            if key.endswith("Refs"):
+                check_digest_refs(findings, child, child_pointer)
+            elif key.endswith("Ref") and child_pointer not in LOCAL_PATH_REFS:
+                if child is not None and (not isinstance(child, str) or not DIGEST.fullmatch(child)):
+                    add(findings, "opaque_ref_required", f"{child_pointer} must be a content-free sha256 ref or allowed null")
+            elif key == "adapterRevision":
+                if child is not None and (not isinstance(child, str) or not DIGEST.fullmatch(child)):
+                    add(findings, "opaque_ref_required", f"{child_pointer} must be a content-free sha256 revision or allowed null")
+            check_portable_refs(child, findings, child_pointer)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            check_portable_refs(child, findings, f"{pointer}[{index}]")
+
+
 def exact_members(
     findings: list[tuple[str, str, str]],
     actual: list[Any],
@@ -271,8 +586,21 @@ def check_domain_catalog(
     exact_members(findings, catalog_edges, EDGES, "source_edge_catalog", "architecture catalog edges")
 
 
-def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[str, Any]) -> list[tuple[str, str, str]]:
-    findings: list[tuple[str, str, str]] = []
+def check(
+    packet: dict[str, Any],
+    catalog: dict[str, Any],
+    domain_catalog: dict[str, Any],
+    schema: dict[str, Any] | None = None,
+) -> list[tuple[str, str, str]]:
+    if schema is None:
+        try:
+            loaded_schema = json.loads(DEFAULT_SCHEMA.read_text(encoding="utf-8"))
+            schema = loaded_schema if isinstance(loaded_schema, dict) else {}
+        except (OSError, json.JSONDecodeError) as error:
+            return [("issue", "schema_load", str(error))]
+    findings = schema_findings(packet, schema)
+    if findings:
+        return findings
     check_catalog(catalog, findings)
     check_domain_catalog(domain_catalog, findings)
 
@@ -285,8 +613,8 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
     if packet.get("authorityEffect") != "none":
         add(findings, "authority_effect", "authorityEffect must be none")
     scope = packet.get("scope") if isinstance(packet.get("scope"), dict) else {}
-    if scope.get("phaseRevision") != 3:
-        add(findings, "phase_revision", "scope.phaseRevision must be 3")
+    if scope.get("phaseRevision") != 4:
+        add(findings, "phase_revision", "scope.phaseRevision must be 4")
     window = scope.get("observationWindow") if isinstance(scope.get("observationWindow"), dict) else {}
     started_at = parse_time(window.get("startedAt"))
     ended_at = parse_time(window.get("endedAt"))
@@ -386,6 +714,10 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
     joins = object_list(packet.get("joinInventory"))
     exact_members(findings, [item.get("joinId") for item in joins], JOINS, "join_completeness", "join rows")
     weak_critical = False
+    derived_required_count = 0
+    derived_observed_count = 0
+    derived_missing_count = 0
+    critical_join_ids: set[str] = set()
     for index, row in enumerate(joins):
         result = row.get("result")
         if result not in JOIN_RESULTS:
@@ -393,14 +725,27 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
         required = row.get("required") if isinstance(row.get("required"), list) else []
         observed = row.get("observed") if isinstance(row.get("observed"), list) else []
         missing = row.get("missing") if isinstance(row.get("missing"), list) else []
+        required_set = set(required)
+        observed_set = set(observed)
+        missing_set = set(missing)
+        derived_required_count += len(required_set)
+        derived_observed_count += len(observed_set)
+        derived_missing_count += len(missing_set)
         if not required:
             add(findings, "join_inventory", f"joinInventory[{index}].required must not be empty")
-        if result == "exact" and (missing or set(observed) != set(required)):
+        if observed_set.intersection(missing_set) or observed_set.union(missing_set) != required_set:
+            add(findings, "join_inventory_contradiction", f"joinInventory[{index}] observed and missing must partition required")
+        if result == "exact" and (missing or observed_set != required_set):
             add(findings, "join_inventory", f"joinInventory[{index}] exact result must observe every required join")
-        if result in {"partial", "missing", "unavailable"} and not missing:
-            add(findings, "join_inventory", f"joinInventory[{index}] weak result must name missing joins")
-        if row.get("critical") is True and result != "exact":
-            weak_critical = True
+        if result == "partial" and (not observed or not missing):
+            add(findings, "join_inventory", f"joinInventory[{index}] partial result requires observed and missing joins")
+        if result in {"missing", "unavailable"} and (observed or missing_set != required_set):
+            add(findings, "join_inventory", f"joinInventory[{index}] missing or unavailable result must name every join as missing")
+        if row.get("critical") is True:
+            if isinstance(row.get("joinId"), str):
+                critical_join_ids.add(row["joinId"])
+            if result != "exact":
+                weak_critical = True
         check_digest_refs(findings, row.get("evidenceRefs"), f"joinInventory[{index}].evidenceRefs")
 
     attribution = packet.get("attribution") if isinstance(packet.get("attribution"), dict) else {}
@@ -414,6 +759,9 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
 
     live_facts = object_list(packet.get("liveFacts"))
     exact_members(findings, [item.get("surface") for item in live_facts], set(LIVE_FACTS), "live_fact_completeness", "live fact rows")
+    live_by_surface = {
+        item.get("surface"): item for item in live_facts if isinstance(item.get("surface"), str)
+    }
     for index, row in enumerate(live_facts):
         surface = row.get("surface")
         result = row.get("result")
@@ -421,9 +769,23 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
         if result not in allowed_results:
             add(findings, "live_fact_unavailable_type", f"liveFacts[{index}] requires exact or its typed unavailable result")
         check_digest_refs(findings, row.get("evidenceRefs"), f"liveFacts[{index}].evidenceRefs")
+        if result == "exact":
+            if row.get("evidenceClass") != "owner_supplied_immutable" or not row.get("evidenceRefs"):
+                add(findings, "live_fact_owner_evidence", f"liveFacts[{index}] exact result requires owner-supplied immutable evidence")
+            if surface in {"provider_write", "provider_readback"}:
+                for field in ("adapterRevision", "eventIdentity"):
+                    if not isinstance(row.get(field), str) or not DIGEST.fullmatch(row[field]):
+                        add(findings, "provider_live_fact", f"liveFacts[{index}].{field} must be sha256 for exact provider facts")
+        else:
+            if row.get("evidenceClass") != "typed_unavailable":
+                add(findings, "live_fact_owner_evidence", f"liveFacts[{index}] unavailable result requires typed_unavailable evidence class")
+            if row.get("adapterRevision") is not None or row.get("eventIdentity") is not None:
+                add(findings, "live_fact_unavailable_type", f"liveFacts[{index}] unavailable result cannot assert provider identity")
 
     provider = packet.get("providerEvidence") if isinstance(packet.get("providerEvidence"), dict) else {}
     provider_result = provider.get("result")
+    live_write = live_by_surface.get("provider_write", {})
+    live_readback = live_by_surface.get("provider_readback", {})
     if provider_result == "exact":
         digest_fields = (
             "adapterRevision",
@@ -443,10 +805,22 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
             add(findings, "provider_readback_mismatch", "provider write and readback event identities must match")
         if provider.get("retryIdempotencyResult") != "exact":
             add(findings, "provider_readback_mismatch", "provider exact chain requires exact retry/idempotency")
+        if live_write.get("result") != "exact" or live_readback.get("result") != "exact":
+            add(findings, "provider_live_fact_contradiction", "provider exact chain requires exact live write and readback facts")
+        elif (
+            live_write.get("adapterRevision") != provider.get("adapterRevision")
+            or live_readback.get("adapterRevision") != provider.get("adapterRevision")
+            or live_write.get("eventIdentity") != provider.get("stableEventIdentity")
+            or live_readback.get("eventIdentity") != provider.get("storedEventIdentity")
+        ):
+            add(findings, "provider_live_fact_contradiction", "provider and live facts must agree on adapter revision and event identity")
     elif provider_result not in {"provider_write_unavailable", "provider_readback_unavailable"}:
         add(findings, "provider_unavailable_type", "provider evidence requires exact write/readback or a typed unavailable result")
     else:
         check_digest_refs(findings, provider.get("evidenceRefs"), "providerEvidence.evidenceRefs")
+        expected_write = "provider_write_unavailable" if provider_result == "provider_write_unavailable" else "exact"
+        if live_write.get("result") != expected_write or live_readback.get("result") != "provider_readback_unavailable":
+            add(findings, "provider_live_fact_contradiction", "typed provider unavailability must agree with live write and readback facts")
 
     policy = catalog.get("dimensionPolicy") if isinstance(catalog.get("dimensionPolicy"), dict) else {}
     allowed_attributes = set(policy.get("allowed", []))
@@ -531,6 +905,7 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
         "missingJoinCount",
         "overflowCount",
         "droppedCriticalJoinCount",
+        "criticalJoinIds",
     )
     for role, cell in (("baseline", baseline), ("candidate", candidate)):
         missing_fields = [field for field in required_load_fields if field not in cell]
@@ -545,6 +920,25 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
                     add(findings, "comparable_load_payload", f"{role}.{latency_name} distribution is invalid")
             elif latency.get("result") not in {"provider_write_unavailable", "provider_readback_unavailable"}:
                 add(findings, "comparable_load_payload", f"{role}.{latency_name} requires exact distribution or typed unavailable")
+        declared_counts = (
+            cell.get("requiredJoinCount"),
+            cell.get("observedJoinCount"),
+            cell.get("missingJoinCount"),
+        )
+        derived_counts = (
+            derived_required_count,
+            derived_observed_count,
+            derived_missing_count,
+        )
+        if declared_counts != derived_counts:
+            add(findings, "derived_join_count_mismatch", f"{role} join counts must equal the join inventory derivation")
+        declared_critical = cell.get("criticalJoinIds")
+        if (
+            not isinstance(declared_critical, list)
+            or len(declared_critical) != len(critical_join_ids)
+            or set(declared_critical) != critical_join_ids
+        ):
+            add(findings, "critical_join_identity_mismatch", f"{role} must preserve the derived critical join identities")
     dropped = "dropped_critical_join" in observed_failure_codes or candidate.get("droppedCriticalJoinCount", 0) > 0
     semantic_loss = any(candidate.get(field, 0) > 0 for field in ("missingJoinCount", "overflowCount", "droppedCriticalJoinCount"))
     if dropped:
@@ -553,6 +947,8 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
                 add(findings, "dropped_critical_join", f"attribution.{name} must be unavailable after dropped_critical_join")
     if semantic_loss and comparable.get("claim") != "unavailable":
         add(findings, "comparable_load_claim", "missing joins or overflow forbid a parity or improvement claim")
+    if weak_critical and comparable.get("claim") != "unavailable":
+        add(findings, "critical_join_claim", "every non-exact critical join forces the comparable-load claim unavailable")
 
     privacy = packet.get("privacy") if isinstance(packet.get("privacy"), dict) else {}
     if privacy.get("containsSensitiveData") is not False:
@@ -563,6 +959,14 @@ def check(packet: dict[str, Any], catalog: dict[str, Any], domain_catalog: dict[
         add(findings, "privacy", "privacy.excludedContent must enumerate every required exclusion")
     for pointer in sensitive_pointers(packet):
         add(findings, "privacy", f"forbidden sensitive field: {pointer}")
+    for pointer in private_value_pointers(packet):
+        add(findings, "privacy", f"forbidden runtime-private identity: {pointer}")
+    stop_findings = packet.get("stopFindings") if isinstance(packet.get("stopFindings"), list) else []
+    if stop_findings.count("runtime_hold_preserved") != 1:
+        add(findings, "runtime_hold_preservation", "stopFindings must contain runtime_hold_preserved exactly once")
+    for pointer in hold_release_pointers(packet):
+        add(findings, "runtime_hold_preservation", f"runtime hold release claim is forbidden: {pointer}")
+    check_portable_refs(packet, findings)
     return findings
 
 
@@ -571,6 +975,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--domain-catalog", type=Path, default=DEFAULT_DOMAIN_CATALOG)
+    parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
@@ -578,6 +983,7 @@ def main() -> int:
         packet = json.loads(args.input.read_text(encoding="utf-8"))
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         domain_catalog = json.loads(args.domain_catalog.read_text(encoding="utf-8"))
+        schema = json.loads(args.schema.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         print(json.dumps({"issues": [str(error)]}) if args.format == "json" else f"- issue: {error}")
         return 1
@@ -585,6 +991,7 @@ def main() -> int:
         packet if isinstance(packet, dict) else {},
         catalog if isinstance(catalog, dict) else {},
         domain_catalog if isinstance(domain_catalog, dict) else {},
+        schema if isinstance(schema, dict) else {},
     )
     if args.format == "json":
         print(

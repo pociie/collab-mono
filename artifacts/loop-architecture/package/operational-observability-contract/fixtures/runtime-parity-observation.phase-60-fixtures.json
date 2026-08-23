@@ -9,33 +9,114 @@
       "expectedValid": true
     },
     {
+      "id": "exact-provider-write-readback",
+      "scenario": "provider_exact",
+      "expectedValid": true
+    },
+    {
+      "id": "six-attribute-boundary",
+      "scenario": "attribute_boundary_6",
+      "expectedValid": true
+    },
+    {
+      "id": "sixteen-value-boundary",
+      "scenario": "attribute_value_boundary_16",
+      "expectedValid": true
+    },
+    {
+      "id": "two-hundred-fifty-six-series-boundary",
+      "scenario": "series_boundary_256",
+      "expectedValid": true
+    },
+    {
       "id": "missing-required-section",
       "scenario": "missing_required_section",
       "expectedValid": false,
       "expectedFindingCode": "schema_required"
     },
     {
-      "id": "exact-provider-write-readback",
-      "scenario": "provider_exact",
-      "expectedValid": true
+      "id": "missing-nested-required",
+      "scenario": "nested_required",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_required"
+    },
+    {
+      "id": "unexpected-nested-property",
+      "scenario": "unexpected_nested",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_additional_properties"
+    },
+    {
+      "id": "unexpected-top-property",
+      "scenario": "unexpected_top",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_additional_properties"
+    },
+    {
+      "id": "wrong-scalar-type",
+      "scenario": "wrong_scalar_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "wrong-array-type",
+      "scenario": "wrong_array_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "wrong-object-type",
+      "scenario": "wrong_object_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "numeric-boolean",
+      "scenario": "numeric_boolean",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "numeric-below-minimum",
+      "scenario": "below_minimum",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_minimum"
+    },
+    {
+      "id": "unsupported-schema-keyword",
+      "scenario": "unsupported_schema_keyword",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_unsupported_keyword"
+    },
+    {
+      "id": "non-local-schema-ref",
+      "scenario": "non_local_schema_ref",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_unresolved_ref"
+    },
+    {
+      "id": "ambiguous-one-of",
+      "scenario": "ambiguous_one_of",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
     },
     {
       "id": "missing-mode",
       "scenario": "missing_mode",
       "expectedValid": false,
-      "expectedFindingCode": "mode_completeness"
+      "expectedFindingCode": "schema_min_items"
     },
     {
       "id": "missing-domain",
       "scenario": "missing_domain",
       "expectedValid": false,
-      "expectedFindingCode": "domain_completeness"
+      "expectedFindingCode": "schema_min_items"
     },
     {
       "id": "missing-edge",
       "scenario": "missing_edge",
       "expectedValid": false,
-      "expectedFindingCode": "edge_completeness"
+      "expectedFindingCode": "schema_min_items"
     },
     {
       "id": "invalid-live-unavailable",
@@ -44,32 +125,50 @@
       "expectedFindingCode": "live_fact_unavailable_type"
     },
     {
-      "id": "critical-missing-attribution",
-      "scenario": "critical_missing_attribution",
+      "id": "provider-unavailable-contradiction",
+      "scenario": "provider_unavailable_contradiction",
       "expectedValid": false,
-      "expectedFindingCode": "critical_join_attribution"
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-unavailable-live",
+      "scenario": "provider_exact_unavailable_live",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-mismatched-live",
+      "scenario": "provider_exact_mismatched_live",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-missing-owner-evidence",
+      "scenario": "provider_exact_missing_owner_evidence",
+      "expectedValid": false,
+      "expectedFindingCode": "live_fact_owner_evidence"
     },
     {
       "id": "provider-readback-mismatch",
-      "scenario": "provider_mismatch",
+      "scenario": "provider_readback_mismatch",
       "expectedValid": false,
       "expectedFindingCode": "provider_readback_mismatch"
     },
     {
-      "id": "attribute-overflow",
-      "scenario": "attribute_overflow",
+      "id": "seven-attribute-overflow",
+      "scenario": "attribute_overflow_7",
       "expectedValid": false,
-      "expectedFindingCode": "attribute_budget_overflow"
+      "expectedFindingCode": "schema_max_properties"
     },
     {
-      "id": "attribute-value-overflow",
-      "scenario": "attribute_value_overflow",
+      "id": "seventeen-value-overflow",
+      "scenario": "attribute_value_overflow_17",
       "expectedValid": false,
       "expectedFindingCode": "attribute_value_budget_overflow"
     },
     {
-      "id": "series-overflow",
-      "scenario": "series_overflow",
+      "id": "two-hundred-fifty-seven-series-overflow",
+      "scenario": "series_overflow_257",
       "expectedValid": false,
       "expectedFindingCode": "series_budget_overflow"
     },
@@ -83,13 +182,31 @@
       "id": "high-cardinality-value",
       "scenario": "high_cardinality_value",
       "expectedValid": false,
-      "expectedFindingCode": "high_cardinality_identity"
+      "expectedFindingCode": "attribute_value_budget_overflow"
     },
     {
       "id": "non-digest-evidence-ref",
       "scenario": "non_digest_ref",
       "expectedValid": false,
-      "expectedFindingCode": "opaque_ref_required"
+      "expectedFindingCode": "schema_pattern"
+    },
+    {
+      "id": "portable-ref-runtime-handle",
+      "scenario": "portable_ref_runtime_handle",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
+    },
+    {
+      "id": "adapter-revision-path",
+      "scenario": "adapter_revision_path",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
+    },
+    {
+      "id": "runtime-private-identity",
+      "scenario": "runtime_private_identity",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy"
     },
     {
       "id": "dropped-critical-join-claim",
@@ -104,28 +221,70 @@
       "expectedFindingCode": "comparable_load_mismatch"
     },
     {
-      "id": "semantic-loss-improvement-claim",
-      "scenario": "semantic_loss_claim",
+      "id": "critical-causal-claim",
+      "scenario": "critical_causal_claim",
       "expectedValid": false,
-      "expectedFindingCode": "comparable_load_claim"
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-accepted-outcome-claim",
+      "scenario": "critical_accepted_outcome_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-efficiency-claim",
+      "scenario": "critical_efficiency_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-comparable-claim",
+      "scenario": "critical_comparable_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_claim"
+    },
+    {
+      "id": "falsified-join-summary",
+      "scenario": "falsified_join_summary",
+      "expectedValid": false,
+      "expectedFindingCode": "derived_join_count_mismatch"
+    },
+    {
+      "id": "falsified-critical-identities",
+      "scenario": "falsified_critical_identities",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_identity_mismatch"
+    },
+    {
+      "id": "duplicate-join-row",
+      "scenario": "duplicate_join",
+      "expectedValid": false,
+      "expectedFindingCode": "join_completeness"
+    },
+    {
+      "id": "contradictory-join-row",
+      "scenario": "contradictory_join",
+      "expectedValid": false,
+      "expectedFindingCode": "join_inventory_contradiction"
     },
     {
       "id": "privacy-content",
       "scenario": "privacy_content",
       "expectedValid": false,
-      "expectedFindingCode": "privacy"
+      "expectedFindingCode": "schema_additional_properties"
     },
     {
       "id": "authority-widening",
       "scenario": "authority_widening",
       "expectedValid": false,
-      "expectedFindingCode": "authority_effect"
+      "expectedFindingCode": "schema_const"
     },
     {
-      "id": "copied-composition",
+      "id": "missing-composition",
       "scenario": "missing_composition",
       "expectedValid": false,
-      "expectedFindingCode": "composition_completeness"
+      "expectedFindingCode": "schema_min_items"
     },
     {
       "id": "domain-exact-without-chain",
@@ -138,6 +297,18 @@
       "scenario": "edge_exact_without_owner",
       "expectedValid": false,
       "expectedFindingCode": "edge_exact_chain"
+    },
+    {
+      "id": "runtime-hold-missing",
+      "scenario": "hold_missing",
+      "expectedValid": false,
+      "expectedFindingCode": "runtime_hold_preservation"
+    },
+    {
+      "id": "runtime-hold-release",
+      "scenario": "hold_mutated",
+      "expectedValid": false,
+      "expectedFindingCode": "runtime_hold_preservation"
     }
   ]
 }

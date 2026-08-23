@@ -45,7 +45,7 @@
       "properties": {
         "objectiveRevision": { "$ref": "#/$defs/digest" },
         "phaseId": { "const": "phase-60-runtime-parity-and-operating-handoff" },
-        "phaseRevision": { "const": 3 },
+        "phaseRevision": { "const": 4 },
         "observationWindow": { "$ref": "#/$defs/window" },
         "workloadFingerprint": { "$ref": "#/$defs/digest" },
         "evidenceClass": {
@@ -221,6 +221,12 @@
       "items": { "$ref": "#/$defs/code" }
     },
     "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "nullableDigest": {
+      "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+    },
+    "nullableCode": {
+      "oneOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }]
+    },
     "digests": {
       "type": "array",
       "uniqueItems": true,
@@ -279,7 +285,7 @@
             "long_time_orchestration"
           ]
         },
-        "requirementRef": { "$ref": "#/$defs/pathRef" },
+        "requirementRef": { "$ref": "#/$defs/digest" },
         "requirementDigest": { "$ref": "#/$defs/digest" },
         "result": { "$ref": "#/$defs/parityResult" },
         "evidenceRefs": { "$ref": "#/$defs/digests" }
@@ -310,11 +316,11 @@
         "providedContractRefs": { "$ref": "#/$defs/nonEmptyDigests" },
         "consumedContractRefs": { "$ref": "#/$defs/nonEmptyDigests" },
         "expectedConsumer": { "$ref": "#/$defs/code" },
-        "observedConsumer": { "type": ["string", "null"] },
-        "applicationDecisionRef": { "type": ["string", "null"] },
-        "outputRef": { "type": ["string", "null"] },
-        "validationRef": { "type": ["string", "null"] },
-        "acceptanceRef": { "type": ["string", "null"] },
+        "observedConsumer": { "$ref": "#/$defs/nullableCode" },
+        "applicationDecisionRef": { "$ref": "#/$defs/nullableDigest" },
+        "outputRef": { "$ref": "#/$defs/nullableDigest" },
+        "validationRef": { "$ref": "#/$defs/nullableDigest" },
+        "acceptanceRef": { "$ref": "#/$defs/nullableDigest" },
         "result": { "$ref": "#/$defs/parityResult" },
         "evidenceRefs": { "$ref": "#/$defs/digests" }
       }
@@ -342,8 +348,8 @@
         "to": { "$ref": "#/$defs/code" },
         "providedContractRefs": { "$ref": "#/$defs/nonEmptyDigests" },
         "consumedContractRefs": { "$ref": "#/$defs/nonEmptyDigests" },
-        "translationOwner": { "type": ["string", "null"] },
-        "adapterRevision": { "type": ["string", "null"] },
+        "translationOwner": { "$ref": "#/$defs/nullableCode" },
+        "adapterRevision": { "$ref": "#/$defs/nullableDigest" },
         "requiredJoins": { "$ref": "#/$defs/codes" },
         "observedJoins": { "$ref": "#/$defs/codes" },
         "missingJoins": { "$ref": "#/$defs/codes" },
@@ -376,10 +382,22 @@
     "liveFact": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["surface", "result", "evidenceRefs"],
+      "required": [
+        "surface",
+        "result",
+        "evidenceClass",
+        "adapterRevision",
+        "eventIdentity",
+        "evidenceRefs"
+      ],
       "properties": {
         "surface": { "$ref": "#/$defs/code" },
         "result": { "$ref": "#/$defs/code" },
+        "evidenceClass": {
+          "enum": ["owner_supplied_immutable", "typed_unavailable"]
+        },
+        "adapterRevision": { "$ref": "#/$defs/nullableDigest" },
+        "eventIdentity": { "$ref": "#/$defs/nullableDigest" },
         "evidenceRefs": { "$ref": "#/$defs/digests" }
       }
     },
@@ -539,7 +557,8 @@
         "observedJoinCount",
         "missingJoinCount",
         "overflowCount",
-        "droppedCriticalJoinCount"
+        "droppedCriticalJoinCount",
+        "criticalJoinIds"
       ],
       "properties": {
         "workloadFingerprint": { "$ref": "#/$defs/digest" },
@@ -556,14 +575,19 @@
         "operatorQueryCount": { "type": "integer", "minimum": 0 },
         "operatorQueryStepCount": { "type": "integer", "minimum": 0 },
         "operatorQueryElapsedMs": { "type": "number", "minimum": 0 },
-        "observedSeries": { "type": "integer", "minimum": 0 },
-        "attributeCount": { "type": "integer", "minimum": 0 },
-        "maximumValuesPerAttribute": { "type": "integer", "minimum": 0 },
+        "observedSeries": { "type": "integer", "minimum": 0, "maximum": 256 },
+        "attributeCount": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "maximumValuesPerAttribute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
         "requiredJoinCount": { "type": "integer", "minimum": 0 },
         "observedJoinCount": { "type": "integer", "minimum": 0 },
         "missingJoinCount": { "type": "integer", "minimum": 0 },
         "overflowCount": { "type": "integer", "minimum": 0 },
-        "droppedCriticalJoinCount": { "type": "integer", "minimum": 0 }
+        "droppedCriticalJoinCount": { "type": "integer", "minimum": 0 },
+        "criticalJoinIds": { "$ref": "#/$defs/codes" }
       }
     }
   }
