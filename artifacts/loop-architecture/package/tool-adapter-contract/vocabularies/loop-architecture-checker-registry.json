@@ -45,6 +45,19 @@
       "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/harness-phase-contract"] }
     },
     {
+      "checkerId": "checker:ci-workflow-contract",
+      "ownerPackageRef": "config/cicd",
+      "command": ["node", "config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs"],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_tool_adapter",
+      "expectedEffect": "no_write",
+      "readPaths": [".woodpecker", "config/cicd/scripts/woodpecker"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": { "mode": "content_digest", "inputRefs": [".woodpecker", "config/cicd/scripts/woodpecker", ".nvmrc"] }
+    },
+    {
       "checkerId": "checker:semantic-ir:example",
       "ownerPackageRef": "artifacts/loop-architecture/package/architecture-domain-research-contract",
       "command": ["node", "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs", "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json"],

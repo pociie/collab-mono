@@ -1,7 +1,7 @@
 # Loop Architecture Plan Realization Conformance
 
 - Plan status: `selected`
-- Plan revision: `1`
+- Plan revision: `2`
 - Owner: `loop-architecture-governance-owner`
 - Execution mode: `loop`
 - Execution surface: `local_coordinator_only`
@@ -26,6 +26,7 @@ portable-runtime documentation drift that motivated the common mechanism.
 - `artifacts/loop-architecture/scripts/**`
 - `artifacts/loop-architecture/README.md`
 - `.woodpecker/ci-loop-architecture.yml`
+- `config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs`
 - this plan document
 
 ## Compatibility
@@ -49,6 +50,14 @@ runtime, integration, or effect authority.
    keep adversarial fixtures explicitly out of that scan.
 6. Bind CI to the repository Node line, installed lockfile dependencies, and
    Python before executing the composed checks.
+7. Keep the repository workflow validator synchronized with the exact runtime,
+   dependency-install, full-history, and command sequence required by the Loop
+   Architecture workflow.
+8. Make digest-bound historical Git objects reachable from the delivered
+   branch, while preserving corrected current content and keeping full-history
+   clone cost isolated to the dedicated architecture workflow.
+9. Prevent composed Python checks from writing interpreter bytecode into the
+   repository so local and CI no-write evidence remain equivalent.
 
 ## Validation
 
@@ -57,6 +66,10 @@ runtime, integration, or effect authority.
 - central Loop Architecture checker tests and entrypoint;
 - documentation links and registry checks;
 - repository Node 22.22.0 execution for Node-bound checks;
+- workflow-validator and Woodpecker strict-lint checks for the exact dedicated
+  full-history clone and command sequence;
+- clone-plugin reproduction proving every dereferenced historical commit is
+  reachable from the delivered branch;
 - tracked diff/no-write verification around check-only commands.
 
 ## Stop And Replan Conditions
@@ -77,4 +90,6 @@ Completion requires the example realization manifest to validate against the
 exact plan digest, all required checker entries to be reachable from the
 central runner, targeted and central tests to pass without tracked writes, and
 portable documentation to contain no real personal executable or dependency
-path.
+path. The quality validator must accept the same workflow contract that the
+central runner executes, and every digest-bound Git object used by a required
+checker must be reachable from the delivered branch in a clean clone.

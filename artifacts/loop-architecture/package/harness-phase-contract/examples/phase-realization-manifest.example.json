@@ -5,16 +5,17 @@
   "authorityEffect": "none",
   "phaseBinding": {
     "planRef": "docs/plan/agent-operation/loop-architecture-plan-realization-conformance/README.md",
-    "planDigest": "sha256:26d186f0a50bf74abdc384fcc6eeb655132078dc33f3d49fb0bd3bb741881df2",
+    "planDigest": "sha256:970fe75be26140a87833a2c5a99ab0e5fb25d61b2411b491caa2f9701f083681",
     "phaseRef": "docs/plan/agent-operation/loop-architecture-plan-realization-conformance/README.md",
-    "phaseDigest": "sha256:26d186f0a50bf74abdc384fcc6eeb655132078dc33f3d49fb0bd3bb741881df2",
-    "phaseRevision": 1
+    "phaseDigest": "sha256:970fe75be26140a87833a2c5a99ab0e5fb25d61b2411b491caa2f9701f083681",
+    "phaseRevision": 2
   },
   "scope": {
     "owner": "owner:loop-architecture-governance",
     "allowedWritePaths": [
       ".woodpecker/ci-loop-architecture.yml",
       "artifacts/loop-architecture",
+      "config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs",
       "docs/plan/agent-operation/loop-architecture-plan-realization-conformance"
     ],
     "prohibitedPathPatterns": [
@@ -32,7 +33,7 @@
     {
       "inputId": "input:selected-plan",
       "ref": "docs/plan/agent-operation/loop-architecture-plan-realization-conformance/README.md",
-      "digest": "sha256:26d186f0a50bf74abdc384fcc6eeb655132078dc33f3d49fb0bd3bb741881df2"
+      "digest": "sha256:970fe75be26140a87833a2c5a99ab0e5fb25d61b2411b491caa2f9701f083681"
     },
     {
       "inputId": "input:node-selector",
@@ -140,6 +141,15 @@
       "satisfactionKind": "materialized_only",
       "digestRequired": true,
       "validatorIds": ["checker:registry:check"]
+    },
+    {
+      "outputId": "output:ci-workflow-validator",
+      "ref": "config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs",
+      "locationClass": "tracked",
+      "requirement": "required",
+      "satisfactionKind": "materialized_only",
+      "digestRequired": true,
+      "validatorIds": ["checker:ci-workflow-contract"]
     }
   ],
   "checks": [
@@ -163,6 +173,12 @@
     },
     {
       "checkerId": "checker:registry:test",
+      "registryRef": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
+      "required": true,
+      "expectedEffect": "no_write"
+    },
+    {
+      "checkerId": "checker:ci-workflow-contract",
       "registryRef": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
       "required": true,
       "expectedEffect": "no_write"
@@ -243,7 +259,8 @@
         "output:central-runner",
         "output:portable-docs-checker",
         "output:portable-validation-docs",
-        "output:ci-runtime-profile"
+        "output:ci-runtime-profile",
+        "output:ci-workflow-validator"
       ],
       "onDigestChange": "stale_replan_required"
     },
@@ -253,7 +270,8 @@
         "output:checker-registry",
         "output:central-runner",
         "output:portable-validation-docs",
-        "output:ci-runtime-profile"
+        "output:ci-runtime-profile",
+        "output:ci-workflow-validator"
       ],
       "onDigestChange": "stale_replan_required"
     },
