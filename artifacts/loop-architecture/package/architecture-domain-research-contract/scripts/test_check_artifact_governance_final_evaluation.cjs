@@ -229,7 +229,7 @@ test("population projection uses one immutable exact-key index", () => {
   assert.equal(Object.isFrozen(checker.createSemanticIrExactIndex(ir)), true);
 });
 
-test("adversarial deferment volume increases only the linear index-build bound", () => {
+test("P70R3-COMPLEXITY-LINEAR-DEFERMENT-003 adversarial volume grows only index build", () => {
   const small = checker.populationOperationProfile(INPUTS.semantic_ir.value);
   const ir = copy(INPUTS.semantic_ir.value);
   for (let index = 0; index < 2048; index += 1) {
@@ -312,6 +312,21 @@ test("stale checker self-binding rejects", () => {
   record.sourceBindings.find((item) => item.id === "checker").rawDigest =
     `sha256:${"7".repeat(64)}`;
   assertRejected(record, "source_digest_mismatch");
+});
+
+test("stale checker self-binding has no boundSourceDigest bypass", () => {
+  const record = copy();
+  record.sourceBindings.find((item) => item.id === "checker").rawDigest =
+    `sha256:${"7".repeat(64)}`;
+  reseal(record);
+  const result = checker.checkEvaluation(record, {
+    boundSourceDigest: record.sourceBindings.find(
+      (item) => item.id === "checker",
+    ).rawDigest,
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  assert.ok(result.some((item) => item.id === "source_digest_mismatch"));
 });
 
 test("source binding omission rejects", () => {
@@ -526,7 +541,7 @@ test("tracked schema graph and every local ref use the supported subset", () => 
   );
 });
 
-test("unsupported multipleOf assertion fails closed for concrete 3 versus 2 probe", () => {
+test("P70R3-SCHEMA-UNSUPPORTED-KEYWORD-001 multipleOf fails closed for 3 versus 2", () => {
   const result = checker.validateJsonSchema(3, {
     type: "integer",
     multipleOf: 2,
@@ -567,6 +582,131 @@ test("unsupported assertion and applicator vocabulary fails closed", () => {
   }
 });
 
+const supportedDeclarationProbes = {
+  $comment: { $comment: "annotation" },
+  $defs: { $defs: { value: { type: "null" } } },
+  $id: { $id: "urn:phase70:test" },
+  $ref: { $ref: "#" },
+  $schema: { $schema: "https://json-schema.org/draft/2020-12/schema" },
+  additionalProperties: { additionalProperties: false },
+  const: { const: { any: "JSON value" } },
+  description: { description: "annotation" },
+  enum: { enum: ["one", "two"] },
+  examples: { examples: [null, "example"] },
+  items: { items: { type: "null" } },
+  maxItems: { maxItems: 2 },
+  maxLength: { maxLength: 2 },
+  maximum: { maximum: 2 },
+  minItems: { minItems: 0 },
+  minLength: { minLength: 0 },
+  minimum: { minimum: -2 },
+  oneOf: { oneOf: [{ type: "null" }, { type: "boolean" }] },
+  pattern: { pattern: "^[a-z]+$" },
+  properties: { properties: { value: { type: "null" } } },
+  required: { required: ["value"] },
+  title: { title: "annotation" },
+  type: { type: "object" },
+  uniqueItems: { uniqueItems: true },
+};
+
+for (const [keyword, schema] of Object.entries(supportedDeclarationProbes)) {
+  test(`supported schema declaration preflight: ${keyword}`, () => {
+    assert.deepEqual(checker.preflightJsonSchema(schema), []);
+  });
+}
+
+const malformedSupportedDeclarations = {
+  $comment: { $comment: 1 },
+  $defs: { $defs: [] },
+  $id: { $id: 1 },
+  $ref: { $ref: 1 },
+  $schema: { $schema: 1 },
+  additionalProperties: { additionalProperties: {} },
+  description: { description: 1 },
+  enum: { enum: {} },
+  examples: { examples: {} },
+  items: { items: [] },
+  maxItems: { maxItems: -1 },
+  maxLength: { maxLength: 1.5 },
+  maximum: { maximum: "2" },
+  minItems: { minItems: "0" },
+  minLength: { minLength: -1 },
+  minimum: { minimum: "-2" },
+  oneOf: { oneOf: {} },
+  pattern: { pattern: 1 },
+  properties: { properties: [] },
+  required: { required: {} },
+  title: { title: 1 },
+  type: { type: {} },
+  uniqueItems: { uniqueItems: "true" },
+};
+
+for (const [keyword, schema] of Object.entries(
+  malformedSupportedDeclarations,
+)) {
+  test(`malformed supported schema declaration rejects without throwing: ${keyword}`, () => {
+    let result;
+    assert.doesNotThrow(() => {
+      result = checker.validateJsonSchema(null, schema);
+    });
+    assert.ok(result.some((item) => item.id === "schema"));
+  });
+}
+
+for (const schema of [
+  { minimum: 2, maximum: 1 },
+  { minItems: 2, maxItems: 1 },
+  { minLength: 2, maxLength: 1 },
+  { enum: ["duplicate", "duplicate"] },
+  { required: ["duplicate", "duplicate"] },
+  { pattern: "[" },
+]) {
+  test(`malformed supported schema range/shape rejects: ${JSON.stringify(schema)}`, () => {
+    assert.ok(checker.preflightJsonSchema(schema).length > 0);
+  });
+}
+
+test("P70R4-SCHEMA-DECLARATION-FAIL-CLOSED-003 minimum/minItems/pattern/enum regressions", () => {
+  for (const schema of [
+    { minimum: "0" },
+    { minItems: "0" },
+    { pattern: 1 },
+    { enum: {} },
+  ]) {
+    let first;
+    let second;
+    assert.doesNotThrow(() => {
+      first = checker.validateJsonSchema(null, schema);
+      second = checker.validateJsonSchema(null, schema);
+    });
+    assert.deepEqual(first, second);
+    assert.ok(first.length > 0);
+  }
+});
+
+test("malformed const and examples JSON values reject without throwing", () => {
+  const cyclic = {};
+  cyclic.self = cyclic;
+  for (const schema of [{ const: 1n }, { examples: [cyclic] }]) {
+    let result;
+    assert.doesNotThrow(() => {
+      result = checker.validateJsonSchema(null, schema);
+    });
+    assert.ok(result.length > 0);
+  }
+});
+
+test("RFC 6901 local refs resolve escaped tokens and reject malformed escapes", () => {
+  const schema = {
+    type: "object",
+    properties: { value: { $ref: "#/$defs/a~1b~0c" } },
+    $defs: { "a/b~c": { const: 1 } },
+  };
+  assert.deepEqual(checker.validateJsonSchema({ value: 1 }, schema), []);
+  assert.ok(checker.validateJsonSchema({ value: 2 }, schema).length > 0);
+  assert.ok(checker.preflightJsonSchema({ $ref: "#/$defs/a~2b" }).length > 0);
+});
+
 test("privacy key finding uses RFC 6901 pointer escaping", () => {
   const result = checker.collectPrivacyFindings({
     "a/b~c": [{ promptBody: "x" }],
@@ -576,7 +716,7 @@ test("privacy key finding uses RFC 6901 pointer escaping", () => {
   assert.doesNotMatch(JSON.stringify(result), /promptBody/u);
 });
 
-test("private additional property names never enter findings or reports", () => {
+test("P70R3-PRIVACY-KEY-REFLECTION-002 private property names never enter findings", () => {
   const record = copy();
   record.apiKey = "sk_abcdefghijklmno";
   reseal(record);
@@ -684,6 +824,8 @@ test("invalid JSON rejects deterministically", () => {
 test("semantic projection proves full/change-scoped equivalence", () => {
   const projection = checker.semanticProjection(EXAMPLE);
   assert.equal(projection.equivalent, true);
+  assert.equal(projection.evaluatedRowCount, 139);
+  assert.equal(projection.affectedIdentityIds.length, 139);
   assert.deepEqual(
     projection.changeScopeIds,
     EXAMPLE.semanticEquivalence.changeScopeIds,
@@ -708,7 +850,7 @@ test("semantic projection drift rejects", () => {
   assertRejected(record, "semantic_equivalence_mismatch");
 });
 
-test("full and change-scoped nonzero findings remain equivalent", () => {
+test("P70R3-SCOPED-EQUIVALENCE-TAUTOLOGY-004 nonzero full/scoped findings are independent", () => {
   const record = copy();
   record.populations.rules.rows.pop();
   reseal(record);
@@ -741,7 +883,9 @@ test("arbitrary valid changed identity uses a bounded affected dependency slice"
   assert.deepEqual(scoped, full);
   assert.ok(slice.affectedIdentityIds.includes(identity));
   assert.ok(slice.rows.length > 0 && slice.rows.length < 139);
-  assert.ok(operationCounter.populationIndexBuilds >= 3);
+  assert.equal(operationCounter.populationIndexBuilds, 2);
+  assert.equal(operationCounter.populationIndexEntries, 278);
+  assert.equal(operationCounter.dependencyIndexEntries, 630);
   assert.ok(operationCounter.affectedIdentityVisits > 0);
 });
 
@@ -760,16 +904,112 @@ test("invalid changed row has identical normalized full and scoped findings", ()
     inputBytes: EXAMPLE_BYTES,
   });
   const projection = checker.semanticProjection(record, [identity], {
-    findings: scoped,
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
   });
   assert.ok(full.length > 0);
   assert.deepEqual(scoped, full);
   assert.equal(
     projection.normalizedFindingDigest,
-    checker.canonicalDigest(checker.sortFindings(full)),
+    checker.canonicalDigest(
+      checker
+        .sortFindings(full)
+        .filter(
+          (item) =>
+            ![
+              "integrity_digest_mismatch",
+              "semantic_equivalence_mismatch",
+            ].includes(item.id),
+        ),
+    ),
   );
   assert.ok(projection.affectedIdentityIds.includes(identity));
   assert.ok(projection.evaluatedRowCount > 0);
+});
+
+test("P70R4-SCOPED-EQUIVALENCE-DEFAULT-CLOSURE-001 derives complete nonempty corrupt proof", () => {
+  const record = copy();
+  record.populations.rules.rows.at(-1).consumerEvidenceRefs = [
+    "consumer:invented",
+  ];
+  reseal(record);
+  const full = checker.checkEvaluation(record, {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const projection = checker.semanticProjection(record, undefined, {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  assert.ok(full.length > 0);
+  assert.equal(projection.evaluatedRowCount, 139);
+  assert.equal(projection.affectedIdentityIds.length, 139);
+  assert.equal(
+    projection.normalizedFindingDigest,
+    checker.canonicalDigest(
+      checker
+        .sortFindings(full)
+        .filter(
+          (item) =>
+            ![
+              "integrity_digest_mismatch",
+              "semantic_equivalence_mismatch",
+            ].includes(item.id),
+        ),
+    ),
+  );
+});
+
+function assertFullScopedIdentityEquivalence(record, changedIdentity) {
+  reseal(record);
+  const options = { inputs: INPUTS, inputBytes: EXAMPLE_BYTES };
+  const full = checker.checkEvaluation(record, options);
+  const scoped = checker.checkChangeScoped(record, [changedIdentity], options);
+  assert.ok(full.length > 0);
+  assert.deepEqual(scoped, full);
+  assert.ok(!scoped.some((item) => item.id === "change_scope_unknown"));
+}
+
+test("P70R4-SCOPED-IDENTITY-DIVERGENCE-002 deletion admits expected-only identity", () => {
+  const record = copy();
+  const deletedIdentity = record.populations.rules.rows.at(-1).identity;
+  record.populations.rules.rows.pop();
+  assertFullScopedIdentityEquivalence(record, deletedIdentity);
+});
+
+test("P70R4-SCOPED-IDENTITY-DIVERGENCE-002 insertion admits actual-only identity", () => {
+  const record = copy();
+  const inserted = structuredClone(record.populations.rules.rows.at(-1));
+  inserted.identity = "material-rule:revision-5-inserted";
+  record.populations.rules.rows.push(inserted);
+  assertFullScopedIdentityEquivalence(record, inserted.identity);
+});
+
+test("P70R4-SCOPED-IDENTITY-DIVERGENCE-002 replacement admits old and new identities", () => {
+  const record = copy();
+  const oldIdentity = record.populations.rules.rows.at(-1).identity;
+  const replacementIdentity = "material-rule:revision-5-replacement";
+  record.populations.rules.rows.at(-1).identity = replacementIdentity;
+  assertFullScopedIdentityEquivalence(copy(record), oldIdentity);
+  assertFullScopedIdentityEquivalence(copy(record), replacementIdentity);
+});
+
+test("ambiguous duplicate change-scoped identity rejects deterministically", () => {
+  const record = copy();
+  const duplicateIdentity = record.populations.rules.rows.at(-1).identity;
+  record.populations.rules.rows.push(
+    structuredClone(record.populations.rules.rows.at(-1)),
+  );
+  const first = checker.checkChangeScoped(record, [duplicateIdentity], {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const second = checker.checkChangeScoped(record, [duplicateIdentity], {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  assert.deepEqual(first, second);
+  assert.equal(first[0].id, "change_scope_ambiguous");
 });
 
 test("unknown change-scoped identity rejects deterministically", () => {

@@ -20,7 +20,7 @@
     {
       "id": "checker",
       "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs",
-      "rawDigest": "sha256:2ad6f0c0aa843a8c2b79943e1f74059436324354d030ba3e05e56055e10be55e",
+      "rawDigest": "sha256:9ba7123340795d3f3a7e21952fd840e03e74f7210e1c485487fefb50a23502c8",
       "status": "available",
       "applicability": "required",
       "limitationRefs": []
@@ -6768,7 +6768,7 @@
       "schemaTopLevelProperties": 22,
       "schemaReachableProperties": 218,
       "schemaDepth": 12,
-      "exampleBytes": 368331,
+      "exampleBytes": 368335,
       "factorCount": 10,
       "maximumFactorLevels": 2,
       "totalCases": 63,
@@ -6779,18 +6779,18 @@
   "semanticEquivalence": {
     "changeScopeIds": [
       "agent_responsibility_and_instruction_quality",
-      "edge-candidate:catalog-001",
-      "material-rule:011272a1f5d49bf3"
+      "material-rule:31d435cd2fffeec2",
+      "material-rule:ae1a2a729c666845"
     ],
     "normalizedFindingDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "dispositionDigest": "sha256:30c89197ba2e5f87348bf3f7889741f0c82147b5a1f4740864531940fce26bd8",
-    "coverageDigest": "sha256:ce548546b600fb91e1e793aa7195e95d35eb89e8e60a33a03870e37c3c051de0",
-    "orderingDigest": "sha256:ac453b969d9f82eeef7a7408138fdd92bae254268dfd647d11a0468e31913de4",
+    "dispositionDigest": "sha256:604d76d070adaf1cc306da92e1b4dee7b652cd348f9a5ac73748d8f7fb919121",
+    "coverageDigest": "sha256:4a601f3540ed9f578ffb32b573d954758f19b9d8dd4a07c06791bb83639c182a",
+    "orderingDigest": "sha256:e4fba8de426fd45d1fb4d821ea62656b074cec67f08f32628ec82418c218405c",
     "fullChangeEquivalent": true,
     "nonzeroSemanticsPreserved": true,
     "deterministicNoWritePasses": 2,
     "writesPerformed": false,
-    "cacheKeyDigest": "sha256:dcf37291a61bd04119570526114525d7ba4ccd28405c7c19f4fa25f9d13acb96",
+    "cacheKeyDigest": "sha256:6e79aacff6dedf1b344128c91ca4447ff9571e5bd653677fc1c92563e155e52b",
     "cacheExclusions": [
       "current_authority",
       "current_provider_capability",
@@ -6973,6 +6973,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "recursive-key-sort-json",
-    "digest": "sha256:4b4f71056dbef24971ae87f481e01569d74b2cb61c3dae8f74f3d56878bfa445"
+    "digest": "sha256:39d5b772a169dd1011ba5e1853c2953a081c4d9c8fdb2e296f220bb405b8aa74"
   }
 }

@@ -371,14 +371,16 @@ Optimization, Six-Mode Offline Evaluation, and Operational Observability remain
 read-only composed evidence owners; the Phase 70 record does not duplicate or
 supersede them.
 
-The owner-authorized revision-4 correction keeps that revision-3 evaluation
+The owner-authorized revision-5 correction keeps that revision-3 evaluation
 boundary and its population, fixture, coverage, authority, and runtime-hold
-claims unchanged. It strengthens four checker mechanisms: whole-schema-graph
-preflight rejects every unsupported assertion before instance validation;
-unexpected private property names never enter findings or command output; one
-immutable exact-key deferment/policy index replaces per-row linear searches;
-and explicit change scopes use actual/expected dependency indexes to evaluate
-the affected closure independently from the full checker.
+claims unchanged. The revision-4 mechanisms still apply: whole-schema-graph
+preflight rejects every unsupported assertion before instance validation,
+unexpected private property names never enter findings or command output, and
+one immutable exact-key deferment/policy index replaces per-row linear
+searches. Revision 5 additionally makes default and explicit change scopes use
+one shared actual-plus-expected identity/dependency union, independently derives
+full and scoped findings, and validates every supported schema declaration
+before instance validation.
 
 The checked example binds the accepted Phase 70 plan, base commit and tree, the
 current semantic IR and catalog raw digests, the evaluation corpus, coverage
@@ -460,10 +462,15 @@ The dependency-free checker uses Node built-ins and one bounded validator for
 the JSON Schema subset declared by this package. Before validating an instance,
 the validator traverses the complete local schema graph, resolves RFC 6901
 fragment references, and rejects unknown assertions, unsupported applicators,
-non-object schemas, unsupported assertion siblings, and unresolved refs. The
-tracked schema and all of its local refs use only the tested supported subset;
-for example, an added `multipleOf: 2` assertion rejects instance `3` instead
-of being ignored. The checker reads only explicit files;
+non-object schemas, unsupported assertion siblings, and unresolved refs. It
+also checks declaration types, ranges, and shapes for numeric, string, and
+array bounds, `pattern`, `enum`, `required`, `properties`, `$defs`, `oneOf`,
+`items`, `uniqueItems`, `additionalProperties`, `$ref`, and annotations. A
+malformed supported declaration produces sorted schema findings and never
+reaches an unsafe instance operation. The tracked schema and all of its local
+refs use only the tested supported subset; for example, an added
+`multipleOf: 2` assertion rejects instance `3` instead of being ignored. The
+checker reads only explicit files;
 it performs no directory scan, subprocess, retry, network access, provider
 call, or recursive Cartesian expansion. Immutable inputs are keyed by raw
 SHA-256 and parsed once per digest. One closure-private exact-key map indexes
@@ -490,18 +497,23 @@ membership and a cursor queue, so neither deferment resolution nor affected
 closure hides an `N*M` scan.
 
 Full and change-scoped checking share the same global Tier-0, privacy,
-authority, population-identity, and coverage checks. The change-scoped API
-does not call the full checker: it builds actual and expected indexes, expands
-the changed identities through domain, rule, edge, consumer, translation, and
-contract dependency buckets, and equality-checks only their union while global
-non-compensatory invariants remain closed. Regressions select arbitrary
-non-first identities and independently compare normalized full and scoped
-findings for both valid and invalid rows. The example binds finding,
-disposition, coverage, ordering, and cache-key digests and requires two
-deterministic no-write passes. Cache identity includes schema, catalog,
-semantic IR, factors, fixtures, objective, phase, source, and checker digests;
-current authority, provider capability, effect outcome, worktree ownership,
-independent validation, and settlement are never cached.
+authority, population-identity, and coverage checks. One shared scope primitive
+builds actual and expected identity/dependency indexes once, admits identities
+from their union, rejects absent identities and duplicate or cross-kind
+ambiguity deterministically, and expands the affected closure through domain,
+rule, edge, consumer, translation, and contract dependency buckets. The
+default proof derives one representative per connected union component, so its
+three stored roots expand to all 139 rows rather than sampling three rows.
+Full and scoped findings are independently computed and normalized for valid
+rows, arbitrary row corruption, actual-only insertion, expected-only deletion,
+and replacement identities. Disposition, ordering, and coverage digests bind
+both actual and expected projections; findings are computed rather than
+defaulted from the candidate record. The example binds those digests and the
+cache-key digest and requires two deterministic no-write passes. Cache identity
+includes schema, catalog, semantic IR, factors, fixtures, objective, phase,
+source, and checker digests; current authority, provider capability, effect
+outcome, worktree ownership, independent validation, and settlement are never
+cached.
 
 ### Lifecycle And Effect Boundary
 
@@ -532,7 +544,8 @@ PATH=/Users/judangs/.nvm/versions/node/v22.22.0/bin:$PATH node \
 ```
 
 The adversarial and metamorphic suite exercises direct APIs and CLI behavior,
-population omissions, duplicates and replacement IDs, owner/deferment gaps,
+population omissions, duplicates, insertions, deletions and replacement IDs,
+malformed declarations for every supported schema keyword, owner/deferment gaps,
 catalog/seed/case/proof fraud, pairwise and three-way gaps, every Tier-0
 polarity, unavailable numeric leakage, cold/warm identity mismatch, privacy and
 RFC 6901 paths, recommendation authority leaks, cache invalidation,

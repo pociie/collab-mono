@@ -1033,6 +1033,10 @@ function createPopulationDependencyIndex(record, operationCounter = null) {
       return [...affected].sort();
     },
     duplicateIds: Object.freeze([...duplicateIds].sort()),
+    dependents(token) {
+      incrementOperation(operationCounter, "dependencyBucketLookups");
+      return Object.freeze([...(tokenBuckets.get(token) || [])]);
+    },
     entry(identity) {
       incrementOperation(operationCounter, "populationIndexLookups");
       return duplicateIds.has(identity)
@@ -1041,6 +1045,99 @@ function createPopulationDependencyIndex(record, operationCounter = null) {
     },
     identities: Object.freeze([...byIdentity.keys()].sort()),
     size: byIdentity.size,
+    tokens(identity) {
+      return Object.freeze(sortedUnique(rowTokens.get(identity) || []));
+    },
+  });
+}
+
+function createActualExpectedScopeContext(
+  record,
+  expected,
+  operationCounter = null,
+) {
+  const actualIndex = createPopulationDependencyIndex(record, operationCounter);
+  const expectedRecord = { populations: expected };
+  const expectedIndex = createPopulationDependencyIndex(
+    expectedRecord,
+    operationCounter,
+  );
+  const unionIdentityIds = sortedUnique([
+    ...actualIndex.identities,
+    ...expectedIndex.identities,
+  ]);
+  const unionIdentitySet = new Set(unionIdentityIds);
+  const actualDuplicateIds = new Set(actualIndex.duplicateIds);
+  const expectedDuplicateIds = new Set(expectedIndex.duplicateIds);
+
+  function admission(changedIds) {
+    const requestedIds = sortedUnique(changedIds);
+    const unknownIds = requestedIds.filter((id) => !unionIdentitySet.has(id));
+    const ambiguousIds = requestedIds.filter((id) => {
+      if (actualDuplicateIds.has(id) || expectedDuplicateIds.has(id))
+        return true;
+      const actualEntry = actualIndex.entry(id);
+      const expectedEntry = expectedIndex.entry(id);
+      return Boolean(
+        actualEntry && expectedEntry && actualEntry.kind !== expectedEntry.kind,
+      );
+    });
+    return Object.freeze({
+      ambiguousIds: Object.freeze(ambiguousIds),
+      requestedIds: Object.freeze(requestedIds),
+      unknownIds: Object.freeze(unknownIds),
+    });
+  }
+
+  function affected(changedIds) {
+    const affectedIds = new Set();
+    const visitedTokens = [new Set(), new Set()];
+    const indexes = [actualIndex, expectedIndex];
+    const queue = [...sortedUnique(changedIds)];
+    for (let cursor = 0; cursor < queue.length; cursor += 1) {
+      const identity = queue[cursor];
+      incrementOperation(operationCounter, "affectedIdentityVisits");
+      if (affectedIds.has(identity) || !unionIdentitySet.has(identity))
+        continue;
+      affectedIds.add(identity);
+      for (
+        let indexNumber = 0;
+        indexNumber < indexes.length;
+        indexNumber += 1
+      ) {
+        const index = indexes[indexNumber];
+        for (const token of index.tokens(identity)) {
+          if (visitedTokens[indexNumber].has(token)) continue;
+          visitedTokens[indexNumber].add(token);
+          for (const dependent of index.dependents(token)) {
+            incrementOperation(operationCounter, "dependencyRowVisits");
+            if (!affectedIds.has(dependent)) queue.push(dependent);
+          }
+        }
+      }
+    }
+    return [...affectedIds].sort();
+  }
+
+  function coveringScopeIds() {
+    const remaining = new Set(unionIdentityIds);
+    const scopeIds = [];
+    for (const representative of unionIdentityIds) {
+      if (!remaining.has(representative)) continue;
+      scopeIds.push(representative);
+      for (const identity of affected([representative]))
+        remaining.delete(identity);
+    }
+    return scopeIds;
+  }
+
+  return Object.freeze({
+    actualIndex,
+    admission,
+    affected,
+    coveringScopeIds,
+    expectedIndex,
+    unionIdentityIds: Object.freeze(unionIdentityIds),
   });
 }
 
@@ -1049,22 +1146,17 @@ function createScopedPopulationContext(
   expected,
   changedIds,
   operationCounter,
+  actualExpectedContext = null,
 ) {
-  const expectedRecord = { populations: expected };
-  const actualIndex = createPopulationDependencyIndex(record, operationCounter);
-  const expectedIndex = createPopulationDependencyIndex(
-    expectedRecord,
-    operationCounter,
-  );
-  const affectedIds = sortedUnique([
-    ...actualIndex.affected(changedIds),
-    ...expectedIndex.affected(changedIds),
-  ]);
+  const context =
+    actualExpectedContext ||
+    createActualExpectedScopeContext(record, expected, operationCounter);
+  const affectedIds = context.affected(changedIds);
   const affectedIdSet = new Set(affectedIds);
   return Object.freeze({
-    actualIndex,
+    actualIndex: context.actualIndex,
     affectedIds,
-    expectedIndex,
+    expectedIndex: context.expectedIndex,
     hasAffected(identity) {
       return affectedIdSet.has(identity);
     },
@@ -1534,79 +1626,172 @@ function budgetFindings(
   return findings;
 }
 
-function defaultChangeScopeIds(record) {
-  if (record.semanticEquivalence?.changeScopeIds?.length)
-    return sortedUnique(record.semanticEquivalence.changeScopeIds);
-  return ["domains", "edges", "rules"]
-    .map(
-      (kind) =>
-        (record.populations?.[kind]?.rows || [])
-          .map((row) => row.identity)
-          .sort()[0],
-    )
-    .filter(Boolean)
-    .sort();
-}
-
 function projectAffectedSlice(record, changedIds, options = {}) {
   const operationCounter = options.operationCounter || null;
-  const index = createPopulationDependencyIndex(record, operationCounter);
-  const changeScopeIds = sortedUnique(changedIds);
-  const unknownIds = changeScopeIds.filter((id) => !index.entry(id));
-  const unknownIdSet = new Set(unknownIds);
-  const affectedIdentityIds =
-    options.includeDependencies === false
-      ? changeScopeIds.filter((id) => !unknownIdSet.has(id))
-      : index.affected(changeScopeIds);
+  const inputs = options.inputs || loadBoundInputs();
+  const expected =
+    options.expected || expectedPopulations(inputs.semantic_ir.value);
+  const context =
+    options.actualExpectedContext ||
+    createActualExpectedScopeContext(record, expected, operationCounter);
+  const admission = context.admission(changedIds);
+  const changeScopeIds = admission.requestedIds;
+  const affectedIdentityIds = context.affected(changeScopeIds);
   const affectedIdentitySet = new Set(affectedIdentityIds);
-  const indexedRows = affectedIdentityIds
-    .map((identity) => index.entry(identity)?.row)
-    .filter(Boolean)
-    .sort((left, right) => left.identity.localeCompare(right.identity));
-  const scannedRows = populationRows(record)
-    .map((entry) => entry.row)
-    .filter((row) => affectedIdentitySet.has(row.identity))
-    .sort((left, right) => left.identity.localeCompare(right.identity));
+  const rows = affectedIdentityIds.map((identity) => {
+    const actual = context.actualIndex.entry(identity);
+    const expectedEntry = context.expectedIndex.entry(identity);
+    return Object.freeze({
+      actualKind: actual?.kind || null,
+      actualRow: actual?.row || null,
+      expectedKind: expectedEntry?.kind || null,
+      expectedRow: expectedEntry?.row || null,
+      identity,
+    });
+  });
+  const scannedActualIds = populationRows(record)
+    .filter((entry) => affectedIdentitySet.has(entry.identity))
+    .map((entry) => entry.identity)
+    .sort();
+  const scannedExpectedIds = populationRows({ populations: expected })
+    .filter((entry) => affectedIdentitySet.has(entry.identity))
+    .map((entry) => entry.identity)
+    .sort();
+  const indexedActualIds = rows
+    .filter((entry) => entry.actualRow)
+    .map((entry) => entry.identity)
+    .sort();
+  const indexedExpectedIds = rows
+    .filter((entry) => entry.expectedRow)
+    .map((entry) => entry.identity)
+    .sort();
   return Object.freeze({
     affectedIdentityIds: Object.freeze([...affectedIdentityIds]),
+    ambiguousIds: admission.ambiguousIds,
     changeScopeIds: Object.freeze([...changeScopeIds]),
-    equivalent: unknownIds.length === 0 && sameArray(indexedRows, scannedRows),
-    rows: Object.freeze(indexedRows),
-    unknownCount: unknownIds.length,
+    equivalent:
+      admission.unknownIds.length === 0 &&
+      admission.ambiguousIds.length === 0 &&
+      sameArray(indexedActualIds, scannedActualIds) &&
+      sameArray(indexedExpectedIds, scannedExpectedIds),
+    rows: Object.freeze(rows),
+    unknownCount: admission.unknownIds.length,
+    unknownIds: admission.unknownIds,
   });
 }
 
 function semanticProjection(record, changedIds, options = {}) {
-  const explicitScope = changedIds !== undefined;
-  const changeScopeIds = explicitScope
-    ? sortedUnique(changedIds)
-    : defaultChangeScopeIds(record);
+  const inputs = options.inputs || loadBoundInputs();
+  let populationContext = options.populationContext;
+  if (!populationContext) {
+    const populationOperationCounter = {};
+    const expected =
+      options.expected ||
+      expectedPopulations(inputs.semantic_ir.value, {
+        operationCounter: populationOperationCounter,
+      });
+    populationContext = Object.freeze({
+      expected,
+      operationProfile: Object.freeze({ ...populationOperationCounter }),
+    });
+  }
+  const expected = populationContext.expected;
+  const actualExpectedContext =
+    options.actualExpectedContext ||
+    createActualExpectedScopeContext(
+      record,
+      expected,
+      options.operationCounter,
+    );
+  const changeScopeIds =
+    changedIds === undefined
+      ? actualExpectedContext.coveringScopeIds()
+      : sortedUnique(changedIds);
   const slice = projectAffectedSlice(record, changeScopeIds, {
-    includeDependencies: explicitScope,
+    actualExpectedContext,
+    expected,
+    inputs,
     operationCounter: options.operationCounter,
   });
-  const fullRows = slice.rows;
-  const normalizedFindings = sortFindings(options.findings || []);
+  const fullFindings = sortFindings(
+    options.fullFindings ||
+      evaluationFindings(
+        record,
+        { ...options, inputs, populationContext },
+        null,
+        false,
+      ),
+  );
+  const scopedFindings = sortFindings(
+    options.scopedFindings ||
+      evaluationFindings(
+        record,
+        {
+          ...options,
+          actualExpectedContext,
+          inputs,
+          populationContext,
+          scopeContext: createScopedPopulationContext(
+            record,
+            expected,
+            changeScopeIds,
+            options.operationCounter,
+            actualExpectedContext,
+          ),
+        },
+        changeScopeIds,
+        false,
+      ),
+  );
+  const rowPairs = slice.rows.map((entry) => ({
+    actualDispositionDigest: entry.actualRow?.dispositionDigest || null,
+    actualKind: entry.actualKind,
+    expectedDispositionDigest: entry.expectedRow?.dispositionDigest || null,
+    expectedKind: entry.expectedKind,
+    identity: entry.identity,
+  }));
+  const expectedCases = generateCoverageCases(inputs.factor_catalog.value);
+  const expectedCoverage = coverageProof(
+    inputs.factor_catalog.value,
+    expectedCases,
+  );
+  const findingsEquivalent = sameArray(fullFindings, scopedFindings);
+  const affectedIdentitySet = new Set(slice.affectedIdentityIds);
   return {
     changeScopeIds,
     affectedIdentityIds: slice.affectedIdentityIds,
-    evaluatedRowCount: fullRows.length,
-    normalizedFindingDigest: canonicalDigest(normalizedFindings),
-    dispositionDigest: canonicalDigest(
-      fullRows.map((row) => ({
-        identity: row.identity,
-        dispositionDigest: row.dispositionDigest,
-      })),
+    evaluatedRowCount: slice.rows.length,
+    normalizedFindingDigest: canonicalDigest(
+      findingsEquivalent
+        ? fullFindings
+        : { full: fullFindings, scoped: scopedFindings },
     ),
+    dispositionDigest: canonicalDigest(rowPairs),
     coverageDigest: canonicalDigest({
-      caseSetDigest: record.coverage.caseSetDigest,
-      pairwiseRequiredInteractions:
-        record.coverage.pairwiseRequiredInteractions,
-      pairwiseCoveredInteractions: record.coverage.pairwiseCoveredInteractions,
-      riskProofs: record.coverage.riskProofs,
+      actual: {
+        caseSetDigest: record.coverage?.caseSetDigest,
+        pairwiseRequiredInteractions:
+          record.coverage?.pairwiseRequiredInteractions,
+        pairwiseCoveredInteractions:
+          record.coverage?.pairwiseCoveredInteractions,
+        riskProofs: record.coverage?.riskProofs,
+      },
+      expected: {
+        caseSetDigest: canonicalDigest(expectedCases),
+        pairwiseRequiredInteractions: expectedCoverage.pairwiseRequired,
+        pairwiseCoveredInteractions: expectedCoverage.pairwiseCovered,
+        riskProofs: expectedCoverage.riskProofs,
+      },
     }),
-    orderingDigest: canonicalDigest(fullRows.map((row) => row.identity)),
-    equivalent: slice.equivalent,
+    orderingDigest: canonicalDigest({
+      actual: populationRows(record)
+        .filter((entry) => affectedIdentitySet.has(entry.identity))
+        .map((entry) => `${entry.kind}\0${entry.identity}`),
+      expected: populationRows({ populations: expected })
+        .filter((entry) => affectedIdentitySet.has(entry.identity))
+        .map((entry) => `${entry.kind}\0${entry.identity}`),
+    }),
+    equivalent: slice.equivalent && findingsEquivalent,
   };
 }
 
@@ -1624,9 +1809,21 @@ function cacheKeyDigest(inputs) {
   });
 }
 
-function semanticEquivalenceFindings(record, inputs) {
+function semanticEquivalenceFindings(
+  record,
+  inputs,
+  inputBytes,
+  populationContext,
+  actualExpectedContext = null,
+) {
   const findings = [];
-  const projection = semanticProjection(record);
+  const projection = semanticProjection(record, undefined, {
+    expected: populationContext.expected,
+    actualExpectedContext,
+    inputBytes,
+    inputs,
+    populationContext,
+  });
   const expected = {
     changeScopeIds: projection.changeScopeIds,
     normalizedFindingDigest: projection.normalizedFindingDigest,
@@ -1712,6 +1909,8 @@ function semanticFindings(
   inputBytes,
   scopeContext = null,
   populationContext = null,
+  includeSemanticProof = true,
+  actualExpectedContext = null,
 ) {
   const findings = [];
   findings.push(...boundaryFindings(record));
@@ -1737,9 +1936,22 @@ function semanticFindings(
       populationContext?.operationProfile,
     ),
   );
-  findings.push(...semanticEquivalenceFindings(record, inputs));
+  if (includeSemanticProof) {
+    findings.push(
+      ...semanticEquivalenceFindings(
+        record,
+        inputs,
+        inputBytes,
+        populationContext,
+        actualExpectedContext,
+      ),
+    );
+  }
   findings.push(...collectPrivacyFindings(record));
-  if (record.integrity?.digest !== computedIntegrityDigest(record)) {
+  if (
+    includeSemanticProof &&
+    record.integrity?.digest !== computedIntegrityDigest(record)
+  ) {
     findings.push(
       finding(
         "integrity_digest_mismatch",
@@ -1810,11 +2022,26 @@ function resolveLocalSchemaRef(rootSchema, ref) {
   return current;
 }
 
+function isJsonValue(value, ancestors = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean")
+    return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (!value || typeof value !== "object" || ancestors.has(value)) return false;
+  ancestors.add(value);
+  const children = Array.isArray(value) ? value : Object.values(value);
+  const valid = children.every((child) => isJsonValue(child, ancestors));
+  ancestors.delete(value);
+  return valid;
+}
+
 function preflightJsonSchema(rootSchema) {
   const findings = [];
   const visited = new Set();
   function reject(reason, pointer) {
     findings.push(finding("schema", reason, pointer));
+  }
+  function keywordPointer(pointer, keyword) {
+    return pointerJoin(pointer, keyword);
   }
   function visit(schema, pointer) {
     if (!schema || typeof schema !== "object" || Array.isArray(schema)) {
@@ -1828,9 +2055,39 @@ function preflightJsonSchema(rootSchema) {
         reject("unsupported schema assertion keyword", pointer);
       }
     }
-    if (schema.$ref && !resolveLocalSchemaRef(rootSchema, schema.$ref))
-      reject("unresolved or unsupported schema reference", pointer);
-    if (schema.$ref) {
+    for (const keyword of [
+      "$comment",
+      "$id",
+      "$schema",
+      "description",
+      "title",
+    ]) {
+      if (schema[keyword] !== undefined && typeof schema[keyword] !== "string")
+        reject(
+          "invalid schema annotation declaration",
+          keywordPointer(pointer, keyword),
+        );
+    }
+    if (
+      schema.examples !== undefined &&
+      (!Array.isArray(schema.examples) ||
+        schema.examples.some((item) => !isJsonValue(item)))
+    )
+      reject(
+        "invalid schema examples annotation",
+        keywordPointer(pointer, "examples"),
+      );
+    if (Object.hasOwn(schema, "const") && !isJsonValue(schema.const))
+      reject("invalid const declaration", keywordPointer(pointer, "const"));
+    if (Object.hasOwn(schema, "$ref")) {
+      if (
+        typeof schema.$ref !== "string" ||
+        !resolveLocalSchemaRef(rootSchema, schema.$ref)
+      )
+        reject(
+          "unresolved or unsupported schema reference",
+          keywordPointer(pointer, "$ref"),
+        );
       const assertionSiblings = Object.keys(schema).filter(
         (key) => key !== "$ref" && !SCHEMA_ANNOTATION_KEYWORDS.has(key),
       );
@@ -1849,10 +2106,76 @@ function preflightJsonSchema(rootSchema) {
         "string",
       ].includes(schema.type)
     )
-      reject("unsupported schema type declaration", pointer);
+      reject(
+        "unsupported schema type declaration",
+        keywordPointer(pointer, "type"),
+      );
+    for (const keyword of ["minimum", "maximum"]) {
+      if (
+        schema[keyword] !== undefined &&
+        (typeof schema[keyword] !== "number" ||
+          !Number.isFinite(schema[keyword]))
+      )
+        reject(
+          "invalid numeric bound declaration",
+          keywordPointer(pointer, keyword),
+        );
+    }
+    if (
+      typeof schema.minimum === "number" &&
+      typeof schema.maximum === "number" &&
+      Number.isFinite(schema.minimum) &&
+      Number.isFinite(schema.maximum) &&
+      schema.minimum > schema.maximum
+    )
+      reject("inverted numeric bound range", pointer);
+    for (const keyword of ["minItems", "maxItems", "minLength", "maxLength"]) {
+      if (
+        schema[keyword] !== undefined &&
+        (!Number.isInteger(schema[keyword]) || schema[keyword] < 0)
+      )
+        reject(
+          "invalid non-negative integer bound declaration",
+          keywordPointer(pointer, keyword),
+        );
+    }
+    for (const [minimumKeyword, maximumKeyword] of [
+      ["minItems", "maxItems"],
+      ["minLength", "maxLength"],
+    ]) {
+      if (
+        Number.isInteger(schema[minimumKeyword]) &&
+        Number.isInteger(schema[maximumKeyword]) &&
+        schema[minimumKeyword] > schema[maximumKeyword]
+      )
+        reject("inverted size bound range", pointer);
+    }
+    if (schema.enum !== undefined) {
+      if (
+        !Array.isArray(schema.enum) ||
+        schema.enum.length === 0 ||
+        schema.enum.some((item) => !isJsonValue(item)) ||
+        new Set(
+          schema.enum
+            .filter((item) => isJsonValue(item))
+            .map((item) => JSON.stringify(canonicalize(item))),
+        ).size !== schema.enum.length
+      )
+        reject("invalid enum declaration", keywordPointer(pointer, "enum"));
+    }
+    if (
+      schema.required !== undefined &&
+      (!Array.isArray(schema.required) ||
+        schema.required.some((item) => typeof item !== "string") ||
+        new Set(schema.required).size !== schema.required.length)
+    )
+      reject(
+        "invalid required declaration",
+        keywordPointer(pointer, "required"),
+      );
     if (schema.oneOf !== undefined) {
       if (!Array.isArray(schema.oneOf) || schema.oneOf.length === 0)
-        reject("invalid oneOf declaration", pointer);
+        reject("invalid oneOf declaration", keywordPointer(pointer, "oneOf"));
       const assertionSiblings = Object.keys(schema).filter(
         (key) => key !== "oneOf" && !SCHEMA_ANNOTATION_KEYWORDS.has(key),
       );
@@ -1863,19 +2186,37 @@ function preflightJsonSchema(rootSchema) {
       schema.additionalProperties !== undefined &&
       typeof schema.additionalProperties !== "boolean"
     )
-      reject("unsupported additional-properties schema", pointer);
+      reject(
+        "unsupported additional-properties schema",
+        keywordPointer(pointer, "additionalProperties"),
+      );
     if (
       schema.items !== undefined &&
       (!schema.items ||
         typeof schema.items !== "object" ||
         Array.isArray(schema.items))
     )
-      reject("unsupported items declaration", pointer);
+      reject("unsupported items declaration", keywordPointer(pointer, "items"));
+    if (
+      schema.uniqueItems !== undefined &&
+      typeof schema.uniqueItems !== "boolean"
+    )
+      reject(
+        "invalid uniqueItems declaration",
+        keywordPointer(pointer, "uniqueItems"),
+      );
     if (schema.pattern !== undefined) {
-      try {
-        new RegExp(schema.pattern, "u");
-      } catch {
-        reject("invalid schema pattern", pointer);
+      if (typeof schema.pattern !== "string") {
+        reject(
+          "invalid schema pattern declaration",
+          keywordPointer(pointer, "pattern"),
+        );
+      } else {
+        try {
+          new RegExp(schema.pattern, "u");
+        } catch {
+          reject("invalid schema pattern", keywordPointer(pointer, "pattern"));
+        }
       }
     }
     for (const containerName of ["$defs", "properties"]) {
@@ -1886,7 +2227,10 @@ function preflightJsonSchema(rootSchema) {
         typeof container !== "object" ||
         Array.isArray(container)
       ) {
-        reject("invalid schema container", pointer);
+        reject(
+          "invalid schema container",
+          keywordPointer(pointer, containerName),
+        );
         continue;
       }
       const containerPointer = pointerJoin(pointer, containerName);
@@ -1894,11 +2238,13 @@ function preflightJsonSchema(rootSchema) {
         visit(child, nonPrivatePointerJoin(containerPointer, name));
     }
     if (schema.items) visit(schema.items, pointerJoin(pointer, "items"));
-    for (let index = 0; index < (schema.oneOf || []).length; index += 1)
-      visit(
-        schema.oneOf[index],
-        pointerJoin(pointerJoin(pointer, "oneOf"), index),
-      );
+    if (Array.isArray(schema.oneOf)) {
+      for (let index = 0; index < schema.oneOf.length; index += 1)
+        visit(
+          schema.oneOf[index],
+          pointerJoin(pointerJoin(pointer, "oneOf"), index),
+        );
+    }
   }
   visit(rootSchema, "");
   return sortFindings(findings);
@@ -2075,7 +2421,12 @@ function validateSchema(record, schema = loadBoundInputs().schema.value) {
   return sortFindings(validateJsonSchema(record, schema));
 }
 
-function evaluationFindings(record, options = {}, changedIds = null) {
+function evaluationFindings(
+  record,
+  options = {},
+  changedIds = null,
+  includeSemanticProof = true,
+) {
   const inputs = options.inputs || loadBoundInputs();
   const inputBytes =
     options.inputBytes ||
@@ -2088,23 +2439,28 @@ function evaluationFindings(record, options = {}, changedIds = null) {
     ...validateSchema(record, inputs.schema.value),
   ];
   if (!findings.some((item) => item.id === "schema")) {
-    const populationOperationCounter = {};
-    const expected = expectedPopulations(inputs.semantic_ir.value, {
-      operationCounter: populationOperationCounter,
-    });
-    const populationContext = Object.freeze({
-      expected,
-      operationProfile: Object.freeze({ ...populationOperationCounter }),
-    });
-    let scopeContext = null;
-    if (changedIds) {
-      scopeContext = createScopedPopulationContext(
-        record,
+    let populationContext = options.populationContext;
+    if (!populationContext) {
+      const populationOperationCounter = {};
+      const expected = expectedPopulations(inputs.semantic_ir.value, {
+        operationCounter: populationOperationCounter,
+      });
+      populationContext = Object.freeze({
         expected,
-        changedIds,
-        options.operationCounter || null,
-      );
+        operationProfile: Object.freeze({ ...populationOperationCounter }),
+      });
     }
+    const scopeContext =
+      options.scopeContext ||
+      (changedIds
+        ? createScopedPopulationContext(
+            record,
+            populationContext.expected,
+            changedIds,
+            options.operationCounter || null,
+            options.actualExpectedContext || null,
+          )
+        : null);
     findings.push(
       ...semanticFindings(
         record,
@@ -2112,6 +2468,8 @@ function evaluationFindings(record, options = {}, changedIds = null) {
         inputBytes,
         scopeContext,
         populationContext,
+        includeSemanticProof,
+        options.actualExpectedContext || null,
       ),
     );
   }
@@ -2124,23 +2482,57 @@ function checkEvaluation(record, options = {}) {
 
 function checkChangeScoped(record, changedIds, options = {}) {
   const requestedIds = sortedUnique(changedIds);
-  const populationIndex = createPopulationDependencyIndex(
+  const inputs = options.inputs || loadBoundInputs();
+  const populationOperationCounter = {};
+  const expected = expectedPopulations(inputs.semantic_ir.value, {
+    operationCounter: populationOperationCounter,
+  });
+  const populationContext = Object.freeze({
+    expected,
+    operationProfile: Object.freeze({ ...populationOperationCounter }),
+  });
+  const actualExpectedContext = createActualExpectedScopeContext(
     record,
+    expected,
     options.operationCounter || null,
   );
-  const unknownIds = requestedIds.filter((id) => !populationIndex.entry(id));
-  if (unknownIds.length) {
+  const admission = actualExpectedContext.admission(requestedIds);
+  if (admission.unknownIds.length) {
     return [
       finding(
         "change_scope_unknown",
-        "change scope contains unknown or ambiguous identities",
+        "change scope contains identities absent from actual and expected populations",
+      ),
+    ];
+  }
+  if (admission.ambiguousIds.length) {
+    return [
+      finding(
+        "change_scope_ambiguous",
+        "change scope contains duplicate or cross-kind ambiguous identities",
       ),
     ];
   }
   // Tier-0, privacy, authority, population identity closure, and coverage are
   // global. Exact row equality is independently evaluated only over the union
   // of actual and expected dependency/index closures for the changed IDs.
-  return evaluationFindings(record, options, requestedIds);
+  return evaluationFindings(
+    record,
+    {
+      ...options,
+      actualExpectedContext,
+      inputs,
+      populationContext,
+      scopeContext: createScopedPopulationContext(
+        record,
+        expected,
+        requestedIds,
+        options.operationCounter || null,
+        actualExpectedContext,
+      ),
+    },
+    requestedIds,
+  );
 }
 
 function evaluateText(text, options = {}) {
@@ -2568,22 +2960,35 @@ function createExample() {
     totalCases: record.fixtureExecution.length + record.coverage.cases.length,
     withinBudget: true,
   };
-  const projection = semanticProjection(record);
   record.semanticEquivalence = {
-    changeScopeIds: projection.changeScopeIds,
-    normalizedFindingDigest: projection.normalizedFindingDigest,
-    dispositionDigest: projection.dispositionDigest,
-    coverageDigest: projection.coverageDigest,
-    orderingDigest: projection.orderingDigest,
+    changeScopeIds: ["semantic-proof-placeholder"],
+    normalizedFindingDigest: `sha256:${"0".repeat(64)}`,
+    dispositionDigest: `sha256:${"0".repeat(64)}`,
+    coverageDigest: `sha256:${"0".repeat(64)}`,
+    orderingDigest: `sha256:${"0".repeat(64)}`,
     fullChangeEquivalent: true,
     nonzeroSemanticsPreserved: true,
     deterministicNoWritePasses: 2,
     writesPerformed: false,
-    cacheKeyDigest: cacheKeyDigest(inputs),
+    cacheKeyDigest: `sha256:${"0".repeat(64)}`,
     cacheExclusions: [...CACHE_EXCLUSIONS],
   };
   let previous = "";
   for (let iteration = 0; iteration < 8; iteration += 1) {
+    const projection = semanticProjection(record);
+    record.semanticEquivalence = {
+      changeScopeIds: projection.changeScopeIds,
+      normalizedFindingDigest: projection.normalizedFindingDigest,
+      dispositionDigest: projection.dispositionDigest,
+      coverageDigest: projection.coverageDigest,
+      orderingDigest: projection.orderingDigest,
+      fullChangeEquivalent: projection.equivalent,
+      nonzeroSemanticsPreserved: true,
+      deterministicNoWritePasses: 2,
+      writesPerformed: false,
+      cacheKeyDigest: cacheKeyDigest(inputs),
+      cacheExclusions: [...CACHE_EXCLUSIONS],
+    };
     record.integrity.digest = computedIntegrityDigest(record);
     const text = `${JSON.stringify(record, null, 2)}\n`;
     record.complexityEvidence.budgets.exampleBytes = Buffer.byteLength(text);
