@@ -81,7 +81,10 @@ python3 artifacts/loop-architecture/package/knowledge-context-assessment-contrac
   --strict
 ```
 
-The additive Phase 40 assessment uses Node 22.23.1:
+The additive Phase 40 assessment uses the repository Node selected by `.nvmrc`
+and admitted by `package.json#/engines/node`. Historical measurement records
+retain their observed runtime; current generation and checks must not hardcode
+or borrow a machine-local executable path.
 
 ```sh
 node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_context_adoption_assessment.cjs

@@ -1,6 +1,7 @@
 # <Phase ID>: <Phase Name>
 
 - Phase ID: `<stable-id>`
+- Phase contract version: `2`
 - Plan status: `planned`
 - Plan ref: `<roadmap-relative-or-repository-path>`
 - Phase revision: `1`
@@ -8,6 +9,7 @@
 - Predecessor phase: `none`
 - Successor phase: `none`
 - Canonical state ref: `<run .collab/memory reference>`
+- Realization manifest ref: `<repository-relative phase-realization-manifest/v1 path>`
 - Active attempt limit: `1`
 - Same-fingerprint retry limit: `2`
 - Phase rejection limit: `3`
@@ -54,6 +56,10 @@ integration, worker-resource fields, and mutation checks to capture.
 ## Completion Contract
 
 Define observable completion independently from worker completion.
+Bind structural, semantic, contract, implementation, validation, runtime, and
+integration axes independently through the realization manifest. A typed
+deferment disposes an item but does not satisfy a `materialized_only` output or
+an `accepted` completion axis.
 
 ## Stop Conditions
 
@@ -101,3 +107,5 @@ status into this section.
 
 List source artifacts, immutable candidate commit/tree, validation receipts,
 runtime evidence, and transition records this phase must produce.
+Give every required output one stable ID, location class, satisfaction kind,
+digest policy, and checker binding in the realization manifest.

@@ -27,6 +27,14 @@ Owner contracts govern semantics. This router and its checker are report-only
 guardrails for routing closure, typed limitations, privacy, and generated
 drift; they grant no execution or acceptance authority.
 
+For a new v2 executable phase, use the
+[Harness Phase Contract](./package/harness-phase-contract/README.md) to bind the
+authored plan to a small `phase-realization-manifest/v1`. The manifest keeps
+required outputs, checker/runtime declarations, invalidating inputs, seven
+completion axes, and claim ceiling independently observable. A disposed or
+deferred item is not thereby semantically approved, materialized, validated,
+runtime-observed, integrated, or adopted.
+
 ## Engineering Decision-Support Boundary
 
 Material project tradeoffs remain owned by the
@@ -79,6 +87,9 @@ Their exact portable history and one-way relocation map are available through
 the [Phase 50 migration report](../../docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md).
 Tracked routes must not contain prompt bodies, transcripts, private reasoning,
 credentials, personal data, absolute local paths, or mutable runtime handles.
+The central no-write checker set is discovered from the
+[Loop Architecture checker registry](./package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json);
+package-local checker existence alone does not prove central or CI execution.
 
 The [Documentation Surface Contract](./package/documentation-surface-contract/README.md)
 owns this report-only projection and its deterministic checks. Its passing

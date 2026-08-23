@@ -541,21 +541,25 @@ integration, and settlement remain separately authorized lifecycle decisions.
 ### Final-Evaluation Validation
 
 ```sh
-NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
-  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node --test \
+node --test \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_artifact_governance_final_evaluation.cjs
 
-NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
-  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node \
+node \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs \
   --input artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-governance-final-evaluation.phase-70.example.json \
   --pretty
 
-NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
-  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node \
+node \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs \
   --print-generated-example
 ```
+
+This checker has `repository_dependency`, not `stdlib_only`, dependency
+semantics because byte-identical repository formatting uses the root Prettier
+dependency. It adds no dependency. Run `npm ci --ignore-scripts` in a clean
+checkout, select the repository Node from `.nvmrc`, and invoke `node` through
+that environment. Never bind `NODE_PATH`, `node_modules`, or an executable to
+another worktree or a personal absolute path.
 
 The adversarial and metamorphic suite exercises direct APIs and CLI behavior,
 population omissions, duplicates, insertions, deletions and replacement IDs,

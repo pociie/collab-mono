@@ -82,32 +82,45 @@ class SemanticIrCompositionTest(unittest.TestCase):
 
     def test_composed_check_ids_are_unique_and_stable(self) -> None:
         identifiers = [check_id for check_id, _ in COMPOSED_CHECKS]
-        self.assertEqual(
-            identifiers,
-            [
-                "LOOP-ARCH-SEMANTIC-IR-001",
-                "LOOP-ARCH-SEMANTIC-IR-002",
-                "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-001",
-                "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-002",
-                "LOOP-ARCH-OPERATION-ORDER-001",
-                "LOOP-ARCH-OPERATION-ORDER-002",
-            ],
-        )
+        self.assertIn("checker:registry:check", identifiers)
+        self.assertIn("checker:phase-realization:example", identifiers)
+        self.assertIn("checker:documentation-surface:check", identifiers)
+        self.assertIn("checker:runtime-parity:example", identifiers)
+        self.assertIn("checker:final-evaluation:test", identifiers)
+        self.assertIn("checker:portable-docs:check", identifiers)
+        self.assertNotIn("checker:knowledge-adoption:generation", identifiers)
+        self.assertNotIn("checker:engineering-operation:generation", identifiers)
         self.assertEqual(len(identifiers), len(set(identifiers)))
 
     def test_composed_checks_execute_and_name_a_failure(self) -> None:
         commands: list[tuple[str, ...]] = []
 
+        failing = COMPOSED_CHECKS[3][1]
+
         def runner(command, **kwargs):
             commands.append(command)
             self.assertFalse(kwargs["check"])
             self.assertTrue(kwargs["capture_output"])
-            return SimpleNamespace(returncode=1 if "--test" in command else 0)
+            return SimpleNamespace(returncode=1 if command == failing else 0)
 
         findings = composed_check_findings(runner=runner)
         self.assertEqual(commands, [command for _, command in COMPOSED_CHECKS])
         self.assertEqual(len(findings), 1)
-        self.assertIn("LOOP-ARCH-SEMANTIC-IR-002", findings[0].message)
+        self.assertIn(COMPOSED_CHECKS[3][0], findings[0].message)
+
+    def test_composed_checks_reject_write_effect(self) -> None:
+        snapshots = iter(({"README.md": "before"}, {"README.md": "after"}))
+
+        def runner(command, **kwargs):
+            return SimpleNamespace(returncode=0)
+
+        findings = composed_check_findings(
+            checks=(("checker:test:no-write", ("python3", "test.py")),),
+            runner=runner,
+            snapshotter=lambda: next(snapshots),
+        )
+        self.assertEqual(len(findings), 1)
+        self.assertIn("mutated repository files", findings[0].message)
 
 
 if __name__ == "__main__":

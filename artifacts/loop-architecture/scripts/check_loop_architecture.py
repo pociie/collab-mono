@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -90,6 +91,10 @@ REQUIRED_PATHS = (
     "package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs",
     "package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs",
     "package/harness-phase-contract/examples/phase-runtime-release-rejected-after-stop-observation.json",
+    "package/harness-phase-contract/schemas/phase-realization-manifest.schema.json",
+    "package/harness-phase-contract/examples/phase-realization-manifest.example.json",
+    "package/harness-phase-contract/scripts/check_phase_realization_manifest.py",
+    "package/harness-phase-contract/scripts/test_check_phase_realization_manifest.py",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
     "package/work-history-checkpoint-recovery-contract.md",
@@ -151,6 +156,10 @@ REQUIRED_PATHS = (
     "package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py",
     "package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py",
     "package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py",
+    "package/tool-adapter-contract/schemas/loop-architecture-checker-registry.schema.json",
+    "package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
+    "package/tool-adapter-contract/scripts/check_loop_architecture_checker_registry.py",
+    "package/tool-adapter-contract/scripts/test_check_loop_architecture_checker_registry.py",
     "package/operational-observability-contract/README.md",
     "package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
     "package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
@@ -250,6 +259,8 @@ REQUIRED_PATHS = (
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
     "scripts/test_check_loop_architecture.py",
+    "scripts/check_portable_artifact_docs.py",
+    "scripts/test_check_portable_artifact_docs.py",
     "scripts/check_runtime_operation_convergence.py",
     "scripts/test_check_runtime_operation_convergence.py",
     "scripts/check_agent_composition.cjs",
@@ -626,64 +637,109 @@ CONTEXT_SPECIFIC_PATTERNS = (
     re.compile(r"\bchat-gateway\b"),
 )
 
-COMPOSED_CHECKS = (
+CHECKER_REGISTRY = (
+    LOOP_ARCHITECTURE
+    / "package"
+    / "tool-adapter-contract"
+    / "vocabularies"
+    / "loop-architecture-checker-registry.json"
+)
+
+BOOTSTRAP_CHECKS = (
     (
-        "LOOP-ARCH-SEMANTIC-IR-001",
+        "checker:registry:check",
         (
-            "node",
-            "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
-            "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
+            "python3",
+            "artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_loop_architecture_checker_registry.py",
+            "--input",
+            "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
         ),
     ),
     (
-        "LOOP-ARCH-SEMANTIC-IR-002",
+        "checker:registry:test",
         (
-            "node",
-            "--test",
-            "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
-        ),
-    ),
-    (
-        "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-001",
-        (
-            "node",
-            "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs",
-            "--check-generation",
-        ),
-    ),
-    (
-        "LOOP-ARCH-SEMANTIC-RESPONSIBILITY-002",
-        (
-            "node",
-            "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs",
-        ),
-    ),
-    (
-        "LOOP-ARCH-OPERATION-ORDER-001",
-        (
-            "node",
-            "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs",
-            "--check",
-        ),
-    ),
-    (
-        "LOOP-ARCH-OPERATION-ORDER-002",
-        (
-            "node",
-            "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs",
+            "python3",
+            "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_loop_architecture_checker_registry.py",
         ),
     ),
 )
 
 
+def registered_composed_checks(registry_path: Path = CHECKER_REGISTRY) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    if not registry_path.is_file():
+        return ()
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    return tuple(
+        (entry["checkerId"], tuple(entry["command"]))
+        for entry in registry.get("entries", [])
+        if entry.get("centralRequired") is True
+    )
+
+
+COMPOSED_CHECKS = BOOTSTRAP_CHECKS + registered_composed_checks()
+
+
+def repository_content_snapshot(repository_root: Path) -> dict[str, str]:
+    """Hash tracked and visible untracked files while excluding runtime-local state."""
+
+    paths: set[str] = set()
+    for command in (
+        ("git", "ls-files", "-z"),
+        ("git", "ls-files", "--others", "--exclude-standard", "-z"),
+    ):
+        result = subprocess.run(command, cwd=repository_root, check=False, capture_output=True)
+        if result.returncode != 0:
+            continue
+        paths.update(item.decode("utf-8") for item in result.stdout.split(b"\0") if item)
+    snapshot: dict[str, str] = {}
+    for relative in sorted(paths):
+        if relative == ".collab" or relative.startswith(".collab/"):
+            continue
+        path = repository_root / relative
+        if path.is_file():
+            snapshot[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return snapshot
+
+
+def repository_node_runtime_findings(runner=subprocess.run) -> list[Finding]:
+    repository_root = LOOP_ARCHITECTURE.parents[1]
+    selected = (repository_root / ".nvmrc").read_text(encoding="utf-8").strip()
+    result = runner(
+        ("node", "--version"),
+        cwd=repository_root,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    observed = getattr(result, "stdout", "").strip().removeprefix("v")
+    if result.returncode != 0 or observed != selected:
+        return [
+            Finding(
+                "issue",
+                rel(CHECKER_REGISTRY),
+                f"repository Node runtime mismatch: selected {selected}, observed {observed or 'unavailable'}",
+            )
+        ]
+    return []
+
+
 def composed_check_findings(
     checks: tuple[tuple[str, tuple[str, ...]], ...] = COMPOSED_CHECKS,
     runner=subprocess.run,
+    snapshotter=None,
 ) -> list[Finding]:
     """Execute bounded package mechanisms with stable, non-governance identities."""
 
     findings: list[Finding] = []
     repository_root = LOOP_ARCHITECTURE.parents[1]
+    production_runner = runner is subprocess.run
+    if production_runner:
+        runtime_findings = repository_node_runtime_findings(runner)
+        if runtime_findings:
+            return runtime_findings
+    if snapshotter is None and production_runner:
+        snapshotter = lambda: repository_content_snapshot(repository_root)
+    before = snapshotter() if snapshotter else None
     for check_id, command in checks:
         result = runner(
             command,
@@ -700,6 +756,19 @@ def composed_check_findings(
                     f"{check_id} composed mechanism failed with exit {result.returncode}",
                 )
             )
+    after = snapshotter() if snapshotter else None
+    if before is not None and after != before:
+        changed = sorted(set(before or {}) ^ set(after or {}))
+        changed.extend(
+            path for path in sorted(set(before or {}) & set(after or {})) if before[path] != after[path]
+        )
+        findings.append(
+            Finding(
+                "issue",
+                rel(CHECKER_REGISTRY),
+                "central no-write checker set mutated repository files: " + ", ".join(changed[:8]),
+            )
+        )
     return findings
 
 
