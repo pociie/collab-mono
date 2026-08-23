@@ -10,7 +10,7 @@
 - Owner: `@judangs:bootstrap-domain-steward`
 - Canonical state ref: `.collab/memory/loop-architecture-artifact-governance-refactor/phase-60-runtime-parity-and-operating-handoff.json`
 - Active attempt limit: `1`
-- Same-fingerprint retry limit: `0`
+- Same-fingerprint retry limit: `1`
 - Phase rejection limit: `1`
 
 ## Purpose
