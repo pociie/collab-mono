@@ -12,6 +12,10 @@ execution-level, high-cardinality trace record is
 `workflow-pattern-observation/v1`; it is projected into bounded metrics rather
 than used as a metric dimension.
 
+The offline runtime-parity record kind is `runtime-parity-observation/v1`. It
+checks whether existing observations and architecture contracts can be joined
+without semantic loss; it does not observe, activate, or modify a runtime.
+
 ## Layout
 
 ```text
@@ -19,13 +23,20 @@ operational-observability-contract/
   README.md
   schemas/operational-observation-snapshot.schema.json
   schemas/workflow-pattern-observation.schema.json
+  schemas/runtime-parity-observation.schema.json
   vocabularies/operational-metric-catalog.json
   examples/orca-history-baseline.example.json
   examples/workflow-pattern-observation.example.json
+  examples/runtime-parity-observation.phase-60.example.json
+  examples/operational-observation-snapshot.phase-60.example.json
+  examples/workflow-pattern-observation.phase-60.example.json
+  fixtures/runtime-parity-observation.phase-60-fixtures.json
   scripts/check_operational_observation.py
   scripts/test_check_operational_observation.py
   scripts/check_workflow_pattern_observation.py
   scripts/test_check_workflow_pattern_observation.py
+  scripts/check_runtime_parity_observation.py
+  scripts/test_check_runtime_parity_observation.py
 ```
 
 ## Contract Boundaries
@@ -145,6 +156,55 @@ The workflow-pattern checker additionally validates pattern-specific evidence,
 state ordering, completion-signal delivery, projection convergence, join
 quality, and cost attribution. It does not query Orca, Codex, Git, a provider,
 or billing system and performs no reconciliation.
+
+## Runtime Parity Composition
+
+The runtime-parity envelope is a thin projection. It binds the exact schema,
+metric catalog, architecture-domain catalog, source plan, candidate, Phase 55
+tool-qualification evidence, workflow-pattern observation, and operational
+snapshot by immutable ref and digest. It must not copy their source contracts,
+runtime events, provider records, acceptance decisions, or settlement state.
+
+Every packet contains exactly six mode rows, fourteen catalog domain rows, and
+thirteen catalog edge rows. Domain and edge results are independently
+`exact`, `mismatch`, or `unavailable`; one aggregate result cannot hide a
+missing row. Required, observed, and missing join projections are kept
+separate. A partial, missing, unavailable, sampled-away, or dropped critical
+join makes causal, accepted-outcome, and efficiency attribution unavailable.
+
+Provider evidence is either an exact write plus readback chain with matching
+stable event identity or a typed `provider_write_unavailable` /
+`provider_readback_unavailable` result. Offline fixtures demonstrate only
+schema and checker behavior. They are not live ingress, Agent Runtime, Chat
+Gateway, provider, ledger, effective-route, adjacent-plan, or runtime-hold
+evidence.
+
+Metric observations permit at most six cataloged attributes, sixteen closed
+values per attribute, and 256 distinct series per workload cell. Dynamic
+objective, Run, Task, Dispatch, worktree, commit, candidate, output, receipt,
+user, worker, branch, transcript, and source-content identities are forbidden
+as metric names or values. High-cardinality trace/evidence identity is
+externalized only as a content-free `sha256:<64-lowercase-hex>` ref.
+
+Comparable-load rows bind equal workload fingerprint, request count, window,
+sampling policy, and source population before comparing payload bytes, CPU,
+peak RSS, provider latency, operator-query burden, joins, and cardinality. A
+smaller telemetry footprint cannot support parity or improvement when any
+semantic, authority, effect, validation, acceptance, delivery, or settlement
+join is lost.
+
+```sh
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py \
+  --input artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json \
+  --format markdown --strict
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py
+```
+
+The runtime-parity checker is deterministic, offline, report-only, and has
+`authorityEffect: none`. Passing it does not prove runtime parity, accept an
+outcome, alter an effective route, exercise a provider, release the runtime
+hold, advance a phase, authorize promotion, or settle a worker or worktree.
 
 Runtime event, correlation, settlement, exporter, and shadow-observation work
 is tracked in [GitHub issue 60](https://github.com/pociie/collab-mono/issues/60).

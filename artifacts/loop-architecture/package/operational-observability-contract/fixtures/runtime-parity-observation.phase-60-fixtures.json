@@ -1,0 +1,143 @@
+{
+  "kind": "runtime-parity-observation-fixture-matrix/v1",
+  "baseExampleRef": "../examples/runtime-parity-observation.phase-60.example.json",
+  "authorityEffect": "none",
+  "cases": [
+    {
+      "id": "typed-unavailable-live-facts",
+      "scenario": "identity",
+      "expectedValid": true
+    },
+    {
+      "id": "missing-required-section",
+      "scenario": "missing_required_section",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_required"
+    },
+    {
+      "id": "exact-provider-write-readback",
+      "scenario": "provider_exact",
+      "expectedValid": true
+    },
+    {
+      "id": "missing-mode",
+      "scenario": "missing_mode",
+      "expectedValid": false,
+      "expectedFindingCode": "mode_completeness"
+    },
+    {
+      "id": "missing-domain",
+      "scenario": "missing_domain",
+      "expectedValid": false,
+      "expectedFindingCode": "domain_completeness"
+    },
+    {
+      "id": "missing-edge",
+      "scenario": "missing_edge",
+      "expectedValid": false,
+      "expectedFindingCode": "edge_completeness"
+    },
+    {
+      "id": "invalid-live-unavailable",
+      "scenario": "invalid_live_unavailable",
+      "expectedValid": false,
+      "expectedFindingCode": "live_fact_unavailable_type"
+    },
+    {
+      "id": "critical-missing-attribution",
+      "scenario": "critical_missing_attribution",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "provider-readback-mismatch",
+      "scenario": "provider_mismatch",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_readback_mismatch"
+    },
+    {
+      "id": "attribute-overflow",
+      "scenario": "attribute_overflow",
+      "expectedValid": false,
+      "expectedFindingCode": "attribute_budget_overflow"
+    },
+    {
+      "id": "attribute-value-overflow",
+      "scenario": "attribute_value_overflow",
+      "expectedValid": false,
+      "expectedFindingCode": "attribute_value_budget_overflow"
+    },
+    {
+      "id": "series-overflow",
+      "scenario": "series_overflow",
+      "expectedValid": false,
+      "expectedFindingCode": "series_budget_overflow"
+    },
+    {
+      "id": "high-cardinality-key",
+      "scenario": "high_cardinality_key",
+      "expectedValid": false,
+      "expectedFindingCode": "high_cardinality_identity"
+    },
+    {
+      "id": "high-cardinality-value",
+      "scenario": "high_cardinality_value",
+      "expectedValid": false,
+      "expectedFindingCode": "high_cardinality_identity"
+    },
+    {
+      "id": "non-digest-evidence-ref",
+      "scenario": "non_digest_ref",
+      "expectedValid": false,
+      "expectedFindingCode": "opaque_ref_required"
+    },
+    {
+      "id": "dropped-critical-join-claim",
+      "scenario": "dropped_critical_join",
+      "expectedValid": false,
+      "expectedFindingCode": "dropped_critical_join"
+    },
+    {
+      "id": "non-comparable-claim",
+      "scenario": "non_comparable_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "comparable_load_mismatch"
+    },
+    {
+      "id": "semantic-loss-improvement-claim",
+      "scenario": "semantic_loss_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "comparable_load_claim"
+    },
+    {
+      "id": "privacy-content",
+      "scenario": "privacy_content",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy"
+    },
+    {
+      "id": "authority-widening",
+      "scenario": "authority_widening",
+      "expectedValid": false,
+      "expectedFindingCode": "authority_effect"
+    },
+    {
+      "id": "copied-composition",
+      "scenario": "missing_composition",
+      "expectedValid": false,
+      "expectedFindingCode": "composition_completeness"
+    },
+    {
+      "id": "domain-exact-without-chain",
+      "scenario": "domain_exact_without_chain",
+      "expectedValid": false,
+      "expectedFindingCode": "domain_exact_chain"
+    },
+    {
+      "id": "edge-exact-without-owner",
+      "scenario": "edge_exact_without_owner",
+      "expectedValid": false,
+      "expectedFindingCode": "edge_exact_chain"
+    }
+  ]
+}

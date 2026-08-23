@@ -1,6 +1,13 @@
 {
   "kind": "operational-metric-catalog/v1",
-  "families": ["progress", "delivery", "quality", "cost_efficiency", "coordination", "recovery"],
+  "families": [
+    "progress",
+    "delivery",
+    "quality",
+    "cost_efficiency",
+    "coordination",
+    "recovery"
+  ],
   "dimensionPolicy": {
     "allowed": [
       "adapter_kind",
@@ -8,9 +15,11 @@
       "duration_kind",
       "entity_kind",
       "execution_mode",
+      "failure_code",
       "field",
+      "join_kind",
       "link_kind",
-      "objective_revision",
+      "observation_role",
       "outcome",
       "reason_code",
       "source_kind",
@@ -21,18 +30,150 @@
       "agent_id",
       "assignment_id",
       "branch",
+      "candidate_id",
       "commit",
       "dispatch_id",
       "email",
+      "objective",
+      "output_id",
       "prompt",
+      "receipt_id",
       "run_id",
+      "source_content",
       "task_id",
       "transcript",
       "user_id",
       "worker_id",
       "worktree_id"
     ],
-    "maxDimensionsPerObservation": 6
+    "maxDimensionsPerObservation": 6,
+    "maxValuesPerDimension": 16,
+    "maxSeriesPerWorkloadCell": 256,
+    "closedValues": {
+      "adapter_kind": [
+        "fixture",
+        "orchestration",
+        "provider",
+        "runtime",
+        "validation"
+      ],
+      "architecture_pattern": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ],
+      "duration_kind": [
+        "wall_time",
+        "queue_time",
+        "worker_time",
+        "validation_time",
+        "fan_in_time",
+        "terminal_state_time",
+        "write_latency",
+        "readback_latency",
+        "operator_query_time"
+      ],
+      "entity_kind": [
+        "run",
+        "task",
+        "dispatch",
+        "worker_resource",
+        "worktree",
+        "observation",
+        "metric_series",
+        "critical_join"
+      ],
+      "execution_mode": [
+        "communication",
+        "single_task",
+        "iteration",
+        "parallel_execution",
+        "complex_task",
+        "long_time_orchestration"
+      ],
+      "failure_code": [
+        "attribute_budget_overflow",
+        "attribute_value_budget_overflow",
+        "series_budget_overflow",
+        "dropped_critical_join"
+      ],
+      "field": ["base_ref", "comment", "lineage", "task_population"],
+      "join_kind": [
+        "assessment_mode",
+        "mode_context",
+        "context_rule_materialization",
+        "rule_effective_route",
+        "effective_route_provider_write",
+        "provider_write_readback",
+        "provider_readback_output",
+        "output_validation",
+        "validation_acceptance",
+        "acceptance_handoff",
+        "handoff_delivery",
+        "delivery_settlement"
+      ],
+      "link_kind": [
+        "issue",
+        "pull_request",
+        "structured_work_item",
+        "assessment",
+        "mode",
+        "context",
+        "effective_route",
+        "provider_write",
+        "provider_readback",
+        "output",
+        "validation",
+        "acceptance",
+        "handoff",
+        "delivery",
+        "settlement"
+      ],
+      "observation_role": ["baseline", "candidate"],
+      "outcome": ["accepted", "rejected", "partial", "unknown", "unavailable"],
+      "reason_code": [
+        "baseline",
+        "bounded_candidate",
+        "missing_join",
+        "typed_unavailable",
+        "privacy_exclusion",
+        "cardinality_budget"
+      ],
+      "source_kind": [
+        "runtime",
+        "orchestration",
+        "worktree",
+        "source_control",
+        "work_item",
+        "pull_request",
+        "validation",
+        "cost",
+        "fixture"
+      ],
+      "state": [
+        "all",
+        "archived",
+        "blocked",
+        "completed",
+        "failed",
+        "in-progress",
+        "in-review",
+        "nonterminal",
+        "release_not_requested",
+        "released",
+        "exact",
+        "mismatch",
+        "unavailable"
+      ],
+      "validation_scope": [
+        "artifact_contract",
+        "runtime_parity",
+        "workflow_pattern"
+      ]
+    }
   },
   "metrics": [
     {
@@ -242,7 +383,13 @@
       "aggregationOperators": ["latest"],
       "requiredDimensions": ["source_kind"],
       "optionalDimensions": ["link_kind"],
-      "sourceKinds": ["runtime", "orchestration", "worktree", "work_item", "pull_request"],
+      "sourceKinds": [
+        "runtime",
+        "orchestration",
+        "worktree",
+        "work_item",
+        "pull_request"
+      ],
       "direction": "higher"
     },
     {
@@ -442,7 +589,13 @@
       "aggregationOperators": ["latest", "average"],
       "requiredDimensions": [],
       "optionalDimensions": ["entity_kind", "state"],
-      "sourceKinds": ["runtime", "pull_request", "work_item", "knowledge", "worktree"],
+      "sourceKinds": [
+        "runtime",
+        "pull_request",
+        "work_item",
+        "knowledge",
+        "worktree"
+      ],
       "direction": "higher"
     },
     {
@@ -481,7 +634,11 @@
       "unit": "count",
       "aggregationOperators": ["sum", "latest"],
       "requiredDimensions": ["reason_code"],
-      "optionalDimensions": ["execution_mode", "architecture_pattern", "outcome"],
+      "optionalDimensions": [
+        "execution_mode",
+        "architecture_pattern",
+        "outcome"
+      ],
       "sourceKinds": ["runtime", "orchestration"],
       "direction": "contextual"
     },
@@ -501,7 +658,12 @@
       "unit": "ratio",
       "aggregationOperators": ["latest", "average"],
       "requiredDimensions": [],
-      "optionalDimensions": ["execution_mode", "architecture_pattern", "outcome", "reason_code"],
+      "optionalDimensions": [
+        "execution_mode",
+        "architecture_pattern",
+        "outcome",
+        "reason_code"
+      ],
       "sourceKinds": ["runtime", "orchestration", "validation"],
       "direction": "higher"
     },
@@ -624,6 +786,106 @@
       "optionalDimensions": ["architecture_pattern"],
       "sourceKinds": ["cost", "validation"],
       "direction": "contextual"
+    },
+    {
+      "id": "quality.runtime_parity_join_coverage_ratio",
+      "family": "quality",
+      "unit": "ratio",
+      "aggregationOperators": ["latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": ["join_kind", "outcome"],
+      "sourceKinds": ["fixture", "runtime", "validation"],
+      "direction": "higher"
+    },
+    {
+      "id": "cost.telemetry_payload_bytes",
+      "family": "cost_efficiency",
+      "unit": "byte",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": ["source_kind"],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_exporter_cpu_seconds",
+      "family": "cost_efficiency",
+      "unit": "second",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_peak_rss_bytes",
+      "family": "cost_efficiency",
+      "unit": "byte",
+      "aggregationOperators": ["maximum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_provider_latency_seconds",
+      "family": "cost_efficiency",
+      "unit": "second",
+      "aggregationOperators": ["distribution", "percentile", "average"],
+      "requiredDimensions": ["observation_role", "duration_kind"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_operator_query_count",
+      "family": "cost_efficiency",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_operator_query_step_count",
+      "family": "cost_efficiency",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "cost.telemetry_operator_query_seconds",
+      "family": "cost_efficiency",
+      "unit": "second",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "cost"],
+      "direction": "contextual"
+    },
+    {
+      "id": "quality.metric_cardinality_count",
+      "family": "quality",
+      "unit": "count",
+      "aggregationOperators": ["maximum", "latest"],
+      "requiredDimensions": ["observation_role", "entity_kind"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "validation"],
+      "direction": "contextual"
+    },
+    {
+      "id": "quality.telemetry_data_quality_failure_count",
+      "family": "quality",
+      "unit": "count",
+      "aggregationOperators": ["sum", "latest"],
+      "requiredDimensions": ["observation_role", "failure_code"],
+      "optionalDimensions": [],
+      "sourceKinds": ["fixture", "runtime", "validation"],
+      "direction": "lower"
     }
   ],
   "globalForbiddenUses": [

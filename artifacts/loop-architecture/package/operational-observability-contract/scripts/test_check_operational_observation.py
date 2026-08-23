@@ -74,6 +74,17 @@ class OperationalObservationTest(unittest.TestCase):
         messages = [message for _, message in MODULE.check(self.packet(), catalog)]
         self.assertTrue(any("duplicate metric catalog id" in message for message in messages))
 
+    def test_dimension_value_must_be_in_closed_catalog(self):
+        packet = self.packet()
+        packet["observations"][0]["dimensions"]["entity_kind"] = "task-identity-123"
+        self.assertTrue(any("uncataloged dimension value" in message for message in self.messages(packet)))
+
+    def test_catalog_dimension_value_budget_is_bounded(self):
+        catalog = self.catalog()
+        catalog["dimensionPolicy"]["closedValues"]["state"].extend(["x", "y", "z", "q"])
+        messages = [message for _, message in MODULE.check(self.packet(), catalog)]
+        self.assertTrue(any("1..16 unique closed values" in message for message in messages))
+
 
 if __name__ == "__main__":
     unittest.main()
