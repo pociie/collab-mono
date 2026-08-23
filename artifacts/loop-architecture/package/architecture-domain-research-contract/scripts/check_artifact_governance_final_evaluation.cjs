@@ -233,6 +233,34 @@ function computedIntegrityDigest(record) {
   return canonicalDigest(copy);
 }
 
+async function canonicalFormattedExampleText(record) {
+  let prettier;
+  try {
+    prettier = require("prettier");
+  } catch {
+    throw new Error("generated_example_formatter_unavailable");
+  }
+  const formattedText = await prettier.format(
+    `${JSON.stringify(record, null, 2)}\n`,
+    {
+      parser: "json",
+      printWidth: 80,
+      tabWidth: 2,
+      endOfLine: "lf",
+    },
+  );
+  let formattedRecord;
+  try {
+    formattedRecord = JSON.parse(formattedText);
+  } catch {
+    throw new Error("generated_example_formatter_invalid_json");
+  }
+  if (JSON.stringify(formattedRecord) !== JSON.stringify(record)) {
+    throw new Error("generated_example_formatter_semantic_drift");
+  }
+  return formattedText;
+}
+
 function duplicateJsonKeys(text) {
   const findings = [];
   const stack = [];
@@ -2788,7 +2816,7 @@ function expectedObservedCounts(record) {
   };
 }
 
-function createExample() {
+async function createExample() {
   const inputs = loadBoundInputs();
   const ir = inputs.semantic_ir.value;
   const factors = inputs.factor_catalog.value;
@@ -2973,9 +3001,13 @@ function createExample() {
     cacheKeyDigest: `sha256:${"0".repeat(64)}`,
     cacheExclusions: [...CACHE_EXCLUSIONS],
   };
-  let previous = "";
+  let text = await canonicalFormattedExampleText(record);
   for (let iteration = 0; iteration < 8; iteration += 1) {
-    const projection = semanticProjection(record);
+    const exampleBytes = Buffer.byteLength(text);
+    record.complexityEvidence.budgets.exampleBytes = exampleBytes;
+    const projection = semanticProjection(record, undefined, {
+      inputBytes: exampleBytes,
+    });
     record.semanticEquivalence = {
       changeScopeIds: projection.changeScopeIds,
       normalizedFindingDigest: projection.normalizedFindingDigest,
@@ -2990,13 +3022,18 @@ function createExample() {
       cacheExclusions: [...CACHE_EXCLUSIONS],
     };
     record.integrity.digest = computedIntegrityDigest(record);
-    const text = `${JSON.stringify(record, null, 2)}\n`;
-    record.complexityEvidence.budgets.exampleBytes = Buffer.byteLength(text);
-    if (text === previous) return { record, text };
-    previous = text;
+    const nextText = await canonicalFormattedExampleText(record);
+    if (
+      nextText === text &&
+      Buffer.byteLength(nextText) ===
+        record.complexityEvidence.budgets.exampleBytes &&
+      record.integrity.digest === computedIntegrityDigest(record)
+    ) {
+      return { record, text: nextText };
+    }
+    text = nextText;
   }
-  record.integrity.digest = computedIntegrityDigest(record);
-  return { record, text: `${JSON.stringify(record, null, 2)}\n` };
+  throw new Error("generated_example_fixed_point_unreachable");
 }
 
 function reportFor(result) {
@@ -3061,7 +3098,7 @@ function parseArgs(argv) {
   return result;
 }
 
-function main(argv = process.argv.slice(2)) {
+async function main(argv = process.argv.slice(2)) {
   let args;
   try {
     args = parseArgs(argv);
@@ -3070,7 +3107,7 @@ function main(argv = process.argv.slice(2)) {
     return 2;
   }
   if (args.printGeneratedExample) {
-    process.stdout.write(createExample().text);
+    process.stdout.write((await createExample()).text);
     return 0;
   }
   let text;
@@ -3098,6 +3135,7 @@ module.exports = {
   FIXTURES_PATH,
   SCHEMA_PATH,
   cacheKeyDigest,
+  canonicalFormattedExampleText,
   canonicalDigest,
   checkChangeScoped,
   checkEvaluation,
@@ -3125,4 +3163,13 @@ module.exports = {
   validateJsonSchema,
 };
 
-if (require.main === module) process.exitCode = main();
+if (require.main === module) {
+  main()
+    .then((exitCode) => {
+      process.exitCode = exitCode;
+    })
+    .catch((error) => {
+      process.stderr.write(`${error.message}\n`);
+      process.exitCode = 2;
+    });
+}

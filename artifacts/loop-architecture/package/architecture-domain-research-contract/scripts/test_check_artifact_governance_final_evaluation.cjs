@@ -186,11 +186,33 @@ test("valid tracked example passes text API", () => {
   assert.deepEqual(result.findings, []);
 });
 
-test("generated semantic example is identical after formatted byte binding", () => {
-  const generated = checker.createExample().record;
-  generated.complexityEvidence.budgets.exampleBytes = EXAMPLE_BYTES;
-  reseal(generated);
-  assert.deepEqual(generated, EXAMPLE);
+test("public generated example is byte-identical to tracked formatted bytes", async () => {
+  const direct = await checker.createExample();
+  assert.equal(direct.text, EXAMPLE_TEXT);
+  const args = [
+    path.join(__dirname, "check_artifact_governance_final_evaluation.cjs"),
+    "--print-generated-example",
+  ];
+  const first = spawnSync(process.execPath, args, {
+    maxBuffer: 2 * 1024 * 1024,
+  });
+  const second = spawnSync(process.execPath, args, {
+    maxBuffer: 2 * 1024 * 1024,
+  });
+  for (const result of [first, second]) {
+    assert.equal(result.status, 0, result.stderr.toString("utf8"));
+    assert.deepEqual(result.stdout, Buffer.from(EXAMPLE_TEXT));
+  }
+  assert.deepEqual(first.stdout, second.stdout);
+  const generated = JSON.parse(first.stdout.toString("utf8"));
+  assert.equal(
+    generated.complexityEvidence.budgets.exampleBytes,
+    first.stdout.length,
+  );
+  assert.equal(
+    generated.integrity.digest,
+    checker.computedIntegrityDigest(generated),
+  );
 });
 
 test("population and coverage counts are exact", () => {

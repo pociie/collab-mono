@@ -371,16 +371,18 @@ Optimization, Six-Mode Offline Evaluation, and Operational Observability remain
 read-only composed evidence owners; the Phase 70 record does not duplicate or
 supersede them.
 
-The owner-authorized revision-5 correction keeps that revision-3 evaluation
+The owner-authorized revision-6 correction keeps that revision-3 evaluation
 boundary and its population, fixture, coverage, authority, and runtime-hold
-claims unchanged. The revision-4 mechanisms still apply: whole-schema-graph
-preflight rejects every unsupported assertion before instance validation,
-unexpected private property names never enter findings or command output, and
-one immutable exact-key deferment/policy index replaces per-row linear
-searches. Revision 5 additionally makes default and explicit change scopes use
-one shared actual-plus-expected identity/dependency union, independently derives
-full and scoped findings, and validates every supported schema declaration
-before instance validation.
+claims unchanged. The revision-4 and revision-5 mechanisms still apply:
+whole-schema-graph preflight rejects every unsupported assertion before
+instance validation, unexpected private property names never enter findings or
+command output, one immutable exact-key deferment/policy index replaces per-row
+linear searches, default and explicit change scopes use one shared
+actual-plus-expected identity/dependency union, full and scoped findings are
+independently derived, and every supported schema declaration is validated
+before instance validation. Revision 6 additionally binds `exampleBytes`, the
+canonical integrity digest, public generated output, and tracked example bytes
+to one canonical-formatted fixed point.
 
 The checked example binds the accepted Phase 70 plan, base commit and tree, the
 current semantic IR and catalog raw digests, the evaluation corpus, coverage
@@ -458,8 +460,8 @@ checker recomputes every budget instead of trusting the example.
 
 ### Mechanism, Complexity, And Equivalence
 
-The dependency-free checker uses Node built-ins and one bounded validator for
-the JSON Schema subset declared by this package. Before validating an instance,
+The evaluation path uses Node built-ins and one bounded validator for the JSON
+Schema subset declared by this package. Before validating an instance,
 the validator traverses the complete local schema graph, resolves RFC 6901
 fragment references, and rejects unknown assertions, unsupported applicators,
 non-object schemas, unsupported assertion siblings, and unresolved refs. It
@@ -470,10 +472,15 @@ malformed supported declaration produces sorted schema findings and never
 reaches an unsafe instance operation. The tracked schema and all of its local
 refs use only the tested supported subset; for example, an added
 `multipleOf: 2` assertion rejects instance `3` instead of being ignored. The
-checker reads only explicit files;
-it performs no directory scan, subprocess, retry, network access, provider
-call, or recursive Cartesian expansion. Immutable inputs are keyed by raw
-SHA-256 and parsed once per digest. One closure-private exact-key map indexes
+checker reads only explicit files. Evaluation performs no directory scan,
+subprocess, retry, network access, provider call, or recursive Cartesian
+expansion. The public example generator resolves the already-installed
+integration formatter through `NODE_PATH` and calls its asynchronous JavaScript
+API with explicit canonical JSON settings; it creates no subprocess and
+performs no network or install effect. Its canonical formatted serialization is
+used for byte measurement, integrity binding, `--print-generated-example`, and
+tracked regeneration. Immutable inputs are keyed by raw SHA-256 and parsed once
+per digest. One closure-private exact-key map indexes
 all 139 deferments and four policies, and every population row performs at
 most two exact lookups. The map is exposed only through a frozen getter
 interface. Schema, factors, and population/dependency projections remain
@@ -534,13 +541,20 @@ integration, and settlement remain separately authorized lifecycle decisions.
 ### Final-Evaluation Validation
 
 ```sh
-PATH=/Users/judangs/.nvm/versions/node/v22.22.0/bin:$PATH node --test \
+NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
+  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node --test \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_artifact_governance_final_evaluation.cjs
 
-PATH=/Users/judangs/.nvm/versions/node/v22.22.0/bin:$PATH node \
+NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
+  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node \
   artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs \
   --input artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-governance-final-evaluation.phase-70.example.json \
   --pretty
+
+NODE_PATH=/Users/judangs/project/personal/orca/collab-mono/node_modules \
+  /Users/judangs/.nvm/versions/node/v22.22.0/bin/node \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs \
+  --print-generated-example
 ```
 
 The adversarial and metamorphic suite exercises direct APIs and CLI behavior,
@@ -551,7 +565,10 @@ polarity, unavailable numeric leakage, cold/warm identity mismatch, privacy and
 RFC 6901 paths, recommendation authority leaks, cache invalidation,
 full/change-scoped nonzero equivalence, deterministic output, and benign
 near-matches. Passing proves only the declared offline structure and local
-invariants.
+invariants. The public-generation regression invokes that final command twice
+and compares both byte streams directly with the tracked example; it does not
+overwrite `exampleBytes`, reseal integrity, or write the example during the
+test.
 
 ## Validation
 

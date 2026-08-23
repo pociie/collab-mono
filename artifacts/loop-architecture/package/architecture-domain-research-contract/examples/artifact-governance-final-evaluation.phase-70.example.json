@@ -20,7 +20,7 @@
     {
       "id": "checker",
       "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs",
-      "rawDigest": "sha256:9ba7123340795d3f3a7e21952fd840e03e74f7210e1c485487fefb50a23502c8",
+      "rawDigest": "sha256:de9b341886bdf4fbab07b0848e47d8ceaa14900e337e656b6074a781cd19aaae",
       "status": "available",
       "applicability": "required",
       "limitationRefs": []
@@ -6790,7 +6790,7 @@
     "nonzeroSemanticsPreserved": true,
     "deterministicNoWritePasses": 2,
     "writesPerformed": false,
-    "cacheKeyDigest": "sha256:6e79aacff6dedf1b344128c91ca4447ff9571e5bd653677fc1c92563e155e52b",
+    "cacheKeyDigest": "sha256:3f1252de0cdb93886b0f13dd1cee1cc02d422e93b3a66c3f868619b46e702b45",
     "cacheExclusions": [
       "current_authority",
       "current_provider_capability",
@@ -6973,6 +6973,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "recursive-key-sort-json",
-    "digest": "sha256:39d5b772a169dd1011ba5e1853c2953a081c4d9c8fdb2e296f220bb405b8aa74"
+    "digest": "sha256:432cd9d2bec4058bbf2f38d71172cfd531929efdab3d7ca9a8fad341de9d03ca"
   }
 }
