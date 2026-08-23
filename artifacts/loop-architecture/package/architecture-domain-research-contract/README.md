@@ -371,6 +371,15 @@ Optimization, Six-Mode Offline Evaluation, and Operational Observability remain
 read-only composed evidence owners; the Phase 70 record does not duplicate or
 supersede them.
 
+The owner-authorized revision-4 correction keeps that revision-3 evaluation
+boundary and its population, fixture, coverage, authority, and runtime-hold
+claims unchanged. It strengthens four checker mechanisms: whole-schema-graph
+preflight rejects every unsupported assertion before instance validation;
+unexpected private property names never enter findings or command output; one
+immutable exact-key deferment/policy index replaces per-row linear searches;
+and explicit change scopes use actual/expected dependency indexes to evaluate
+the affected closure independently from the full checker.
+
 The checked example binds the accepted Phase 70 plan, base commit and tree, the
 current semantic IR and catalog raw digests, the evaluation corpus, coverage
 index, engineering baseline and checker-execution model, six-mode offline
@@ -378,6 +387,12 @@ candidate, runtime-parity candidate, routing catalog, factor catalog, fixture
 corpus, schema, and checker. Runtime, provider, and live-consumer evidence is
 deliberately represented as `input_unavailable`; repository or checker state
 cannot replace it.
+
+The tracked example binds the current corrected checker raw digest. A stale
+checker source binding or stale cache-key digest rejects; candidate Git commit,
+tree, parent, raw file digests, full-index patch digest, and stable patch ID
+remain separately frozen delivery evidence and are not inferred by the
+example.
 
 ### Final-Evaluation Invariants
 
@@ -414,8 +429,10 @@ cannot replace it.
 - The privacy walk rejects prompt bodies, transcripts, private reasoning,
   secrets and credentials, provider responses, personal data, absolute local
   paths, mutable runtime handles, and private key names or values. Findings use
-  RFC 6901 pointers. High-cardinality execution identities remain outside
-  metric labels.
+  RFC 6901 pointers. An unexpected property is reported at its containing
+  structural pointer, so its untrusted name—including a private key name—is
+  never copied into a reason, pointer, standard output, or standard error.
+  High-cardinality execution identities remain outside metric labels.
 
 ### Covering Algorithm And Budgets
 
@@ -440,12 +457,21 @@ checker recomputes every budget instead of trusting the example.
 ### Mechanism, Complexity, And Equivalence
 
 The dependency-free checker uses Node built-ins and one bounded validator for
-the JSON Schema subset declared by this package. It reads only explicit files;
+the JSON Schema subset declared by this package. Before validating an instance,
+the validator traverses the complete local schema graph, resolves RFC 6901
+fragment references, and rejects unknown assertions, unsupported applicators,
+non-object schemas, unsupported assertion siblings, and unresolved refs. The
+tracked schema and all of its local refs use only the tested supported subset;
+for example, an added `multipleOf: 2` assertion rejects instance `3` instead
+of being ignored. The checker reads only explicit files;
 it performs no directory scan, subprocess, retry, network access, provider
 call, or recursive Cartesian expansion. Immutable inputs are keyed by raw
-SHA-256 and parsed once per digest. Schema, factors, and the three population
-maps are indexed once, canonical digests are reused, and findings are sorted by
-RFC 6901 pointer, ID, and reason.
+SHA-256 and parsed once per digest. One closure-private exact-key map indexes
+all 139 deferments and four policies, and every population row performs at
+most two exact lookups. The map is exposed only through a frozen getter
+interface. Schema, factors, and population/dependency projections remain
+bounded indexes, canonical digests are reused, and findings are sorted by RFC
+6901 pointer, ID, and reason.
 
 The work bound is `O(D+R+E+C+J)+bounded_coverage`: one pass over domain, rule,
 edge, case, and exact keyed-join rows plus the fixed 32-row coverage proof. The
@@ -455,11 +481,22 @@ hash observations, and at most 139 resident population rows. Wall, CPU, RSS,
 runtime, and provider measurements remain typed unavailable in the tracked
 fixture rather than fabricated.
 
+The focused mechanism counter records 143 exact-index insertions, one exact
+index build, 139 population rows, and 278 exact lookups for the tracked IR. An
+adversarial regression adds 2,048 unrelated deferments and 2,048 unrelated
+policies and proves that only the 4,096 index-build insertions grow; row and
+lookup counts remain fixed. Dependency buckets are visited once with set
+membership and a cursor queue, so neither deferment resolution nor affected
+closure hides an `N*M` scan.
+
 Full and change-scoped checking share the same global Tier-0, privacy,
-authority, population, and coverage checks. The change-scoped API resolves
-only known identities and uses the population index for the affected
-disposition and ordering projection; the safe global pass preserves identical
-normalized findings and nonzero exit semantics. The example binds finding,
+authority, population-identity, and coverage checks. The change-scoped API
+does not call the full checker: it builds actual and expected indexes, expands
+the changed identities through domain, rule, edge, consumer, translation, and
+contract dependency buckets, and equality-checks only their union while global
+non-compensatory invariants remain closed. Regressions select arbitrary
+non-first identities and independently compare normalized full and scoped
+findings for both valid and invalid rows. The example binds finding,
 disposition, coverage, ordering, and cache-key digests and requires two
 deterministic no-write passes. Cache identity includes schema, catalog,
 semantic IR, factors, fixtures, objective, phase, source, and checker digests;

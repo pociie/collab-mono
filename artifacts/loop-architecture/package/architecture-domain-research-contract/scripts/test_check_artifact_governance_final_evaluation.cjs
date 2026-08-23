@@ -206,6 +206,55 @@ test("population and coverage counts are exact", () => {
   );
 });
 
+test("population projection uses one immutable exact-key index", () => {
+  const ir = copy(INPUTS.semantic_ir.value);
+  for (const key of ["deferments", "defermentPolicyDefinitions"]) {
+    ir[key] = new Proxy(ir[key], {
+      get(target, property, receiver) {
+        if (property === "find")
+          throw new Error("linear deferment lookup is prohibited");
+        return Reflect.get(target, property, receiver);
+      },
+    });
+  }
+  const operationCounter = {};
+  const projected = checker.expectedPopulations(ir, { operationCounter });
+  assert.deepEqual(projected, EXAMPLE.populations);
+  assert.deepEqual(operationCounter, {
+    exactIndexEntries: 143,
+    exactIndexBuilds: 1,
+    populationRows: 139,
+    exactIndexLookups: 278,
+  });
+  assert.equal(Object.isFrozen(checker.createSemanticIrExactIndex(ir)), true);
+});
+
+test("adversarial deferment volume increases only the linear index-build bound", () => {
+  const small = checker.populationOperationProfile(INPUTS.semantic_ir.value);
+  const ir = copy(INPUTS.semantic_ir.value);
+  for (let index = 0; index < 2048; index += 1) {
+    ir.deferments.push({
+      defermentRef: `deferment:adversarial-${index}`,
+      policyRef: `policy:adversarial-${index}`,
+      evidenceRefs: [],
+    });
+    ir.defermentPolicyDefinitions.push({
+      policyRef: `policy:adversarial-${index}`,
+    });
+  }
+  const large = checker.populationOperationProfile(ir);
+  assert.equal(large.exactIndexEntries - small.exactIndexEntries, 4096);
+  assert.equal(large.exactIndexBuilds, 1);
+  assert.equal(large.populationRows, small.populationRows);
+  assert.equal(large.exactIndexLookups, small.exactIndexLookups);
+  const total = (profile) =>
+    profile.exactIndexEntries +
+    profile.exactIndexBuilds +
+    profile.populationRows +
+    profile.exactIndexLookups;
+  assert.equal(total(large) - total(small), 4096);
+});
+
 for (const kind of ["domains", "rules", "edges"]) {
   test(`${kind} omission rejects exact population`, () => {
     const record = copy();
@@ -255,6 +304,13 @@ test("source digest drift rejects", () => {
   const record = copy();
   record.sourceBindings.find((item) => item.id === "semantic_ir").rawDigest =
     `sha256:${"d".repeat(64)}`;
+  assertRejected(record, "source_digest_mismatch");
+});
+
+test("stale checker self-binding rejects", () => {
+  const record = copy();
+  record.sourceBindings.find((item) => item.id === "checker").rawDigest =
+    `sha256:${"7".repeat(64)}`;
   assertRejected(record, "source_digest_mismatch");
 });
 
@@ -462,12 +518,107 @@ test("schema top-level overflow is observable", () => {
   assert.equal(checker.schemaBudget(schema).topLevelProperties, 33);
 });
 
+test("tracked schema graph and every local ref use the supported subset", () => {
+  assert.deepEqual(checker.preflightJsonSchema(INPUTS.schema.value), []);
+  assert.deepEqual(
+    checker.validateJsonSchema(EXAMPLE, INPUTS.schema.value),
+    [],
+  );
+});
+
+test("unsupported multipleOf assertion fails closed for concrete 3 versus 2 probe", () => {
+  const result = checker.validateJsonSchema(3, {
+    type: "integer",
+    multipleOf: 2,
+  });
+  assert.equal(result[0].id, "schema");
+  assert.match(result[0].reason, /unsupported schema assertion/u);
+});
+
+test("unsupported assertion and applicator vocabulary fails closed", () => {
+  const unsupported = [
+    "allOf",
+    "anyOf",
+    "contains",
+    "dependentRequired",
+    "dependentSchemas",
+    "exclusiveMaximum",
+    "exclusiveMinimum",
+    "if",
+    "maxContains",
+    "maxProperties",
+    "minContains",
+    "minProperties",
+    "multipleOf",
+    "not",
+    "patternProperties",
+    "prefixItems",
+    "propertyNames",
+    "then",
+    "unevaluatedItems",
+    "unevaluatedProperties",
+  ];
+  for (const keyword of unsupported) {
+    const schema = { type: "integer", [keyword]: 2 };
+    assert.ok(
+      checker.preflightJsonSchema(schema).length > 0,
+      `${keyword} must reject`,
+    );
+  }
+});
+
 test("privacy key finding uses RFC 6901 pointer escaping", () => {
   const result = checker.collectPrivacyFindings({
     "a/b~c": [{ promptBody: "x" }],
   });
-  assert.equal(result[0].pointer, "/a~1b~0c/0/promptBody");
+  assert.equal(result[0].pointer, "/a~1b~0c/0");
   assert.equal(result[0].id, "prohibited_payload_key");
+  assert.doesNotMatch(JSON.stringify(result), /promptBody/u);
+});
+
+test("private additional property names never enter findings or reports", () => {
+  const record = copy();
+  record.apiKey = "sk_abcdefghijklmno";
+  reseal(record);
+  const result = checker.checkEvaluation(record, {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const serialized = JSON.stringify(
+    checker.reportFor({
+      acceptedAsEvidence: false,
+      record,
+      findings: result,
+    }),
+  );
+  assert.ok(result.some((item) => item.id === "schema"));
+  assert.doesNotMatch(serialized, /apiKey|sk_abcdefghijklmno/u);
+});
+
+test("CLI rejects private unexpected keys without stdout or stderr disclosure", () => {
+  const record = copy();
+  record.apiKey = "sk_abcdefghijklmno";
+  reseal(record);
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(__dirname, "check_artifact_governance_final_evaluation.cjs"),
+      "--input",
+      "-",
+      "--pretty",
+    ],
+    { encoding: "utf8", input: `${JSON.stringify(record)}\n` },
+  );
+  assert.equal(result.status, 1, result.stderr);
+  assert.doesNotMatch(result.stdout, /apiKey|sk_abcdefghijklmno/u);
+  assert.doesNotMatch(result.stderr, /apiKey|sk_abcdefghijklmno/u);
+});
+
+test("duplicate private keys reject without key-name disclosure", () => {
+  const result = checker.evaluateText('{"apiKey":1,"apiKey":2}');
+  const report = checker.reportFor(result);
+  assert.equal(result.acceptedAsEvidence, false);
+  assert.doesNotMatch(JSON.stringify(report), /apiKey/u);
 });
 
 for (const value of [
@@ -572,6 +723,53 @@ test("full and change-scoped nonzero findings remain equivalent", () => {
   );
   assert.ok(full.length > 0);
   assert.deepEqual(scoped, full);
+});
+
+test("arbitrary valid changed identity uses a bounded affected dependency slice", () => {
+  const identity = EXAMPLE.populations.rules.rows.at(-1).identity;
+  const operationCounter = {};
+  const full = checker.checkEvaluation(EXAMPLE, {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const scoped = checker.checkChangeScoped(EXAMPLE, [identity], {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+    operationCounter,
+  });
+  const slice = checker.projectAffectedSlice(EXAMPLE, [identity]);
+  assert.deepEqual(scoped, full);
+  assert.ok(slice.affectedIdentityIds.includes(identity));
+  assert.ok(slice.rows.length > 0 && slice.rows.length < 139);
+  assert.ok(operationCounter.populationIndexBuilds >= 3);
+  assert.ok(operationCounter.affectedIdentityVisits > 0);
+});
+
+test("invalid changed row has identical normalized full and scoped findings", () => {
+  const record = copy();
+  const row = record.populations.rules.rows.at(-1);
+  const identity = row.identity;
+  row.consumerEvidenceRefs = ["consumer:invented"];
+  reseal(record);
+  const full = checker.checkEvaluation(record, {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const scoped = checker.checkChangeScoped(record, [identity], {
+    inputs: INPUTS,
+    inputBytes: EXAMPLE_BYTES,
+  });
+  const projection = checker.semanticProjection(record, [identity], {
+    findings: scoped,
+  });
+  assert.ok(full.length > 0);
+  assert.deepEqual(scoped, full);
+  assert.equal(
+    projection.normalizedFindingDigest,
+    checker.canonicalDigest(checker.sortFindings(full)),
+  );
+  assert.ok(projection.affectedIdentityIds.includes(identity));
+  assert.ok(projection.evaluatedRowCount > 0);
 });
 
 test("unknown change-scoped identity rejects deterministically", () => {
@@ -681,10 +879,11 @@ test("CLI rejects unknown arguments without reading input", () => {
     process.execPath,
     [
       path.join(__dirname, "check_artifact_governance_final_evaluation.cjs"),
-      "--unknown",
+      "--apiKey",
     ],
     { encoding: "utf8" },
   );
   assert.equal(result.status, 2);
   assert.match(result.stderr, /unknown argument/u);
+  assert.doesNotMatch(result.stderr, /apiKey/u);
 });

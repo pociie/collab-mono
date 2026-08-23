@@ -311,6 +311,20 @@ function pointerJoin(pointer, token) {
   return `${pointer}/${encoded}`;
 }
 
+function normalizedKey(key) {
+  return String(key)
+    .replace(/[^A-Za-z0-9]/gu, "")
+    .toLowerCase();
+}
+
+function isPrivateKey(key) {
+  return PRIVATE_KEYS.has(normalizedKey(key));
+}
+
+function nonPrivatePointerJoin(pointer, token) {
+  return isPrivateKey(token) ? pointer : pointerJoin(pointer, token);
+}
+
 function sameArray(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
@@ -393,15 +407,13 @@ function collectPrivacyFindings(value) {
     const entries = Object.entries(current.value);
     for (let index = entries.length - 1; index >= 0; index -= 1) {
       const [key, child] = entries[index];
-      const pointer = pointerJoin(current.pointer, key);
-      const normalized = key.replace(/[^A-Za-z0-9]/gu, "").toLowerCase();
-      if (PRIVATE_KEYS.has(normalized)) {
+      const privateKey = isPrivateKey(key);
+      const pointer = privateKey
+        ? current.pointer
+        : pointerJoin(current.pointer, key);
+      if (privateKey) {
         findings.push(
-          finding(
-            "prohibited_payload_key",
-            `prohibited payload key: ${key}`,
-            pointer,
-          ),
+          finding("prohibited_payload_key", "prohibited payload key", pointer),
         );
       }
       stack.push({ value: child, pointer });
@@ -749,15 +761,40 @@ function coverageFindings(record, catalog) {
   return findings;
 }
 
-function resolvedDeferment(ir, row) {
+function incrementOperation(counter, key, amount = 1) {
+  if (counter) counter[key] = (counter[key] || 0) + amount;
+}
+
+function createSemanticIrExactIndex(ir, operationCounter = null) {
+  const entries = new Map();
+  const duplicates = new Set();
+  function add(kind, key, value) {
+    const exactKey = `${kind}\0${key}`;
+    incrementOperation(operationCounter, "exactIndexEntries");
+    if (entries.has(exactKey)) duplicates.add(exactKey);
+    else entries.set(exactKey, value);
+  }
+  for (const item of ir.deferments || [])
+    add("deferment", item.defermentRef, item);
+  for (const item of ir.defermentPolicyDefinitions || [])
+    add("policy", item.policyRef, item);
+  incrementOperation(operationCounter, "exactIndexBuilds");
+  return Object.freeze({
+    get(kind, key) {
+      incrementOperation(operationCounter, "exactIndexLookups");
+      const exactKey = `${kind}\0${key}`;
+      return duplicates.has(exactKey) ? null : entries.get(exactKey) || null;
+    },
+    duplicateCount: duplicates.size,
+    entryCount: entries.size,
+  });
+}
+
+function resolvedDeferment(index, row) {
   const defermentRef = row.defermentRefs?.[0];
-  const deferment = (ir.deferments || []).find(
-    (item) => item.defermentRef === defermentRef,
-  );
+  const deferment = index.get("deferment", defermentRef);
   if (!deferment) return null;
-  const policy = (ir.defermentPolicyDefinitions || []).find(
-    (item) => item.policyRef === deferment.policyRef,
-  );
+  const policy = index.get("policy", deferment.policyRef);
   if (!policy) return null;
   return {
     status: "typed_deferment",
@@ -801,8 +838,9 @@ function rowDispositionDigest(sourceRow, ownerDisposition) {
   });
 }
 
-function domainRow(ir, sourceRow) {
-  const ownerDisposition = resolvedDeferment(ir, sourceRow);
+function domainRow(index, sourceRow, operationCounter = null) {
+  incrementOperation(operationCounter, "populationRows");
+  const ownerDisposition = resolvedDeferment(index, sourceRow);
   return {
     identity: sourceRow.domainId,
     sourceDigest: canonicalDigest(sourceRow),
@@ -822,8 +860,9 @@ function domainRow(ir, sourceRow) {
   };
 }
 
-function ruleRow(ir, sourceRow) {
-  const ownerDisposition = resolvedDeferment(ir, sourceRow);
+function ruleRow(index, sourceRow, operationCounter = null) {
+  incrementOperation(operationCounter, "populationRows");
+  const ownerDisposition = resolvedDeferment(index, sourceRow);
   return {
     identity: sourceRow.ruleId,
     sourceDigest: canonicalDigest(sourceRow),
@@ -848,8 +887,9 @@ function ruleRow(ir, sourceRow) {
   };
 }
 
-function edgeRow(ir, sourceRow) {
-  const ownerDisposition = resolvedDeferment(ir, sourceRow);
+function edgeRow(index, sourceRow, operationCounter = null) {
+  incrementOperation(operationCounter, "populationRows");
+  const ownerDisposition = resolvedDeferment(index, sourceRow);
   const translationKind = sourceRow.translationBoundary?.kind || "unknown";
   return {
     identity: sourceRow.edgeRef,
@@ -872,38 +912,173 @@ function edgeRow(ir, sourceRow) {
   };
 }
 
-function expectedPopulations(ir) {
+function expectedPopulations(ir, options = {}) {
+  const operationCounter = options.operationCounter || null;
+  const index = createSemanticIrExactIndex(ir, operationCounter);
   return {
     domains: {
       expectedCount: EXPECTED.domainCount,
       identityDigest: ir.populationDigests.domainPopulation,
       dispositionDigest: ir.populationDigests.domainDispositions,
-      rows: ir.domains
-        .map((item) => domainRow(ir, item))
-        .sort((a, b) => a.identity.localeCompare(b.identity)),
+      rows: ir.domains.map((item) => domainRow(index, item, operationCounter)),
     },
     rules: {
       expectedCount: EXPECTED.ruleCount,
       identityDigest: ir.populationDigests.materialRulePopulation,
       dispositionDigest: ir.populationDigests.materialRuleDispositions,
-      rows: ir.materialRules
-        .map((item) => ruleRow(ir, item))
-        .sort((a, b) => a.identity.localeCompare(b.identity)),
+      rows: ir.materialRules.map((item) =>
+        ruleRow(index, item, operationCounter),
+      ),
     },
     edges: {
       expectedCount: EXPECTED.edgeCount,
       identityDigest: ir.populationDigests.contextMapEdgePopulation,
       dispositionDigest: ir.populationDigests.contextMapEdgeDispositions,
-      rows: ir.contextMapEdges
-        .map((item) => edgeRow(ir, item))
-        .sort((a, b) => a.identity.localeCompare(b.identity)),
+      rows: ir.contextMapEdges.map((item) =>
+        edgeRow(index, item, operationCounter),
+      ),
     },
   };
 }
 
-function populationFindings(record, ir) {
+function populationOperationProfile(ir) {
+  const operationCounter = {};
+  expectedPopulations(ir, { operationCounter });
+  return Object.freeze({ ...operationCounter });
+}
+
+function populationRows(record) {
+  const rows = [];
+  for (const kind of ["domains", "rules", "edges"]) {
+    for (
+      let index = 0;
+      index < (record.populations?.[kind]?.rows || []).length;
+      index += 1
+    ) {
+      rows.push({
+        identity: record.populations[kind].rows[index].identity,
+        index,
+        kind,
+        row: record.populations[kind].rows[index],
+      });
+    }
+  }
+  return rows;
+}
+
+function createPopulationDependencyIndex(record, operationCounter = null) {
+  const entries = populationRows(record);
+  const byIdentity = new Map();
+  const duplicateIds = new Set();
+  for (const entry of entries) {
+    incrementOperation(operationCounter, "populationIndexEntries");
+    if (byIdentity.has(entry.identity)) duplicateIds.add(entry.identity);
+    else byIdentity.set(entry.identity, entry);
+  }
+
+  const tokenBuckets = new Map();
+  const rowTokens = new Map();
+  function addToken(identity, token) {
+    if (!token) return;
+    if (!tokenBuckets.has(token)) tokenBuckets.set(token, []);
+    tokenBuckets.get(token).push(identity);
+    if (!rowTokens.has(identity)) rowTokens.set(identity, []);
+    rowTokens.get(identity).push(token);
+    incrementOperation(operationCounter, "dependencyIndexEntries");
+  }
+  for (const entry of entries) {
+    const row = entry.row;
+    addToken(entry.identity, `identity\0${entry.identity}`);
+    for (const ref of [
+      row.primaryDomainId,
+      ...(row.secondaryDomainIds || []),
+    ]) {
+      if (byIdentity.has(ref)) addToken(entry.identity, `identity\0${ref}`);
+    }
+    for (const ref of [
+      ...(row.translationEvidenceRefs || []),
+      ...(row.consumerEvidenceRefs || []),
+    ]) {
+      if (byIdentity.has(ref)) addToken(entry.identity, `identity\0${ref}`);
+    }
+    for (const ref of [
+      ...(row.providedContractRefs || []),
+      ...(row.consumedContractRefs || []),
+    ])
+      addToken(entry.identity, `contract\0${ref}`);
+  }
+  incrementOperation(operationCounter, "populationIndexBuilds");
+
+  return Object.freeze({
+    affected(changedIds) {
+      const affected = new Set();
+      const visitedTokens = new Set();
+      const queue = [...sortedUnique(changedIds)];
+      for (let cursor = 0; cursor < queue.length; cursor += 1) {
+        const identity = queue[cursor];
+        incrementOperation(operationCounter, "affectedIdentityVisits");
+        if (affected.has(identity) || !byIdentity.has(identity)) continue;
+        affected.add(identity);
+        const tokens = rowTokens.get(identity) || [];
+        for (const token of tokens) {
+          if (visitedTokens.has(token)) continue;
+          visitedTokens.add(token);
+          incrementOperation(operationCounter, "dependencyBucketLookups");
+          for (const dependent of tokenBuckets.get(token) || []) {
+            incrementOperation(operationCounter, "dependencyRowVisits");
+            if (!affected.has(dependent)) queue.push(dependent);
+          }
+        }
+      }
+      return [...affected].sort();
+    },
+    duplicateIds: Object.freeze([...duplicateIds].sort()),
+    entry(identity) {
+      incrementOperation(operationCounter, "populationIndexLookups");
+      return duplicateIds.has(identity)
+        ? null
+        : byIdentity.get(identity) || null;
+    },
+    identities: Object.freeze([...byIdentity.keys()].sort()),
+    size: byIdentity.size,
+  });
+}
+
+function createScopedPopulationContext(
+  record,
+  expected,
+  changedIds,
+  operationCounter,
+) {
+  const expectedRecord = { populations: expected };
+  const actualIndex = createPopulationDependencyIndex(record, operationCounter);
+  const expectedIndex = createPopulationDependencyIndex(
+    expectedRecord,
+    operationCounter,
+  );
+  const affectedIds = sortedUnique([
+    ...actualIndex.affected(changedIds),
+    ...expectedIndex.affected(changedIds),
+  ]);
+  const affectedIdSet = new Set(affectedIds);
+  return Object.freeze({
+    actualIndex,
+    affectedIds,
+    expectedIndex,
+    hasAffected(identity) {
+      return affectedIdSet.has(identity);
+    },
+  });
+}
+
+function populationFindings(
+  record,
+  ir,
+  scopeContext = null,
+  expectedPopulationsOverride = null,
+) {
   const findings = [];
-  const expected = expectedPopulations(ir);
+  const expected = expectedPopulationsOverride || expectedPopulations(ir);
   for (const kind of ["domains", "rules", "edges"]) {
     const actual = record.populations?.[kind];
     const rows = actual?.rows || [];
@@ -913,7 +1088,33 @@ function populationFindings(record, ir) {
         finding("population_duplicate", `${kind} contain duplicate identities`),
       );
     }
-    if (!sameArray(actual, expected[kind])) {
+    let populationMatches;
+    if (!scopeContext) {
+      populationMatches = sameArray(actual, expected[kind]);
+    } else {
+      const expectedIdentities = expected[kind].rows.map((row) => row.identity);
+      const metadataMatches =
+        actual?.expectedCount === expected[kind].expectedCount &&
+        actual?.identityDigest === expected[kind].identityDigest &&
+        actual?.dispositionDigest === expected[kind].dispositionDigest;
+      const identityOrderMatches = sameArray(identities, expectedIdentities);
+      const affectedRowsMatch = scopeContext.affectedIds.every((identity) => {
+        const actualEntry = scopeContext.actualIndex.entry(identity);
+        const expectedEntry = scopeContext.expectedIndex.entry(identity);
+        if (!actualEntry && !expectedEntry) return true;
+        if (
+          !actualEntry ||
+          !expectedEntry ||
+          actualEntry.kind !== kind ||
+          expectedEntry.kind !== kind
+        )
+          return actualEntry?.kind !== kind && expectedEntry?.kind !== kind;
+        return sameArray(actualEntry.row, expectedEntry.row);
+      });
+      populationMatches =
+        metadataMatches && identityOrderMatches && affectedRowsMatch;
+    }
+    if (!populationMatches) {
       findings.push(
         finding(
           "population_mismatch",
@@ -922,6 +1123,8 @@ function populationFindings(record, ir) {
       );
     }
     for (let index = 0; index < rows.length; index += 1) {
+      if (scopeContext && !scopeContext.hasAffected(rows[index].identity))
+        continue;
       if (!rows[index].ownerDisposition) {
         findings.push(
           finding(
@@ -1263,7 +1466,12 @@ function schemaBudget(schema) {
   };
 }
 
-function budgetFindings(record, inputs, inputBytes) {
+function budgetFindings(
+  record,
+  inputs,
+  inputBytes,
+  operationProfile = populationOperationProfile(inputs.semantic_ir.value),
+) {
   const findings = [];
   const budget = schemaBudget(inputs.schema.value);
   const catalog = inputs.factor_catalog.value;
@@ -1304,34 +1512,86 @@ function budgetFindings(record, inputs, inputBytes) {
       ),
     );
   }
+  const observedCounts = expectedObservedCounts(record);
+  if (
+    operationProfile.exactIndexBuilds !== 1 ||
+    operationProfile.exactIndexEntries !==
+      (inputs.semantic_ir.value.deferments || []).length +
+        (inputs.semantic_ir.value.defermentPolicyDefinitions || []).length ||
+    operationProfile.populationRows !==
+      EXPECTED.domainCount + EXPECTED.ruleCount + EXPECTED.edgeCount ||
+    operationProfile.exactIndexLookups !==
+      operationProfile.populationRows * 2 ||
+    !sameArray(record.complexityEvidence?.observedCounts, observedCounts)
+  ) {
+    findings.push(
+      finding(
+        "operation_count_mismatch",
+        "declared operation counters do not match the exact-key mechanism",
+      ),
+    );
+  }
   return findings;
 }
 
-function semanticProjection(record) {
-  const changeScopeIds = [
-    record.populations.domains.rows[0].identity,
-    record.populations.edges.rows[0].identity,
-    record.populations.rules.rows[0].identity,
-  ].sort();
-  const fullRows = [
-    ...record.populations.domains.rows,
-    ...record.populations.edges.rows,
-    ...record.populations.rules.rows,
-  ]
-    .filter((row) => changeScopeIds.includes(row.identity))
+function defaultChangeScopeIds(record) {
+  if (record.semanticEquivalence?.changeScopeIds?.length)
+    return sortedUnique(record.semanticEquivalence.changeScopeIds);
+  return ["domains", "edges", "rules"]
+    .map(
+      (kind) =>
+        (record.populations?.[kind]?.rows || [])
+          .map((row) => row.identity)
+          .sort()[0],
+    )
+    .filter(Boolean)
+    .sort();
+}
+
+function projectAffectedSlice(record, changedIds, options = {}) {
+  const operationCounter = options.operationCounter || null;
+  const index = createPopulationDependencyIndex(record, operationCounter);
+  const changeScopeIds = sortedUnique(changedIds);
+  const unknownIds = changeScopeIds.filter((id) => !index.entry(id));
+  const unknownIdSet = new Set(unknownIds);
+  const affectedIdentityIds =
+    options.includeDependencies === false
+      ? changeScopeIds.filter((id) => !unknownIdSet.has(id))
+      : index.affected(changeScopeIds);
+  const affectedIdentitySet = new Set(affectedIdentityIds);
+  const indexedRows = affectedIdentityIds
+    .map((identity) => index.entry(identity)?.row)
+    .filter(Boolean)
     .sort((left, right) => left.identity.localeCompare(right.identity));
-  const rowIndex = new Map(
-    [
-      ...record.populations.domains.rows,
-      ...record.populations.edges.rows,
-      ...record.populations.rules.rows,
-    ].map((row) => [row.identity, row]),
-  );
-  const changeRows = changeScopeIds.map((id) => rowIndex.get(id));
-  const equivalent = sameArray(fullRows, changeRows);
+  const scannedRows = populationRows(record)
+    .map((entry) => entry.row)
+    .filter((row) => affectedIdentitySet.has(row.identity))
+    .sort((left, right) => left.identity.localeCompare(right.identity));
+  return Object.freeze({
+    affectedIdentityIds: Object.freeze([...affectedIdentityIds]),
+    changeScopeIds: Object.freeze([...changeScopeIds]),
+    equivalent: unknownIds.length === 0 && sameArray(indexedRows, scannedRows),
+    rows: Object.freeze(indexedRows),
+    unknownCount: unknownIds.length,
+  });
+}
+
+function semanticProjection(record, changedIds, options = {}) {
+  const explicitScope = changedIds !== undefined;
+  const changeScopeIds = explicitScope
+    ? sortedUnique(changedIds)
+    : defaultChangeScopeIds(record);
+  const slice = projectAffectedSlice(record, changeScopeIds, {
+    includeDependencies: explicitScope,
+    operationCounter: options.operationCounter,
+  });
+  const fullRows = slice.rows;
+  const normalizedFindings = sortFindings(options.findings || []);
   return {
     changeScopeIds,
-    normalizedFindingDigest: canonicalDigest([]),
+    affectedIdentityIds: slice.affectedIdentityIds,
+    evaluatedRowCount: fullRows.length,
+    normalizedFindingDigest: canonicalDigest(normalizedFindings),
     dispositionDigest: canonicalDigest(
       fullRows.map((row) => ({
         identity: row.identity,
@@ -1346,7 +1606,7 @@ function semanticProjection(record) {
       riskProofs: record.coverage.riskProofs,
     }),
     orderingDigest: canonicalDigest(fullRows.map((row) => row.identity)),
-    equivalent,
+    equivalent: slice.equivalent,
   };
 }
 
@@ -1446,17 +1706,37 @@ function boundaryFindings(record) {
   return findings;
 }
 
-function semanticFindings(record, inputs, inputBytes) {
+function semanticFindings(
+  record,
+  inputs,
+  inputBytes,
+  scopeContext = null,
+  populationContext = null,
+) {
   const findings = [];
   findings.push(...boundaryFindings(record));
   findings.push(...sourceBindingFindings(record, inputs));
-  findings.push(...populationFindings(record, inputs.semantic_ir.value));
+  findings.push(
+    ...populationFindings(
+      record,
+      inputs.semantic_ir.value,
+      scopeContext,
+      populationContext?.expected,
+    ),
+  );
   findings.push(...fixtureExecutionFindings(record, inputs.fixtures.value));
   findings.push(...coverageFindings(record, inputs.factor_catalog.value));
   findings.push(...routeFindings(record));
   findings.push(...measurementFindings(record));
   findings.push(...recommendationFindings(record));
-  findings.push(...budgetFindings(record, inputs, inputBytes));
+  findings.push(
+    ...budgetFindings(
+      record,
+      inputs,
+      inputBytes,
+      populationContext?.operationProfile,
+    ),
+  );
   findings.push(...semanticEquivalenceFindings(record, inputs));
   findings.push(...collectPrivacyFindings(record));
   if (record.integrity?.digest !== computedIntegrityDigest(record)) {
@@ -1470,30 +1750,176 @@ function semanticFindings(record, inputs, inputBytes) {
   return sortFindings(findings);
 }
 
-function validateJsonSchema(
-  value,
-  schema,
-  rootSchema = schema,
-  pointer = "",
-  depth = 0,
-) {
+const SUPPORTED_SCHEMA_KEYWORDS = new Set([
+  "$comment",
+  "$defs",
+  "$id",
+  "$ref",
+  "$schema",
+  "additionalProperties",
+  "const",
+  "description",
+  "enum",
+  "examples",
+  "items",
+  "maxItems",
+  "maxLength",
+  "maximum",
+  "minItems",
+  "minLength",
+  "minimum",
+  "oneOf",
+  "pattern",
+  "properties",
+  "required",
+  "title",
+  "type",
+  "uniqueItems",
+]);
+
+const SCHEMA_ANNOTATION_KEYWORDS = new Set([
+  "$comment",
+  "$id",
+  "$schema",
+  "description",
+  "examples",
+  "title",
+]);
+
+function resolveLocalSchemaRef(rootSchema, ref) {
+  if (ref === "#") return rootSchema;
+  if (typeof ref !== "string" || !ref.startsWith("#/")) return null;
+  let fragment;
+  try {
+    fragment = decodeURIComponent(ref.slice(2));
+  } catch {
+    return null;
+  }
+  let current = rootSchema;
+  for (const encoded of fragment.split("/")) {
+    if (/~(?![01])/u.test(encoded)) return null;
+    const token = encoded.replaceAll("~1", "/").replaceAll("~0", "~");
+    if (
+      !current ||
+      typeof current !== "object" ||
+      !Object.hasOwn(current, token)
+    )
+      return null;
+    current = current[token];
+  }
+  return current;
+}
+
+function preflightJsonSchema(rootSchema) {
+  const findings = [];
+  const visited = new Set();
+  function reject(reason, pointer) {
+    findings.push(finding("schema", reason, pointer));
+  }
+  function visit(schema, pointer) {
+    if (!schema || typeof schema !== "object" || Array.isArray(schema)) {
+      reject("unsupported non-object schema node", pointer);
+      return;
+    }
+    if (visited.has(schema)) return;
+    visited.add(schema);
+    for (const keyword of Object.keys(schema)) {
+      if (!SUPPORTED_SCHEMA_KEYWORDS.has(keyword)) {
+        reject("unsupported schema assertion keyword", pointer);
+      }
+    }
+    if (schema.$ref && !resolveLocalSchemaRef(rootSchema, schema.$ref))
+      reject("unresolved or unsupported schema reference", pointer);
+    if (schema.$ref) {
+      const assertionSiblings = Object.keys(schema).filter(
+        (key) => key !== "$ref" && !SCHEMA_ANNOTATION_KEYWORDS.has(key),
+      );
+      if (assertionSiblings.length)
+        reject("unsupported schema reference assertion siblings", pointer);
+    }
+    if (
+      schema.type !== undefined &&
+      ![
+        "array",
+        "boolean",
+        "integer",
+        "null",
+        "number",
+        "object",
+        "string",
+      ].includes(schema.type)
+    )
+      reject("unsupported schema type declaration", pointer);
+    if (schema.oneOf !== undefined) {
+      if (!Array.isArray(schema.oneOf) || schema.oneOf.length === 0)
+        reject("invalid oneOf declaration", pointer);
+      const assertionSiblings = Object.keys(schema).filter(
+        (key) => key !== "oneOf" && !SCHEMA_ANNOTATION_KEYWORDS.has(key),
+      );
+      if (assertionSiblings.length)
+        reject("unsupported oneOf assertion siblings", pointer);
+    }
+    if (
+      schema.additionalProperties !== undefined &&
+      typeof schema.additionalProperties !== "boolean"
+    )
+      reject("unsupported additional-properties schema", pointer);
+    if (
+      schema.items !== undefined &&
+      (!schema.items ||
+        typeof schema.items !== "object" ||
+        Array.isArray(schema.items))
+    )
+      reject("unsupported items declaration", pointer);
+    if (schema.pattern !== undefined) {
+      try {
+        new RegExp(schema.pattern, "u");
+      } catch {
+        reject("invalid schema pattern", pointer);
+      }
+    }
+    for (const containerName of ["$defs", "properties"]) {
+      const container = schema[containerName];
+      if (container === undefined) continue;
+      if (
+        !container ||
+        typeof container !== "object" ||
+        Array.isArray(container)
+      ) {
+        reject("invalid schema container", pointer);
+        continue;
+      }
+      const containerPointer = pointerJoin(pointer, containerName);
+      for (const [name, child] of Object.entries(container))
+        visit(child, nonPrivatePointerJoin(containerPointer, name));
+    }
+    if (schema.items) visit(schema.items, pointerJoin(pointer, "items"));
+    for (let index = 0; index < (schema.oneOf || []).length; index += 1)
+      visit(
+        schema.oneOf[index],
+        pointerJoin(pointerJoin(pointer, "oneOf"), index),
+      );
+  }
+  visit(rootSchema, "");
+  return sortFindings(findings);
+}
+
+function validateJsonSchemaNode(value, schema, rootSchema, pointer, depth) {
   const errors = [];
   if (depth > 32)
     return [finding("schema", "validation depth exceeds 32", pointer)];
   if (schema.$ref) {
-    const prefix = "#/$defs/";
-    const target = schema.$ref.startsWith(prefix)
-      ? rootSchema.$defs?.[schema.$ref.slice(prefix.length)]
-      : null;
+    const target = resolveLocalSchemaRef(rootSchema, schema.$ref);
     if (!target)
-      return [
-        finding("schema", `unresolved schema ref: ${schema.$ref}`, pointer),
-      ];
-    return validateJsonSchema(value, target, rootSchema, pointer, depth + 1);
+      return [finding("schema", "unresolved schema reference", pointer)];
+    errors.push(
+      ...validateJsonSchemaNode(value, target, rootSchema, pointer, depth + 1),
+    );
+    return errors;
   }
   if (schema.oneOf) {
     const results = schema.oneOf.map((branch) =>
-      validateJsonSchema(value, branch, rootSchema, pointer, depth + 1),
+      validateJsonSchemaNode(value, branch, rootSchema, pointer, depth + 1),
     );
     const passing = results.filter((result) => result.length === 0);
     if (passing.length === 1) return [];
@@ -1506,13 +1932,7 @@ function validateJsonSchema(
     ];
   }
   if (Object.hasOwn(schema, "const") && !sameArray(value, schema.const)) {
-    errors.push(
-      finding(
-        "schema",
-        `must equal const ${JSON.stringify(schema.const)}`,
-        pointer,
-      ),
-    );
+    errors.push(finding("schema", "must equal declared const", pointer));
     return errors;
   }
   if (schema.enum && !schema.enum.some((item) => sameArray(item, value))) {
@@ -1558,7 +1978,7 @@ function validateJsonSchema(
       );
     }
     if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) {
-      errors.push(finding("schema", `must match ${schema.pattern}`, pointer));
+      errors.push(finding("schema", "must match declared pattern", pointer));
     }
   }
   if (typeof value === "number") {
@@ -1597,7 +2017,7 @@ function validateJsonSchema(
     if (schema.items) {
       value.forEach((item, index) => {
         errors.push(
-          ...validateJsonSchema(
+          ...validateJsonSchemaNode(
             item,
             schema.items,
             rootSchema,
@@ -1611,20 +2031,14 @@ function validateJsonSchema(
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
     for (const required of schema.required || []) {
       if (!Object.hasOwn(value, required)) {
-        errors.push(
-          finding("schema", `required property missing: ${required}`, pointer),
-        );
+        errors.push(finding("schema", "required property missing", pointer));
       }
     }
     if (schema.additionalProperties === false) {
       for (const key of Object.keys(value)) {
         if (!Object.hasOwn(schema.properties || {}, key)) {
           errors.push(
-            finding(
-              "schema",
-              `additional property prohibited: ${key}`,
-              pointerJoin(pointer, key),
-            ),
+            finding("schema", "additional property prohibited", pointer),
           );
         }
       }
@@ -1632,11 +2046,11 @@ function validateJsonSchema(
     for (const [key, childSchema] of Object.entries(schema.properties || {})) {
       if (!Object.hasOwn(value, key)) continue;
       errors.push(
-        ...validateJsonSchema(
+        ...validateJsonSchemaNode(
           value[key],
           childSchema,
           rootSchema,
-          pointerJoin(pointer, key),
+          nonPrivatePointerJoin(pointer, key),
           depth + 1,
         ),
       );
@@ -1645,11 +2059,23 @@ function validateJsonSchema(
   return errors;
 }
 
+function validateJsonSchema(
+  value,
+  schema,
+  rootSchema = schema,
+  pointer = "",
+  depth = 0,
+) {
+  const preflight = preflightJsonSchema(rootSchema);
+  if (preflight.length) return preflight;
+  return validateJsonSchemaNode(value, schema, rootSchema, pointer, depth);
+}
+
 function validateSchema(record, schema = loadBoundInputs().schema.value) {
   return sortFindings(validateJsonSchema(record, schema));
 }
 
-function checkEvaluation(record, options = {}) {
+function evaluationFindings(record, options = {}, changedIds = null) {
   const inputs = options.inputs || loadBoundInputs();
   const inputBytes =
     options.inputBytes ||
@@ -1662,30 +2088,59 @@ function checkEvaluation(record, options = {}) {
     ...validateSchema(record, inputs.schema.value),
   ];
   if (!findings.some((item) => item.id === "schema")) {
-    findings.push(...semanticFindings(record, inputs, inputBytes));
+    const populationOperationCounter = {};
+    const expected = expectedPopulations(inputs.semantic_ir.value, {
+      operationCounter: populationOperationCounter,
+    });
+    const populationContext = Object.freeze({
+      expected,
+      operationProfile: Object.freeze({ ...populationOperationCounter }),
+    });
+    let scopeContext = null;
+    if (changedIds) {
+      scopeContext = createScopedPopulationContext(
+        record,
+        expected,
+        changedIds,
+        options.operationCounter || null,
+      );
+    }
+    findings.push(
+      ...semanticFindings(
+        record,
+        inputs,
+        inputBytes,
+        scopeContext,
+        populationContext,
+      ),
+    );
   }
   return sortFindings(findings);
 }
 
+function checkEvaluation(record, options = {}) {
+  return evaluationFindings(record, options);
+}
+
 function checkChangeScoped(record, changedIds, options = {}) {
-  const knownIds = new Set([
-    ...(record.populations?.domains?.rows || []).map((item) => item.identity),
-    ...(record.populations?.rules?.rows || []).map((item) => item.identity),
-    ...(record.populations?.edges?.rows || []).map((item) => item.identity),
-  ]);
-  const unknownIds = sortedUnique(changedIds).filter((id) => !knownIds.has(id));
+  const requestedIds = sortedUnique(changedIds);
+  const populationIndex = createPopulationDependencyIndex(
+    record,
+    options.operationCounter || null,
+  );
+  const unknownIds = requestedIds.filter((id) => !populationIndex.entry(id));
   if (unknownIds.length) {
     return [
       finding(
         "change_scope_unknown",
-        `change scope contains unknown identities: ${unknownIds.join(", ")}`,
+        "change scope contains unknown or ambiguous identities",
       ),
     ];
   }
-  // Global Tier-0, privacy, authority, population, and coverage invariants are
-  // intentionally rechecked. The indexed projection proves the affected-row
-  // disposition and ordering equivalence without weakening nonzero semantics.
-  return checkEvaluation(record, options);
+  // Tier-0, privacy, authority, population identity closure, and coverage are
+  // global. Exact row equality is independently evaluated only over the union
+  // of actual and expected dependency/index closures for the changed IDs.
+  return evaluationFindings(record, options, requestedIds);
 }
 
 function evaluateText(text, options = {}) {
@@ -1704,7 +2159,7 @@ function evaluateText(text, options = {}) {
       findings: [
         finding(
           "duplicate_json_key",
-          `duplicate JSON keys: ${duplicateKeys.join(", ")}`,
+          `duplicate JSON keys prohibited (${duplicateKeys.length})`,
         ),
       ],
     };
@@ -1712,11 +2167,11 @@ function evaluateText(text, options = {}) {
   let record;
   try {
     record = JSON.parse(text);
-  } catch (error) {
+  } catch {
     return {
       acceptedAsEvidence: false,
       record: null,
-      findings: [finding("json_parse", error.message)],
+      findings: [finding("json_parse", "input is not valid JSON")],
     };
   }
   const findings = checkEvaluation(record, {
@@ -2113,8 +2568,13 @@ function createExample() {
     totalCases: record.fixtureExecution.length + record.coverage.cases.length,
     withinBudget: true,
   };
+  const projection = semanticProjection(record);
   record.semanticEquivalence = {
-    ...semanticProjection(record),
+    changeScopeIds: projection.changeScopeIds,
+    normalizedFindingDigest: projection.normalizedFindingDigest,
+    dispositionDigest: projection.dispositionDigest,
+    coverageDigest: projection.coverageDigest,
+    orderingDigest: projection.orderingDigest,
     fullChangeEquivalent: true,
     nonzeroSemanticsPreserved: true,
     deterministicNoWritePasses: 2,
@@ -2122,7 +2582,6 @@ function createExample() {
     cacheKeyDigest: cacheKeyDigest(inputs),
     cacheExclusions: [...CACHE_EXCLUSIONS],
   };
-  delete record.semanticEquivalence.equivalent;
   let previous = "";
   for (let iteration = 0; iteration < 8; iteration += 1) {
     record.integrity.digest = computedIntegrityDigest(record);
@@ -2138,13 +2597,20 @@ function createExample() {
 function reportFor(result) {
   const record = result.record;
   const findings = sortFindings(result.findings);
+  const accepted = result.acceptedAsEvidence === true;
   return {
     schemaVersion: "artifact-governance-final-evaluation-report/v1",
     status: "report_only",
     authorityEffect: "none",
-    acceptedAsEvidence: result.acceptedAsEvidence,
-    runtimeHoldPreserved: record?.runtimeHoldPreserved ?? null,
-    externalDelivery: record?.externalDelivery ?? null,
+    acceptedAsEvidence: accepted,
+    runtimeHoldPreserved:
+      typeof record?.runtimeHoldPreserved === "boolean"
+        ? record.runtimeHoldPreserved
+        : null,
+    externalDelivery:
+      typeof record?.externalDelivery === "boolean"
+        ? record.externalDelivery
+        : null,
     populations: record
       ? {
           domains: record.populations?.domains?.rows?.length || 0,
@@ -2161,7 +2627,7 @@ function reportFor(result) {
           threeWaySubsets: record.coverage?.riskProofs?.length || 0,
         }
       : null,
-    complexity: record?.complexityEvidence || null,
+    complexity: accepted ? record?.complexityEvidence || null : null,
     normalizedFindingDigest: canonicalDigest(findings),
     findings,
     limitations: [
@@ -2180,7 +2646,7 @@ function parseArgs(argv) {
     else if (value === "--pretty") result.pretty = true;
     else if (value === "--print-generated-example")
       result.printGeneratedExample = true;
-    else throw new Error(`unknown argument: ${value}`);
+    else throw new Error("unknown argument");
   }
   if (!result.input && !result.printGeneratedExample) {
     throw new Error(
@@ -2202,8 +2668,16 @@ function main(argv = process.argv.slice(2)) {
     process.stdout.write(createExample().text);
     return 0;
   }
-  const inputPath = path.resolve(args.input);
-  const text = fs.readFileSync(inputPath, "utf8");
+  let text;
+  try {
+    text =
+      args.input === "-"
+        ? fs.readFileSync(0, "utf8")
+        : fs.readFileSync(path.resolve(args.input), "utf8");
+  } catch {
+    process.stderr.write("unable to read input\n");
+    return 2;
+  }
   const result = evaluateText(text);
   const report = reportFor(result);
   process.stdout.write(
@@ -2226,6 +2700,8 @@ module.exports = {
   computedIntegrityDigest,
   containsAbsoluteLocalPath,
   coverageProof,
+  createPopulationDependencyIndex,
+  createSemanticIrExactIndex,
   createExample,
   duplicateJsonKeys,
   evaluateText,
@@ -2234,6 +2710,9 @@ module.exports = {
   fixtureCatalogFindings,
   generateCoverageCases,
   loadBoundInputs,
+  populationOperationProfile,
+  preflightJsonSchema,
+  projectAffectedSlice,
   reportFor,
   schemaBudget,
   semanticProjection,
