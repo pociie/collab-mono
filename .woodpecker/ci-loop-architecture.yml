@@ -9,6 +9,8 @@ clone:
   git:
     image: woodpeckerci/plugin-git
     settings:
+      partial: false
+      depth: 0
       lfs: false
       merge-pull-request: true
       git-user-name: woodpecker-ci

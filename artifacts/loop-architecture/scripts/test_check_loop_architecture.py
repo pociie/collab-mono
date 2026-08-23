@@ -15,6 +15,8 @@ from check_loop_architecture import (
     json_integrity_findings,
 )
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+
 
 class JsonIntegrityTest(unittest.TestCase):
     def check_text(self, text: str):
@@ -122,6 +124,13 @@ class SemanticIrCompositionTest(unittest.TestCase):
         )
         self.assertEqual(len(findings), 1)
         self.assertIn("mutated repository files", findings[0].message)
+
+    def test_ci_clone_preserves_digest_bound_history(self) -> None:
+        workflow = (REPOSITORY_ROOT / ".woodpecker/ci-loop-architecture.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("      partial: false\n", workflow)
+        self.assertIn("      depth: 0\n", workflow)
 
 
 if __name__ == "__main__":

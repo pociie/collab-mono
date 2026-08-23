@@ -94,6 +94,11 @@ worktree ownership, and settlement are never reused as cached truth. They need
 fresh owner observation even if source files are unchanged. A checker whose
 freshness class is mutable is not cacheable.
 
+Digest-bound checks that read historical Git objects require an explicitly
+complete clone. Keep that cost on the dedicated architecture workflow, measure
+clone bytes and duration there, and do not make full history a repository-wide
+CI default.
+
 Local no-write checking compares tracked and visible-untracked state before
 and after execution. CI should additionally use a read-only mount or equivalent
 sandbox and route temporary output to `.collab/runtime/**`. The central runner
