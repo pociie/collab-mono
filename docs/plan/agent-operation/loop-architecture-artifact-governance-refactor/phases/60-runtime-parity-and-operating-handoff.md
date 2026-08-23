@@ -3,14 +3,14 @@
 - Phase ID: `phase-60-runtime-parity-and-operating-handoff`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `3`
+- Phase revision: `4`
 - Predecessor phase: `phase-55-engineering-operation-binding-and-tool-qualification`
 - Successor phase: `phase-70-evaluation-promotion-and-retirement`
 - Authority effect: `none`
 - Owner: `@judangs:bootstrap-domain-steward`
 - Canonical state ref: `.collab/memory/loop-architecture-artifact-governance-refactor/phase-60-runtime-parity-and-operating-handoff.json`
 - Active attempt limit: `1`
-- Same-fingerprint retry limit: `1`
+- Same-fingerprint retry limit: `0`
 - Phase rejection limit: `1`
 
 ## Purpose
@@ -22,22 +22,27 @@ The candidate composes existing Phase 55 tool-qualification and workflow
 observation evidence by immutable refs and digests, measures whether the
 required joins could be represented without semantic or authority loss, and
 produces an immutable operating handoff. It does not observe or change the
-product runtime.
+product runtime. Revision 4 closes the rejected revision-3 strict-validation
+fingerprint `P60R3-STRICT-001` without widening that boundary.
 
 ## Entry Gate
 
-Phase 55 is accepted at exact source HEAD and tree, a digest-bound Phase 60
-revision-3 selection and `allow_current_writer` settlement receipt name the
-single writer and exact paths, and the runtime integration hold remains in
-force. Any changed source tree, instruction revision, ownership fact, runtime
-hold, or selected scope invalidates the admission and requires a fresh
-selection before writing.
+Phase 55 is accepted at exact source HEAD and tree, and the immutable
+revision-3 rejection record identifies `P60R3-STRICT-001`. A digest-bound Phase
+60 revision-4 replan decision and `allow_current_writer` settlement receipt
+must name the single writer, the changed fingerprint, and the exact five-file
+scope. The runtime integration hold remains in force. Any changed source tree,
+instruction revision, ownership fact, runtime hold, rejection fact, or selected
+scope invalidates admission and requires a fresh owner selection before
+writing.
 
 ## Inputs And Evidence
 
-- the Phase 60 revision-3 strategy review and owner decision;
-- the revision-3 `allow_current_writer` worktree-settlement receipt;
-- Phase 60 revision 2 and the accepted Phase 55 candidate, readiness packet,
+- the immutable revision-3 candidate and independent-validator rejection
+  evidence bound to finding `P60R3-STRICT-001`;
+- the Phase 60 revision-4 replan review, changed-fingerprint owner decision,
+  and `allow_current_writer` worktree-settlement receipt;
+- Phase 60 revision 3 and the accepted Phase 55 candidate, readiness packet,
   tool qualifications, and validation digests;
 - the operational-observability contract and the exact
   `architecture-domain-catalog/v1` revision;
@@ -45,44 +50,58 @@ selection before writing.
   immutable refs or typed unavailable results;
 - exact worktree, HEAD, tree, status, instruction, and candidate digests.
 
+## Revision-4 Replan Context And Strict Closure
+
+Revision 3 is rejected rather than accepted or retried because strict mode did
+not prove the schema as a closed world. The revision-4 fingerprint changes only
+the schema/checker/test/fixture/example closure needed for
+`P60R3-STRICT-001`: schema-driven recursive validation, portable-ref privacy,
+runtime-hold preservation, provider/live-fact agreement, derived join counts,
+critical-join claim suppression, and their adversarial tests. All other Phase
+60 limits and non-authority boundaries remain unchanged.
+
+Revision 4 admits exactly one changed-fingerprint candidate. It admits zero
+same-fingerprint retries: any writer, checker, or independent-validator
+rejection stops the candidate and returns to replan/HITL. A correction is not a
+new Task unless an owner accepts a newly digest-bound plan revision and changed
+candidate fingerprint.
+
 ## Owned Scope
 
-The executable scope is artifact-only, offline, and report-only. It may extend
-only the operational-observability contract with:
+The executable scope is artifact-only, offline, and report-only. It may change
+only the existing five files named below to close:
 
-- a thin `runtime-parity-observation/v1` envelope that references rather than
-  duplicates existing Phase 55 tool qualifications, workflow-pattern
-  observations, operational snapshots, and architecture-domain catalog facts;
-- deterministic schema, checker, tests, fixtures, and representative examples;
-- bounded metric vocabulary additions for join coverage, telemetry burden, and
-  typed data-quality failure;
-- one immutable handoff packet generated outside tracked source after the exact
-  artifact candidate is committed and independently validated.
+- the `runtime-parity-observation/v1` schema;
+- its dependency-free runtime checker and runtime checker tests;
+- its Phase 60 runtime fixture and runtime example.
+
+The envelope continues to reference rather than duplicate existing Phase 55
+tool qualifications, workflow-pattern observations, operational snapshots, and
+architecture-domain catalog facts. No catalog or general operational checker
+change is needed or permitted. One immutable handoff packet is generated
+outside tracked source after the exact artifact candidate is committed and
+independently validated.
 
 No runtime source, adapter, provider, ledger, route, or phase-state mutation is
 owned by this phase.
 
-## Exact Suggested Files
+## Exact Implementation Files
 
-The future artifact writer may modify or create only these tracked package
-files:
+After this plan commit, the artifact writer may modify only these five existing
+tracked files, and the candidate manifest must contain exactly the changed
+subset of them:
 
-1. `artifacts/loop-architecture/package/operational-observability-contract/README.md`
-2. `artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json`
-3. `artifacts/loop-architecture/package/operational-observability-contract/schemas/runtime-parity-observation.schema.json`
-4. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py`
-5. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py`
-6. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py`
-7. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py`
-8. `artifacts/loop-architecture/package/operational-observability-contract/fixtures/runtime-parity-observation.phase-60-fixtures.json`
-9. `artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json`
-10. `artifacts/loop-architecture/package/operational-observability-contract/examples/operational-observation-snapshot.phase-60.example.json`
-11. `artifacts/loop-architecture/package/operational-observability-contract/examples/workflow-pattern-observation.phase-60.example.json`
+1. `artifacts/loop-architecture/package/operational-observability-contract/schemas/runtime-parity-observation.schema.json`
+2. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py`
+3. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py`
+4. `artifacts/loop-architecture/package/operational-observability-contract/fixtures/runtime-parity-observation.phase-60-fixtures.json`
+5. `artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json`
 
-The writer need not touch every listed file. Any additional tracked path, any
-change to the frozen Phase 55 source/generated closure, or any generated output
-outside the package requires replan. The post-validation handoff is generated
-only at
+README files, catalogs, the operational checker and its tests, other examples,
+manifests, lockfiles, dependency declarations, dependencies, new paths, and all
+other tracked files are explicitly excluded. Any excluded-path change, frozen
+Phase 55 change, or new tracked or generated implementation path requires
+replan. The post-validation handoff is generated only at
 `.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-60/runtime-parity-handoff.<candidate-digest>.json`;
 it is local, immutable evidence and is not a tracked implementation file.
 
@@ -115,7 +134,7 @@ behavior only and must never be relabeled as live evidence.
 
 ## Allowed Task Kinds
 
-- one `artifact_contract_writer` Task over the exact suggested files;
+- one `artifact_contract_writer` Task over the exact five implementation files;
 - one subsequent `independent_no_write_validator` Task bound to the exact
   candidate commit/tree/digest;
 - one coordinator-owned immutable-handoff generation step after validation and
@@ -140,7 +159,8 @@ authority effect, and limitations. It contains only these projections:
 4. provider write/readback evidence or a typed unavailable result;
 5. bounded metrics and content-free trace/evidence refs;
 6. comparable-load baseline/candidate telemetry burden;
-7. limitations, stop findings, and handoff refs.
+7. limitations, stop findings including required `runtime_hold_preserved`, and
+   handoff refs.
 
 The envelope is not a replacement schema for provider events, runtime ledgers,
 workflow patterns, Phase 55 tool qualification, acceptance, or settlement. It
@@ -155,6 +175,40 @@ a narrative cannot be promoted into runtime evidence. The observation packet
 retains source completeness, join coverage, clock/order limitations,
 comparability, and every budget or privacy finding with authority effect
 `none`.
+
+## Strict Closed-World Schema Evaluation
+
+Strict mode must validate the entire packet recursively from the checked-in
+schema before applying semantic cross-field checks. The checker implements a
+dependency-free, schema-driven evaluator using only the Python standard library
+for the finite JSON Schema vocabulary actually used by this schema:
+`$schema`, `$id`, `$defs`, `$ref`, `title`, `type`, `required`, `properties`,
+`additionalProperties`, `items`, `minItems`, `maxItems`, `uniqueItems`,
+`minProperties`, `maxProperties`, `propertyNames`, `minLength`, `maxLength`,
+`pattern`, `format`, `enum`, `const`, `minimum`, `maximum`, and `oneOf`.
+Annotation keywords are inert; every validation keyword is enforced. Any
+unsupported keyword anywhere in the schema, unresolved or non-local `$ref`, or
+ambiguous `oneOf` evaluation fails closed before packet acceptance.
+
+Strict mode rejects missing required fields at every nesting depth, unexpected
+properties wherever `additionalProperties` closes an object, wrong JSON types,
+and numeric `minimum` or `maximum` violations. Python booleans are not accepted
+as integers or numbers. Schema success is necessary but not sufficient: the
+existing semantic checks and every revision-4 cross-field rule below must also
+pass.
+
+Every portable singular `*Ref`, every item in portable `*Refs`, and every
+adapter revision is a lowercase `sha256:<64-hex>` digest, or `null` only where
+the schema explicitly permits null for a typed unavailable fact. Local
+schema/catalog locator fields are repository-relative resolution paths paired
+with exact digests and are not portable refs. Strict mode rejects other
+non-digest portable refs and recursively rejects secrets, credentials, prompt
+bodies, private reasoning, transcript content, source contents, and runtime
+handles wherever they carry data or identity. Their closed exclusion labels may
+appear only in the privacy declaration. The required
+`runtime_hold_preserved` stop finding is closed-world evidence of preservation
+only; deleting it, changing it, or presenting a hold-release claim rejects the
+packet and grants no authority.
 
 ## Domain Parity Rows
 
@@ -218,7 +272,16 @@ write, provider readback, output, validation, acceptance, handoff, delivery,
 and settlement. Each join appears once as `required`, `observed`, and `missing`
 with an `exact | partial | missing | unavailable` result and content-free
 evidence refs. Missing or partial critical joins force causal attribution,
-accepted-outcome attribution, and efficiency results to `unavailable`.
+accepted-outcome attribution, efficiency attribution, and the overall
+comparable-load improvement claim to `unavailable`. `partial`, `missing`, and
+`unavailable` are all non-exact for this rule.
+
+The checker derives baseline and candidate `requiredJoinCount`,
+`observedJoinCount`, and `missingJoinCount` from `joinInventory`; it does not
+trust submitted summaries. Declared comparable-load counts must equal those
+derived values and preserve the same critical-join identities. A falsified,
+omitted, duplicated, or internally contradictory join row or summary rejects
+the packet. No burden delta can compensate for one non-exact critical join.
 
 Metric observations retain the existing maximum of six attributes. Each
 attribute name and its closed value vocabulary must be cataloged; each
@@ -249,6 +312,15 @@ readback is `provider_readback_unavailable`; an unexecuted or inaccessible
 provider is `provider_write_unavailable`. Fixture round trips prove only local
 schema/checker behavior.
 
+An `exact` provider result is valid only when the exact live facts for both
+provider write and provider readback also report `exact`, agree on the same
+adapter revision and stored event identity, and are backed by owner-supplied
+immutable digest evidence. Exact provider evidence contradicted by unavailable,
+mismatched, fixture-only, or missing live facts is rejected. Typed provider
+unavailability must likewise agree with the exact live-fact result; narrative,
+locally synthesized receipts, and fixture identities cannot satisfy provider
+exactness.
+
 For the same workload fingerprint, request count, observation window, sampling
 policy, and source population, baseline and candidate rows separately record:
 
@@ -267,34 +339,67 @@ effect, validation, acceptance, delivery, or settlement join becomes missing.
 These are candidate contract budgets and observations, not inferred promotion
 thresholds or runtime authority.
 
+## Revision-4 Adversarial Matrix
+
+The schema, checker tests, fixture matrix, and example must exercise both
+accepted boundaries and rejected adversarial mutations. The matrix includes:
+
+- deletion of nested required fields and insertion of unexpected nested and
+  top-level properties;
+- wrong scalar, array, and object types, numeric booleans, and values below a
+  schema `minimum`;
+- portable refs and adapter revisions containing paths, opaque identifiers,
+  secrets, private reasoning, transcripts, or runtime handles instead of a
+  digest-or-allowed-null;
+- exact provider evidence contradicted by unavailable or mismatched live write
+  or readback facts, and exact live facts lacking owner-supplied immutable
+  evidence;
+- deletion or mutation of `runtime_hold_preserved` and any attempted hold
+  release;
+- falsified join summaries, duplicated or contradictory join rows, and causal,
+  accepted-outcome, efficiency, or overall improvement claims when any critical
+  join is non-exact;
+- exact-boundary acceptance at six attributes, 16 values for one cataloged
+  attribute, and 256 distinct series in one workload cell, plus rejection at
+  the corresponding N+1 values of seven attributes, 17 values, and 257 series.
+
+The sweep mutates nested positions, not only top-level samples, and each
+negative case must assert a stable typed finding. The clean example and every
+exact-boundary case must pass strict mode; every N+1, privacy, contradiction,
+hold-deletion, and falsified-claim case must fail strict mode.
+
 ## Execution Contract
 
 1. Rebind the exact plan, catalog, Phase 55 evidence, HEAD/tree/status, owner
-   decision, instruction revision, and writer settlement receipt.
-2. Run a single serialized artifact writer over only the exact suggested files.
-3. Compose existing evidence by refs/digests and implement the thin envelope,
-   budgets, checker, fixtures, and examples without querying product runtime or
-   providers.
-4. Run deterministic positive, negative, privacy, cardinality, overflow,
-   dropped-critical-join, unavailable-provider, fourteen-domain, and
-   thirteen-edge cases.
+   decision, revision-3 rejection, instruction revision, and writer settlement
+   receipt.
+2. Run a single serialized artifact writer over only the exact five existing
+   implementation files.
+3. Compose existing evidence by refs/digests and implement the schema-driven
+   closed-world evaluator, cross-field closure, fixtures, and example without
+   querying product runtime or providers or adding a dependency.
+4. Run deterministic positive, schema-adversarial, privacy, provider-
+   contradiction, hold-preservation, join-claim, exact-budget, N+1-budget,
+   unavailable-provider, fourteen-domain, and thirteen-edge cases.
 5. Commit the exact candidate, freeze its commit/tree/digest and file manifest,
    then run one independent no-write validator against that exact candidate.
 6. Stop on source digest drift, scope expansion, runtime-owned work, inferred
    threshold, privacy leak, untyped unavailable result, critical join loss,
-   failed exact-candidate validation, or unchanged external hold.
+   hold deletion, or any writer/checker/independent-validator rejection.
 7. After validation and resource settlement, generate the immutable local
    handoff bound to candidate commit/tree/document and manifest digests,
    validation receipts, limitations, rollback scope, and runtime-owner ref.
 
 ## Agent Workflow Architecture
 
-The revision-3 routing decision selects `single_task` and a simple pipeline on
-`local_coordinator_only`; the plan is written by one registered plan-slicer and
-does not activate delegated architecture. Future implementation uses one
-serialized artifact writer followed by one independent, exact-candidate,
-no-write validator. Writer and validator outputs are reconciled before the
-handoff; no parallel source writing is allowed.
+The revision-4 routing decision selects `single_task` and a simple serialized
+pipeline. Its supervised execution surface is `orca_orchestration` only for
+exact Task, Dispatch, candidate, validation, and settlement provenance; that
+surface grants no authority or runtime effect. The plan is written by one
+registered plan-slicer and does not activate delegated architecture. Future
+implementation uses one serialized artifact writer followed by one independent,
+exact-candidate, no-write validator. Writer and validator outputs are
+reconciled before the handoff; no parallel source writing is allowed.
 
 The pattern states remain separate: selection is the digest-bound owner
 decision, activation is the admitted writer receipt, completion is the exact
@@ -305,15 +410,19 @@ passing unrelated checks cannot substitute for those states.
 
 ## Completion Contract
 
-- Every suggested artifact is either unchanged or part of one exact candidate
-  manifest, and no path outside the scope changed.
-- The schema/checker/tests/examples prove all six modes, fourteen separate
+- Every one of the exact five implementation files is either unchanged or part
+  of one exact candidate manifest, and no other path changed.
+- The dependency-free schema-driven evaluator fails closed on unsupported
+  schema keywords and strict mode rejects nested required/additional-property,
+  type, numeric-bound, privacy, portable-ref, hold, provider, join-summary, and
+  claim violations.
+- The schema/checker/tests/example prove all six modes, fourteen separate
   domain rows, thirteen separate edge rows, typed unavailable live facts,
-  exact provider write/readback or unavailable, join coverage, budgets,
-  overflow, privacy, and comparable-load burden.
+  provider/live-fact agreement, derived join coverage, exact 6/16/256 budgets,
+  N+1 overflow, privacy, and comparable-load burden.
 - Every critical join is observed exactly or explicitly missing/unavailable;
-  no downstream causal, accepted-outcome, or efficiency claim survives a
-  missing critical join.
+  no causal, accepted-outcome, efficiency, or overall comparable-load
+  improvement claim survives any non-exact critical join.
 - Independent validation is bound to the candidate commit/tree/digest and the
   worktree and worker resources are settled.
 - The immutable handoff exists and preserves the runtime hold, effective route,
@@ -344,16 +453,18 @@ npm run fitness -- --no-cache
 
 During this plan-only revision, run only the phase-plan checker as far as its
 directory-scoped baseline permits, scoped Prettier, and `git diff --check`.
-Commands for future files become mandatory only after those files exist.
+The remaining commands become mandatory only after the exact five-file writer
+is admitted following this plan commit.
 
 ## Retry And Replan
 
-Allow one correction only after the candidate or validation fingerprint
-changes. Repeated checker disagreement, scope expansion, missing owner,
-runtime-owned requirement, inaccessible provider/readback, critical join loss,
-or unchanged runtime hold stops equivalent work and follows phase replan/HITL
-policy. Typed unavailable is a valid artifact result, not permission to retry
-the live surface.
+Allow one revision-4 candidate only because its fingerprint differs from the
+rejected revision-3 candidate. Allow zero same-fingerprint correction or retry.
+Any checker or validator rejection, scope expansion, missing owner,
+runtime-owned requirement, provider/live-fact contradiction, critical join
+loss, or hold-preservation failure stops equivalent work and follows phase
+replan/HITL policy. Typed unavailable is a valid artifact result, not
+permission to retry the live surface.
 
 ## Stop Conditions
 
@@ -361,15 +472,14 @@ Stop before another write or Task when the source/candidate fingerprint drifts,
 the exact scope expands, a runtime-owned requirement is discovered, a critical
 join is dropped, privacy or a cardinality budget fails, numeric promotion
 thresholds would be inferred, validation rejects the exact candidate, the
-owner is missing, or the external hold is unchanged after an equivalent
-attempt.
+owner is missing, or `runtime_hold_preserved` is absent or contradicted.
 
 ## HITL Conditions
 
-Return to the phase owner for a changed scope, conflicting domain/translation
-ownership, requested runtime or provider access, proposed enforcement,
-requested hold release, adjacent-plan mutation, a second same-fingerprint
-attempt, or any decision that would widen authority or effects.
+Return to the phase owner for every rejection, a changed scope, conflicting
+domain/translation ownership, requested runtime or provider access, proposed
+enforcement, requested hold release, adjacent-plan mutation, any
+same-fingerprint retry, or any decision that would widen authority or effects.
 
 ## Worker Settlement
 
@@ -416,8 +526,8 @@ that runtime promotion.
 
 ## Outputs
 
-- one exact tracked runtime-parity artifact candidate within the suggested
-  package paths;
+- one exact tracked runtime-parity artifact candidate limited to the changed
+  subset of the five exact implementation files;
 - deterministic schema/checker/test/fixture/example validation receipts;
 - one exact-candidate independent no-write validation receipt;
 - one immutable local handoff packet and, when later supplied, one separate
@@ -433,9 +543,11 @@ state, or the runtime hold as implicit rollback.
 
 ## Evidence
 
-Retain the revision-3 selection and owner decision, writer settlement receipt,
-exact candidate commit/tree/document and manifest digests, checker/test/format/
-link/fitness receipts, independent validation, separate domain and edge rows,
-join and burden comparisons, overflow/privacy findings, provider unavailable or
-write/readback receipts, immutable handoff, separate runtime disposition when
-available, and final resource settlement.
+Retain the revision-3 `P60R3-STRICT-001` rejection, revision-4 replan selection
+and owner decision, writer settlement receipt, exact candidate
+commit/tree/document and manifest digests, checker/test/format/link/fitness
+receipts, independent validation, separate domain and edge rows, derived join
+and burden comparisons, exact-boundary/N+1 and privacy findings, provider/live-
+fact agreement or typed unavailability, `runtime_hold_preserved`, immutable
+handoff, separate runtime disposition when available, and final resource
+settlement.
