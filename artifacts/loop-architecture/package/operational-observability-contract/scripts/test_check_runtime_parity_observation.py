@@ -21,6 +21,21 @@ FIXTURES = ROOT / "fixtures/runtime-parity-observation.phase-60-fixtures.json"
 SCHEMA = ROOT / "schemas/runtime-parity-observation.schema.json"
 CATALOG = ROOT / "vocabularies/operational-metric-catalog.json"
 DOMAIN_CATALOG = ROOT.parent / "architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json"
+PRIVATE_IDENTIFIER_SAMPLES = {
+    "dcap": "dcap_0123456789abcdef0123456789abcdef",
+    "msg": "msg_a1b2c3d4e5f6",
+    "term": "term_550e8400-e29b-41d4-a716-446655440000",
+    "run": "run_deadbeef1234",
+    "task": "task_0123456789ab",
+    "dispatch": "dispatch_cafebabefeed",
+    "ctx": "ctx_abcdef123456",
+    "worker": "worker_123456abcdef",
+    "session": "session_0123abcd4567",
+    "credential": "credential_aabbccddeeff",
+    "token": "token_001122334455",
+    "ghp": "ghp_0123456789abcdef0123456789abcdef",
+}
+HISTORICAL_PLAN_DIGEST = "sha256:918a7293d9f6dd666f8cab4779e0b935ceca52ffe1432eda731a6e066e97a310"
 
 
 def digest(value: str) -> str:
@@ -54,6 +69,86 @@ class RuntimeParityObservationTest(unittest.TestCase):
         for kind, pointer in findings:
             self.assertRegex(kind, r"^[a-z][a-z0-9_]*$")
             self.assertRegex(pointer, r"^(?:/(?:[^~/]|~[01])*)*$")
+
+    def cli_findings(self, packet, schema=None):
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "input.json"
+            input_path.write_text(json.dumps(packet, allow_nan=True), encoding="utf-8")
+            command = [
+                sys.executable,
+                str(SCRIPT),
+                "--input",
+                str(input_path),
+                "--format",
+                "json",
+                "--strict",
+            ]
+            if schema is not None:
+                schema_path = Path(directory) / "schema.json"
+                schema_path.write_text(json.dumps(schema), encoding="utf-8")
+                command.extend(["--schema", str(schema_path)])
+            result = subprocess.run(command, check=False, capture_output=True, text=True)
+        output = json.loads(result.stdout)
+        self.assertTrue(all(set(finding) == {"kind", "pointer"} for finding in output["findings"]))
+        return result, output["findings"]
+
+    def assert_direct_and_cli_probe(
+        self,
+        packet,
+        *,
+        schema=None,
+        expected_valid,
+        expected_finding=None,
+        forbidden=(),
+    ):
+        direct_findings = self.findings(packet, schema=schema)
+        self.assert_finding_shape(direct_findings)
+        self.assertEqual(expected_valid, not direct_findings)
+        direct_output = json.dumps(
+            [{"kind": kind, "pointer": pointer} for kind, pointer in direct_findings]
+        )
+        if expected_finding is not None:
+            self.assertIn(expected_finding, direct_findings)
+        result, cli_findings = self.cli_findings(packet, schema)
+        self.assertEqual(0 if expected_valid else 1, result.returncode)
+        if expected_finding is not None:
+            self.assertIn(
+                {"kind": expected_finding[0], "pointer": expected_finding[1]},
+                cli_findings,
+            )
+        for private_text in forbidden:
+            self.assertNotIn(private_text, direct_output)
+            self.assertNotIn(private_text, result.stdout)
+            self.assertNotIn(private_text, result.stderr)
+        return 2
+
+    def one_of_schema(self, shape):
+        choice = {"$ref": "#/$defs/choice"}
+        schema = {
+            "$defs": {
+                "number": {"type": "number", "minimum": 0},
+                "choice": {
+                    "oneOf": [
+                        {"$ref": "#/$defs/number"},
+                        {"type": "string"},
+                    ]
+                },
+            },
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {},
+        }
+        if shape == "array":
+            schema["properties"]["root"] = {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": choice,
+                },
+            }
+        else:
+            schema["additionalProperties"] = choice
+        return schema
 
     def exact_provider(self, packet):
         identity = digest("provider-event")
@@ -206,19 +301,19 @@ class RuntimeParityObservationTest(unittest.TestCase):
         elif scenario == "adapter_revision_path":
             packet["edgeParity"][0]["adapterRevision"] = "adapters/provider.py"
         elif scenario == "runtime_private_identity":
-            packet["domainParity"][0]["expectedConsumer"] = "term_123"
+            packet["domainParity"][0]["expectedConsumer"] = "term_550e8400-e29b-41d4-a716-446655440000"
         elif scenario.startswith("private_value_"):
             private_values = {
-                "private_value_runtime_capability": "ordinary_dcap_revision5_runtime_capability",
-                "private_value_message": "ordinary_msg_revision5_message",
-                "private_value_terminal": "ordinary_term_revision5_terminal",
-                "private_value_run": "ordinary_run_revision5_run",
-                "private_value_task": "ordinary_task_revision5_task",
-                "private_value_dispatch": "ordinary_ctx_revision5_dispatch",
-                "private_value_worker": "ordinary_worker_revision5_worker",
-                "private_value_session": "ordinary_session_revision5_session",
-                "private_value_credential": "ordinary_credential_revision5_credential",
-                "private_value_token": "ordinary_ghp_revision5_token",
+                "private_value_runtime_capability": "ordinary-dcap_0123456789abcdef0123456789abcdef-value",
+                "private_value_message": "ordinary-msg_a1b2c3d4e5f6-value",
+                "private_value_terminal": "ordinary-term_550e8400-e29b-41d4-a716-446655440000-value",
+                "private_value_run": "ordinary-run_deadbeef1234-value",
+                "private_value_task": "ordinary-task_0123456789ab-value",
+                "private_value_dispatch": "ordinary-ctx_abcdef123456-value",
+                "private_value_worker": "ordinary-worker_123456abcdef-value",
+                "private_value_session": "ordinary-session_0123abcd4567-value",
+                "private_value_credential": "ordinary-credential_aabbccddeeff-value",
+                "private_value_token": "ordinary-ghp_0123456789abcdef0123456789abcdef-value",
             }
             packet["domainParity"][0]["expectedConsumer"] = private_values[scenario]
         elif scenario == "dropped_critical_join":
@@ -330,6 +425,203 @@ class RuntimeParityObservationTest(unittest.TestCase):
                 if "sentinel" in case:
                     self.assertNotIn(case["sentinel"], result.stdout)
                     self.assertNotIn(case["forbiddenFragment"], result.stdout)
+
+    def test_revision_6_validator_534_probe_categories(self):
+        coverage = json.loads(FIXTURES.read_text(encoding="utf-8"))["revision6ProbeCoverage"]
+        self.assertEqual(267, sum(row["logicalCases"] for row in coverage))
+        self.assertEqual(534, sum(row["surfaceProbes"] for row in coverage))
+        probe_count = 0
+
+        boundary_builders = {
+            "whole": lambda sample: sample,
+            "start": lambda sample: f"{sample}.suffix",
+            "middle": lambda sample: f"prefix.{sample}.suffix",
+            "end": lambda sample: f"prefix.{sample}",
+            "delimiter": lambda sample: f"prefix..{sample}..suffix",
+        }
+        for family, sample in PRIVATE_IDENTIFIER_SAMPLES.items():
+            for boundary, build in boundary_builders.items():
+                with self.subTest(category="private_identifier_boundary", family=family, boundary=boundary):
+                    packet = self.packet()
+                    private_value = build(sample)
+                    packet["domainParity"][0]["expectedConsumer"] = private_value
+                    expected_class = "whole" if boundary == "whole" else "embedded"
+                    self.assertEqual(expected_class, MODULE.classify_private_identifier(private_value))
+                    probe_count += self.assert_direct_and_cli_probe(
+                        packet,
+                        expected_valid=False,
+                        expected_finding=("privacy", "/domainParity/0/expectedConsumer"),
+                        forbidden=(sample, f"{family}_"),
+                    )
+
+            object_packet = self.packet()
+            object_packet["domainParity"][3]["expectedConsumer"] = sample
+            probe_count += self.assert_direct_and_cli_probe(
+                object_packet,
+                expected_valid=False,
+                expected_finding=("privacy", "/domainParity/3/expectedConsumer"),
+                forbidden=(sample, f"{family}_"),
+            )
+
+            array_packet = self.packet()
+            array_packet["limitations"][0] = sample
+            probe_count += self.assert_direct_and_cli_probe(
+                array_packet,
+                expected_valid=False,
+                expected_finding=("privacy", "/limitations/0"),
+                forbidden=(sample, f"{family}_"),
+            )
+
+            property_packet = self.packet()
+            property_packet[sample] = "ordinary"
+            probe_count += self.assert_direct_and_cli_probe(
+                property_packet,
+                expected_valid=False,
+                expected_finding=("schema_additional_properties", "/<redacted>"),
+                forbidden=(sample, f"{family}_"),
+            )
+
+        minimal_schema = {"type": "object"}
+        opaque_tail = "0123456789ab"
+        for family in PRIVATE_IDENTIFIER_SAMPLES:
+            near_matches = {
+                "ordinary_queue": f"{family}_queue",
+                "ordinary_state": f"{family}_state",
+                "incomplete_marker": f"{family}_",
+                "short_marker": f"{family}_123",
+                "left_alphanumeric_adjacency": f"alpha{family}_{opaque_tail}",
+                "right_alphanumeric_adjacency": f"{family}_{opaque_tail}z",
+                "both_alphanumeric_adjacency": f"alpha{family}_{opaque_tail}z",
+                "escaped_slash_pointer": f"~1{family}~1_{opaque_tail}",
+                "escaped_tilde_pointer": f"~0{family}_{opaque_tail}",
+                "split_pointer_marker": f"/{family}_/{opaque_tail}",
+            }
+            for near_match, value in near_matches.items():
+                with self.subTest(category="benign_near_match", family=family, near_match=near_match):
+                    self.assertIsNone(MODULE.classify_private_identifier(value))
+                    packet = self.packet()
+                    packet["domainParity"][0]["expectedConsumer"] = value
+                    probe_count += self.assert_direct_and_cli_probe(
+                        packet,
+                        schema=minimal_schema,
+                        expected_valid=True,
+                    )
+
+        non_finite_values = {
+            "nan": float("nan"),
+            "positive_infinity": float("inf"),
+            "negative_infinity": float("-inf"),
+        }
+        non_finite_paths = {
+            "dot": ("dot.key", "/dot.key"),
+            "bracket": ("bracket[0]", "/bracket[0]"),
+            "numeric_object_key": ("0", "/0"),
+            "rfc6901": ("a~b/c", "/a~0b~1c"),
+            "array": ("a~b/c.d[0]", "/root/0/a~0b~1c.d[0]"),
+        }
+        for number_name, number in non_finite_values.items():
+            for path_name, (token, pointer) in non_finite_paths.items():
+                with self.subTest(category="non_finite_leaf", number=number_name, path=path_name):
+                    if path_name == "array":
+                        packet = {"root": [{token: number}]}
+                        schema = self.one_of_schema("array")
+                    else:
+                        packet = {token: number}
+                        schema = self.one_of_schema("object")
+                    probe_count += self.assert_direct_and_cli_probe(
+                        packet,
+                        schema=schema,
+                        expected_valid=False,
+                        expected_finding=("schema_non_finite", pointer),
+                    )
+
+        structural_tokens = {
+            "dot.key": "/dot.key",
+            "bracket[0]": "/bracket[0]",
+            "0": "/0",
+            "a~b": "/a~0b",
+            "a/b": "/a~1b",
+            "a~b/c.d[0]": "/a~0b~1c.d[0]",
+        }
+        for token, pointer in structural_tokens.items():
+            with self.subTest(category="structural_pointer", token=token):
+                packet = {token: 1}
+                schema = {
+                    "type": "object",
+                    "additionalProperties": {"type": "string"},
+                }
+                probe_count += self.assert_direct_and_cli_probe(
+                    packet,
+                    schema=schema,
+                    expected_valid=False,
+                    expected_finding=("schema_type", pointer),
+                )
+
+        alternate_ref = str(SCHEMA.relative_to(MODULE.REPO_ROOT))
+        alternate_digest = "sha256:" + hashlib.sha256(SCHEMA.read_bytes()).hexdigest()
+        source_plan_pairs = (
+            ("historical_exact_pair", MODULE.FROZEN_SOURCE_PLAN_REF, HISTORICAL_PLAN_DIGEST, True, None),
+            (
+                "correct_path_wrong_digest",
+                MODULE.FROZEN_SOURCE_PLAN_REF,
+                digest("wrong-plan-digest"),
+                False,
+                ("binding_digest_mismatch", "/bindings/sourcePlanRef"),
+            ),
+            (
+                "wrong_path_historical_digest",
+                alternate_ref,
+                HISTORICAL_PLAN_DIGEST,
+                False,
+                ("binding_ref", "/bindings/sourcePlanRef"),
+            ),
+            (
+                "wrong_path_current_digest_cross_pair",
+                alternate_ref,
+                alternate_digest,
+                False,
+                ("binding_ref", "/bindings/sourcePlanRef"),
+            ),
+        )
+        for pair_name, ref, plan_digest, valid, expected in source_plan_pairs:
+            with self.subTest(category="source_plan_pair", pair=pair_name):
+                packet = self.packet()
+                packet["bindings"]["sourcePlanRef"] = ref
+                packet["bindings"]["sourcePlanDigest"] = plan_digest
+                probe_count += self.assert_direct_and_cli_probe(
+                    packet,
+                    expected_valid=valid,
+                    expected_finding=expected,
+                )
+
+        for private_key in ("rawPrompt", PRIVATE_IDENTIFIER_SAMPLES["token"]):
+            with self.subTest(category="safe_private_key", key_kind=private_key.split("_")[0]):
+                packet = self.packet()
+                packet[private_key] = "ordinary"
+                probe_count += self.assert_direct_and_cli_probe(
+                    packet,
+                    expected_valid=False,
+                    expected_finding=("schema_additional_properties", "/<redacted>"),
+                    forbidden=(private_key,),
+                )
+
+        for family, sample in PRIVATE_IDENTIFIER_SAMPLES.items():
+            for expected_class, value in (
+                ("whole", sample),
+                ("embedded", f"prefix.{sample}.suffix"),
+            ):
+                with self.subTest(category="classifier_type", family=family, classifier=expected_class):
+                    self.assertEqual(expected_class, MODULE.classify_private_identifier(value))
+                    packet = self.packet()
+                    packet["domainParity"][0]["expectedConsumer"] = value
+                    probe_count += self.assert_direct_and_cli_probe(
+                        packet,
+                        expected_valid=False,
+                        expected_finding=("privacy", "/domainParity/0/expectedConsumer"),
+                        forbidden=(sample, f"{family}_"),
+                    )
+
+        self.assertEqual(534, probe_count)
 
     def test_schema_keyword_inventory_is_fully_supported(self):
         discovered = set()

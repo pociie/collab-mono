@@ -2,6 +2,71 @@
   "kind": "runtime-parity-observation-fixture-matrix/v1",
   "baseExampleRef": "../examples/runtime-parity-observation.phase-60.example.json",
   "authorityEffect": "none",
+  "revision6ProbeCoverage": [
+    {
+      "category": "typed-private-identifiers-at-whole-start-middle-end-delimiter-object-array-property-boundaries",
+      "families": [
+        "dcap_",
+        "msg_",
+        "term_",
+        "run_",
+        "task_",
+        "dispatch_",
+        "ctx_",
+        "worker_",
+        "session_",
+        "credential_",
+        "token_",
+        "ghp_"
+      ],
+      "logicalCases": 96,
+      "surfaceProbes": 192
+    },
+    {
+      "category": "benign-near-match-acceptance",
+      "nearMatchKinds": [
+        "ordinary_queue",
+        "ordinary_state",
+        "incomplete_marker",
+        "short_marker",
+        "left_alphanumeric_adjacency",
+        "right_alphanumeric_adjacency",
+        "both_alphanumeric_adjacency",
+        "escaped_slash_pointer",
+        "escaped_tilde_pointer",
+        "split_pointer_marker"
+      ],
+      "logicalCases": 120,
+      "surfaceProbes": 240
+    },
+    {
+      "category": "non-finite-leaf-through-ref-and-one-of",
+      "numbers": ["nan", "positive_infinity", "negative_infinity"],
+      "paths": ["dot", "bracket", "numeric_object_key", "rfc6901", "array"],
+      "logicalCases": 15,
+      "surfaceProbes": 30
+    },
+    {
+      "category": "structural-rfc6901-token-encoding",
+      "logicalCases": 6,
+      "surfaceProbes": 12
+    },
+    {
+      "category": "exact-historical-source-plan-pair",
+      "logicalCases": 4,
+      "surfaceProbes": 8
+    },
+    {
+      "category": "private-property-name-safe-pointer",
+      "logicalCases": 2,
+      "surfaceProbes": 4
+    },
+    {
+      "category": "closed-whole-embedded-classifier-types",
+      "logicalCases": 24,
+      "surfaceProbes": 48
+    }
+  ],
   "cases": [
     {
       "id": "typed-unavailable-live-facts",
@@ -232,7 +297,7 @@
     {
       "id": "runtime-capability-private-value",
       "scenario": "private_value_runtime_capability",
-      "sentinel": "ordinary_dcap_revision5_runtime_capability",
+      "sentinel": "ordinary-dcap_0123456789abcdef0123456789abcdef-value",
       "forbiddenFragment": "dcap_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -241,7 +306,7 @@
     {
       "id": "message-private-value",
       "scenario": "private_value_message",
-      "sentinel": "ordinary_msg_revision5_message",
+      "sentinel": "ordinary-msg_a1b2c3d4e5f6-value",
       "forbiddenFragment": "msg_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -250,7 +315,7 @@
     {
       "id": "terminal-private-value",
       "scenario": "private_value_terminal",
-      "sentinel": "ordinary_term_revision5_terminal",
+      "sentinel": "ordinary-term_550e8400-e29b-41d4-a716-446655440000-value",
       "forbiddenFragment": "term_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -259,7 +324,7 @@
     {
       "id": "run-private-value",
       "scenario": "private_value_run",
-      "sentinel": "ordinary_run_revision5_run",
+      "sentinel": "ordinary-run_deadbeef1234-value",
       "forbiddenFragment": "run_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -268,7 +333,7 @@
     {
       "id": "task-private-value",
       "scenario": "private_value_task",
-      "sentinel": "ordinary_task_revision5_task",
+      "sentinel": "ordinary-task_0123456789ab-value",
       "forbiddenFragment": "task_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -277,7 +342,7 @@
     {
       "id": "dispatch-private-value",
       "scenario": "private_value_dispatch",
-      "sentinel": "ordinary_ctx_revision5_dispatch",
+      "sentinel": "ordinary-ctx_abcdef123456-value",
       "forbiddenFragment": "ctx_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -286,7 +351,7 @@
     {
       "id": "worker-private-value",
       "scenario": "private_value_worker",
-      "sentinel": "ordinary_worker_revision5_worker",
+      "sentinel": "ordinary-worker_123456abcdef-value",
       "forbiddenFragment": "worker_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -295,7 +360,7 @@
     {
       "id": "session-private-value",
       "scenario": "private_value_session",
-      "sentinel": "ordinary_session_revision5_session",
+      "sentinel": "ordinary-session_0123abcd4567-value",
       "forbiddenFragment": "session_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -304,7 +369,7 @@
     {
       "id": "credential-private-value",
       "scenario": "private_value_credential",
-      "sentinel": "ordinary_credential_revision5_credential",
+      "sentinel": "ordinary-credential_aabbccddeeff-value",
       "forbiddenFragment": "credential_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
@@ -313,7 +378,7 @@
     {
       "id": "token-private-value",
       "scenario": "private_value_token",
-      "sentinel": "ordinary_ghp_revision5_token",
+      "sentinel": "ordinary-ghp_0123456789abcdef0123456789abcdef-value",
       "forbiddenFragment": "ghp_",
       "expectedValid": false,
       "expectedFindingCode": "privacy",
