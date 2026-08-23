@@ -2,7 +2,7 @@
   "kind": "documentation-surface-generation-evidence/v1",
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "catalogDigest": "sha256:463ed0830ab193d4644e092bf300cc56d18915d3d3c3cc583e2c8c268264d387",
+  "catalogDigest": "sha256:575af80943b5ce3324a0b89d054d7ccdb672d7165c5f5e173c45e5d128e1d9fc",
   "sourceBindings": [
     {
       "sourceId": "domain",
