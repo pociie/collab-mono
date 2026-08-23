@@ -101,6 +101,7 @@ class SemanticIrCompositionTest(unittest.TestCase):
             commands.append(command)
             self.assertFalse(kwargs["check"])
             self.assertTrue(kwargs["capture_output"])
+            self.assertEqual(kwargs["env"]["PYTHONDONTWRITEBYTECODE"], "1")
             return SimpleNamespace(returncode=1 if command == failing else 0)
 
         findings = composed_check_findings(runner=runner)

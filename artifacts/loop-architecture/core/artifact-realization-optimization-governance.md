@@ -96,8 +96,10 @@ freshness class is mutable is not cacheable.
 
 Local no-write checking compares tracked and visible-untracked state before
 and after execution. CI should additionally use a read-only mount or equivalent
-sandbox and route temporary output to `.collab/runtime/**`. Scoped digests
-reduce local hashing cost; periodic full snapshots detect scope-model errors.
+sandbox and route temporary output to `.collab/runtime/**`. The central runner
+disables Python bytecode writes for composed checks so interpreter caches do
+not violate the same no-write contract. Scoped digests reduce local hashing
+cost; periodic full snapshots detect scope-model errors.
 
 ## Property And Payload Budgets
 

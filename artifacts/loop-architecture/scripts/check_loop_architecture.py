@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -740,6 +741,8 @@ def composed_check_findings(
     if snapshotter is None and production_runner:
         snapshotter = lambda: repository_content_snapshot(repository_root)
     before = snapshotter() if snapshotter else None
+    child_environment = os.environ.copy()
+    child_environment["PYTHONDONTWRITEBYTECODE"] = "1"
     for check_id, command in checks:
         result = runner(
             command,
@@ -747,6 +750,7 @@ def composed_check_findings(
             check=False,
             capture_output=True,
             text=True,
+            env=child_environment,
         )
         if result.returncode != 0:
             findings.append(
