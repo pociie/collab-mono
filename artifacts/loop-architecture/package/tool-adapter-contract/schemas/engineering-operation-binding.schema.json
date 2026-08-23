@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "repositoryRuntime",
     "phase",
     "sources",
     "domainContracts",
@@ -24,12 +25,13 @@
   ],
   "properties": {
     "schemaVersion": { "const": "engineering-operation-binding/v1" },
+    "repositoryRuntime": { "$ref": "#/$defs/repositoryRuntime" },
     "phase": {
       "type": "object",
       "required": ["id", "revision", "baseCommit", "baseTree", "selectedMode", "candidateState"],
       "properties": {
         "id": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
-        "revision": { "const": 4 },
+        "revision": { "const": 5 },
         "baseCommit": { "$ref": "#/$defs/sha" },
         "baseTree": { "$ref": "#/$defs/sha" },
         "selectedMode": { "const": "orchestration" },
@@ -85,6 +87,43 @@
   "$defs": {
     "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "repositoryRuntimeInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "value"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "value": { "type": "string", "minLength": 1 },
+        "jsonPointer": { "const": "/engines/node" }
+      }
+    },
+    "repositoryRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedVersion",
+        "engineRange",
+        "inputs",
+        "executablePathStored",
+        "identityDigest"
+      ],
+      "properties": {
+        "selectedVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "engineRange": { "type": "string", "minLength": 1 },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selector", "engine"],
+          "properties": {
+            "selector": { "$ref": "#/$defs/repositoryRuntimeInput" },
+            "engine": { "$ref": "#/$defs/repositoryRuntimeInput" }
+          }
+        },
+        "executablePathStored": { "const": false },
+        "identityDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
     "portableRef": {
       "type": "string",
       "minLength": 1,

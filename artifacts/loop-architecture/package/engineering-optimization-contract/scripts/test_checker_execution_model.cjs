@@ -2,15 +2,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
+  ACTIVE_REPOSITORY_RUNTIME,
+  REPOSITORY_NODE_ENGINE_REF,
+  REPOSITORY_NODE_SELECTOR_REF,
   SharedInventory,
   REQUIRED_CHECKER_GENERATION_SOURCES,
   REQUIRED_NESTED_GENERATION_SOURCES,
+  assertRepositoryNodeRuntime,
   buildCheckerExecutionModel,
   digestValue,
   evaluateCheckerExecutionModel,
+  resolveRepositoryRuntime,
   selectCheckers,
   withIntegrity,
 } = require('./shared_checker_execution_model.cjs');
@@ -26,6 +32,38 @@ const fixtureRef =
   'artifacts/loop-architecture/package/engineering-optimization-contract/fixtures/checker-execution-model-fixtures.json';
 const corpus = JSON.parse(fs.readFileSync(path.join(repoRoot, fixtureRef), 'utf8'));
 const formatterIdentity = readIdentity(repoRoot);
+const selectorBytes = fs.readFileSync(path.join(repoRoot, REPOSITORY_NODE_SELECTOR_REF));
+const packageManifestBytes = fs.readFileSync(path.join(repoRoot, REPOSITORY_NODE_ENGINE_REF));
+const repositoryRuntime = resolveRepositoryRuntime(selectorBytes, packageManifestBytes);
+assert.deepEqual(repositoryRuntime, ACTIVE_REPOSITORY_RUNTIME);
+assert.equal(repositoryRuntime.selectedVersion, '22.22.0');
+assert.equal(repositoryRuntime.engineRange, '>=22.22 <23');
+assert.equal(repositoryRuntime.inputs.engine.jsonPointer, '/engines/node');
+assert.equal(repositoryRuntime.executablePathStored, false);
+assert.ok(
+  !JSON.stringify(repositoryRuntime).includes(process.execPath),
+  'tracked runtime identity must not retain the executable path',
+);
+assert.throws(
+  () => assertRepositoryNodeRuntime(repositoryRuntime, '24.16.0'),
+  /repository_node_runtime_mismatch/,
+);
+assert.throws(
+  () => resolveRepositoryRuntime(Buffer.from('v22.22.0\n'), packageManifestBytes),
+  /repository_node_selector_invalid/,
+);
+const incompatiblePackage = JSON.parse(packageManifestBytes.toString('utf8'));
+incompatiblePackage.engines.node = '>=24.0 <25';
+assert.throws(
+  () => resolveRepositoryRuntime(selectorBytes, Buffer.from(JSON.stringify(incompatiblePackage))),
+  /repository_node_selector_engine_mismatch/,
+);
+const unboundedPackage = JSON.parse(packageManifestBytes.toString('utf8'));
+unboundedPackage.engines.node = '>=22';
+assert.throws(
+  () => resolveRepositoryRuntime(selectorBytes, Buffer.from(JSON.stringify(unboundedPackage))),
+  /repository_node_engine_range_invalid/,
+);
 assert.doesNotThrow(() => verifyFormatterIdentity(repoRoot));
 
 const mismatchedFormatterIdentity = structuredClone(formatterIdentity);
@@ -58,6 +96,25 @@ const operationCatalog = JSON.parse(
   fs.readFileSync(path.join(repoRoot, SOURCE_CATALOG_REF), 'utf8'),
 );
 const operationGeneratorRef = REQUIRED_NESTED_GENERATION_SOURCES[0];
+for (const [sourceRef, role] of [
+  [REPOSITORY_NODE_SELECTOR_REF, 'repository_node_selector'],
+  [REPOSITORY_NODE_ENGINE_REF, 'repository_node_engine_range'],
+]) {
+  assert.ok(
+    catalog.inventorySources.some(source => source.path === sourceRef && source.role === role),
+    `${sourceRef} must be an explicit checker-catalog runtime leaf`,
+  );
+  assert.ok(
+    operationCatalog.repositorySources.some(
+      source => source.path === sourceRef && source.role === role,
+    ),
+    `${sourceRef} must be an explicit operation-catalog runtime leaf`,
+  );
+  assert.ok(
+    model.inventory.entries.some(entry => entry.path === sourceRef),
+    `${sourceRef} must be serialized in the checker model inventory`,
+  );
+}
 for (const sourceRef of REQUIRED_CHECKER_GENERATION_SOURCES) {
   assert.ok(
     catalog.inventorySources.some(source => source.path === sourceRef),
@@ -161,6 +218,42 @@ for (const sourceRef of [
   );
 }
 
+const runtimeSourceMutations = [
+  {
+    ref: REPOSITORY_NODE_SELECTOR_REF,
+    bytes: Buffer.from(repositoryRuntime.selectedVersion),
+  },
+  {
+    ref: REPOSITORY_NODE_ENGINE_REF,
+    bytes: Buffer.from(`${packageManifestBytes.toString('utf8').trimEnd()}\n\n`),
+  },
+];
+for (const mutation of runtimeSourceMutations) {
+  const changedInventory = new SharedInventory(repoRoot);
+  changedInventory.bytesByPath.set(mutation.ref, mutation.bytes);
+  const changedRuntime = resolveRepositoryRuntime(
+    mutation.ref === REPOSITORY_NODE_SELECTOR_REF ? mutation.bytes : selectorBytes,
+    mutation.ref === REPOSITORY_NODE_ENGINE_REF ? mutation.bytes : packageManifestBytes,
+  );
+  const changedModel = buildCheckerExecutionModel(repoRoot, {
+    inventory: changedInventory,
+    repositoryRuntime: changedRuntime,
+    runner: deterministicRunner,
+  }).model;
+  assert.notEqual(changedRuntime.identityDigest, repositoryRuntime.identityDigest);
+  assert.notEqual(digestValue(changedModel), digestValue(chainControlModel));
+  const contentDigestOverrides = new Map([
+    [CHECKER_MODEL_REF, digestValue(changedModel)],
+    [mutation.ref, changedInventory.digest(mutation.ref)],
+  ]);
+  const changedChain = buildCandidate(repoRoot, {
+    contentDigestOverrides,
+    repositoryRuntime: changedRuntime,
+  });
+  assert.notEqual(digestValue(changedChain.candidate), digestValue(chainControl.candidate));
+  assert.notEqual(digestValue(changedChain.phase60), digestValue(chainControl.phase60));
+}
+
 const inventory = new SharedInventory(repoRoot);
 buildCheckerExecutionModel(repoRoot, { inventory });
 const firstCounts = inventory.snapshotCounts();
@@ -231,6 +324,32 @@ assert.equal(mismatchedNonzeroModel.qualification.status, 'not_qualified');
 const bindingById = model.dag.checkerBindings.reduce(
   (bindings, binding) => bindings.set(binding.id, binding),
   new Map(),
+);
+const nodeBinding = model.dag.checkerBindings.find(binding => binding.runtime.runtime === 'node');
+const pythonBinding = model.dag.checkerBindings.find(
+  binding => binding.runtime.runtime === 'python3',
+);
+assert.equal(nodeBinding.runtime.versionDigest, repositoryRuntime.identityDigest);
+assert.equal(nodeBinding.cacheKeyInputs.tool_runtime_digest, repositoryRuntime.identityDigest);
+assert.notEqual(pythonBinding.runtime.versionDigest, repositoryRuntime.identityDigest);
+assert.equal(
+  pythonBinding.cacheKeyInputs.tool_runtime_digest,
+  pythonBinding.runtime.versionDigest,
+  'Python runtime observation remains independently identified',
+);
+
+const hiddenToolRuntimeDrift = structuredClone(model);
+const driftedNodeBinding = hiddenToolRuntimeDrift.dag.checkerBindings.find(
+  binding => binding.runtime.runtime === 'node',
+);
+driftedNodeBinding.runtime.versionDigest = `sha256:${'0'.repeat(64)}`;
+driftedNodeBinding.cacheKeyInputs.tool_runtime_digest = driftedNodeBinding.runtime.versionDigest;
+driftedNodeBinding.cacheKey = digestValue(driftedNodeBinding.cacheKeyInputs);
+assert.ok(
+  evaluateCheckerExecutionModel(withIntegrity(hiddenToolRuntimeDrift), repoRoot).some(
+    finding => finding.code === 'checker_repository_runtime_digest_stale',
+  ),
+  'hidden Node tool_runtime_digest drift must fail closed',
 );
 const catalogMutation = structuredClone(catalog);
 catalogMutation.boundedParallelism.maximumWorkers += 1;
@@ -377,6 +496,66 @@ for (const fixture of corpus.cases) {
         .join(', ')}`,
     );
 }
+
+const generatedRefs = [
+  CHECKER_MODEL_REF,
+  'artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json',
+  'artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json',
+];
+const frozenOutputBytes = new Map(
+  generatedRefs.map(ref => [ref, fs.readFileSync(path.join(repoRoot, ref))]),
+);
+
+function runRuntimeMismatchProbe(executable, expectedVersion, entryRef, arguments_) {
+  assert.ok(executable, `runtime-private Node ${expectedVersion} executable is required`);
+  const versionProbe = childProcess.spawnSync(executable, ['-p', 'process.versions.node'], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(versionProbe.status, 0);
+  assert.equal(versionProbe.stdout.trim(), expectedVersion);
+  const result = childProcess.spawnSync(executable, [entryRef, ...arguments_], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /repository_node_runtime_mismatch/);
+  assert.doesNotMatch(result.stderr, /\bis stale\b/);
+  assert.equal(result.stdout, '');
+  for (const [ref, before] of frozenOutputBytes) {
+    assert.ok(
+      fs.readFileSync(path.join(repoRoot, ref)).equals(before),
+      `${entryRef} under Node ${expectedVersion} must not write ${ref}`,
+    );
+  }
+}
+
+const node24Executable = process.env.COLLAB_PHASE55_NODE24_PATH;
+const node26Executable = process.env.COLLAB_PHASE55_NODE26_PATH;
+runRuntimeMismatchProbe(
+  node24Executable,
+  '24.16.0',
+  'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs',
+  [],
+);
+runRuntimeMismatchProbe(
+  node26Executable,
+  '26.0.0',
+  'artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs',
+  [],
+);
+runRuntimeMismatchProbe(
+  node24Executable,
+  '24.16.0',
+  'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/check_checker_execution_model.cjs',
+  ['--pretty'],
+);
+runRuntimeMismatchProbe(
+  node26Executable,
+  '26.0.0',
+  'artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_engineering_operation_binding.cjs',
+  ['--pretty'],
+);
 
 process.stdout.write(
   `checker execution model tests passed (${corpus.cases.length} executed-DAG fixtures)\n`,

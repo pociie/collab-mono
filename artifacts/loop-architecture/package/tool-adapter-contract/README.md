@@ -27,6 +27,14 @@ It does not move ownership of worktree, Git, instruction-admission,
 observability, or checker-optimization semantics into this package; it
 references those owner contracts and verifies their joins.
 
+The Phase 55 binding and Phase 60 packet carry the same portable
+`repositoryRuntime` identity as the upstream checker model. Its exact Node
+selector and bounded engine range come from raw-digest-bound `.nvmrc` and
+`package.json#/engines/node` catalog leaves; neither projection stores a local
+executable path. Any selector, engine, raw source byte or hidden runtime digest
+change invalidates the checker model and both downstream projections without
+adding a checker, subprocess, formatter pass or output root.
+
 ## Files
 
 - `schemas/tool-adapter-manifest.schema.json`: adapter and extension shape;

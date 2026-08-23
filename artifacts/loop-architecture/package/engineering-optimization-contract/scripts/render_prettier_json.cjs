@@ -5,6 +5,10 @@ const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const {
+  assertRepositoryNodeRuntime,
+  readRepositoryRuntime,
+} = require('./shared_checker_execution_model.cjs');
 
 const FORMATTER_IDENTITY_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json';
@@ -82,6 +86,7 @@ function verifyRepositoryPolicy(root, identity, labelPrefix) {
 }
 
 function verifyFormatterIdentity(repoRoot, options = {}) {
+  assertRepositoryNodeRuntime(readRepositoryRuntime(repoRoot));
   const identity = options.identity || readIdentity(repoRoot);
   if (identity.schemaVersion !== 'formatter-identity/v1' || identity.authorityEffect !== 'none') {
     throw new Error('formatter_identity_manifest_mismatch');

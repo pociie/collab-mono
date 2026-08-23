@@ -5,6 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
+  ACTIVE_REPOSITORY_RUNTIME,
+  withIntegrity,
+} = require('../../engineering-optimization-contract/scripts/shared_checker_execution_model.cjs');
+const {
   CHECKER_MODEL_REF,
   REQUIRED_GENERATION_SOURCES,
   buildCandidate,
@@ -24,7 +28,20 @@ const corpus = JSON.parse(
 );
 const built = buildCandidate(repoRoot);
 const baseline = built.candidate;
+assert.deepEqual(baseline.repositoryRuntime, ACTIVE_REPOSITORY_RUNTIME);
+assert.deepEqual(built.phase60.repositoryRuntime, ACTIVE_REPOSITORY_RUNTIME);
 assert.deepEqual(evaluatePhase60Packet(built.phase60, repoRoot), []);
+for (const [sourceRef, role] of [
+  ['.nvmrc', 'repository_node_selector'],
+  ['package.json', 'repository_node_engine_range'],
+]) {
+  const candidateSource = baseline.sources.find(source => source.ref === sourceRef);
+  const packetBinding = built.phase60.contractBindings.find(binding => binding.ref === sourceRef);
+  assert.ok(candidateSource, `${sourceRef} must be bound into the operation candidate`);
+  assert.equal(candidateSource.role, role);
+  assert.ok(packetBinding, `${sourceRef} must be bound into the Phase 60 packet`);
+  assert.equal(packetBinding.digest, candidateSource.digest);
+}
 for (const sourceRef of REQUIRED_GENERATION_SOURCES) {
   const candidateSource = baseline.sources.find(source => source.ref === sourceRef);
   const packetBinding = built.phase60.contractBindings.find(binding => binding.ref === sourceRef);
@@ -36,6 +53,23 @@ assert.equal(
   built.phase60.measurement.sourceModelDigest,
   baseline.sources.find(source => source.ref === CHECKER_MODEL_REF).digest,
   'the binding and Phase 60 packet must share the checker model identity',
+);
+
+const hiddenRuntimeDrift = structuredClone(baseline);
+hiddenRuntimeDrift.repositoryRuntime.identityDigest = `sha256:${'0'.repeat(64)}`;
+assert.ok(
+  evaluateCandidate(withIntegrity(hiddenRuntimeDrift), repoRoot).some(
+    finding => finding.code === 'repository_runtime_identity_mismatch',
+  ),
+  'hidden operation-binding repositoryRuntime drift must fail closed',
+);
+const hiddenPacketRuntimeDrift = structuredClone(built.phase60);
+hiddenPacketRuntimeDrift.repositoryRuntime.inputs.engine.value = '>=22.22 <24';
+assert.ok(
+  evaluatePhase60Packet(withIntegrity(hiddenPacketRuntimeDrift), repoRoot).some(
+    finding => finding.code === 'phase60_repository_runtime_identity_mismatch',
+  ),
+  'hidden Phase 60 repositoryRuntime drift must fail closed',
 );
 
 function mutate(candidate, mutation) {

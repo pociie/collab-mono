@@ -2,9 +2,9 @@
   "schemaVersion": "phase-55-engineering-operation-source-catalog/v1",
   "phase": {
     "id": "phase-55-engineering-operation-binding-and-tool-qualification",
-    "revision": 4,
-    "baseCommit": "f616de40f2c2d7624ba89d4feff6b6bcc1f74d35",
-    "baseTree": "3f999a627c0b97878feb28db9e3e745d34cd3d2d"
+    "revision": 5,
+    "baseCommit": "b70c494f1f7175006d7b6753c38f4cfae4e03a8a",
+    "baseTree": "0561aeb20579ad7e6ce9ac515e466e9f5900784f"
   },
   "externalEvidence": [
     {
@@ -39,6 +39,14 @@
     }
   ],
   "repositorySources": [
+    {
+      "path": ".nvmrc",
+      "role": "repository_node_selector"
+    },
+    {
+      "path": "package.json",
+      "role": "repository_node_engine_range"
+    },
     {
       "path": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
       "role": "phase_55_source_catalog"
@@ -122,8 +130,8 @@
       "freshness": "current_with_invalidation_triggers"
     },
     "validation": {
-      "nodeRevision": "v24.16.0",
-      "npmRevision": "11.13.0",
+      "nodeRevision": "v22.22.0",
+      "npmRevision": "10.9.4",
       "pythonRevision": "3.9.6",
       "freshness": "current"
     },

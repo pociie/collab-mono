@@ -2,6 +2,16 @@
   "schemaVersion": "checker-execution-source-catalog/v1",
   "inventorySources": [
     {
+      "path": ".nvmrc",
+      "role": "repository_node_selector",
+      "semanticDomains": ["runtime_capability_tools_and_environment"]
+    },
+    {
+      "path": "package.json",
+      "role": "repository_node_engine_range",
+      "semanticDomains": ["runtime_capability_tools_and_environment"]
+    },
+    {
       "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
       "semanticDomains": ["runtime_capability_tools_and_environment"]
     },

@@ -10,6 +10,10 @@ const CATALOG_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json';
 const MODEL_REF =
   'artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json';
+const REPOSITORY_NODE_SELECTOR_REF = '.nvmrc';
+const REPOSITORY_NODE_ENGINE_REF = 'package.json';
+const REPOSITORY_NODE_ENGINE_POINTER = '/engines/node';
+const DEFAULT_REPO_ROOT = path.resolve(__dirname, '../../../../..');
 const REQUIRED_CHECKER_GENERATION_SOURCES = [
   'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs',
   'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs',
@@ -59,6 +63,167 @@ function sha256Bytes(bytes) {
 function digestValue(value) {
   return sha256Bytes(Buffer.from(canonicalJson(value)));
 }
+
+function assertPortableRepositoryRef(ref, expectedRef, label) {
+  if (
+    ref !== expectedRef ||
+    path.isAbsolute(ref) ||
+    ref.includes('\\') ||
+    ref.split('/').includes('..')
+  ) {
+    throw new Error(`repository_runtime_input_ref_invalid:${label}`);
+  }
+}
+
+function parseVersion(version, label) {
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
+  if (!match) throw new Error(`repository_node_${label}_invalid`);
+  return match.slice(1).map(Number);
+}
+
+function compareVersions(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] < right[index] ? -1 : 1;
+  }
+  return 0;
+}
+
+function parseBoundedNodeEngineRange(engineRange) {
+  const match =
+    /^>=(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))? <(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:\.(0|[1-9]\d*))?$/.exec(
+      engineRange,
+    );
+  if (!match) throw new Error('repository_node_engine_range_invalid');
+  const lower = [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
+  const upper = [Number(match[4]), Number(match[5] || 0), Number(match[6] || 0)];
+  if (compareVersions(lower, upper) >= 0) {
+    throw new Error('repository_node_engine_range_invalid');
+  }
+  return { lower, upper };
+}
+
+function resolveRepositoryRuntimeBundle(selectorBytes, packageManifestBytes, options = {}) {
+  const selectorRef = options.selectorRef || REPOSITORY_NODE_SELECTOR_REF;
+  const engineRef = options.engineRef || REPOSITORY_NODE_ENGINE_REF;
+  const enginePointer = options.enginePointer || REPOSITORY_NODE_ENGINE_POINTER;
+  assertPortableRepositoryRef(selectorRef, REPOSITORY_NODE_SELECTOR_REF, 'selector');
+  assertPortableRepositoryRef(engineRef, REPOSITORY_NODE_ENGINE_REF, 'engine');
+  if (enginePointer !== REPOSITORY_NODE_ENGINE_POINTER) {
+    throw new Error('repository_runtime_engine_pointer_invalid');
+  }
+  const selectorBuffer = Buffer.from(selectorBytes);
+  const packageBuffer = Buffer.from(packageManifestBytes);
+  const selectorText = selectorBuffer.toString('utf8');
+  const selectorMatch = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\n?$/.exec(selectorText);
+  if (!selectorMatch) throw new Error('repository_node_selector_invalid');
+  const selectedVersion = selectorMatch.slice(1).join('.');
+  const selected = parseVersion(selectedVersion, 'selector');
+  let packageManifest;
+  try {
+    packageManifest = JSON.parse(packageBuffer.toString('utf8'));
+  } catch (error) {
+    throw new Error(`repository_node_package_manifest_invalid:${error.message}`);
+  }
+  const engineRange = packageManifest?.engines?.node;
+  if (typeof engineRange !== 'string') throw new Error('repository_node_engine_range_invalid');
+  const range = parseBoundedNodeEngineRange(engineRange);
+  if (compareVersions(selected, range.lower) < 0 || compareVersions(selected, range.upper) >= 0) {
+    throw new Error('repository_node_selector_engine_mismatch');
+  }
+  const projection = {
+    selectedVersion,
+    engineRange,
+    inputs: {
+      selector: {
+        ref: selectorRef,
+        digest: sha256Bytes(selectorBuffer),
+        value: selectedVersion,
+      },
+      engine: {
+        ref: engineRef,
+        digest: sha256Bytes(packageBuffer),
+        jsonPointer: enginePointer,
+        value: engineRange,
+      },
+    },
+    executablePathStored: false,
+  };
+  return {
+    repositoryRuntime: { ...projection, identityDigest: digestValue(projection) },
+    selectorBytes: selectorBuffer,
+    packageManifestBytes: packageBuffer,
+    packageManifest,
+  };
+}
+
+function resolveRepositoryRuntime(selectorBytes, packageManifestBytes, options = {}) {
+  return resolveRepositoryRuntimeBundle(selectorBytes, packageManifestBytes, options)
+    .repositoryRuntime;
+}
+
+const repositoryRuntimeByRoot = new Map();
+
+function readRepositoryRuntime(repoRoot) {
+  const normalizedRoot = path.resolve(repoRoot);
+  if (!repositoryRuntimeByRoot.has(normalizedRoot)) {
+    const selectorPath = path.resolve(normalizedRoot, REPOSITORY_NODE_SELECTOR_REF);
+    const enginePath = path.resolve(normalizedRoot, REPOSITORY_NODE_ENGINE_REF);
+    if (
+      path.dirname(selectorPath) !== normalizedRoot ||
+      path.dirname(enginePath) !== normalizedRoot
+    ) {
+      throw new Error('repository_runtime_input_outside_root');
+    }
+    repositoryRuntimeByRoot.set(
+      normalizedRoot,
+      resolveRepositoryRuntimeBundle(fs.readFileSync(selectorPath), fs.readFileSync(enginePath)),
+    );
+  }
+  return repositoryRuntimeByRoot.get(normalizedRoot).repositoryRuntime;
+}
+
+function primeRepositoryRuntimeInventory(repoRoot, inventory) {
+  const bundle = repositoryRuntimeByRoot.get(path.resolve(repoRoot));
+  if (!bundle) throw new Error('repository_runtime_not_resolved');
+  for (const [ref, bytes, digest] of [
+    [
+      REPOSITORY_NODE_SELECTOR_REF,
+      bundle.selectorBytes,
+      bundle.repositoryRuntime.inputs.selector.digest,
+    ],
+    [
+      REPOSITORY_NODE_ENGINE_REF,
+      bundle.packageManifestBytes,
+      bundle.repositoryRuntime.inputs.engine.digest,
+    ],
+  ]) {
+    if (!inventory.bytesByPath.has(ref)) {
+      inventory.bytesByPath.set(ref, bytes);
+      inventory.counts.reads += 1;
+      inventory.counts.bytes += bytes.byteLength;
+    }
+    if (!inventory.digestByPath.has(ref)) {
+      inventory.digestByPath.set(ref, digest);
+      inventory.counts.hashes += 1;
+    }
+  }
+  const packageDigest = bundle.repositoryRuntime.inputs.engine.digest;
+  if (!inventory.parsedByDigest.has(packageDigest)) {
+    inventory.parsedByDigest.set(packageDigest, bundle.packageManifest);
+    inventory.counts.parses += 1;
+  }
+}
+
+function assertRepositoryNodeRuntime(repositoryRuntime, actualVersion = process.versions.node) {
+  if (actualVersion !== repositoryRuntime.selectedVersion) {
+    throw new Error('repository_node_runtime_mismatch');
+  }
+  return repositoryRuntime;
+}
+
+const ACTIVE_REPOSITORY_RUNTIME = assertRepositoryNodeRuntime(
+  readRepositoryRuntime(DEFAULT_REPO_ROOT),
+);
 
 function withIntegrity(value) {
   const candidate = structuredClone(value);
@@ -270,11 +435,24 @@ function observeRuntime(repoRoot, runtime) {
   return { runtime, status: 'verified', versionDigest: digestValue({ runtime, version }) };
 }
 
-function buildCheckerBindings(repoRoot, catalog, inventory, cacheCatalogDigests) {
+function buildCheckerBindings(
+  repoRoot,
+  catalog,
+  inventory,
+  cacheCatalogDigests,
+  repositoryRuntime,
+) {
   return [...catalog.checkers]
     .sort((left, right) => left.id.localeCompare(right.id))
     .map(checker => {
-      const runtime = observeRuntime(repoRoot, checker.runtime);
+      const runtime =
+        checker.runtime === 'node'
+          ? {
+              runtime: 'node',
+              status: 'verified',
+              versionDigest: repositoryRuntime.identityDigest,
+            }
+          : observeRuntime(repoRoot, checker.runtime);
       const implementation = {
         ref: checker.implementationRef,
         digest: inventory.digest(checker.implementationRef),
@@ -530,7 +708,11 @@ function executionEquivalence(fullExecution, changeScopedExecution) {
 }
 
 function buildCheckerExecutionModel(repoRoot, options = {}) {
+  const repositoryRuntime = assertRepositoryNodeRuntime(
+    options.repositoryRuntime || readRepositoryRuntime(repoRoot),
+  );
   const inventory = options.inventory || new SharedInventory(repoRoot);
+  if (!options.repositoryRuntime) primeRepositoryRuntimeInventory(repoRoot, inventory);
   const catalog = options.catalog || inventory.parseJson(CATALOG_REF);
   const catalogDigest = options.catalog ? digestValue(catalog) : inventory.digest(CATALOG_REF);
   const cacheCatalogDigests = {
@@ -564,7 +746,13 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
       checker.dependencies.map(dependency => ({ from: dependency, to: checker.id })),
     )
     .sort((left, right) => `${left.from}\0${left.to}`.localeCompare(`${right.from}\0${right.to}`));
-  const checkerBindings = buildCheckerBindings(repoRoot, catalog, inventory, cacheCatalogDigests);
+  const checkerBindings = buildCheckerBindings(
+    repoRoot,
+    catalog,
+    inventory,
+    cacheCatalogDigests,
+    repositoryRuntime,
+  );
   const fullExecution = executeDag(repoRoot, catalog, order, checkerBindings, options);
   const changeScopedExecution = executeDag(
     repoRoot,
@@ -664,6 +852,7 @@ function buildCheckerExecutionModel(repoRoot, options = {}) {
 function evaluateCheckerExecutionModel(candidate, repoRoot) {
   const findings = [];
   const add = (code, message) => findings.push({ code, message });
+  const repositoryRuntime = assertRepositoryNodeRuntime(readRepositoryRuntime(repoRoot));
   if (candidate.schemaVersion !== 'checker-execution-model/v1')
     add('schema_version_invalid', 'unexpected schemaVersion');
   if (candidate.authorityEffect !== 'none')
@@ -761,6 +950,17 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
       add('checker_catalog_digest_stale', binding.id);
     if (binding.cacheKeyInputs?.semantic_domain_route_digest !== expectedSemanticDomainRouteDigest)
       add('checker_semantic_domain_route_stale', binding.id);
+    if (
+      binding.runtime?.runtime === 'node' &&
+      (binding.runtime.versionDigest !== repositoryRuntime.identityDigest ||
+        binding.cacheKeyInputs?.tool_runtime_digest !== repositoryRuntime.identityDigest)
+    )
+      add('checker_repository_runtime_digest_stale', binding.id);
+    if (
+      binding.runtime?.runtime !== 'node' &&
+      binding.cacheKeyInputs?.tool_runtime_digest === repositoryRuntime.identityDigest
+    )
+      add('checker_non_node_runtime_identity_collapsed', binding.id);
     if (binding.cacheKey !== digestValue(binding.cacheKeyInputs))
       add('checker_cache_key_stale', binding.id);
   }
@@ -850,13 +1050,18 @@ function evaluateCheckerExecutionModel(candidate, repoRoot) {
 }
 
 module.exports = {
+  ACTIVE_REPOSITORY_RUNTIME,
   CATALOG_REF,
   MODEL_REF,
+  REPOSITORY_NODE_ENGINE_POINTER,
+  REPOSITORY_NODE_ENGINE_REF,
+  REPOSITORY_NODE_SELECTOR_REF,
   REQUIRED_CHECKER_GENERATION_SOURCES,
   REQUIRED_NESTED_GENERATION_SOURCES,
   REQUIRED_CACHE_EXCLUSIONS,
   REQUIRED_CACHE_KEYS,
   SharedInventory,
+  assertRepositoryNodeRuntime,
   buildCheckerExecutionModel,
   canonicalSemanticDomainRoutes,
   canonicalJson,
@@ -864,6 +1069,8 @@ module.exports = {
   evaluateCheckerExecutionModel,
   executeDag,
   executionEquivalence,
+  readRepositoryRuntime,
+  resolveRepositoryRuntime,
   resolveInventorySources,
   selectCheckers,
   sha256Bytes,

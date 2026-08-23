@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "repositoryRuntime",
     "predecessor",
     "contractBindings",
     "adapterDispositions",
@@ -22,6 +23,7 @@
   ],
   "properties": {
     "schemaVersion": { "const": "phase-60-readiness-packet/v1" },
+    "repositoryRuntime": { "$ref": "#/$defs/repositoryRuntime" },
     "predecessor": {
       "type": "object",
       "additionalProperties": false,
@@ -34,7 +36,7 @@
       ],
       "properties": {
         "phaseId": { "const": "phase-55-engineering-operation-binding-and-tool-qualification" },
-        "phaseRevision": { "const": 4 },
+        "phaseRevision": { "const": 5 },
         "candidateRef": { "$ref": "#/$defs/portableRef" },
         "candidateIdentity": { "type": "string", "minLength": 1 },
         "exactCommitBinding": { "const": "run_local_post_commit_receipt_required" }
@@ -121,6 +123,43 @@
       "not": { "pattern": "(^/|term_|ctx_|task_|run_)" }
     },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "repositoryRuntimeInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "value"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/portableRef" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "value": { "type": "string", "minLength": 1 },
+        "jsonPointer": { "const": "/engines/node" }
+      }
+    },
+    "repositoryRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedVersion",
+        "engineRange",
+        "inputs",
+        "executablePathStored",
+        "identityDigest"
+      ],
+      "properties": {
+        "selectedVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "engineRange": { "type": "string", "minLength": 1 },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selector", "engine"],
+          "properties": {
+            "selector": { "$ref": "#/$defs/repositoryRuntimeInput" },
+            "engine": { "$ref": "#/$defs/repositoryRuntimeInput" }
+          }
+        },
+        "executablePathStored": { "const": false },
+        "identityDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
     "integrity": {
       "type": "object",
       "additionalProperties": false,

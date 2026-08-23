@@ -281,6 +281,18 @@ and change-scoped results. Matching nonzero executions are equivalent but remain
 failed and not qualified; nonzero never becomes success. A catalog projection,
 empty invented finding set, or forged exit code is never an execution receipt.
 
+Before construction or evaluation, the shared runtime resolver reads exact
+repository-root `.nvmrc` and `package.json#/engines/node` bytes through portable
+refs, accepts only an exact `x.y.z` selector and the bounded inclusive-lower/
+exclusive-upper engine grammar, and proves compatibility. The portable
+`repositoryRuntime` projection binds both raw-byte digests, visible values and
+the engine JSON Pointer into one identity while fixing
+`executablePathStored: false`. Every Node-bound checker uses that identity as
+its `tool_runtime_digest`; Python retains its separately observed runtime
+identity. A process-version mismatch throws `repository_node_runtime_mismatch`
+before model construction, subprocess launch, formatter invocation or output
+inspection, so noncanonical runtimes cannot produce or diagnose a candidate.
+
 Cache keys bind canonical catalog and semantic-domain route digests in addition
 to tool/runtime, schema, source, config and owner-rule digests. Catalog or route
 changes, including a changed selected checker closure, invalidate the affected

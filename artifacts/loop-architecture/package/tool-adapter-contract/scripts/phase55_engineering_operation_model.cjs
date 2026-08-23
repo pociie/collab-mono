@@ -4,7 +4,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
+  assertRepositoryNodeRuntime,
+  canonicalJson,
   digestValue,
+  readRepositoryRuntime,
   sha256Bytes,
   withIntegrity,
 } = require('../../engineering-optimization-contract/scripts/shared_checker_execution_model.cjs');
@@ -197,14 +200,15 @@ function buildSources(repoRoot, catalog, options = {}) {
   );
 }
 
-function buildPhase60Packet(repoRoot, catalog, sources, options = {}) {
+function buildPhase60Packet(repoRoot, catalog, sources, repositoryRuntime, options = {}) {
   return withIntegrity({
     schemaVersion: 'phase-60-readiness-packet/v1',
+    repositoryRuntime,
     predecessor: {
       phaseId: catalog.phase.id,
       phaseRevision: catalog.phase.revision,
       candidateRef: CANDIDATE_REF,
-      candidateIdentity: 'phase-55-revision-4-pre-delivery-candidate',
+      candidateIdentity: 'phase-55-revision-5-pre-delivery-candidate',
       exactCommitBinding: 'run_local_post_commit_receipt_required',
     },
     contractBindings: sources.map(({ ref, digest, role }) => ({ ref, digest, role })),
@@ -258,11 +262,14 @@ function buildPhase60Packet(repoRoot, catalog, sources, options = {}) {
 }
 
 function buildCandidate(repoRoot, options = {}) {
+  const repositoryRuntime = assertRepositoryNodeRuntime(
+    options.repositoryRuntime || readRepositoryRuntime(repoRoot),
+  );
   const catalog = options.catalog || readJson(repoRoot, SOURCE_CATALOG_REF);
   requireGenerationSources(catalog);
   const sources = buildSources(repoRoot, catalog, options);
   const sourcesByRef = new Map(sources.map(source => [source.ref, source]));
-  const phase60 = buildPhase60Packet(repoRoot, catalog, sources, options);
+  const phase60 = buildPhase60Packet(repoRoot, catalog, sources, repositoryRuntime, options);
   const checkerModelDigest = resolvedContentDigest(repoRoot, CHECKER_MODEL_REF, options);
   const owner = 'artifacts/loop-architecture/core/tool-integration-governance.md';
   const domainContracts = [
@@ -489,6 +496,7 @@ function buildCandidate(repoRoot, options = {}) {
   const phase60Digest = digestValue(phase60);
   const candidate = withIntegrity({
     schemaVersion: 'engineering-operation-binding/v1',
+    repositoryRuntime,
     phase: {
       id: catalog.phase.id,
       revision: catalog.phase.revision,
@@ -686,10 +694,15 @@ function buildCandidate(repoRoot, options = {}) {
 function evaluatePhase60Packet(packet, repoRoot) {
   const findings = [];
   const add = (code, message) => findings.push({ code, message });
+  const repositoryRuntime = assertRepositoryNodeRuntime(readRepositoryRuntime(repoRoot));
   if (packet.schemaVersion !== 'phase-60-readiness-packet/v1')
     add('phase60_schema_version_invalid', 'unexpected Phase 60 packet schemaVersion');
   if (packet.authorityEffect !== 'none')
     add('phase60_authority_effect_widened', 'Phase 60 packet authorityEffect must remain none');
+  if (canonicalJson(packet.repositoryRuntime) !== canonicalJson(repositoryRuntime))
+    add('phase60_repository_runtime_identity_mismatch', 'repository runtime identity is stale');
+  if (packet.repositoryRuntime?.identityDigest !== repositoryRuntime.identityDigest)
+    add('phase60_repository_runtime_digest_mismatch', 'repository runtime digest is stale');
   if (packet.decision !== 'ready_with_limitations')
     add('phase60_decision_overclaimed', 'Phase 60 packet must preserve limitations');
   if (packet.predecessor?.exactCommitBinding !== 'run_local_post_commit_receipt_required')
@@ -726,6 +739,7 @@ function evaluatePhase60Packet(packet, repoRoot) {
 function evaluateCandidate(candidate, repoRoot) {
   const findings = [];
   const add = (code, message) => findings.push({ code, message });
+  const repositoryRuntime = assertRepositoryNodeRuntime(readRepositoryRuntime(repoRoot));
   const sourceCatalog = readJson(repoRoot, SOURCE_CATALOG_REF);
   const admittedSources = new Map([
     ...sourceCatalog.repositorySources.map(source => [
@@ -753,6 +767,12 @@ function evaluateCandidate(candidate, repoRoot) {
     add('schema_version_invalid', 'unexpected schemaVersion');
   if (candidate.authorityEffect !== 'none')
     add('authority_effect_widened', 'authorityEffect must remain none');
+  if (canonicalJson(candidate.repositoryRuntime) !== canonicalJson(repositoryRuntime))
+    add('repository_runtime_identity_mismatch', 'repository runtime identity is stale');
+  if (candidate.repositoryRuntime?.identityDigest !== repositoryRuntime.identityDigest)
+    add('repository_runtime_digest_mismatch', 'repository runtime digest is stale');
+  if (candidate.repositoryRuntime?.executablePathStored !== false)
+    add('repository_runtime_executable_path_stored', 'executable path must remain runtime-private');
   if (forbidden.test(JSON.stringify(candidate)))
     add(
       'portable_privacy_boundary_violated',
