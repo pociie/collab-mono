@@ -3,182 +3,439 @@
 - Phase ID: `phase-60-runtime-parity-and-operating-handoff`
 - Plan status: `planned`
 - Plan ref: `../00-roadmap.md`
-- Phase revision: `2`
+- Phase revision: `3`
 - Predecessor phase: `phase-55-engineering-operation-binding-and-tool-qualification`
 - Successor phase: `phase-70-evaluation-promotion-and-retirement`
 - Authority effect: `none`
+- Owner: `@judangs:bootstrap-domain-steward`
+- Canonical state ref: `.collab/memory/loop-architecture-artifact-governance-refactor/phase-60-runtime-parity-and-operating-handoff.json`
+- Active attempt limit: `1`
+- Same-fingerprint retry limit: `1`
+- Phase rejection limit: `1`
 
 ## Purpose
 
-Reconcile the accepted artifact model with the existing six-mode runtime
-roadmap, prove report-only parity at real prompt ingress, and hand any effective
-control change to the existing runtime owner.
+Create a thin, offline runtime-parity observation envelope as a report-only
+artifact candidate under
+`artifacts/loop-architecture/package/operational-observability-contract/`.
+The candidate composes existing Phase 55 tool-qualification and workflow
+observation evidence by immutable refs and digests, measures whether the
+required joins could be represented without semantic or authority loss, and
+produces an immutable operating handoff. It does not observe or change the
+product runtime.
 
 ## Entry Gate
 
-Phase 55 is accepted; the current six-mode prompt-routing roadmap, runtime hold,
-source owner, exact ingress path, and effective legacy behavior are reread; no
-overlapping runtime phase is active without an accepted coordination decision.
+Phase 55 is accepted at exact source HEAD and tree, a digest-bound Phase 60
+revision-3 selection and `allow_current_writer` settlement receipt name the
+single writer and exact paths, and the runtime integration hold remains in
+force. Any changed source tree, instruction revision, ownership fact, runtime
+hold, or selected scope invalidates the admission and requires a fresh
+selection before writing.
+
+## Inputs And Evidence
+
+- the Phase 60 revision-3 strategy review and owner decision;
+- the revision-3 `allow_current_writer` worktree-settlement receipt;
+- Phase 60 revision 2 and the accepted Phase 55 candidate, readiness packet,
+  tool qualifications, and validation digests;
+- the operational-observability contract and the exact
+  `architecture-domain-catalog/v1` revision;
+- current runtime-hold and adjacent-plan facts, only as owner-supplied
+  immutable refs or typed unavailable results;
+- exact worktree, HEAD, tree, status, instruction, and candidate digests.
 
 ## Owned Scope
 
-- artifact/runtime mapping and parity criteria;
-- full six-mode shadow observation requirements;
-- legacy/candidate disagreement taxonomy;
-- canonical per-run writer/readback, event-lineage, content-free provenance,
-  causal-evidence, and accepted-outcome join requirements;
-- provider-adapter capability, idempotency, ordering, failure, privacy, and
-  typed-unavailable behavior;
-- operating handoff packet to the existing runtime/control owner.
-- live context selection/delivery/materialization/application/reassessment
-  observations;
-- mode, architecture, reusable-artifact, worktree/source-control and qualified
-  external-tool operation parity at real ingress and effect boundaries;
-- declared/delivered/checked/observed/enforced/accepted conformance evidence.
+The executable scope is artifact-only, offline, and report-only. It may extend
+only the operational-observability contract with:
+
+- a thin `runtime-parity-observation/v1` envelope that references rather than
+  duplicates existing Phase 55 tool qualifications, workflow-pattern
+  observations, operational snapshots, and architecture-domain catalog facts;
+- deterministic schema, checker, tests, fixtures, and representative examples;
+- bounded metric vocabulary additions for join coverage, telemetry burden, and
+  typed data-quality failure;
+- one immutable handoff packet generated outside tracked source after the exact
+  artifact candidate is committed and independently validated.
+
+No runtime source, adapter, provider, ledger, route, or phase-state mutation is
+owned by this phase.
+
+## Exact Suggested Files
+
+The future artifact writer may modify or create only these tracked package
+files:
+
+1. `artifacts/loop-architecture/package/operational-observability-contract/README.md`
+2. `artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json`
+3. `artifacts/loop-architecture/package/operational-observability-contract/schemas/runtime-parity-observation.schema.json`
+4. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py`
+5. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py`
+6. `artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py`
+7. `artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py`
+8. `artifacts/loop-architecture/package/operational-observability-contract/fixtures/runtime-parity-observation.phase-60-fixtures.json`
+9. `artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json`
+10. `artifacts/loop-architecture/package/operational-observability-contract/examples/operational-observation-snapshot.phase-60.example.json`
+11. `artifacts/loop-architecture/package/operational-observability-contract/examples/workflow-pattern-observation.phase-60.example.json`
+
+The writer need not touch every listed file. Any additional tracked path, any
+change to the frozen Phase 55 source/generated closure, or any generated output
+outside the package requires replan. The post-validation handoff is generated
+only at
+`.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-60/runtime-parity-handoff.<candidate-digest>.json`;
+it is local, immutable evidence and is not a tracked implementation file.
 
 ## Non-Scope
 
-This phase does not independently release an existing runtime hold, change the
-effective route, grant capability or effect authority, select a model, deploy,
-or supersede the six-mode runtime roadmap.
+The following surfaces remain separately owned and must not be read as if this
+artifact phase had exercised them, modified, deployed, or accepted them:
+
+- actual prompt ingress and live context selection, delivery,
+  materialization, application, and reassessment;
+- Agent Runtime and Chat Gateway source, tests, processes, transports, and
+  public payloads;
+- provider execution, provider adapters, network calls, and provider-side
+  storage;
+- any runtime ledger writer, event stream, exporter, or readback mechanism;
+- the effective route, legacy behavior, model selection, capability, effect,
+  enforcement, or rollback behavior;
+- adjacent plan selection, acceptance, transition, retirement, or mutable
+  phase state;
+- the runtime integration hold and its release decision.
+
+For each surface, the candidate records an owner-supplied immutable evidence
+ref and exact observation when available; otherwise it records the matching
+typed result: `real_ingress_unavailable`, `agent_runtime_unavailable`,
+`chat_gateway_unavailable`, `provider_write_unavailable`,
+`provider_readback_unavailable`, `runtime_ledger_unavailable`,
+`effective_route_unavailable`, `adjacent_plan_state_unavailable`, or
+`runtime_hold_disposition_unavailable`. Offline fixtures may prove checker
+behavior only and must never be relabeled as live evidence.
+
+## Allowed Task Kinds
+
+- one `artifact_contract_writer` Task over the exact suggested files;
+- one subsequent `independent_no_write_validator` Task bound to the exact
+  candidate commit/tree/digest;
+- one coordinator-owned immutable-handoff generation step after validation and
+  settlement.
+
+Runtime inspection, source writing outside the package, provider execution,
+deployment, promotion, hold release, and parallel writing are not allowed Task
+kinds.
+
+## Runtime-Parity Observation Envelope
+
+Each envelope binds its schema/catalog revisions, objective and Phase 60
+revision, candidate commit/tree/document digest, source catalog digest,
+composed-evidence refs and digests, observation window, workload fingerprint,
+authority effect, and limitations. It contains only these projections:
+
+1. six-mode requirement rows for `communication`, `single_task`, `iteration`,
+   `parallel_execution`, `complex_task`, and `long_time_orchestration`;
+2. fourteen semantic-domain rows and thirteen cross-domain edge rows from the
+   exact architecture-domain catalog revision;
+3. a required/observed/missing join inventory;
+4. provider write/readback evidence or a typed unavailable result;
+5. bounded metrics and content-free trace/evidence refs;
+6. comparable-load baseline/candidate telemetry burden;
+7. limitations, stop findings, and handoff refs.
+
+The envelope is not a replacement schema for provider events, runtime ledgers,
+workflow patterns, Phase 55 tool qualification, acceptance, or settlement. It
+references those contracts and rejects copied or divergent semantic ownership.
+
+## Observation
+
+Observation is limited to deterministic offline fixture and contract-checker
+output plus immutable owner-supplied refs. Each live or provider-dependent fact
+is exact or typed unavailable; activity, terminal state, a passing fixture, or
+a narrative cannot be promoted into runtime evidence. The observation packet
+retains source completeness, join coverage, clock/order limitations,
+comparability, and every budget or privacy finding with authority effect
+`none`.
+
+## Domain Parity Rows
+
+Every row independently records the required rule and context revisions,
+provided and consumed contract refs, expected consumer, observed consumer,
+application decision, output ref, validation ref, acceptance ref, and
+`exact | mismatch | unavailable` result. The checker requires exactly one row
+for each catalog domain:
+
+| Row | Domain ID                                      |
+| --: | ---------------------------------------------- |
+|   1 | `architecture_language_and_boundaries`         |
+|   2 | `knowledge_context_and_evidence`               |
+|   3 | `routing_and_pattern_selection`                |
+|   4 | `workflow_loop_and_dynamic_composition`        |
+|   5 | `agent_responsibility_and_instruction_quality` |
+|   6 | `authority_admission_and_assurance`            |
+|   7 | `runtime_capability_tools_and_environment`     |
+|   8 | `work_coordination_and_phase_control`          |
+|   9 | `execution_handoff_synthesis_and_review`       |
+|  10 | `runtime_state_lifecycle_and_recovery`         |
+|  11 | `worktree_source_control_and_delivery`         |
+|  12 | `artifact_memory_privacy_and_retention`        |
+|  13 | `quality_gates_evaluation_and_promotion`       |
+|  14 | `observability_feedback_and_improvement`       |
+
+An aggregate six-mode result cannot replace, default, or hide a domain row.
+Pending live consumers or contracts remain `unavailable`.
+
+## Cross-Domain Edge Parity Rows
+
+Every edge row independently binds its catalog relation, provided/consumed
+contract refs, translation owner, adapter revision, required/observed/missing
+joins, and `exact | mismatch | unavailable` result. The checker requires
+exactly these thirteen rows:
+
+| Row | From                                       | Relation            | To                                             |
+| --: | ------------------------------------------ | ------------------- | ---------------------------------------------- |
+|   1 | `architecture_language_and_boundaries`     | `constrains`        | `knowledge_context_and_evidence`               |
+|   2 | `knowledge_context_and_evidence`           | `informs`           | `routing_and_pattern_selection`                |
+|   3 | `routing_and_pattern_selection`            | `selects_candidate` | `workflow_loop_and_dynamic_composition`        |
+|   4 | `workflow_loop_and_dynamic_composition`    | `binds`             | `agent_responsibility_and_instruction_quality` |
+|   5 | `authority_admission_and_assurance`        | `gates`             | `runtime_capability_tools_and_environment`     |
+|   6 | `work_coordination_and_phase_control`      | `orders`            | `execution_handoff_synthesis_and_review`       |
+|   7 | `runtime_capability_tools_and_environment` | `enables`           | `execution_handoff_synthesis_and_review`       |
+|   8 | `execution_handoff_synthesis_and_review`   | `produces_evidence` | `runtime_state_lifecycle_and_recovery`         |
+|   9 | `worktree_source_control_and_delivery`     | `isolates`          | `execution_handoff_synthesis_and_review`       |
+|  10 | `artifact_memory_privacy_and_retention`    | `constrains`        | `knowledge_context_and_evidence`               |
+|  11 | `quality_gates_evaluation_and_promotion`   | `validates`         | `workflow_loop_and_dynamic_composition`        |
+|  12 | `runtime_state_lifecycle_and_recovery`     | `observed_by`       | `observability_feedback_and_improvement`       |
+|  13 | `observability_feedback_and_improvement`   | `feeds`             | `quality_gates_evaluation_and_promotion`       |
+
+A missing contract or translation owner is `unavailable`; an adapter or
+generated route never becomes the semantic owner.
+
+## Join, Cardinality, And Privacy Contract
+
+The candidate declares a stable required-join inventory covering assessment,
+mode, context/rule materialization, effective-route observation, provider
+write, provider readback, output, validation, acceptance, handoff, delivery,
+and settlement. Each join appears once as `required`, `observed`, and `missing`
+with an `exact | partial | missing | unavailable` result and content-free
+evidence refs. Missing or partial critical joins force causal attribution,
+accepted-outcome attribution, and efficiency results to `unavailable`.
+
+Metric observations retain the existing maximum of six attributes. Each
+attribute name and its closed value vocabulary must be cataloged; each
+attribute permits at most 16 values, and each workload cell permits at most 256
+distinct metric series. Dynamic objectives, prompts, Run/Task/Dispatch,
+worktree, commit, candidate, output, receipt, user, worker, branch, transcript,
+and source-content identities are forbidden as metric attributes or values.
+They may occur only in a content-free trace/evidence record referenced by an
+opaque `sha256:<64-lowercase-hex>` digest; prompt bodies, transcripts, private
+reasoning, credentials, secrets, source contents, and runtime handles are never
+copied into the envelope.
+
+Budget violations are typed as `attribute_budget_overflow`,
+`attribute_value_budget_overflow`, or `series_budget_overflow`. A critical join
+lost through sampling, aggregation, export, retention, or overflow is also
+typed `dropped_critical_join`; the checker rejects any record that reports a
+success, causal claim, or efficiency value after that result. Sampling may
+reduce noncritical observations only when the sampling policy and counts are
+present and no critical join is dropped.
+
+## Provider And Comparable-Load Evidence
+
+Provider success requires one exact chain containing adapter kind/revision,
+stable event identity, write request digest, write receipt ref/digest, readback
+request digest, readback receipt ref/digest, matching stored event identity,
+ordering/clock limitations, and retry/idempotency result. A write without exact
+readback is `provider_readback_unavailable`; an unexecuted or inaccessible
+provider is `provider_write_unavailable`. Fixture round trips prove only local
+schema/checker behavior.
+
+For the same workload fingerprint, request count, observation window, sampling
+policy, and source population, baseline and candidate rows separately record:
+
+- metric payload bytes and trace/evidence payload bytes;
+- exporter CPU milliseconds and peak RSS bytes;
+- write and readback latency distributions, or typed unavailable;
+- operator query count, query-step count, and elapsed operator-query
+  milliseconds needed to resolve every critical join;
+- observed series, attributes, value-cardinality maxima, required joins,
+  observed joins, missing joins, overflow count, and dropped-critical-join
+  count.
+
+No improvement is claimed across non-comparable workload cells. Smaller bytes,
+CPU, RSS, latency, or query burden fails parity if a semantic, authority,
+effect, validation, acceptance, delivery, or settlement join becomes missing.
+These are candidate contract budgets and observations, not inferred promotion
+thresholds or runtime authority.
 
 ## Execution Contract
 
-1. Map accepted rule, order, context, prompt, and package revisions to the real
-   prompt-ingress boundary.
-2. Require one full structural assessment or typed unavailable result per
-   material objective revision.
-3. Observe all six modes, missing context, conflicts, reassessment, and
-   coordinator-only behavior without changing the legacy route.
-4. Compare legacy and candidate decisions with exact evidence and revision
-   joins.
-5. Classify false selection, missing fact, policy conflict, adapter failure,
-   context loss, and observation-unavailable outcomes.
-6. Prove each provider's ledger writer/readback, stable event identity,
-   idempotency, ordering/clock limits, correlation and `causationId` lineage,
-   sanitization, retention, and partial-write/retry behavior.
-7. Measure required request-to-settlement join coverage. Keep root cause,
-   accepted-outcome attribution, and efficiency `unavailable` when a critical
-   edge is missing.
-8. Verify that a causal claim requires evidence beyond `causationId` and that
-   narrative reports reference runtime facts without becoming runtime truth.
-9. Prove that live review selectors and result refs resolve from
-   `.collab/memory/**`, immutable review packets resolve from
-   `.collab/artifacts/**`, and no runtime writer targets either deleted root.
-10. Prove rollback and fail-open/fail-closed behavior according to effect class.
-11. Deliver an immutable handoff recommending retain, revise, reject, or bounded
-    promotion to the existing runtime/control owner.
-12. At real ingress, bind the effective mode, coordinator mode, pattern stack,
-    role/profile, execution surface, selected/excluded reusable artifacts,
-    context/instruction revisions, worktree/HEAD/tree and qualified adapter refs
-    to one materialized operation or typed unavailable result.
-13. Observe context selection, delivery, runtime materialization, bounded
-    application and reassessment separately; stale, omitted or conflicting
-    owner rules become typed conformance findings.
-14. Verify that material execution, each new writer wave and phase transition
-    re-evaluate current instruction admission, and that effect adapters enforce
-    capability/authority independently from prompt compliance.
-15. Join provider readback and normalized receipts to output, validation,
-    acceptance, delivery/integration and settlement; preserve pattern
-    `selected`, `activated`, `completed`, `accepted` and `converged` states.
-16. Compare each rule's declared, delivered, structurally checked,
-    runtime-observed, effect-enforced and outcome-accepted evidence without
-    promoting a level from the preceding level alone.
-17. At ingress and every cross-domain boundary, bind the accepted semantic
-    domain, rule, provided/consumed contract, translation owner and adapter
-    revision. Preserve domain-language decisions separately from provider
-    observations and normalized receipts.
-18. Measure per-domain and cross-domain consumer parity: selected context,
-    materialized rule, application decision, adapter translation, output,
-    observation and acceptance must resolve the same candidate revisions or
-    remain a typed mismatch/unavailable result.
+1. Rebind the exact plan, catalog, Phase 55 evidence, HEAD/tree/status, owner
+   decision, instruction revision, and writer settlement receipt.
+2. Run a single serialized artifact writer over only the exact suggested files.
+3. Compose existing evidence by refs/digests and implement the thin envelope,
+   budgets, checker, fixtures, and examples without querying product runtime or
+   providers.
+4. Run deterministic positive, negative, privacy, cardinality, overflow,
+   dropped-critical-join, unavailable-provider, fourteen-domain, and
+   thirteen-edge cases.
+5. Commit the exact candidate, freeze its commit/tree/digest and file manifest,
+   then run one independent no-write validator against that exact candidate.
+6. Stop on source digest drift, scope expansion, runtime-owned work, inferred
+   threshold, privacy leak, untyped unavailable result, critical join loss,
+   failed exact-candidate validation, or unchanged external hold.
+7. After validation and resource settlement, generate the immutable local
+   handoff bound to candidate commit/tree/document and manifest digests,
+   validation receipts, limitations, rollback scope, and runtime-owner ref.
 
-## Optimization Contract
+## Agent Workflow Architecture
 
-Keep metric dimensions bounded to owner-approved low-cardinality fields such as
-mode family, operation stage, result class, effect class and conformance level.
-Place objective, run/task/dispatch, worktree, commit, candidate, output and
-receipt identities in trace/evidence records and join them by content-free refs;
-do not emit them as unbounded metric labels. Define attribute-count and
-cardinality budgets, sampling/aggregation limits and typed overflow or dropped-
-join findings.
+The revision-3 routing decision selects `single_task` and a simple pipeline on
+`local_coordinator_only`; the plan is written by one registered plan-slicer and
+does not activate delegated architecture. Future implementation uses one
+serialized artifact writer followed by one independent, exact-candidate,
+no-write validator. Writer and validator outputs are reconciled before the
+handoff; no parallel source writing is allowed.
 
-Measure required/observed/missing join coverage, trace/metric payload bytes,
-series cardinality, exporter CPU/RSS, readback latency and operator query burden
-under comparable load. A smaller telemetry payload fails if it makes an
-authority, effect, validation, acceptance or settlement edge unjoinable.
-Optimization telemetry itself grants no runtime/effect authority, and missing
-join data remains `unavailable` rather than a zero-cost or successful result.
+The pattern states remain separate: selection is the digest-bound owner
+decision, activation is the admitted writer receipt, completion is the exact
+artifact output, acceptance is independent validation of that output, and
+convergence additionally requires commit and resource settlement plus the
+immutable handoff. Task totals, terminal presence, `worker_done`, a commit, or
+passing unrelated checks cannot substitute for those states.
 
 ## Completion Contract
 
-- Real ingress produces measurable full six-mode report-only evidence or a
-  typed blocker.
-- Failure does not silently become `communication` evidence.
-- Shadow observation cannot alter the effective route during this phase.
-- Disagreement, unavailable, operator burden, cost, validation, acceptance,
-  delivery, and settlement joins are reviewable.
-- Every claimed provider/runtime capability has a read-after-write or bounded
-  failure receipt; unsupported behavior is typed `unavailable`.
-- Root-cause and efficiency output reports required/observed joins, missing
-  edges, coverage, and limitations and rejects lineage-only attribution.
-- Runtime parity has no read/write dependency on either deprecated root;
-  missing relocation or runtime capability is typed unavailable.
-- Numeric thresholds remain owner decisions and are not inferred from activity.
-- The runtime owner accepts or rejects the handoff separately.
-- Every runtime-effective claim resolves the same rule/context/instruction,
-  runtime consumer, execution surface and adapter revisions observed at the
-  material boundary.
-- Missing consumer, stale materialization, failed effect gate/readback,
-  unsupported adapter or missing accepted-outcome join remains a typed finding
-  or `unavailable`, never a silent compatibility fallback.
-- Every runtime-effective cross-domain path resolves the accepted
-  provided/consumed contract and translation boundary; a provider adapter or
-  generated route cannot become the runtime semantic owner.
-- Per-domain and cross-domain parity is reported separately from aggregate
-  six-mode parity, so an aggregate pass cannot hide an omitted domain consumer
-  or failed translation.
-- The runtime portion of `P-EWO-011` has per-domain consumer, cross-domain
-  translation, observation and acceptance parity or typed unavailable results.
-- The Phase 60 portion of `P-EWO-012` has low-cardinality metrics,
-  high-cardinality trace/evidence joins, attribute/overflow budgets and measured
-  join coverage/cost without semantic or authority loss.
+- Every suggested artifact is either unchanged or part of one exact candidate
+  manifest, and no path outside the scope changed.
+- The schema/checker/tests/examples prove all six modes, fourteen separate
+  domain rows, thirteen separate edge rows, typed unavailable live facts,
+  exact provider write/readback or unavailable, join coverage, budgets,
+  overflow, privacy, and comparable-load burden.
+- Every critical join is observed exactly or explicitly missing/unavailable;
+  no downstream causal, accepted-outcome, or efficiency claim survives a
+  missing critical join.
+- Independent validation is bound to the candidate commit/tree/digest and the
+  worktree and worker resources are settled.
+- The immutable handoff exists and preserves the runtime hold, effective route,
+  authority effect `none`, limitations, and rollback boundary.
+
+Artifact completion does not prove runtime parity, alter the effective route,
+release the hold, or accept a runtime promotion.
 
 ## Validation
 
-Run focused domain and Chat Gateway tests, six-mode selector/shadow fixtures,
-domain-port/adapter-translation and per-domain consumer-parity fixtures,
-missing/conflicting-context and hidden-secondary-domain cases, telemetry
-cardinality/privacy checks, package-scoped typecheck/test, repository
-typecheck/fitness when cross-boundary, and independent runtime/authority review.
+Run exactly this ladder from repository Node `22.22.0`; ambient Node
+`24.16.0` is a known mismatch and cannot validate the frozen Phase 55 inputs:
+
+```sh
+python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py docs/plan/agent-operation/loop-architecture-artifact-governance-refactor --pretty
+npx prettier --check docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md
+git diff --check
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_workflow_pattern_observation.py
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py --input artifacts/loop-architecture/package/operational-observability-contract/examples/operational-observation-snapshot.phase-60.example.json --format markdown --strict
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py --input artifacts/loop-architecture/package/operational-observability-contract/examples/workflow-pattern-observation.phase-60.example.json --format markdown --strict
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py --input artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json --format markdown --strict
+python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md
+npm run fitness -- --no-cache
+```
+
+During this plan-only revision, run only the phase-plan checker as far as its
+directory-scoped baseline permits, scoped Prettier, and `git diff --check`.
+Commands for future files become mandatory only after those files exist.
 
 ## Retry And Replan
 
-One correction follows a changed runtime/candidate fingerprint. Repeated
-disagreement, failed observation, unchanged external hold, or unavailable
-accepted-outcome joins stops equivalent pilots and routes to the existing
-runtime plan's replan/HITL policy.
+Allow one correction only after the candidate or validation fingerprint
+changes. Repeated checker disagreement, scope expansion, missing owner,
+runtime-owned requirement, inaccessible provider/readback, critical join loss,
+or unchanged runtime hold stops equivalent work and follows phase replan/HITL
+policy. Typed unavailable is a valid artifact result, not permission to retry
+the live surface.
 
-## External Blocker Policy
+## Stop Conditions
 
-An owner-directed runtime hold or inaccessible product runtime remains a
-blocking condition. Artifact conformance cannot substitute for runtime parity.
+Stop before another write or Task when the source/candidate fingerprint drifts,
+the exact scope expands, a runtime-owned requirement is discovered, a critical
+join is dropped, privacy or a cardinality budget fails, numeric promotion
+thresholds would be inferred, validation rejects the exact candidate, the
+owner is missing, or the external hold is unchanged after an equivalent
+attempt.
+
+## HITL Conditions
+
+Return to the phase owner for a changed scope, conflicting domain/translation
+ownership, requested runtime or provider access, proposed enforcement,
+requested hold release, adjacent-plan mutation, a second same-fingerprint
+attempt, or any decision that would widen authority or effects.
+
+## Worker Settlement
+
+The writer commits before the validator starts. The validator performs no
+writes and reports against the exact candidate. Both Dispatches and all owned
+terminals/worktrees must be terminally settled or explicitly retained with an
+owner reason before the immutable handoff is generated; Run-wide Task totals
+or raw retained-worker counts are not settlement evidence.
+
+## Blocked External Policy
+
+Unavailable real ingress, Agent Runtime, Chat Gateway, provider, ledger,
+effective-route, adjacent-plan, or hold evidence remains an external typed
+blocker. The artifact candidate may complete with that limitation, but no
+equivalent live pilot, provider call, or runtime Task is created by this phase.
+
+## Immutable Handoff And Runtime Disposition
+
+The immutable handoff records the exact candidate commit/tree/digests, manifest,
+validation receipts, domain/edge/join coverage, budgets and measured burden,
+typed unavailable facts, runtime hold, non-scope, rollback, and the separately
+owned runtime decision requested. It is append-only and cannot be rewritten by
+the runtime owner.
+
+The runtime owner records `retain | revise | reject | bounded_promotion` in a
+separate
+`.collab/artifacts/loop-architecture-artifact-governance-refactor/phase-60/runtime-owner-disposition.<candidate-digest>.json`
+bound to the handoff digest. Absence is
+`runtime_hold_disposition_unavailable`. The disposition itself grants no phase,
+capability, effect, deployment, acceptance, or hold-release authority.
 
 ## Transition And Successor
 
-Phase 70 may be selected after the report-only parity candidate and immutable
-handoff are independently reviewed, the runtime owner records a disposition,
-and all resources settle. Effective promotion is not a Phase 60 transition.
+Phase 70 may evaluate the artifact candidate after the exact candidate passes
+independent validation, the immutable handoff exists, and all Phase 60
+resources settle. A missing runtime-owner disposition does not block Phase 70's
+artifact-only evaluation; it remains a typed unavailable fact.
+
+Affected runtime promotion remains blocked while the runtime hold is active or
+until the separately owned runtime plan supplies exact ingress/provider/ledger/
+route evidence, records and accepts its disposition, and authorizes a transition
+through its own governance. Phase 70 artifact evaluation cannot infer or perform
+that runtime promotion.
+
+## Outputs
+
+- one exact tracked runtime-parity artifact candidate within the suggested
+  package paths;
+- deterministic schema/checker/test/fixture/example validation receipts;
+- one exact-candidate independent no-write validation receipt;
+- one immutable local handoff packet and, when later supplied, one separate
+  runtime-owner disposition bound to its digest;
+- typed unavailable and blocker records for every missing live fact.
 
 ## Rollback
 
-Remove only new observation/binding candidates, restore previous report-only
-behavior, and preserve disagreement/handoff evidence. Never alter the legacy
-effective route as implicit rollback.
+Revert only the operational-observability artifact candidate and preserve the
+immutable handoff, validation, disagreement, and typed-unavailable evidence.
+Never alter runtime source, provider state, the effective route, adjacent plan
+state, or the runtime hold as implicit rollback.
 
 ## Evidence
 
-Retain sanitized routing comparisons, unavailable/mismatch taxonomy,
-context/tool revisions, provider capability and readback receipts, event-lineage
-and causal-claim comparisons, validation and accepted-outcome join coverage,
-rollback proof, handoff decision, transition, and settlement receipts.
+Retain the revision-3 selection and owner decision, writer settlement receipt,
+exact candidate commit/tree/document and manifest digests, checker/test/format/
+link/fitness receipts, independent validation, separate domain and edge rows,
+join and burden comparisons, overflow/privacy findings, provider unavailable or
+write/readback receipts, immutable handoff, separate runtime disposition when
+available, and final resource settlement.
