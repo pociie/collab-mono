@@ -1,0 +1,108 @@
+{
+  "kind": "artifact-governance-final-evaluation-factor-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "seed": "phase70-r3-covering-array-v1",
+  "algorithmVersion": "binary-linear-covering-array/v1",
+  "defaultStrength": 2,
+  "maximumStrength": 3,
+  "maximumFactors": 12,
+  "maximumLevelsPerFactor": 16,
+  "maximumTotalCases": 512,
+  "basisBits": 5,
+  "factors": [
+    {
+      "id": "authority_evidence",
+      "levels": ["absent", "present"],
+      "columnMask": 1
+    },
+    {
+      "id": "evaluation_scope",
+      "levels": ["change_scoped", "full"],
+      "columnMask": 2
+    },
+    {
+      "id": "evidence_integrity",
+      "levels": ["drift", "exact"],
+      "columnMask": 4
+    },
+    {
+      "id": "measurement_join",
+      "levels": ["exact", "unavailable"],
+      "columnMask": 8
+    },
+    {
+      "id": "owner_disposition",
+      "levels": ["accepted", "deferred"],
+      "columnMask": 16
+    },
+    {
+      "id": "privacy_surface",
+      "levels": ["clean", "prohibited"],
+      "columnMask": 3
+    },
+    {
+      "id": "recoverability",
+      "levels": ["complete", "missing"],
+      "columnMask": 5
+    },
+    {
+      "id": "retirement_consumers",
+      "levels": ["resolved", "unresolved"],
+      "columnMask": 9
+    },
+    {
+      "id": "runtime_evidence",
+      "levels": ["exact", "unavailable"],
+      "columnMask": 17
+    },
+    {
+      "id": "semantic_closure",
+      "levels": ["complete", "gap"],
+      "columnMask": 6
+    }
+  ],
+  "riskSubsets": [
+    {
+      "id": "risk:authority-owner-semantic",
+      "factorIds": [
+        "authority_evidence",
+        "owner_disposition",
+        "semantic_closure"
+      ],
+      "strength": 3
+    },
+    {
+      "id": "risk:evidence-privacy-recoverability",
+      "factorIds": ["evidence_integrity", "privacy_surface", "recoverability"],
+      "strength": 3
+    },
+    {
+      "id": "risk:measurement-runtime-semantic",
+      "factorIds": ["measurement_join", "runtime_evidence", "semantic_closure"],
+      "strength": 3
+    },
+    {
+      "id": "risk:retirement-runtime-recovery",
+      "factorIds": [
+        "recoverability",
+        "retirement_consumers",
+        "runtime_evidence"
+      ],
+      "strength": 3
+    }
+  ],
+  "generationRules": {
+    "factorOrder": "lexicographic_id",
+    "levelOrder": "lexicographic_id",
+    "tieBreak": "lowest_basis_assignment_then_lexicographic_assignment",
+    "cartesianMaterialization": false,
+    "caseCount": 32
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "recursive-key-sort-json",
+    "digest": "sha256:952e3333624f6330dd9272278ca7c5f540ce3f08a67347e85cbffe19beb07259"
+  }
+}

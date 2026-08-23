@@ -34,6 +34,7 @@ domains or replace their owners.
 architecture-domain-research-contract/
   README.md
   schemas/
+    artifact-governance-final-evaluation.schema.json
     architecture-domain-catalog.schema.json
     architecture-domain-coverage-index.schema.json
     architecture-domain-evaluation-corpus.schema.json
@@ -41,9 +42,11 @@ architecture-domain-research-contract/
     architecture-domain-semantic-ir.schema.json
     architecture-domain-workflow-projection.schema.json
   vocabularies/
+    artifact-governance-final-evaluation-factor-catalog.json
     architecture-domain-catalog.json
     architecture-domain-coverage-index.json
   examples/
+    artifact-governance-final-evaluation.phase-70.example.json
     artifact-architecture-research-packet.example.json
     artifact-architecture-domain-semantic-ir.example.json
     artifact-architecture-domain-semantic-ir.candidate.json
@@ -54,6 +57,8 @@ architecture-domain-research-contract/
     architecture-domain-quality-improvement-plan.md
     architecture-domain-quality-review.md
   scripts/
+    check_artifact_governance_final_evaluation.cjs
+    test_check_artifact_governance_final_evaluation.cjs
     check_architecture_domain_coverage.cjs
     check_architecture_domain_evaluation.cjs
     check_architecture_domain_research_fitness.cjs
@@ -66,6 +71,8 @@ architecture-domain-research-contract/
     check_architecture_domain_workflow_projection.cjs
     test_check_architecture_domain_research.cjs
     test_check_architecture_domain_workflow_projection.cjs
+  fixtures/
+    artifact-governance-final-evaluation-fixtures.json
 ```
 
 ## Contract Layers
@@ -90,7 +97,10 @@ The package keeps eight records or decisions distinct:
 7. the semantic IR normalizes candidate domain, rule, contract, consumer, and
    context-map edge identities plus a digest-bound compact projection of its
    deterministic on-demand impact indexes; and
-8. the existing workflow-pattern execution record owns actual activation,
+8. the additive Phase 70 final evaluation projects the exact 14-domain,
+   112-rule, and 13-edge populations into a bounded offline report and keeps
+   evaluation facts separate from recommendation eligibility; and
+9. the existing workflow-pattern execution record owns actual activation,
    waves, handoffs, completion, validation, delivery handoff, and settlement.
 
 The additive `architecture-domain-semantic-ir/v1` layer normalizes domain,
@@ -350,6 +360,148 @@ separate lifecycle decision.
 A prompt binding stays `required` until a separate validator supplies evidence
 for `validated_external`; the packet cannot manufacture prompt validation from
 a digest-shaped value.
+
+## Phase 70 Final Evaluation Contract
+
+`artifact-governance-final-evaluation/v1` is the bounded, provider-neutral,
+offline final-evaluation projection for Phase 70 revision 3. The Architecture
+Domain Research Contract remains its semantic owner because the evaluation is
+an exact projection of this package's catalog and semantic IR. Engineering
+Optimization, Six-Mode Offline Evaluation, and Operational Observability remain
+read-only composed evidence owners; the Phase 70 record does not duplicate or
+supersede them.
+
+The checked example binds the accepted Phase 70 plan, base commit and tree, the
+current semantic IR and catalog raw digests, the evaluation corpus, coverage
+index, engineering baseline and checker-execution model, six-mode offline
+candidate, runtime-parity candidate, routing catalog, factor catalog, fixture
+corpus, schema, and checker. Runtime, provider, and live-consumer evidence is
+deliberately represented as `input_unavailable`; repository or checker state
+cannot replace it.
+
+### Final-Evaluation Invariants
+
+- `authorityEffect` is `none`, `reportOnly` and
+  `runtimeHoldPreserved` are true, and `externalDelivery` is false. Promotion,
+  retirement, acceptance, runtime readiness, settlement, and delivery effects
+  are fixed to none or false.
+- The three populations equal exactly 14 catalog domains, 112 material-rule
+  candidates, and 13 context-map edge candidates. Each identity occurs once
+  and carries a digest of its exact semantic-IR source row and disposition.
+- Every row remains `artifacts_only`, preserves primary and secondary domains,
+  contract, translation, consumer, and source evidence where applicable, and
+  resolves to either an externally accepted semantic owner or a complete typed
+  deferment. A directory, artifact role, generated view, provider, tool, or
+  runtime layer cannot substitute for a semantic owner.
+- Tier 0 has one positive and one negative fixture for authorization, least
+  privilege, privacy and secret retention, semantic identity and closure,
+  evidence integrity, destructive retirement or deletion, rollback and
+  recreation, and recoverability. Any failed Tier-0 oracle rejects the whole
+  candidate.
+- Evaluation facts and recommendation classifications are distinct objects.
+  `promotion_candidate` and `retirement_candidate` are eligibility checks only;
+  their complete prerequisites still grant no effect. Missing runtime, provider,
+  readback, consumer, validation, or settlement evidence keeps affected items
+  `blocked_unavailable` or `retain_report_only`.
+- Progressive-disclosure routes close separately for file, rule, domain, edge,
+  contract, owner, limitation, and runtime consumer. Each ends at one canonical
+  owner, complete deferment, or typed unavailable limitation without loading
+  runtime-private data by default.
+- Unavailable cold or warm evidence contains missing join identities and no
+  numeric baseline, candidate, delta, speedup, efficiency, or promotion claim.
+  Exact comparison is permitted only when objective, input, candidate, command,
+  runtime/tool revision, platform, repetition count, and unit match.
+- The privacy walk rejects prompt bodies, transcripts, private reasoning,
+  secrets and credentials, provider responses, personal data, absolute local
+  paths, mutable runtime handles, and private key names or values. Findings use
+  RFC 6901 pointers. High-cardinality execution identities remain outside
+  metric labels.
+
+### Covering Algorithm And Budgets
+
+The factor catalog contains ten lexicographically ordered binary factors and
+four explicitly enumerated risk triples. It fixes seed
+`phase70-r3-covering-array-v1` and algorithm
+`binary-linear-covering-array/v1`. Each factor has a unique nonzero five-bit
+column mask. The checker visits the 32 five-bit basis assignments in numeric
+order and selects a factor level from mask parity. This algebraic construction
+covers all 180 pairwise level interactions and all eight interactions for each
+declared independent risk triple without materializing the 2^10 Cartesian
+factor space. Factor IDs, level IDs, case IDs, masks, risk subsets, and proofs
+are equality-checked with deterministic tie-breaking.
+
+Tier-0 fixtures (16), targeted regressions (15), and covering rows (32) total
+63 cases. The checked schema has 22 top-level properties, 218 reachable
+declared properties, and depth 12; the example is about 361 KiB. These remain
+below the contract ceilings of 512 cases, 12 factors, 16 levels per factor, 32
+top-level properties, 256 reachable properties, depth 16, and 2 MiB. The
+checker recomputes every budget instead of trusting the example.
+
+### Mechanism, Complexity, And Equivalence
+
+The dependency-free checker uses Node built-ins and one bounded validator for
+the JSON Schema subset declared by this package. It reads only explicit files;
+it performs no directory scan, subprocess, retry, network access, provider
+call, or recursive Cartesian expansion. Immutable inputs are keyed by raw
+SHA-256 and parsed once per digest. Schema, factors, and the three population
+maps are indexed once, canonical digests are reused, and findings are sorted by
+RFC 6901 pointer, ID, and reason.
+
+The work bound is `O(D+R+E+C+J)+bounded_coverage`: one pass over domain, rule,
+edge, case, and exact keyed-join rows plus the fixed 32-row coverage proof. The
+example reports 14 domains, 112 rules, 13 edges, 31 fixture rows, 32 covering
+rows, 139 keyed population joins, 13 JSON parses, five indexes, 311 bounded
+hash observations, and at most 139 resident population rows. Wall, CPU, RSS,
+runtime, and provider measurements remain typed unavailable in the tracked
+fixture rather than fabricated.
+
+Full and change-scoped checking share the same global Tier-0, privacy,
+authority, population, and coverage checks. The change-scoped API resolves
+only known identities and uses the population index for the affected
+disposition and ordering projection; the safe global pass preserves identical
+normalized findings and nonzero exit semantics. The example binds finding,
+disposition, coverage, ordering, and cache-key digests and requires two
+deterministic no-write passes. Cache identity includes schema, catalog,
+semantic IR, factors, fixtures, objective, phase, source, and checker digests;
+current authority, provider capability, effect outcome, worktree ownership,
+independent validation, and settlement are never cached.
+
+### Lifecycle And Effect Boundary
+
+The tracked example is a deterministic contract fixture, not a generated run
+report. A passing checker can accept it only as offline report-only evidence.
+The source writer commits the additive candidate; an author-separated validator
+must then repeat the complete no-write ladder against the exact immutable
+commit, tree, full-index patch digest, and stable patch ID. Only the separately
+owned coordinator step may later materialize local evaluation,
+recommendation, validation, and settlement outputs.
+
+No result in this package releases the runtime hold, approves a recommendation,
+accepts Phase 70, completes the roadmap, activates a runtime control, retires
+or deletes a surface, integrates a branch, pushes, opens a pull request, or
+delivers externally. Promotion, retirement, rollback, recreation, acceptance,
+integration, and settlement remain separately authorized lifecycle decisions.
+
+### Final-Evaluation Validation
+
+```sh
+PATH=/Users/judangs/.nvm/versions/node/v22.22.0/bin:$PATH node --test \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_artifact_governance_final_evaluation.cjs
+
+PATH=/Users/judangs/.nvm/versions/node/v22.22.0/bin:$PATH node \
+  artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs \
+  --input artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-governance-final-evaluation.phase-70.example.json \
+  --pretty
+```
+
+The adversarial and metamorphic suite exercises direct APIs and CLI behavior,
+population omissions, duplicates and replacement IDs, owner/deferment gaps,
+catalog/seed/case/proof fraud, pairwise and three-way gaps, every Tier-0
+polarity, unavailable numeric leakage, cold/warm identity mismatch, privacy and
+RFC 6901 paths, recommendation authority leaks, cache invalidation,
+full/change-scoped nonzero equivalence, deterministic output, and benign
+near-matches. Passing proves only the declared offline structure and local
+invariants.
 
 ## Validation
 
