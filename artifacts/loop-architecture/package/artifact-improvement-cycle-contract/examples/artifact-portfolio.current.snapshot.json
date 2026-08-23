@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "876bbe477695e7976138c44ba0397e98e02fffe3",
-    "artifactTreeDigest": "sha256:29d540f31df2cd1077b4bc97f89bee3a13b6cd193be4e8034f6379f733b25f75",
+    "headCommit": "dc2bf7ae4a96a438f18d0f220b06c0b089c2a5e0",
+    "artifactTreeDigest": "sha256:d524cc670a24cc9aa86816157daa6d4460f3d73f367f8406d2f479001e06e695",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -2111,6 +2111,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-calibration-readiness-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/agents/agent-authority-map.json",
         "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-operation.json",
         "docs/report/hitl-optimization-gates-architecture/phase-50-successor-activation.json"
@@ -2157,6 +2158,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-calibration-readiness-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-operation-successor-activation",
         "artifacts/agents/agent-authority-map.json",
         "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-operation.json",
@@ -3140,9 +3142,9 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 34,
+        "commitCount": 45,
         "added": 34,
-        "modified": 0,
+        "modified": 11,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -3387,7 +3389,7 @@
       "sourceRef": "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
       "entryDigest": "sha256:0d88ec18138042f77a1d416fc1b8fa2eea6f737d52bd8516dd890e78f15b51b4",
-      "contentDigest": "sha256:ab75637d0c2a27a0bc58195a6645866b65d951a59554b6faa06687625a2def2e",
+      "contentDigest": "sha256:dd1681716593c413b3d50396c95f706afe84045b57a06971cf3583322895e1f3",
       "contentFileCount": 8,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -3703,7 +3705,7 @@
       "sourceRef": "artifacts/loop-architecture/package/documentation-surface-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/documentation-surface-contract",
       "entryDigest": "sha256:50eb6812127a36772488621d58e5741b06706113b428d245e71fbc6c6f54c6e9",
-      "contentDigest": "sha256:a3977a520d65bf6587d9e9d3721fc5e60f442a147cc7ef6682a4525611178378",
+      "contentDigest": "sha256:2a35edb9452ef8a8c6696147dd3f31c828e609744553e3f746f1d86e5bdf45df",
       "contentFileCount": 11,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -4037,6 +4039,7 @@
         "artifact:contract_checker:loop-architecture-package-engineering-optimization-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-rubric-operation-contract",
         "artifact:contract_checker:loop-architecture-package-human-decision-loop-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-progressive-knowledge-acquisition-contract",
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract",
         "artifact:contract_checker:loop-architecture-package-six-mode-follow-up-loop-routing-contract",
@@ -4463,9 +4466,9 @@
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract"
       ],
       "history": {
-        "commitCount": 50,
+        "commitCount": 49,
         "added": 10,
-        "modified": 40,
+        "modified": 39,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -4682,6 +4685,7 @@
         "artifact:contract_checker:loop-architecture-package-dynamic-agent-composition-contract",
         "artifact:contract_checker:loop-architecture-package-knowledge-context-assessment-contract",
         "artifact:contract_checker:loop-architecture-package-knowledge-graph-projection-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-progressive-knowledge-acquisition-contract",
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
         "artifact:knowledge_reference:knowledge-architecture-nestjs-prisma-postgresql-application-platform",
@@ -4897,6 +4901,75 @@
       }
     },
     {
+      "artifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "componentClass": "contract_checker",
+      "rsiProfileRef": "artifact-rsi:contract-checker/v1",
+      "sourceRef": "artifacts/loop-architecture/package/loop-scope-hierarchy-contract/README.md",
+      "contentRoot": "artifacts/loop-architecture/package/loop-scope-hierarchy-contract",
+      "entryDigest": "sha256:af3665c8166e2d02a2d9a1a39d8a4ba101d6f612d2ed6127a521d41857357252",
+      "contentDigest": "sha256:b3a8253b80bdf916370b5859ad66ab85d48e9045e2a321d2ea5dcb9f5ceca470",
+      "contentFileCount": 11,
+      "responsibilityEvidence": "declared",
+      "ownerRef": "owner:package-specific",
+      "ownerEvidence": "class_default",
+      "consumerRefs": [
+        "artifact:loop:agent-loop-design-visual-parity-remediation",
+        "artifact:loop:agent-loop-operation-workflow-pattern-execution",
+        "artifacts/agent-loop/README.md",
+        "artifacts/agents/README.md",
+        "artifacts/loop-architecture/README.md",
+        "artifacts/loop-architecture/core/loop-scope-hierarchy-governance.md",
+        "artifacts/loop-architecture/package/loop-package-standard.md",
+        "governance/governance-fitness.mjs"
+      ],
+      "dependencyArtifactIds": [
+        "artifact:agent_profile:agents-successor-governance-agents-self-pilot-analysis-settlement-curator",
+        "artifact:agent_profile:agents-successor-governance-agents-self-pilot-session-facilitator",
+        "artifact:contract_checker:loop-architecture-package-engineering-decision-rubric-contract",
+        "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+        "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
+        "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
+        "artifact:contract_checker:loop-architecture-package-workspace-memory-operation-contract",
+        "artifact:hook:loop-architecture-hooks-composition-improvement-review",
+        "artifact:loop:agent-loop-design-design-editor",
+        "artifact:loop:agent-loop-design-frontend-design-source",
+        "artifact:loop:agent-loop-design-visual-parity-remediation",
+        "artifact:loop:agent-loop-document-plan-execution-readiness",
+        "artifact:loop:agent-loop-evidence-validation-reuse",
+        "artifact:loop:agent-loop-operation-active-work-change-impact",
+        "artifact:loop:agent-loop-operation-agent-coordination-policy",
+        "artifact:loop:agent-loop-operation-agent-review",
+        "artifact:loop:agent-loop-operation-engineering-calibration",
+        "artifact:loop:agent-loop-operation-engineering-evaluation",
+        "artifact:loop:agent-loop-operation-engineering-gate",
+        "artifact:loop:agent-loop-operation-engineering-optimization",
+        "artifact:loop:agent-loop-operation-execution-supervision",
+        "artifact:loop:agent-loop-operation-github-issue-planning",
+        "artifact:loop:agent-loop-operation-human-decision",
+        "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
+        "artifact:loop:agent-loop-operation-loop-operation-model-inspection",
+        "artifact:loop:agent-loop-operation-mode-aware-prompt-assistance",
+        "artifact:loop:agent-loop-operation-post-completion-reconciliation",
+        "artifact:loop:agent-loop-operation-progressive-knowledge-research",
+        "artifact:loop:agent-loop-operation-prompt-how-context-enrichment",
+        "artifact:loop:agent-loop-operation-runtime-context-discovery",
+        "artifact:loop:agent-loop-operation-session-handoff-resume",
+        "artifact:loop:agent-loop-operation-session-slice-delivery",
+        "artifact:loop:agent-loop-operation-shared-worktree-coordination",
+        "artifact:loop:agent-loop-operation-six-mode-hitl-feedback",
+        "artifact:loop:agent-loop-operation-successor-activation",
+        "artifact:loop:agent-loop-operation-workflow-pattern-execution"
+      ],
+      "history": {
+        "commitCount": 0,
+        "added": 0,
+        "modified": 0,
+        "deleted": 0,
+        "renamed": 0,
+        "topCoChangeArtifactIds": []
+      }
+    },
+    {
       "artifactId": "artifact:contract_checker:loop-architecture-package-mode-reasoning-assistance-contract",
       "componentClass": "contract_checker",
       "rsiProfileRef": "artifact-rsi:contract-checker/v1",
@@ -5057,9 +5130,9 @@
       "rsiProfileRef": "artifact-rsi:contract-checker/v1",
       "sourceRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/operational-observability-contract",
-      "entryDigest": "sha256:3765ff8c87901c5f7f8381e2aaf0390aeaf80acbd872da3d50165353f77c4df2",
-      "contentDigest": "sha256:8c0a3c6a5cb5675e0fada6de51145a2361156be1611e22f9c6aa155c3e3c46c1",
-      "contentFileCount": 22,
+      "entryDigest": "sha256:d9ee9cec81f1bb50cb72843b69810f3ba985ee53716195baede6e8bf301523b6",
+      "contentDigest": "sha256:5814f6ccb37e80c181594959f80825a2dcdaed2b6d7f9b388f886b7ae1b1f22e",
+      "contentFileCount": 23,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
       "ownerEvidence": "class_default",
@@ -5108,7 +5181,8 @@
         "docs/reference/operations/agent-review-architecture.md",
         "docs/reference/operations/agent-workflow-pattern-reliability-and-observability.md",
         "docs/reference/operations/six-mode-prompt-routing-agent-architecture.md",
-        "docs/report/work-context-and-causal-analysis/problem.md"
+        "docs/report/work-context-and-causal-analysis/problem.md",
+        "governance/governance-fitness.mjs"
       ],
       "dependencyArtifactIds": [
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
@@ -5953,6 +6027,7 @@
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-optimization-contract",
         "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
         "artifact:contract_checker:loop-architecture-package-prompt-engineering-contract",
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract",
@@ -6219,6 +6294,7 @@
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
         "artifact:contract_checker:loop-architecture-package-dynamic-loop-composition-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-optimization-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
         "artifact:knowledge_reference:knowledge-sources-distributed-agent-collaboration-and-consensus",
         "artifact:loop:agent-loop-operation-workflow-pattern-execution",
@@ -6283,6 +6359,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-component-interoperability-rubric-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract",
         "artifact:knowledge_reference:knowledge-operations-agentic-workspace-runtime-memory",
         "artifacts/loop-architecture/core/workspace-memory-operation-governance.md",
@@ -6525,8 +6602,8 @@
       "rsiProfileRef": "artifact-rsi:hook/v1",
       "sourceRef": "artifacts/loop-architecture/hooks/composition-improvement-review.md",
       "contentRoot": "artifacts/loop-architecture/hooks/composition-improvement-review.md",
-      "entryDigest": "sha256:10ba38afec5d2ef5458168887e1338c6d791d4ea33b04497b2304fe49b33b39f",
-      "contentDigest": "sha256:3df27060f86a97d139240567e300359271242949ea7bee6c7ea38d45410d62e2",
+      "entryDigest": "sha256:a011b52594a1074db4130a19f2432506bae9d49bf8dc83af629eef33e2abfcb0",
+      "contentDigest": "sha256:ca57b34103d28cf6511ea980170e1161ae0488611e909e1dd8ad684ee24f3856",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:loop-architecture-hooks",
@@ -6534,6 +6611,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-improvement-cycle-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-decision-rubric-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-runtime-artifact-bundle-contract",
         "artifact:contract_checker:loop-architecture-package-six-mode-follow-up-loop-routing-contract",
         "artifact:knowledge_reference:knowledge-architecture-engineering-decision-rubrics-and-reuse-evaluation",
@@ -10774,6 +10852,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/agent-loop/design/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
@@ -10839,6 +10918,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-design-design-editor",
         "artifacts/agent-loop/design/README.md",
         "artifacts/agents/work-area/runtime/agents/design/skills/manifest.json",
@@ -10890,8 +10970,8 @@
       "rsiProfileRef": "artifact-rsi:loop/v1",
       "sourceRef": "artifacts/agent-loop/design/visual-parity-remediation/loop.yaml",
       "contentRoot": "artifacts/agent-loop/design/visual-parity-remediation",
-      "entryDigest": "sha256:e55bc8db90fd6ac5e8b2c7c20aedd71fe5eecceef3ddb3e40c2d290b5e8143e6",
-      "contentDigest": "sha256:ef68c91820e98ba59bafeca77d8d4e9fe5b4af6876fddd382d48026f5769ea2d",
+      "entryDigest": "sha256:5d07910e7d534d03c5ed6eb6a73734ca3a5123c1dd61c50c5785f1520bbcfbfb",
+      "contentDigest": "sha256:e3ebb4ce66ba4a0f6cdd02bc191d08810988b18bc52d0cf2c2a414c42941a4a4",
       "contentFileCount": 18,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -10905,6 +10985,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-design-design-editor",
         "artifact:loop:agent-loop-design-frontend-design-source",
         "artifacts/agent-loop/design/README.md",
@@ -10933,6 +11014,7 @@
         "e2e/resources/routing-knowledge-manifest.json"
       ],
       "dependencyArtifactIds": [
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-evidence-validation-reuse"
       ],
       "history": {
@@ -10973,6 +11055,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/agent-loop/document/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
@@ -11029,6 +11112,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
         "artifact:loop:agent-loop-design-design-editor",
         "artifact:loop:agent-loop-design-frontend-design-source",
@@ -11083,6 +11167,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-operations-work-coordination-promotion-readiness",
         "artifacts/loop-architecture/package/work-coordination-promotion-readiness-contract.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
@@ -11140,6 +11225,7 @@
       "ownerRef": "unknown",
       "ownerEvidence": "missing",
       "consumerRefs": [
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-operations-agent-consensus-communication-and-coordination",
         "artifacts/agent-loop/operation/README.md",
         "docs/plan/agent-operation/multi-agent-consensus-communication-governance/phases/10-contract-knowledge-and-loop.md"
@@ -11191,6 +11277,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-operation-engineering-calibration",
         "artifact:loop:agent-loop-operation-workflow-pattern-execution",
         "artifacts/agent-loop/operation/README.md",
@@ -11255,6 +11342,7 @@
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
         "artifact:contract_checker:loop-architecture-package-engineering-calibration-readiness-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-operation-engineering-evaluation",
         "artifact:loop:agent-loop-operation-successor-activation",
         "artifacts/agent-loop/operation/README.md",
@@ -11318,6 +11406,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-architecture-engineering-work-and-reusable-artifact-evaluation",
         "artifacts/agent-loop/operation/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
@@ -11369,6 +11458,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/agent-loop/operation/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
@@ -11416,6 +11506,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-operation-engineering-evaluation",
         "artifacts/agent-loop/operation/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
@@ -11465,6 +11556,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-operations-event-driven-orchestration-supervision",
         "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
         "artifact:loop:agent-loop-operation-post-completion-reconciliation",
@@ -11521,6 +11613,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/agent-loop/operation/README.md",
         "artifacts/loop-architecture/core/github-work-item-governance.md",
         "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
@@ -11589,6 +11682,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:loop:agent-loop-operation-engineering-calibration",
         "artifact:loop:agent-loop-operation-successor-activation",
         "artifacts/agent-loop/operation/README.md",
@@ -11639,6 +11733,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
         "artifact:contract_checker:loop-architecture-package-work-execution-binding-contract",
         "artifact:dynamic_blueprint:loop-architecture-package-dynamic-agent-composition-contract-examples-dynamic-agent-blueprint-example",
@@ -11727,6 +11822,7 @@
       "ownerEvidence": "missing",
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "docs/reference/operations/loop-operation-modeling-cli.md"
       ],
       "dependencyArtifactIds": [
@@ -11774,6 +11870,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-ai-mode-aware-prompt-reasoning-assistance",
         "artifacts/agent-loop/operation/README.md",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
@@ -11822,6 +11919,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
         "artifact:dynamic_blueprint:loop-architecture-package-dynamic-loop-composition-contract-examples-dynamic-loop-blueprint-example",
         "artifact:knowledge_reference:knowledge-operations-post-completion-reconciliation",
@@ -11886,6 +11984,7 @@
       "ownerRef": "unknown",
       "ownerEvidence": "missing",
       "consumerRefs": [
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling",
         "artifact:loop:agent-loop-operation-prompt-how-context-enrichment",
         "docs/reference/operations/progressive-knowledge-research-and-graph-readiness.md"
@@ -11938,6 +12037,7 @@
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:knowledge_reference:knowledge-ai-prompt-how-context-enrichment",
         "artifact:loop:agent-loop-operation-mode-aware-prompt-assistance",
         "artifacts/agent-loop/operation/README.md",
@@ -11987,6 +12087,7 @@
       "ownerEvidence": "missing",
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract",
         "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
         "artifact:loop:agent-loop-operation-prompt-how-context-enrichment",
@@ -12022,6 +12123,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifacts/loop-architecture/registry/by-lifecycle.md",
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
         "docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/work-orders/six-mode-evidence-retention-recovery-operating-plan.md"
@@ -12070,6 +12172,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
         "artifact:knowledge_reference:knowledge-operations-post-completion-reconciliation",
         "artifact:loop:agent-loop-operation-post-completion-reconciliation",
@@ -12123,6 +12226,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-runtime-artifact-bundle-contract",
         "artifact:dynamic_blueprint:loop-architecture-package-dynamic-loop-composition-contract-examples-dynamic-loop-blueprint-example",
         "artifact:hook:loop-architecture-hooks-shared-worktree-preflight",
@@ -12186,6 +12290,7 @@
       "ownerEvidence": "missing",
       "consumerRefs": [
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-six-mode-follow-up-loop-routing-contract",
         "artifact:contract_checker:loop-architecture-package-six-mode-hitl-feedback-contract",
         "artifact:contract_checker:loop-architecture-package-six-mode-offline-evaluation-contract",
@@ -12248,6 +12353,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-successor-activation-contract",
         "artifact:loop:agent-loop-operation-engineering-calibration",
         "artifacts/agent-loop/operation/README.md",
@@ -12302,8 +12408,8 @@
       "rsiProfileRef": "artifact-rsi:loop/v1",
       "sourceRef": "artifacts/agent-loop/operation/workflow-pattern-execution/loop.yaml",
       "contentRoot": "artifacts/agent-loop/operation/workflow-pattern-execution",
-      "entryDigest": "sha256:6febaad803c88fbff3ba1ffd41f47672e9643ad6fac403a3a9bd53f82604ba1c",
-      "contentDigest": "sha256:2d9f3a787bce35b18304a5e2a3968a0fa8c4839f36e3754d3869053f6aa6b4d0",
+      "entryDigest": "sha256:71ee420a823ac2e63dd16de0385ee644d0d730abbf8a12894dd4088ce4c77b89",
+      "contentDigest": "sha256:ef47b1c257a215368dab601ff595ed7f5c20ba13b7240406092e105448d526b1",
       "contentFileCount": 29,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -12313,6 +12419,7 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract",
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
         "artifact:loop:agent-loop-operation-agent-coordination-policy",
@@ -12333,6 +12440,7 @@
         "artifact:agent_profile:agents-engineering-agents-quality-reviewer",
         "artifact:contract_checker:loop-architecture-package-dynamic-loop-composition-contract",
         "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
+        "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
         "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
         "artifact:contract_checker:loop-architecture-package-prompt-engineering-contract",
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
@@ -16342,6 +16450,186 @@
       "relation": "literal_reference"
     },
     {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:agent_profile:agents-successor-governance-agents-self-pilot-analysis-settlement-curator",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:agent_profile:agents-successor-governance-agents-self-pilot-session-facilitator",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-engineering-decision-rubric-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-workspace-memory-operation-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:hook:loop-architecture-hooks-composition-improvement-review",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-design-design-editor",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-design-frontend-design-source",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-design-visual-parity-remediation",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-document-plan-execution-readiness",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-evidence-validation-reuse",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-active-work-change-impact",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-agent-coordination-policy",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-agent-review",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-engineering-calibration",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-engineering-evaluation",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-engineering-gate",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-engineering-optimization",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-execution-supervision",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-github-issue-planning",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-human-decision",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-loop-operation-model-inspection",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-mode-aware-prompt-assistance",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-post-completion-reconciliation",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-progressive-knowledge-research",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-prompt-how-context-enrichment",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-runtime-context-discovery",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-session-handoff-resume",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-session-slice-delivery",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-shared-worktree-coordination",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-six-mode-hitl-feedback",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-successor-activation",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "toArtifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
+      "relation": "literal_reference"
+    },
+    {
       "fromArtifactId": "artifact:contract_checker:loop-architecture-package-mode-reasoning-assistance-contract",
       "toArtifactId": "artifact:contract_checker:loop-architecture-package-ai-execution-mode-composition-contract",
       "relation": "literal_reference"
@@ -18183,6 +18471,11 @@
     },
     {
       "fromArtifactId": "artifact:loop:agent-loop-design-visual-parity-remediation",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:loop:agent-loop-design-visual-parity-remediation",
       "toArtifactId": "artifact:loop:agent-loop-evidence-validation-reuse",
       "relation": "literal_reference"
     },
@@ -19143,6 +19436,11 @@
     },
     {
       "fromArtifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
+      "toArtifactId": "artifact:contract_checker:loop-architecture-package-loop-scope-hierarchy-contract",
+      "relation": "literal_reference"
+    },
+    {
+      "fromArtifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
       "toArtifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
       "relation": "literal_reference"
     },
@@ -19388,8 +19686,8 @@
     {
       "componentClass": "contract_checker",
       "rsiProfileRef": "artifact-rsi:contract-checker/v1",
-      "artifactCount": 58,
-      "responsibilityDeclaredCount": 56,
+      "artifactCount": 59,
+      "responsibilityDeclaredCount": 57,
       "ownerDeclaredCount": 0
     },
     {
@@ -19430,5 +19728,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:c50a57d6c9985a6669402b51841da59211d4feac93a15d77f9bdd8869d855765"
+  "snapshotDigest": "sha256:4dac58580b097456df1a5ff8756cb6b404468e3539a258433966b24896c13f2d"
 }

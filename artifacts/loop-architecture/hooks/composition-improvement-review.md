@@ -12,6 +12,9 @@ it does not grant follow-up execution, acceptance, promotion, or authority.
 - exact objective, plan/phase revision, and bundle digest;
 - selected reusable workflow, loop, agent, architecture, skill, hook, contract,
   checker, knowledge, and blueprint refs/digests;
+- selected framework, team, and personal-safe scope binding refs/digests plus
+  specialized tool capability, tool adapter, MCP binding, context projection,
+  and memory policy refs/digests;
 - dynamic loop and agent blueprint refs/digests;
 - materialized outputs, validation, stop/retry/recovery, and settlement refs;
 - current reusable-component and authority catalogs;
@@ -42,7 +45,10 @@ it does not grant follow-up execution, acceptance, promotion, or authority.
    proposing a new component.
 4. Classify each stable unit as a workflow, loop, agent profile, agent
    architecture, bounded skill, hook, contract/checker, knowledge/reference, or
-   dynamic blueprint. Do not promote an entire transcript or task history.
+   dynamic blueprint. Specialize tool capability, tool adapter, MCP binding,
+   context projection, and memory policy through the Loop Scope Hierarchy
+   Contract without changing the base rubric responsibility. Do not promote an
+   entire transcript or task history.
 5. Select one disposition per candidate: `reuse_as_is`, `compose_existing`,
    `improve_existing`, `report_only_candidate`, `retain_task_specific`,
    `retire_or_supersede_candidate`, `no_candidate`, or `require_context`.
@@ -85,6 +91,8 @@ it does not grant follow-up execution, acceptance, promotion, or authority.
 - component responsibility class, inventory coverage, and alternatives;
 - separate dispositions for workflow, loop, agent profile, agent architecture,
   skill, hook, contract/checker, knowledge/reference, and dynamic blueprint;
+- scope kind, parent, owner, narrowing, ceilings, specialized tool/MCP/context/
+  memory component refs, and sanitized upward-feedback eligibility;
 - existing target refs for reuse, composition, improvement, retirement, or
   supersession;
 - nullable `artifactOperationCandidate` ref/digest with exact operation,

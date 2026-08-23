@@ -27,7 +27,7 @@
     },
     "operationalMetricCatalog": {
       "ref": "artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json",
-      "digest": "sha256:f074f890790d4dfd245bb719f6e4c9ff8cde78b633eef9952846d67e2ef85846"
+      "digest": "sha256:802082c47872afea3433761020ff9ae34bcd4ad673b459f275f27852f569464c"
     }
   },
   "roleBindings": {

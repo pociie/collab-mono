@@ -66,6 +66,16 @@ comparison report-only until separate runtime, ownership, effect, and
 acceptance authorities are satisfied. Registry fallback remains
 pre-activation only and is never treated as runtime transition evidence.
 
+## Loop Scope Hierarchy Boundary
+
+Use [Loop Scope Hierarchy Governance](./core/loop-scope-hierarchy-governance.md)
+to classify a reusable loop as framework, team, or personal scope after the
+six-mode route is resolved. Its
+[scope contract](./package/loop-scope-hierarchy-contract/README.md) binds the
+parent scope, owner, authority ceiling, reusable components, context and memory
+boundaries, and runtime evidence. Scope classification is report-only: it does
+not grant execution, ownership, acceptance, or promotion authority.
+
 ## Start With One Intent
 
 Use the [generated operating router](./registry/start-here.md) to select one

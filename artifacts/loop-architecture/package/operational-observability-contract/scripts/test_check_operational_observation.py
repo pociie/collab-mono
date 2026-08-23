@@ -45,6 +45,18 @@ class OperationalObservationTest(unittest.TestCase):
         messages = self.messages(packet)
         self.assertTrue(any("high-cardinality" in message for message in messages))
 
+    def test_unknown_closed_scope_value_is_rejected(self):
+        packet = self.packet()
+        packet["observations"][0]["metricId"] = "inventory.loop_scope.binding_coverage_ratio"
+        packet["observations"][0]["family"] = "quality"
+        packet["observations"][0]["unit"] = "ratio"
+        packet["observations"][0]["aggregationOperator"] = "latest"
+        packet["observations"][0]["dimensions"] = {"loop_scope": "individual"}
+        packet["observations"][0]["value"] = 1
+        packet["observations"][0]["numerator"] = 1
+        packet["observations"][0]["denominator"] = 1
+        self.assertTrue(any("uncataloged dimension value" in message for message in self.messages(packet)))
+
     def test_unavailable_observation_must_be_null(self):
         packet = self.packet()
         packet["observations"][0]["quality"] = "unavailable"

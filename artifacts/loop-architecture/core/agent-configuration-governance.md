@@ -24,6 +24,22 @@ Resolve a composition in that order. Each later layer may select, specialize,
 or narrow an earlier contract. It must not silently widen decision, write,
 delegation, commit, tool, or integration authority.
 
+## Loop Scope Crosswalk
+
+Reusable loop scope and configuration layer are related but not identical:
+
+- framework scope selects `framework_default`;
+- team scope selects a `project_profile` and may add bounded `loop_local`
+  specialization;
+- personal scope selects an identity-free source template and applies live
+  `user_runtime_selection` only under `.collab/memory/configuration/`; and
+- `runtime_assignment` remains one execution identity, not a reusable scope.
+
+Use [Loop Scope Hierarchy Governance](loop-scope-hierarchy-governance.md) and
+its machine-readable contract before composing a scoped loop. A child scope
+may narrow an earlier configuration but cannot widen authority, tool effects,
+budget, privacy, or retention.
+
 ## Responsibility Classes
 
 Use the framework catalog in

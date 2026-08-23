@@ -1075,6 +1075,39 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-070',
+    label: 'loop scope hierarchy contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/test_check_loop_scope_hierarchy.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-071',
+    label: 'loop scope hierarchy report-only registry',
+    mode: 'report-only',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/check_loop_scope_hierarchy.py',
+      '--json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-072',
+    label: 'loop scope reuse observation example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py',
+      '--input',
+      'artifacts/loop-architecture/package/operational-observability-contract/examples/loop-scope-reuse-observation.example.json',
+      '--format',
+      'markdown',
+      '--strict',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

@@ -1,0 +1,84 @@
+{
+  "kind": "loop-scope-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "kind": "registered_loop",
+    "ref": "artifacts/agent-loop/design/visual-parity-remediation/loop.yaml"
+  },
+  "scope": {
+    "kind": "team",
+    "ref": "team:product-experience",
+    "parentKind": "framework",
+    "parentRef": "framework:loop-architecture"
+  },
+  "owner": {
+    "ownerRef": "docs/human-resources/teams/product-experience.md",
+    "stewardshipClass": "durable_team"
+  },
+  "inheritance": {
+    "policyRefs": [
+      "artifacts/loop-architecture/core/loop-governance.md",
+      "artifacts/loop-architecture/core/agent-configuration-governance.md"
+    ],
+    "allowedNarrowing": ["agent_bindings", "tool_allowlist", "validation_profile", "retry_budget"],
+    "prohibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"]
+  },
+  "ceilings": {
+    "authorityRef": "artifacts/agents/agent-authority-map.json",
+    "budgetRef": "artifacts/loop-architecture/package/model-execution-cost-policy-contract.md",
+    "privacyClass": "project_internal",
+    "retentionRef": "artifacts/loop-architecture/core/runtime-artifact-governance.md"
+  },
+  "hierarchy": {
+    "parentLoopRefs": ["artifacts/agent-loop/evidence-validation-reuse/loop.yaml"],
+    "composedLoopRefs": ["artifacts/agent-loop/operation/workflow-pattern-execution/loop.yaml"],
+    "escalationTargetRef": "docs/human-resources/teams/product-experience.md"
+  },
+  "feedback": {
+    "upstreamSignalKinds": ["reuse_evidence", "visual_validation_failure", "coordination_cost"],
+    "downstreamPolicyKinds": ["team_quality_gate", "tool_allowlist", "migration"],
+    "aggregationPolicy": "sanitized_aggregate_only",
+    "rawPersonalDataAllowed": false
+  },
+  "runtime": {
+    "selectionLayer": "project_profile",
+    "stateLocation": ".collab/memory",
+    "artifactLocation": ".collab/artifacts",
+    "runtimeInstanceReusable": false
+  },
+  "componentBindings": [
+    {
+      "kind": "loop",
+      "refs": ["artifacts/agent-loop/evidence-validation-reuse/loop.yaml"],
+      "reuseDisposition": "compose_existing"
+    },
+    {
+      "kind": "agent_profile",
+      "refs": [
+        "artifacts/agent-loop/design/visual-parity-remediation/agents/coordinator.yaml",
+        "artifacts/agent-loop/design/visual-parity-remediation/agents/remediation-worker.yaml"
+      ],
+      "reuseDisposition": "reuse_as_is"
+    },
+    {
+      "kind": "skill",
+      "refs": ["artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"],
+      "reuseDisposition": "reuse_as_is"
+    },
+    {
+      "kind": "context_projection",
+      "refs": ["artifacts/loop-architecture/package/knowledge-context-contract/README.md"],
+      "reuseDisposition": "compose_existing"
+    }
+  ],
+  "evidence": {
+    "classificationRefs": [
+      "artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md",
+      "docs/human-resources/teams/product-experience.md"
+    ],
+    "validationRefs": ["artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"],
+    "unresolvedFacts": []
+  }
+}

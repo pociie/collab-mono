@@ -59,6 +59,10 @@ Each loop package should provide:
 Each `artifacts/agent-loop/` package must additionally provide:
 
 - `loop.yaml` with an authority-bounded `agentComposition`;
+- a `scopeBindingRef` when its framework, team, or personal owner and parent
+  have been accepted through the report-only
+  [Loop Scope Hierarchy Contract](loop-scope-hierarchy-contract/README.md), or
+  an explicit unresolved entry in that contract's registry;
 - references to the framework responsibility catalog and project authority
   map;
 - explicit coordinator mode, output, delegation, validator, commit boundary,
@@ -84,6 +88,11 @@ Reusable project agent capability assets use the dedicated
 [source-managed capability package](agent-capability-package/README.md) shape.
 Do not place personal user state, provider authentication observations, or
 generated agent bundles inside a loop package.
+
+A personal loop package contains only an identity-free reusable template. Its
+actual user selection, narrowed preferences, and current state belong under
+`.collab/memory/configuration/**` and `.collab/memory/**`. A runtime instance is
+never registered as a reusable personal loop.
 
 ## Guaranteed And Discovered References
 

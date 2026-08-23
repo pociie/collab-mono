@@ -11756,9 +11756,9 @@
       },
       "candidate": {
         "defaultFiles": 1,
-        "sourceBytes": 6507,
+        "sourceBytes": 7036,
         "generatedRoutePayloadBytes": 137049,
-        "deterministicTokenEstimate": 1627,
+        "deterministicTokenEstimate": 1759,
         "representativeHops": 2
       },
       "shiftedCost": "Readers add one generated-view hop for facet comparison; maintainers regenerate one digest-bound catalog and its projections.",
@@ -11786,6 +11786,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:f2ed6fa411cc6efa8ce07bf3bf6a5a57979986e25bc95310f7d48c19f30cdecc"
+    "digest": "sha256:154b31192cda73637d8c8a09525601aa013c422df5495ea185ffbd73b0c3a187"
   }
 }

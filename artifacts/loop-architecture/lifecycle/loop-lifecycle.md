@@ -25,6 +25,8 @@ A draft should include:
 
 - package entry document;
 - purpose and boundary;
+- report-only framework, team, or personal scope binding with an exact owner
+  and parent, or a typed unresolved registry entry;
 - guaranteed local references;
 - initial governance and guardrails;
 - initial skill list.
@@ -38,6 +40,8 @@ A loop package is operating when workers use it for same-purpose work.
 During operation:
 
 - use current source evidence;
+- resolve parent-to-child scope and freeze authority, tool-effect, budget,
+  privacy, and retention ceilings before runtime selection;
 - keep task state outside the artifact package;
 - record repeated failures as improvement candidates;
 - update local skills when reusable behavior changes;
@@ -53,6 +57,10 @@ Improve a loop package when evidence shows:
 - duplicate package or plan creation;
 - missing local skill guidance;
 - unclear governance/guardrail separation.
+
+Also review scope when the durable owner, parent, component set, capability
+trust, privacy boundary, or upward aggregation policy changes. A scope change
+does not move runtime state into source or grant a lifecycle transition.
 
 Use the loop skill improvement skill when available.
 

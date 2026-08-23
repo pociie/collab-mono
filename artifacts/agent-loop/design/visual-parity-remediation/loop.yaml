@@ -1,6 +1,7 @@
 schema: harness-loop/v1
 id: visual-parity-remediation
 status: report_only
+scopeBindingRef: artifacts/loop-architecture/package/loop-scope-hierarchy-contract/examples/team-visual-parity-remediation.example.json
 
 planMatching:
   pathHints:

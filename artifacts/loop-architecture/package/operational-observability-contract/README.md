@@ -49,6 +49,7 @@ operational-observability-contract/
   vocabularies/operational-metric-catalog.json
   vocabularies/artifact-governance-metric-profile.json
   examples/orca-history-baseline.example.json
+  examples/loop-scope-reuse-observation.example.json
   examples/workflow-pattern-observation.example.json
   examples/artifact-governance-observation.example.json
   examples/runtime-parity-observation.phase-60.example.json
@@ -142,6 +143,14 @@ aggregations, required dimensions, source kinds, and intended direction. A
 context loop may define a local metric only when it maps to a common id before
 cross-loop comparison.
 
+Loop scope and reusable-component observations use the bounded dimensions
+`loop_scope`, `component_kind`, and `reuse_disposition`. Their closed values
+come from the Loop Scope Hierarchy Contract. Measure scope-binding and
+reference coverage, reuse consideration and composition, representative
+contexts, accepted task outcomes, first-pass validation, rework, recovery,
+handoff acceptance, tool selection/read-back, and MCP capability drift as
+separate signals. None is a person, agent, provider, or productivity score.
+
 Counts provide inventory or denominator context. They are not performance
 scores. Ratios state their numerator and denominator. Durations state whether
 they represent wall, queue, worker, or terminal-state time through a bounded
@@ -174,6 +183,11 @@ cost, and settlement measures. Entry and exit thresholds, persistence windows,
 and non-inferiority margins are owner-selected and revision-bound; the catalog
 does not provide universal trigger values.
 
+Interpret dynamic-gap, reuse, latency, or cost improvements only while
+accepted-outcome, quality, safety, and recovery guard metrics hold. A metric
+never changes scope, promotes a component, widens authority, or mutates a
+runtime.
+
 ## Signal And Decision Separation
 
 A signal combines one or more observations and records a baseline,
@@ -193,6 +207,10 @@ python3 artifacts/loop-architecture/package/operational-observability-contract/s
   --input <snapshot.json> --format markdown --strict
 
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
+
+python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py \
+  --input artifacts/loop-architecture/package/operational-observability-contract/examples/loop-scope-reuse-observation.example.json \
+  --format markdown --strict
 
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/check_workflow_pattern_observation.py \
   --input <workflow-pattern-observation.json> --format markdown --strict
