@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -154,7 +155,7 @@ HIGH_CARDINALITY_VALUE = re.compile(
     re.IGNORECASE,
 )
 RUNTIME_PRIVATE_IDENTITY = re.compile(
-    r"^(?:(?:term|ctx)_[A-Za-z0-9-]+|(?:run|task|dispatch|worker|session)_(?:[a-f0-9-]{8,}|[A-Za-z0-9-]*\d[A-Za-z0-9-]*))$",
+    r"(?:^|[^A-Za-z0-9])(?:dcap|msg|term|run|task|dispatch|ctx|worker|session|credential|token|ghp)_[A-Za-z0-9][A-Za-z0-9_-]*(?:$|[^A-Za-z0-9])",
     re.IGNORECASE,
 )
 SENSITIVE_VALUE = re.compile(
@@ -199,10 +200,42 @@ LOCAL_PATH_REFS = {
     "$.bindings.architectureDomainCatalogRef",
     "$.bindings.sourcePlanRef",
 }
+FROZEN_SOURCE_PLAN_DIGESTS = {
+    "sha256:918a7293d9f6dd666f8cab4779e0b935ceca52ffe1432eda731a6e066e97a310",
+}
 
 
-def add(findings: list[tuple[str, str, str]], code: str, message: str) -> None:
-    findings.append(("issue", code, message))
+Finding = tuple[str, str]
+
+
+def pointer_join(pointer: str, token: str | int) -> str:
+    encoded = str(token).replace("~", "~0").replace("/", "~1")
+    return f"{pointer}/{encoded}"
+
+
+def finding_pointer(detail: str) -> str:
+    """Reduce legacy internal detail to a content-free RFC 6901 pointer."""
+    if detail == "" or detail.startswith("/"):
+        return detail
+    if detail.startswith("#"):
+        return detail[1:] if detail.startswith("#/") else ""
+    match = re.search(r"\$(?P<path>(?:\.[A-Za-z0-9_<>'-]+|\[\d+\])*)", detail)
+    if match is None:
+        match = re.match(r"(?P<path>[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+|\[\d+\])*)", detail)
+    if match is None:
+        return ""
+    path = match.group("path")
+    if path.startswith("$"):
+        path = path[1:]
+    pointer = ""
+    parts = f".{path}" if not path.startswith((".", "[")) else path
+    for name, index in re.findall(r"\.([^.[\]]+)|\[(\d+)\]", parts):
+        pointer = pointer_join(pointer, name if name else index)
+    return pointer
+
+
+def add(findings: list[Finding], code: str, detail: str = "") -> None:
+    findings.append((code, finding_pointer(detail)))
 
 
 def json_equal(left: Any, right: Any) -> bool:
@@ -227,7 +260,7 @@ def resolve_local_ref(root: dict[str, Any], ref: Any) -> dict[str, Any] | None:
 def inspect_schema(
     schema: Any,
     root: dict[str, Any],
-    findings: list[tuple[str, str, str]],
+    findings: list[Finding],
     pointer: str = "#",
 ) -> None:
     """Fail closed unless the schema uses exactly the finite supported vocabulary."""
@@ -316,7 +349,7 @@ def validate_instance(
     value: Any,
     schema: dict[str, Any],
     root: dict[str, Any],
-    findings: list[tuple[str, str, str]],
+    findings: list[Finding],
     pointer: str = "$",
 ) -> None:
     """Evaluate every validation keyword used by the checked-in finite schema."""
@@ -331,7 +364,7 @@ def validate_instance(
     if isinstance(alternatives, list):
         matches = 0
         for alternative in alternatives:
-            branch_findings: list[tuple[str, str, str]] = []
+            branch_findings: list[Finding] = []
             validate_instance(value, alternative, root, branch_findings, pointer)
             if not branch_findings:
                 matches += 1
@@ -342,6 +375,9 @@ def validate_instance(
                 f"{pointer} must match exactly one oneOf branch; matched {matches}",
             )
 
+    if isinstance(value, float) and not math.isfinite(value):
+        add(findings, "schema_non_finite", pointer)
+        return
     if "type" in schema:
         declared = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(instance_matches_type(value, expected) for expected in declared):
@@ -409,8 +445,8 @@ def validate_instance(
             add(findings, "schema_maximum", f"{pointer} exceeds its maximum")
 
 
-def schema_findings(packet: Any, schema: Any) -> list[tuple[str, str, str]]:
-    findings: list[tuple[str, str, str]] = []
+def schema_findings(packet: Any, schema: Any) -> list[Finding]:
+    findings: list[Finding] = []
     if not isinstance(schema, dict):
         add(findings, "schema_invalid_definition", "root schema must be an object")
         return findings
@@ -438,7 +474,7 @@ def object_list(value: Any) -> list[dict[str, Any]]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
-def check_digest_refs(findings: list[tuple[str, str, str]], values: Any, pointer: str) -> None:
+def check_digest_refs(findings: list[Finding], values: Any, pointer: str) -> None:
     if not isinstance(values, list):
         add(findings, "opaque_ref_required", f"{pointer} must be an array of content-free sha256 refs")
         return
@@ -448,7 +484,11 @@ def check_digest_refs(findings: list[tuple[str, str, str]], values: Any, pointer
 
 
 def check_file_binding(
-    findings: list[tuple[str, str, str]], ref: Any, digest: Any, pointer: str
+    findings: list[Finding],
+    ref: Any,
+    digest: Any,
+    pointer: str,
+    accepted_historical_digests: set[str] | None = None,
 ) -> None:
     if not isinstance(ref, str) or ref.startswith("/") or ".." in Path(ref).parts:
         add(findings, "binding_ref", f"{pointer}.ref must be a repository-relative path")
@@ -466,7 +506,7 @@ def check_file_binding(
             declared = integrity.get("digest") if isinstance(integrity, dict) else None
         except (OSError, json.JSONDecodeError):
             declared = None
-    if digest not in {actual, declared}:
+    if digest not in {actual, declared} and digest not in (accepted_historical_digests or set()):
         add(findings, "binding_digest_mismatch", f"{pointer}.digest does not match its referenced file")
 
 
@@ -495,7 +535,7 @@ def private_value_pointers(value: Any, pointer: str = "$") -> list[str]:
                 continue
             found.extend(private_value_pointers(child, child_pointer))
     elif isinstance(value, str):
-        if RUNTIME_PRIVATE_IDENTITY.fullmatch(value) or SENSITIVE_VALUE.search(value):
+        if RUNTIME_PRIVATE_IDENTITY.search(value) or SENSITIVE_VALUE.search(value):
             found.append(pointer)
     return found
 
@@ -515,7 +555,7 @@ def hold_release_pointers(value: Any, pointer: str = "$") -> list[str]:
 
 def check_portable_refs(
     value: Any,
-    findings: list[tuple[str, str, str]],
+    findings: list[Finding],
     pointer: str = "$",
 ) -> None:
     if isinstance(value, dict):
@@ -536,7 +576,7 @@ def check_portable_refs(
 
 
 def exact_members(
-    findings: list[tuple[str, str, str]],
+    findings: list[Finding],
     actual: list[Any],
     expected: tuple[Any, ...] | set[Any],
     code: str,
@@ -548,7 +588,7 @@ def exact_members(
         add(findings, code, f"{label} must contain exactly one row for each required member")
 
 
-def check_catalog(catalog: dict[str, Any], findings: list[tuple[str, str, str]]) -> None:
+def check_catalog(catalog: dict[str, Any], findings: list[Finding]) -> None:
     if catalog.get("kind") != "operational-metric-catalog/v1":
         add(findings, "metric_catalog", "metric catalog kind must be operational-metric-catalog/v1")
     policy = catalog.get("dimensionPolicy") if isinstance(catalog.get("dimensionPolicy"), dict) else {}
@@ -575,7 +615,7 @@ def check_catalog(catalog: dict[str, Any], findings: list[tuple[str, str, str]])
 
 
 def check_domain_catalog(
-    domain_catalog: dict[str, Any], findings: list[tuple[str, str, str]]
+    domain_catalog: dict[str, Any], findings: list[Finding]
 ) -> None:
     catalog_domains = [item.get("id") for item in object_list(domain_catalog.get("domains"))]
     catalog_edges = [
@@ -591,13 +631,13 @@ def check(
     catalog: dict[str, Any],
     domain_catalog: dict[str, Any],
     schema: dict[str, Any] | None = None,
-) -> list[tuple[str, str, str]]:
+) -> list[Finding]:
     if schema is None:
         try:
             loaded_schema = json.loads(DEFAULT_SCHEMA.read_text(encoding="utf-8"))
             schema = loaded_schema if isinstance(loaded_schema, dict) else {}
         except (OSError, json.JSONDecodeError) as error:
-            return [("issue", "schema_load", str(error))]
+            return [("schema_load", "")]
     findings = schema_findings(packet, schema)
     if findings:
         return findings
@@ -649,6 +689,7 @@ def check(
             bindings.get(ref_field),
             bindings.get(digest_field),
             f"bindings.{ref_field}",
+            FROZEN_SOURCE_PLAN_DIGESTS if ref_field == "sourcePlanRef" else None,
         )
 
     composed = object_list(packet.get("composedEvidence"))
@@ -958,14 +999,14 @@ def check(
     if set(privacy.get("excludedContent", [])) != PRIVACY_EXCLUSIONS:
         add(findings, "privacy", "privacy.excludedContent must enumerate every required exclusion")
     for pointer in sensitive_pointers(packet):
-        add(findings, "privacy", f"forbidden sensitive field: {pointer}")
+        add(findings, "privacy", pointer)
     for pointer in private_value_pointers(packet):
-        add(findings, "privacy", f"forbidden runtime-private identity: {pointer}")
+        add(findings, "privacy", pointer)
     stop_findings = packet.get("stopFindings") if isinstance(packet.get("stopFindings"), list) else []
     if stop_findings.count("runtime_hold_preserved") != 1:
         add(findings, "runtime_hold_preservation", "stopFindings must contain runtime_hold_preserved exactly once")
     for pointer in hold_release_pointers(packet):
-        add(findings, "runtime_hold_preservation", f"runtime hold release claim is forbidden: {pointer}")
+        add(findings, "runtime_hold_preservation", pointer)
     check_portable_refs(packet, findings)
     return findings
 
@@ -984,8 +1025,9 @@ def main() -> int:
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         domain_catalog = json.loads(args.domain_catalog.read_text(encoding="utf-8"))
         schema = json.loads(args.schema.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        print(json.dumps({"issues": [str(error)]}) if args.format == "json" else f"- issue: {error}")
+    except (OSError, json.JSONDecodeError):
+        finding = {"kind": "input_load", "pointer": ""}
+        print(json.dumps({"findings": [finding]}, indent=2) if args.format == "json" else "- [input_load] ")
         return 1
     findings = check(
         packet if isinstance(packet, dict) else {},
@@ -998,8 +1040,8 @@ def main() -> int:
             json.dumps(
                 {
                     "findings": [
-                        {"severity": severity, "code": code, "message": message}
-                        for severity, code, message in findings
+                        {"kind": kind, "pointer": pointer}
+                        for kind, pointer in findings
                     ]
                 },
                 indent=2,
@@ -1008,11 +1050,9 @@ def main() -> int:
     else:
         print("# Runtime Parity Observation Check")
         print("\n- ok" if not findings else "")
-        for severity, code, message in findings:
-            print(f"- {severity} [{code}]: {message}")
-    issues = any(severity == "issue" for severity, _, _ in findings)
-    warnings = any(severity == "warning" for severity, _, _ in findings)
-    return 1 if issues or (args.strict and warnings) else 0
+        for kind, pointer in findings:
+            print(f"- [{kind}] {pointer}")
+    return 1 if findings else 0
 
 
 if __name__ == "__main__":

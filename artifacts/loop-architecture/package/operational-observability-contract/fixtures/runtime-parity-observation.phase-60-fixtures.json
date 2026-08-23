@@ -83,6 +83,27 @@
       "expectedFindingCode": "schema_minimum"
     },
     {
+      "id": "numeric-nan",
+      "scenario": "non_finite_nan",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
+      "id": "numeric-positive-infinity",
+      "scenario": "non_finite_positive_infinity",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
+      "id": "numeric-negative-infinity",
+      "scenario": "non_finite_negative_infinity",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
       "id": "unsupported-schema-keyword",
       "scenario": "unsupported_schema_keyword",
       "expectedValid": false,
@@ -207,6 +228,96 @@
       "scenario": "runtime_private_identity",
       "expectedValid": false,
       "expectedFindingCode": "privacy"
+    },
+    {
+      "id": "runtime-capability-private-value",
+      "scenario": "private_value_runtime_capability",
+      "sentinel": "ordinary_dcap_revision5_runtime_capability",
+      "forbiddenFragment": "dcap_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "message-private-value",
+      "scenario": "private_value_message",
+      "sentinel": "ordinary_msg_revision5_message",
+      "forbiddenFragment": "msg_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "terminal-private-value",
+      "scenario": "private_value_terminal",
+      "sentinel": "ordinary_term_revision5_terminal",
+      "forbiddenFragment": "term_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "run-private-value",
+      "scenario": "private_value_run",
+      "sentinel": "ordinary_run_revision5_run",
+      "forbiddenFragment": "run_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "task-private-value",
+      "scenario": "private_value_task",
+      "sentinel": "ordinary_task_revision5_task",
+      "forbiddenFragment": "task_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "dispatch-private-value",
+      "scenario": "private_value_dispatch",
+      "sentinel": "ordinary_ctx_revision5_dispatch",
+      "forbiddenFragment": "ctx_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "worker-private-value",
+      "scenario": "private_value_worker",
+      "sentinel": "ordinary_worker_revision5_worker",
+      "forbiddenFragment": "worker_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "session-private-value",
+      "scenario": "private_value_session",
+      "sentinel": "ordinary_session_revision5_session",
+      "forbiddenFragment": "session_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "credential-private-value",
+      "scenario": "private_value_credential",
+      "sentinel": "ordinary_credential_revision5_credential",
+      "forbiddenFragment": "credential_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "token-private-value",
+      "scenario": "private_value_token",
+      "sentinel": "ordinary_ghp_revision5_token",
+      "forbiddenFragment": "ghp_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
     },
     {
       "id": "dropped-critical-join-claim",

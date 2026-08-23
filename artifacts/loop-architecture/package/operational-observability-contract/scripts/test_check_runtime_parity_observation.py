@@ -4,6 +4,9 @@ import copy
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -45,7 +48,12 @@ class RuntimeParityObservationTest(unittest.TestCase):
         return MODULE.check(packet, catalog or self.catalog(), self.domain_catalog(), schema or self.schema())
 
     def codes(self, packet, catalog=None, schema=None):
-        return [code for _, code, _ in self.findings(packet, catalog, schema)]
+        return [kind for kind, _ in self.findings(packet, catalog, schema)]
+
+    def assert_finding_shape(self, findings):
+        for kind, pointer in findings:
+            self.assertRegex(kind, r"^[a-z][a-z0-9_]*$")
+            self.assertRegex(pointer, r"^(?:/(?:[^~/]|~[01])*)*$")
 
     def exact_provider(self, packet):
         identity = digest("provider-event")
@@ -135,6 +143,12 @@ class RuntimeParityObservationTest(unittest.TestCase):
             packet["comparableLoad"]["candidate"]["requestCount"] = True
         elif scenario == "below_minimum":
             packet["comparableLoad"]["candidate"]["requestCount"] = 0
+        elif scenario == "non_finite_nan":
+            packet["comparableLoad"]["candidate"]["requestCount"] = float("nan")
+        elif scenario == "non_finite_positive_infinity":
+            packet["comparableLoad"]["candidate"]["requestCount"] = float("inf")
+        elif scenario == "non_finite_negative_infinity":
+            packet["comparableLoad"]["candidate"]["requestCount"] = float("-inf")
         elif scenario == "unsupported_schema_keyword":
             schema["properties"]["scope"]["description"] = "unsupported"
         elif scenario == "non_local_schema_ref":
@@ -193,6 +207,20 @@ class RuntimeParityObservationTest(unittest.TestCase):
             packet["edgeParity"][0]["adapterRevision"] = "adapters/provider.py"
         elif scenario == "runtime_private_identity":
             packet["domainParity"][0]["expectedConsumer"] = "term_123"
+        elif scenario.startswith("private_value_"):
+            private_values = {
+                "private_value_runtime_capability": "ordinary_dcap_revision5_runtime_capability",
+                "private_value_message": "ordinary_msg_revision5_message",
+                "private_value_terminal": "ordinary_term_revision5_terminal",
+                "private_value_run": "ordinary_run_revision5_run",
+                "private_value_task": "ordinary_task_revision5_task",
+                "private_value_dispatch": "ordinary_ctx_revision5_dispatch",
+                "private_value_worker": "ordinary_worker_revision5_worker",
+                "private_value_session": "ordinary_session_revision5_session",
+                "private_value_credential": "ordinary_credential_revision5_credential",
+                "private_value_token": "ordinary_ghp_revision5_token",
+            }
+            packet["domainParity"][0]["expectedConsumer"] = private_values[scenario]
         elif scenario == "dropped_critical_join":
             packet["dataQualityFailures"].append({"code": "dropped_critical_join", "evidenceRefs": [digest("drop")]})
             packet["attribution"]["efficiency"]["result"] = "available"
@@ -242,9 +270,66 @@ class RuntimeParityObservationTest(unittest.TestCase):
                     self.packet(), self.catalog(), self.schema(), case["scenario"]
                 )
                 findings = self.findings(packet, catalog, schema)
+                self.assert_finding_shape(findings)
                 self.assertEqual(case["expectedValid"], not findings)
                 if not case["expectedValid"]:
-                    self.assertIn(case["expectedFindingCode"], [code for _, code, _ in findings])
+                    expected = (case["expectedFindingCode"], case.get("expectedPointer", ""))
+                    if "expectedPointer" in case:
+                        self.assertIn(expected, findings)
+                    else:
+                        self.assertIn(case["expectedFindingCode"], [kind for kind, _ in findings])
+
+    def test_revision_5_cases_cover_direct_api_and_cli_without_content_reflection(self):
+        matrix = json.loads(FIXTURES.read_text(encoding="utf-8"))
+        cases = [
+            case
+            for case in matrix["cases"]
+            if case["scenario"].startswith(("non_finite_", "private_value_"))
+        ]
+        self.assertEqual(13, len(cases))
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                packet, catalog, schema = self.apply_scenario(
+                    self.packet(), self.catalog(), self.schema(), case["scenario"]
+                )
+                direct_findings = self.findings(packet, catalog, schema)
+                expected = (case["expectedFindingCode"], case["expectedPointer"])
+                self.assertIn(expected, direct_findings)
+                self.assert_finding_shape(direct_findings)
+                direct_output = json.dumps(
+                    [{"kind": kind, "pointer": pointer} for kind, pointer in direct_findings]
+                )
+                if "sentinel" in case:
+                    self.assertNotIn(case["sentinel"], direct_output)
+                    self.assertNotIn(case["forbiddenFragment"], direct_output)
+
+                with tempfile.TemporaryDirectory() as directory:
+                    input_path = Path(directory) / "input.json"
+                    input_path.write_text(json.dumps(packet, allow_nan=True), encoding="utf-8")
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(SCRIPT),
+                            "--input",
+                            str(input_path),
+                            "--format",
+                            "json",
+                            "--strict",
+                        ],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                self.assertEqual(1, result.returncode)
+                cli_findings = json.loads(result.stdout)["findings"]
+                self.assertIn(
+                    {"kind": case["expectedFindingCode"], "pointer": case["expectedPointer"]},
+                    cli_findings,
+                )
+                self.assertTrue(all(set(finding) == {"kind", "pointer"} for finding in cli_findings))
+                if "sentinel" in case:
+                    self.assertNotIn(case["sentinel"], result.stdout)
+                    self.assertNotIn(case["forbiddenFragment"], result.stdout)
 
     def test_schema_keyword_inventory_is_fully_supported(self):
         discovered = set()
