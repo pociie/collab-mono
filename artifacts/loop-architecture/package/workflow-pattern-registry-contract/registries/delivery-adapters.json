@@ -115,6 +115,25 @@
       ]
     },
     {
+      "adapterId": "delivery.context.independent_group_consultation.v1",
+      "kernelId": "fan_out_fan_in",
+      "parentAdapterId": "delivery.fan_out_fan_in.v2",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "aggregationRule": "independent_panel_quorum_with_dissent_retention",
+      "interruptionPolicy": "checkpoint_received_missing_and_abstaining_panelists",
+      "resumePolicy": "resume_missing_panelists_then_replay_synthesis",
+      "collaborationProtocolSchemaRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/schemas/collaboration-protocol.schema.json",
+      "canonicalProtocolExampleRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/examples/independent-group-consultation.example.json",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
       "adapterId": "delivery.context.moderated_debate.v1",
       "kernelId": "generator_validator",
       "parentAdapterId": "delivery.generator_validator.v2",
@@ -122,6 +141,65 @@
       "aggregationRule": "moderator_validates_bounded_debate",
       "interruptionPolicy": "checkpoint_round_budget_and_dissent",
       "resumePolicy": "latest_validated_claim_set_and_dissent",
+      "collaborationProtocolSchemaRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/schemas/collaboration-protocol.schema.json",
+      "canonicalProtocolExampleRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/examples/moderated-debate.example.json",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.context.iterative_group_consultation.v1",
+      "kernelId": "generator_validator",
+      "parentAdapterId": "delivery.context.moderated_debate.v1",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "aggregationRule": "moderator_runs_bounded_iterative_consultation_then_validator_decides",
+      "interruptionPolicy": "checkpoint_round_claim_rebuttal_budget_and_dissent",
+      "resumePolicy": "latest_round_digest_claim_set_and_dissent",
+      "collaborationProtocolSchemaRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/schemas/collaboration-protocol.schema.json",
+      "canonicalProtocolExampleRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/examples/iterative-group-consultation.example.json",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.context.contract_net_allocation.v1",
+      "kernelId": "supervisor",
+      "parentAdapterId": "delivery.supervisor.v2",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "aggregationRule": "bounded_announcement_bid_award_and_acknowledgement",
+      "interruptionPolicy": "freeze_announcement_bids_award_and_inflight_partition",
+      "resumePolicy": "verified_snapshot_then_resume_unsettled_negotiation",
+      "collaborationProtocolSchemaRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/schemas/task-redistribution-protocol.schema.json",
+      "canonicalProtocolExampleRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/examples/contract-net-redistribution.example.json",
+      "preservesInvariants": [
+        "authority_non_effect",
+        "validation_independence",
+        "acceptance_separation",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ]
+    },
+    {
+      "adapterId": "delivery.context.auction_consensus_allocation.v1",
+      "kernelId": "hierarchical_delegation",
+      "parentAdapterId": "delivery.hierarchical_delegation.v2",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "aggregationRule": "bounded_bundle_build_consensus_and_conflict_resolution",
+      "interruptionPolicy": "freeze_bundle_winner_round_and_inflight_partition",
+      "resumePolicy": "verified_snapshot_then_partial_replan_affected_bundles",
+      "collaborationProtocolSchemaRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/schemas/task-redistribution-protocol.schema.json",
+      "canonicalProtocolExampleRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/examples/auction-consensus-redistribution.example.json",
       "preservesInvariants": [
         "authority_non_effect",
         "validation_independence",

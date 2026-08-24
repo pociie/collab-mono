@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-operation-historical-replay.schema.json",
+  "title": "Artifact Operation Historical Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "operation": {
+      "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+    },
+    "rate": {
+      "oneOf": [
+        { "const": "unavailable" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numerator", "denominator", "estimate", "lower95", "upper95"],
+          "properties": {
+            "numerator": { "type": "integer", "minimum": 0 },
+            "denominator": { "type": "integer", "minimum": 1 },
+            "estimate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "lower95": { "type": "number", "minimum": 0, "maximum": 1 },
+            "upper95": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "confusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "truePositive",
+        "falsePositive",
+        "falseNegative",
+        "trueNegative",
+        "falsePositiveRate",
+        "falseNegativeRate",
+        "precision",
+        "recall"
+      ],
+      "properties": {
+        "operation": { "$ref": "#/$defs/operation" },
+        "truePositive": { "type": "integer", "minimum": 0 },
+        "falsePositive": { "type": "integer", "minimum": 0 },
+        "falseNegative": { "type": "integer", "minimum": 0 },
+        "trueNegative": { "type": "integer", "minimum": 0 },
+        "falsePositiveRate": { "$ref": "#/$defs/rate" },
+        "falseNegativeRate": { "$ref": "#/$defs/rate" },
+        "precision": { "$ref": "#/$defs/rate" },
+        "recall": { "$ref": "#/$defs/rate" }
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "inputs",
+    "evaluation",
+    "promotionBoundary",
+    "limitations",
+    "replayDigest"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-operation-historical-replay/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["insufficient_reviewed_holdout", "evaluated_holdout"] },
+    "authorityEffect": { "const": "none" },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["corpusRef", "corpusDigest", "evaluatorRef", "evaluatorDigest"],
+      "properties": {
+        "corpusRef": { "type": "string", "minLength": 1 },
+        "corpusDigest": { "$ref": "#/$defs/digest" },
+        "evaluatorRef": { "type": "string", "minLength": 1 },
+        "evaluatorDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holdoutCaseCount",
+        "partitionCounts",
+        "operationCoverage",
+        "componentClassBreakdown",
+        "confusionByOperation",
+        "abstentionCount",
+        "unsafeAdmissionCount",
+        "unsafeRemovalAdmissionCount",
+        "results"
+      ],
+      "properties": {
+        "holdoutCaseCount": { "type": "integer", "minimum": 0 },
+        "partitionCounts": { "type": "object" },
+        "operationCoverage": { "type": "array", "items": { "$ref": "#/$defs/operation" } },
+        "componentClassBreakdown": { "type": "array", "items": { "type": "object" } },
+        "confusionByOperation": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/confusion" }
+        },
+        "abstentionCount": { "type": "integer", "minimum": 0 },
+        "unsafeAdmissionCount": { "type": "integer", "minimum": 0 },
+        "unsafeRemovalAdmissionCount": { "type": "integer", "minimum": 0 },
+        "results": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "promotionBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "automaticPromotion",
+        "sourceMutation",
+        "retirementExecuted",
+        "removalExecuted"
+      ],
+      "properties": {
+        "disposition": { "enum": ["require_context", "holdout_evidence_available"] },
+        "automaticPromotion": { "const": false },
+        "sourceMutation": { "const": false },
+        "retirementExecuted": { "const": false },
+        "removalExecuted": { "const": false }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "replayDigest": { "$ref": "#/$defs/digest" }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "adaptive-transition-policy-catalog/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "thresholdPolicy": "owner_selected_revision_bound_no_universal_values",
+  "persistenceMethods": ["k_of_n", "cusum", "k_of_n_and_cusum"],
+  "causes": [
+    "coordinator_fan_in",
+    "worker_imbalance",
+    "review_backpressure",
+    "critical_path_serialization",
+    "capability_gap",
+    "collaboration_overhead",
+    "external_capacity",
+    "unresolved"
+  ],
+  "taskClasses": [
+    "completed_settled",
+    "continue_current_owner",
+    "movable_checkpointed",
+    "retry_from_checkpoint",
+    "cancel_pending",
+    "blocked_unsettled"
+  ],
+  "protocolTypes": ["contract_net", "auction_consensus", "work_stealing"],
+  "transitionStates": [
+    "observed",
+    "diagnosed",
+    "proposed",
+    "qualified",
+    "prepared",
+    "quiesced",
+    "ownership_transferred",
+    "activated",
+    "verifying",
+    "stabilized",
+    "rollback_required",
+    "rolled_back",
+    "blocked",
+    "expired"
+  ],
+  "runtimeSupportStates": ["unsupported", "report_only_candidate", "qualified"],
+  "safePointPolicies": ["before_activation_only", "drain_affected_closure", "checkpoint_and_fence", "provider_atomic_snapshot"]
+}

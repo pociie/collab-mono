@@ -1,0 +1,231 @@
+{
+  "kind": "artifact-improvement-rubric-catalog/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "criterionKinds": ["mandatory", "qualifying", "comparative", "observational"],
+  "anchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "commonCriteria": [
+    {
+      "id": "ARI-M001",
+      "kind": "mandatory",
+      "name": "exact_revision_and_provenance",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M002",
+      "kind": "mandatory",
+      "name": "stable_responsibility_boundary",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M003",
+      "kind": "mandatory",
+      "name": "consumer_and_dependency_closure",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M004",
+      "kind": "mandatory",
+      "name": "authority_and_role_separation",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M005",
+      "kind": "mandatory",
+      "name": "privacy_security_and_license_boundary",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M006",
+      "kind": "mandatory",
+      "name": "validation_failure_and_recovery",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M007",
+      "kind": "mandatory",
+      "name": "migration_and_rollback",
+      "minimumAnchor": "supported"
+    },
+    {
+      "id": "ARI-M008",
+      "kind": "mandatory",
+      "name": "frozen_non_self_referential_evaluation",
+      "minimumAnchor": "independently_verified"
+    }
+  ],
+  "operations": {
+    "create": {
+      "minimumTargets": 0,
+      "maximumTargets": 0,
+      "minimumProposed": 1,
+      "maximumProposed": 1,
+      "requiredDiscoveryDisposition": "exhausted_existing_reuse",
+      "criteria": [
+        {
+          "id": "ARI-C001",
+          "kind": "qualifying",
+          "name": "uncovered_stable_responsibility",
+          "minimumAnchor": "supported"
+        },
+        {
+          "id": "ARI-C002",
+          "kind": "qualifying",
+          "name": "prospective_consumer_owner_and_support",
+          "minimumAnchor": "supported"
+        }
+      ]
+    },
+    "improve": {
+      "minimumTargets": 1,
+      "maximumTargets": 1,
+      "minimumProposed": 1,
+      "maximumProposed": 1,
+      "requiredDiscoveryDisposition": "existing_target_selected",
+      "criteria": [
+        {
+          "id": "ARI-I001",
+          "kind": "qualifying",
+          "name": "same_identity_baseline_and_treatment",
+          "minimumAnchor": "supported"
+        },
+        {
+          "id": "ARI-I002",
+          "kind": "qualifying",
+          "name": "compatibility_regression_and_guardrail",
+          "minimumAnchor": "supported"
+        }
+      ]
+    },
+    "split": {
+      "minimumTargets": 1,
+      "maximumTargets": 1,
+      "minimumProposed": 2,
+      "maximumProposed": 32,
+      "requiredDiscoveryDisposition": "existing_target_selected",
+      "criteria": [
+        {
+          "id": "ARI-S001",
+          "kind": "qualifying",
+          "name": "lossless_responsibility_partition",
+          "minimumAnchor": "independently_verified"
+        },
+        {
+          "id": "ARI-S002",
+          "kind": "qualifying",
+          "name": "complete_consumer_dependency_migration",
+          "minimumAnchor": "independently_verified"
+        }
+      ]
+    },
+    "merge": {
+      "minimumTargets": 2,
+      "maximumTargets": 32,
+      "minimumProposed": 1,
+      "maximumProposed": 1,
+      "requiredDiscoveryDisposition": "existing_targets_selected",
+      "criteria": [
+        {
+          "id": "ARI-G001",
+          "kind": "qualifying",
+          "name": "semantic_overlap_and_union_coverage",
+          "minimumAnchor": "independently_verified"
+        },
+        {
+          "id": "ARI-G002",
+          "kind": "qualifying",
+          "name": "conflict_alias_and_consumer_migration",
+          "minimumAnchor": "independently_verified"
+        }
+      ]
+    },
+    "retire": {
+      "minimumTargets": 1,
+      "maximumTargets": 32,
+      "minimumProposed": 0,
+      "maximumProposed": 0,
+      "requiredDiscoveryDisposition": "existing_target_selected",
+      "criteria": [
+        {
+          "id": "ARI-R001",
+          "kind": "qualifying",
+          "name": "new_selection_stopped_and_existing_consumers_watched",
+          "minimumAnchor": "supported"
+        },
+        {
+          "id": "ARI-R002",
+          "kind": "qualifying",
+          "name": "successor_deprecation_and_recovery",
+          "minimumAnchor": "supported"
+        }
+      ]
+    },
+    "remove": {
+      "minimumTargets": 1,
+      "maximumTargets": 32,
+      "minimumProposed": 0,
+      "maximumProposed": 0,
+      "requiredDiscoveryDisposition": "retired_target_selected",
+      "criteria": [
+        {
+          "id": "ARI-D001",
+          "kind": "qualifying",
+          "name": "zero_active_consumers_and_settled_resources",
+          "minimumAnchor": "independently_verified"
+        },
+        {
+          "id": "ARI-D002",
+          "kind": "qualifying",
+          "name": "retention_tombstone_and_recovery",
+          "minimumAnchor": "independently_verified"
+        }
+      ]
+    },
+    "retain": {
+      "minimumTargets": 1,
+      "maximumTargets": 32,
+      "minimumProposed": 0,
+      "maximumProposed": 0,
+      "requiredDiscoveryDisposition": "existing_target_selected",
+      "criteria": [
+        {
+          "id": "ARI-T001",
+          "kind": "qualifying",
+          "name": "no_change_rationale_and_reassessment_trigger",
+          "minimumAnchor": "supported"
+        }
+      ]
+    }
+  },
+  "comparativeCriteria": [
+    "reuse_coverage",
+    "responsibility_cohesion",
+    "dependency_coupling",
+    "change_amplification",
+    "consumer_breakage",
+    "discovery_latency",
+    "execution_context_size",
+    "maintenance_cost_per_accepted_use",
+    "migration_cost",
+    "recovery_cost",
+    "operator_load"
+  ],
+  "observationalCriteria": [
+    "candidate_count",
+    "recommendation_count",
+    "rejection_reason",
+    "lineage_depth",
+    "rollback_count",
+    "regression_escape_count",
+    "stale_consumer_count"
+  ],
+  "prohibitedAggregateFields": ["score", "weight", "rating", "average", "total"]
+}

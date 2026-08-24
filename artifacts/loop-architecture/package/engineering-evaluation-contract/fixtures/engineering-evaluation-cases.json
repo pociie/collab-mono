@@ -1,0 +1,24 @@
+{
+  "kind": "engineering-evaluation-test-cases/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "cases": [
+    { "caseId": "valid_work_bundle", "expected": "valid" },
+    { "caseId": "valid_reusable_artifact_bundle", "expected": "valid" },
+    { "caseId": "unknown_field", "expectedFinding": "plan_schema" },
+    { "caseId": "aggregate_score_spoof", "expectedFinding": "aggregate_score_prohibited" },
+    { "caseId": "stale_subject_digest", "expectedFinding": "subject_digest_mismatch" },
+    { "caseId": "method_claim_mismatch", "expectedFinding": "method_claim_incompatible" },
+    { "caseId": "missing_method_control", "expectedFinding": "required_control_missing" },
+    { "caseId": "active_criterion_omission", "expectedFinding": "criterion_coverage" },
+    { "caseId": "mandatory_failure_blocks", "expectedDisposition": "blocked" },
+    { "caseId": "negative_transfer_blocks", "expectedDisposition": "blocked" },
+    { "caseId": "role_collapse", "expectedFinding": "role_separation" },
+    { "caseId": "observed_zero_denominator", "expectedFinding": "metric_zero_denominator" },
+    { "caseId": "decision_spoof", "expectedFinding": "decision_mismatch" },
+    { "caseId": "calibration_arithmetic_spoof", "expectedFinding": "calibration_metric_mismatch" },
+    { "caseId": "calibration_role_collapse", "expectedFinding": "calibration_role_separation" },
+    { "caseId": "canonical_integrity_spoof", "expectedFinding": "integrity_digest_mismatch" }
+  ]
+}

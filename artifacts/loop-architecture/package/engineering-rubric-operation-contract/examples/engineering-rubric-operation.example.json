@@ -1,0 +1,547 @@
+{
+  "kind": "engineering-rubric-operation/v1",
+  "schemaVersion": 1,
+  "operationId": "rubric-operation:loop-follow-up-example",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "decisionContext": {
+    "workPurpose": "follow_up_selection",
+    "objectiveRef": "objective:bounded-rubric-operation",
+    "subjectRef": "subject:synthetic-loop-candidate",
+    "subjectRevision": "v1",
+    "subjectDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "ownerRef": "owner:engineering-decision",
+    "materiality": "high",
+    "uncertainty": "medium",
+    "repeatedDecision": true,
+    "crossContextReuse": true,
+    "independentReviewNeeded": true,
+    "semanticJudgment": true,
+    "multipleQualityDimensions": true,
+    "preferenceSensitive": true,
+    "exactInvariantAvailable": false,
+    "lifecycleControlRequired": true,
+    "exactAlgorithmAvailable": false,
+    "measurableObjective": true
+  },
+  "applicability": {
+    "algorithmRef": "algorithm:engineering-rubric-applicability/v1",
+    "decision": "required",
+    "activatedSignals": [
+      "semantic_judgment",
+      "multiple_quality_dimensions",
+      "preference_sensitive",
+      "material_uncertainty",
+      "repeated_decision",
+      "cross_context_reuse",
+      "independent_review_needed"
+    ],
+    "controlMechanism": "deterministic_state_machine",
+    "selectionMechanism": "rubric_with_robust_preference",
+    "reasonCodes": ["reason:semantic-multidimensional-preference"]
+  },
+  "rubricBindings": {
+    "policyRef": "artifacts/loop-architecture/package/engineering-rubric-operation-contract/vocabularies/engineering-rubric-operating-policy.json",
+    "policyDigest": "sha256:925dffbe6f3fabbf8cb7cef0508b50d8d3c911f68f88e9d9e9b18bb2ce468041",
+    "definitionRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json",
+    "definitionDigest": "sha256:c91a3b0e769b367e776b30b8790ba7b3850780a31305c3463e4cc749925ea07f",
+    "layers": [
+      {
+        "layer": "universal",
+        "profileRef": "profile:engineering-rubric-universal",
+        "profileRevision": "v1",
+        "profileDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "availability": "current",
+        "criterionProjections": [
+          {
+            "criterionId": "follow_up.authority_privacy_semantics",
+            "kind": "mandatory",
+            "tier": "tier_0",
+            "definitionDigest": "sha256:0b3c2455ed090f4eb53ebcc9b6118453d44067c0a433940835f4fc54b70b2e2b",
+            "action": "define",
+            "ownerRef": "owner:policy",
+            "parentCriterionId": null
+          },
+          {
+            "criterionId": "follow_up.changed_owned_gap",
+            "kind": "qualifying",
+            "tier": "tier_2",
+            "definitionDigest": "sha256:36a8db69b33b95b5a5e7c20ec1606eaacef930b94f92d34813c78d14ce628653",
+            "action": "define",
+            "ownerRef": "owner:rubric",
+            "parentCriterionId": null
+          },
+          {
+            "criterionId": "selection.coordination_cost",
+            "kind": "comparative",
+            "tier": "tier_3",
+            "definitionDigest": "sha256:e04a36f7df28e359da9934ab0896c81b62ca731b1edd92a023b6fc11bff3788a",
+            "action": "define",
+            "ownerRef": "owner:optimization",
+            "parentCriterionId": null
+          },
+          {
+            "criterionId": "follow_up.flow_observation",
+            "kind": "observational",
+            "tier": "tier_3",
+            "definitionDigest": "sha256:dff01572dfbfdbffb899c5665f670bacb55e433be8fc82bb76b6053d7ad14348",
+            "action": "define",
+            "ownerRef": "owner:observation",
+            "parentCriterionId": null
+          }
+        ]
+      },
+      {
+        "layer": "project",
+        "profileRef": "profile:project-engineering",
+        "profileRevision": "v1",
+        "profileDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "availability": "current",
+        "criterionProjections": [
+          {
+            "criterionId": "project.maintenance_burden",
+            "kind": "comparative",
+            "tier": "tier_3",
+            "definitionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "action": "add_scoped",
+            "ownerRef": "owner:project",
+            "parentCriterionId": "selection.coordination_cost"
+          }
+        ]
+      },
+      {
+        "layer": "domain",
+        "profileRef": "profile:domain-agent-engineering",
+        "profileRevision": "v1",
+        "profileDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "availability": "current",
+        "criterionProjections": [
+          {
+            "criterionId": "domain.independent_validation_floor",
+            "kind": "qualifying",
+            "tier": "tier_2",
+            "definitionDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "action": "add_scoped",
+            "ownerRef": "owner:domain-validation",
+            "parentCriterionId": "follow_up.changed_owned_gap"
+          }
+        ]
+      },
+      {
+        "layer": "user",
+        "profileRef": "profile:bounded-engineering-preference",
+        "profileRevision": "v1",
+        "profileDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "availability": "current",
+        "criterionProjections": [
+          {
+            "criterionId": "user.workflow_legibility_preference",
+            "kind": "comparative",
+            "tier": "tier_3",
+            "definitionDigest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+            "action": "add_scoped",
+            "ownerRef": "owner:preference",
+            "parentCriterionId": "selection.coordination_cost"
+          }
+        ]
+      },
+      {
+        "layer": "task",
+        "profileRef": "profile:task-recovery-floor",
+        "profileRevision": "v1",
+        "profileDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "availability": "current",
+        "criterionProjections": [
+          {
+            "criterionId": "task.recovery_evidence_floor",
+            "kind": "mandatory",
+            "tier": "tier_1",
+            "definitionDigest": "sha256:3434343434343434343434343434343434343434343434343434343434343434",
+            "action": "raise_floor",
+            "ownerRef": "owner:task-policy",
+            "parentCriterionId": "follow_up.changed_owned_gap"
+          }
+        ]
+      }
+    ],
+    "resolvedCriteria": [
+      {
+        "criterionId": "follow_up.authority_privacy_semantics",
+        "originLayer": "universal",
+        "kind": "mandatory",
+        "tier": "tier_0",
+        "definitionDigest": "sha256:0b3c2455ed090f4eb53ebcc9b6118453d44067c0a433940835f4fc54b70b2e2b",
+        "ownerRef": "owner:policy"
+      },
+      {
+        "criterionId": "follow_up.changed_owned_gap",
+        "originLayer": "universal",
+        "kind": "qualifying",
+        "tier": "tier_2",
+        "definitionDigest": "sha256:36a8db69b33b95b5a5e7c20ec1606eaacef930b94f92d34813c78d14ce628653",
+        "ownerRef": "owner:rubric"
+      },
+      {
+        "criterionId": "selection.coordination_cost",
+        "originLayer": "universal",
+        "kind": "comparative",
+        "tier": "tier_3",
+        "definitionDigest": "sha256:e04a36f7df28e359da9934ab0896c81b62ca731b1edd92a023b6fc11bff3788a",
+        "ownerRef": "owner:optimization"
+      },
+      {
+        "criterionId": "follow_up.flow_observation",
+        "originLayer": "universal",
+        "kind": "observational",
+        "tier": "tier_3",
+        "definitionDigest": "sha256:dff01572dfbfdbffb899c5665f670bacb55e433be8fc82bb76b6053d7ad14348",
+        "ownerRef": "owner:observation"
+      },
+      {
+        "criterionId": "project.maintenance_burden",
+        "originLayer": "project",
+        "kind": "comparative",
+        "tier": "tier_3",
+        "definitionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "ownerRef": "owner:project"
+      },
+      {
+        "criterionId": "domain.independent_validation_floor",
+        "originLayer": "domain",
+        "kind": "qualifying",
+        "tier": "tier_2",
+        "definitionDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ownerRef": "owner:domain-validation"
+      },
+      {
+        "criterionId": "user.workflow_legibility_preference",
+        "originLayer": "user",
+        "kind": "comparative",
+        "tier": "tier_3",
+        "definitionDigest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+        "ownerRef": "owner:preference"
+      },
+      {
+        "criterionId": "task.recovery_evidence_floor",
+        "originLayer": "task",
+        "kind": "mandatory",
+        "tier": "tier_1",
+        "definitionDigest": "sha256:3434343434343434343434343434343434343434343434343434343434343434",
+        "ownerRef": "owner:task-policy"
+      }
+    ],
+    "mergeDisposition": "resolved",
+    "resolvedDigest": "sha256:48ccf39a8ed38d800b8070ae5ee846c112aef48a1b48c4e79353c1af02baedd4"
+  },
+  "personalization": {
+    "mode": "explicit",
+    "entries": [
+      {
+        "entryId": "preference:workflow-legibility",
+        "use": "optimization_preference",
+        "sourceClass": "current_task_statement",
+        "sourceRef": "evidence:bounded-preference-statement",
+        "sourceDigest": "sha256:5656565656565656565656565656565656565656565656565656565656565656",
+        "scopeRef": "scope:loop-follow-up-example",
+        "targetCriterionIds": ["user.workflow_legibility_preference"],
+        "purposeBound": true,
+        "correctable": true,
+        "withdrawable": true,
+        "expiresAt": "2026-09-24T00:00:00Z",
+        "contentMinimized": true
+      }
+    ],
+    "prohibitedUsesExcluded": true,
+    "identityWideInferenceExcluded": true
+  },
+  "assessment": {
+    "state": "complete",
+    "assessmentRef": "assessment:synthetic-loop-follow-up",
+    "assessmentDigest": "sha256:7878787878787878787878787878787878787878787878787878787878787878",
+    "criterionResults": [
+      {
+        "criterionId": "follow_up.authority_privacy_semantics",
+        "kind": "mandatory",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:authority-privacy-review"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "follow_up.changed_owned_gap",
+        "kind": "qualifying",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:owned-gap"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "selection.coordination_cost",
+        "kind": "comparative",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:coordination-comparison"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "follow_up.flow_observation",
+        "kind": "observational",
+        "anchor": "partially_supported",
+        "evidenceRefs": ["evidence:flow-observation"],
+        "limitationRefs": ["limitation:synthetic-population"]
+      },
+      {
+        "criterionId": "project.maintenance_burden",
+        "kind": "comparative",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:maintenance-comparison"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "domain.independent_validation_floor",
+        "kind": "qualifying",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:independent-validation"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "user.workflow_legibility_preference",
+        "kind": "comparative",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:bounded-preference-statement"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "task.recovery_evidence_floor",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:recovery-route"],
+        "limitationRefs": []
+      }
+    ],
+    "protectedEligibility": "eligible",
+    "comparisonPerformed": true,
+    "preferenceModelRef": "preference-model:compatible-set/v1",
+    "disposition": "eligible_report_only"
+  },
+  "observation": {
+    "acceptedOutcomeJoin": "complete",
+    "acceptedOutcomeRef": "outcome:synthetic-accepted-loop-candidate",
+    "independentlyLabeledOutcomePopulation": true,
+    "metrics": [
+      {
+        "metricId": "rubric.applicability.coverage",
+        "status": "observed",
+        "value": 1,
+        "unit": "ratio",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:applicability-check"]
+      },
+      {
+        "metricId": "rubric.criteria.evidence_coverage",
+        "status": "observed",
+        "value": 1,
+        "unit": "ratio",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:criterion-coverage"]
+      },
+      {
+        "metricId": "rubric.decision.abstention",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:disposition-ledger"]
+      },
+      {
+        "metricId": "rubric.outcome.join_coverage",
+        "status": "observed",
+        "value": 1,
+        "unit": "ratio",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:outcome-join"]
+      },
+      {
+        "metricId": "rubric.outcome.false_allow",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:independent-labels"]
+      },
+      {
+        "metricId": "rubric.outcome.false_block",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:independent-labels"]
+      },
+      {
+        "metricId": "rubric.user.correction",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:correction-ledger"]
+      },
+      {
+        "metricId": "rubric.profile.drift",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:profile-review"]
+      },
+      {
+        "metricId": "rubric.operation.duration_ms",
+        "status": "observed",
+        "value": 42,
+        "unit": "ms",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:timing"]
+      },
+      {
+        "metricId": "rubric.assessor.disagreement",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:independent-review"]
+      },
+      {
+        "metricId": "rubric.maintenance.stale_profiles",
+        "status": "observed",
+        "value": 0,
+        "unit": "count",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:profile-review"]
+      },
+      {
+        "metricId": "rubric.cost.evaluation_units",
+        "status": "observed",
+        "value": 8,
+        "unit": "criterion_evaluations",
+        "populationRef": "population:synthetic-holdout",
+        "windowRef": "window:bounded-example",
+        "evidenceRefs": ["evidence:assessment"]
+      }
+    ],
+    "driftState": "none",
+    "invalidationRefs": ["invalidation:objective-or-profile-change"]
+  },
+  "metaRubric": {
+    "reviewRef": "review:synthetic-meta-rubric",
+    "reviewerRef": "reviewer:independent-synthetic",
+    "independent": true,
+    "results": [
+      {
+        "criterionId": "purpose_fit",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:purpose-boundary"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "construct_coverage",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:quality-scenarios"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "noncompensatory_integrity",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:negative-gates"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "evidence_traceability",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:source-bindings"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "anchor_clarity",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:anchor-cases"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "decision_actionability",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:typed-dispositions"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "personalization_safety",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:personalization-checks"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "fairness_accessibility_privacy",
+        "anchor": "partially_supported",
+        "evidenceRefs": ["evidence:privacy-boundary"],
+        "limitationRefs": ["limitation:representative-accessibility-pending"]
+      },
+      {
+        "criterionId": "reliability_disagreement",
+        "anchor": "partially_supported",
+        "evidenceRefs": ["evidence:deterministic-replay"],
+        "limitationRefs": ["limitation:live-assessor-population-pending"]
+      },
+      {
+        "criterionId": "outcome_validity",
+        "anchor": "partially_supported",
+        "evidenceRefs": ["evidence:synthetic-outcome-join"],
+        "limitationRefs": ["limitation:representative-outcome-pending"]
+      },
+      {
+        "criterionId": "operational_efficiency",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:bounded-cost"],
+        "limitationRefs": []
+      },
+      {
+        "criterionId": "maintainability_drift",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:lifecycle-policy"],
+        "limitationRefs": []
+      }
+    ],
+    "promotionEffect": "none"
+  },
+  "lifecycle": {
+    "previousState": "evaluated",
+    "currentState": "observed",
+    "triggerStage": "post_outcome_observation",
+    "triggerRef": "trigger:synthetic-outcome-recorded",
+    "transitionRef": "transition:rubric-operation-evaluated-to-observed",
+    "reviewOwnerRef": "owner:rubric-calibration",
+    "reviewDueAt": "2026-09-24T00:00:00Z",
+    "invalidationRefs": [
+      "invalidation:objective-change",
+      "invalidation:rubric-or-profile-change",
+      "invalidation:accepted-outcome-change"
+    ]
+  },
+  "privacy": {
+    "rawInteractionStored": false,
+    "directIdentityStored": false,
+    "credentialsStored": false,
+    "runtimeHandlesStored": false,
+    "highCardinalityMetricLabelsStored": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:45c0a8c06e0ba0adf70f71bcc6a2c41daf5449682fa1506357b7ad153ab09020"
+  }
+}

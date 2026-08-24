@@ -5,17 +5,17 @@
   "authorityEffect": "none",
   "bindings": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:e0c76578855c65e1f6225c56b55d4ca31c4bdde64b0934360c23bdb28414cf6c",
+    "registryDigest": "sha256:1da8e7277bdee7e475f9a816b94074a843e877748699de0dd00ea5c05fa94b87",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-    "coverageIndexDigest": "sha256:74ff0b9e37a5bc92cce7440de404ccb11b9f6f68907295ed228dbe671dbc119b",
+    "coverageIndexDigest": "sha256:1bc62eb742035cb97423ff0f344e2a81cdc0d3bd0169645f9c9291b04ed84ff2",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
     "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
     "kernelRegistryDigest": "sha256:0702c2703a58fb72546a3e5d4f07cb4c821d34ea379f1964eef694632a11cc4e",
     "strategyRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/execution-strategies.json",
-    "strategyRegistryDigest": "sha256:f54546bee1c4751bf109b42dda18b3680358d1d1bf1489717ec6ea199403ada8",
+    "strategyRegistryDigest": "sha256:f5fc44244aaecd80f43b4a6664b801dd14a7987b4b6468ccf63064102e10fa5c",
     "deliveryRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/delivery-adapters.json",
-    "deliveryRegistryDigest": "sha256:5c2a8a0bf7894fadb100c7bd9ed6938523ac0ff633c20edf0f627fd1a3f2b8eb"
+    "deliveryRegistryDigest": "sha256:d9f85bcd74d952828e650d28c50fd08ec5be13b516a10316ed24e206ef7522b6"
   },
   "surfaces": [
     {
@@ -171,6 +171,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/agent-loop/operation/engineering-evaluation/engineering-evaluation-governance-structure.md",
+      "title": "engineering-evaluation-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md",
       "title": "engineering-gate-governance-structure.md",
       "registered": true,
@@ -285,6 +304,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md",
+      "title": "mode-aware-prompt-assistance-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "workflow_loop_and_dynamic_composition",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md",
       "title": "post-completion-reconciliation-governance-structure.md",
       "registered": true,
@@ -295,6 +333,25 @@
       "audienceIds": ["coordinator", "workflow_operator"],
       "defaultContext": false,
       "primaryDomainId": "runtime_state_lifecycle_and_recovery",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md",
+      "title": "prompt-how-context-enrichment-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "workflow_loop_and_dynamic_composition",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -684,6 +741,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/core/artifact-recursive-improvement-governance.md",
+      "title": "Governed Recursive Artifact Improvement",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "observability_feedback_and_improvement",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/core/branch-operation-governance.md",
       "title": "Branch Operation Governance",
       "registered": true,
@@ -760,6 +836,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/core/engineering-evaluation-governance.md",
+      "title": "Engineering Evaluation Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/core/engineering-gate-governance.md",
       "title": "Engineering Gate Governance",
       "registered": true,
@@ -781,6 +876,25 @@
     {
       "artifactRef": "artifacts/loop-architecture/core/engineering-optimization-governance.md",
       "title": "Engineering Optimization Governance",
+      "registered": true,
+      "documentRole": "normative_governance",
+      "authorityClass": "normative_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/core/engineering-rubric-operation-governance.md",
+      "title": "Engineering Rubric Operation Governance",
       "registered": true,
       "documentRole": "normative_governance",
       "authorityClass": "normative_governance",
@@ -1444,6 +1558,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md",
+      "title": "AI Execution Mode Composition Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "routing_and_pattern_selection",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
       "title": "AI Execution Mode Operation Catalog",
       "registered": true,
@@ -1492,6 +1625,25 @@
       "audienceIds": ["loop_worker", "package_owner"],
       "defaultContext": false,
       "primaryDomainId": "routing_and_pattern_selection",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/algorithm-mechanism-assessment-contract/README.md",
+      "title": "README.md",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -1568,6 +1720,25 @@
       "primaryDomainId": "knowledge_context_and_evidence",
       "defaultContext": false,
       "registered": false,
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/README.md",
+      "title": "Artifact Improvement Cycle Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "observability_feedback_and_improvement",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -1672,6 +1843,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/README.md",
+      "title": "README.md",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "execution_handoff_synthesis_and_review",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/documentation-surface-contract/README.md",
       "title": "Documentation Surface Contract",
       "registered": true,
@@ -1748,6 +1938,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/engineering-evaluation-contract/README.md",
+      "title": "Engineering Evaluation Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/engineering-gate-contract/README.md",
       "title": "Engineering Gate Contract",
       "registered": true,
@@ -1769,6 +1978,25 @@
     {
       "artifactRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
       "title": "Engineering Optimization Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/engineering-rubric-operation-contract/README.md",
+      "title": "Engineering Rubric Operation Contract",
       "registered": true,
       "documentRole": "contract_entry",
       "authorityClass": "structural_contract",
@@ -2052,6 +2280,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/README.md",
+      "title": "Mode Reasoning Assistance Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "agent_responsibility_and_instruction_quality",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/model-execution-cost-policy-contract.md",
       "title": "Model Execution Cost Policy Contract",
       "registered": true,
@@ -2166,6 +2413,25 @@
       "ownerTerminalStatus": "canonical_owner"
     },
     {
+      "artifactRef": "artifacts/loop-architecture/package/prompt-how-context-contract/README.md",
+      "title": "Prompt How-Context Contract",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "agent_responsibility_and_instruction_quality",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
       "artifactRef": "artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md",
       "title": "Reasoning Evidence Retention Contract",
       "registered": true,
@@ -2176,6 +2442,25 @@
       "audienceIds": ["loop_worker", "package_owner"],
       "defaultContext": false,
       "primaryDomainId": "artifact_memory_privacy_and_retention",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/package/reusable-artifact-discovery-contract/README.md",
+      "title": "README.md",
+      "registered": true,
+      "documentRole": "contract_entry",
+      "authorityClass": "structural_contract",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "defaultContext": false,
+      "primaryDomainId": "knowledge_context_and_evidence",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -3179,7 +3464,7 @@
       {
         "sourceId": "lifecycle",
         "ref": "artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
-        "digest": "sha256:e4fc8fec6d1644e7b380bec60bbe078a9dc56d4abbd7ad09373a997568b8af52",
+        "digest": "sha256:cd0cfa599f6244f4fe0e28bbb27285908b8e1fbafc7ba92b0a3f6ad03c74d083",
         "digestKind": "raw_sha256",
         "projectionFields": ["$rawBytes"],
         "lifecycle": "accepted_input_or_current_owner_projection",
@@ -3295,6 +3580,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/agent-loop/operation/engineering-evaluation/engineering-evaluation-governance-structure.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -3355,7 +3650,27 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -3565,6 +3880,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/core/artifact-recursive-improvement-governance.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/core/branch-operation-governance.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -3605,6 +3930,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/core/engineering-evaluation-governance.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/core/engineering-gate-governance.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -3616,6 +3951,16 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/core/engineering-optimization-governance.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/core/engineering-rubric-operation-governance.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -3965,6 +4310,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -3986,6 +4341,16 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/package/algorithm-mechanism-assessment-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -4026,6 +4391,16 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/references/current-artifact-architecture-domain-research.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -4085,6 +4460,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/package/distributed-collaboration-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/package/documentation-surface-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -4125,6 +4510,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/package/engineering-evaluation-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/package/engineering-gate-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -4136,6 +4531,16 @@
       },
       {
         "artifactRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/package/engineering-rubric-operation-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -4285,6 +4690,16 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/package/model-execution-cost-policy-contract.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
@@ -4345,7 +4760,27 @@
         "ownerTerminalStatus": "canonical_owner"
       },
       {
+        "artifactRef": "artifacts/loop-architecture/package/prompt-how-context-contract/README.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
         "artifactRef": "artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/loop-architecture/package/reusable-artifact-discovery-contract/README.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -11229,8 +11664,8 @@
     },
     "coverage": {
       "files": {
-        "total": 156,
-        "routed": 156,
+        "total": 171,
+        "routed": 171,
         "status": "complete_projection"
       },
       "rules": {
@@ -11321,9 +11756,9 @@
       },
       "candidate": {
         "defaultFiles": 1,
-        "sourceBytes": 5061,
+        "sourceBytes": 6507,
         "generatedRoutePayloadBytes": 137049,
-        "deterministicTokenEstimate": 1266,
+        "deterministicTokenEstimate": 1627,
         "representativeHops": 2
       },
       "shiftedCost": "Readers add one generated-view hop for facet comparison; maintainers regenerate one digest-bound catalog and its projections.",
@@ -11351,6 +11786,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:575af80943b5ce3324a0b89d054d7ccdb672d7165c5f5e173c45e5d128e1d9fc"
+    "digest": "sha256:f2ed6fa411cc6efa8ce07bf3bf6a5a57979986e25bc95310f7d48c19f30cdecc"
   }
 }

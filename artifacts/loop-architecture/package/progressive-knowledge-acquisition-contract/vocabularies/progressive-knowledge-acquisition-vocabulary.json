@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "disclosureDepths": ["D0", "D1", "D2", "D3", "D4"],
+  "abstractionLevels": ["A0", "A1", "A2", "A3", "A4", "A5", "A6"],
+  "conceptTypesByAbstraction": {
+    "A0": ["instance", "configuration"],
+    "A1": ["tool", "component", "artifact"],
+    "A2": ["mechanism", "algorithm"],
+    "A3": ["pattern", "method"],
+    "A4": ["function", "capability"],
+    "A5": ["principle", "concern"],
+    "A6": ["meta_model", "paradigm"]
+  },
+  "researchStages": [
+    "R0_orient",
+    "R1_map",
+    "R2_decompose",
+    "R3_deep_dive",
+    "R4_triangulate",
+    "R5_saturate"
+  ],
+  "contextFacetTypes": [
+    "temporal",
+    "situational",
+    "organizational",
+    "cultural_linguistic",
+    "jurisdictional",
+    "stakeholder_viewpoint",
+    "technical_environmental",
+    "historical_background"
+  ],
+  "relationTypes": [
+    "is_a",
+    "instance_of",
+    "part_of",
+    "realizes",
+    "implements",
+    "supports",
+    "uses",
+    "depends_on",
+    "related_to",
+    "derived_from",
+    "applies_in",
+    "contradicts",
+    "supersedes"
+  ],
+  "relationOrigins": ["explicit_authored", "deterministic_derived", "model_inferred"],
+  "discoveryStates": ["unexplored", "discovered", "mapped"],
+  "coverageStates": ["unexplored", "partial", "covered", "missing", "blocked"],
+  "evidenceStates": ["unavailable", "low_evidence", "supported", "corroborated", "conflicted"],
+  "freshnessStates": ["current", "review_due", "stale", "superseded", "unknown"],
+  "scopeStates": ["direct", "supporting", "adjacent", "out_of_scope"],
+  "claimStates": ["candidate", "supported", "corroborated", "conflicted", "accepted", "rejected"],
+  "gapTypes": [
+    "concept",
+    "relationship",
+    "context",
+    "empirical_evidence",
+    "counterevidence",
+    "freshness",
+    "source_authority",
+    "applicability",
+    "implementation_evidence"
+  ],
+  "gapStates": ["open", "selected", "researching", "resolved", "retained", "blocked"],
+  "nextActions": [
+    "local_discovery",
+    "external_research",
+    "triangulate",
+    "revise_model",
+    "request_context",
+    "stop"
+  ],
+  "researchScopes": ["local_only", "local_then_external", "external_primary_required"],
+  "sourceAuthorities": [
+    "owner_document",
+    "primary_external",
+    "work_item",
+    "runtime_observation",
+    "secondary"
+  ],
+  "evidenceKinds": [
+    "owner_source",
+    "standard",
+    "official_documentation",
+    "original_research",
+    "implementation_observation",
+    "counterexample",
+    "stakeholder_evidence"
+  ],
+  "revisionKinds": ["concept_refinement", "facet_discovery", "model_revision"],
+  "priorityOrdinals": ["low", "medium", "high", "critical", "unknown"],
+  "rubricKinds": ["mandatory", "qualifying", "comparative", "observational"],
+  "assessmentAnchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "terminalStatuses": ["sufficient", "insufficient", "blocked", "unknown"],
+  "terminalRecommendations": ["continue", "request_context", "stop"]
+}

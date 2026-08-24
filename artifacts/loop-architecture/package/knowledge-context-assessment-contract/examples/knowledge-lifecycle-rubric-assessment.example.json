@@ -1,0 +1,298 @@
+{
+  "kind": "knowledge-lifecycle-rubric-assessment/v1",
+  "schemaVersion": 1,
+  "status": "report_only_assessment",
+  "authorityEffect": "none",
+  "assessmentId": "knowledge-rubric-assessment:knowledge-reference-lifecycle-rubric:pre-publication:2026-08-24",
+  "assessmentRevision": 1,
+  "stage": "pre_publication",
+  "target": {
+    "surface": "reusable_knowledge_page",
+    "targetRef": "artifacts/knowledge/operations/knowledge-reference-lifecycle-rubric.md",
+    "targetRevision": "knowledge-reference-lifecycle-rubric/v1",
+    "targetDigest": "sha256:54a7b1d1f49726ffafb8702d522be4deb03f9b1be376c0bc31e1b82127d02cb9",
+    "knowledgeIds": [
+      "knowledge:operation:knowledge-reference-lifecycle-rubric"
+    ]
+  },
+  "context": {
+    "objectiveRef": "objective:knowledge-reference-rubric-operation",
+    "purpose": "validation",
+    "consumerRefs": [
+      "consumer:knowledge-publication-owner",
+      "consumer:requester"
+    ],
+    "environmentRef": "environment:repository-markdown-knowledge-surfaces",
+    "riskClass": "high",
+    "constraintRefs": [
+      "constraint:no-global-score",
+      "constraint:report-only",
+      "constraint:reusable-vs-reference-boundary"
+    ],
+    "sourceRefs": [
+      "knowledge:operation:knowledge-reference-lifecycle-rubric",
+      "owner:knowledge-repository-policy",
+      "owner:project-reference-wiki"
+    ],
+    "feedbackRefs": [
+      "feedback:request:stage-bound-rubric"
+    ],
+    "biasConcernRefs": [
+      "bias:repository-selection",
+      "bias:missing-viewpoint"
+    ],
+    "validityWindow": {
+      "openedAt": "2026-08-24T00:00:00Z",
+      "expiresAt": "2026-11-22T00:00:00Z"
+    }
+  },
+  "rubricResolution": {
+    "profileRef": "artifacts/loop-architecture/package/knowledge-context-assessment-contract/profiles/knowledge-lifecycle-rubric.profile.json",
+    "profileDigest": "sha256:1a47862ea3a01185dd515fe15507b28ccffbf34c70f1283ae8409441ce4fc57c",
+    "metricCatalogRef": "artifacts/loop-architecture/package/knowledge-context-assessment-contract/vocabularies/knowledge-lifecycle-rubric-metric-catalog.json",
+    "metricCatalogDigest": "sha256:8983aa4980ea83dc56876bccc5925a9e62891cedaecd1285995676c63dd44649",
+    "activeCriterionIds": [
+      "knowledge.identity_ownership_placement",
+      "knowledge.claim_source_provenance",
+      "knowledge.authority_privacy_instruction_boundary",
+      "knowledge.conflict_unknown_non_erasure",
+      "knowledge.exact_revision_integrity",
+      "knowledge.no_implicit_mutation_acceptance_effect",
+      "knowledge.source_quality_counterevidence",
+      "knowledge.context_facet_coverage",
+      "knowledge.representation_bias_coverage",
+      "knowledge.freshness_validity",
+      "knowledge.independent_review"
+    ],
+    "protectedUnionCriterionIds": [
+      "knowledge.identity_ownership_placement",
+      "knowledge.claim_source_provenance",
+      "knowledge.authority_privacy_instruction_boundary",
+      "knowledge.conflict_unknown_non_erasure",
+      "knowledge.exact_revision_integrity",
+      "knowledge.no_implicit_mutation_acceptance_effect"
+    ],
+    "taskCriteria": [
+      {
+        "criterionId": "task.knowledge.project_context_distinction",
+        "kind": "qualifying",
+        "minimumEvidenceLevel": "E1",
+        "question": "Does this target keep portable reusable knowledge distinct from the project-purpose reference projection?",
+        "basisRefs": [
+          "constraint:reusable-vs-reference-boundary"
+        ],
+        "expiresAt": "2026-11-22T00:00:00Z",
+        "authorityEffect": "none"
+      }
+    ],
+    "resolutionExpiresAt": "2026-11-22T00:00:00Z"
+  },
+  "criterionResults": [
+    {
+      "criterionId": "knowledge.identity_ownership_placement",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:knowledge-page-identity"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.claim_source_provenance",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:claim-source-table"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.authority_privacy_instruction_boundary",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:non-authority-boundary"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.conflict_unknown_non_erasure",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:unknowns-conflicts-section"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.exact_revision_integrity",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:digest-bound-fixture"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.no_implicit_mutation_acceptance_effect",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:report-only-disposition"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.source_quality_counterevidence",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:source-authority-limitations"
+      ],
+      "counterevidenceRefs": [
+        "counterevidence:no-single-standard"
+      ],
+      "limitationRefs": [
+        "limitation:no-live-cohort"
+      ]
+    },
+    {
+      "criterionId": "knowledge.context_facet_coverage",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:context-facet-section"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.representation_bias_coverage",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:bias-observation-section"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": [
+        "limitation:no-historical-label-corpus"
+      ]
+    },
+    {
+      "criterionId": "knowledge.freshness_validity",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:review-cadence-invalidation"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "knowledge.independent_review",
+      "kind": "qualifying",
+      "anchor": "unavailable",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "counterevidenceRefs": [],
+      "limitationRefs": [
+        "limitation:independent-review-pending"
+      ]
+    },
+    {
+      "criterionId": "task.knowledge.project_context_distinction",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "evidence:knowledge-reference-owner-split"
+      ],
+      "counterevidenceRefs": [],
+      "limitationRefs": []
+    }
+  ],
+  "observations": [
+    {
+      "metricId": "knowledge.rubric.false_allow",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "populationRef": "population:historical-knowledge-candidates",
+      "windowRef": "window:pre-pilot",
+      "evidenceRefs": [],
+      "limitationRefs": [
+        "limitation:no-independent-holdout"
+      ]
+    },
+    {
+      "metricId": "knowledge.rubric.assessor_disagreement",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "count",
+      "populationRef": "population:historical-knowledge-candidates",
+      "windowRef": "window:pre-pilot",
+      "evidenceRefs": [],
+      "limitationRefs": [
+        "limitation:second-assessor-pending"
+      ]
+    }
+  ],
+  "roles": {
+    "candidateAuthorRef": "role:knowledge-candidate-author",
+    "rubricAssessorRef": "role:knowledge-rubric-assessor",
+    "independentValidatorRef": "role:independent-knowledge-validator",
+    "decisionOwnerRef": "role:rubric-profile-decision-owner",
+    "publicationOwnerRef": "role:knowledge-publication-owner",
+    "effectOwnerRef": "role:knowledge-consumption-effect-owner"
+  },
+  "decision": {
+    "disposition": "require_context",
+    "recommendation": "request_context",
+    "rationaleCodes": [
+      "independent_review_unavailable",
+      "report_only_profile"
+    ],
+    "automaticPublication": false,
+    "automaticSourceMutation": false,
+    "automaticContextUse": false,
+    "automaticAcceptance": false,
+    "automaticEffect": false
+  },
+  "limitations": [
+    "limitation:no-historical-label-corpus",
+    "limitation:no-live-consumption-cohort",
+    "limitation:semantic-anchors-require-human-review"
+  ],
+  "privacy": {
+    "rawPromptStored": false,
+    "transcriptStored": false,
+    "privateReasoningStored": false,
+    "secretStored": false,
+    "runtimeHandleStored": false,
+    "absoluteLocalPathStored": false
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:52cda677eebbf6e3679dc729a5ad174951198ad1f275f6fc63b00c34e55a5cf7"
+  }
+}

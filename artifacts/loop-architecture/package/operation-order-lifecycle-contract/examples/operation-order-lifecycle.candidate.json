@@ -93,7 +93,7 @@
     },
     {
       "sourceRef": "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
-      "digest": "sha256:fa435e1985f4c87110f7c7b1d9a6217d1bc4b14ac5e4def20cdae92fcebbd7c0",
+      "digest": "sha256:44b43c842e4b45b896c1ed426b2010a2c9c863752bb17db1cb1cfb5e90d2aaf7",
       "mode": "digest_bound_read_only"
     },
     {
@@ -4158,6 +4158,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:5efc6abc7b1e09fac8cea4b0a8c79d2317a29a65df164e50aec14da32c7f18cf"
+    "digest": "sha256:12aba926d585adab976ca92476f45d52c9cd69e74fd9028161bff25d12ffaa93"
   }
 }

@@ -3,7 +3,7 @@
 > Generated projection; lifecycle `report_only_candidate`; authority effect `none`. Generated pages never own meaning.
 > Source: `artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json` projection `domains, contextMapEdges, conflicts` (canonical_route_input_projection_sha256) @ `sha256:86598c44f95d0fc93f372bfede923430843186369e5a2b7979f6a2eb88aaa406`.
 > Source: `artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json` projection `$rawBytes` (raw_sha256) @ `sha256:151661e7fd4ac50af9710245655803b08c532b481314a54b5d5a7241231b2a99`.
-> Source: `artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json` projection `$rawBytes` (raw_sha256) @ `sha256:e4fc8fec6d1644e7b380bec60bbe078a9dc56d4abbd7ad09373a997568b8af52`.
+> Source: `artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json` projection `$rawBytes` (raw_sha256) @ `sha256:cd0cfa599f6244f4fe0e28bbb27285908b8e1fbafc7ba92b0a3f6ad03c74d083`.
 > Source: `artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json` projection `$rawBytes` (raw_sha256) @ `sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57`.
 > Source: `docs/report/README.md` projection `$rawBytes` (raw_sha256) @ `sha256:896711e17ae419042e8c5ebcdf38f3890fcc78b5de5e9b59041bf40fc37c6d77`.
 
@@ -40,7 +40,7 @@
 
 - None declared.
 
-## `operating` (130)
+## `operating` (145)
 
 - [design-editor-governance-structure.md](../../agent-loop/design/design-editor/design-editor-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) — `execution_package_entry`, `owner_contract`
@@ -50,13 +50,16 @@
 - [active-work-change-impact-governance-structure.md](../../agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [agent-review-governance-structure.md](../../agent-loop/operation/agent-review/agent-review-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [engineering-calibration-governance-structure.md](../../agent-loop/operation/engineering-calibration/engineering-calibration-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [engineering-evaluation-governance-structure.md](../../agent-loop/operation/engineering-evaluation/engineering-evaluation-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [engineering-gate-governance-structure.md](../../agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [engineering-optimization-governance-structure.md](../../agent-loop/operation/engineering-optimization/engineering-optimization-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [execution-supervision-governance-structure.md](../../agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [github-issue-planning-governance-structure.md](../../agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [human-decision-governance-structure.md](../../agent-loop/operation/human-decision/human-decision-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [issue-worktree-orchestration-governance-structure.md](../../agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [mode-aware-prompt-assistance-governance-structure.md](../../agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [post-completion-reconciliation-governance-structure.md](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [prompt-how-context-enrichment-governance-structure.md](../../agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [reasoning-evidence-retention-governance-structure.md](../../agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-handoff-resume-governance-structure.md](../../agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-slice-delivery-governance-structure.md](../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md) — `execution_package_entry`, `owner_contract`
@@ -77,12 +80,15 @@
 - [Agent And Loop Extraction Governance](../core/agent-loop-extraction-governance.md) — `normative_governance`, `owner_contract`
 - [AI Execution Governance](../core/ai-execution-governance.md) — `normative_governance`, `owner_contract`
 - [AI Execution Mode Operation Governance](../core/ai-execution-mode-operation-governance.md) — `normative_governance`, `owner_contract`
+- [Governed Recursive Artifact Improvement](../core/artifact-recursive-improvement-governance.md) — `normative_governance`, `owner_contract`
 - [Branch Operation Governance](../core/branch-operation-governance.md) — `normative_governance`, `owner_contract`
 - [Completion And Successor Governance](../core/completion-and-successor-governance.md) — `normative_governance`, `owner_contract`
 - [Distributed Work Coordination Governance](../core/distributed-work-coordination-governance.md) — `normative_governance`, `owner_contract`
 - [Engineering Calibration And Independent Review Governance](../core/engineering-calibration-and-review-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Evaluation Governance](../core/engineering-evaluation-governance.md) — `normative_governance`, `owner_contract`
 - [Engineering Gate Governance](../core/engineering-gate-governance.md) — `normative_governance`, `owner_contract`
 - [Engineering Optimization Governance](../core/engineering-optimization-governance.md) — `normative_governance`, `owner_contract`
+- [Engineering Rubric Operation Governance](../core/engineering-rubric-operation-governance.md) — `normative_governance`, `owner_contract`
 - [Execution Provenance Governance](../core/execution-provenance-governance.md) — `normative_governance`, `owner_contract`
 - [GitHub Work Item Governance](../core/github-work-item-governance.md) — `normative_governance`, `owner_contract`
 - [Governance Fitness Management](../core/governance-fitness-management.md) — `normative_governance`, `owner_contract`
@@ -117,18 +123,24 @@
 - [Agent Role Profile Contract](../package/agent-role-profile-contract.md) — `contract_entry`, `owner_contract`
 - [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md) — `contract_entry`, `owner_contract`
 - [AI Execution Mode Catalog](../package/ai-execution-mode-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [AI Execution Mode Composition Contract](../package/ai-execution-mode-composition-contract/README.md) — `contract_entry`, `owner_contract`
 - [AI Execution Mode Operation Catalog](../package/ai-execution-mode-operation-catalog.json) — `machine_vocabulary`, `implementation_detail`
 - [AI Execution Mode Transition Contract](../package/ai-execution-mode-transition-contract/README.md) — `contract_entry`, `owner_contract`
 - [AI Execution Routing Policy Catalog](../package/ai-execution-routing-policy-catalog.json) — `machine_vocabulary`, `implementation_detail`
+- [README.md](../package/algorithm-mechanism-assessment-contract/README.md) — `contract_entry`, `owner_contract`
+- [Artifact Improvement Cycle Contract](../package/artifact-improvement-cycle-contract/README.md) — `contract_entry`, `owner_contract`
 - [Assurance Agent Authority Contract](../package/assurance-agent-authority-contract/README.md) — `contract_entry`, `owner_contract`
 - [Assurance Authority Transition Contract](../package/assurance-authority-transition-contract/README.md) — `contract_entry`, `owner_contract`
 - [Assurance And Control Transition Contract](../package/assurance-control-transition-contract/README.md) — `contract_entry`, `owner_contract`
 - [Context Documentation Governance](../package/context-documentation-governance.md) — `contract_entry`, `owner_contract`
+- [README.md](../package/distributed-collaboration-contract/README.md) — `contract_entry`, `owner_contract`
 - [Dynamic Agent Composition Contract](../package/dynamic-agent-composition-contract/README.md) — `contract_entry`, `owner_contract`
 - [Dynamic Loop Composition Contract](../package/dynamic-loop-composition-contract/README.md) — `contract_entry`, `owner_contract`
 - [Engineering Calibration And Review Readiness Contract](../package/engineering-calibration-readiness-contract/README.md) — `contract_entry`, `owner_contract`
+- [Engineering Evaluation Contract](../package/engineering-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
 - [Engineering Gate Contract](../package/engineering-gate-contract/README.md) — `contract_entry`, `owner_contract`
 - [Engineering Optimization Contract](../package/engineering-optimization-contract/README.md) — `contract_entry`, `owner_contract`
+- [Engineering Rubric Operation Contract](../package/engineering-rubric-operation-contract/README.md) — `contract_entry`, `owner_contract`
 - [GitHub Issue Work Item Contract](../package/github-work-item-contract/README.md) — `contract_entry`, `owner_contract`
 - [harness-engineering-governance-structure.md](../package/harness-engineering/harness-engineering-governance-structure.md) — `contract_entry`, `owner_contract`
 - [README.md](../package/harness-phase-contract/README.md) — `contract_entry`, `owner_contract`
@@ -143,13 +155,16 @@
 - [Loop Fitness Checks](../package/loop-fitness-checks.md) — `contract_entry`, `owner_contract`
 - [Loop Package Standard](../package/loop-package-standard.md) — `contract_entry`, `owner_contract`
 - [Loop Phase Workflow Candidate](../package/loop-phase-workflow-candidate.md) — `contract_entry`, `owner_contract`
+- [Mode Reasoning Assistance Contract](../package/mode-reasoning-assistance-contract/README.md) — `contract_entry`, `owner_contract`
 - [Model Execution Cost Policy Contract](../package/model-execution-cost-policy-contract.md) — `contract_entry`, `owner_contract`
 - [Model Execution Policy Catalog](../package/model-execution-policy-catalog.json) — `machine_vocabulary`, `implementation_detail`
 - [OpenAI GPT-5.6 Provider Catalog](../package/openai-gpt-5-6-provider-catalog.json) — `machine_vocabulary`, `implementation_detail`
 - [README.md](../package/operation-modeling-framework-contract/README.md) — `contract_entry`, `owner_contract`
 - [Operational Observability Contract](../package/operational-observability-contract/README.md) — `contract_entry`, `owner_contract`
 - [Prompt Engineering Contract](../package/prompt-engineering-contract/README.md) — `contract_entry`, `owner_contract`
+- [Prompt How-Context Contract](../package/prompt-how-context-contract/README.md) — `contract_entry`, `owner_contract`
 - [Reasoning Evidence Retention Contract](../package/reasoning-evidence-retention-contract.md) — `contract_entry`, `owner_contract`
+- [README.md](../package/reusable-artifact-discovery-contract/README.md) — `contract_entry`, `owner_contract`
 - [README.md](../package/reviewer-competence-evaluation-contract/README.md) — `contract_entry`, `owner_contract`
 - [Runtime Artifact Bundle Contract](../package/runtime-artifact-bundle-contract/README.md) — `contract_entry`, `owner_contract`
 - [Runtime Capability Catalog](../package/runtime-capability-catalog.json) — `machine_vocabulary`, `implementation_detail`

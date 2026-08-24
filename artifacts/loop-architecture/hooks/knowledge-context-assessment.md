@@ -21,7 +21,13 @@ freshness, conflict, safety, or privacy evidence changes.
    confidence, normativity, applicability, authority, capability, and acceptance.
 6. Resolve `sufficient`, `insufficient`, `blocked`, or `unknown`, then recommend
    `continue`, `request_context`, or `stop` according to the contract.
-7. Record checker revision, exact subject digests, reason codes, evidence refs,
+7. If need coverage, transformation fidelity, representation, omission, or
+   consumer fitness needs semantic judgment, bind one
+   `knowledge-lifecycle-rubric-assessment/v1` at `retrieval_selection` or
+   `execution_context_assembly`. Use the exact profile and target digests,
+   preserve the active protected union, and treat its route as report-only.
+   The context assessment remains the owner of sufficiency.
+8. Record checker revision, exact subject digests, reason codes, evidence refs,
    and `authorityEffect: none`.
 
 ## Stop Conditions
@@ -33,6 +39,7 @@ provider-private field is present, or safety/privacy is not cleared.
 
 ## Output
 
-One report-only assessment bound to the exact need and context digests. The
-assessment may inform a plan, decision, or consumer but cannot publish
-knowledge, accept a phase, admit execution, or grant an effect.
+One report-only context assessment bound to the exact need and context digests,
+plus an optional exact lifecycle-rubric assessment ref when semantic stage
+judgment was material. Neither assessment can publish knowledge, select the
+context, accept a phase, admit execution, or grant an effect.

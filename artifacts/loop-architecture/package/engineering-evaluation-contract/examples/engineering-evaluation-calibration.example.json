@@ -1,0 +1,47 @@
+{
+  "kind": "engineering-evaluation-calibration/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "calibrationId": "engineering-evaluation:fixture-calibration",
+  "calibrationRevision": 1,
+  "profileBinding": "sha256:db992292e599a215716d95404687e39f4e1b66e20e8c900f1a4edf6a68947fd5",
+  "datasetBinding": "sha256:ca104a21252c86db08375a23dc9e0cc48689ddd20b6c5d73e19551e1b4880d02",
+  "evaluatorBinding": "sha256:1d1a5172663bd0bccd458a2d3acb80ae06499ff29cc2e43c31e0f5d918af84d4",
+  "populationRef": "population:independently-labeled-holdout",
+  "windowRef": "window:fixture-v1",
+  "roles": {
+    "candidateAuthorRef": "role:candidate-author",
+    "independentValidatorRef": "role:independent-validator",
+    "decisionOwnerRef": "role:decision-owner",
+    "effectOwnerRef": "role:effect-owner"
+  },
+  "confusion": {
+    "trueAllow": 42,
+    "trueBlock": 36,
+    "falseAllow": 4,
+    "falseBlock": 6,
+    "abstained": 2
+  },
+  "metrics": {
+    "falseAllowRate": 0.1,
+    "falseBlockRate": 0.125,
+    "abstentionRate": 0.022222222222222223,
+    "chanceCorrectedAgreement": 0.7717842323651452
+  },
+  "ownerThresholds": {
+    "maxFalseAllowRate": 0.11,
+    "maxFalseBlockRate": 0.13,
+    "maxAbstentionRate": 0.03,
+    "minChanceCorrectedAgreement": 0.7
+  },
+  "decision": {
+    "meetsOwnerThresholds": true,
+    "reasonCodes": ["fixture_thresholds_are_not_activation_authority"]
+  },
+  "limitations": ["fixture counts are synthetic and grant no deployment or acceptance authority"],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:a89b9e6dfce3aa91950a70511ba81574a58404c92dc35b4c07d51e3ad151510b"
+  }
+}

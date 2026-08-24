@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-rubric-operation.schema.json",
+  "title": "Engineering Rubric Operation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "operationId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "decisionContext",
+    "applicability",
+    "rubricBindings",
+    "personalization",
+    "assessment",
+    "observation",
+    "metaRubric",
+    "lifecycle",
+    "privacy",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-rubric-operation/v1" },
+    "schemaVersion": { "const": 1 },
+    "operationId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "decisionContext": { "$ref": "#/$defs/decisionContext" },
+    "applicability": { "$ref": "#/$defs/applicability" },
+    "rubricBindings": { "$ref": "#/$defs/rubricBindings" },
+    "personalization": { "$ref": "#/$defs/personalization" },
+    "assessment": { "$ref": "#/$defs/assessment" },
+    "observation": { "$ref": "#/$defs/observation" },
+    "metaRubric": { "$ref": "#/$defs/metaRubric" },
+    "lifecycle": { "$ref": "#/$defs/lifecycle" },
+    "privacy": { "$ref": "#/$defs/privacy" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 220,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "criterionKind": {
+      "enum": ["mandatory", "qualifying", "comparative", "observational"]
+    },
+    "tier": { "enum": ["tier_0", "tier_1", "tier_2", "tier_3"] },
+    "anchor": {
+      "enum": [
+        "not_applicable",
+        "unavailable",
+        "conflicting",
+        "fails_mandatory",
+        "partially_supported",
+        "supported",
+        "independently_verified"
+      ]
+    },
+    "decisionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workPurpose",
+        "objectiveRef",
+        "subjectRef",
+        "subjectRevision",
+        "subjectDigest",
+        "ownerRef",
+        "materiality",
+        "uncertainty",
+        "repeatedDecision",
+        "crossContextReuse",
+        "independentReviewNeeded",
+        "semanticJudgment",
+        "multipleQualityDimensions",
+        "preferenceSensitive",
+        "exactInvariantAvailable",
+        "lifecycleControlRequired",
+        "exactAlgorithmAvailable",
+        "measurableObjective"
+      ],
+      "properties": {
+        "workPurpose": { "$ref": "#/$defs/id" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "subjectRevision": { "$ref": "#/$defs/id" },
+        "subjectDigest": { "$ref": "#/$defs/digest" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "materiality": { "enum": ["low", "medium", "high", "critical"] },
+        "uncertainty": { "enum": ["low", "medium", "high", "unknown"] },
+        "repeatedDecision": { "type": "boolean" },
+        "crossContextReuse": { "type": "boolean" },
+        "independentReviewNeeded": { "type": "boolean" },
+        "semanticJudgment": { "type": "boolean" },
+        "multipleQualityDimensions": { "type": "boolean" },
+        "preferenceSensitive": { "type": "boolean" },
+        "exactInvariantAvailable": { "type": "boolean" },
+        "lifecycleControlRequired": { "type": "boolean" },
+        "exactAlgorithmAvailable": { "type": "boolean" },
+        "measurableObjective": { "type": "boolean" }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithmRef",
+        "decision",
+        "activatedSignals",
+        "controlMechanism",
+        "selectionMechanism",
+        "reasonCodes"
+      ],
+      "properties": {
+        "algorithmRef": { "$ref": "#/$defs/ref" },
+        "decision": { "enum": ["required", "supporting", "not_applicable"] },
+        "activatedSignals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "semantic_judgment",
+              "multiple_quality_dimensions",
+              "preference_sensitive",
+              "material_uncertainty",
+              "repeated_decision",
+              "cross_context_reuse",
+              "independent_review_needed"
+            ]
+          }
+        },
+        "controlMechanism": { "enum": ["none", "deterministic_state_machine"] },
+        "selectionMechanism": {
+          "enum": [
+            "checklist",
+            "deterministic_rule",
+            "exact_algorithm",
+            "rubric_supporting",
+            "rubric",
+            "rubric_with_robust_preference"
+          ]
+        },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "criterionProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "kind", "tier", "definitionDigest", "action", "ownerRef"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/criterionKind" },
+        "tier": { "$ref": "#/$defs/tier" },
+        "definitionDigest": { "$ref": "#/$defs/digest" },
+        "action": { "enum": ["define", "add_scoped", "raise_floor"] },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "parentCriterionId": {
+          "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        }
+      }
+    },
+    "profileLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "profileRef",
+        "profileRevision",
+        "profileDigest",
+        "availability",
+        "criterionProjections"
+      ],
+      "properties": {
+        "layer": {
+          "enum": ["universal", "project", "domain", "component", "team", "user", "task"]
+        },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "profileRevision": { "$ref": "#/$defs/id" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
+        "availability": { "enum": ["current", "unavailable", "conflicting"] },
+        "criterionProjections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/criterionProjection" }
+        }
+      }
+    },
+    "resolvedCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "originLayer", "kind", "tier", "definitionDigest", "ownerRef"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "originLayer": {
+          "enum": ["universal", "project", "domain", "component", "team", "user", "task"]
+        },
+        "kind": { "$ref": "#/$defs/criterionKind" },
+        "tier": { "$ref": "#/$defs/tier" },
+        "definitionDigest": { "$ref": "#/$defs/digest" },
+        "ownerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "rubricBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyRef",
+        "policyDigest",
+        "definitionRef",
+        "definitionDigest",
+        "layers",
+        "resolvedCriteria",
+        "mergeDisposition",
+        "resolvedDigest"
+      ],
+      "properties": {
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "definitionRef": { "$ref": "#/$defs/ref" },
+        "definitionDigest": { "$ref": "#/$defs/digest" },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/profileLayer" }
+        },
+        "resolvedCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/resolvedCriterion" }
+        },
+        "mergeDisposition": { "enum": ["resolved", "require_context"] },
+        "resolvedDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "personalizationEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "use",
+        "sourceClass",
+        "sourceRef",
+        "sourceDigest",
+        "scopeRef",
+        "purposeBound",
+        "correctable",
+        "withdrawable",
+        "expiresAt",
+        "contentMinimized"
+      ],
+      "properties": {
+        "entryId": { "$ref": "#/$defs/id" },
+        "use": {
+          "enum": [
+            "interaction_presentation",
+            "workflow_preference",
+            "optimization_preference",
+            "stronger_evidence_budget"
+          ]
+        },
+        "sourceClass": {
+          "enum": [
+            "explicit_correction",
+            "current_task_statement",
+            "confirmed_profile",
+            "consented_repeated_preference",
+            "calibrated_contextual_evidence",
+            "consented_shadow_observation",
+            "declared_default"
+          ]
+        },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "scopeRef": { "$ref": "#/$defs/ref" },
+        "targetCriterionIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "purposeBound": { "const": true },
+        "correctable": { "const": true },
+        "withdrawable": { "const": true },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "contentMinimized": { "const": true }
+      }
+    },
+    "personalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "entries", "prohibitedUsesExcluded", "identityWideInferenceExcluded"],
+      "properties": {
+        "mode": { "enum": ["none", "explicit", "corrected", "observed_shadow"] },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/personalizationEntry" }
+        },
+        "prohibitedUsesExcluded": { "const": true },
+        "identityWideInferenceExcluded": { "const": true }
+      }
+    },
+    "criterionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "kind", "anchor", "evidenceRefs", "limitationRefs"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/criterionKind" },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "assessmentRef",
+        "assessmentDigest",
+        "criterionResults",
+        "protectedEligibility",
+        "comparisonPerformed",
+        "preferenceModelRef",
+        "disposition"
+      ],
+      "properties": {
+        "state": { "enum": ["not_started", "complete", "invalidated"] },
+        "assessmentRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "assessmentDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "criterionResults": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/criterionResult" }
+        },
+        "protectedEligibility": { "enum": ["eligible", "ineligible", "require_context"] },
+        "comparisonPerformed": { "type": "boolean" },
+        "preferenceModelRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "disposition": { "$ref": "#/$defs/id" }
+      }
+    },
+    "metricObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metricId",
+        "status",
+        "value",
+        "unit",
+        "populationRef",
+        "windowRef",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "metricId": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["observed", "unavailable"] },
+        "value": {
+          "anyOf": [{ "type": "number" }, { "type": "null" }]
+        },
+        "unit": { "$ref": "#/$defs/id" },
+        "populationRef": { "$ref": "#/$defs/ref" },
+        "windowRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptedOutcomeJoin",
+        "acceptedOutcomeRef",
+        "independentlyLabeledOutcomePopulation",
+        "metrics",
+        "driftState",
+        "invalidationRefs"
+      ],
+      "properties": {
+        "acceptedOutcomeJoin": { "enum": ["complete", "partial", "unavailable"] },
+        "acceptedOutcomeRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "independentlyLabeledOutcomePopulation": { "type": "boolean" },
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/metricObservation" }
+        },
+        "driftState": { "enum": ["none", "suspected", "confirmed", "unavailable"] },
+        "invalidationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "metaResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "anchor", "evidenceRefs", "limitationRefs"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "metaRubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewRef", "reviewerRef", "independent", "results", "promotionEffect"],
+      "properties": {
+        "reviewRef": { "$ref": "#/$defs/ref" },
+        "reviewerRef": { "$ref": "#/$defs/ref" },
+        "independent": { "type": "boolean" },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/metaResult" }
+        },
+        "promotionEffect": { "const": "none" }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previousState",
+        "currentState",
+        "triggerStage",
+        "triggerRef",
+        "transitionRef",
+        "reviewOwnerRef",
+        "reviewDueAt",
+        "invalidationRefs"
+      ],
+      "properties": {
+        "previousState": {
+          "enum": [
+            "draft",
+            "profile_resolved",
+            "evidence_ready",
+            "evaluated",
+            "observed",
+            "calibration_due",
+            "invalidated",
+            "deprecated",
+            "retired"
+          ]
+        },
+        "currentState": {
+          "enum": [
+            "draft",
+            "profile_resolved",
+            "evidence_ready",
+            "evaluated",
+            "observed",
+            "calibration_due",
+            "invalidated",
+            "deprecated",
+            "retired"
+          ]
+        },
+        "triggerStage": {
+          "enum": [
+            "requirement_intake",
+            "candidate_admission",
+            "alternative_comparison",
+            "pre_effect_review",
+            "post_outcome_observation",
+            "periodic_review",
+            "drift_reassessment"
+          ]
+        },
+        "triggerRef": { "$ref": "#/$defs/ref" },
+        "transitionRef": { "$ref": "#/$defs/ref" },
+        "reviewOwnerRef": { "$ref": "#/$defs/ref" },
+        "reviewDueAt": { "type": "string", "format": "date-time" },
+        "invalidationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawInteractionStored",
+        "directIdentityStored",
+        "credentialsStored",
+        "runtimeHandlesStored",
+        "highCardinalityMetricLabelsStored"
+      ],
+      "properties": {
+        "rawInteractionStored": { "const": false },
+        "directIdentityStored": { "const": false },
+        "credentialsStored": { "const": false },
+        "runtimeHandlesStored": { "const": false },
+        "highCardinalityMetricLabelsStored": { "const": false }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

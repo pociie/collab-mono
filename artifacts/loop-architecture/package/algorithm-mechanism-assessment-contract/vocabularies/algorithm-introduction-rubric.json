@@ -1,0 +1,48 @@
+{
+  "kind": "algorithm-introduction-rubric/v1",
+  "status": "report_only",
+  "mandatoryGates": [
+    "authoritySeparated",
+    "typedInputs",
+    "invariantsDefined",
+    "failureStatesDefined",
+    "observabilityDefined",
+    "privacyBoundaryDefined"
+  ],
+  "conditionalGates": {
+    "recoveryDefined": "required for mutation, high or critical concurrency, or high or critical statefulness",
+    "oracleAvailable": "required before an algorithm or heuristic is eligible for evaluation",
+    "safeAbstentionDefined": "required for high or critical semantic uncertainty"
+  },
+  "dimensions": [
+    "repetition",
+    "scale",
+    "constraintComplexity",
+    "concurrency",
+    "statefulness",
+    "errorImpact",
+    "latencyPressure",
+    "auditNeed",
+    "semanticUncertainty",
+    "driftRate"
+  ],
+  "levels": ["low", "medium", "high", "critical"],
+  "controlMechanisms": ["none", "deterministic_state_machine"],
+  "selectionMechanisms": [
+    "checklist",
+    "deterministic_rule",
+    "exact_algorithm",
+    "deterministic_heuristic",
+    "model_assisted",
+    "human_decision_support"
+  ],
+  "requiredEvaluationClasses": ["typical", "edge", "negative", "adversarial"],
+  "dispositions": [
+    "contract_first",
+    "evaluation_first",
+    "eligible_report_only",
+    "human_owned_evidence"
+  ],
+  "aggregationPolicy": "non_compensatory_no_scalar_total",
+  "authorityEffect": "none"
+}

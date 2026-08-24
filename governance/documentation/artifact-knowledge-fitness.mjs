@@ -139,6 +139,7 @@ function validatePage(path, index) {
     if (!boundaryOnly) fail(`${rel}: may persist prohibited prompt/private-reasoning content`);
   }
 
+  validateStructuredKnowledgeProfile(content, rel);
   validateLocalLinks(path, content, rel);
 }
 
@@ -152,7 +153,16 @@ function validateRoutingFiles() {
       'artifacts/agents/**',
     ],
     'artifacts/knowledge/index.md': ['# Artifact Knowledge Index', '## Retrieval Rules'],
-    'artifacts/knowledge/templates/knowledge-page.md': requiredHeadings,
+    'artifacts/knowledge/templates/knowledge-page.md': [
+      ...requiredHeadings,
+      '## Context And Domain Facets',
+      '## Semantic Model And Typed Relationships',
+      '## Projection Materialization Profiles',
+      '## Bias And Coverage Assurance',
+      'knowledge-projection/v1',
+      'execution-context/v1',
+      'knowledge-graph-projection/v1',
+    ],
     'artifacts/knowledge/templates/architecture-decision-record.md': [
       '## Status',
       '## Context And Decision Drivers',
@@ -178,6 +188,35 @@ function validateRoutingFiles() {
       if (!content.includes(snippet)) fail(`${rel}: missing ${snippet}`);
     }
     validateLocalLinks(path, content, rel);
+  }
+}
+
+function validateStructuredKnowledgeProfile(content, rel) {
+  const headings = [
+    '## Context And Domain Facets',
+    '## Semantic Model And Typed Relationships',
+    '## Projection Materialization Profiles',
+    '## Bias And Coverage Assurance',
+  ];
+  if (!headings.some(heading => content.includes(heading))) return;
+
+  for (const heading of headings) {
+    if (!content.includes(heading))
+      fail(`${rel}: incomplete structured profile; missing ${heading}`);
+  }
+  for (const snippet of [
+    '| Facet ID',
+    '| Concept ID',
+    '| Relation ID',
+    '| Profile ID',
+    '| Bias ID',
+    'knowledge-projection/v1',
+    'execution-context/v1',
+    'knowledge-graph-projection/v1',
+  ]) {
+    if (!content.includes(snippet)) {
+      fail(`${rel}: structured profile missing ${snippet}`);
+    }
   }
 }
 

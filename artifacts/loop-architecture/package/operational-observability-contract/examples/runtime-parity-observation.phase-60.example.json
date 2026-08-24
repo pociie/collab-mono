@@ -17,7 +17,7 @@
     "schemaRef": "artifacts/loop-architecture/package/operational-observability-contract/schemas/runtime-parity-observation.schema.json",
     "schemaDigest": "sha256:c53badf60727d103645841284f8a34e560884a6f130a4acd266c93d32f7a50bf",
     "metricCatalogRef": "artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json",
-    "metricCatalogDigest": "sha256:17f03b8da81a5adec0aad5923ea97dc934583e42601f0a1748a3032008b50fa3",
+    "metricCatalogDigest": "sha256:f074f890790d4dfd245bb719f6e4c9ff8cde78b633eef9952846d67e2ef85846",
     "architectureDomainCatalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
     "architectureDomainCatalogDigest": "sha256:5e513d83b41b2ddaa4d8dbfc423572bcdebf4facdfbee639e2aab84c1679363f",
     "sourcePlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md",

@@ -20,7 +20,7 @@
     {
       "id": "checker",
       "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs",
-      "rawDigest": "sha256:de9b341886bdf4fbab07b0848e47d8ceaa14900e337e656b6074a781cd19aaae",
+      "rawDigest": "sha256:e420fd0656c74da0d58ee3d2fa1cd319c2baac1303b7cc503bcafe521f43a86b",
       "status": "available",
       "applicability": "required",
       "limitationRefs": []
@@ -36,7 +36,7 @@
     {
       "id": "coverage_index",
       "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-      "rawDigest": "sha256:dbe946d87cbb1e20258889f5a2e8dd01449ea56264a4e0174757e570e42b5c39",
+      "rawDigest": "sha256:950441a62439e5649c7f180ec0e531303e2b7158531ab4b7fc993b39bda431f8",
       "status": "available",
       "applicability": "supporting",
       "limitationRefs": []
@@ -112,7 +112,7 @@
     {
       "id": "runtime_parity",
       "ref": "artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json",
-      "rawDigest": "sha256:3d07d97aca0a75ab6e673e5ef856a80aceafadcc10fbfdf64cf6858f679d8c53",
+      "rawDigest": "sha256:b1c8d8e537ff276ccb591859fe5b21b6a2479c8e5b1df1aabf1711768c2151ec",
       "status": "available",
       "applicability": "supporting",
       "limitationRefs": []
@@ -6790,7 +6790,7 @@
     "nonzeroSemanticsPreserved": true,
     "deterministicNoWritePasses": 2,
     "writesPerformed": false,
-    "cacheKeyDigest": "sha256:3f1252de0cdb93886b0f13dd1cee1cc02d422e93b3a66c3f868619b46e702b45",
+    "cacheKeyDigest": "sha256:da3077cd8eb7861ae40982938f6533d2d645157c793485a80f84fc254a949d9a",
     "cacheExclusions": [
       "current_authority",
       "current_provider_capability",
@@ -6973,6 +6973,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "recursive-key-sort-json",
-    "digest": "sha256:432cd9d2bec4058bbf2f38d71172cfd531929efdab3d7ca9a8fad341de9d03ca"
+    "digest": "sha256:40b0cc8e653d3d0c1ed7bb4fe242ca675d315db37fbb5f2c66119cfa118319c0"
   }
 }

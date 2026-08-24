@@ -74,6 +74,27 @@
       "defaultOutputContract": "context-selection-report"
     },
     {
+      "agentId": "knowledge-demand-planner",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "knowledge-demand-model/v1"
+    },
+    {
+      "agentId": "knowledge-model-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "knowledge-model-revision/v1"
+    },
+    {
+      "agentId": "external-evidence-scout",
+      "profileRef": "artifacts/agents/agent-operation/agents/external-evidence-scout.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "external-evidence-packet/v1"
+    },
+    {
       "agentId": "architecture-domain-qualification-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/architecture-domain-qualification-curator.yaml",
       "responsibilityClass": "specialist",

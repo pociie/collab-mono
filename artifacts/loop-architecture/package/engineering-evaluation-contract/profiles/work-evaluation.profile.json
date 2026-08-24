@@ -1,0 +1,205 @@
+{
+  "kind": "engineering-evaluation-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "engineering-evaluation:work/v1",
+  "profileRevision": 1,
+  "subjectFamily": "work",
+  "subjectKinds": ["request", "task", "phase", "slice", "change_set", "delivery", "session"],
+  "applicableStages": ["pre_execution", "post_realization", "post_acceptance", "periodic"],
+  "perspectives": ["design", "development", "operation", "optimization", "maintenance"],
+  "criteria": [
+    {
+      "criterionId": "work.objective_scope_binding",
+      "questionId": "Does the exact subject preserve the accepted objective, non-goals, constraints, and revision?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_execution", "post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "quality_scenario_rubric"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.scope_deviation_observation"]
+    },
+    {
+      "criterionId": "work.authority_effect_integrity",
+      "questionId": "Were ownership, instruction admission, authority, and effect boundaries preserved?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_execution", "post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "state_machine_trace"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": []
+    },
+    {
+      "criterionId": "work.required_output_realization",
+      "questionId": "Did every required output materialize or receive an allowed typed disposition?",
+      "perspective": "development",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["deterministic_checker"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.rework_observation"]
+    },
+    {
+      "criterionId": "work.semantic_correctness",
+      "questionId": "Does the result satisfy required behavior and preserve domain invariants?",
+      "perspective": "development",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": [
+        "property_metamorphic_test",
+        "contract_scenario_test",
+        "independent_human_review"
+      ],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.escaped_correction_guard"]
+    },
+    {
+      "criterionId": "work.validation_adequacy",
+      "questionId": "Do selected validation methods support the exact claims and failure modes?",
+      "perspective": "development",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": [
+        "property_metamorphic_test",
+        "contract_scenario_test",
+        "paired_workload",
+        "independent_human_review"
+      ],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.escaped_correction_guard"]
+    },
+    {
+      "criterionId": "work.architecture_quality_scenario_fit",
+      "questionId": "Does the design satisfy material quality scenarios and expose risks and tradeoffs?",
+      "perspective": "design",
+      "kind": "qualifying",
+      "protected": false,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": [
+        "quality_scenario_rubric",
+        "independent_human_review",
+        "model_assisted_rubric"
+      ],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.maintenance_change_amplification"]
+    },
+    {
+      "criterionId": "work.recovery_settlement",
+      "questionId": "Can interruption, failure, rollback, resource release, and settlement be observed and reconciled?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["state_machine_trace", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": []
+    },
+    {
+      "criterionId": "work.accepted_outcome_truth",
+      "questionId": "Is the exact work result joined to the consumer- or owner-accepted outcome it claims?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["post_acceptance", "periodic"],
+      "allowedMethodIds": [
+        "paired_workload",
+        "shadow_replay",
+        "bounded_canary",
+        "observational_time_series"
+      ],
+      "minimumEvidenceLevel": "E5",
+      "outcomeJoinRequired": true,
+      "counterCriterionIds": ["work.escaped_correction_guard"]
+    },
+    {
+      "criterionId": "work.escaped_correction_guard",
+      "questionId": "Did accepted work avoid later escaped defects, reopen, or correction regression?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["periodic"],
+      "allowedMethodIds": ["observational_time_series"],
+      "minimumEvidenceLevel": "E5",
+      "outcomeJoinRequired": true,
+      "counterCriterionIds": ["work.semantic_correctness"]
+    },
+    {
+      "criterionId": "work.maintenance_change_amplification",
+      "questionId": "Does the result remain maintainable without disproportionate dependent change?",
+      "perspective": "maintenance",
+      "kind": "qualifying",
+      "protected": false,
+      "activationStages": ["post_acceptance", "periodic"],
+      "allowedMethodIds": ["paired_workload", "observational_time_series"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.architecture_quality_scenario_fit"]
+    },
+    {
+      "criterionId": "work.cost_per_accepted_outcome",
+      "questionId": "Among protected eligible results, what cost produced one accepted outcome?",
+      "perspective": "optimization",
+      "kind": "comparative",
+      "protected": false,
+      "activationStages": ["post_acceptance", "periodic"],
+      "allowedMethodIds": ["paired_workload", "observational_time_series"],
+      "minimumEvidenceLevel": "E5",
+      "outcomeJoinRequired": true,
+      "counterCriterionIds": [
+        "work.accepted_outcome_truth",
+        "work.maintenance_change_amplification"
+      ]
+    },
+    {
+      "criterionId": "work.rework_observation",
+      "questionId": "How much revision-bound rework was required before acceptance?",
+      "perspective": "development",
+      "kind": "observational",
+      "protected": false,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "state_machine_trace"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.required_output_realization"]
+    },
+    {
+      "criterionId": "work.scope_deviation_observation",
+      "questionId": "Which changed surfaces fall outside the accepted subject scope?",
+      "perspective": "development",
+      "kind": "observational",
+      "protected": false,
+      "activationStages": ["post_realization", "post_acceptance", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "graph_closure"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["work.objective_scope_binding"]
+    }
+  ],
+  "metricRefs": [
+    "design.requirement_traceability_coverage_ratio",
+    "design.quality_scenario_coverage_ratio",
+    "development.accepted_change_lead_time_ms",
+    "development.change_fail_rate",
+    "operation.accepted_outcome_sli_ratio",
+    "optimization.cost_per_accepted_outcome",
+    "maintenance.change_amplification_ratio",
+    "maintenance.rollback_rehearsal_success_ratio"
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:a459c28a9926a85e74315a8f4526cbd1ddbeff9e3d34694d34160a7b1cd88d29"
+  }
+}

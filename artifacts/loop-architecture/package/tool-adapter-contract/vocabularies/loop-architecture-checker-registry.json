@@ -13,7 +13,9 @@
     {
       "profileId": "runtime:repository-python",
       "family": "python",
-      "versionSourceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json"],
+      "versionSourceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json"
+      ],
       "dependencyInstall": []
     }
   ],
@@ -21,20 +23,41 @@
     {
       "checkerId": "checker:phase-realization:example",
       "ownerPackageRef": "artifacts/loop-architecture/package/harness-phase-contract",
-      "command": ["python3", "artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_realization_manifest.py", "--input", "artifacts/loop-architecture/package/harness-phase-contract/examples/phase-realization-manifest.example.json"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_realization_manifest.py",
+        "--input",
+        "artifacts/loop-architecture/package/harness-phase-contract/examples/phase-realization-manifest.example.json"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/harness-phase-contract", "docs/plan/agent-operation/loop-architecture-plan-realization-conformance", ".nvmrc", "package.json"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/harness-phase-contract",
+        "docs/plan/agent-operation/loop-architecture-plan-realization-conformance",
+        ".nvmrc",
+        "package.json"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/harness-phase-contract", "docs/plan/agent-operation/loop-architecture-plan-realization-conformance", ".nvmrc", "package.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/harness-phase-contract",
+          "docs/plan/agent-operation/loop-architecture-plan-realization-conformance",
+          ".nvmrc",
+          "package.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:phase-realization:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/harness-phase-contract",
-      "command": ["python3", "artifacts/loop-architecture/package/harness-phase-contract/scripts/test_check_phase_realization_manifest.py"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/harness-phase-contract/scripts/test_check_phase_realization_manifest.py"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",
@@ -42,7 +65,10 @@
       "readPaths": ["artifacts/loop-architecture/package/harness-phase-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/harness-phase-contract"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/harness-phase-contract"]
+      }
     },
     {
       "checkerId": "checker:ci-workflow-contract",
@@ -60,20 +86,38 @@
     {
       "checkerId": "checker:semantic-ir:example",
       "ownerPackageRef": "artifacts/loop-architecture/package/architecture-domain-research-contract",
-      "command": ["node", "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs", "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "artifacts/loop-architecture/package/documentation-surface-contract"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/architecture-domain-research-contract",
+        "artifacts/loop-architecture/package/documentation-surface-contract"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "artifacts/loop-architecture/package/documentation-surface-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/architecture-domain-research-contract",
+          "artifacts/loop-architecture/package/documentation-surface-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:semantic-ir:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/architecture-domain-research-contract",
-      "command": ["node", "--test", "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs"],
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -81,25 +125,48 @@
       "readPaths": ["artifacts/loop-architecture/package/architecture-domain-research-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/architecture-domain-research-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:semantic-responsibility:generation",
       "ownerPackageRef": "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
-      "command": ["node", "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs", "--check-generation"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs",
+        "--check-generation"
+      ],
       "operationKind": "generation_check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/semantic-rule-responsibility-contract", "artifacts/loop-architecture/package/architecture-domain-research-contract"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/semantic-rule-responsibility-contract", "artifacts/loop-architecture/package/architecture-domain-research-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
+          "artifacts/loop-architecture/package/architecture-domain-research-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:semantic-responsibility:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
-      "command": ["node", "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -107,25 +174,48 @@
       "readPaths": ["artifacts/loop-architecture/package/semantic-rule-responsibility-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/semantic-rule-responsibility-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:operation-order:generation",
       "ownerPackageRef": "artifacts/loop-architecture/package/operation-order-lifecycle-contract",
-      "command": ["node", "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs", "--check"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs",
+        "--check"
+      ],
       "operationKind": "generation_check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/operation-order-lifecycle-contract", "artifacts/loop-architecture/package/semantic-rule-responsibility-contract"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/operation-order-lifecycle-contract",
+        "artifacts/loop-architecture/package/semantic-rule-responsibility-contract"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/operation-order-lifecycle-contract", "artifacts/loop-architecture/package/semantic-rule-responsibility-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/operation-order-lifecycle-contract",
+          "artifacts/loop-architecture/package/semantic-rule-responsibility-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:operation-order:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/operation-order-lifecycle-contract",
-      "command": ["node", "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -133,25 +223,48 @@
       "readPaths": ["artifacts/loop-architecture/package/operation-order-lifecycle-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/operation-order-lifecycle-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/operation-order-lifecycle-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:documentation-surface:check",
       "ownerPackageRef": "artifacts/loop-architecture/package/documentation-surface-contract",
-      "command": ["node", "artifacts/loop-architecture/package/documentation-surface-contract/scripts/check_documentation_surface_catalog.cjs"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/documentation-surface-contract/scripts/check_documentation_surface_catalog.cjs"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture", "docs/architecture/engineering-operating-model.md"],
+      "readPaths": [
+        "artifacts/loop-architecture",
+        "docs/architecture/engineering-operating-model.md"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture", "docs/architecture/engineering-operating-model.md", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture",
+          "docs/architecture/engineering-operating-model.md",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:documentation-surface:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/documentation-surface-contract",
-      "command": ["node", "--test", "artifacts/loop-architecture/package/documentation-surface-contract/scripts/test_documentation_surface_catalog.cjs"],
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/documentation-surface-contract/scripts/test_documentation_surface_catalog.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -159,17 +272,32 @@
       "readPaths": ["artifacts/loop-architecture/package/documentation-surface-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/documentation-surface-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/documentation-surface-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:knowledge-adoption:generation",
       "ownerPackageRef": "artifacts/loop-architecture/package/knowledge-context-assessment-contract",
-      "command": ["node", "artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/generate_knowledge_context_adoption_assessment.cjs", "--check"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/generate_knowledge_context_adoption_assessment.cjs",
+        "--check"
+      ],
       "operationKind": "generation_check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/knowledge-context-assessment-contract", "artifacts/loop-architecture/package/knowledge-context-contract", "package.json", ".nvmrc"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/knowledge-context-assessment-contract",
+        "artifacts/loop-architecture/package/knowledge-context-contract",
+        "package.json",
+        ".nvmrc"
+      ],
       "writePaths": [],
       "centralRequired": false,
       "deferment": {
@@ -178,12 +306,25 @@
         "wakeCondition": "A separately selected Phase 40 requalification revision regenerates the knowledge adoption assessment from the current documentation-surface digest and explicitly evaluates downstream Phase 50, Phase 55, Phase 60, and Phase 70 bindings.",
         "claimImpact": "Central fitness does not claim the historical Phase 40 generated assessment is current after documentation-surface evolution."
       },
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/knowledge-context-assessment-contract", "artifacts/loop-architecture/package/knowledge-context-contract", "package.json", ".nvmrc", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/knowledge-context-assessment-contract",
+          "artifacts/loop-architecture/package/knowledge-context-contract",
+          "package.json",
+          ".nvmrc",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:knowledge-adoption:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/knowledge-context-assessment-contract",
-      "command": ["node", "--test", "artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_adoption_assessment.cjs"],
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_adoption_assessment.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -197,25 +338,49 @@
         "wakeCondition": "A separately selected Phase 40 requalification revision regenerates the knowledge adoption assessment from the current documentation-surface digest and explicitly evaluates downstream Phase 50, Phase 55, Phase 60, and Phase 70 bindings.",
         "claimImpact": "Central fitness does not claim the historical Phase 40 generated assessment is current after documentation-surface evolution."
       },
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/knowledge-context-assessment-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/knowledge-context-assessment-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:artifact-migration:generation",
       "ownerPackageRef": "artifacts/loop-architecture/package/artifact-package-migration-contract",
-      "command": ["node", "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/generate_artifact_package_migration_candidate.cjs", "--check"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/generate_artifact_package_migration_candidate.cjs",
+        "--check"
+      ],
       "operationKind": "generation_check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/artifact-package-migration-contract", "artifacts/loop-architecture", "artifacts/agents"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/artifact-package-migration-contract",
+        "artifacts/loop-architecture",
+        "artifacts/agents"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/artifact-package-migration-contract", "artifacts/agents", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/artifact-package-migration-contract",
+          "artifacts/agents",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:artifact-migration:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/artifact-package-migration-contract",
-      "command": ["node", "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/test_check_artifact_package_migration.cjs"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/test_check_artifact_package_migration.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
@@ -223,17 +388,32 @@
       "readPaths": ["artifacts/loop-architecture/package/artifact-package-migration-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/artifact-package-migration-contract", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/artifact-package-migration-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:engineering-operation:generation",
       "ownerPackageRef": "artifacts/loop-architecture/package/tool-adapter-contract",
-      "command": ["node", "artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs", "--check"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs",
+        "--check"
+      ],
       "operationKind": "generation_check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/tool-adapter-contract", ".nvmrc", "package.json", "package-lock.json"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/tool-adapter-contract",
+        ".nvmrc",
+        "package.json",
+        "package-lock.json"
+      ],
       "writePaths": [],
       "centralRequired": false,
       "deferment": {
@@ -242,17 +422,33 @@
         "wakeCondition": "A separately selected requalification revision regenerates Phase 55 and rebinds the frozen Phase 60 and Phase 70 downstream digests.",
         "claimImpact": "Central fitness does not claim the historical Phase 55 generated candidate is current."
       },
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/tool-adapter-contract", ".nvmrc", "package.json", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract",
+          ".nvmrc",
+          "package.json",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:engineering-operation:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/tool-adapter-contract",
-      "command": ["node", "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/tool-adapter-contract", ".nvmrc", "package.json", "package-lock.json"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/tool-adapter-contract",
+        ".nvmrc",
+        "package.json",
+        "package-lock.json"
+      ],
       "writePaths": [],
       "centralRequired": false,
       "deferment": {
@@ -261,25 +457,51 @@
         "wakeCondition": "A separately selected requalification revision regenerates Phase 55 and rebinds the frozen Phase 60 and Phase 70 downstream digests.",
         "claimImpact": "Central fitness does not claim the historical Phase 55 generated candidate is current."
       },
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/tool-adapter-contract", ".nvmrc", "package.json", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract",
+          ".nvmrc",
+          "package.json",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:runtime-parity:example",
       "ownerPackageRef": "artifacts/loop-architecture/package/operational-observability-contract",
-      "command": ["python3", "artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py", "--input", "artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json", "--strict"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/operational-observability-contract/scripts/check_runtime_parity_observation.py",
+        "--input",
+        "artifacts/loop-architecture/package/operational-observability-contract/examples/runtime-parity-observation.phase-60.example.json",
+        "--strict"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/operational-observability-contract", "artifacts/loop-architecture/package/tool-adapter-contract"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/operational-observability-contract",
+        "artifacts/loop-architecture/package/tool-adapter-contract"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/operational-observability-contract", "artifacts/loop-architecture/package/tool-adapter-contract"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/operational-observability-contract",
+          "artifacts/loop-architecture/package/tool-adapter-contract"
+        ]
+      }
     },
     {
       "checkerId": "checker:runtime-parity:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/operational-observability-contract",
-      "command": ["python3", "artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_runtime_parity_observation.py"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",
@@ -287,38 +509,752 @@
       "readPaths": ["artifacts/loop-architecture/package/operational-observability-contract"],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/operational-observability-contract"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/operational-observability-contract"]
+      }
     },
     {
       "checkerId": "checker:final-evaluation:example",
       "ownerPackageRef": "artifacts/loop-architecture/package/architecture-domain-research-contract",
-      "command": ["node", "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs", "--input", "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-governance-final-evaluation.phase-70.example.json"],
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_artifact_governance_final_evaluation.cjs",
+        "--input",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-governance-final-evaluation.phase-70.example.json"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "package.json", "package-lock.json"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/architecture-domain-research-contract",
+        "package.json",
+        "package-lock.json"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "package.json", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/architecture-domain-research-contract",
+          "package.json",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:final-evaluation:test",
       "ownerPackageRef": "artifacts/loop-architecture/package/architecture-domain-research-contract",
-      "command": ["node", "--test", "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_artifact_governance_final_evaluation.cjs"],
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/test_check_artifact_governance_final_evaluation.cjs"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-node",
       "dependencyPolicy": "repository_dependency",
       "expectedEffect": "no_write",
-      "readPaths": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "package.json", "package-lock.json"],
+      "readPaths": [
+        "artifacts/loop-architecture/package/architecture-domain-research-contract",
+        "package.json",
+        "package-lock.json"
+      ],
       "writePaths": [],
       "centralRequired": true,
-      "cache": { "mode": "content_digest", "inputRefs": ["artifacts/loop-architecture/package/architecture-domain-research-contract", "package.json", "package-lock.json"] }
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/architecture-domain-research-contract",
+          "package.json",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-improvement-cycle:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_improvement_cycle.cjs",
+        "--input",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-improvement-cycle.split.example.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-improvement-cycle:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_improvement_cycle.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-portfolio:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_portfolio.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts", "docs", "governance", "config", ".git"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts", "docs", "governance", "config", ".git/HEAD"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-portfolio:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_portfolio.cjs",
+        "--input",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts", "docs", "governance", "config", ".git"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts", "docs", "governance", "config", ".git/HEAD"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-operation-shadow:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_operation_shadow.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-portfolio-rsi:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_portfolio_rsi.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts", "docs", "governance", "config", ".git"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts", "docs", "governance", "config", ".git/HEAD"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-history:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_history_candidates.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+        ".git"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+          ".git/HEAD"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-history-labels:check",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_history_labels.cjs"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-semantic-graph:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_semantic_graph.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts", "docs", "governance", "config"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts", "docs", "governance", "config"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-historical-replay:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_historical_replay.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-evolution-candidate:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/generate_artifact_evolution_candidate.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/artifact-improvement-cycle-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:artifact-evolution-readiness:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_evolution_readiness.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+        "package-lock.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:engineering-rubric-operation:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract/scripts/check_engineering_rubric_operation.py",
+        "--input",
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract/examples/engineering-rubric-operation.example.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+        "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+          "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:engineering-rubric-operation:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract/scripts/test_engineering_rubric_operation.py"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+        "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/engineering-rubric-operation-contract",
+          "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:mode-composition:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/scripts/check_multi_turn_mode_composition.cjs",
+        "--input",
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/examples/multi-turn-mode-composition.example.json",
+        "--expect",
+        "eligible_report_only"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+        "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+        "artifacts/loop-architecture/package/ai-execution-envelope-contract/schemas/context-tool-memory-binding.schema.json",
+        "package-lock.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+          "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+          "artifacts/loop-architecture/package/ai-execution-envelope-contract/schemas/context-tool-memory-binding.schema.json",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:mode-composition:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/scripts/test_multi_turn_mode_composition.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+        "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+        "artifacts/loop-architecture/package/ai-execution-envelope-contract/schemas/context-tool-memory-binding.schema.json",
+        "package-lock.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/ai-execution-mode-composition-contract",
+          "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+          "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+          "artifacts/loop-architecture/package/ai-execution-envelope-contract/schemas/context-tool-memory-binding.schema.json",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:prompt-how-context:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/prompt-how-context-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/prompt-how-context-contract/scripts/check_prompt_how_context.py",
+        "--input",
+        "artifacts/loop-architecture/package/prompt-how-context-contract/examples/prompt-how-context.example.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/prompt-how-context-contract",
+        "artifacts/loop-architecture/package/prompt-engineering-contract",
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/prompt-how-context-contract",
+          "artifacts/loop-architecture/package/prompt-engineering-contract",
+          "artifacts/loop-architecture/package/engineering-rubric-operation-contract"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:prompt-how-context:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/prompt-how-context-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/prompt-how-context-contract/scripts/test_prompt_how_context.py"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/prompt-how-context-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/prompt-how-context-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:mode-reasoning-assistance:example",
+      "ownerPackageRef": "artifacts/loop-architecture/package/mode-reasoning-assistance-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/scripts/check_mode_reasoning_envelope.py",
+        "--input",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/examples/mode-reasoning-envelope.example.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract",
+        "artifacts/loop-architecture/package/prompt-engineering-contract",
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/mode-reasoning-assistance-contract",
+          "artifacts/loop-architecture/package/prompt-engineering-contract",
+          "artifacts/loop-architecture/package/ai-execution-mode-composition-contract"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:mode-reasoning-assistance:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/mode-reasoning-assistance-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/scripts/test_mode_reasoning_envelope.py"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": ["artifacts/loop-architecture/package/mode-reasoning-assistance-contract"],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": ["artifacts/loop-architecture/package/mode-reasoning-assistance-contract"]
+      }
+    },
+    {
+      "checkerId": "checker:user-understanding-projection:examples",
+      "ownerPackageRef": "artifacts/loop-architecture/package/user-understanding-projection-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/user-understanding-projection-contract/scripts/check_user_understanding_projection.py",
+        "--input",
+        "artifacts/loop-architecture/package/user-understanding-projection-contract/examples/mode-user-support-projection.investigation.example.json"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/user-understanding-projection-contract",
+        "artifacts/loop-architecture/package/prompt-how-context-contract",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/user-understanding-projection-contract",
+          "artifacts/loop-architecture/package/prompt-how-context-contract",
+          "artifacts/loop-architecture/package/mode-reasoning-assistance-contract"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:user-understanding-projection:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/user-understanding-projection-contract",
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/package/user-understanding-projection-contract/scripts/test_user_understanding_projection.py"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-python",
+      "dependencyPolicy": "stdlib_only",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/user-understanding-projection-contract",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/user-understanding-projection-contract",
+          "artifacts/loop-architecture/package/mode-reasoning-assistance-contract"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:engineering-evaluation:generation",
+      "ownerPackageRef": "artifacts/loop-architecture/package/engineering-evaluation-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/build_engineering_evaluation_examples.cjs",
+        "--check"
+      ],
+      "operationKind": "generation_check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/engineering-evaluation-contract",
+        "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+        "artifacts/loop-architecture/package/harness-phase-contract",
+        "artifacts/loop-architecture/package/reusable-artifact-discovery-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/engineering-evaluation-contract",
+          "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+          "artifacts/loop-architecture/package/harness-phase-contract",
+          "artifacts/loop-architecture/package/reusable-artifact-discovery-contract",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:engineering-evaluation:examples",
+      "ownerPackageRef": "artifacts/loop-architecture/package/engineering-evaluation-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/check_engineering_evaluation.cjs",
+        "--check-all"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/engineering-evaluation-contract",
+        "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+        "artifacts/loop-architecture/package/harness-phase-contract",
+        "artifacts/loop-architecture/package/reusable-artifact-discovery-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/engineering-evaluation-contract",
+          "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+          "artifacts/loop-architecture/package/harness-phase-contract",
+          "artifacts/loop-architecture/package/reusable-artifact-discovery-contract",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:engineering-evaluation:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/engineering-evaluation-contract",
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/test_engineering_evaluation.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/engineering-evaluation-contract",
+        "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+        "artifacts/loop-architecture/package/harness-phase-contract",
+        "artifacts/loop-architecture/package/reusable-artifact-discovery-contract"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/engineering-evaluation-contract",
+          "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract",
+          "artifacts/loop-architecture/package/harness-phase-contract",
+          "artifacts/loop-architecture/package/reusable-artifact-discovery-contract",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:adaptive-architecture-transition:examples",
+      "ownerPackageRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+      "command": [
+        "node",
+        "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/scripts/check_adaptive_architecture_transition.cjs",
+        "--all"
+      ],
+      "operationKind": "check",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+        "artifacts/loop-architecture/package/workflow-pattern-registry-contract",
+        "package-lock.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+          "artifacts/loop-architecture/package/workflow-pattern-registry-contract",
+          "package-lock.json"
+        ]
+      }
+    },
+    {
+      "checkerId": "checker:adaptive-architecture-transition:test",
+      "ownerPackageRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+      "command": [
+        "node",
+        "--test",
+        "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/scripts/test_adaptive_architecture_transition.cjs"
+      ],
+      "operationKind": "test",
+      "runtimeProfileRef": "runtime:repository-node",
+      "dependencyPolicy": "repository_dependency",
+      "expectedEffect": "no_write",
+      "readPaths": [
+        "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+        "artifacts/loop-architecture/package/workflow-pattern-registry-contract",
+        "package-lock.json"
+      ],
+      "writePaths": [],
+      "centralRequired": true,
+      "cache": {
+        "mode": "content_digest",
+        "inputRefs": [
+          "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract",
+          "artifacts/loop-architecture/package/workflow-pattern-registry-contract",
+          "package-lock.json"
+        ]
+      }
     },
     {
       "checkerId": "checker:portable-docs:check",
       "ownerPackageRef": "artifacts/loop-architecture",
-      "command": ["python3", "artifacts/loop-architecture/scripts/check_portable_artifact_docs.py", "--root", "artifacts/loop-architecture"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/scripts/check_portable_artifact_docs.py",
+        "--root",
+        "artifacts/loop-architecture"
+      ],
       "operationKind": "check",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",
@@ -331,7 +1267,10 @@
     {
       "checkerId": "checker:portable-docs:test",
       "ownerPackageRef": "artifacts/loop-architecture",
-      "command": ["python3", "artifacts/loop-architecture/scripts/test_check_portable_artifact_docs.py"],
+      "command": [
+        "python3",
+        "artifacts/loop-architecture/scripts/test_check_portable_artifact_docs.py"
+      ],
       "operationKind": "test",
       "runtimeProfileRef": "runtime:repository-python",
       "dependencyPolicy": "stdlib_only",

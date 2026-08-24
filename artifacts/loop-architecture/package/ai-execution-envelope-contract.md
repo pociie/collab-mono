@@ -101,6 +101,9 @@ interface EffectiveAIExecutionEnvelope {
   readonly validationPolicyRef: string;
   readonly budgetPolicyRef: string;
   readonly modelExecutionDecisions: readonly ModelExecutionPolicyDecision[];
+  readonly contextToolMemoryBindingRef?: string;
+  readonly contextToolMemoryBindingDigest?: string;
+  readonly lastLoopStepReceiptRef?: string;
   readonly humanGates: readonly string[];
   readonly selectionEvidenceRefs: readonly string[];
   readonly rejectedCandidateRefs: readonly string[];
@@ -137,6 +140,12 @@ interface EffectiveAIExecutionEnvelope {
 - a surface-specific reasoning preset requires a capability snapshot and must
   not replace the canonical effort;
 - user or personal runtime selection may only add `narrowedFields`;
+- every material non-communication execution must bind its selected context,
+  tool policy, and memory cursor through one digest-bound
+  `context-tool-memory-binding/v1` before its first material tool call;
+- a binding and each `loop-step-receipt/v1` are evidence only, have
+  `authorityEffect: none`, and cannot replace capability, ownership, approval,
+  acceptance, or settlement decisions;
 - `degraded: true` requires non-empty `requiredActions` and forbids a full
   completion claim;
 - unresolved references stop or degrade execution according to
@@ -160,6 +169,59 @@ exists only after owner policies, required context, composition, evidence, and
 human gates have resolved. A materialized envelope additionally has session,
 assignment, and claim refs.
 
+## Context, Tool, And Memory Join
+
+Context, tools, and memory remain separately owned mechanisms. The execution
+envelope joins their current projections for one consumer and revision; it does
+not create a second source of truth.
+
+| Concern                       | Authoritative owner                                                                                      | Binding responsibility                                                                                   | Reassessment point                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| reusable claims and omissions | knowledge projection and execution-context contracts                                                     | bind the selected inventory, digests, budget, conflicts, unknowns, freshness, and invalidation triggers  | objective, target revision, owner fact, or context-budget change            |
+| tool access and effects       | tool context, adapter manifest, operation binding, capability, authority, and effect contracts           | bind only selected tool refs and pre/post-read, idempotency, approval, target, and fallback requirements | before each material call and after an unknown or conflicting result        |
+| working and session memory    | runtime work-session ledger and checkpoint contracts                                                     | bind the session, run, assignment, event cursor, and checkpoint/handoff/recovery policies                | after each durable event and before checkpoint, handoff, recovery, or close |
+| reusable semantic memory      | artifact-knowledge publication contract                                                                  | retain a sourced candidate until validation and owner publication accept it                              | after validation; never directly from raw model output                      |
+| procedural memory             | source-managed instruction or [prompt-engineering contract](prompt-engineering-contract/README.md) owner | retain a sourced candidate until its owner admits and publishes it                                       | after instruction-admission review; never through the session ledger alone  |
+
+The minimum loop cycle is:
+
+```text
+resolve objective and six-mode decision
+  -> assemble knowledge projection and execution context
+  -> bind tool context, capability/effect constraints, and memory cursor
+  -> precheck exact operation and target
+  -> execute and capture operation/post-read receipts
+  -> reassemble or invalidate context from observed facts
+  -> append session events and classify memory write candidates
+  -> validate, checkpoint/handoff/recover, or continue
+```
+
+At every boundary, preserve conflicts and unknowns. Compression and context
+editing must identify their transformations and omissions. A tool result may
+update context only as a sourced observation; it becomes durable episodic
+memory through the canonical session ledger and becomes reusable semantic or
+procedural memory only after the destination owner's validation and admission.
+
+The support contracts are closed, portable, report-only artifacts:
+
+- [Context Tool Memory Binding Schema](ai-execution-envelope-contract/schemas/context-tool-memory-binding.schema.json)
+- [Loop Step Receipt Schema](ai-execution-envelope-contract/schemas/loop-step-receipt.schema.json)
+- [Binding Example](ai-execution-envelope-contract/examples/context-tool-memory-binding.example.json)
+- [Receipt Example](ai-execution-envelope-contract/examples/loop-step-receipt.example.json)
+
+Validate a binding and receipt together with:
+
+```bash
+python3 artifacts/loop-architecture/package/ai-execution-envelope-contract/scripts/check_context_tool_memory_binding.py \
+  --binding <binding.json> \
+  --receipt <receipt.json>
+```
+
+The checker verifies claim-accounting, token budget, mutating-tool safeguards,
+memory-class destinations, reusable-memory admission, context invalidation,
+cross-document identity/cursor/digest joins, portable-content exclusions, and
+canonical integrity. Passing the check has no authority or acceptance effect.
+
 ## Catalog References
 
 - [AI Execution Mode Catalog](ai-execution-mode-catalog.json)
@@ -181,6 +243,9 @@ checked against this contract. Parity evidence must cover:
 - evidence tier derivation and additive capability requirements;
 - degraded, blocked, approval, and context-request outcomes;
 - session binding, lifecycle continuation, and control operations;
+- exact context projection, tool-policy, session-cursor, and loop-step joins;
+- context compression/reassembly accounting and invalidation behavior;
+- observed tool-result to session-event to validated reusable-memory lineage;
 - model/effort/provider independence, cost estimates, actual usage,
   escalation, and cost-per-success observations;
 - value-safe observation without authority material.

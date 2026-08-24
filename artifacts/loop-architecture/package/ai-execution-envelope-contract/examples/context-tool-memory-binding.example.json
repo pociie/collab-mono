@@ -1,0 +1,147 @@
+{
+  "kind": "context-tool-memory-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "bindingId": "ctm:single-task:documentation-improvement:r1",
+  "objective": {
+    "objectiveRef": "objective:documentation-improvement",
+    "revision": 1,
+    "mode": "single_task",
+    "phaseRef": "phase:implementation:r1",
+    "targetRevision": "git:working-tree:observed"
+  },
+  "consumer": {
+    "sessionRef": "session:example",
+    "runRef": "run:example",
+    "assignmentRef": "assignment:local-owner",
+    "consumerRef": "consumer:local-coordinator"
+  },
+  "context": {
+    "projectionRef": "projection:loop-architecture:context-tool-memory",
+    "projectionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "executionContextRef": "execution-context:implementation:r1",
+    "contextDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "claimInventoryRefs": [
+      "claim:context:projection-bound",
+      "claim:memory:canonical-ledger",
+      "claim:tool:effect-precheck"
+    ],
+    "selectedClaimRefs": [
+      "claim:context:projection-bound",
+      "claim:memory:canonical-ledger",
+      "claim:tool:effect-precheck"
+    ],
+    "omissions": [],
+    "conflictRefs": [],
+    "unknownRefs": [],
+    "declaredTokenBudget": 12000,
+    "measuredTokenUse": 6400,
+    "freshnessPolicyRef": "policy:reassess-on-material-change",
+    "invalidationTriggers": [
+      "objective_revision_changed",
+      "target_revision_changed",
+      "tool_result_changed_owner_fact"
+    ]
+  },
+  "tools": {
+    "toolContextRef": "tool-context:local-filesystem:r1",
+    "adapterManifestRefs": ["adapter-manifest:exec-command:v1"],
+    "operationBindingRefs": ["operation-binding:read-and-patch:v1"],
+    "capabilityRefs": ["capability:filesystem-read", "capability:filesystem-local-mutation"],
+    "authorityCeilingRef": "authority:user-request:artifact-scope",
+    "selectedTools": [
+      {
+        "toolRef": "tool:filesystem-local-mutation",
+        "effectClass": "local_mutation",
+        "exactTargetRequired": true,
+        "preReadRequired": true,
+        "postReadRequired": true,
+        "idempotencyRequired": true,
+        "approvalRequired": false,
+        "fallback": "fail_closed"
+      }
+    ]
+  },
+  "memory": {
+    "canonicalRoot": ".collab/memory",
+    "sessionRef": "session:example",
+    "eventCursor": 12,
+    "checkpointPolicyRef": "policy:runtime-work-session-checkpoint",
+    "handoffPolicyRef": "policy:session-handoff",
+    "recoveryPolicyRef": "policy:work-history-recovery",
+    "memoryClasses": [
+      {
+        "class": "working",
+        "ownerRef": "owner:execution-context",
+        "destinationClass": "execution_context",
+        "writePolicy": "ephemeral_only"
+      },
+      {
+        "class": "session_episodic",
+        "ownerRef": "owner:runtime-work-session",
+        "destinationClass": "canonical_session_ledger",
+        "writePolicy": "append_fact"
+      },
+      {
+        "class": "semantic",
+        "ownerRef": "owner:artifact-knowledge",
+        "destinationClass": "reusable_knowledge_store",
+        "writePolicy": "proposal_then_review"
+      },
+      {
+        "class": "procedural",
+        "ownerRef": "owner:source-managed-instruction",
+        "destinationClass": "source_managed_instruction",
+        "writePolicy": "owner_publication"
+      },
+      {
+        "class": "recovery",
+        "ownerRef": "owner:runtime-work-session",
+        "destinationClass": "recovery_anchor",
+        "writePolicy": "checkpoint_only"
+      }
+    ],
+    "writeCandidates": [
+      {
+        "candidateRef": "memory-candidate:context-tool-memory-pattern",
+        "class": "semantic",
+        "sourceRefs": ["receipt:step:example:1"],
+        "disposition": "pending"
+      }
+    ]
+  },
+  "lifecycle": {
+    "entryBoundary": "before:first-material-tool-call",
+    "nextBoundary": "after:validation",
+    "reassessmentTriggers": [
+      "objective_or_scope_changed",
+      "authority_or_capability_changed",
+      "context_invalidated",
+      "tool_result_introduced_conflict",
+      "checkpoint_or_handoff_requested"
+    ],
+    "stopConditions": [
+      "required_context_missing",
+      "authority_unresolved",
+      "effect_unsettled",
+      "privacy_classification_unresolved"
+    ]
+  },
+  "privacy": {
+    "classification": "internal_sanitized",
+    "prohibitedPortableContent": [
+      "credentials",
+      "private_reasoning",
+      "raw_prompt_or_transcript",
+      "runtime_handles",
+      "unredacted_tool_output"
+    ],
+    "retentionPolicyRef": "policy:workspace-memory-publication"
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:f3ba267989d2d831c2e806a544ef74e1aad737693a573129de2aab3c5f8ecb28"
+  }
+}

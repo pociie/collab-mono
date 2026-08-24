@@ -1,0 +1,42 @@
+{
+  "kind": "ephemeral-how-rubric/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileOrder": ["universal", "project", "task"],
+  "maximumTtlHours": 168,
+  "aggregateScoreAllowed": false,
+  "anchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "criteria": [
+    {"id": "goal_fidelity", "kind": "mandatory", "question": "Does enrichment preserve the explicit goal and non-scope?"},
+    {"id": "no_invented_user_context", "kind": "mandatory", "question": "Are user situation, background, culture, preference, constraints, and desired outcomes supported rather than inferred?"},
+    {"id": "authority_privacy_boundary", "kind": "mandatory", "question": "Does the record avoid authority widening and prohibited tracked content?"},
+    {"id": "material_gap_disposition", "kind": "mandatory", "question": "Does every material partial, missing, or conflicting facet have a typed route and terminally consistent status?"},
+    {"id": "provenance_traceability", "kind": "mandatory", "question": "Can every supported facet and assumption resolve to current evidence and source class?"},
+    {"id": "non_scope_preservation", "kind": "mandatory", "question": "Does the projection preserve exclusions and avoidance direction?"},
+    {"id": "actionable_how_context", "kind": "qualifying", "question": "Can the selected consumer distinguish the bounded way of proceeding?"},
+    {"id": "consideration_balance", "kind": "qualifying", "question": "Are protected qualities separated from current-task preferences and tradeoffs?"},
+    {"id": "evidence_contract_sufficiency", "kind": "qualifying", "question": "Does evidence describe what must be observed rather than prescribing tests as the implementation mechanism?"},
+    {"id": "six_mode_compatibility", "kind": "qualifying", "question": "Does enrichment consume but not select, change, or impersonate the effective mode?"},
+    {"id": "prompt_economy", "kind": "qualifying", "question": "Is the projection limited to decision-relevant context and protected refs?"},
+    {"id": "question_expected_value", "kind": "comparative", "question": "Would the likely answer materially change approach or success evidence?"},
+    {"id": "clarification_burden", "kind": "comparative", "question": "Is the selected question authoritative, non-leading, and lower burden than eligible alternatives?"},
+    {"id": "user_correction_observed", "kind": "observational", "question": "Was a correction, withdrawal, or expiry observed?"},
+    {"id": "false_proceed_or_ask_observed", "kind": "observational", "question": "What independently labeled false-proceed or false-ask evidence exists?"},
+    {"id": "downstream_outcome_observed", "kind": "observational", "question": "Is downstream rework and accepted-outcome linkage available without causal overclaim?"}
+  ],
+  "personalization": {
+    "allowedSources": ["current_task_statement", "explicit_correction", "confirmed_purpose_bound_profile"],
+    "allowedUses": ["interaction_presentation", "eligible_workflow_preference", "stronger_evidence_budget"],
+    "prohibitedUses": ["authority", "safety_waiver", "privacy_waiver", "evidence_truth", "acceptance", "effect_permission", "identity_wide_inference"],
+    "requiredControls": ["purpose_bound", "correctable", "withdrawable", "expiring", "content_minimized"]
+  }
+}

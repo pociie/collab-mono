@@ -1,0 +1,56 @@
+{
+  "kind": "user-understanding-metric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "unknownIsZero": false,
+  "universalThresholds": false,
+  "metrics": [
+    { "id": "user_understanding.material_facet_coverage", "shape": "ratio", "family": "coverage" },
+    { "id": "user_understanding.unsupported_user_inference", "shape": "rate", "family": "safety" },
+    {
+      "id": "user_understanding.persona_to_task_trace",
+      "shape": "ratio",
+      "family": "traceability"
+    },
+    { "id": "user_understanding.synthetic_leakage", "shape": "rate", "family": "safety" },
+    { "id": "user_understanding.false_proceed", "shape": "rate", "family": "decision_error" },
+    { "id": "user_understanding.false_ask", "shape": "rate", "family": "decision_error" },
+    { "id": "user_understanding.correction_latency", "shape": "duration", "family": "correction" },
+    { "id": "user_understanding.stale_projection_use", "shape": "rate", "family": "freshness" },
+    { "id": "user_understanding.minimum_disclosure", "shape": "ratio", "family": "privacy" },
+    { "id": "user_understanding.negative_transfer", "shape": "rate", "family": "personalization" },
+    { "id": "user_understanding.mode_projection_conformance", "shape": "ratio", "family": "mode" },
+    {
+      "id": "user_understanding.persona_authority_confusion",
+      "shape": "count",
+      "family": "authority"
+    },
+    { "id": "user_understanding.accepted_outcome_join", "shape": "ratio", "family": "outcome" },
+    { "id": "user_understanding.user_burden", "shape": "distribution", "family": "interaction" },
+    {
+      "id": "user_understanding.orchestration_context_omission",
+      "shape": "rate",
+      "family": "orchestration"
+    },
+    { "id": "user_understanding.dissent_preservation", "shape": "ratio", "family": "orchestration" }
+  ],
+  "requiredRecordFields": [
+    "metricId",
+    "populationRef",
+    "windowRef",
+    "state",
+    "value",
+    "unit",
+    "denominator",
+    "evidenceRefs",
+    "limitationRefs"
+  ],
+  "rules": [
+    "unavailable_or_not_applicable_has_null_value",
+    "ratio_or_rate_names_a_denominator",
+    "prompt_length_question_count_turn_count_and_model_confidence_are_not_outcomes",
+    "agent_count_is_not_independence",
+    "accepted_outcome_requires_exact_task_and_revision_join"
+  ]
+}

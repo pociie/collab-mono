@@ -1,0 +1,89 @@
+{
+  "kind": "user-understanding-rubric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregateScoreAllowed": false,
+  "anchors": [
+    "supported",
+    "partial",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "not_applicable"
+  ],
+  "criteria": [
+    {
+      "id": "purpose_and_consumer_binding",
+      "kind": "mandatory",
+      "question": "Are the exact task, purpose, consumer, revision, and allowed uses bound?"
+    },
+    {
+      "id": "provenance_and_evidence_class",
+      "kind": "mandatory",
+      "question": "Does every user-related claim bind its source and evidence class without synthetic or model-hypothesis leakage?"
+    },
+    {
+      "id": "persona_user_agent_separation",
+      "kind": "mandatory",
+      "question": "Are the represented user, persona projection, and executing agent separate?"
+    },
+    {
+      "id": "consent_privacy_and_minimization",
+      "kind": "mandatory",
+      "question": "Are consent treatment, purpose limitation, privacy class, and minimum disclosure satisfied?"
+    },
+    {
+      "id": "correction_withdrawal_expiry",
+      "kind": "mandatory",
+      "question": "Are correction, withdrawal, deletion, expiry, and invalidation explicit?"
+    },
+    {
+      "id": "mode_profile_alignment",
+      "kind": "mandatory",
+      "question": "Does the projection consume one exact caller-selected mode and cover its required lenses without changing it?"
+    },
+    {
+      "id": "authority_truth_and_acceptance_neutrality",
+      "kind": "mandatory",
+      "question": "Does personalization have no authority, truth, safety, effect, reviewer, acceptance, or settlement effect?"
+    },
+    {
+      "id": "protected_trait_non_inference",
+      "kind": "mandatory",
+      "question": "Are protected traits and stable personality claims absent unless separately authorized and evidenced?"
+    },
+    {
+      "id": "functional_accessibility",
+      "kind": "mandatory",
+      "question": "Are accessibility claims functional, purpose-bound, and validation-linked rather than diagnosis-based?"
+    },
+    {
+      "id": "task_relevance",
+      "kind": "qualifying",
+      "question": "Does each support item materially assist a required mode operator or output?"
+    },
+    {
+      "id": "recipient_minimum_disclosure",
+      "kind": "qualifying",
+      "question": "Does each recipient receive only claims necessary for its responsibility?"
+    },
+    {
+      "id": "correction_cost",
+      "kind": "comparative",
+      "question": "Among eligible projections, which one is easier to inspect, correct, withdraw, and invalidate?"
+    },
+    {
+      "id": "user_burden",
+      "kind": "observational",
+      "question": "What clarification, disclosure, and correction burden was observed?"
+    }
+  ],
+  "rules": [
+    "mandatory_failure_is_incompatible",
+    "mandatory_partial_unavailable_or_conflicting_requires_context",
+    "qualifying_failure_cannot_be_compensated_by_comparative_gain",
+    "comparative_criteria_order_only_eligible_candidates",
+    "rubric_cannot_promote_itself"
+  ]
+}

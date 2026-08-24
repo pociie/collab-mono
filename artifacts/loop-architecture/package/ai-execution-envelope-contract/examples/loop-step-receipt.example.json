@@ -1,0 +1,74 @@
+{
+  "kind": "loop-step-receipt/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "receiptId": "receipt:step:example:1",
+  "bindingRef": "ctm:single-task:documentation-improvement:r1",
+  "bindingDigest": "sha256:f3ba267989d2d831c2e806a544ef74e1aad737693a573129de2aab3c5f8ecb28",
+  "step": {
+    "sessionRef": "session:example",
+    "runRef": "run:example",
+    "assignmentRef": "assignment:local-owner",
+    "correlationId": "correlation:documentation-improvement",
+    "causationId": "cause:user-request:r1",
+    "eventSequence": 13
+  },
+  "contextTransition": {
+    "beforeContextDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "afterContextDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "transitionKind": "reassembled",
+    "selectedClaimRefs": [
+      "claim:context:projection-bound",
+      "claim:memory:canonical-ledger",
+      "claim:tool:effect-precheck"
+    ],
+    "omittedClaimRefs": [],
+    "transformationRefs": ["transform:tool-result-to-context-delta"]
+  },
+  "toolAttempts": [
+    {
+      "attemptRef": "attempt:patch:1",
+      "toolRef": "tool:filesystem-local-mutation",
+      "effectClass": "local_mutation",
+      "targetRef": "target:artifacts-loop-architecture",
+      "precheckReceiptRef": "receipt:precheck:patch:1",
+      "operationReceiptRef": "receipt:operation:patch:1",
+      "postReadReceiptRef": "receipt:postread:patch:1",
+      "result": "succeeded",
+      "retryFingerprint": "fingerprint:patch:1",
+      "settled": true
+    }
+  ],
+  "memoryTransitions": [
+    {
+      "candidateRef": "memory-candidate:context-tool-memory-pattern",
+      "class": "semantic",
+      "disposition": "pending"
+    },
+    {
+      "candidateRef": "memory-event:patch-completed",
+      "class": "session_episodic",
+      "disposition": "accepted",
+      "ledgerEventRef": "event:session:13"
+    }
+  ],
+  "checkpoint": {
+    "decision": "not_required",
+    "eventCursor": 13
+  },
+  "observations": {
+    "usageRef": "usage:step:example:1",
+    "validationRefs": ["validation:schema-and-semantics:passed"],
+    "limitations": ["report-only; runtime parity not yet accepted"]
+  },
+  "next": {
+    "decision": "continue",
+    "reasonCodes": ["binding-current", "effect-settled"]
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:e0505de44ce5d8c215e8b08008c29e71367b60280fccc632978b373574d3b173"
+  }
+}

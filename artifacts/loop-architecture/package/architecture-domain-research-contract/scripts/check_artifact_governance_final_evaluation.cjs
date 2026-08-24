@@ -73,7 +73,7 @@ const EXPECTED = Object.freeze({
   catalogRawDigest:
     "sha256:8e94964c070bac13da8062e316a85bf8023b9aee3134849716a012137067f36e",
   runtimeParityRawDigest:
-    "sha256:3d07d97aca0a75ab6e673e5ef856a80aceafadcc10fbfdf64cf6858f679d8c53",
+    "sha256:b1c8d8e537ff276ccb591859fe5b21b6a2479c8e5b1df1aabf1711768c2151ec",
   routingPolicyRawDigest:
     "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
   seed: "phase70-r3-covering-array-v1",

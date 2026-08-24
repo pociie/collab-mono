@@ -42,6 +42,30 @@ Material project tradeoffs remain owned by the
 Loop routes carry its accepted decision refs but do not choose stakeholder
 value, architecture priorities, or acceptance criteria.
 
+## User Understanding Boundary
+
+Use [User Understanding And Persona Governance](./core/user-understanding-and-persona-governance.md)
+when current-task assistance must combine the eight How-context facets,
+evidence-classified persona claims, current engineering context, and one
+already selected six-mode profile. Its
+[projection contract](./package/user-understanding-projection-contract/README.md)
+emits only expiring, consumer-minimized, report-only support items. Persona may
+shape presentation, accessibility, clarification, evidence budget, or an
+eligible workflow preference; it never supplies identity, truth, expertise,
+authority, permission, acceptance, or a whole-person broadcast to agents.
+
+## Active Architecture Transition Boundary
+
+Use [Adaptive Agent Architecture Transition Governance](./core/adaptive-agent-architecture-transition-governance.md)
+when a persistent workflow bottleneck may justify changing the active kernel,
+delivery adapter, execution strategy, or task-allocation protocol. Its
+[transition contract](./package/adaptive-agent-architecture-transition-contract/README.md)
+keeps diagnosis, in-flight task partitioning, Contract Net,
+auction-consensus, work stealing, hysteresis, rollback, and same-workload
+comparison report-only until separate runtime, ownership, effect, and
+acceptance authorities are satisfied. Registry fallback remains
+pre-activation only and is never treated as runtime transition evidence.
+
 ## Start With One Intent
 
 Use the [generated operating router](./registry/start-here.md) to select one

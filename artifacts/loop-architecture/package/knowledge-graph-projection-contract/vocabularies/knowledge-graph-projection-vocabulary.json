@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "nodeTypes": [
+    "knowledge",
+    "concept",
+    "claim",
+    "source",
+    "owner_document",
+    "artifact",
+    "gap",
+    "research_task",
+    "evidence",
+    "context_facet"
+  ],
+  "edgeTypes": [
+    "is_a",
+    "instance_of",
+    "part_of",
+    "realizes",
+    "implements",
+    "uses",
+    "depends_on",
+    "supports",
+    "contradicts",
+    "derived_from",
+    "projects",
+    "applies_in",
+    "supersedes",
+    "validates",
+    "owned_by",
+    "generated_by"
+  ],
+  "origins": ["explicit_authored", "deterministic_derived", "model_inferred"],
+  "lifecycles": ["active", "candidate", "rejected", "tombstone"],
+  "derivedViewKinds": ["community", "community_report", "embedding"],
+  "queryIntents": [
+    "exact_lookup",
+    "entity_local",
+    "bounded_multihop",
+    "corpus_global",
+    "exploratory"
+  ],
+  "queryStrategies": [
+    "catalog_lexical",
+    "hybrid",
+    "graph_local",
+    "graph_global",
+    "graph_exploratory"
+  ],
+  "syncStates": ["current", "stale", "unknown", "rebuild_required"],
+  "freshnessStates": ["current", "stale", "unknown"],
+  "accessClasses": ["public", "internal", "confidential", "restricted"]
+}

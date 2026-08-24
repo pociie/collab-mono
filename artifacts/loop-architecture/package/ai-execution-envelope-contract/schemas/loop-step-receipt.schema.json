@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orca:loop-architecture:loop-step-receipt:v1",
+  "title": "Loop Step Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "receiptId",
+    "bindingRef",
+    "bindingDigest",
+    "step",
+    "contextTransition",
+    "toolAttempts",
+    "memoryTransitions",
+    "checkpoint",
+    "observations",
+    "next",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "loop-step-receipt/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "receiptId": { "$ref": "#/$defs/nonEmptyString" },
+    "bindingRef": { "$ref": "#/$defs/nonEmptyString" },
+    "bindingDigest": { "$ref": "#/$defs/sha256" },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionRef",
+        "runRef",
+        "assignmentRef",
+        "correlationId",
+        "causationId",
+        "eventSequence"
+      ],
+      "properties": {
+        "sessionRef": { "$ref": "#/$defs/nonEmptyString" },
+        "runRef": { "$ref": "#/$defs/nonEmptyString" },
+        "assignmentRef": { "$ref": "#/$defs/nonEmptyString" },
+        "correlationId": { "$ref": "#/$defs/nonEmptyString" },
+        "causationId": { "$ref": "#/$defs/nonEmptyString" },
+        "eventSequence": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "contextTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beforeContextDigest",
+        "afterContextDigest",
+        "transitionKind",
+        "selectedClaimRefs",
+        "omittedClaimRefs",
+        "transformationRefs"
+      ],
+      "properties": {
+        "beforeContextDigest": { "$ref": "#/$defs/sha256" },
+        "afterContextDigest": { "$ref": "#/$defs/sha256" },
+        "transitionKind": {
+          "enum": ["unchanged", "expanded", "compressed", "reassembled", "invalidated"]
+        },
+        "selectedClaimRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "omittedClaimRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "transformationRefs": { "$ref": "#/$defs/uniqueStrings" }
+      }
+    },
+    "toolAttempts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/toolAttempt" }
+    },
+    "memoryTransitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/memoryTransition" }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "eventCursor"],
+      "properties": {
+        "decision": { "enum": ["not_required", "created", "rejected"] },
+        "checkpointRef": { "$ref": "#/$defs/nonEmptyString" },
+        "eventCursor": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validationRefs", "limitations"],
+      "properties": {
+        "usageRef": { "$ref": "#/$defs/nonEmptyString" },
+        "validationRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "limitations": { "$ref": "#/$defs/uniqueStrings" }
+      }
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reasonCodes"],
+      "properties": {
+        "decision": {
+          "enum": [
+            "continue",
+            "request_context",
+            "request_approval",
+            "checkpoint",
+            "handoff",
+            "recover",
+            "stop"
+          ]
+        },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "uniqueStrings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "effectClass": {
+      "enum": ["none", "read_only", "local_mutation", "external_mutation", "session_mutation"]
+    },
+    "toolAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attemptRef", "toolRef", "effectClass", "result", "settled"],
+      "properties": {
+        "attemptRef": { "$ref": "#/$defs/nonEmptyString" },
+        "toolRef": { "$ref": "#/$defs/nonEmptyString" },
+        "effectClass": { "$ref": "#/$defs/effectClass" },
+        "targetRef": { "$ref": "#/$defs/nonEmptyString" },
+        "precheckReceiptRef": { "$ref": "#/$defs/nonEmptyString" },
+        "operationReceiptRef": { "$ref": "#/$defs/nonEmptyString" },
+        "postReadReceiptRef": { "$ref": "#/$defs/nonEmptyString" },
+        "result": { "enum": ["succeeded", "failed", "unknown", "denied", "cancelled"] },
+        "retryFingerprint": { "$ref": "#/$defs/nonEmptyString" },
+        "settled": { "type": "boolean" }
+      }
+    },
+    "memoryTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "class", "disposition"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/nonEmptyString" },
+        "class": {
+          "enum": ["working", "session_episodic", "semantic", "procedural", "recovery"]
+        },
+        "disposition": { "enum": ["pending", "accepted", "rejected", "quarantined"] },
+        "ledgerEventRef": { "$ref": "#/$defs/nonEmptyString" },
+        "validationRef": { "$ref": "#/$defs/nonEmptyString" },
+        "ownerDecisionRef": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

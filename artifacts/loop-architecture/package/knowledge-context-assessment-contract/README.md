@@ -38,6 +38,18 @@ results, and the report-only authority boundary. It never promotes the
 candidate or claims runtime materialization, application, acceptance, or
 integration.
 
+`knowledge-lifecycle-rubric-assessment/v1` is the report-only semantic
+assessment for one exact knowledge/reference target at one lifecycle stage.
+It binds the target, common profile and metric catalog by digest; activates
+the exact stage criteria; preserves the protected non-compensatory union; and
+allows only source-bound, expiring task criteria. It returns `blocked`,
+`require_context`, or `eligible_report_only` plus a stage-compatible candidate
+route. It cannot publish, mutate, retrieve, apply, accept, or authorize an
+effect. The reusable procedure is
+[Knowledge and reference lifecycle rubric](../../../knowledge/operations/knowledge-reference-lifecycle-rubric.md),
+and the project operation is
+[Knowledge and reference lifecycle rubric operation](../../../../docs/reference/operations/knowledge-reference-lifecycle-rubric-operation.md).
+
 ## Retrieval Observation Vocabulary
 
 - `candidates_found`
@@ -91,6 +103,20 @@ node artifacts/loop-architecture/package/knowledge-context-assessment-contract/s
 node --test artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_adoption_assessment.cjs
 node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/generate_knowledge_context_adoption_assessment.cjs --check
 ```
+
+The stage-bound lifecycle rubric uses the same repository Node boundary:
+
+```sh
+node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/build_knowledge_lifecycle_rubric_example.cjs --check
+node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_lifecycle_rubric.cjs --check-all --pretty
+node --test artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_lifecycle_rubric.cjs
+```
+
+These checks prove closed-schema shape, exact profile/catalog/target binding,
+stage activation, protected-union retention, evidence-floor and route
+derivation, portable observation semantics, role separation, and the
+non-authority constants. They do not prove claim truth, source independence,
+population representativeness, consumer benefit, or publication acceptance.
 
 The checker is deterministic and report-only. Semantic usefulness still
 requires source-backed evaluation and an independently reviewed exact candidate.

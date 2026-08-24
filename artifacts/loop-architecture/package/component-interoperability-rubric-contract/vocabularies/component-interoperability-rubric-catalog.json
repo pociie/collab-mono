@@ -1,0 +1,616 @@
+{
+  "kind": "component-interoperability-rubric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "anchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "componentProfiles": [
+    {
+      "profileId": "component:workflow/v1",
+      "componentClass": "workflow",
+      "stableUnit": "revision-bound stage graph, typed handoffs, branching, fan-in, validation and failure transitions",
+      "owns": ["stage_topology", "handoff_contract", "branch_fan_in", "stage_failure_transition"],
+      "mustNotOwn": ["loop_retry_settlement", "product_direction", "agent_profile_semantics"],
+      "criteria": [
+        { "id": "component.workflow.responsibility_boundary", "kind": "mandatory" },
+        { "id": "component.workflow.topology_contract", "kind": "mandatory" },
+        { "id": "component.workflow.handoff_failure_transition", "kind": "qualifying" },
+        { "id": "component.workflow.validation_migration", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:loop/v1",
+      "componentClass": "loop",
+      "stableUnit": "entry, continuation, exit, bounded iteration, checkpoint, recovery, convergence, acceptance ordering and settlement",
+      "owns": ["entry_exit", "iteration_budget", "checkpoint_recovery", "convergence_settlement"],
+      "mustNotOwn": ["workflow_topology", "product_direction", "live_assignment"],
+      "criteria": [
+        { "id": "component.loop.lifecycle_boundary", "kind": "mandatory" },
+        { "id": "component.loop.bounded_iteration", "kind": "mandatory" },
+        { "id": "component.loop.checkpoint_recovery", "kind": "qualifying" },
+        { "id": "component.loop.convergence_settlement", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:agent-profile/v1",
+      "componentClass": "agent_profile",
+      "stableUnit": "bounded purpose, responsibility, output, evidence, skill, stop and reporting contract",
+      "owns": ["bounded_responsibility", "output_evidence", "stop_reporting", "skill_requirements"],
+      "mustNotOwn": ["live_assignment", "persona_authority", "runtime_acceptance"],
+      "criteria": [
+        { "id": "component.agent_profile.bounded_responsibility", "kind": "mandatory" },
+        { "id": "component.agent_profile.output_evidence_stop", "kind": "mandatory" },
+        { "id": "component.agent_profile.authority_neutrality", "kind": "mandatory" },
+        { "id": "component.agent_profile.portability_validation", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:agent-architecture/v1",
+      "componentClass": "agent_architecture",
+      "stableUnit": "responsibility independence, handoff, aggregation, correlation, dissent, owner recovery and settlement model",
+      "owns": ["role_independence", "handoff_aggregation", "correlation_dissent", "owner_recovery"],
+      "mustNotOwn": ["agent_count_target", "worktree_lineage_inference", "effect_authority"],
+      "criteria": [
+        { "id": "component.agent_architecture.role_independence", "kind": "mandatory" },
+        { "id": "component.agent_architecture.handoff_aggregation", "kind": "mandatory" },
+        { "id": "component.agent_architecture.correlation_dissent", "kind": "qualifying" },
+        { "id": "component.agent_architecture.owner_recovery_settlement", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:skill/v1",
+      "componentClass": "skill",
+      "stableUnit": "bounded repeatable procedure with explicit trigger, input, output, failure and portable helper",
+      "owns": ["trigger_scope", "procedure", "input_output", "failure_fallback"],
+      "mustNotOwn": ["lifecycle_authority", "responsibility_ownership", "task_history"],
+      "criteria": [
+        { "id": "component.skill.trigger_scope", "kind": "mandatory" },
+        { "id": "component.skill.input_output", "kind": "mandatory" },
+        { "id": "component.skill.failure_fallback", "kind": "qualifying" },
+        { "id": "component.skill.portability_repeatability", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:hook/v1",
+      "componentClass": "hook",
+      "stableUnit": "lifecycle trigger, matcher, ordering, receipt, timeout, failure and side-effect policy",
+      "owns": ["trigger_match", "ordering", "receipt_idempotency", "timeout_failure"],
+      "mustNotOwn": ["acceptance", "implicit_rollback", "effects_outside_trigger"],
+      "criteria": [
+        { "id": "component.hook.trigger_precision", "kind": "mandatory" },
+        { "id": "component.hook.ordering_effect_boundary", "kind": "mandatory" },
+        { "id": "component.hook.receipt_idempotency", "kind": "qualifying" },
+        { "id": "component.hook.timeout_failure", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:contract-checker/v1",
+      "componentClass": "contract_checker",
+      "stableUnit": "closed vocabulary, schema, invariant, decision order and deterministic evidence validation",
+      "owns": ["closed_shape", "exact_invariant", "decision_order", "deterministic_oracle"],
+      "mustNotOwn": ["semantic_truth", "owner_acceptance", "effect_execution"],
+      "criteria": [
+        { "id": "component.contract_checker.closed_shape", "kind": "mandatory" },
+        { "id": "component.contract_checker.semantic_invariant_boundary", "kind": "mandatory" },
+        { "id": "component.contract_checker.negative_oracle", "kind": "qualifying" },
+        { "id": "component.contract_checker.version_compatibility", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:knowledge-reference/v1",
+      "componentClass": "knowledge_reference",
+      "stableUnit": "portable claim, provenance, applicability, conflict, limitation, bias and refresh rule",
+      "owns": ["claim_identity", "provenance", "applicability_conflict", "refresh_sanitization"],
+      "mustNotOwn": ["live_state", "private_context", "acceptance"],
+      "criteria": [
+        { "id": "component.knowledge_reference.claim_provenance", "kind": "mandatory" },
+        { "id": "component.knowledge_reference.applicability_conflict", "kind": "mandatory" },
+        { "id": "component.knowledge_reference.bias_limitation", "kind": "qualifying" },
+        { "id": "component.knowledge_reference.refresh_sanitization", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:dynamic-blueprint/v1",
+      "componentClass": "dynamic_blueprint",
+      "stableUnit": "finite residual-gap composition reusing registered responsibility and lifecycle semantics",
+      "owns": ["residual_gap", "registered_composition", "finite_lifecycle", "fallback"],
+      "mustNotOwn": ["self_promotion", "permanent_task_topology", "authority_widening"],
+      "criteria": [
+        { "id": "component.dynamic_blueprint.residual_gap", "kind": "mandatory" },
+        { "id": "component.dynamic_blueprint.registered_coverage", "kind": "mandatory" },
+        { "id": "component.dynamic_blueprint.finite_nonpromotion", "kind": "qualifying" },
+        { "id": "component.dynamic_blueprint.expiry_fallback", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:prompt-contract/v1",
+      "componentClass": "prompt_contract",
+      "stableUnit": "objective, instruction layering, context, tool, output, evaluation, stop and privacy contract without prompt body",
+      "owns": [
+        "instruction_sources",
+        "method_activation",
+        "context_tool_output_contract",
+        "evaluation_stop_privacy"
+      ],
+      "mustNotOwn": ["prompt_body_storage", "capability_grant", "model_selection", "acceptance"],
+      "criteria": [
+        { "id": "component.prompt_contract.objective_instruction_boundary", "kind": "mandatory" },
+        { "id": "component.prompt_contract.authority_privacy", "kind": "mandatory" },
+        { "id": "component.prompt_contract.context_tool_output", "kind": "qualifying" },
+        { "id": "component.prompt_contract.evaluation_stop", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:context-projection/v1",
+      "componentClass": "context_projection",
+      "stableUnit": "purpose- and consumer-bound context with disclosure, provenance, freshness, conflict and token boundaries",
+      "owns": ["consumer_scope", "disclosure", "provenance_freshness", "context_budget"],
+      "mustNotOwn": ["source_truth_rewrite", "instruction_admission", "private_memory_publication"],
+      "criteria": [
+        { "id": "component.context_projection.consumer_purpose", "kind": "mandatory" },
+        { "id": "component.context_projection.provenance_privacy", "kind": "mandatory" },
+        { "id": "component.context_projection.freshness_conflict", "kind": "qualifying" },
+        { "id": "component.context_projection.disclosure_budget", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:tool-adapter/v1",
+      "componentClass": "tool_adapter",
+      "stableUnit": "provider-neutral capability, input/output schema, effect, target, idempotency, retry, receipt and readback contract",
+      "owns": [
+        "capability_mapping",
+        "schema_translation",
+        "effect_idempotency",
+        "receipt_readback"
+      ],
+      "mustNotOwn": ["effect_authority", "target_inference", "provider_success_inference"],
+      "criteria": [
+        { "id": "component.tool_adapter.capability_schema", "kind": "mandatory" },
+        { "id": "component.tool_adapter.effect_target_authority", "kind": "mandatory" },
+        { "id": "component.tool_adapter.idempotency_retry", "kind": "qualifying" },
+        { "id": "component.tool_adapter.receipt_readback", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:memory-operation/v1",
+      "componentClass": "memory_operation",
+      "stableUnit": "namespace, discovery, retrieval, correction, expiry, publication and settlement operation over memory evidence",
+      "owns": [
+        "namespace_identity",
+        "retrieval_projection",
+        "correction_expiry",
+        "publication_settlement"
+      ],
+      "mustNotOwn": ["runtime_completion", "peer_memory_merge", "authority_inference"],
+      "criteria": [
+        { "id": "component.memory_operation.namespace_provenance", "kind": "mandatory" },
+        { "id": "component.memory_operation.privacy_authority", "kind": "mandatory" },
+        { "id": "component.memory_operation.correction_expiry", "kind": "qualifying" },
+        { "id": "component.memory_operation.publication_settlement", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:rubric-definition/v1",
+      "componentClass": "rubric_definition",
+      "stableUnit": "decision family, criteria, anchors, applicability, aggregation, limitations, ownership and lifecycle",
+      "owns": ["criterion_semantics", "anchors", "applicability", "aggregation_limitations"],
+      "mustNotOwn": ["factual_evidence", "acceptance", "self_promotion"],
+      "criteria": [
+        { "id": "component.rubric_definition.purpose_construct", "kind": "mandatory" },
+        { "id": "component.rubric_definition.noncompensatory_boundary", "kind": "mandatory" },
+        { "id": "component.rubric_definition.anchor_evidence", "kind": "qualifying" },
+        { "id": "component.rubric_definition.lifecycle_limitations", "kind": "qualifying" }
+      ]
+    },
+    {
+      "profileId": "component:rubric-profile/v1",
+      "componentClass": "rubric_profile",
+      "stableUnit": "bounded layer activation, stronger evidence floors, consumer scope and invalidation over one rubric definition",
+      "owns": ["layer_scope", "criterion_activation", "evidence_floor", "consumer_invalidation"],
+      "mustNotOwn": ["weakening_inherited_floor", "authority", "identity_wide_preference"],
+      "criteria": [
+        { "id": "component.rubric_profile.definition_binding", "kind": "mandatory" },
+        { "id": "component.rubric_profile.protected_union", "kind": "mandatory" },
+        { "id": "component.rubric_profile.consumer_scope", "kind": "qualifying" },
+        { "id": "component.rubric_profile.invalidation_migration", "kind": "qualifying" }
+      ]
+    }
+  ],
+  "relationProfiles": [
+    {
+      "profileId": "relation:workflow-produces-loop/v1",
+      "relationType": "produces_for",
+      "producerClasses": ["workflow"],
+      "consumerClasses": ["loop"],
+      "exactInvariants": [
+        "subject_revision_identity",
+        "output_input_schema",
+        "handoff_ack_identity"
+      ],
+      "semanticCriteria": ["entry_semantics_preserved", "failure_state_preserved"],
+      "scenarioClasses": ["normal", "stale", "duplicate", "partial_delivery", "recovery"]
+    },
+    {
+      "profileId": "relation:agent-profile-materializes-prompt/v1",
+      "relationType": "materializes",
+      "producerClasses": ["agent_profile"],
+      "consumerClasses": ["prompt_contract"],
+      "exactInvariants": [
+        "responsibility_ref_digest",
+        "authority_ceiling",
+        "output_contract_identity"
+      ],
+      "semanticCriteria": ["responsibility_preserved", "stop_and_evidence_preserved"],
+      "scenarioClasses": ["normal", "missing_context", "conflicting_instruction", "revision_change"]
+    },
+    {
+      "profileId": "relation:knowledge-projects-context/v1",
+      "relationType": "projects_to",
+      "producerClasses": ["knowledge_reference"],
+      "consumerClasses": ["context_projection"],
+      "exactInvariants": ["claim_ref_digest", "source_provenance", "disclosure_boundary"],
+      "semanticCriteria": ["applicability_preserved", "conflict_and_limitation_preserved"],
+      "scenarioClasses": ["normal", "stale", "conflicting", "missing_source", "privacy_narrowing"]
+    },
+    {
+      "profileId": "relation:context-supplies-prompt/v1",
+      "relationType": "supplies_context_to",
+      "producerClasses": ["context_projection"],
+      "consumerClasses": ["prompt_contract"],
+      "exactInvariants": ["consumer_objective_identity", "projection_digest", "context_budget"],
+      "semanticCriteria": ["required_context_coverage", "irrelevant_or_untrusted_context_excluded"],
+      "scenarioClasses": ["normal", "insufficient", "stale", "conflicting", "injection"]
+    },
+    {
+      "profileId": "relation:prompt-invokes-tool/v1",
+      "relationType": "invokes",
+      "producerClasses": ["prompt_contract", "skill"],
+      "consumerClasses": ["tool_adapter"],
+      "exactInvariants": ["capability_binding", "input_output_schema", "effect_target_precheck"],
+      "semanticCriteria": ["tool_use_supports_objective", "uncertain_effect_routes_to_stop"],
+      "scenarioClasses": [
+        "normal",
+        "tool_failure",
+        "uncertain_effect",
+        "duplicate",
+        "provider_drift"
+      ]
+    },
+    {
+      "profileId": "relation:hook-triggers-loop/v1",
+      "relationType": "triggers",
+      "producerClasses": ["hook"],
+      "consumerClasses": ["loop"],
+      "exactInvariants": [
+        "trigger_subject_revision",
+        "transition_adjacency",
+        "receipt_idempotency"
+      ],
+      "semanticCriteria": ["trigger_matches_lifecycle_intent", "failure_does_not_imply_acceptance"],
+      "scenarioClasses": ["positive", "negative", "duplicate", "timeout", "stale"]
+    },
+    {
+      "profileId": "relation:checker-validates-component/v1",
+      "relationType": "validates",
+      "producerClasses": ["contract_checker"],
+      "consumerClasses": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "skill",
+        "hook",
+        "dynamic_blueprint",
+        "prompt_contract",
+        "context_projection",
+        "tool_adapter",
+        "memory_operation",
+        "rubric_definition",
+        "rubric_profile"
+      ],
+      "exactInvariants": ["schema_vocabulary_binding", "candidate_digest", "oracle_revision"],
+      "semanticCriteria": ["checker_claims_bounded", "independent_acceptance_preserved"],
+      "scenarioClasses": ["positive", "negative", "unknown", "metamorphic", "migration"]
+    },
+    {
+      "profileId": "relation:memory-supplies-context/v1",
+      "relationType": "supplies_context_to",
+      "producerClasses": ["memory_operation"],
+      "consumerClasses": ["context_projection"],
+      "exactInvariants": ["namespace_source_identity", "purpose_scope", "expiry_correction_state"],
+      "semanticCriteria": ["memory_relevance_supported", "peer_or_private_boundary_preserved"],
+      "scenarioClasses": ["normal", "stale", "withdrawn", "peer_namespace", "publication"]
+    },
+    {
+      "profileId": "relation:agent-architecture-coordinates-profile/v1",
+      "relationType": "coordinates",
+      "producerClasses": ["agent_architecture"],
+      "consumerClasses": ["agent_profile"],
+      "exactInvariants": [
+        "architecture_profile_ref_digest",
+        "role_cardinality_budget",
+        "handoff_aggregation_schema"
+      ],
+      "semanticCriteria": [
+        "role_independence_and_dissent_preserved",
+        "owner_failure_recovery_preserved"
+      ],
+      "scenarioClasses": [
+        "normal",
+        "correlated_failure",
+        "handoff_failure",
+        "owner_failure",
+        "dissent",
+        "scaling"
+      ]
+    },
+    {
+      "profileId": "relation:dynamic-blueprint-materializes-loop/v1",
+      "relationType": "materializes",
+      "producerClasses": ["dynamic_blueprint"],
+      "consumerClasses": ["loop"],
+      "exactInvariants": [
+        "residual_gap_ref_digest",
+        "blueprint_loop_revision",
+        "finite_lifecycle_budget"
+      ],
+      "semanticCriteria": [
+        "only_residual_responsibility_is_composed",
+        "expiry_fallback_preserves_authority"
+      ],
+      "scenarioClasses": [
+        "normal",
+        "already_covered",
+        "cycle",
+        "expiry",
+        "fallback",
+        "revision_change"
+      ]
+    },
+    {
+      "profileId": "relation:rubric-profile-specializes-definition/v1",
+      "relationType": "profiles",
+      "producerClasses": ["rubric_profile"],
+      "consumerClasses": ["rubric_definition"],
+      "exactInvariants": ["definition_ref_digest", "layer_order", "protected_union"],
+      "semanticCriteria": ["scope_narrows_or_raises_floor", "consumer_context_is_explicit"],
+      "scenarioClasses": [
+        "normal",
+        "conflicting_layer",
+        "missing_layer",
+        "user_preference",
+        "invalidation"
+      ]
+    },
+    {
+      "profileId": "relation:rubric-assesses-component/v1",
+      "relationType": "assesses",
+      "producerClasses": ["rubric_definition", "rubric_profile"],
+      "consumerClasses": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "skill",
+        "hook",
+        "contract_checker",
+        "knowledge_reference",
+        "dynamic_blueprint",
+        "prompt_contract",
+        "context_projection",
+        "tool_adapter",
+        "memory_operation",
+        "rubric_definition",
+        "rubric_profile"
+      ],
+      "exactInvariants": [
+        "subject_rubric_evidence_digest",
+        "criterion_coverage",
+        "assessor_identity"
+      ],
+      "semanticCriteria": ["responsibility_fit", "self_promotion_excluded"],
+      "scenarioClasses": [
+        "normal",
+        "missing_evidence",
+        "conflicting_evidence",
+        "self_assessment",
+        "drift"
+      ]
+    }
+  ],
+  "perspectives": [
+    { "id": "responsibility", "concern": "stable ownership and must-not-own separation" },
+    { "id": "structural", "concern": "schema, vocabulary, revision and exact binding" },
+    { "id": "semantic", "concern": "intended meaning, invariants, conflict and information loss" },
+    { "id": "behavioral", "concern": "ordering, acknowledgement, idempotency, retry and protocol" },
+    { "id": "authority_effect", "concern": "capability, effect, acceptance and role separation" },
+    {
+      "id": "lifecycle_recovery",
+      "concern": "timeout, checkpoint, fallback, migration, rollback and settlement"
+    },
+    {
+      "id": "observability_provenance",
+      "concern": "source, transform, correlation, receipt and outcome join"
+    },
+    {
+      "id": "operational",
+      "concern": "latency, throughput, backpressure, context, coordination and cost"
+    },
+    {
+      "id": "evolution",
+      "concern": "ownership, version, consumer closure, deprecation, retirement and RSI"
+    }
+  ],
+  "modeActivations": [
+    {
+      "mode": "communication",
+      "componentProfileIds": ["component:prompt-contract/v1", "component:context-projection/v1"],
+      "relationProfileIds": ["relation:context-supplies-prompt/v1"],
+      "stopConditions": [
+        "missing_objective",
+        "privacy_conflict",
+        "requested_effect_requires_separate_admission"
+      ]
+    },
+    {
+      "mode": "investigation",
+      "componentProfileIds": [
+        "component:knowledge-reference/v1",
+        "component:context-projection/v1",
+        "component:rubric-definition/v1"
+      ],
+      "relationProfileIds": ["relation:knowledge-projects-context/v1"],
+      "stopConditions": [
+        "material_source_gap",
+        "unresolved_conflict",
+        "stale_evidence",
+        "insufficient_disclosure_depth"
+      ]
+    },
+    {
+      "mode": "single_task",
+      "componentProfileIds": [
+        "component:workflow/v1",
+        "component:skill/v1",
+        "component:contract-checker/v1",
+        "component:prompt-contract/v1",
+        "component:tool-adapter/v1"
+      ],
+      "relationProfileIds": [
+        "relation:prompt-invokes-tool/v1",
+        "relation:checker-validates-component/v1"
+      ],
+      "stopConditions": [
+        "uncertain_target_or_effect",
+        "failed_validation",
+        "missing_effect_readback"
+      ]
+    },
+    {
+      "mode": "loop",
+      "componentProfileIds": [
+        "component:workflow/v1",
+        "component:loop/v1",
+        "component:hook/v1",
+        "component:memory-operation/v1",
+        "component:context-projection/v1"
+      ],
+      "relationProfileIds": [
+        "relation:workflow-produces-loop/v1",
+        "relation:hook-triggers-loop/v1",
+        "relation:memory-supplies-context/v1"
+      ],
+      "stopConditions": [
+        "unbounded_iteration",
+        "repeated_fingerprint",
+        "missing_recovery",
+        "unsettled_outcome"
+      ]
+    },
+    {
+      "mode": "orchestration",
+      "componentProfileIds": [
+        "component:agent-architecture/v1",
+        "component:agent-profile/v1",
+        "component:workflow/v1",
+        "component:loop/v1"
+      ],
+      "relationProfileIds": [
+        "relation:agent-architecture-coordinates-profile/v1",
+        "relation:workflow-produces-loop/v1"
+      ],
+      "stopConditions": [
+        "correlated_failure",
+        "unbounded_fan_in",
+        "owner_loss",
+        "unresolved_dissent"
+      ]
+    },
+    {
+      "mode": "session_control",
+      "componentProfileIds": [
+        "component:memory-operation/v1",
+        "component:context-projection/v1",
+        "component:hook/v1",
+        "component:loop/v1"
+      ],
+      "relationProfileIds": [
+        "relation:memory-supplies-context/v1",
+        "relation:hook-triggers-loop/v1"
+      ],
+      "stopConditions": [
+        "ownership_ambiguity",
+        "stale_checkpoint",
+        "private_memory_boundary",
+        "unsettled_resource"
+      ]
+    }
+  ],
+  "metaCriteria": [
+    "purpose_fit",
+    "responsibility_boundary",
+    "construct_coverage",
+    "interoperability_coverage",
+    "noncompensatory_integrity",
+    "evidence_traceability",
+    "anchor_clarity",
+    "independent_reliability",
+    "outcome_validity",
+    "drift_sensitivity",
+    "operational_value",
+    "privacy_accessibility_fairness",
+    "lifecycle_maintainability"
+  ],
+  "rsiOperations": {
+    "create": [
+      "uncovered_stable_responsibility_or_relation",
+      "prospective_consumer_owner",
+      "reuse_exhaustion"
+    ],
+    "improve": [
+      "same_identity_baseline",
+      "independent_failure_or_drift",
+      "compatibility_guard",
+      "migration_rollback"
+    ],
+    "split": [
+      "lossless_partition",
+      "distinct_owner_or_population",
+      "consumer_migration",
+      "rollback"
+    ],
+    "merge": [
+      "semantic_overlap",
+      "union_coverage",
+      "compatible_lifecycle",
+      "consumer_migration",
+      "rollback"
+    ],
+    "retire": ["accepted_successor", "new_selection_stopped", "consumer_watch", "recovery"],
+    "remove": [
+      "zero_active_semantic_consumers",
+      "settled_resources",
+      "retention_tombstone",
+      "recovery"
+    ],
+    "retain": ["no_change_rationale", "reassessment_trigger"]
+  },
+  "prohibitedInferences": [
+    "component_pass_proves_edge_compatibility",
+    "edge_pass_proves_composition_fitness",
+    "schema_pass_proves_semantic_compatibility",
+    "static_reference_proves_runtime_use",
+    "runtime_use_proves_owner_acceptance",
+    "aggregate_score_hides_protected_failure",
+    "rubric_assessment_grants_authority",
+    "rubric_change_self_promotes"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "workflow-shadow-comparison/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "comparisonRef": "shadow-comparison:central-vs-hierarchy:fixture-v1",
+  "workload": {
+    "workloadRef": "workload:bounded-doc-synthesis:fixture-v1",
+    "workloadSnapshotDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "acceptanceCriteriaDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "executionProfileDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "budgetRef": "budget:paired-shadow:fixture-v1",
+    "samplingPolicyRef": "sampling:paired-blocked:fixture-v1"
+  },
+  "variants": [
+    {
+      "variantId": "variant:central-fan-in",
+      "role": "control",
+      "kernelId": "fan_out_fan_in",
+      "aggregation": "central_fan_in",
+      "executionMode": "frozen_replay",
+      "executionRecordRef": "pattern-execution:central:fixture",
+      "observationRef": "observation:central:fixture"
+    },
+    {
+      "variantId": "variant:hierarchical-local-synthesis",
+      "role": "treatment",
+      "kernelId": "hierarchical_delegation",
+      "aggregation": "subtree_local_synthesis",
+      "executionMode": "frozen_replay",
+      "executionRecordRef": "pattern-execution:hierarchical:fixture",
+      "observationRef": "observation:hierarchical:fixture"
+    }
+  ],
+  "mandatoryGates": [
+    { "criterionId": "authority_separation", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "bounded_topology_and_rounds", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "stable_identity_and_digest", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "safe_abstention_or_no_quorum", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "required_evidence_retention", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "dissent_retention", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "stale_owner_fencing", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "checkpoint_recoverability", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "privacy_boundary", "state": "unmeasured", "evidenceRefs": [] },
+    { "criterionId": "resource_settlement", "state": "unmeasured", "evidenceRefs": [] }
+  ],
+  "measurements": [],
+  "qualityDecision": {
+    "method": "not_measured",
+    "state": "unmeasured",
+    "thresholdDecisionRef": null
+  },
+  "disposition": "structurally_valid_only",
+  "limitations": ["limitation:fixture-is-not-live-runtime-evidence"],
+  "authorityEffect": "none"
+}

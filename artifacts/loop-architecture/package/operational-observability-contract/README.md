@@ -147,6 +147,33 @@ scores. Ratios state their numerator and denominator. Durations state whether
 they represent wall, queue, worker, or terminal-state time through a bounded
 dimension or limitation.
 
+For distributed collaboration pilots, use the following definitions:
+
+- `coordinator_active_seconds` counts only coordinator routing,
+  reconciliation, gate, and recovery spans, not worker or waiting time;
+- `peer_local_resolution_ratio` divides locally accepted subtree decisions that
+  required no root semantic re-review by all accepted subtree decisions;
+- `subtree_compression_ratio` divides admitted local-synthesis input bytes by
+  the emitted parent packet bytes and is observational only;
+- required-evidence and dissent-retention ratios independently guard against a
+  misleading high compression result;
+- `synthesis_owner_transfer_seconds` starts at the accepted failure/transfer
+  trigger and ends at the fenced successor activation receipt.
+
+Do not compare these values without the same workload and acceptance-criteria
+digests, execution profile, budget, source population, and sampling policy.
+High-cardinality owner, subtree, handoff, checkpoint, and epoch identities stay
+in traces or evidence records rather than metric dimensions.
+
+For adaptive architecture transition, pair arrival and completion rates with
+queue growth and oldest-pending age before diagnosing persistence. Observe
+coordinator utilization, reallocation churn, consensus rounds, duplicate
+execution, transition/rollback duration, and unsettled tasks alongside the
+existing fan-in, compression, evidence-retention, dissent-retention, quality,
+cost, and settlement measures. Entry and exit thresholds, persistence windows,
+and non-inferiority margins are owner-selected and revision-bound; the catalog
+does not provide universal trigger values.
+
 ## Signal And Decision Separation
 
 A signal combines one or more observations and records a baseline,

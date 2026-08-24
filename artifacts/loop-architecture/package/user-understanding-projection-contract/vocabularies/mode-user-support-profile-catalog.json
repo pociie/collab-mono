@@ -1,0 +1,144 @@
+{
+  "kind": "mode-user-support-profile-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profiles": [
+    {
+      "modeId": "communication",
+      "profileId": "mode-user-support:communication:v1",
+      "personaDimensionIds": [
+        "interaction_and_presentation",
+        "accessibility_functional_need",
+        "goal_and_outcome"
+      ],
+      "allowedSupportKinds": [
+        "interaction_presentation",
+        "clarification_priority",
+        "accessibility_accommodation"
+      ],
+      "recipientClasses": ["user_liaison", "response_composer"],
+      "modeSpecificStops": ["project_or_external_state_required", "effect_requested"]
+    },
+    {
+      "modeId": "investigation",
+      "profileId": "mode-user-support:investigation:v1",
+      "personaDimensionIds": [
+        "goal_and_outcome",
+        "knowledge_and_experience",
+        "interaction_and_presentation",
+        "evidence_and_trust",
+        "accessibility_functional_need"
+      ],
+      "allowedSupportKinds": [
+        "interaction_presentation",
+        "artifact_projection",
+        "evidence_budget",
+        "clarification_priority",
+        "accessibility_accommodation",
+        "risk_escalation"
+      ],
+      "recipientClasses": ["user_liaison", "investigator", "finding_synthesizer"],
+      "modeSpecificStops": ["mutation_requested", "source_quality_would_be_weakened"]
+    },
+    {
+      "modeId": "single_task",
+      "profileId": "mode-user-support:single-task:v1",
+      "personaDimensionIds": [
+        "goal_and_outcome",
+        "interaction_and_presentation",
+        "accessibility_functional_need",
+        "autonomy_and_control",
+        "evidence_and_trust"
+      ],
+      "allowedSupportKinds": [
+        "interaction_presentation",
+        "artifact_projection",
+        "evidence_budget",
+        "eligible_workflow_preference",
+        "clarification_priority",
+        "accessibility_accommodation",
+        "risk_escalation"
+      ],
+      "recipientClasses": ["user_liaison", "task_owner", "validator"],
+      "modeSpecificStops": ["effect_or_validation_waiver", "target_revision_changed"]
+    },
+    {
+      "modeId": "loop",
+      "profileId": "mode-user-support:loop:v1",
+      "personaDimensionIds": [
+        "goal_and_outcome",
+        "interaction_and_presentation",
+        "accessibility_functional_need",
+        "autonomy_and_control",
+        "evidence_and_trust",
+        "collaboration"
+      ],
+      "allowedSupportKinds": [
+        "interaction_presentation",
+        "artifact_projection",
+        "evidence_budget",
+        "eligible_workflow_preference",
+        "clarification_priority",
+        "accessibility_accommodation",
+        "risk_escalation",
+        "collaboration_interface"
+      ],
+      "recipientClasses": ["user_liaison", "loop_owner", "validator", "checkpoint_owner"],
+      "modeSpecificStops": ["checkpoint_stale", "same_rejected_support_fingerprint_repeated"]
+    },
+    {
+      "modeId": "orchestration",
+      "profileId": "mode-user-support:orchestration:v1",
+      "personaDimensionIds": [
+        "goal_and_outcome",
+        "role_and_relationship",
+        "interaction_and_presentation",
+        "accessibility_functional_need",
+        "autonomy_and_control",
+        "evidence_and_trust",
+        "collaboration"
+      ],
+      "allowedSupportKinds": [
+        "interaction_presentation",
+        "artifact_projection",
+        "evidence_budget",
+        "eligible_workflow_preference",
+        "clarification_priority",
+        "accessibility_accommodation",
+        "risk_escalation",
+        "collaboration_interface"
+      ],
+      "recipientClasses": [
+        "user_liaison",
+        "context_curator",
+        "persona_curator",
+        "team_context_curator",
+        "support_validator",
+        "specialist",
+        "synthesis_owner"
+      ],
+      "modeSpecificStops": ["persona_used_for_contributor_authority", "unbounded_persona_broadcast"]
+    },
+    {
+      "modeId": "session_control",
+      "profileId": "mode-user-support:session-control:v1",
+      "personaDimensionIds": ["interaction_and_presentation", "accessibility_functional_need"],
+      "allowedSupportKinds": ["interaction_presentation", "accessibility_accommodation"],
+      "recipientClasses": ["user_liaison", "session_controller"],
+      "modeSpecificStops": ["control_action_inferred_from_persona", "session_or_revision_ambiguous"]
+    }
+  ],
+  "universalProhibitedUses": [
+    "mode_selection",
+    "mode_change",
+    "truth_change",
+    "authority_change",
+    "safety_or_privacy_waiver",
+    "effect_permission",
+    "reviewer_competence_or_independence",
+    "acceptance",
+    "settlement",
+    "identity_inference"
+  ]
+}

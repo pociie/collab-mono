@@ -1,0 +1,65 @@
+{
+  "kind": "collaboration-protocol/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "protocolRef": "collaboration-protocol:moderated-debate:fixture-v1",
+  "protocolType": "moderated_debate",
+  "kernelBinding": {
+    "kernelId": "generator_validator",
+    "deliveryAdapterId": "delivery.context.moderated_debate.v1"
+  },
+  "roles": {
+    "moderatorRef": "responsibility:debate-moderator",
+    "validatorRef": "responsibility:independent-validator",
+    "synthesisOwnerRef": "responsibility:synthesis-owner",
+    "speakerRefs": ["responsibility:speaker-a", "responsibility:speaker-b"],
+    "independenceEvidenceRef": "evidence:debate-role-independence"
+  },
+  "budgets": {
+    "maxParticipants": 5,
+    "maxRounds": 3,
+    "maxTurnsPerSpeaker": 2,
+    "maxContextBytes": 65536
+  },
+  "speakerPolicy": {
+    "eligibilityPolicyRef": "policy:debate-speaker-eligibility:v1",
+    "order": "moderator_selected",
+    "missingSpeakerRoute": "continue_if_quorum"
+  },
+  "claimPolicy": {
+    "requireClaimId": true,
+    "requireEvidenceRefs": true,
+    "requireRebuttalTarget": true
+  },
+  "termination": {
+    "conditionIds": ["max_rounds", "no_new_material", "rubric_threshold", "safety_escalation"],
+    "quorum": 2,
+    "tieRoute": "preserve_dissent_and_validate",
+    "noQuorumRoute": "preserve_and_stop"
+  },
+  "dissent": {
+    "preserveMinorityClaims": true,
+    "preserveAbstentions": true,
+    "unresolvedDissentRoute": "independent_validation"
+  },
+  "checkpointPolicy": {
+    "checkpointEveryRound": true,
+    "retainedFieldIds": [
+      "claim_refs",
+      "evidence_refs",
+      "rebuttal_refs",
+      "dissent_refs",
+      "termination_state",
+      "round_digest"
+    ],
+    "excludedContentIds": [
+      "prompt_body",
+      "transcript",
+      "private_reasoning",
+      "secret",
+      "credential",
+      "runtime_handle"
+    ]
+  },
+  "authorityEffect": "none"
+}

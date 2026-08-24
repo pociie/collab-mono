@@ -1,0 +1,48 @@
+{
+  "kind": "synthesis-owner-continuity/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "continuityRef": "continuity:root-synthesis:fixture-v1",
+  "ownerRoleRef": "responsibility:root-synthesis-owner",
+  "currentOwner": {
+    "ownerRef": "assignment:root-synthesis-owner:successor",
+    "epoch": 7,
+    "leaseRef": "lease:root-synthesis:epoch-7",
+    "fencingTokenRef": "fencing-token:root-synthesis:epoch-7"
+  },
+  "checkpoint": {
+    "checkpointRef": "checkpoint:root-synthesis:epoch-6:sequence-14",
+    "checkpointDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "ownerEpoch": 6,
+    "receivedOutputRefs": ["output:subtree-a", "output:subtree-b"],
+    "missingOutputRefs": [],
+    "leafEvidenceRefs": ["evidence:leaf-a1", "evidence:leaf-b1"],
+    "dissentRefs": ["dissent:subtree-b:1"],
+    "validationStateRef": "validation-state:root-synthesis:pending",
+    "claimRefs": ["claim:root-synthesis"],
+    "causalCursorRef": "cursor:workflow-events:14"
+  },
+  "successorPolicy": {
+    "mode": "manual_transfer",
+    "candidateRefs": ["assignment:root-synthesis-owner:successor"],
+    "providerRef": null,
+    "atomicElectionEvidenceRef": null,
+    "safeNoQuorumRoute": "blocked"
+  },
+  "recovery": {
+    "triggerRef": "trigger:owner-unavailable:fixture",
+    "state": "resumed",
+    "selectedSuccessorRef": "assignment:root-synthesis-owner:successor",
+    "checkpointVerificationRef": "receipt:checkpoint:verified",
+    "ownerTransferRef": "owner-transfer:root-synthesis:epoch-7",
+    "resumeReceiptRef": "receipt:root-synthesis:resumed"
+  },
+  "invariants": {
+    "rejectStaleEpoch": true,
+    "preserveLeafEvidence": true,
+    "preserveDissent": true,
+    "acceptanceAuthoritySeparate": true,
+    "integrationAuthoritySeparate": true
+  },
+  "authorityEffect": "none"
+}

@@ -1,0 +1,165 @@
+{
+  "kind": "engineering-rubric-operating-policy/v1",
+  "schemaVersion": 1,
+  "policyId": "policy:engineering-rubric-operation",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "applicability": {
+    "requiredSignals": [
+      "semantic_judgment",
+      "multiple_quality_dimensions",
+      "preference_sensitive",
+      "material_uncertainty"
+    ],
+    "supportingSignals": ["repeated_decision", "cross_context_reuse", "independent_review_needed"],
+    "controlMechanisms": ["none", "deterministic_state_machine"],
+    "selectionMechanisms": [
+      "checklist",
+      "deterministic_rule",
+      "exact_algorithm",
+      "rubric_supporting",
+      "rubric",
+      "rubric_with_robust_preference"
+    ],
+    "precedence": [
+      "derive_control_mechanism",
+      "derive_required_signals",
+      "prefer_closed_invariant_when_rubric_not_required",
+      "prefer_exact_algorithm_when_rubric_not_required",
+      "use_robust_preference_after_eligibility",
+      "use_rubric_for_semantic_or_multidimensional_judgment",
+      "use_supporting_rubric_only_when_structure_adds_value",
+      "otherwise_keep_checklist"
+    ]
+  },
+  "profileComposition": {
+    "layerOrder": ["universal", "project", "domain", "component", "team", "user", "task"],
+    "requiredLayers": ["universal"],
+    "mergeRule": "protected_union_then_scoped_extension",
+    "conflictDisposition": "require_context",
+    "missingLayerDisposition": "preserve_unavailable",
+    "allowedScopedActions": ["define", "add_scoped", "raise_floor"],
+    "userAllowedCriterionKinds": ["comparative", "observational"],
+    "protectedCriterionKinds": ["mandatory", "qualifying"],
+    "universalWeightsAllowed": false
+  },
+  "personalization": {
+    "allowedUses": [
+      "interaction_presentation",
+      "workflow_preference",
+      "optimization_preference",
+      "stronger_evidence_budget"
+    ],
+    "prohibitedUses": [
+      "authority",
+      "safety_waiver",
+      "privacy_waiver",
+      "semantic_integrity_waiver",
+      "evidence_truth",
+      "reviewer_competence",
+      "acceptance",
+      "effect_permission",
+      "identity_wide_inference"
+    ],
+    "sourcePrecedence": [
+      "explicit_correction",
+      "current_task_statement",
+      "confirmed_profile",
+      "consented_repeated_preference",
+      "calibrated_contextual_evidence",
+      "consented_shadow_observation",
+      "declared_default"
+    ],
+    "requiredControls": [
+      "purpose_bound",
+      "correctable",
+      "withdrawable",
+      "expiring",
+      "content_minimized"
+    ]
+  },
+  "lifecycle": {
+    "states": [
+      "draft",
+      "profile_resolved",
+      "evidence_ready",
+      "evaluated",
+      "observed",
+      "calibration_due",
+      "invalidated",
+      "deprecated",
+      "retired"
+    ],
+    "transitions": {
+      "draft": ["profile_resolved", "invalidated"],
+      "profile_resolved": ["evidence_ready", "invalidated"],
+      "evidence_ready": ["evaluated", "invalidated"],
+      "evaluated": ["observed", "calibration_due", "invalidated"],
+      "observed": ["calibration_due", "invalidated"],
+      "calibration_due": ["draft", "deprecated", "invalidated"],
+      "invalidated": ["draft", "deprecated"],
+      "deprecated": ["retired", "draft"],
+      "retired": []
+    },
+    "triggerStages": [
+      "requirement_intake",
+      "candidate_admission",
+      "alternative_comparison",
+      "pre_effect_review",
+      "post_outcome_observation",
+      "periodic_review",
+      "drift_reassessment"
+    ]
+  },
+  "metaRubric": {
+    "requiredCriteria": [
+      "purpose_fit",
+      "construct_coverage",
+      "noncompensatory_integrity",
+      "evidence_traceability",
+      "anchor_clarity",
+      "decision_actionability",
+      "personalization_safety",
+      "fairness_accessibility_privacy",
+      "reliability_disagreement",
+      "outcome_validity",
+      "operational_efficiency",
+      "maintainability_drift"
+    ],
+    "anchors": [
+      "not_applicable",
+      "unavailable",
+      "conflicting",
+      "fails_mandatory",
+      "partially_supported",
+      "supported",
+      "independently_verified"
+    ],
+    "selfPromotionAllowed": false
+  },
+  "observations": {
+    "requiredMetricIds": [
+      "rubric.applicability.coverage",
+      "rubric.criteria.evidence_coverage",
+      "rubric.decision.abstention",
+      "rubric.outcome.join_coverage",
+      "rubric.outcome.false_allow",
+      "rubric.outcome.false_block",
+      "rubric.user.correction",
+      "rubric.profile.drift",
+      "rubric.operation.duration_ms",
+      "rubric.assessor.disagreement",
+      "rubric.maintenance.stale_profiles",
+      "rubric.cost.evaluation_units"
+    ],
+    "joinStates": ["complete", "partial", "unavailable"],
+    "unknownIsZero": false,
+    "activityIsValue": false,
+    "highCardinalityMetricLabelsAllowed": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:925dffbe6f3fabbf8cb7cef0508b50d8d3c911f68f88e9d9e9b18bb2ce468041"
+  }
+}

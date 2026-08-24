@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "algorithm-mechanism-assessment-set.schema.json",
+  "title": "Algorithm Mechanism Assessment Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "assessmentSetId",
+    "sourceRevision",
+    "assessments",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "algorithm-mechanism-assessment-set/v1" },
+    "schemaVersion": { "const": 1 },
+    "assessmentSetId": { "$ref": "#/$defs/ref" },
+    "sourceRevision": { "$ref": "#/$defs/ref" },
+    "assessments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/assessment" }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "level": { "enum": ["low", "medium", "high", "critical"] },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assessmentId",
+        "functionalRequirementRef",
+        "ownerRef",
+        "effectClass",
+        "authorityDecisionIncluded",
+        "gates",
+        "dimensions",
+        "algorithmFacts",
+        "evaluationPlan",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "assessmentId": { "$ref": "#/$defs/ref" },
+        "functionalRequirementRef": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "effectClass": {
+          "enum": ["none", "read_only", "local_mutation", "external_mutation"]
+        },
+        "authorityDecisionIncluded": { "type": "boolean" },
+        "gates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authoritySeparated",
+            "typedInputs",
+            "invariantsDefined",
+            "failureStatesDefined",
+            "recoveryDefined",
+            "observabilityDefined",
+            "privacyBoundaryDefined",
+            "oracleAvailable",
+            "safeAbstentionDefined"
+          ],
+          "properties": {
+            "authoritySeparated": { "type": "boolean" },
+            "typedInputs": { "type": "boolean" },
+            "invariantsDefined": { "type": "boolean" },
+            "failureStatesDefined": { "type": "boolean" },
+            "recoveryDefined": { "type": "boolean" },
+            "observabilityDefined": { "type": "boolean" },
+            "privacyBoundaryDefined": { "type": "boolean" },
+            "oracleAvailable": { "type": "boolean" },
+            "safeAbstentionDefined": { "type": "boolean" }
+          }
+        },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repetition",
+            "scale",
+            "constraintComplexity",
+            "concurrency",
+            "statefulness",
+            "errorImpact",
+            "latencyPressure",
+            "auditNeed",
+            "semanticUncertainty",
+            "driftRate"
+          ],
+          "properties": {
+            "repetition": { "$ref": "#/$defs/level" },
+            "scale": { "$ref": "#/$defs/level" },
+            "constraintComplexity": { "$ref": "#/$defs/level" },
+            "concurrency": { "$ref": "#/$defs/level" },
+            "statefulness": { "$ref": "#/$defs/level" },
+            "errorImpact": { "$ref": "#/$defs/level" },
+            "latencyPressure": { "$ref": "#/$defs/level" },
+            "auditNeed": { "$ref": "#/$defs/level" },
+            "semanticUncertainty": { "$ref": "#/$defs/level" },
+            "driftRate": { "$ref": "#/$defs/level" }
+          }
+        },
+        "algorithmFacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objectiveFunctionDefined",
+            "exactAlgorithmFeasible",
+            "modelAssistedAllowed"
+          ],
+          "properties": {
+            "objectiveFunctionDefined": { "type": "boolean" },
+            "exactAlgorithmFeasible": { "type": "boolean" },
+            "modelAssistedAllowed": { "type": "boolean" }
+          }
+        },
+        "evaluationPlan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fixtureClasses", "metricIds", "shadowRequired", "independentReviewState"],
+          "properties": {
+            "fixtureClasses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": ["typical", "edge", "negative", "adversarial", "recovery", "metamorphic"]
+              }
+            },
+            "metricIds": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            },
+            "shadowRequired": { "type": "boolean" },
+            "independentReviewState": { "enum": ["unavailable", "planned", "complete"] }
+          }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    }
+  }
+}
