@@ -136,13 +136,14 @@ literal reference is not a semantic dependency, and an absent reference is not
 proof of zero consumers. Git additions, modifications, deletions, renames and
 co-change are observations; they are not operation labels.
 
-`observedRevision.headCommit` records the immutable revision at which the
-projection was generated. Current-state parity compares the bounded artifact
-projection while excluding that provenance field and its derived
-`snapshotDigest`; otherwise a tracked snapshot would require its own future
-commit id and could never reach a fixed point. Structural validation still
-checks the snapshot's canonical digest, and material artifact, edge, coverage,
-profile, or responsibility drift still makes the projection stale.
+`observedRevision.headCommit`, root `history`, and per-artifact `history` record
+the immutable revision at which the projection was generated. Current-state
+parity compares the bounded material artifact projection while excluding those
+Git provenance observations and the derived `snapshotDigest`; otherwise a
+tracked snapshot would require its own future commit id and future commit-count
+effects and could never reach a fixed point. Structural validation still checks
+the snapshot's canonical digest, and material artifact, edge, coverage, profile,
+or responsibility drift still makes the projection stale.
 
 The current snapshot therefore fixes actual evolution to `require_context`.
 It may identify responsibility and owner gaps, but it cannot select a split,
@@ -166,6 +167,11 @@ The history collector turns bounded Git change events into review candidates,
 not operation labels. Each case binds exact base and target commits, timestamp,
 changed sources, a mailmap-aware SHA-256 author pseudonym, component class,
 closed signal fields, annotations, adjudication and a frozen dataset partition.
+The tracked corpus is replayed and checked at its recorded
+`collection.headCommit`; this makes its Git-history observation reproducible
+without requiring the corpus to include the commit that stores itself. Current
+snapshot and label-guide inputs remain part of the replay, so material artifact
+or rubric drift still makes the corpus stale.
 
 The independent-review checker applies the `historical_label_corpus` rubric:
 

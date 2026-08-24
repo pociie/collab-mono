@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "809d6adfc91054ac53280f9220c057fd6c45f612",
-    "artifactTreeDigest": "sha256:cc4ec6e09c106e604ef6d831d16183c7f9507251f362b9766655513d47658432",
+    "headCommit": "876bbe477695e7976138c44ba0397e98e02fffe3",
+    "artifactTreeDigest": "sha256:29d540f31df2cd1077b4bc97f89bee3a13b6cd193be4e8034f6379f733b25f75",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -476,12 +476,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-adaptive-agent-architecture-transition-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -547,12 +560,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-adaptive-agent-architecture-transition-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -577,12 +603,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-adaptive-agent-architecture-transition-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -2532,12 +2571,25 @@
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 16,
+        "added": 16,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -2771,12 +2823,25 @@
         "artifact:contract_checker:loop-architecture-package-ai-execution-mode-transition-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 9,
+        "added": 9,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -2872,12 +2937,25 @@
         "artifact:loop:agent-loop-operation-workflow-pattern-execution"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 6,
+        "added": 6,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3001,22 +3079,22 @@
         "artifact:loop:agent-loop-operation-workflow-pattern-execution"
       ],
       "history": {
-        "commitCount": 89,
+        "commitCount": 92,
         "added": 35,
-        "modified": 54,
+        "modified": 57,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
-            "count": 7
+            "count": 8
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-assessment-contract",
-            "count": 2
+            "count": 3
           },
           {
-            "artifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
             "count": 2
           }
         ]
@@ -3028,8 +3106,8 @@
       "rsiProfileRef": "artifact-rsi:contract-checker/v1",
       "sourceRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
-      "entryDigest": "sha256:8b83f38b290dce3a7e28f13e07c120b7a652b4a0295c638cf7bc483503bba421",
-      "contentDigest": "sha256:6b4f1ddd6e8e805b2e6f3492994431f215d90ced83841c108bd653f8a2550cbe",
+      "entryDigest": "sha256:04de69a1bd113b9e6aaa8761a9d33b497b4e6323619ea4d2438b595f5363c913",
+      "contentDigest": "sha256:56b55d7d8668087eece47a962eaac70a7da993aaaf863c3bfa74f27f94f1865f",
       "contentFileCount": 28,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -3062,12 +3140,25 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 34,
+        "added": 34,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3314,12 +3405,25 @@
         "artifact:contract_checker:loop-architecture-package-operational-observability-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 8,
+        "added": 8,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3522,12 +3626,25 @@
         "artifact:skill:loop-architecture-skill-skill-extraction"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 10,
+        "added": 10,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3558,12 +3675,25 @@
         "artifact:knowledge_reference:knowledge-sources-distributed-agent-collaboration-and-consensus"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 16,
+        "added": 16,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3670,23 +3800,23 @@
         "artifact:workflow:agent-loop-operation-workflow-pattern-execution-examples-v2-supervisor-example"
       ],
       "history": {
-        "commitCount": 48,
+        "commitCount": 50,
         "added": 11,
-        "modified": 37,
+        "modified": 39,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
-            "count": 7
+            "count": 8
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
+            "count": 4
           },
           {
             "artifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
             "count": 4
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract",
-            "count": 3
           }
         ]
       }
@@ -3942,9 +4072,9 @@
         "artifact:knowledge_reference:knowledge-architecture-engineering-decision-rubrics-and-reuse-evaluation"
       ],
       "history": {
-        "commitCount": 56,
+        "commitCount": 57,
         "added": 15,
-        "modified": 41,
+        "modified": 42,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -3957,8 +4087,8 @@
             "count": 4
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
+            "artifactId": "artifact:hook:loop-architecture-hooks-composition-improvement-review",
+            "count": 2
           }
         ]
       }
@@ -3994,12 +4124,25 @@
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-discovery-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 26,
+        "added": 26,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -4158,12 +4301,25 @@
         "artifact:contract_checker:loop-architecture-package-engineering-optimization-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 11,
+        "added": 11,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -4307,9 +4463,9 @@
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract"
       ],
       "history": {
-        "commitCount": 53,
+        "commitCount": 50,
         "added": 10,
-        "modified": 43,
+        "modified": 40,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -4485,23 +4641,23 @@
         "artifact:knowledge_reference:knowledge-operations-knowledge-reference-lifecycle-rubric"
       ],
       "history": {
-        "commitCount": 17,
-        "added": 12,
-        "modified": 5,
+        "commitCount": 26,
+        "added": 20,
+        "modified": 6,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
             "count": 3
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
-            "count": 2
+            "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+            "count": 3
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
-            "count": 2
+            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+            "count": 3
           }
         ]
       }
@@ -4626,12 +4782,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 6,
+        "added": 6,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -4760,12 +4929,25 @@
         "artifact:contract_checker:loop-architecture-package-user-understanding-projection-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 9,
+        "added": 9,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -4848,14 +5030,22 @@
         "artifact:contract_checker:loop-architecture-package-semantic-rule-responsibility-contract"
       ],
       "history": {
-        "commitCount": 18,
+        "commitCount": 19,
         "added": 9,
-        "modified": 9,
+        "modified": 10,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-operation-order-lifecycle-curator",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
             "count": 1
           }
         ]
@@ -4925,9 +5115,9 @@
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract"
       ],
       "history": {
-        "commitCount": 47,
+        "commitCount": 50,
         "added": 22,
-        "modified": 25,
+        "modified": 28,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -4979,12 +5169,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 6,
+        "added": 6,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -5069,22 +5272,22 @@
         "artifact:knowledge_reference:knowledge-ai-prompt-design-and-quality-engineering"
       ],
       "history": {
-        "commitCount": 6,
+        "commitCount": 7,
         "added": 6,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-dynamic-agent-composition-contract",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:knowledge_reference:knowledge-ai-prompt-design-and-quality-engineering",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
             "count": 1
           },
           {
-            "artifactId": "artifact:knowledge_reference:knowledge-operations-agent-role-persona-and-dynamic-composition",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
             "count": 1
           }
         ]
@@ -5123,12 +5326,25 @@
         "artifact:knowledge_reference:knowledge-ai-prompt-how-context-enrichment"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 8,
+        "added": 8,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -5169,12 +5385,25 @@
         "artifact:loop:agent-loop-operation-workflow-pattern-execution"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 10,
+        "added": 10,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -5796,9 +6025,9 @@
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract"
       ],
       "history": {
-        "commitCount": 80,
+        "commitCount": 81,
         "added": 35,
-        "modified": 45,
+        "modified": 46,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -5811,8 +6040,8 @@
             "count": 4
           },
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-tool-surface-curator",
-            "count": 1
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
+            "count": 2
           }
         ]
       }
@@ -5845,12 +6074,25 @@
         "artifact:hook:loop-architecture-hooks-context-selection"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 11,
+        "added": 11,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -6003,9 +6245,9 @@
         "artifact:workflow:agent-loop-operation-workflow-pattern-execution-examples-v2-supervisor-example"
       ],
       "history": {
-        "commitCount": 38,
+        "commitCount": 47,
         "added": 14,
-        "modified": 24,
+        "modified": 33,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -6019,7 +6261,7 @@
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
-            "count": 3
+            "count": 4
           }
         ]
       }
@@ -6314,22 +6556,22 @@
         "artifact:knowledge_reference:knowledge-architecture-engineering-decision-rubrics-and-reuse-evaluation"
       ],
       "history": {
-        "commitCount": 2,
+        "commitCount": 3,
         "added": 1,
-        "modified": 1,
+        "modified": 2,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-engineering-decision-rubric-contract",
+            "count": 2
+          },
           {
             "artifactId": "artifact:agent_profile:agents-agent-operation-agents-dynamic-loop-composition-designer",
             "count": 1
           },
           {
             "artifactId": "artifact:agent_profile:agents-agent-operation-agents-dynamic-loop-composition-validator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-dynamic-agent-composition-contract",
             "count": 1
           }
         ]
@@ -6356,12 +6598,25 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 0,
+        "commitCount": 1,
         "added": 0,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -6443,22 +6698,22 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:hook:loop-architecture-hooks-harness-pre-hook",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:knowledge_reference:knowledge-sources-harness-lifecycle-hook-models",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:loop:agent-loop-operation-github-issue-planning",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
             "count": 1
           }
         ]
@@ -6482,22 +6737,22 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:hook:loop-architecture-hooks-harness-post-hook",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:knowledge_reference:knowledge-sources-harness-lifecycle-hook-models",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:loop:agent-loop-operation-github-issue-planning",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
             "count": 1
           }
         ]
@@ -6524,23 +6779,23 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 2,
+        "commitCount": 3,
         "added": 1,
-        "modified": 1,
+        "modified": 2,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-discovery",
+            "count": 3
+          },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
             "count": 2
           },
           {
-            "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-discovery",
+            "artifactId": "artifact:knowledge_reference:knowledge-operations-knowledge-projection-and-contextualization",
             "count": 2
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-github-work-item-contract",
-            "count": 1
           }
         ]
       }
@@ -6562,22 +6817,22 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-agent-knowledge-consumption-contract",
-            "count": 1
-          },
-          {
             "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-assessment-contract",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
             "count": 1
           }
         ]
@@ -6613,23 +6868,23 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 3,
+        "commitCount": 4,
         "added": 1,
-        "modified": 2,
+        "modified": 3,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-change-publication",
+            "count": 3
+          },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
             "count": 2
           },
           {
-            "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-change-publication",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
             "count": 2
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-github-work-item-contract",
-            "count": 1
           }
         ]
       }
@@ -6772,18 +7027,22 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
             "count": 1
           }
         ]
@@ -7022,12 +7281,25 @@
         "artifact:hook:loop-architecture-hooks-session-execution-supervision"
       ],
       "history": {
-        "commitCount": 0,
+        "commitCount": 1,
         "added": 0,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -7547,12 +7819,25 @@
         "artifact:loop:agent-loop-operation-mode-aware-prompt-assistance"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -7637,12 +7922,25 @@
         "artifact:loop:agent-loop-operation-prompt-how-context-enrichment"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -7853,12 +8151,25 @@
         "artifact:loop:agent-loop-operation-engineering-evaluation"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -7881,12 +8192,25 @@
         "artifact:contract_checker:loop-architecture-package-engineering-decision-rubric-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -8034,12 +8358,25 @@
         "artifact:contract_checker:loop-architecture-package-engineering-rubric-operation-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -8240,12 +8577,25 @@
         "artifact:knowledge_reference:knowledge-operations-progressive-knowledge-acquisition-and-modeling"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -8641,18 +8991,22 @@
         "artifact:contract_checker:loop-architecture-package-workspace-memory-operation-contract"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-workspace-memory-operation-contract",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           },
           {
-            "artifactId": "artifact:hook:loop-architecture-hooks-workspace-memory-operation",
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
             "count": 1
           }
         ]
@@ -9315,22 +9669,22 @@
         "artifact:knowledge_reference:knowledge-operations-task-context-knowledge-reuse"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
-            "count": 1
-          },
-          {
             "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-change-publication",
-            "count": 1
+            "count": 2
           },
           {
             "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-discovery",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
             "count": 1
           }
         ]
@@ -9360,12 +9714,25 @@
         "artifact:knowledge_reference:knowledge-governance-knowledge-repository-policy"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -9490,12 +9857,25 @@
         "artifact:loop:agent-loop-operation-progressive-knowledge-research"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -9688,12 +10068,25 @@
         "artifact:knowledge_reference:knowledge-architecture-engineering-decision-rubrics-and-reuse-evaluation"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -9899,12 +10292,25 @@
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -9933,12 +10339,25 @@
         "artifact:knowledge_reference:knowledge-governance-knowledge-repository-policy"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -10913,12 +11332,25 @@
         "artifact:loop:agent-loop-operation-engineering-optimization"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 2,
+        "added": 2,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -11353,12 +11785,25 @@
         "artifact:loop:agent-loop-operation-prompt-how-context-enrichment"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 5,
+        "added": 5,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -11457,12 +11902,25 @@
         "artifact:contract_checker:loop-architecture-package-progressive-knowledge-acquisition-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 5,
+        "added": 5,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -11494,12 +11952,25 @@
         "artifact:loop:agent-loop-operation-runtime-context-discovery"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 4,
+        "added": 4,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-external-evidence-scout",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-demand-planner",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-knowledge-model-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -18959,5 +19430,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:ec5b8f6116a3e2442259436657606f2f219b40cdfbf5ecbda5781f4df12d65a9"
+  "snapshotDigest": "sha256:c50a57d6c9985a6669402b51841da59211d4feac93a15d77f9bdd8869d855765"
 }

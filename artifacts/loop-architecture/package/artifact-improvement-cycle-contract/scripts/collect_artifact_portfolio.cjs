@@ -83,6 +83,10 @@ function currentStateProjection(value) {
   if (copy.observedRevision && typeof copy.observedRevision === 'object') {
     copy.observedRevision.headCommit = null;
   }
+  copy.history = null;
+  if (Array.isArray(copy.artifacts)) {
+    for (const artifact of copy.artifacts) artifact.history = null;
+  }
   copy.snapshotDigest = null;
   return stable(copy);
 }

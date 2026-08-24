@@ -12,6 +12,7 @@ const {
   LABEL_GUIDE_PATH,
   OUTPUT_PATH: CORPUS_PATH,
   SIGNAL_KEYS,
+  buildCorpus,
 } = require('./collect_artifact_history_candidates.cjs');
 const { validateCorpus } = require('./check_artifact_history_labels.cjs');
 const { OUTPUT_PATH: GRAPH_PATH } = require('./collect_artifact_semantic_graph.cjs');
@@ -172,6 +173,11 @@ assert.equal(currentCorpus.status, 'candidate_observation');
 assert.equal(
   currentCorpus.cases.every(item => item.requestedOperation === null),
   true,
+);
+assert.deepEqual(
+  buildCorpus({ headCommit: currentCorpus.collection.headCommit }),
+  currentCorpus,
+  'the tracked corpus must remain reproducible at its immutable Git-history anchor',
 );
 
 const corpus = reviewedCorpus();

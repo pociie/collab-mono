@@ -54,9 +54,11 @@ test('committed current snapshot passes structural and current-state validation'
   assert.deepEqual(validateSnapshot(snapshot, { compareCurrent: true }), []);
 });
 
-test('current-state comparison preserves generation-head provenance without creating a commit fixed point', () => {
+test('current-state comparison preserves generation provenance without creating a commit fixed point', () => {
   const snapshot = buildSnapshot();
   snapshot.observedRevision.headCommit = 'a'.repeat(40);
+  snapshot.history.observedCommitCount += 1;
+  snapshot.artifacts[0].history.commitCount += 1;
   snapshot.snapshotDigest = canonicalDigest(snapshot, 'snapshotDigest');
   assert.deepEqual(validateSnapshot(snapshot, { compareCurrent: true }), []);
 });

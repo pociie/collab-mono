@@ -59,7 +59,10 @@ function canonicalDigest(value, omittedKey) {
   return sha256(Buffer.from(JSON.stringify(stable(copy))));
 }
 
-function parseHistory(limit) {
+function parseHistory(limit, revision = 'HEAD') {
+  if (!/^(HEAD|[0-9a-f]{40})$/.test(revision)) {
+    throw new Error(`invalid history revision ${revision}`);
+  }
   const output = execFileSync(
     'git',
     [
@@ -68,6 +71,7 @@ function parseHistory(limit) {
       '--format=@@@%H%x09%P%x09%ct%x09%aE%x09%s',
       '--name-status',
       '--find-renames',
+      revision,
       '--',
       'artifacts',
     ],
@@ -123,7 +127,13 @@ function observedKinds(changes, subjectCount) {
 function buildCorpus(options = {}) {
   const limit = options.limit || 200;
   const snapshot = options.snapshot || JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-  const commits = options.commits || parseHistory(limit);
+  const headCommit =
+    options.headCommit ||
+    execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    }).trim();
+  const commits = options.commits || parseHistory(limit, headCommit);
   const cases = [];
   for (const commit of commits) {
     const sourceRefs = [...new Set(commit.changes.flatMap(change => change.paths))].sort();
@@ -170,10 +180,7 @@ function buildCorpus(options = {}) {
     corpusId: 'artifact-operation-history:current-working-tree',
     repositoryRef: 'repository:collab-mono',
     collection: {
-      headCommit: execFileSync('git', ['rev-parse', 'HEAD'], {
-        cwd: REPO_ROOT,
-        encoding: 'utf8',
-      }).trim(),
+      headCommit,
       commitWindow: limit,
       observedCommitCount: commits.length,
       candidateSelectionPolicy: 'git-adr-or-multi-artifact-change/v1',
@@ -210,9 +217,22 @@ function parseArgs(argv) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  const serialized = `${JSON.stringify(buildCorpus({ limit: args.limit }), null, 2)}\n`;
   if (args.check) {
-    if (!fs.existsSync(args.output) || fs.readFileSync(args.output, 'utf8') !== serialized) {
+    if (!fs.existsSync(args.output)) {
+      process.stderr.write(`artifact historical candidate corpus is stale: ${args.output}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    const committed = JSON.parse(fs.readFileSync(args.output, 'utf8'));
+    const serialized = `${JSON.stringify(
+      buildCorpus({
+        limit: args.limit,
+        headCommit: committed.collection?.headCommit,
+      }),
+      null,
+      2,
+    )}\n`;
+    if (fs.readFileSync(args.output, 'utf8') !== serialized) {
       process.stderr.write(`artifact historical candidate corpus is stale: ${args.output}\n`);
       process.exitCode = 1;
       return;
@@ -220,6 +240,7 @@ function main() {
     process.stdout.write(`artifact historical candidate corpus is current: ${args.output}\n`);
     return;
   }
+  const serialized = `${JSON.stringify(buildCorpus({ limit: args.limit }), null, 2)}\n`;
   fs.mkdirSync(path.dirname(args.output), { recursive: true });
   fs.writeFileSync(args.output, serialized);
   process.stdout.write(`wrote ${args.output}\n`);
@@ -227,4 +248,11 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { LABEL_GUIDE_PATH, OUTPUT_PATH, SIGNAL_KEYS, buildCorpus, canonicalDigest };
+module.exports = {
+  LABEL_GUIDE_PATH,
+  OUTPUT_PATH,
+  SIGNAL_KEYS,
+  buildCorpus,
+  canonicalDigest,
+  parseHistory,
+};
