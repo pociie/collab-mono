@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { cicdScripts } from '../../script-paths.mjs';
 
 const TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND = `node ${cicdScripts.remoteCache.verifyTurborepoRemoteCache} --woodpecker --require-remote-cache`;
-const GITHUB_WOODPECKER_STATUS_COMMAND = `node ${cicdScripts.woodpecker.verifyGithubStatus} --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000`;
+const GITHUB_WOODPECKER_STATUS_COMMAND = `node ${cicdScripts.woodpecker.verifyGithubStatus} --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 1800000 --poll-ms 15000`;
 const GOVERNANCE_POLICY_WORKFLOW_COMMAND =
   'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
 const BRANCH_POLICY_WORKFLOW_COMMAND = `node ${cicdScripts.woodpecker.validateBranchFlowPolicy}`;

@@ -57,7 +57,7 @@ steps:
         git checkout --detach FETCH_HEAD
       - node --version
       - npm --version
-      - node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 900000 --poll-ms 15000
+      - node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 1800000 --poll-ms 15000
       - |
         deploy_root="$${COLLAB_LOCAL_DEPLOY_ROOT}"
         case "$${deploy_root}" in
