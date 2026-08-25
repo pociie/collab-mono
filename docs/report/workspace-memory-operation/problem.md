@@ -61,21 +61,21 @@ acceptance evidence.
 
 ## Problems
 
-### 1. Active-root locality was mistaken for workspace history
+### P-WMO-001 — Active-root locality was mistaken for workspace history
 
 `.collab/memory` is ignored and worktree-local. Git shares repository objects
 and refs across linked worktrees, but not a unified ignored runtime root. The
 project had no deterministic cross-worktree inventory, so earlier inspection
 depended on ad hoc shell traversal and current-checkout visibility.
 
-### 2. Same path did not mean same fact
+### P-WMO-002 — Same path did not mean same fact
 
 Eight path collisions were all divergent. Several were phase readiness and
 settlement records, exactly the kind of file whose source/revision must remain
 visible. Copying by relative path would erase evidence and could present a
 rejected or predecessor record as current.
 
-### 3. Runtime facts and loose projections were not distinguishable locally
+### P-WMO-003 — Runtime facts and loose projections were not distinguishable locally
 
 No observed root contained `session.db`; all 248 files were JSON or Markdown.
 This does not prove the runtime ledger is absent from every environment, but it
@@ -83,7 +83,7 @@ does mean this local collection cannot claim canonical event/session coverage.
 The observed files must be treated as unproven projections or task artifacts
 until joined to accepted runtime facts.
 
-### 4. Lifecycle axes were easy to collapse
+### P-WMO-004 — Lifecycle axes were easy to collapse
 
 Orca worktree status, terminal presence, Git branch, HEAD reachability,
 worktree cleanliness, memory-file presence, contribution integration, and
@@ -92,7 +92,7 @@ in-review, and in-progress control-plane states, while branch reachability and
 memory roots varied independently. No single label safely answered “done”,
 “current”, or “resume here”.
 
-### 5. Privacy classification preceded neither collection nor publication
+### P-WMO-005 — Privacy classification preceded neither collection nor publication
 
 The old ad hoc inventory found marker-like words but had no bounded value-free
 classification contract. The new structured scan found 27 candidate files and
@@ -100,7 +100,7 @@ zero high-confidence restricted candidates. Candidate counts are useful, but a
 broad marker may be a schema field or policy word; values must never be logged
 to disambiguate them casually.
 
-### 6. Future runs lacked a direct route
+### P-WMO-006 — Future runs lacked a direct route
 
 The repository described canonical runtime sessions, checkpoints, handoffs,
 and worktree settlement, but did not tell a newly started Codex run how to

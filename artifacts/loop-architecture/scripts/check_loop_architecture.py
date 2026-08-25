@@ -4,7 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import os
 import re
+import subprocess
+from pathlib import Path
 
 from _loop_checks import Finding, LOOP_ARCHITECTURE, exit_code, markdown_files, print_report, read, rel, text_without_fenced_code
 from check_loop_links import check_links
@@ -23,8 +28,12 @@ REQUIRED_PATHS = (
     "core/runtime-artifact-governance.md",
     "core/slice-delivery-observability-governance.md",
     "core/loop-composition-guide.md",
+    "core/loop-scope-hierarchy-governance.md",
     "core/workflow-loop-agent-responsibility-governance.md",
     "core/human-in-the-loop-governance.md",
+    "core/user-understanding-and-persona-governance.md",
+    "core/adaptive-agent-architecture-transition-governance.md",
+    "core/engineering-rubric-operation-governance.md",
     "core/engineering-optimization-governance.md",
     "core/engineering-gate-governance.md",
     "core/engineering-calibration-and-review-governance.md",
@@ -34,11 +43,56 @@ REQUIRED_PATHS = (
     "core/ubiquitous-language-governance.md",
     "core/tool-integration-governance.md",
     "core/agent-loop-extraction-governance.md",
+    "core/artifact-recursive-improvement-governance.md",
     "core/operational-observability-governance.md",
     "core/knowledge-governance.md",
     "package/loop-package-standard.md",
+    "package/loop-scope-hierarchy-contract/README.md",
+    "package/loop-scope-hierarchy-contract/schemas/loop-scope-binding.schema.json",
+    "package/loop-scope-hierarchy-contract/schemas/loop-scope-registry.schema.json",
+    "package/loop-scope-hierarchy-contract/vocabularies/loop-scope-catalog.json",
+    "package/loop-scope-hierarchy-contract/vocabularies/loop-component-reuse-catalog.json",
+    "package/loop-scope-hierarchy-contract/vocabularies/loop-scope-registry.json",
+    "package/loop-scope-hierarchy-contract/examples/framework-workflow-pattern-execution.example.json",
+    "package/loop-scope-hierarchy-contract/examples/team-visual-parity-remediation.example.json",
+    "package/loop-scope-hierarchy-contract/examples/personal-engineering-loop-template.example.json",
+    "package/loop-scope-hierarchy-contract/scripts/check_loop_scope_hierarchy.py",
+    "package/loop-scope-hierarchy-contract/scripts/test_check_loop_scope_hierarchy.py",
     "package/loop-context-contract.md",
     "package/loop-fitness-checks.md",
+    "package/engineering-rubric-operation-contract/README.md",
+    "package/engineering-rubric-operation-contract/schemas/engineering-rubric-operation.schema.json",
+    "package/engineering-rubric-operation-contract/vocabularies/engineering-rubric-operating-policy.json",
+    "package/engineering-rubric-operation-contract/examples/engineering-rubric-operation.example.json",
+    "package/engineering-rubric-operation-contract/scripts/check_engineering_rubric_operation.py",
+    "package/engineering-rubric-operation-contract/scripts/test_engineering_rubric_operation.py",
+    "package/user-understanding-projection-contract/README.md",
+    "package/user-understanding-projection-contract/schemas/engineering-user-persona-projection.schema.json",
+    "package/user-understanding-projection-contract/schemas/mode-user-support-projection.schema.json",
+    "package/user-understanding-projection-contract/vocabularies/persona-evidence-policy.json",
+    "package/user-understanding-projection-contract/vocabularies/mode-user-support-profile-catalog.json",
+    "package/user-understanding-projection-contract/vocabularies/user-understanding-rubric-catalog.json",
+    "package/user-understanding-projection-contract/vocabularies/user-understanding-metric-catalog.json",
+    "package/user-understanding-projection-contract/examples/engineering-user-persona-projection.example.json",
+    "package/user-understanding-projection-contract/examples/mode-user-support-projection.investigation.example.json",
+    "package/user-understanding-projection-contract/scripts/check_user_understanding_projection.py",
+    "package/user-understanding-projection-contract/scripts/test_user_understanding_projection.py",
+    "package/adaptive-agent-architecture-transition-contract/README.md",
+    "package/adaptive-agent-architecture-transition-contract/schemas/workflow-bottleneck-diagnostic.schema.json",
+    "package/adaptive-agent-architecture-transition-contract/schemas/task-redistribution-protocol.schema.json",
+    "package/adaptive-agent-architecture-transition-contract/schemas/adaptive-architecture-transition.schema.json",
+    "package/adaptive-agent-architecture-transition-contract/schemas/adaptive-architecture-shadow-comparison.schema.json",
+    "package/adaptive-agent-architecture-transition-contract/vocabularies/adaptive-transition-policy-catalog.json",
+    "package/adaptive-agent-architecture-transition-contract/vocabularies/adaptive-transition-rubric.json",
+    "package/adaptive-agent-architecture-transition-contract/vocabularies/adaptive-transition-metric-catalog.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/coordinator-bottleneck.example.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/contract-net-redistribution.example.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/auction-consensus-redistribution.example.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/work-stealing-redistribution.example.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/central-to-hierarchical-transition.example.json",
+    "package/adaptive-agent-architecture-transition-contract/examples/adaptive-architecture-shadow-comparison.example.json",
+    "package/adaptive-agent-architecture-transition-contract/scripts/check_adaptive_architecture_transition.cjs",
+    "package/adaptive-agent-architecture-transition-contract/scripts/test_adaptive_architecture_transition.cjs",
     "package/runtime-operation-convergence-contract.md",
     "package/agent-composition-binding-contract.md",
     "package/dynamic-agent-composition-contract/README.md",
@@ -87,6 +141,10 @@ REQUIRED_PATHS = (
     "package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs",
     "package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs",
     "package/harness-phase-contract/examples/phase-runtime-release-rejected-after-stop-observation.json",
+    "package/harness-phase-contract/schemas/phase-realization-manifest.schema.json",
+    "package/harness-phase-contract/examples/phase-realization-manifest.example.json",
+    "package/harness-phase-contract/scripts/check_phase_realization_manifest.py",
+    "package/harness-phase-contract/scripts/test_check_phase_realization_manifest.py",
     "package/runtime-capability-catalog.json",
     "package/runtime-evidence-policy-catalog.json",
     "package/work-history-checkpoint-recovery-contract.md",
@@ -103,9 +161,18 @@ REQUIRED_PATHS = (
     "package/engineering-optimization-contract/README.md",
     "package/engineering-optimization-contract/vocabularies/engineering-optimization-criterion-catalog.json",
     "package/engineering-optimization-contract/schemas/engineering-optimization.schema.json",
+    "package/engineering-optimization-contract/schemas/artifact-governance-baseline.schema.json",
     "package/engineering-optimization-contract/examples/engineering-optimization.example.json",
+    "package/engineering-optimization-contract/examples/artifact-governance-baseline.example.json",
     "package/engineering-optimization-contract/scripts/check_engineering_optimization.cjs",
+    "package/engineering-optimization-contract/scripts/check_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/scripts/collect_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/scripts/measure_artifact_governance_checks.cjs",
     "package/engineering-optimization-contract/scripts/test_check_engineering_optimization.cjs",
+    "package/engineering-optimization-contract/scripts/test_artifact_governance_baseline.cjs",
+    "package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+    "package/engineering-optimization-contract/scripts/check_deprecated_artifact_roots.cjs",
+    "package/engineering-optimization-contract/scripts/test_deprecated_artifact_roots.cjs",
     "package/engineering-gate-contract/README.md",
     "package/engineering-gate-contract/vocabularies/engineering-gate-pattern-catalog.json",
     "package/engineering-gate-contract/schemas/engineering-gate.schema.json",
@@ -139,11 +206,16 @@ REQUIRED_PATHS = (
     "package/tool-adapter-contract/scripts/test_check_tool_adapter_manifest.py",
     "package/tool-adapter-contract/scripts/check_external_tool_operation_binding.py",
     "package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py",
+    "package/tool-adapter-contract/schemas/loop-architecture-checker-registry.schema.json",
+    "package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
+    "package/tool-adapter-contract/scripts/check_loop_architecture_checker_registry.py",
+    "package/tool-adapter-contract/scripts/test_check_loop_architecture_checker_registry.py",
     "package/operational-observability-contract/README.md",
     "package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
     "package/operational-observability-contract/schemas/workflow-pattern-observation.schema.json",
     "package/operational-observability-contract/vocabularies/operational-metric-catalog.json",
     "package/operational-observability-contract/examples/orca-history-baseline.example.json",
+    "package/operational-observability-contract/examples/loop-scope-reuse-observation.example.json",
     "package/operational-observability-contract/examples/workflow-pattern-observation.example.json",
     "package/operational-observability-contract/scripts/check_operational_observation.py",
     "package/operational-observability-contract/scripts/test_check_operational_observation.py",
@@ -195,6 +267,65 @@ REQUIRED_PATHS = (
     "package/agent-knowledge-consumption-contract/scripts/test_check_agent_knowledge_consumption.py",
     "package/knowledge-repository-gate-policy.json",
     "package/work-history-checkpoint-recovery-catalog.json",
+    "package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json",
+    "package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
+    "package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+    "package/architecture-domain-research-contract/scripts/test_check_architecture_domain_semantic_ir.cjs",
+    "package/semantic-rule-responsibility-contract/README.md",
+    "package/semantic-rule-responsibility-contract/schemas/semantic-rule-responsibility-catalog.schema.json",
+    "package/semantic-rule-responsibility-contract/schemas/semantic-rule-record.schema.json",
+    "package/semantic-rule-responsibility-contract/schemas/responsibility-binding.schema.json",
+    "package/semantic-rule-responsibility-contract/schemas/tracked-file-admission.schema.json",
+    "package/semantic-rule-responsibility-contract/schemas/conformance-record.schema.json",
+    "package/semantic-rule-responsibility-contract/vocabularies/canonical-root-vocabulary.json",
+    "package/semantic-rule-responsibility-contract/vocabularies/property-semantics.json",
+    "package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json",
+    "package/semantic-rule-responsibility-contract/scripts/generate_semantic_rule_responsibility_candidate.cjs",
+    "package/semantic-rule-responsibility-contract/scripts/check_semantic_rule_responsibility.cjs",
+    "package/semantic-rule-responsibility-contract/scripts/test_check_semantic_rule_responsibility.cjs",
+    "package/operation-order-lifecycle-contract/README.md",
+    "package/operation-order-lifecycle-contract/schemas/operation-order-lifecycle-contract.schema.json",
+    "package/operation-order-lifecycle-contract/vocabularies/property-semantics.json",
+    "package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
+    "package/operation-order-lifecycle-contract/fixtures/adversarial-fixtures.json",
+    "package/operation-order-lifecycle-contract/scripts/operation_order_lifecycle_model.cjs",
+    "package/operation-order-lifecycle-contract/scripts/generate_operation_order_lifecycle_candidate.cjs",
+    "package/operation-order-lifecycle-contract/scripts/check_operation_order_lifecycle.cjs",
+    "package/operation-order-lifecycle-contract/scripts/test_check_operation_order_lifecycle.cjs",
+    "package/artifact-improvement-cycle-contract/README.md",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-improvement-cycle.schema.json",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-portfolio-snapshot.schema.json",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-operation-historical-corpus.schema.json",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-semantic-consumer-graph.schema.json",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-operation-historical-replay.schema.json",
+    "package/artifact-improvement-cycle-contract/schemas/artifact-evolution-candidate.schema.json",
+    "package/artifact-improvement-cycle-contract/vocabularies/artifact-improvement-rubric-catalog.json",
+    "package/artifact-improvement-cycle-contract/vocabularies/artifact-rsi-profile-catalog.json",
+    "package/artifact-improvement-cycle-contract/vocabularies/artifact-evolution-evidence-rubric-catalog.json",
+    "package/artifact-improvement-cycle-contract/vocabularies/artifact-operation-label-guide.json",
+    "package/artifact-improvement-cycle-contract/vocabularies/artifact-semantic-graph-adapter-catalog.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-improvement-cycle.split.example.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-operation-shadow-report.example.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-corpus.current.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json",
+    "package/artifact-improvement-cycle-contract/examples/artifact-evolution-candidate.current.json",
+    "package/artifact-improvement-cycle-contract/fixtures/artifact-operation-shadow-cases.json",
+    "package/artifact-improvement-cycle-contract/scripts/check_artifact_improvement_cycle.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/test_artifact_improvement_cycle.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/collect_artifact_portfolio.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/check_artifact_portfolio.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_operation_shadow.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/test_artifact_portfolio_rsi.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/collect_artifact_history_candidates.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/check_artifact_history_labels.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/collect_artifact_semantic_graph.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/check_artifact_semantic_graph.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_historical_replay.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/generate_artifact_evolution_candidate.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/check_artifact_evolution_candidate.cjs",
+    "package/artifact-improvement-cycle-contract/scripts/test_artifact_evolution_readiness.cjs",
     "lifecycle/loop-lifecycle.md",
     "registry/loop-artifact-index.md",
     "hooks/README.md",
@@ -212,6 +343,9 @@ REQUIRED_PATHS = (
     "hooks/knowledge-change-publication.md",
     "scripts/README.md",
     "scripts/review_plan_readiness.py",
+    "scripts/test_check_loop_architecture.py",
+    "scripts/check_portable_artifact_docs.py",
+    "scripts/test_check_portable_artifact_docs.py",
     "scripts/check_runtime_operation_convergence.py",
     "scripts/test_check_runtime_operation_convergence.py",
     "scripts/check_agent_composition.cjs",
@@ -228,6 +362,23 @@ REQUIRED_PATHS = (
 )
 
 REQUIRED_CONTENT = {
+    "core/loop-scope-hierarchy-governance.md": (
+        "Canonical Scope Decision",
+        "Framework Loop",
+        "Team Loop",
+        "Personal Loop",
+        "Runtime Instance Boundary",
+        "authorityEffect: none",
+    ),
+    "package/loop-scope-hierarchy-contract/README.md": (
+        "loop-scope-hierarchy-contract/v1",
+        "framework",
+        "team",
+        "personal",
+        "runtime instance (not a reusable scope)",
+        "MCP",
+        "authorityEffect: none",
+    ),
     "core/human-in-the-loop-governance.md": (
         "Decision Purposes",
         "Last Responsible Point",
@@ -588,6 +739,214 @@ CONTEXT_SPECIFIC_PATTERNS = (
     re.compile(r"\bchat-gateway\b"),
 )
 
+CHECKER_REGISTRY = (
+    LOOP_ARCHITECTURE
+    / "package"
+    / "tool-adapter-contract"
+    / "vocabularies"
+    / "loop-architecture-checker-registry.json"
+)
+
+BOOTSTRAP_CHECKS = (
+    (
+        "checker:registry:check",
+        (
+            "python3",
+            "artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_loop_architecture_checker_registry.py",
+            "--input",
+            "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json",
+        ),
+    ),
+    (
+        "checker:registry:test",
+        (
+            "python3",
+            "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_loop_architecture_checker_registry.py",
+        ),
+    ),
+)
+
+
+def registered_composed_checks(registry_path: Path = CHECKER_REGISTRY) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    if not registry_path.is_file():
+        return ()
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    return tuple(
+        (entry["checkerId"], tuple(entry["command"]))
+        for entry in registry.get("entries", [])
+        if entry.get("centralRequired") is True
+    )
+
+
+COMPOSED_CHECKS = BOOTSTRAP_CHECKS + registered_composed_checks()
+
+
+def repository_content_snapshot(repository_root: Path) -> dict[str, str]:
+    """Hash tracked and visible untracked files while excluding runtime-local state."""
+
+    paths: set[str] = set()
+    for command in (
+        ("git", "ls-files", "-z"),
+        ("git", "ls-files", "--others", "--exclude-standard", "-z"),
+    ):
+        result = subprocess.run(command, cwd=repository_root, check=False, capture_output=True)
+        if result.returncode != 0:
+            continue
+        paths.update(item.decode("utf-8") for item in result.stdout.split(b"\0") if item)
+    snapshot: dict[str, str] = {}
+    for relative in sorted(paths):
+        if relative == ".collab" or relative.startswith(".collab/"):
+            continue
+        path = repository_root / relative
+        if path.is_file():
+            snapshot[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return snapshot
+
+
+def repository_node_runtime_findings(runner=subprocess.run) -> list[Finding]:
+    repository_root = LOOP_ARCHITECTURE.parents[1]
+    selected = (repository_root / ".nvmrc").read_text(encoding="utf-8").strip()
+    result = runner(
+        ("node", "--version"),
+        cwd=repository_root,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    observed = getattr(result, "stdout", "").strip().removeprefix("v")
+    if result.returncode != 0 or observed != selected:
+        return [
+            Finding(
+                "issue",
+                rel(CHECKER_REGISTRY),
+                f"repository Node runtime mismatch: selected {selected}, observed {observed or 'unavailable'}",
+            )
+        ]
+    return []
+
+
+def composed_check_findings(
+    checks: tuple[tuple[str, tuple[str, ...]], ...] = COMPOSED_CHECKS,
+    runner=subprocess.run,
+    snapshotter=None,
+) -> list[Finding]:
+    """Execute bounded package mechanisms with stable, non-governance identities."""
+
+    findings: list[Finding] = []
+    repository_root = LOOP_ARCHITECTURE.parents[1]
+    production_runner = runner is subprocess.run
+    if production_runner:
+        runtime_findings = repository_node_runtime_findings(runner)
+        if runtime_findings:
+            return runtime_findings
+    if snapshotter is None and production_runner:
+        snapshotter = lambda: repository_content_snapshot(repository_root)
+    before = snapshotter() if snapshotter else None
+    child_environment = os.environ.copy()
+    child_environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    for check_id, command in checks:
+        result = runner(
+            command,
+            cwd=repository_root,
+            check=False,
+            capture_output=True,
+            text=True,
+            env=child_environment,
+        )
+        if result.returncode != 0:
+            findings.append(
+                Finding(
+                    "issue",
+                    rel(LOOP_ARCHITECTURE),
+                    f"{check_id} composed mechanism failed with exit {result.returncode}",
+                )
+            )
+    after = snapshotter() if snapshotter else None
+    if before is not None and after != before:
+        changed = sorted(set(before or {}) ^ set(after or {}))
+        changed.extend(
+            path for path in sorted(set(before or {}) & set(after or {})) if before[path] != after[path]
+        )
+        findings.append(
+            Finding(
+                "issue",
+                rel(CHECKER_REGISTRY),
+                "central no-write checker set mutated repository files: " + ", ".join(changed[:8]),
+            )
+        )
+    return findings
+
+
+def json_integrity_findings(path: Path) -> list[Finding]:
+    """Reject invalid JSON and duplicate object keys before schema validation."""
+
+    duplicate_keys: list[str] = []
+
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                duplicate_keys.append(key)
+            result[key] = value
+        return result
+
+    try:
+        document = json.loads(read(path), object_pairs_hook=reject_duplicates)
+    except json.JSONDecodeError as error:
+        return [
+            Finding(
+                "issue",
+                rel(path),
+                f"invalid JSON before schema validation at line {error.lineno}, column {error.colno}",
+            )
+        ]
+
+    findings = [
+        Finding(
+            "issue",
+            rel(path),
+            f"duplicate JSON object key before schema validation: {key}",
+        )
+        for key in sorted(set(duplicate_keys))
+    ]
+    findings.extend(semantic_identifier_findings(path, document))
+    return findings
+
+
+def semantic_identifier_findings(path: Path, document: object) -> list[Finding]:
+    """Reject duplicate responsibility identities inside one declared collection."""
+
+    findings: list[Finding] = []
+
+    def visit(value: object, location: str) -> None:
+        if isinstance(value, list):
+            seen: dict[str, int] = {}
+            for index, item in enumerate(value):
+                if not isinstance(item, dict):
+                    continue
+                identifier = item.get("responsibilityId")
+                if not isinstance(identifier, str):
+                    continue
+                if identifier in seen:
+                    findings.append(
+                        Finding(
+                            "issue",
+                            rel(path),
+                            "duplicate semantic responsibilityId "
+                            f"at {location}[{seen[identifier]}] and {location}[{index}]: {identifier}",
+                        )
+                    )
+                else:
+                    seen[identifier] = index
+            for index, item in enumerate(value):
+                visit(item, f"{location}[{index}]")
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                visit(item, f"{location}.{key}")
+
+    visit(document, "$")
+    return findings
+
 
 def check_architecture() -> list[Finding]:
     findings: list[Finding] = []
@@ -595,6 +954,8 @@ def check_architecture() -> list[Finding]:
         path = LOOP_ARCHITECTURE / relative
         if not path.exists():
             findings.append(Finding("issue", rel(path), "missing required loop architecture file"))
+
+    findings.extend(composed_check_findings())
 
     for relative, markers in REQUIRED_CONTENT.items():
         path = LOOP_ARCHITECTURE / relative
@@ -634,6 +995,9 @@ def check_architecture() -> list[Finding]:
         text = text_without_fenced_code(read(path))
         if "[TODO" in text or re.search(r"\bTODO:\s", text):
             findings.append(Finding("warning", rel(path), "unresolved scaffold TODO"))
+
+    for path in sorted(LOOP_ARCHITECTURE.rglob("*.json")):
+        findings.extend(json_integrity_findings(path))
 
     findings.extend(check_links(LOOP_ARCHITECTURE))
     return findings

@@ -1,0 +1,142 @@
+{
+  "kind": "artifact-evolution-candidate/v1",
+  "schemaVersion": 1,
+  "status": "report_only_candidate",
+  "authorityEffect": "none",
+  "candidateId": "artifact-evolution-candidate:a9de890729cdc830e17fee51",
+  "requestedOperation": "improve",
+  "targetArtifactIds": [
+    "artifact:agent_architecture:loop-architecture-package-agent-review-architecture-contract-examples-multi-lens-review-example"
+  ],
+  "proposedArtifactRefs": [
+    "proposal:artifact:agent_architecture:loop-architecture-package-agent-review-architecture-contract-examples-multi-lens-review-example"
+  ],
+  "reasonRef": "requirement:artifact-evolution-evidence-readiness",
+  "inputs": {
+    "portfolio": {
+      "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
+      "digest": "sha256:fb556c82d2563552d6b1d704a05ec8876b63d43bae894f98d79d75c741700be0"
+    },
+    "semanticGraph": {
+      "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json",
+      "digest": "sha256:325bbb59ac8364fe254232bb9dac838b579b26a4e7951312369d5f6325c70695"
+    },
+    "historicalReplay": {
+      "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json",
+      "digest": "sha256:b41c0910002172a6e737eb9334a192063c7497ef8f83f87ca3e18710c0a5345d"
+    },
+    "rubric": {
+      "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/vocabularies/artifact-evolution-evidence-rubric-catalog.json",
+      "digest": "sha256:586aba5cf53c4edc8a11b9bb5d3f7f544073a020eb4ccf7a3dab231ee9f1dada"
+    }
+  },
+  "externalEvidence": {
+    "acceptedOutcome": {
+      "availability": "unavailable",
+      "ref": null,
+      "digest": null,
+      "accepted": null
+    },
+    "migrationPlan": {
+      "availability": "unavailable",
+      "ref": null,
+      "digest": null
+    },
+    "rollbackPlan": {
+      "availability": "unavailable",
+      "ref": null,
+      "digest": null,
+      "rehearsed": null
+    }
+  },
+  "roleBindings": {
+    "candidateAuthorRef": null,
+    "deterministicValidatorRef": null,
+    "independentValidatorRef": null,
+    "decisionOwnerRef": null,
+    "effectOwnerRef": null,
+    "expectedTargetRevision": null,
+    "effectEnvelopeRef": null
+  },
+  "assessments": [
+    {
+      "criterion": "operation_cardinality_and_profile_match",
+      "anchor": "independently_verified",
+      "blocking": false,
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json"
+      ]
+    },
+    {
+      "criterion": "target_specific_semantic_closure",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json"
+      ]
+    },
+    {
+      "criterion": "representative_holdout_safety",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json"
+      ]
+    },
+    {
+      "criterion": "accepted_outcome_join_exact",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": []
+    },
+    {
+      "criterion": "migration_plan_exact",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": []
+    },
+    {
+      "criterion": "rollback_plan_rehearsed",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": []
+    },
+    {
+      "criterion": "candidate_validator_decision_and_effect_owner_separation",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": []
+    },
+    {
+      "criterion": "expected_target_revision_and_effect_envelope",
+      "anchor": "unavailable",
+      "blocking": true,
+      "evidenceRefs": []
+    },
+    {
+      "criterion": "remove_zero_consumer_and_retention_boundary",
+      "anchor": "not_applicable",
+      "blocking": false,
+      "evidenceRefs": []
+    }
+  ],
+  "decision": {
+    "disposition": "require_context",
+    "eligibleForSeparateEffectReview": false,
+    "missingEvidenceKinds": [
+      "target_specific_semantic_closure",
+      "representative_holdout_safety",
+      "accepted_outcome_join_exact",
+      "migration_plan_exact",
+      "rollback_plan_rehearsed",
+      "candidate_validator_decision_and_effect_owner_separation",
+      "expected_target_revision_and_effect_envelope"
+    ],
+    "automaticPromotion": false,
+    "sourceMutation": false,
+    "retirementExecuted": false,
+    "removalExecuted": false
+  },
+  "candidateFingerprint": "sha256:a182dbe05c20db95dd1609347c5b678017b1c212a9de890729cdc830e17fee51",
+  "candidateDigest": "sha256:bfd8aad608fbe78b59b0dcde83fe8e1e89b7f2625e82e8fc50d9c04b13640666"
+}

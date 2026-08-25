@@ -2,6 +2,7 @@
   "kind": "documentation-surface-overrides/v1",
   "candidateRegisteredRefs": [
     "artifacts/loop-architecture/package/architecture-domain-research-contract/README.md",
+    "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
     "artifacts/loop-architecture/package/documentation-surface-contract/README.md"
   ],
   "additionalSurfaces": [
@@ -36,7 +37,7 @@
       "disclosureTier": "routing",
       "audienceIds": ["loop_worker"],
       "primaryDomainId": "architecture_language_and_boundaries",
-      "defaultContext": true
+      "defaultContext": false
     },
     {
       "artifactRef": "artifacts/loop-architecture/registry/by-intent.md",
@@ -105,7 +106,7 @@
       "defaultContext": false
     },
     {
-      "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md",
+      "artifactRef": "docs/report/documentation-progressive-disclosure/improvement-plan.md",
       "title": "Loop Documentation Progressive-Disclosure Improvement Plan",
       "documentRole": "candidate_plan",
       "authorityClass": "evidence_only",
@@ -116,7 +117,7 @@
       "defaultContext": false
     },
     {
-      "artifactRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
+      "artifactRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
       "title": "Loop Documentation Information-Architecture Review",
       "documentRole": "review_evidence",
       "authorityClass": "evidence_only",
@@ -124,6 +125,17 @@
       "disclosureTier": "history_or_explicit_review",
       "audienceIds": ["reviewer"],
       "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md",
+      "title": "Phase 50 Artifact-Package Migration Candidate",
+      "documentRole": "review_evidence",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["package_owner", "reviewer"],
+      "primaryDomainId": "execution_handoff_synthesis_and_review",
       "defaultContext": false
     }
   ],
@@ -168,7 +180,7 @@
     },
     {
       "responsibilityId": "current_candidate_evidence",
-      "canonicalOwnerRef": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
+      "canonicalOwnerRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
       "consumerRefs": []
     }
   ],

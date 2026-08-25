@@ -1,0 +1,64 @@
+{
+  "kind": "artifact-governance-metric-profile/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "dimensionPolicy": {
+    "maxDimensions": 6,
+    "maxSeriesPerWorkloadCell": 256,
+    "allowed": {
+      "scope": ["phase", "run", "repository"],
+      "execution_scope": ["full", "incremental", "not_applicable"],
+      "artifact_class": ["plan", "contract", "bundle", "evidence"],
+      "outcome": ["pass", "fail", "unknown"]
+    },
+    "forbidden": [
+      "user",
+      "worker",
+      "terminal",
+      "session",
+      "run_id",
+      "task_id",
+      "dispatch_id",
+      "worktree",
+      "branch",
+      "commit",
+      "candidate",
+      "path",
+      "prompt",
+      "transcript"
+    ]
+  },
+  "metrics": [
+    { "id": "realization.output_coverage_ratio", "unit": "ratio", "direction": "higher" },
+    { "id": "realization.checker_reachability_ratio", "unit": "ratio", "direction": "higher" },
+    { "id": "realization.stale_binding_ratio", "unit": "ratio", "direction": "lower" },
+    { "id": "artifact.bundle_manifest_coverage_ratio", "unit": "ratio", "direction": "higher" },
+    { "id": "artifact.sanitization_finding_count", "unit": "count", "direction": "lower" },
+    { "id": "artifact.logical_bytes", "unit": "byte", "direction": "contextual" },
+    { "id": "artifact.lifecycle_control_ratio", "unit": "ratio", "direction": "lower" },
+    {
+      "id": "execution.incremental_full_equivalence_ratio",
+      "unit": "ratio",
+      "direction": "higher"
+    },
+    { "id": "execution.safe_cache_hit_ratio", "unit": "ratio", "direction": "higher" },
+    { "id": "execution.cache_false_hit_count", "unit": "count", "direction": "lower" },
+    { "id": "execution.wall_seconds", "unit": "second", "direction": "lower" },
+    { "id": "execution.cpu_seconds", "unit": "second", "direction": "lower" },
+    { "id": "execution.peak_rss_bytes", "unit": "byte", "direction": "lower" },
+    { "id": "execution.process_count", "unit": "count", "direction": "lower" },
+    { "id": "execution.parse_count", "unit": "count", "direction": "lower" },
+    { "id": "execution.hash_count", "unit": "count", "direction": "lower" },
+    { "id": "execution.no_write_violation_count", "unit": "count", "direction": "lower" },
+    { "id": "context.default_packet_bytes", "unit": "byte", "direction": "lower" },
+    { "id": "context.default_packet_files", "unit": "count", "direction": "lower" },
+    { "id": "context.route_hops", "unit": "count", "direction": "lower" },
+    { "id": "recovery.replan_recurrence_count", "unit": "count", "direction": "lower" },
+    { "id": "recovery.settlement_lead_seconds", "unit": "second", "direction": "lower" },
+    { "id": "quality.false_positive_ratio", "unit": "ratio", "direction": "lower" },
+    { "id": "quality.false_negative_ratio", "unit": "ratio", "direction": "lower" },
+    { "id": "property.recursive_property_count", "unit": "count", "direction": "lower" },
+    { "id": "property.maximum_depth", "unit": "count", "direction": "lower" },
+    { "id": "property.inline_bytes", "unit": "byte", "direction": "lower" }
+  ]
+}

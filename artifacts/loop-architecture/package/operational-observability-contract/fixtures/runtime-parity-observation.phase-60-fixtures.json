@@ -1,0 +1,490 @@
+{
+  "kind": "runtime-parity-observation-fixture-matrix/v1",
+  "baseExampleRef": "../examples/runtime-parity-observation.phase-60.example.json",
+  "authorityEffect": "none",
+  "revision6ProbeCoverage": [
+    {
+      "category": "typed-private-identifiers-at-whole-start-middle-end-delimiter-object-array-property-boundaries",
+      "families": [
+        "dcap_",
+        "msg_",
+        "term_",
+        "run_",
+        "task_",
+        "dispatch_",
+        "ctx_",
+        "worker_",
+        "session_",
+        "credential_",
+        "token_",
+        "ghp_"
+      ],
+      "logicalCases": 96,
+      "surfaceProbes": 192
+    },
+    {
+      "category": "benign-near-match-acceptance",
+      "nearMatchKinds": [
+        "ordinary_queue",
+        "ordinary_state",
+        "incomplete_marker",
+        "short_marker",
+        "left_alphanumeric_adjacency",
+        "right_alphanumeric_adjacency",
+        "both_alphanumeric_adjacency",
+        "escaped_slash_pointer",
+        "escaped_tilde_pointer",
+        "split_pointer_marker"
+      ],
+      "logicalCases": 120,
+      "surfaceProbes": 240
+    },
+    {
+      "category": "non-finite-leaf-through-ref-and-one-of",
+      "numbers": ["nan", "positive_infinity", "negative_infinity"],
+      "paths": ["dot", "bracket", "numeric_object_key", "rfc6901", "array"],
+      "logicalCases": 15,
+      "surfaceProbes": 30
+    },
+    {
+      "category": "structural-rfc6901-token-encoding",
+      "logicalCases": 6,
+      "surfaceProbes": 12
+    },
+    {
+      "category": "exact-historical-source-plan-pair",
+      "logicalCases": 4,
+      "surfaceProbes": 8
+    },
+    {
+      "category": "private-property-name-safe-pointer",
+      "logicalCases": 2,
+      "surfaceProbes": 4
+    },
+    {
+      "category": "closed-whole-embedded-classifier-types",
+      "logicalCases": 24,
+      "surfaceProbes": 48
+    }
+  ],
+  "cases": [
+    {
+      "id": "typed-unavailable-live-facts",
+      "scenario": "identity",
+      "expectedValid": true
+    },
+    {
+      "id": "exact-provider-write-readback",
+      "scenario": "provider_exact",
+      "expectedValid": true
+    },
+    {
+      "id": "six-attribute-boundary",
+      "scenario": "attribute_boundary_6",
+      "expectedValid": true
+    },
+    {
+      "id": "sixteen-value-boundary",
+      "scenario": "attribute_value_boundary_16",
+      "expectedValid": true
+    },
+    {
+      "id": "two-hundred-fifty-six-series-boundary",
+      "scenario": "series_boundary_256",
+      "expectedValid": true
+    },
+    {
+      "id": "missing-required-section",
+      "scenario": "missing_required_section",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_required"
+    },
+    {
+      "id": "missing-nested-required",
+      "scenario": "nested_required",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_required"
+    },
+    {
+      "id": "unexpected-nested-property",
+      "scenario": "unexpected_nested",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_additional_properties"
+    },
+    {
+      "id": "unexpected-top-property",
+      "scenario": "unexpected_top",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_additional_properties"
+    },
+    {
+      "id": "wrong-scalar-type",
+      "scenario": "wrong_scalar_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "wrong-array-type",
+      "scenario": "wrong_array_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "wrong-object-type",
+      "scenario": "wrong_object_type",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "numeric-boolean",
+      "scenario": "numeric_boolean",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_type"
+    },
+    {
+      "id": "numeric-below-minimum",
+      "scenario": "below_minimum",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_minimum"
+    },
+    {
+      "id": "numeric-nan",
+      "scenario": "non_finite_nan",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
+      "id": "numeric-positive-infinity",
+      "scenario": "non_finite_positive_infinity",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
+      "id": "numeric-negative-infinity",
+      "scenario": "non_finite_negative_infinity",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_non_finite",
+      "expectedPointer": "/comparableLoad/candidate/requestCount"
+    },
+    {
+      "id": "unsupported-schema-keyword",
+      "scenario": "unsupported_schema_keyword",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_unsupported_keyword"
+    },
+    {
+      "id": "non-local-schema-ref",
+      "scenario": "non_local_schema_ref",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_unresolved_ref"
+    },
+    {
+      "id": "ambiguous-one-of",
+      "scenario": "ambiguous_one_of",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
+    },
+    {
+      "id": "missing-mode",
+      "scenario": "missing_mode",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_min_items"
+    },
+    {
+      "id": "missing-domain",
+      "scenario": "missing_domain",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_min_items"
+    },
+    {
+      "id": "missing-edge",
+      "scenario": "missing_edge",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_min_items"
+    },
+    {
+      "id": "invalid-live-unavailable",
+      "scenario": "invalid_live_unavailable",
+      "expectedValid": false,
+      "expectedFindingCode": "live_fact_unavailable_type"
+    },
+    {
+      "id": "provider-unavailable-contradiction",
+      "scenario": "provider_unavailable_contradiction",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-unavailable-live",
+      "scenario": "provider_exact_unavailable_live",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-mismatched-live",
+      "scenario": "provider_exact_mismatched_live",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_live_fact_contradiction"
+    },
+    {
+      "id": "provider-exact-missing-owner-evidence",
+      "scenario": "provider_exact_missing_owner_evidence",
+      "expectedValid": false,
+      "expectedFindingCode": "live_fact_owner_evidence"
+    },
+    {
+      "id": "provider-readback-mismatch",
+      "scenario": "provider_readback_mismatch",
+      "expectedValid": false,
+      "expectedFindingCode": "provider_readback_mismatch"
+    },
+    {
+      "id": "seven-attribute-overflow",
+      "scenario": "attribute_overflow_7",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_max_properties"
+    },
+    {
+      "id": "seventeen-value-overflow",
+      "scenario": "attribute_value_overflow_17",
+      "expectedValid": false,
+      "expectedFindingCode": "attribute_value_budget_overflow"
+    },
+    {
+      "id": "two-hundred-fifty-seven-series-overflow",
+      "scenario": "series_overflow_257",
+      "expectedValid": false,
+      "expectedFindingCode": "series_budget_overflow"
+    },
+    {
+      "id": "high-cardinality-key",
+      "scenario": "high_cardinality_key",
+      "expectedValid": false,
+      "expectedFindingCode": "high_cardinality_identity"
+    },
+    {
+      "id": "high-cardinality-value",
+      "scenario": "high_cardinality_value",
+      "expectedValid": false,
+      "expectedFindingCode": "attribute_value_budget_overflow"
+    },
+    {
+      "id": "non-digest-evidence-ref",
+      "scenario": "non_digest_ref",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_pattern"
+    },
+    {
+      "id": "portable-ref-runtime-handle",
+      "scenario": "portable_ref_runtime_handle",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
+    },
+    {
+      "id": "adapter-revision-path",
+      "scenario": "adapter_revision_path",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_one_of"
+    },
+    {
+      "id": "runtime-private-identity",
+      "scenario": "runtime_private_identity",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy"
+    },
+    {
+      "id": "runtime-capability-private-value",
+      "scenario": "private_value_runtime_capability",
+      "sentinel": "ordinary-dcap_0123456789abcdef0123456789abcdef-value",
+      "forbiddenFragment": "dcap_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "message-private-value",
+      "scenario": "private_value_message",
+      "sentinel": "ordinary-msg_a1b2c3d4e5f6-value",
+      "forbiddenFragment": "msg_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "terminal-private-value",
+      "scenario": "private_value_terminal",
+      "sentinel": "ordinary-term_550e8400-e29b-41d4-a716-446655440000-value",
+      "forbiddenFragment": "term_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "run-private-value",
+      "scenario": "private_value_run",
+      "sentinel": "ordinary-run_deadbeef1234-value",
+      "forbiddenFragment": "run_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "task-private-value",
+      "scenario": "private_value_task",
+      "sentinel": "ordinary-task_0123456789ab-value",
+      "forbiddenFragment": "task_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "dispatch-private-value",
+      "scenario": "private_value_dispatch",
+      "sentinel": "ordinary-ctx_abcdef123456-value",
+      "forbiddenFragment": "ctx_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "worker-private-value",
+      "scenario": "private_value_worker",
+      "sentinel": "ordinary-worker_123456abcdef-value",
+      "forbiddenFragment": "worker_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "session-private-value",
+      "scenario": "private_value_session",
+      "sentinel": "ordinary-session_0123abcd4567-value",
+      "forbiddenFragment": "session_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "credential-private-value",
+      "scenario": "private_value_credential",
+      "sentinel": "ordinary-credential_aabbccddeeff-value",
+      "forbiddenFragment": "credential_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "token-private-value",
+      "scenario": "private_value_token",
+      "sentinel": "ordinary-ghp_0123456789abcdef0123456789abcdef-value",
+      "forbiddenFragment": "ghp_",
+      "expectedValid": false,
+      "expectedFindingCode": "privacy",
+      "expectedPointer": "/domainParity/0/expectedConsumer"
+    },
+    {
+      "id": "dropped-critical-join-claim",
+      "scenario": "dropped_critical_join",
+      "expectedValid": false,
+      "expectedFindingCode": "dropped_critical_join"
+    },
+    {
+      "id": "non-comparable-claim",
+      "scenario": "non_comparable_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "comparable_load_mismatch"
+    },
+    {
+      "id": "critical-causal-claim",
+      "scenario": "critical_causal_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-accepted-outcome-claim",
+      "scenario": "critical_accepted_outcome_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-efficiency-claim",
+      "scenario": "critical_efficiency_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_attribution"
+    },
+    {
+      "id": "critical-comparable-claim",
+      "scenario": "critical_comparable_claim",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_claim"
+    },
+    {
+      "id": "falsified-join-summary",
+      "scenario": "falsified_join_summary",
+      "expectedValid": false,
+      "expectedFindingCode": "derived_join_count_mismatch"
+    },
+    {
+      "id": "falsified-critical-identities",
+      "scenario": "falsified_critical_identities",
+      "expectedValid": false,
+      "expectedFindingCode": "critical_join_identity_mismatch"
+    },
+    {
+      "id": "duplicate-join-row",
+      "scenario": "duplicate_join",
+      "expectedValid": false,
+      "expectedFindingCode": "join_completeness"
+    },
+    {
+      "id": "contradictory-join-row",
+      "scenario": "contradictory_join",
+      "expectedValid": false,
+      "expectedFindingCode": "join_inventory_contradiction"
+    },
+    {
+      "id": "privacy-content",
+      "scenario": "privacy_content",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_additional_properties"
+    },
+    {
+      "id": "authority-widening",
+      "scenario": "authority_widening",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_const"
+    },
+    {
+      "id": "missing-composition",
+      "scenario": "missing_composition",
+      "expectedValid": false,
+      "expectedFindingCode": "schema_min_items"
+    },
+    {
+      "id": "domain-exact-without-chain",
+      "scenario": "domain_exact_without_chain",
+      "expectedValid": false,
+      "expectedFindingCode": "domain_exact_chain"
+    },
+    {
+      "id": "edge-exact-without-owner",
+      "scenario": "edge_exact_without_owner",
+      "expectedValid": false,
+      "expectedFindingCode": "edge_exact_chain"
+    },
+    {
+      "id": "runtime-hold-missing",
+      "scenario": "hold_missing",
+      "expectedValid": false,
+      "expectedFindingCode": "runtime_hold_preservation"
+    },
+    {
+      "id": "runtime-hold-release",
+      "scenario": "hold_mutated",
+      "expectedValid": false,
+      "expectedFindingCode": "runtime_hold_preservation"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "adaptive-transition-rubric/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregationPolicy": "non_compensatory_no_scalar_total",
+  "unknownPolicy": "unknown_is_not_zero_and_blocks_when_mandatory",
+  "criteria": [
+    { "criterionId": "mode_and_instruction_admission", "kind": "mandatory" },
+    { "criterionId": "telemetry_quality_and_persistence", "kind": "mandatory" },
+    { "criterionId": "cause_and_affected_closure", "kind": "mandatory" },
+    { "criterionId": "objective_acceptance_and_effect_invariance", "kind": "mandatory" },
+    { "criterionId": "runtime_capability_and_compatibility", "kind": "mandatory" },
+    { "criterionId": "consistent_snapshot_and_task_partition", "kind": "mandatory" },
+    { "criterionId": "safe_checkpoint_and_effect_state", "kind": "mandatory" },
+    { "criterionId": "owner_epoch_fencing_and_output_accounting", "kind": "mandatory" },
+    { "criterionId": "bounded_protocol_and_no_quorum", "kind": "mandatory" },
+    { "criterionId": "hysteresis_cooldown_and_rollback", "kind": "mandatory" },
+    { "criterionId": "privacy_minimization_and_user_support_boundary", "kind": "mandatory" },
+    { "criterionId": "resource_settlement", "kind": "mandatory" },
+    { "criterionId": "schema_and_deterministic_replay", "kind": "qualifying" },
+    { "criterionId": "representative_same_workload_comparison", "kind": "qualifying" },
+    { "criterionId": "fault_injection_and_independent_review", "kind": "qualifying" },
+    { "criterionId": "bottleneck_reduction", "kind": "comparative" },
+    { "criterionId": "quality_safety_noninferiority", "kind": "comparative" },
+    { "criterionId": "cost_and_recovery_tradeoff", "kind": "comparative" },
+    { "criterionId": "user_support_fit", "kind": "observational" }
+  ],
+  "anchors": ["passes", "partial", "fails_mandatory", "unavailable", "not_applicable"],
+  "dispositions": ["invalid", "blocked", "structurally_valid_only", "eligible_report_only"]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "hierarchical-delegation-pilot/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "pilotRef": "pilot:hierarchical-delegation:planned-fixture-v1",
+  "workloadSnapshotDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "acceptanceCriteriaDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "topology": {
+    "maxDepth": 2,
+    "maxBranching": 2,
+    "units": [
+      {
+        "unitRef": "hierarchy-unit:root",
+        "parentUnitRef": null,
+        "depth": 1,
+        "subareaRef": "subarea:root",
+        "localSynthesisOutputRef": "output:synthesis:root"
+      },
+      {
+        "unitRef": "hierarchy-unit:subtree-a",
+        "parentUnitRef": "hierarchy-unit:root",
+        "depth": 2,
+        "subareaRef": "subarea:a",
+        "localSynthesisOutputRef": "output:synthesis:subtree-a"
+      },
+      {
+        "unitRef": "hierarchy-unit:subtree-b",
+        "parentUnitRef": "hierarchy-unit:root",
+        "depth": 2,
+        "subareaRef": "subarea:b",
+        "localSynthesisOutputRef": "output:synthesis:subtree-b"
+      }
+    ]
+  },
+  "execution": {
+    "surfaceCategory": "orchestration_runtime",
+    "effectMode": "report_only_shadow",
+    "capabilityProbeRef": null,
+    "executionRecordRef": null,
+    "settlementRef": null
+  },
+  "failureScenarioIds": [
+    "missing_child",
+    "delayed_child",
+    "duplicate_handoff",
+    "stale_epoch",
+    "synthesis_owner_interruption",
+    "lost_dissent"
+  ],
+  "metricIds": [
+    "coordination.coordinator_active_seconds",
+    "coordination.coordinator_queue_depth",
+    "coordination.root_fan_in_packet_count",
+    "coordination.leaf_to_root_critical_path_seconds",
+    "quality.required_evidence_retention_ratio",
+    "quality.dissent_retention_ratio",
+    "recovery.synthesis_owner_transfer_seconds"
+  ],
+  "evidenceState": "planned",
+  "disposition": "structurally_ready",
+  "limitations": ["limitation:planned-fixture-has-no-live-runtime-evidence"],
+  "authorityEffect": "none"
+}

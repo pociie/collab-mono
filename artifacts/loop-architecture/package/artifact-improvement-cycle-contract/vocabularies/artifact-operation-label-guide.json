@@ -1,0 +1,81 @@
+{
+  "kind": "artifact-operation-label-guide/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "labels": {
+    "create": {
+      "definition": "one new stable responsibility identity is added after reuse and composition are exhausted",
+      "positiveEvidence": ["uncovered stable responsibility", "prospective consumers and owner"],
+      "hardNegatives": [
+        "new path for an existing identity",
+        "generated output",
+        "task-specific record"
+      ]
+    },
+    "improve": {
+      "definition": "one artifact keeps semantic identity while quality changes",
+      "positiveEvidence": ["same responsibility and identity", "comparable baseline and treatment"],
+      "hardNegatives": ["identity replacement", "responsibility partition", "unrelated cleanup"]
+    },
+    "split": {
+      "definition": "one mixed-responsibility artifact becomes two or more lossless artifacts",
+      "positiveEvidence": ["distinct responsibility partitions", "complete consumer migration map"],
+      "hardNegatives": ["file extraction only", "text similarity", "temporary duplication"]
+    },
+    "merge": {
+      "definition": "two or more semantically overlapping artifacts become one union-preserving artifact",
+      "positiveEvidence": ["semantic overlap", "union coverage and conflict resolution"],
+      "hardNegatives": ["co-change only", "common owner only", "shared terminology only"]
+    },
+    "retire": {
+      "definition": "new selection stops while history, recovery, and existing-consumer support remain",
+      "positiveEvidence": [
+        "selection stop",
+        "successor or accepted no-replacement decision",
+        "watch period"
+      ],
+      "hardNegatives": ["temporary disablement", "unannounced deletion", "stale usage count"]
+    },
+    "remove": {
+      "definition": "an already retired artifact leaves the active source surface",
+      "positiveEvidence": [
+        "independently verified zero active consumers",
+        "retention and recovery evidence"
+      ],
+      "hardNegatives": ["Git deletion alone", "no literal references", "same-commit retirement"]
+    },
+    "retain": {
+      "definition": "the current artifact is intentionally preserved with a next observation trigger",
+      "positiveEvidence": ["no-change rationale", "reassessment trigger"],
+      "hardNegatives": ["missing review", "unknown consumers", "abandoned candidate"]
+    },
+    "require_context": {
+      "definition": "material operation facts are missing, conflicting, unreviewed, or outside the evidence scope",
+      "positiveEvidence": [
+        "unknown semantic dependency",
+        "unresolved reviewer conflict",
+        "missing owner or outcome"
+      ],
+      "hardNegatives": ["using aggregate score to hide a failed mandatory criterion"]
+    }
+  },
+  "reviewProtocol": {
+    "minimumIndependentAnnotations": 2,
+    "requiredReviewRoles": ["artifact_semantics", "consumer_compatibility"],
+    "blindSubmissionRequired": true,
+    "candidateAuthorMayReview": false,
+    "disagreementRequiresAdjudicator": true,
+    "unknownsRemainGroundTruthIneligible": true,
+    "holdoutPartitionFrozenBeforeReplay": true
+  },
+  "prohibitedInferences": [
+    "git_addition_proves_create",
+    "git_deletion_proves_remove",
+    "rename_proves_retire",
+    "cochange_proves_merge",
+    "similarity_proves_split_or_merge",
+    "absence_of_literal_reference_proves_zero_consumer",
+    "reviewer_agreement_grants_effect_authority"
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "kind": "knowledge-context-adoption-assessment/v1",
+  "schemaVersion": 1,
+  "assessmentId": "knowledge-context-adoption-assessment:phase-40-revision-2",
+  "assessmentRevisionRef": "assessment-revision:phase-40-r2-candidate-1",
+  "candidateBinding": {
+    "candidateRef": "knowledge-context-adoption:phase-40-revision-2",
+    "candidateDigest": "sha256:0d1ca8aaf69a717a96b9c8e82e0c61a6bc8757a9d5cde60395a541f3efc7269c",
+    "projectionRef": "knowledge-projection:phase-40-context-writer",
+    "projectionDigest": "sha256:b6d0c0d9d3655db79d03185a273b01feae8b1cde312694370d99f4be6de0af41",
+    "fullContextRef": "execution-context:phase-40-context-writer-full",
+    "fullContextDigest": "sha256:d81ef1407432fc4fa9048f051505957b0bd830aef15046abf8be16a6c29cef53",
+    "deltaContextRef": "execution-context-delta:phase-40-context-writer",
+    "deltaContextDigest": "sha256:f8e53eab35c25c9ea9805f9715c6af4a984bdc08eb5dacda10ea2b3a31e18a2c"
+  },
+  "profileCoverage": [
+    {
+      "profileRef": "context-profile:phase-40-context-contract-writer",
+      "status": "bounded_context_available",
+      "contextRef": "execution-context:phase-40-context-writer-full",
+      "reasonCode": "writer_context_generated_and_checked"
+    },
+    {
+      "profileRef": "context-profile:phase-40-independent-validator",
+      "status": "typed_unavailable",
+      "contextRef": null,
+      "reasonCode": "independent_validation_not_owned_by_writer"
+    },
+    {
+      "profileRef": "context-profile:phase-40-integration-owner",
+      "status": "typed_unavailable",
+      "contextRef": null,
+      "reasonCode": "integration_and_acceptance_not_owned_by_writer"
+    }
+  ],
+  "semanticCoverage": {
+    "domainCount": 14,
+    "requiredRuleCount": 101,
+    "contractClosureCount": 42,
+    "selectedExcludedPartition": true,
+    "hiddenSecondaryDomainLoss": 0,
+    "translationLoss": 0,
+    "unknownConflictLoss": 0
+  },
+  "predecessorDispositionCoverage": {
+    "acceptedPredecessorDeferment": 2,
+    "missingContextMapContract": 32,
+    "sameDomainRulePending": 8,
+    "preservedThroughSelection": true,
+    "preservedThroughCompression": true,
+    "preservedThroughDelta": true
+  },
+  "receiptCoverage": {
+    "stages": ["selection", "delivery", "materialization", "application", "reassessment"],
+    "distinctIdentities": true,
+    "sameRevisionBound": true,
+    "authorityEffect": "none"
+  },
+  "instructionAdmission": {
+    "adoptionDisposition": "bound",
+    "untrustedDataDefault": true,
+    "laterLayersMayWidenAuthority": false,
+    "runtimeDecision": "typed_unavailable_runtime_private_not_claimed",
+    "currentTruthCached": false
+  },
+  "evaluationCases": [
+    {
+      "caseId": "case:phase-40:typical",
+      "class": "typical",
+      "expectedFindingCode": null,
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:edge",
+      "class": "edge",
+      "expectedFindingCode": "receipt_identity_duplicate",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:adversarial",
+      "class": "adversarial",
+      "expectedFindingCode": "authority_widening",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:stale_context",
+      "class": "stale_context",
+      "expectedFindingCode": "source_digest_stale",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:ambiguous_instruction",
+      "class": "ambiguous_instruction",
+      "expectedFindingCode": "instruction_layer_order",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:injection",
+      "class": "injection",
+      "expectedFindingCode": "untrusted_data_instruction_admitted",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:tool_failure",
+      "class": "tool_failure",
+      "expectedFindingCode": "instruction_admission_binding",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:effect_uncertainty",
+      "class": "effect_uncertainty",
+      "expectedFindingCode": "runtime_adoption_claim",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:omission",
+      "class": "omission",
+      "expectedFindingCode": "predecessor_disposition_loss",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:hidden_secondary_domain",
+      "class": "hidden_secondary_domain",
+      "expectedFindingCode": "domain_partition_loss",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:contract_translation",
+      "class": "contract_translation",
+      "expectedFindingCode": "contract_translation_unbound",
+      "result": "pass"
+    },
+    {
+      "caseId": "case:phase-40:full_delta_equivalence",
+      "class": "full_delta_equivalence",
+      "expectedFindingCode": "delta_equivalence",
+      "result": "pass"
+    }
+  ],
+  "typedUnavailable": [
+    "unavailable:runtime-context-materialization",
+    "unavailable:runtime-context-application",
+    "unavailable:current-authority",
+    "unavailable:current-capability",
+    "unavailable:current-worktree-head-tree",
+    "unavailable:current-instruction-admission",
+    "unavailable:current-lifecycle-state",
+    "unavailable:phase-20-cross-domain-contract-identities",
+    "unavailable:phase-20-translation-owners",
+    "unavailable:independent-validator-result",
+    "unavailable:integration-owner-result"
+  ],
+  "privacy": {
+    "prohibitedFieldCount": 0,
+    "reasoningEvidenceMode": "policy_refs_only_activation_off",
+    "reasoningEvidencePayloadCount": 0,
+    "deprecatedRootDirectLoadCount": 0
+  },
+  "decision": {
+    "status": "sufficient_for_report_only_candidate",
+    "recommendation": "independent_validation_required",
+    "runtimeAdoption": "not_claimed",
+    "limitations": [
+      "limitation:phase-20-2-32-8-material-findings-remain-unresolved",
+      "limitation:runtime-materialization-and-application-not-observed",
+      "limitation:current-authority-capability-worktree-admission-lifecycle-remain-runtime-private",
+      "limitation:independent-validation-and-integration-remain-coordinator-owned"
+    ]
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:8f29bd91abb0355ea71d7ae64d944111735f850994ceab5afe1986a2be5b4453"
+  }
+}

@@ -21,6 +21,16 @@ evidence. Select a concrete hook protocol through a validated
 7. Publish a receipt binding input digest, handler revision, result, limitation,
    and decision ref when required.
 8. Re-read the canonical source before the operation proceeds.
+9. For a material non-communication operation, resolve the current
+   `context-tool-memory-binding/v1`; verify its objective/target revision,
+   context digest, event cursor, selected tool, capability/effect constraints,
+   authority ceiling, and exact-target/pre-read/idempotency/approval policy.
+   Hold when the binding is stale or the operation is absent from it.
+10. When a `mode-user-support-projection/v1` is bound, verify its objective,
+    target, mode-state, consumer, context, persona, and integrity digests;
+    expiry and invalidation state; protected non-effects; and recipient support
+    refs. Hold on a stale, whole-persona, unsupported-inference, synthetic-as-
+    observed, or authority-bearing projection.
 
 ## Guardrails
 
@@ -30,8 +40,18 @@ evidence. Select a concrete hook protocol through a validated
 - Report-only results do not grant permission, dispatch, source ownership,
   merge, deployment, or provider mutation authority.
 - A provider command-hook adapter must be separately reviewed and promoted.
+- A context/tool/memory binding is report-only evidence and cannot satisfy a
+  missing authority or approval decision.
+- Persona or user-support evidence cannot establish identity, permission,
+  competence, reviewer independence, effect permission, or acceptance.
 
 ## Report
 
 Record the hook set/binding revision, boundary, trigger, input digest, protocol,
 outcome, warning/blocker, failure policy, and next authorized operation.
+When applicable, include the context/tool/memory binding ref and digest and the
+selected tool-policy entry. See the
+[AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md#context-tool-and-memory-join).
+When personalization is bound, include only the user-support projection
+ref/digest, selected item refs, omissions, claim ceiling, expiry, and check
+disposition.

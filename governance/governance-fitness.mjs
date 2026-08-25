@@ -957,6 +957,193 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-058',
+    label: 'artifact improvement cycle contract tests',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_improvement_cycle.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-059',
+    label: 'artifact improvement cycle example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_improvement_cycle.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-improvement-cycle.split.example.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-060',
+    label: 'artifact portfolio snapshot generation parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_portfolio.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-061',
+    label: 'artifact portfolio snapshot example',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_portfolio.cjs',
+      '--input',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-062',
+    label: 'artifact operation shadow generation parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_operation_shadow.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-063',
+    label: 'artifact portfolio RSI tests',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_portfolio_rsi.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-064',
+    label: 'artifact historical candidate generation parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_history_candidates.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-065',
+    label: 'artifact historical label independence',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_history_labels.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-066',
+    label: 'artifact semantic graph generation parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_semantic_graph.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-067',
+    label: 'artifact historical holdout replay parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_historical_replay.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-068',
+    label: 'artifact evolution candidate generation parity',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/generate_artifact_evolution_candidate.cjs',
+      '--check',
+    ],
+  },
+  {
+    id: 'GOV-DOC-069',
+    label: 'artifact evidence-closed evolution readiness tests',
+    mode: 'strict',
+    command: [
+      'node',
+      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_evolution_readiness.cjs',
+    ],
+  },
+  {
+    id: 'GOV-DOC-070',
+    label: 'loop scope hierarchy contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/test_check_loop_scope_hierarchy.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-071',
+    label: 'loop scope hierarchy report-only registry',
+    mode: 'report-only',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/check_loop_scope_hierarchy.py',
+      '--json',
+    ],
+  },
+  {
+    id: 'GOV-DOC-072',
+    label: 'loop scope reuse observation example',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py',
+      '--input',
+      'artifacts/loop-architecture/package/operational-observability-contract/examples/loop-scope-reuse-observation.example.json',
+      '--format',
+      'markdown',
+      '--strict',
+    ],
+  },
+  {
+    id: 'GOV-DOC-073',
+    label: 'reusable artifact assessment contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_assessment.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-074',
+    label: 'reusable artifact inventory generation parity',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_inventory.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-075',
+    label: 'reusable artifact pilot contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_pilot.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-076',
+    label: 'reusable artifact capability lifecycle contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/scripts/test_reusable_artifact_capability_lifecycle.py',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

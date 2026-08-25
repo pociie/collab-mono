@@ -1,0 +1,143 @@
+{
+  "kind": "documentation-surface-generation-evidence/v1",
+  "status": "report_only_candidate",
+  "authorityEffect": "none",
+  "catalogDigest": "sha256:92932fd20f2e34f9f1b62c10c7db92a50d026795e96da509d5ce8dab312af9f1",
+  "sourceBindings": [
+    {
+      "sourceId": "domain",
+      "ref": "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+      "digest": "sha256:86598c44f95d0fc93f372bfede923430843186369e5a2b7979f6a2eb88aaa406",
+      "digestKind": "canonical_route_input_projection_sha256",
+      "projectionFields": ["domains", "contextMapEdges", "conflicts"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "rule",
+      "ref": "artifacts/loop-architecture/package/semantic-rule-responsibility-contract/examples/artifact-semantic-rule-responsibility-catalog.candidate.json",
+      "digest": "sha256:151661e7fd4ac50af9710245655803b08c532b481314a54b5d5a7241231b2a99",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "lifecycle",
+      "ref": "artifacts/loop-architecture/package/operation-order-lifecycle-contract/examples/operation-order-lifecycle.candidate.json",
+      "digest": "sha256:cd0cfa599f6244f4fe0e28bbb27285908b8e1fbafc7ba92b0a3f6ad03c74d083",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "routing",
+      "ref": "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json",
+      "digest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "reportIndex",
+      "ref": "docs/report/README.md",
+      "digest": "sha256:896711e17ae419042e8c5ebcdf38f3890fcc78b5de5e9b59041bf40fc37c6d77",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    }
+  ],
+  "generated": [
+    {
+      "ref": "artifacts/loop-architecture/registry/start-here.md",
+      "bytes": 6856,
+      "digest": "sha256:f32b2af5d6496712156fda429493ff90f777c10a0cedf7e6f774b1a531e3638f"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-intent.md",
+      "bytes": 5719,
+      "digest": "sha256:a35b4484dc3d0f965b3a2093a30a412b41b93f6e6fecee71f7f0a36672dc6e75"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-lifecycle.md",
+      "bytes": 25318,
+      "digest": "sha256:6156b4d54368d1a2a043a35b6d7ecdfe483823b8bff7393d74e519324a48c3b1"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-pattern.md",
+      "bytes": 4842,
+      "digest": "sha256:cd3fec10b6bd92849b218e36e8c68a4e603fce80179494b83912c6a955d29c36"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-execution-strategy.md",
+      "bytes": 4422,
+      "digest": "sha256:1e03e3e01315ecef92f650c6dc8637014cad92b97c415727f7af97ce1da02ad3"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-domain.md",
+      "bytes": 7030,
+      "digest": "sha256:f235c3d8967742c7c4925faf116f5993a1fd5043f1ee76cde36607df66eda6a0"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-cross-domain-relationship.md",
+      "bytes": 5594,
+      "digest": "sha256:f3225c7f9bdc7896c5d15d7013474a454d7fc162a63e5e02a01c9369b3018b2e"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-responsibility-owner.md",
+      "bytes": 29982,
+      "digest": "sha256:cdd797d862222fd8f0c6ba9764c27d506458faad9e3bb535c6d0254110a3d10d"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-stage.md",
+      "bytes": 4463,
+      "digest": "sha256:2c183bf1831ae39f872e7fa91808cda7cb2d4357251da6c16a71b37486048c6b"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-effective-mode.md",
+      "bytes": 2262,
+      "digest": "sha256:60667309dd2815f370a9f9d95eb931e1d0922f27c3db56d0b99e91d9947bba48"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-role.md",
+      "bytes": 2316,
+      "digest": "sha256:7101c511cfd13f83fd2c5bcb94485f3f0f7d7889055e48e9b946700760b10880"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-risk-effect.md",
+      "bytes": 1807,
+      "digest": "sha256:3f21bf7af7d5132d9d757c67bfe6219bf0a719a53f95c2c36d18dae01439ac32"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-tool-family.md",
+      "bytes": 2029,
+      "digest": "sha256:1cc4b6d1f855621a9038a314dbb32749c5990a0ae6c98f38e17be80dffddf7c1"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-conformance.md",
+      "bytes": 2363,
+      "digest": "sha256:c548a10102ae7f60b281e1f0bb913813ae012e3d1a7f1c88e24d3077e02f4271"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-runtime-consumer.md",
+      "bytes": 1605,
+      "digest": "sha256:c5d75a2f7ae0efe50ac7a106c19ead719f3ba321f520d53ca210ecb5d7bb25e9"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-report-topic.md",
+      "bytes": 4772,
+      "digest": "sha256:a3e338af4e0f21ffb5f97056567c250ba17d3e25717853484600721cc5c95ae1"
+    },
+    {
+      "ref": "artifacts/loop-architecture/registry/by-admission.md",
+      "bytes": 2098,
+      "digest": "sha256:fa435048723c92d31af3c1120470b1a2e3b70921e13a5b3f122236e60f83ed3b"
+    }
+  ],
+  "generatedBytes": 113478,
+  "candidateDigest": "sha256:0e645094d24398d0ccffe507681eade85d6ca3d9f55b78322ece7e8b28211896",
+  "deterministicTokenEstimate": 28370
+}

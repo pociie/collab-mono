@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "checker-execution-source-catalog/v1",
+  "inventorySources": [
+    {
+      "path": ".nvmrc",
+      "role": "repository_node_selector",
+      "semanticDomains": ["runtime_capability_tools_and_environment"]
+    },
+    {
+      "path": "package.json",
+      "role": "repository_node_engine_range",
+      "semanticDomains": ["runtime_capability_tools_and_environment"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
+      "semanticDomains": ["runtime_capability_tools_and_environment"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
+      "semanticDomains": [
+        "runtime_capability_tools_and_environment",
+        "worktree_source_control_and_delivery"
+      ],
+      "includeRepositorySourceRoles": ["phase_55_binding_generator"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
+      "semanticDomains": [
+        "runtime_capability_tools_and_environment",
+        "work_coordination_and_phase_control"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "semanticDomains": ["work_coordination_and_phase_control"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+      "semanticDomains": ["observability_evaluation_and_improvement"]
+    },
+    {
+      "path": "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
+      "semanticDomains": ["worktree_source_control_and_delivery"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/schemas/checker-execution-model.schema.json",
+      "semanticDomains": ["observability_evaluation_and_improvement"]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/generate_checker_execution_model.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    },
+    {
+      "path": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "semanticDomains": [
+        "observability_evaluation_and_improvement",
+        "runtime_capability_tools_and_environment"
+      ]
+    }
+  ],
+  "semanticDomainRoutes": [
+    {
+      "semanticDomain": "observability_evaluation_and_improvement",
+      "checkerIds": ["checker:operational-observability"]
+    },
+    {
+      "semanticDomain": "runtime_capability_tools_and_environment",
+      "checkerIds": ["checker:engineering-operation-binding"]
+    },
+    {
+      "semanticDomain": "work_coordination_and_phase_control",
+      "checkerIds": ["checker:engineering-operation-binding"]
+    },
+    {
+      "semanticDomain": "worktree_source_control_and_delivery",
+      "checkerIds": ["checker:engineering-operation-binding"]
+    }
+  ],
+  "checkers": [
+    {
+      "id": "checker:engineering-operation-binding",
+      "ownerRef": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+      "implementationRef": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/run_phase55_engineering_operation_fixture_leaf.cjs",
+      "runtime": "node",
+      "arguments": [],
+      "configRefs": [
+        "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+        "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+      ],
+      "schemaRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
+        "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json"
+      ],
+      "inputRefs": [
+        "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+        "artifacts/loop-architecture/package/tool-adapter-contract/fixtures/engineering-operation-binding.phase-55-fixtures.json",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs",
+        "artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs"
+      ],
+      "dependencies": [],
+      "outputRoot": "stdout:engineering-operation-binding",
+      "readOnly": true
+    },
+    {
+      "id": "checker:operational-observability",
+      "ownerRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+      "implementationRef": "artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py",
+      "runtime": "python3",
+      "arguments": [
+        "--input",
+        "artifacts/loop-architecture/package/operational-observability-contract/examples/orca-history-baseline.example.json",
+        "--format",
+        "json"
+      ],
+      "configRefs": [
+        "artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json"
+      ],
+      "schemaRefs": [
+        "artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json"
+      ],
+      "inputRefs": [
+        "artifacts/loop-architecture/package/operational-observability-contract/examples/orca-history-baseline.example.json"
+      ],
+      "dependencies": [],
+      "outputRoot": "stdout:operational-observability",
+      "readOnly": true
+    }
+  ],
+  "boundedParallelism": {
+    "maximumWorkers": 3,
+    "conflictRule": "shared-output-root-or-mutable-input-serializes/v1",
+    "findingOrder": "checker-id-code-path-message/v1"
+  },
+  "cacheExclusions": [
+    "installed_capability",
+    "current_authority",
+    "effect_outcome",
+    "acknowledgement",
+    "readback",
+    "worktree_ownership",
+    "settlement"
+  ],
+  "cacheKeyDimensions": [
+    "catalog_digest",
+    "tool_runtime_digest",
+    "schema_digest",
+    "semantic_domain_route_digest",
+    "source_digest",
+    "config_digest",
+    "owner_rule_digest"
+  ],
+  "authorityEffect": "none"
+}

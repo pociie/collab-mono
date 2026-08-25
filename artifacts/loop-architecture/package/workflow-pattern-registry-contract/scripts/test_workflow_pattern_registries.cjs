@@ -83,10 +83,49 @@ test('strategy fallback when and route presence agree', () => {
   value.strategies.strategies[0].fallback.when = 'before_activation_only';
   assert.ok(ids(value).includes('strategy_fallback_when_mismatch'));
 });
+test('runtime transition stays distinct from pre-activation fallback', () => {
+  const unsupported = clone();
+  unsupported.strategies.strategies[0].runtimeTransition.candidateKernelTransitions.push({
+    sourceKernelId: 'pipeline',
+    targetKernelId: 'pipeline',
+  });
+  assert.ok(ids(unsupported).includes('unsupported_runtime_transition_has_capability'));
+
+  const reportOnly = clone();
+  reportOnly.strategies.strategies[1].runtimeTransition.qualificationEvidenceRef =
+    'qualification:unaccepted';
+  assert.ok(ids(reportOnly).includes('report_only_runtime_transition_mismatch'));
+});
+test('runtime transition targets must be known and supported by the target strategy', () => {
+  const value = clone();
+  value.strategies.strategies[1].runtimeTransition.candidateKernelTransitions.push({
+    sourceKernelId: 'pipeline',
+    targetKernelId: 'missing_kernel',
+  });
+  const findingIds = ids(value);
+  assert.ok(findingIds.includes('runtime_transition_unknown_kernel'));
+  assert.ok(findingIds.includes('runtime_transition_target_unsupported'));
+});
 test('adapter invariant weakening fails closed', () => {
   const value = clone();
   value.delivery.adapters.at(-1).preservesInvariants.pop();
   assert.ok(ids(value).includes('adapter_invariant_weakening'));
+});
+test('collaboration adapters require resolvable and matching protocol bindings', () => {
+  const incomplete = clone();
+  const adapter = incomplete.delivery.adapters.find(
+    item => item.adapterId === 'delivery.context.moderated_debate.v1',
+  );
+  delete adapter.canonicalProtocolExampleRef;
+  assert.ok(ids(incomplete).includes('adapter_protocol_binding_incomplete'));
+
+  const mismatch = clone();
+  const mismatchedAdapter = mismatch.delivery.adapters.find(
+    item => item.adapterId === 'delivery.context.moderated_debate.v1',
+  );
+  mismatchedAdapter.canonicalProtocolExampleRef =
+    'artifacts/loop-architecture/package/distributed-collaboration-contract/examples/iterative-group-consultation.example.json';
+  assert.ok(ids(mismatch).includes('adapter_protocol_binding_mismatch'));
 });
 test('registry profiles forbid late-bound dynamic source kinds', () => {
   const value = clone();

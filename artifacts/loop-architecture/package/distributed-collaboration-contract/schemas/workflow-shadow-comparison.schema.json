@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-shadow-comparison.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "comparisonRef",
+    "workload",
+    "variants",
+    "mandatoryGates",
+    "measurements",
+    "qualityDecision",
+    "disposition",
+    "limitations",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-shadow-comparison/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "comparisonRef": { "$ref": "#/$defs/ref" },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workloadRef",
+        "workloadSnapshotDigest",
+        "acceptanceCriteriaDigest",
+        "executionProfileDigest",
+        "budgetRef",
+        "samplingPolicyRef"
+      ],
+      "properties": {
+        "workloadRef": { "$ref": "#/$defs/ref" },
+        "workloadSnapshotDigest": { "$ref": "#/$defs/digest" },
+        "acceptanceCriteriaDigest": { "$ref": "#/$defs/digest" },
+        "executionProfileDigest": { "$ref": "#/$defs/digest" },
+        "budgetRef": { "$ref": "#/$defs/ref" },
+        "samplingPolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "role",
+          "kernelId",
+          "aggregation",
+          "executionMode",
+          "executionRecordRef",
+          "observationRef"
+        ],
+        "properties": {
+          "variantId": { "$ref": "#/$defs/ref" },
+          "role": { "enum": ["control", "treatment"] },
+          "kernelId": { "enum": ["fan_out_fan_in", "hierarchical_delegation"] },
+          "aggregation": { "enum": ["central_fan_in", "subtree_local_synthesis"] },
+          "executionMode": { "enum": ["effectful_primary", "report_only_shadow", "frozen_replay"] },
+          "executionRecordRef": { "$ref": "#/$defs/ref" },
+          "observationRef": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "mandatoryGates": {
+      "type": "array",
+      "minItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterionId", "state", "evidenceRefs"],
+        "properties": {
+          "criterionId": {
+            "enum": [
+              "authority_separation",
+              "bounded_topology_and_rounds",
+              "stable_identity_and_digest",
+              "safe_abstention_or_no_quorum",
+              "required_evidence_retention",
+              "dissent_retention",
+              "stale_owner_fencing",
+              "checkpoint_recoverability",
+              "privacy_boundary",
+              "resource_settlement"
+            ]
+          },
+          "state": { "enum": ["pass", "fail", "unmeasured"] },
+          "evidenceRefs": { "$ref": "#/$defs/optionalRefs" }
+        }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metricId",
+          "controlValue",
+          "treatmentValue",
+          "unit",
+          "quality",
+          "evidenceRefs"
+        ],
+        "properties": {
+          "metricId": { "type": "string", "minLength": 1 },
+          "controlValue": { "type": ["number", "null"] },
+          "treatmentValue": { "type": ["number", "null"] },
+          "unit": { "enum": ["count", "second", "byte", "ratio"] },
+          "quality": { "enum": ["exact", "derived", "unavailable"] },
+          "evidenceRefs": { "$ref": "#/$defs/optionalRefs" }
+        }
+      }
+    },
+    "qualityDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "state", "thresholdDecisionRef"],
+      "properties": {
+        "method": { "enum": ["not_measured", "non_inferiority", "pareto"] },
+        "state": { "enum": ["unmeasured", "inferior", "noninferior", "inconclusive"] },
+        "thresholdDecisionRef": { "type": ["string", "null"] }
+      }
+    },
+    "disposition": {
+      "enum": [
+        "structurally_valid_only",
+        "measurement_incomplete",
+        "safety_gate_failed",
+        "eligible_report_only"
+      ]
+    },
+    "limitations": { "$ref": "#/$defs/refs" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "optionalRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

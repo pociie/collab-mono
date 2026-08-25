@@ -1,0 +1,53 @@
+{
+  "kind": "distributed-collaboration-rubric/v1",
+  "status": "report_only",
+  "aggregationPolicy": "non_compensatory_no_scalar_total",
+  "mandatoryCriteria": [
+    "authority_separation",
+    "bounded_topology_and_rounds",
+    "stable_identity_and_digest",
+    "safe_abstention_or_no_quorum",
+    "required_evidence_retention",
+    "dissent_retention",
+    "stale_owner_fencing",
+    "checkpoint_recoverability",
+    "privacy_boundary",
+    "resource_settlement"
+  ],
+  "qualifyingCriteria": [
+    "schema_validity",
+    "deterministic_replay",
+    "typical_edge_negative_adversarial_fixtures",
+    "independent_review",
+    "runtime_capability_evidence",
+    "workload_comparability",
+    "fault_injection"
+  ],
+  "comparativeMetrics": [
+    "coordination.coordinator_active_seconds",
+    "coordination.coordinator_queue_depth",
+    "coordination.root_fan_in_packet_count",
+    "coordination.leaf_to_root_critical_path_seconds",
+    "quality.required_evidence_retention_ratio",
+    "quality.dissent_retention_ratio",
+    "recovery.synthesis_owner_transfer_seconds"
+  ],
+  "observationalMetrics": [
+    "coordination.coordinator_intervention_count",
+    "coordination.peer_local_resolution_ratio",
+    "coordination.subtree_synthesis_input_bytes",
+    "coordination.subtree_synthesis_output_bytes",
+    "coordination.subtree_compression_ratio",
+    "recovery.stale_epoch_rejection_count",
+    "recovery.synthesis_failover_count"
+  ],
+  "dispositions": [
+    "invalid",
+    "structurally_valid_only",
+    "measurement_incomplete",
+    "safety_gate_failed",
+    "eligible_report_only"
+  ],
+  "promotionRule": "mandatory_pass_and_quality_noninferior_and_selected_bottleneck_reduced",
+  "authorityEffect": "none"
+}

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-evaluation-calibration.schema.json",
+  "title": "Engineering evaluation calibration",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "calibrationId",
+    "calibrationRevision",
+    "profileBinding",
+    "datasetBinding",
+    "evaluatorBinding",
+    "populationRef",
+    "windowRef",
+    "roles",
+    "confusion",
+    "metrics",
+    "ownerThresholds",
+    "decision",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-evaluation-calibration/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "calibrationId": { "type": "string", "minLength": 1 },
+    "calibrationRevision": { "type": "integer", "minimum": 1 },
+    "profileBinding": { "$ref": "#/$defs/digest" },
+    "datasetBinding": { "$ref": "#/$defs/digest" },
+    "evaluatorBinding": { "$ref": "#/$defs/digest" },
+    "populationRef": { "type": "string", "minLength": 1 },
+    "windowRef": { "type": "string", "minLength": 1 },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "effectOwnerRef"
+      ],
+      "properties": {
+        "candidateAuthorRef": { "type": "string" },
+        "independentValidatorRef": { "type": "string" },
+        "decisionOwnerRef": { "type": "string" },
+        "effectOwnerRef": { "type": "string" }
+      }
+    },
+    "confusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trueAllow", "trueBlock", "falseAllow", "falseBlock", "abstained"],
+      "properties": {
+        "trueAllow": { "type": "integer", "minimum": 0 },
+        "trueBlock": { "type": "integer", "minimum": 0 },
+        "falseAllow": { "type": "integer", "minimum": 0 },
+        "falseBlock": { "type": "integer", "minimum": 0 },
+        "abstained": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "falseAllowRate",
+        "falseBlockRate",
+        "abstentionRate",
+        "chanceCorrectedAgreement"
+      ],
+      "properties": {
+        "falseAllowRate": { "$ref": "#/$defs/rate" },
+        "falseBlockRate": { "$ref": "#/$defs/rate" },
+        "abstentionRate": { "$ref": "#/$defs/rate" },
+        "chanceCorrectedAgreement": { "type": ["number", "null"], "minimum": -1, "maximum": 1 }
+      }
+    },
+    "ownerThresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxFalseAllowRate",
+        "maxFalseBlockRate",
+        "maxAbstentionRate",
+        "minChanceCorrectedAgreement"
+      ],
+      "properties": {
+        "maxFalseAllowRate": { "$ref": "#/$defs/rate" },
+        "maxFalseBlockRate": { "$ref": "#/$defs/rate" },
+        "maxAbstentionRate": { "$ref": "#/$defs/rate" },
+        "minChanceCorrectedAgreement": { "type": "number", "minimum": -1, "maximum": 1 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meetsOwnerThresholds", "reasonCodes"],
+      "properties": {
+        "meetsOwnerThresholds": { "type": ["boolean", "null"] },
+        "reasonCodes": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "limitations": { "$ref": "#/$defs/refs" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "canonical-json-sha256/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

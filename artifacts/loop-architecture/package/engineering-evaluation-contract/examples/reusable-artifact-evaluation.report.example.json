@@ -1,0 +1,161 @@
+{
+  "kind": "engineering-evaluation-report/v1",
+  "schemaVersion": 1,
+  "status": "report_only_evaluation",
+  "authorityEffect": "none",
+  "evaluationId": "evaluation:artifact-fixture",
+  "evaluationRevision": 1,
+  "evaluationStage": "pre_adoption",
+  "subject": {
+    "subjectKind": "reusable_artifact",
+    "subjectRef": "artifacts/loop-architecture/package/reusable-artifact-discovery-contract/README.md",
+    "subjectRevision": "fixture-v1",
+    "subjectDigest": "sha256:56fb6ba416316e723fc138ba0f0c1af6fa83b1bd35ee4bbd6d97621a022f26eb",
+    "componentClass": "contract"
+  },
+  "bindings": {
+    "plan": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/examples/reusable-artifact-evaluation.plan.example.json",
+      "digest": "sha256:565b11699f21f171cbe8da320049ddeb336d4bd291d8db2aefc8299413572c65"
+    },
+    "profile": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/profiles/reusable-artifact-evaluation.profile.json",
+      "digest": "sha256:a12c68ff7ce1c03b11e9e5fd3f0f68ed628dde72ad878a96bc39cc2e47ce3f04"
+    },
+    "methodCatalog": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/vocabularies/evaluation-method-catalog.json",
+      "digest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79"
+    }
+  },
+  "criterionResults": [
+    {
+      "criterionId": "artifact.stable_responsibility",
+      "claimId": "evaluation:artifact-fixture:claim-01",
+      "methodId": "quality_scenario_rubric",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:artifact.stable_responsibility:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "artifact.provenance_integrity",
+      "claimId": "evaluation:artifact-fixture:claim-02",
+      "methodId": "deterministic_checker",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:artifact.provenance_integrity:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "artifact.contract_completeness",
+      "claimId": "evaluation:artifact-fixture:claim-03",
+      "methodId": "independent_human_review",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:artifact.contract_completeness:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "artifact.context_applicability",
+      "claimId": "evaluation:artifact-fixture:claim-04",
+      "methodId": "quality_scenario_rubric",
+      "state": "partial",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["representative evidence is intentionally absent"]
+    },
+    {
+      "criterionId": "artifact.semantic_dependency_closure",
+      "claimId": "evaluation:artifact-fixture:claim-05",
+      "methodId": "graph_closure",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:artifact.semantic_dependency_closure:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "artifact.interoperability_safety",
+      "claimId": "evaluation:artifact-fixture:claim-06",
+      "methodId": "contract_scenario_test",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:artifact.interoperability_safety:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "artifact.migration_rollback",
+      "claimId": "evaluation:artifact-fixture:claim-07",
+      "methodId": "state_machine_trace",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:artifact.migration_rollback:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    }
+  ],
+  "perspectiveResults": [
+    {
+      "perspective": "design",
+      "state": "partial",
+      "criterionIds": [
+        "artifact.stable_responsibility",
+        "artifact.provenance_integrity",
+        "artifact.context_applicability"
+      ]
+    },
+    {
+      "perspective": "development",
+      "state": "supported",
+      "criterionIds": ["artifact.contract_completeness"]
+    },
+    {
+      "perspective": "operation",
+      "state": "supported",
+      "criterionIds": ["artifact.interoperability_safety"]
+    },
+    { "perspective": "optimization", "state": "unavailable", "criterionIds": [] },
+    {
+      "perspective": "maintenance",
+      "state": "supported",
+      "criterionIds": ["artifact.semantic_dependency_closure", "artifact.migration_rollback"]
+    }
+  ],
+  "metricObservations": [
+    {
+      "metricRef": "design.requirement_traceability_coverage_ratio",
+      "role": "diagnostic",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:not-observed",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["example does not claim an observed metric"]
+    }
+  ],
+  "outcomeJoin": { "state": "not_required", "acceptedOutcomeRef": null, "evidenceRefs": [] },
+  "independentReview": {
+    "state": "pending",
+    "reviewerRef": "role:independent-validator",
+    "evidenceRefs": []
+  },
+  "decision": {
+    "disposition": "require_context",
+    "reasonCodes": ["active_criterion_partial", "independent_review_pending"],
+    "nextActionCodes": ["collect_representative_evidence", "run_independent_review"]
+  },
+  "limitations": ["report is a non-authoritative fixture"],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:1b4634a8d937cfaacf8147fb7264917869d74297a4c44cfe327b73cfea45c1cd"
+  }
+}

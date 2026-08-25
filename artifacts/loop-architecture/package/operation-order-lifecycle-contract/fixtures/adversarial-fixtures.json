@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "kind": "operation-order-lifecycle-adversarial-fixtures/v1",
+  "authorityEffect": "none",
+  "fixtures": [
+    { "fixtureId": "hard-cycle", "mutation": "add_hard_cycle", "expectedCode": "hard_cycle" },
+    {
+      "fixtureId": "preliminary-bypass-promotion",
+      "mutation": "add_preliminary_execution_bypass",
+      "expectedCode": "preliminary_promotion_bypass"
+    },
+    {
+      "fixtureId": "instruction-admission-bypass",
+      "mutation": "add_preflight_execution_bypass",
+      "expectedCode": "protected_stage_bypass"
+    },
+    {
+      "fixtureId": "readiness-fan-in-omission",
+      "mutation": "remove_readiness_fan_in_edge",
+      "expectedCode": "readiness_fan_in_bypass"
+    },
+    {
+      "fixtureId": "wrong-phase05-raw-digest",
+      "mutation": "corrupt_phase05_raw_digest",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "wrong-phase05-internal-digest",
+      "mutation": "corrupt_phase05_internal_digest",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "phase05-artifact-plan-revision-collapse",
+      "mutation": "collapse_phase05_artifact_plan_revisions",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "wrong-phase10-raw-digest",
+      "mutation": "corrupt_phase10_raw_digest",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "wrong-phase10-internal-digest",
+      "mutation": "corrupt_phase10_internal_digest",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "wrong-phase10-contract-revision",
+      "mutation": "corrupt_phase10_contract_revision",
+      "expectedCode": "predecessor_identity_drift"
+    },
+    {
+      "fixtureId": "context-map-conflation",
+      "mutation": "conflate_context_and_operation_types",
+      "expectedCode": "context_map_conflation"
+    },
+    {
+      "fixtureId": "context-map-revision-drift",
+      "mutation": "corrupt_context_map_revision",
+      "expectedCode": "context_map_conflation"
+    },
+    {
+      "fixtureId": "context-map-compatibility-disabled",
+      "mutation": "disable_context_map_compatibility",
+      "expectedCode": "context_map_conflation"
+    },
+    {
+      "fixtureId": "owner-rule-contract-drift",
+      "mutation": "remove_translation_binding",
+      "expectedCode": "predecessor_binding_drift"
+    },
+    {
+      "fixtureId": "blocker-edge-ref-drift",
+      "mutation": "corrupt_blocker_edge_refs",
+      "expectedCode": "predecessor_binding_drift"
+    },
+    {
+      "fixtureId": "blocker-binding-digest-drift",
+      "mutation": "corrupt_blocker_binding_digest",
+      "expectedCode": "blocking_finding_parity_drift"
+    },
+    {
+      "fixtureId": "blocker-disposition-lie",
+      "mutation": "claim_missing_context_as_accepted_deferment",
+      "expectedCode": "blocking_finding_parity_drift"
+    },
+    {
+      "fixtureId": "lifecycle-collapse",
+      "mutation": "collapse_lifecycle_axes",
+      "expectedCode": "lifecycle_collapse"
+    },
+    {
+      "fixtureId": "lifecycle-join-drift",
+      "mutation": "remove_lifecycle_join",
+      "expectedCode": "lifecycle_semantics_drift"
+    },
+    {
+      "fixtureId": "lifecycle-divergence-drift",
+      "mutation": "remove_lifecycle_divergence",
+      "expectedCode": "lifecycle_semantics_drift"
+    },
+    {
+      "fixtureId": "causal-meaning-collapse",
+      "mutation": "collapse_causal_meaning",
+      "expectedCode": "causal_boundary_collapse"
+    },
+    {
+      "fixtureId": "causal-evidence-fields-collapse",
+      "mutation": "remove_causal_evidence_field",
+      "expectedCode": "causal_boundary_collapse"
+    },
+    {
+      "fixtureId": "legacy-source-digest-gate-disabled",
+      "mutation": "disable_legacy_source_digest_gate",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "legacy-materialization-gate-disabled",
+      "mutation": "disable_legacy_materialization_gate",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "legacy-zero-consumer-gate-disabled",
+      "mutation": "disable_legacy_zero_consumer_gate",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "legacy-output-target-enabled",
+      "mutation": "enable_legacy_output_target",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "legacy-authority-gate-disabled",
+      "mutation": "disable_legacy_authority_gate",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "legacy-acceptance-gate-disabled",
+      "mutation": "disable_legacy_acceptance_gate",
+      "expectedCode": "deprecated_root_semantics_drift"
+    },
+    {
+      "fixtureId": "deprecated-root-deletion-bypass",
+      "mutation": "bypass_deprecated_root_cutover",
+      "expectedCode": "deprecated_root_deletion_bypass"
+    },
+    {
+      "fixtureId": "incremental-closure-incompleteness",
+      "mutation": "truncate_affected_closure",
+      "expectedCode": "incremental_oracle_incomplete"
+    },
+    {
+      "fixtureId": "incremental-semantic-oracle-incompleteness",
+      "mutation": "corrupt_semantic_oracle_digest",
+      "expectedCode": "incremental_semantic_oracle_incomplete"
+    },
+    {
+      "fixtureId": "property-semantics-definitions-empty",
+      "mutation": "empty_property_semantic_definitions",
+      "expectedCode": "property_semantics_material_difference_missing"
+    },
+    {
+      "fixtureId": "property-semantics-pointer-coverage-empty",
+      "mutation": "empty_property_pointer_groups",
+      "expectedCode": "property_semantics_coverage"
+    }
+  ]
+}

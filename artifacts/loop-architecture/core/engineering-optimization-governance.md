@@ -211,6 +211,7 @@ activation decision.
 ## Related Contracts
 
 - [Engineering Decision Rubric Contract](../package/engineering-decision-rubric-contract/README.md)
+- [Engineering Rubric Operation Contract](../package/engineering-rubric-operation-contract/README.md)
 - [Engineering Optimization Contract](../package/engineering-optimization-contract/README.md)
 - [Operational Observability Contract](../package/operational-observability-contract/README.md)
 - [Human-In-The-Loop Decision Governance](human-in-the-loop-governance.md)

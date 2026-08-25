@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "purpose": "Independent Phase 00 admission, component-responsibility, and cross-axis compatibility source.",
+  "fileAdmissionPolicies": [
+    {
+      "id": "admission:schema",
+      "pathRegex": "^artifacts/loop-architecture/.+/schemas/.+\\.(?:json|ya?ml)$",
+      "purpose": "machine-readable contract schema",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "report_only_contract_candidate",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:example",
+      "pathRegex": "^artifacts/loop-architecture/.+/examples/.+\\.(?:json|md|ya?ml)$",
+      "purpose": "deterministic contract example",
+      "semanticOwner": "owner_pending",
+      "stateClass": "fixture_source",
+      "lifecycle": "source_managed",
+      "authority": "mechanism_evidence_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:fixture",
+      "pathRegex": "^artifacts/loop-architecture/.+/fixtures/.+\\.(?:json|md|txt|ya?ml)$",
+      "purpose": "adversarial or representative mechanism fixture",
+      "semanticOwner": "owner_pending",
+      "stateClass": "fixture_source",
+      "lifecycle": "source_managed",
+      "authority": "mechanism_evidence_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:script",
+      "pathRegex": "^artifacts/loop-architecture/(?:.+/)?scripts/.+\\.(?:cjs|mjs|js|py)$",
+      "purpose": "deterministic checker, collector, generator, or test implementation",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_checker_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:vocabulary",
+      "pathRegex": "^artifacts/loop-architecture/.+/vocabularies/.+\\.(?:json|md|ya?ml)$",
+      "purpose": "closed or governed reusable vocabulary",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_contract_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:registry",
+      "pathRegex": "^artifacts/loop-architecture/registry/.+\\.(?:json|md|ya?ml)$",
+      "purpose": "generated or curated discovery registry",
+      "semanticOwner": "owner_pending",
+      "stateClass": "discovery_projection",
+      "lifecycle": "source_managed",
+      "authority": "discovery_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "registered"
+    },
+    {
+      "id": "admission:owner-document",
+      "pathRegex": "^artifacts/loop-architecture/(?!registry/)(?!.*(?:/examples/|/fixtures/|/vocabularies/)).+\\.md$",
+      "purpose": "human-readable governance, contract, protocol, or package owner document",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_document_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "documentation_catalog_or_owner_index_pending"
+    },
+    {
+      "id": "admission:package-catalog",
+      "pathRegex": "^artifacts/loop-architecture/package/(?:agent-responsibility-catalog|ai-execution-mode-catalog|ai-execution-mode-operation-catalog|ai-execution-routing-policy-catalog|engineering-ubiquitous-language-vocabulary|knowledge-repository-gate-policy|model-execution-policy-catalog|openai-gpt-5-6-provider-catalog|runtime-capability-catalog|runtime-evidence-policy-catalog|work-history-checkpoint-recovery-catalog)\\.json$",
+      "purpose": "explicitly admitted package-root governed catalog",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_contract_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:profile",
+      "pathRegex": "^artifacts/loop-architecture/package/(?:engineering-decision-rubric-contract/profiles/six-mode-follow-up|human-decision-loop-contract/profiles/material-human-decision)\\.profile\\.json$",
+      "purpose": "explicitly admitted reusable contract profile",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_contract_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:workflow-registry",
+      "pathRegex": "^artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/(?:delivery-adapters|execution-strategies|responsibility-profiles|workflow-pattern-kernels)\\.json$",
+      "purpose": "explicitly admitted workflow registry projection",
+      "semanticOwner": "owner_pending",
+      "stateClass": "discovery_projection",
+      "lifecycle": "source_managed",
+      "authority": "discovery_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "registered"
+    },
+    {
+      "id": "admission:package-test",
+      "pathRegex": "^artifacts/loop-architecture/package/team-work-admission-contract/tests/test_team_work_admission\\.py$",
+      "purpose": "explicitly admitted package-local adversarial test",
+      "semanticOwner": "owner_pending",
+      "stateClass": "fixture_source",
+      "lifecycle": "source_managed",
+      "authority": "mechanism_evidence_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    },
+    {
+      "id": "admission:skill-agent-config",
+      "pathRegex": "^artifacts/loop-architecture/skill/(?:loop-operation|loop-plan-generation|loop-skill-improvement|skill-extraction)/agents/openai\\.yaml$",
+      "purpose": "explicitly admitted skill agent configuration",
+      "semanticOwner": "owner_pending",
+      "stateClass": "reusable_source",
+      "lifecycle": "source_managed",
+      "authority": "declared_configuration_strength_only",
+      "privacyRetention": "repository_public_durable",
+      "canonicalRoot": "artifacts/loop-architecture",
+      "indexRegistryDisposition": "package_local_index"
+    }
+  ],
+  "materialRuleGrammar": {
+    "grammarVersion": 1,
+    "sourceExtensions": [".json", ".cjs", ".mjs", ".js", ".py"],
+    "forms": [
+      { "key": "ruleId", "kind": "ruleId" },
+      { "key": "responsibilityId", "kind": "responsibilityId" },
+      { "key": "constraintId", "kind": "constraintId" },
+      { "key": "findingId", "kind": "findingId" },
+      { "key": "policyId", "kind": "policyId" },
+      { "key": "requirementId", "kind": "requirementId" },
+      { "key": "decisionId", "kind": "decisionId" },
+      { "key": "criterionId", "kind": "criterionId" },
+      { "key": "contractId", "kind": "contractId" },
+      { "key": "phaseId", "kind": "phaseId" },
+      { "key": "patternId", "kind": "patternId" }
+    ]
+  },
+  "standaloneReportExceptions": [
+    {
+      "id": "standalone:github-work-item-shadow-pilot-pre-entry",
+      "path": "docs/report/github-work-item-shadow-pilot-pre-entry.md",
+      "status": "excluded",
+      "limitation": "grandfathered bounded standalone report pending an owner decision to link, move, or retain it"
+    },
+    {
+      "id": "standalone:github-work-item-standardization-harness-hooks",
+      "path": "docs/report/github-work-item-standardization-harness-hooks.md",
+      "status": "excluded",
+      "limitation": "grandfathered bounded standalone report pending an owner decision to link, move, or retain it"
+    }
+  ],
+  "requiredJoinEdges": [
+    "correlation",
+    "causation",
+    "output",
+    "validation",
+    "acceptance",
+    "delivery",
+    "settlement"
+  ],
+  "environmentComponents": [
+    {
+      "id": "repository-entry-instructions",
+      "sourceRef": "AGENTS.md",
+      "semanticResponsibility": "repository entry routing and non-obvious safety protocol",
+      "runtimeResponsibility": "none",
+      "effectResponsibility": "instruction admission only",
+      "semanticOwner": "repository-governance-owner"
+    },
+    {
+      "id": "architecture-runbooks",
+      "sourceRef": "docs/architecture/project-structure.md",
+      "semanticResponsibility": "current project-structure operating intent",
+      "runtimeResponsibility": "none",
+      "effectResponsibility": "decision support only",
+      "semanticOwner": "architecture-documentation-owner"
+    },
+    {
+      "id": "operations-runbooks",
+      "sourceRef": "docs/operations/agent-workflow.md",
+      "semanticResponsibility": "engineering execution and validation procedure",
+      "runtimeResponsibility": "none",
+      "effectResponsibility": "procedure only",
+      "semanticOwner": "operations-documentation-owner"
+    },
+    {
+      "id": "module-boundary-map",
+      "sourceRef": "config/project-structure/module-boundary-map.mjs",
+      "semanticResponsibility": "current module boundary and public-surface source",
+      "runtimeResponsibility": "governance input",
+      "effectResponsibility": "no runtime activation",
+      "semanticOwner": "project-structure-owner"
+    },
+    {
+      "id": "governance-fitness",
+      "sourceRef": "governance/governance-fitness.mjs",
+      "semanticResponsibility": "central architecture fitness composition",
+      "runtimeResponsibility": "repository validation runner",
+      "effectResponsibility": "validation result only",
+      "semanticOwner": "governance-fitness-owner"
+    },
+    {
+      "id": "loop-core",
+      "sourceRef": "artifacts/loop-architecture/core/loop-governance.md",
+      "semanticResponsibility": "provider-neutral Loop governance semantics",
+      "runtimeResponsibility": "none",
+      "effectResponsibility": "declared authority boundaries only",
+      "semanticOwner": "loop-architecture-owner"
+    },
+    {
+      "id": "loop-package",
+      "sourceRef": "artifacts/loop-architecture/package/loop-package-standard.md",
+      "semanticResponsibility": "reusable Loop package shape",
+      "runtimeResponsibility": "none",
+      "effectResponsibility": "package conformance only",
+      "semanticOwner": "loop-package-owner"
+    },
+    {
+      "id": "loop-registry",
+      "sourceRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+      "semanticResponsibility": "Loop artifact discovery projection",
+      "runtimeResponsibility": "discovery consumer",
+      "effectResponsibility": "no adoption authority",
+      "semanticOwner": "loop-registry-owner"
+    },
+    {
+      "id": "loop-hooks",
+      "sourceRef": "artifacts/loop-architecture/hooks/README.md",
+      "semanticResponsibility": "report-only lifecycle hook routing",
+      "runtimeResponsibility": "none without adapter promotion",
+      "effectResponsibility": "report-only",
+      "semanticOwner": "loop-hook-owner"
+    },
+    {
+      "id": "loop-scripts",
+      "sourceRef": "artifacts/loop-architecture/scripts/README.md",
+      "semanticResponsibility": "Loop checker and generated-view entrypoint",
+      "runtimeResponsibility": "repository-local validation",
+      "effectResponsibility": "declared checker result only",
+      "semanticOwner": "loop-checker-owner"
+    },
+    {
+      "id": "reusable-agent-loop",
+      "sourceRef": "artifacts/agent-loop",
+      "semanticResponsibility": "reusable executable same-purpose loop bindings",
+      "runtimeResponsibility": "consumer-specific binding required",
+      "effectResponsibility": "no implicit activation",
+      "semanticOwner": "agent-loop-owner"
+    },
+    {
+      "id": "reusable-agents",
+      "sourceRef": "artifacts/agents",
+      "semanticResponsibility": "provider-neutral reusable agent responsibilities",
+      "runtimeResponsibility": "assignment resolution input",
+      "effectResponsibility": "no live assignment authority",
+      "semanticOwner": "agent-profile-owner"
+    },
+    {
+      "id": "reusable-skills",
+      "sourceRef": "artifacts/loop-architecture/skill",
+      "semanticResponsibility": "reusable bounded procedural capability",
+      "runtimeResponsibility": "runtime installation and invocation require separate evidence",
+      "effectResponsibility": "declared procedure only",
+      "semanticOwner": "skill-owner"
+    },
+    {
+      "id": "reusable-knowledge",
+      "sourceRef": "artifacts/knowledge",
+      "semanticResponsibility": "source-backed reusable decision context",
+      "runtimeResponsibility": "knowledge projection input",
+      "effectResponsibility": "decision support only",
+      "semanticOwner": "knowledge-owner"
+    },
+    {
+      "id": "agent-runtime",
+      "sourceRef": "apps/components/core-domain/agent-runtime",
+      "semanticResponsibility": "agent runtime domain and application behavior",
+      "runtimeResponsibility": "runtime preparation, execution, and assignment consumers",
+      "effectResponsibility": "bounded by application ports and composition adapters",
+      "semanticOwner": "agent-runtime-domain-owner"
+    }
+  ],
+  "runtimeComponents": [
+    {
+      "id": "artifact-registry",
+      "sourceRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+      "semanticResponsibility": "artifact discovery",
+      "runtimeResponsibility": "declared discovery consumer",
+      "effectResponsibility": "none",
+      "semanticOwner": "loop-registry-owner"
+    },
+    {
+      "id": "governance-fitness",
+      "sourceRef": "governance/governance-fitness.mjs",
+      "semanticResponsibility": "fitness aggregation",
+      "runtimeResponsibility": "repository validation execution",
+      "effectResponsibility": "validation result only",
+      "semanticOwner": "governance-fitness-owner"
+    },
+    {
+      "id": "runtime-ledger",
+      "sourceRef": "artifacts/loop-architecture/core/runtime-work-session-governance.md",
+      "semanticResponsibility": "canonical runtime work-session facts",
+      "runtimeResponsibility": "provider implementation unavailable in Phase 00",
+      "effectResponsibility": "no source or acceptance authority",
+      "semanticOwner": "runtime-work-session-owner"
+    },
+    {
+      "id": "adapter-bindings",
+      "sourceRef": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+      "semanticResponsibility": "external tool capability and normalized result binding",
+      "runtimeResponsibility": "adapter-specific implementation required",
+      "effectResponsibility": "never widens tool authority",
+      "semanticOwner": "tool-adapter-contract-owner"
+    },
+    {
+      "id": "observability-join",
+      "sourceRef": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+      "semanticResponsibility": "content-free operational observation joins",
+      "runtimeResponsibility": "runtime producer and consumer evidence required",
+      "effectResponsibility": "authorityEffect none",
+      "semanticOwner": "operational-observability-owner"
+    }
+  ],
+  "providerComponents": [
+    {
+      "id": "local-filesystem",
+      "sourceRef": "provider:local-filesystem",
+      "semanticResponsibility": "none",
+      "runtimeResponsibility": "repository-local reads and bounded writes",
+      "effectResponsibility": "local filesystem effect only",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "git",
+      "sourceRef": "provider:git",
+      "semanticResponsibility": "source identity transport",
+      "runtimeResponsibility": "read-only object and tree inspection in Phase 00",
+      "effectResponsibility": "no commit or ref mutation",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "github",
+      "sourceRef": "provider:github",
+      "semanticResponsibility": "external work-item and delivery adapter",
+      "runtimeResponsibility": "unprobed in Phase 00",
+      "effectResponsibility": "no external mutation",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "orca",
+      "sourceRef": "provider:orca",
+      "semanticResponsibility": "worktree and orchestration adapter",
+      "runtimeResponsibility": "runtime observations require owner contract",
+      "effectResponsibility": "no lifecycle settlement from this baseline",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "model-provider",
+      "sourceRef": "provider:model",
+      "semanticResponsibility": "model inference adapter",
+      "runtimeResponsibility": "unprobed in Phase 00",
+      "effectResponsibility": "no provider selection or activation",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "node",
+      "sourceRef": "tool:node",
+      "semanticResponsibility": "none",
+      "runtimeResponsibility": "JavaScript checker execution",
+      "effectResponsibility": "bounded local process execution",
+      "semanticOwner": "provider-owner-pending"
+    },
+    {
+      "id": "python",
+      "sourceRef": "tool:python",
+      "semanticResponsibility": "none",
+      "runtimeResponsibility": "Python checker execution",
+      "effectResponsibility": "bounded local process execution",
+      "semanticOwner": "provider-owner-pending"
+    }
+  ],
+  "coordinatorComponents": [
+    {
+      "id": "local_owner",
+      "sourceRef": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+      "semanticResponsibility": "one owner performs and reconciles bounded work",
+      "runtimeResponsibility": "local coordination",
+      "effectResponsibility": "bounded by the owning assignment",
+      "semanticOwner": "execution-mode-owner"
+    },
+    {
+      "id": "coordination_only",
+      "sourceRef": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+      "semanticResponsibility": "coordinate without implementation or integration authority",
+      "runtimeResponsibility": "multi-assignment aggregation",
+      "effectResponsibility": "coordination only",
+      "semanticOwner": "execution-mode-owner"
+    },
+    {
+      "id": "coordination_and_integration",
+      "sourceRef": "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
+      "semanticResponsibility": "coordinate and integrate accepted contributions",
+      "runtimeResponsibility": "aggregation and integration boundary",
+      "effectResponsibility": "requires separate integration authority",
+      "semanticOwner": "execution-mode-owner"
+    }
+  ],
+  "executionSurfaces": [
+    {
+      "id": "local_coordinator_only",
+      "sourceRef": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+      "semanticResponsibility": "coordinator-owned execution without worker provenance",
+      "runtimeResponsibility": "local process and repository operations",
+      "effectResponsibility": "bounded by coordinator authority",
+      "semanticOwner": "execution-provenance-owner"
+    },
+    {
+      "id": "codex_subagent",
+      "sourceRef": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+      "semanticResponsibility": "bounded Codex subagent contribution",
+      "runtimeResponsibility": "subagent dispatch and result materialization",
+      "effectResponsibility": "no independent integration authority",
+      "semanticOwner": "execution-provenance-owner"
+    },
+    {
+      "id": "orca_orchestration",
+      "sourceRef": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+      "semanticResponsibility": "Task, Dispatch, delivery, and settlement provenance",
+      "runtimeResponsibility": "Orca orchestration adapter",
+      "effectResponsibility": "dispatch capability does not grant source acceptance",
+      "semanticOwner": "execution-provenance-owner"
+    }
+  ],
+  "reusableFamilies": [
+    {
+      "id": "loop-core",
+      "sourceRef": "artifacts/loop-architecture/core",
+      "semanticResponsibility": "common Loop governance",
+      "runtimeResponsibility": "none without binding",
+      "effectResponsibility": "none",
+      "semanticOwner": "loop-architecture-owner"
+    },
+    {
+      "id": "loop-package",
+      "sourceRef": "artifacts/loop-architecture/package",
+      "semanticResponsibility": "reusable Loop contracts",
+      "runtimeResponsibility": "consumer binding required",
+      "effectResponsibility": "none",
+      "semanticOwner": "loop-package-owner"
+    },
+    {
+      "id": "agent-loop-operation",
+      "sourceRef": "artifacts/agent-loop/operation",
+      "semanticResponsibility": "same-purpose operation loop binding",
+      "runtimeResponsibility": "runtime adapter required",
+      "effectResponsibility": "none without assignment",
+      "semanticOwner": "agent-loop-owner"
+    },
+    {
+      "id": "agent-profile",
+      "sourceRef": "artifacts/agents",
+      "semanticResponsibility": "bounded reusable agent responsibility",
+      "runtimeResponsibility": "live assignment resolution required",
+      "effectResponsibility": "no live authority",
+      "semanticOwner": "agent-profile-owner"
+    },
+    {
+      "id": "skill",
+      "sourceRef": "artifacts/loop-architecture/skill",
+      "semanticResponsibility": "bounded reusable procedure",
+      "runtimeResponsibility": "runtime installation required",
+      "effectResponsibility": "declared capability only",
+      "semanticOwner": "skill-owner"
+    },
+    {
+      "id": "knowledge",
+      "sourceRef": "artifacts/knowledge",
+      "semanticResponsibility": "source-backed reusable knowledge",
+      "runtimeResponsibility": "projection and freshness checks required",
+      "effectResponsibility": "decision support only",
+      "semanticOwner": "knowledge-owner"
+    }
+  ],
+  "patternBindings": [
+    {
+      "patternId": "pipeline",
+      "roleIds": ["builder", "validator", "integration_owner"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "node", "python"],
+      "reusableFamilyIds": ["loop-core", "loop-package", "agent-profile", "skill", "knowledge"],
+      "runtimeConsumerStatus": "declared_without_consumer"
+    },
+    {
+      "patternId": "fan_out_fan_in",
+      "roleIds": ["orchestrator", "specialist", "validator", "integration_owner"],
+      "surfaceIds": ["codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "orca", "model-provider"],
+      "reusableFamilyIds": [
+        "loop-core",
+        "agent-loop-operation",
+        "agent-profile",
+        "skill",
+        "knowledge"
+      ],
+      "runtimeConsumerStatus": "unavailable"
+    },
+    {
+      "patternId": "expert_pool",
+      "roleIds": ["orchestrator", "specialist", "qualification_issuer"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "orca", "model-provider"],
+      "reusableFamilyIds": [
+        "loop-package",
+        "agent-loop-operation",
+        "agent-profile",
+        "skill",
+        "knowledge"
+      ],
+      "runtimeConsumerStatus": "unavailable"
+    },
+    {
+      "patternId": "generator_validator",
+      "roleIds": ["builder", "validator", "governance_steward"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "node", "python", "model-provider"],
+      "reusableFamilyIds": [
+        "loop-core",
+        "loop-package",
+        "agent-loop-operation",
+        "agent-profile",
+        "skill"
+      ],
+      "runtimeConsumerStatus": "declared_without_consumer"
+    },
+    {
+      "patternId": "supervisor",
+      "roleIds": ["orchestrator", "builder", "validator", "integration_owner"],
+      "surfaceIds": ["orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "github", "orca", "model-provider"],
+      "reusableFamilyIds": [
+        "loop-core",
+        "loop-package",
+        "agent-loop-operation",
+        "agent-profile",
+        "skill",
+        "knowledge"
+      ],
+      "runtimeConsumerStatus": "unavailable"
+    },
+    {
+      "patternId": "hierarchical_delegation",
+      "roleIds": [
+        "orchestrator",
+        "domain_lead",
+        "builder",
+        "validator",
+        "integration_owner",
+        "governance_steward"
+      ],
+      "surfaceIds": ["orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "github", "orca", "model-provider"],
+      "reusableFamilyIds": [
+        "loop-core",
+        "loop-package",
+        "agent-loop-operation",
+        "agent-profile",
+        "skill",
+        "knowledge"
+      ],
+      "runtimeConsumerStatus": "unavailable"
+    }
+  ]
+}

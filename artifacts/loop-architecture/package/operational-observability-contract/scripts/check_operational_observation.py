@@ -73,8 +73,26 @@ def check_catalog(catalog: dict[str, Any]) -> list[tuple[str, str]]:
     policy = catalog.get("dimensionPolicy") if isinstance(catalog.get("dimensionPolicy"), dict) else {}
     allowed = set(policy.get("allowed", []))
     forbidden = set(policy.get("forbidden", []))
+    closed_values = policy.get("closedValues") if isinstance(policy.get("closedValues"), dict) else {}
+    max_values = policy.get("maxValuesPerDimension")
+    max_series = policy.get("maxSeriesPerWorkloadCell")
     if allowed.intersection(forbidden):
         findings.append(("issue", "metric catalog dimension policy overlaps allowed and forbidden keys"))
+    if set(closed_values) != allowed:
+        findings.append(("issue", "metric catalog requires one closed value vocabulary for every allowed dimension"))
+    if max_values != 16:
+        findings.append(("issue", "metric catalog maxValuesPerDimension must be 16"))
+    if max_series != 256:
+        findings.append(("issue", "metric catalog maxSeriesPerWorkloadCell must be 256"))
+    for name, values in closed_values.items():
+        if (
+            not isinstance(values, list)
+            or not values
+            or len(values) > 16
+            or not all(isinstance(value, str) for value in values)
+            or len(set(values)) != len(values)
+        ):
+            findings.append(("issue", f"metric catalog dimension {name} requires 1..16 unique closed values"))
     seen: set[str] = set()
     metrics = catalog.get("metrics") if isinstance(catalog.get("metrics"), list) else []
     for index, raw in enumerate(metrics):
@@ -164,6 +182,7 @@ def check(snapshot: dict[str, Any], catalog: dict[str, Any]) -> list[tuple[str, 
     policy = catalog.get("dimensionPolicy") if isinstance(catalog.get("dimensionPolicy"), dict) else {}
     allowed_dimensions = set(policy.get("allowed", []))
     forbidden_dimensions = set(policy.get("forbidden", []))
+    closed_values = policy.get("closedValues") if isinstance(policy.get("closedValues"), dict) else {}
     max_dimensions = policy.get("maxDimensionsPerObservation", 0)
     metrics = catalog_metrics(catalog)
     if not metrics:
@@ -207,6 +226,8 @@ def check(snapshot: dict[str, Any], catalog: dict[str, Any]) -> list[tuple[str, 
                 findings.append(("issue", f"observations[{index}] uses forbidden high-cardinality dimension: {key}"))
             elif key not in allowed_dimensions:
                 findings.append(("issue", f"observations[{index}] uses unknown dimension: {key}"))
+            elif dimensions[key] not in closed_values.get(key, []):
+                findings.append(("issue", f"observations[{index}] uses uncataloged dimension value: {key}={dimensions[key]}"))
         required_dimensions = set(definition.get("requiredDimensions", []))
         optional_dimensions = set(definition.get("optionalDimensions", []))
         missing_dimensions = required_dimensions - dimension_keys

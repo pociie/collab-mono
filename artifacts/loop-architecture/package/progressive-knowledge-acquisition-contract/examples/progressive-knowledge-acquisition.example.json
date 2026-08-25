@@ -1,0 +1,224 @@
+{
+  "schema": "progressive-knowledge-acquisition/v1",
+  "id": "research:progressive-knowledge-pilot",
+  "revision": 1,
+  "stage": "R2_decompose",
+  "objective": {
+    "requirementRef": "requirement:knowledge-progressive-research",
+    "consumerRef": "consumer:knowledge-architecture-owner",
+    "decisionRef": "decision:select-report-only-research-model",
+    "successCriteria": [
+      "required questions have explicit coverage",
+      "external research originates from a classified gap"
+    ],
+    "nonScope": ["runtime agent dispatch", "GraphRAG provider adoption"],
+    "riskClass": "medium"
+  },
+  "competencyQuestions": [
+    {
+      "id": "cq:progressive-research-route",
+      "questionRef": "question:how-missing-local-knowledge-routes-to-external-evidence",
+      "requiredDisclosureDepth": "D3",
+      "requiredAbstractionLevels": ["A3", "A6"],
+      "requiredContextFacetTypes": ["temporal", "technical_environmental"],
+      "requiredEvidenceKinds": ["owner_source", "original_research"],
+      "coverage": "partial"
+    }
+  ],
+  "knowledgeModel": {
+    "id": "model:progressive-knowledge-acquisition",
+    "version": 1,
+    "schemeRef": "scheme:progressive-knowledge-acquisition-v1",
+    "nodes": [
+      {
+        "id": "node:progressive-knowledge-acquisition",
+        "label": "Progressive Knowledge Acquisition",
+        "conceptType": "meta_model",
+        "abstractionLevel": "A6",
+        "disclosureDepth": "D2",
+        "discoveryState": "mapped",
+        "coverage": "partial",
+        "evidenceState": "supported",
+        "freshness": "current",
+        "scope": "direct",
+        "contextFacetRefs": ["facet:observed-baseline", "facet:repository-environment"],
+        "supportsQuestionRefs": ["cq:progressive-research-route"]
+      },
+      {
+        "id": "node:expert-pool",
+        "label": "Expert Pool",
+        "conceptType": "pattern",
+        "abstractionLevel": "A3",
+        "disclosureDepth": "D2",
+        "discoveryState": "mapped",
+        "coverage": "covered",
+        "evidenceState": "supported",
+        "freshness": "current",
+        "scope": "direct",
+        "contextFacetRefs": ["facet:repository-environment"],
+        "supportsQuestionRefs": ["cq:progressive-research-route"]
+      }
+    ],
+    "relations": [
+      {
+        "id": "relation:pka-uses-expert-pool",
+        "type": "uses",
+        "sourceNodeRef": "node:progressive-knowledge-acquisition",
+        "targetNodeRef": "node:expert-pool",
+        "origin": "explicit_authored",
+        "evidenceRefs": ["evidence:local-pre-route"],
+        "sourceRefs": ["source:local-pre-route-workflow"]
+      }
+    ],
+    "contextFacets": [
+      {
+        "id": "facet:observed-baseline",
+        "type": "temporal",
+        "schemeRef": "scheme:iso-8601-observation",
+        "valueRef": "time:2026-08-23",
+        "sourceRefs": ["source:local-pre-route-workflow"],
+        "scopeNote": "Applies to the observed report-only repository baseline only.",
+        "confidence": "high",
+        "validFrom": "2026-08-23T00:00:00Z",
+        "validThrough": null
+      },
+      {
+        "id": "facet:repository-environment",
+        "type": "technical_environmental",
+        "schemeRef": "scheme:collab-repository-boundary",
+        "valueRef": "environment:source-managed-report-only",
+        "sourceRefs": ["source:local-pre-route-workflow"],
+        "scopeNote": "Applies to reusable source artifacts and not to a production retrieval runtime.",
+        "confidence": "high",
+        "validFrom": null,
+        "validThrough": null
+      }
+    ],
+    "revisions": []
+  },
+  "gaps": [
+    {
+      "id": "gap:external-evidence-selection",
+      "questionRefs": ["cq:progressive-research-route"],
+      "nodeRefs": ["node:progressive-knowledge-acquisition"],
+      "gapType": "empirical_evidence",
+      "coverage": "partial",
+      "state": "selected",
+      "decisionImpact": "high",
+      "uncertainty": "medium",
+      "dependencyImportance": "high",
+      "freshnessRisk": "medium",
+      "researchCost": "medium",
+      "requiredEvidenceKinds": ["original_research", "counterexample"],
+      "nextAction": "external_research"
+    }
+  ],
+  "researchTasks": [
+    {
+      "id": "task:external-progressive-research-evidence",
+      "gapRefs": ["gap:external-evidence-selection"],
+      "stage": "R3_deep_dive",
+      "researchScope": "local_then_external",
+      "inclusionCriteria": [
+        "original or official source",
+        "directly addresses evolving research or retrieval"
+      ],
+      "exclusionCriteria": ["uncited summary", "source without revision or observation date"],
+      "sourceClasses": ["reusable_knowledge", "primary_external"],
+      "budget": {
+        "maxRounds": 2,
+        "maxSources": 8,
+        "maxDocuments": 12,
+        "maxTokens": 24000
+      },
+      "route": {
+        "pattern": "expert_pool",
+        "candidates": [
+          {
+            "specialistRef": "agent:external-evidence-scout",
+            "capabilityRef": "capability:primary-external-research",
+            "selected": true,
+            "reasonCode": "gap_requires_original_external_research"
+          },
+          {
+            "specialistRef": "agent:knowledge-model-curator",
+            "capabilityRef": "capability:taxonomy-and-facet-revision",
+            "selected": false,
+            "reasonCode": "model_revision_waits_for_external_evidence"
+          }
+        ],
+        "selectedReason": "The selected gap requires original external evidence before model revision.",
+        "fallbackRef": "fallback:settle-insufficient-on-source-unavailable"
+      },
+      "status": "planned",
+      "outputRefs": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:local-pre-route",
+      "sourceRef": "source:local-pre-route-workflow",
+      "sourceAuthority": "owner_document",
+      "sourceRevision": "current-branch-revision",
+      "observedAt": "2026-08-23T00:00:00Z",
+      "evidenceKind": "owner_source",
+      "supportsClaimRefs": ["claim:expert-pool-route-separation"],
+      "contradictsClaimRefs": [],
+      "contextFacetRefs": ["facet:observed-baseline", "facet:repository-environment"],
+      "status": "admitted"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim:expert-pool-route-separation",
+      "nodeRef": "node:expert-pool",
+      "statementRef": "statement:one-selected-specialist-per-research-task",
+      "evidenceRefs": ["evidence:local-pre-route"],
+      "counterevidenceRefs": [],
+      "contextFacetRefs": ["facet:repository-environment"],
+      "status": "supported",
+      "confidence": "high",
+      "limitations": ["Pattern selection does not prove runtime activation or accepted output."]
+    }
+  ],
+  "rubricAssessment": {
+    "criteria": [
+      {
+        "id": "criterion:objective-bound",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:local-pre-route"],
+        "rationaleCode": "objective_and_non_scope_explicit"
+      },
+      {
+        "id": "criterion:external-primary-evidence",
+        "kind": "qualifying",
+        "anchor": "partially_supported",
+        "evidenceRefs": [],
+        "rationaleCode": "selected_external_task_not_completed"
+      },
+      {
+        "id": "criterion:research-cost",
+        "kind": "comparative",
+        "anchor": "partially_supported",
+        "evidenceRefs": [],
+        "rationaleCode": "budget_declared_without_runtime_measurement"
+      },
+      {
+        "id": "criterion:model-revision-count",
+        "kind": "observational",
+        "anchor": "not_applicable",
+        "evidenceRefs": [],
+        "rationaleCode": "initial_model_version"
+      }
+    ],
+    "validatorRef": "agent:independent-knowledge-verifier"
+  },
+  "termination": {
+    "status": "insufficient",
+    "recommendation": "request_context",
+    "reasonCodes": ["selected_external_task_not_completed"],
+    "unresolvedGapRefs": ["gap:external-evidence-selection"]
+  },
+  "authorityEffect": "none"
+}

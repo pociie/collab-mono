@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reusable-artifact-observation-summary.schema.json",
+  "title": "Reusable Artifact Observation Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "pilotDigests",
+    "counts",
+    "metricFamilies",
+    "dataQuality",
+    "privacy",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-artifact-observation-summary/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "pilotDigests": { "type": "object", "additionalProperties": { "$ref": "#/$defs/digest" } },
+    "counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "metricFamilies": {
+      "type": "object",
+      "additionalProperties": { "type": ["integer", "number", "boolean", "null", "string"] }
+    },
+    "dataQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["acceptedOutcomeJoinComplete", "efficiencyMetricsWithheld", "limitations"],
+      "properties": {
+        "acceptedOutcomeJoinComplete": { "type": "boolean" },
+        "efficiencyMetricsWithheld": { "type": "boolean" },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "personalDimensionsEmitted",
+        "contentCaptured",
+        "secretsCaptured",
+        "rawPromptsCaptured"
+      ],
+      "properties": {
+        "personalDimensionsEmitted": { "const": false },
+        "contentCaptured": { "const": false },
+        "secretsCaptured": { "const": false },
+        "rawPromptsCaptured": { "const": false }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } }
+    }
+  }
+}

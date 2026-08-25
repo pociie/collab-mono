@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "capability-gap-record.schema.json",
+  "title": "Capability Gap Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "gapId",
+    "consumer",
+    "outcome",
+    "inventoryRef",
+    "inventoryDigest",
+    "uncoveredResponsibility",
+    "localCoverage",
+    "dataClassification",
+    "effectClass",
+    "compatibilityConstraints",
+    "lifecycleConstraints",
+    "candidateCategories",
+    "searchedOwnerSources",
+    "residualGapProven",
+    "disposition",
+    "decisionDeadline",
+    "refreshTrigger",
+    "blockingState",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "capability-gap-record/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "gapId": { "$ref": "#/$defs/id" },
+    "consumer": { "type": "string", "minLength": 1 },
+    "outcome": { "type": "string", "minLength": 1 },
+    "inventoryRef": { "$ref": "#/$defs/ref" },
+    "inventoryDigest": { "$ref": "#/$defs/digest" },
+    "uncoveredResponsibility": { "type": "string", "minLength": 1 },
+    "localCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reuse", "composition", "improvement", "evidenceRefs"],
+      "properties": {
+        "reuse": { "type": "string", "minLength": 1 },
+        "composition": { "type": "string", "minLength": 1 },
+        "improvement": { "type": "string", "minLength": 1 },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "dataClassification": {
+      "enum": ["public", "internal", "confidential", "restricted", "unavailable"]
+    },
+    "effectClass": {
+      "enum": ["none", "read", "local_write", "external_write", "destructive", "unavailable"]
+    },
+    "compatibilityConstraints": { "$ref": "#/$defs/strings" },
+    "lifecycleConstraints": { "$ref": "#/$defs/strings" },
+    "candidateCategories": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "skill",
+          "cli",
+          "api",
+          "sdk",
+          "tool",
+          "connected_app",
+          "mcp_server",
+          "standard",
+          "internal"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "searchedOwnerSources": { "$ref": "#/$defs/refs" },
+    "residualGapProven": { "type": "boolean" },
+    "disposition": {
+      "enum": [
+        "search_external",
+        "improve_existing",
+        "compose_existing",
+        "build_internal",
+        "retain_task_specific",
+        "reject",
+        "require_context"
+      ]
+    },
+    "decisionDeadline": { "type": "string", "minLength": 1 },
+    "refreshTrigger": { "type": "string", "minLength": 1 },
+    "blockingState": {
+      "enum": [
+        "none",
+        "missing_context",
+        "conflicting_evidence",
+        "owner_decision",
+        "external_change"
+      ]
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true },
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}

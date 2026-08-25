@@ -1,0 +1,169 @@
+{
+  "kind": "agent-coordination-policy/v1",
+  "schemaVersion": 1,
+  "policyId": "coordination-policy:artifact-governance-evidence",
+  "policyRevisionRef": "revision:1",
+  "objectiveRevisionRef": "objective:artifact-governance:revision:1",
+  "phaseRevisionRef": "phase:coordination-contract:revision:1",
+  "selection": {
+    "workflowCandidateRef": "workflow-candidate:artifact-governance-evidence",
+    "patternExecutionRef": "pattern-execution:artifact-governance-evidence",
+    "primaryPattern": "fan_out_fan_in",
+    "nestedPatterns": [],
+    "executionSurface": "local_coordinator_only"
+  },
+  "participants": [
+    {
+      "participantId": "coordination-owner",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/engineering/agents/work-orchestration-coordinator.yaml",
+      "coordinationRole": "coordinator",
+      "hierarchyLevel": 0,
+      "outputContractRef": "contract:coordination-synthesis",
+      "decisionScopes": ["routing", "fan_in"],
+      "nonAuthority": ["semantic_truth", "candidate_acceptance", "integration"]
+    },
+    {
+      "participantId": "evidence-reviewer-a",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "coordinationRole": "reviewer",
+      "hierarchyLevel": 1,
+      "outputContractRef": "contract:evidence-finding-a",
+      "decisionScopes": ["source_provenance"],
+      "nonAuthority": ["candidate_mutation", "candidate_acceptance", "integration"]
+    },
+    {
+      "participantId": "evidence-reviewer-b",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+      "coordinationRole": "reviewer",
+      "hierarchyLevel": 1,
+      "outputContractRef": "contract:evidence-finding-b",
+      "decisionScopes": ["contract_consistency"],
+      "nonAuthority": ["candidate_mutation", "candidate_acceptance", "integration"]
+    },
+    {
+      "participantId": "evidence-adjudicator",
+      "responsibilityClass": "decision_owner",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-integration-owner.yaml",
+      "coordinationRole": "decision_owner",
+      "hierarchyLevel": 0,
+      "outputContractRef": "contract:evidence-adjudication",
+      "decisionScopes": ["evidence_disposition"],
+      "nonAuthority": ["candidate_acceptance", "integration", "external_effect"]
+    }
+  ],
+  "communication": {
+    "channels": [
+      {
+        "channelId": "bounded-assignment",
+        "topologyId": "coordinator_brokered",
+        "senderRefs": ["coordination-owner"],
+        "recipientRefs": ["evidence-reviewer-a", "evidence-reviewer-b"],
+        "payloadClass": "assignment",
+        "payloadContractRef": "contract:bounded-review-assignment",
+        "deliverySemantics": "at_least_once",
+        "ordering": "causal",
+        "acknowledgementRequired": true,
+        "idempotencyRequired": true,
+        "deadlineRef": "deadline:review-fan-in",
+        "authorityEffect": "none"
+      },
+      {
+        "channelId": "immutable-finding-reference",
+        "topologyId": "shared_artifact_blackboard",
+        "senderRefs": ["evidence-reviewer-a", "evidence-reviewer-b"],
+        "recipientRefs": ["coordination-owner", "evidence-adjudicator"],
+        "payloadClass": "artifact_ref",
+        "payloadContractRef": "contract:immutable-finding-reference",
+        "deliverySemantics": "at_most_once",
+        "ordering": "none",
+        "acknowledgementRequired": false,
+        "idempotencyRequired": false,
+        "deadlineRef": null,
+        "authorityEffect": "none"
+      }
+    ],
+    "criticalResultPolicy": "durable_artifact_not_message_only",
+    "staleRevisionPolicy": "reject_and_preserve_receipt",
+    "unknownDeliveryPolicy": "fence_and_escalate"
+  },
+  "agreement": {
+    "required": true,
+    "mechanism": "evidence_adjudication",
+    "eligibleParticipantRefs": ["evidence-reviewer-a", "evidence-reviewer-b"],
+    "decisionOwnerRef": "evidence-adjudicator",
+    "aggregationRule": "evidence_weighted",
+    "quorum": null,
+    "vetoParticipantRefs": [],
+    "dissentRetention": true,
+    "missingInputPolicy": "stop",
+    "abstentionPolicy": "retain_not_approval",
+    "tiePolicy": "escalate",
+    "maxRounds": 1,
+    "decisionArtifactRef": "artifact:coordination-evidence-adjudication",
+    "evidenceRefs": ["artifact:evidence-a", "artifact:evidence-b"],
+    "humanGateRef": null,
+    "authorityEffect": "none"
+  },
+  "coordination": {
+    "conflictPolicy": "preserve_and_adjudicate",
+    "deadlockPolicy": "bounded_rounds_then_escalate",
+    "timeoutPolicyRef": "policy:coordination-timeout",
+    "escalationOwnerRef": "coordination-owner",
+    "interruptionPolicyRef": "policy:objective-revision-interruption",
+    "stopConditions": ["stale_objective", "missing_required_evidence", "repeated_fingerprint"]
+  },
+  "contextEconomics": {
+    "stablePrefixRef": "context-prefix:coordination-common-contracts",
+    "stablePrefixDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "roleCapsules": [
+      {
+        "participantRef": "coordination-owner",
+        "contextRef": "context:coordination-owner",
+        "contextDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "maxInputTokens": 12000
+      },
+      {
+        "participantRef": "evidence-reviewer-a",
+        "contextRef": "context:source-evidence",
+        "contextDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "maxInputTokens": 8000
+      },
+      {
+        "participantRef": "evidence-reviewer-b",
+        "contextRef": "context:contract-quality",
+        "contextDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "maxInputTokens": 8000
+      },
+      {
+        "participantRef": "evidence-adjudicator",
+        "contextRef": "context:evidence-adjudication",
+        "contextDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "maxInputTokens": 6000
+      }
+    ],
+    "fullContextFanout": false,
+    "artifactReferenceHandoff": true,
+    "rawTranscriptRetention": false,
+    "maxContextUnits": 16,
+    "maxEvidenceArtifacts": 12,
+    "maxMessageBytes": 32768,
+    "usageObservationRef": "observation:coordination-usage",
+    "exactOutcomeJoinRequired": true,
+    "providerPrivateCacheReceiptRef": null
+  },
+  "privacy": {
+    "promptBodiesStored": false,
+    "privateReasoningStored": false,
+    "runtimeHandlesStored": false,
+    "secretsStored": false
+  },
+  "integrity": {
+    "canonicalizationRef": "canonicalization:sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:8e125afeb6c647d502ac981c36b587f2f4441a9e7ccbac8a0446e041f45c38ce"
+  },
+  "status": "report_only",
+  "authorityEffect": "none"
+}

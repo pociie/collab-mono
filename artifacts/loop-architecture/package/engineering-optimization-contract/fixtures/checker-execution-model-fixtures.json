@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "checker-execution-model-fixture-corpus/v1",
+  "cases": [
+    { "id": "positive-executed-dag", "mutation": "none", "expectedFinding": null },
+    {
+      "id": "zero-catalog-digest-cannot-qualify",
+      "mutation": "zero_catalog_digest",
+      "expectedFinding": "catalog_digest_zero"
+    },
+    {
+      "id": "unknown-semantic-route-cannot-qualify",
+      "mutation": "unknown_route",
+      "expectedFinding": "unknown_semantic_domain_route"
+    },
+    {
+      "id": "unknown-checker-cannot-qualify",
+      "mutation": "unknown_checker",
+      "expectedFinding": "unknown_checker"
+    },
+    {
+      "id": "forged-checker-equivalence-accepted-attack",
+      "mutation": "forged_finding_digest",
+      "expectedFinding": "execution_finding_digest_mismatch"
+    },
+    {
+      "id": "stale-cache-key-cannot-qualify",
+      "mutation": "stale_cache_key",
+      "expectedFinding": "checker_cache_key_stale"
+    },
+    {
+      "id": "stale-checker-input-cannot-qualify",
+      "mutation": "stale_input_digest",
+      "expectedFinding": "checker_input_stale"
+    },
+    {
+      "id": "missing-checker-executable-cannot-qualify",
+      "mutation": "missing_executable",
+      "expectedFinding": "checker_executable_missing"
+    },
+    {
+      "id": "dag-execution-failure-cannot-qualify",
+      "mutation": "execution_failure",
+      "expectedFinding": "checker_execution_failed"
+    },
+    {
+      "id": "full-change-equivalence-must-be-actual",
+      "mutation": "false_equivalence",
+      "expectedFinding": "deterministic_equivalence_failed"
+    },
+    {
+      "id": "cached-result-cannot-substitute-for-execution",
+      "mutation": "cache_reused",
+      "expectedFinding": "execution_cache_reused"
+    },
+    {
+      "id": "matching-nonzero-is-equivalent-but-not-qualified",
+      "source": "matching_nonzero",
+      "mutation": "none",
+      "expectedFinding": "checker_execution_failed",
+      "unexpectedFindings": ["deterministic_equivalence_failed"]
+    },
+    {
+      "id": "mismatched-nonzero-is-not-equivalent",
+      "source": "mismatched_nonzero",
+      "mutation": "none",
+      "expectedFinding": "deterministic_equivalence_failed"
+    },
+    {
+      "id": "catalog-digest-mutation-invalidates-cache-identity",
+      "mutation": "catalog_digest_mutation",
+      "expectedFinding": "checker_catalog_digest_stale"
+    },
+    {
+      "id": "route-digest-mutation-invalidates-cache-identity",
+      "mutation": "route_digest_mutation",
+      "expectedFinding": "checker_semantic_domain_route_stale"
+    },
+    {
+      "id": "unchanged-cache-key-after-catalog-mutation-is-forgery",
+      "mutation": "unchanged_key_forgery",
+      "expectedFinding": "checker_cache_key_stale"
+    }
+  ],
+  "authorityEffect": "none"
+}

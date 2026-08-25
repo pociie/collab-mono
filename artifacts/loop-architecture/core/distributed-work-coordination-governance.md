@@ -97,6 +97,75 @@ rules. Transport capability discovery may choose a direct message, orchestrator
 mailbox, durable queue, or manual handoff. If delivery cannot be proven, the
 affected lane is `delivery_unknown` and remains fenced.
 
+## Communication And Agreement Policy
+
+The workflow-pattern graph, communication topology, agreement mechanism, and
+authority chain are independent axes. Before activating a material multi-agent
+execution, bind the accepted workflow candidate to one validated
+[`agent-coordination-policy/v1`](../package/agent-coordination-policy-contract/README.md)
+record. A provider conversation, shared terminal, mailbox, task comment, or
+artifact directory does not establish the policy implicitly.
+
+Use communication topology by boundary rather than by fashionable pattern
+name. Direct request/reply suits one bounded exchange; coordinator-brokered
+channels suit lossless fan-in; a shared artifact blackboard reduces repeated
+payload copying; publish/subscribe carries non-authoritative observations;
+ordered handoff transfers one declared stage; an event mailbox supports
+asynchronous acknowledgement; hierarchical up/down follows existing ownership;
+and contract-net compares proposals against an explicit objective and
+deadline. These topologies compose with, but do not add to, the six canonical
+workflow kernels.
+
+Agreement is required only when more than one participant contributes to one
+operational decision. Select `all_required`, `quorum_with_veto`,
+`consent_no_material_objection`, `evidence_adjudication`,
+`owner_decides_after_advice`, `negotiated_revision`, or `human_mediation` by
+decision semantics. Otherwise record `not_required`. Every mechanism preserves
+missing input, abstention and material dissent. Silence never means consent;
+majority never means truth; repeated rounds stop at the declared bound; and
+agreement never grants phase, reviewer, acceptance, integration, risk, or
+effect authority.
+
+Do not confuse this operational agreement with replicated-state consensus.
+Raft/Paxos-style protocols solve ordered log replication under explicit node
+and network failure assumptions. Agents exchanging fallible evidence or
+recommendations need provenance, counterevidence, decision ownership and human
+gates, not an invented distributed-systems safety claim.
+
+Critical outputs live in immutable artifacts and messages carry their exact
+refs. At-least-once delivery is duplicate-safe; ordered handoffs and event
+mailboxes require acknowledgement; unknown delivery fences dependent fan-in.
+Objective, phase, pattern, participant, payload and context revisions are part
+of the delivery identity.
+
+## Context And Token Economics
+
+Multi-agent scale is a context multiplier as well as a concurrency mechanism.
+Activate it only when independent coverage, critical-path reduction, context
+capacity, or qualified separation outweighs duplicated inputs, synthesis,
+review, and coordination failure modes.
+
+- Give each participant the smallest sufficient role/stage context capsule;
+  never broadcast the full repository or conversation to every worker.
+- Keep stable instructions, schemas, tools and shared examples in one exact
+  prefix and append revision-specific context later. Provider cache hits may
+  reduce cost and latency, but do not reduce actual input-token count.
+- Prefer digest-bound artifact references and progressive disclosure over
+  copying worker output through coordinator transcripts.
+- Compact only through an evaluated transformation that retains authority
+  limits, stop conditions, conflicts, dissent, unknowns, source provenance and
+  required cross-domain contracts.
+- Observe input, cached-input, output, message and artifact bytes separately.
+  Attribute efficiency only through an exact usage-to-policy-to-accepted-
+  outcome join and compare with the smallest viable baseline.
+- Bound context requests, evidence artifacts, message size, agreement rounds,
+  workers, fan-in time and retries. A repeated unchanged disagreement follows
+  replan or human mediation instead of consuming more debate tokens.
+
+Prompt bodies, private reasoning, raw transcripts, secrets, runtime handles,
+provider cache internals and unrestricted repository state remain outside
+tracked coordination policies.
+
 ## Operational Guardrails
 
 - One integration owner owns the plan fan-in and PR branch.

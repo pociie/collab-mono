@@ -1,0 +1,116 @@
+{
+  "kind": "task-redistribution-protocol/v1",
+  "schemaVersion": 1,
+  "recordId": "redistribution:auction-consensus:fixture",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "kernelBinding": {
+    "kernelId": "hierarchical_delegation",
+    "deliveryAdapterId": "delivery.context.auction_consensus_allocation.v1"
+  },
+  "taskSet": {
+    "taskSetRef": "task-set:adaptive-transition:fixture",
+    "revision": "revision:7",
+    "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "affectedClosureDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "snapshot": {
+    "snapshotRef": "snapshot:auction-consensus:fixture",
+    "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "capturedAt": "2026-08-25T09:16:00+09:00",
+    "newDispatchFrozen": true,
+    "assignmentStateCaptured": true,
+    "channelStateCaptured": true,
+    "unsettledEffectsCaptured": true
+  },
+  "participants": [
+    "subtree:a:fixture",
+    "subtree:b:fixture",
+    "subtree:c:fixture"
+  ],
+  "tasks": [
+    {
+      "taskRef": "task:lane-a:fixture",
+      "taskDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "classification": "movable_checkpointed",
+      "dependencyRefs": [],
+      "priorOwnerRef": "subtree:a:fixture",
+      "targetOwnerRef": "subtree:b:fixture",
+      "checkpointRef": "checkpoint:lane-a:fixture",
+      "effectState": "none",
+      "idempotencyEvidenceRef": null,
+      "transferabilityEvidenceRef": "capability:subtree-b:lane-a:fixture",
+      "sourceEpoch": 7,
+      "targetEpoch": 8,
+      "fencingTokenRef": "fence:lane-a:epoch-8:fixture"
+    }
+  ],
+  "protocol": {
+    "protocolType": "auction_consensus",
+    "policyRef": "protocol-policy:cbba-partial-replan:fixture",
+    "maxRounds": 8,
+    "maxAttempts": 8,
+    "maxTasksMoved": 4,
+    "deadline": "2026-08-25T09:22:00+09:00",
+    "noAgreementRoute": "blocked",
+    "contractNet": null,
+    "auctionConsensus": {
+      "bundleRefs": [
+        "bundle:subtree-a:r7",
+        "bundle:subtree-b:r7",
+        "bundle:subtree-c:r7"
+      ],
+      "winnerTupleRefs": [
+        "winner:lane-a:subtree-b:r8"
+      ],
+      "scoringPolicyRef": "scoring:capability-latency-cost:r3",
+      "conflictResolutionRef": "conflict-rule:bid-then-stable-id:r2",
+      "resetScopeRef": "reset-scope:affected-bundles-only:r1",
+      "convergenceEvidenceRef": "convergence:round-8:fixture",
+      "dissentRefs": [
+        "dissent:subtree-c:fixture"
+      ]
+    },
+    "workStealing": null
+  },
+  "terminal": "allocation_proposed",
+  "rubric": {
+    "catalogRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/vocabularies/adaptive-transition-rubric.json",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "consistent_snapshot_and_task_partition",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "snapshot:auction-consensus:fixture"
+        ]
+      },
+      {
+        "criterionId": "safe_checkpoint_and_effect_state",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "checkpoint:lane-a:fixture"
+        ]
+      },
+      {
+        "criterionId": "owner_epoch_fencing_and_output_accounting",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "fence:lane-a:epoch-8:fixture"
+        ]
+      },
+      {
+        "criterionId": "bounded_protocol_and_no_quorum",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "convergence:round-8:fixture"
+        ]
+      }
+    ],
+    "disposition": "structurally_valid_only"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:852180b3a1e49f22817947cb126b5270e3d4a64ffdb42b2e759e179a94176de4"
+  }
+}

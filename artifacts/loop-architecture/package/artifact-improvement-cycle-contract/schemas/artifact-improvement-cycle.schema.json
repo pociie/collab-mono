@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-improvement-cycle.schema.json",
+  "title": "Artifact Improvement Cycle",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactRef", "revision", "digest", "componentClass", "ownerRef"],
+      "properties": {
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "revision": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "componentClass": {
+          "enum": [
+            "workflow",
+            "loop",
+            "agent_profile",
+            "agent_architecture",
+            "skill",
+            "hook",
+            "contract_checker",
+            "knowledge_reference",
+            "dynamic_blueprint"
+          ]
+        },
+        "ownerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "kind", "anchor", "evidenceRefs", "limitations"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["mandatory", "qualifying", "comparative", "observational"] },
+        "anchor": {
+          "enum": [
+            "not_applicable",
+            "unavailable",
+            "conflicting",
+            "fails_mandatory",
+            "partially_supported",
+            "supported",
+            "independently_verified"
+          ]
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "cycleId",
+    "parentCycleRef",
+    "objectiveBinding",
+    "baseline",
+    "trigger",
+    "operationCandidate",
+    "rubric",
+    "separation",
+    "validationPlan",
+    "decision",
+    "nextCycle",
+    "limitations"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-improvement-cycle/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_candidate" },
+    "authorityEffect": { "const": "none" },
+    "cycleId": { "$ref": "#/$defs/ref" },
+    "parentCycleRef": { "type": ["string", "null"], "minLength": 1 },
+    "objectiveBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "objectiveRevision", "acceptedOutcomeRef"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "acceptedOutcomeRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshotRef",
+        "snapshotDigest",
+        "artifacts",
+        "consumerInventoryRef",
+        "dependencyGraphRef",
+        "workloadRef"
+      ],
+      "properties": {
+        "snapshotRef": { "$ref": "#/$defs/ref" },
+        "snapshotDigest": { "$ref": "#/$defs/digest" },
+        "artifacts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/artifact" } },
+        "consumerInventoryRef": { "$ref": "#/$defs/ref" },
+        "dependencyGraphRef": { "$ref": "#/$defs/ref" },
+        "workloadRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "observationRefs"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "reuse_gap",
+            "accepted_outcome",
+            "drift",
+            "failure",
+            "duplication",
+            "change_cost",
+            "stale_artifact",
+            "owner_request"
+          ]
+        },
+        "observationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "operationCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "candidateFingerprint",
+        "targetArtifacts",
+        "proposedArtifacts",
+        "discoveryDisposition",
+        "reasonRef"
+      ],
+      "properties": {
+        "operation": {
+          "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+        },
+        "candidateFingerprint": { "$ref": "#/$defs/digest" },
+        "targetArtifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "proposedArtifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "discoveryDisposition": {
+          "enum": [
+            "exhausted_existing_reuse",
+            "existing_target_selected",
+            "existing_targets_selected",
+            "retired_target_selected"
+          ]
+        },
+        "reasonRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogRef",
+        "catalogDigest",
+        "operationProfile",
+        "assessments",
+        "eligible",
+        "paretoComparisonRef"
+      ],
+      "properties": {
+        "catalogRef": {
+          "const": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/vocabularies/artifact-improvement-rubric-catalog.json"
+        },
+        "catalogDigest": { "$ref": "#/$defs/digest" },
+        "operationProfile": {
+          "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+        },
+        "assessments": {
+          "type": "array",
+          "minItems": 9,
+          "items": { "$ref": "#/$defs/assessment" }
+        },
+        "eligible": { "type": "boolean" },
+        "paretoComparisonRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "separation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthorRef",
+        "deterministicValidatorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "effectOwnerRef",
+        "evaluationFrozenBeforeCandidate",
+        "selfValidationProhibited",
+        "frozenEvaluationRefs"
+      ],
+      "properties": {
+        "candidateAuthorRef": { "$ref": "#/$defs/ref" },
+        "deterministicValidatorRef": { "$ref": "#/$defs/ref" },
+        "independentValidatorRef": { "$ref": "#/$defs/ref" },
+        "decisionOwnerRef": { "$ref": "#/$defs/ref" },
+        "effectOwnerRef": { "$ref": "#/$defs/ref" },
+        "evaluationFrozenBeforeCandidate": { "const": true },
+        "selfValidationProhibited": { "const": true },
+        "frozenEvaluationRefs": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "$ref": "#/$defs/refDigest" }
+        }
+      }
+    },
+    "validationPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sandboxRef",
+        "deterministicValidationRefs",
+        "independentValidationRefs",
+        "migrationPlanRef",
+        "rollbackPlanRef",
+        "consumerMapRefs",
+        "responsibilityCoverageRef",
+        "stopConditions"
+      ],
+      "properties": {
+        "sandboxRef": { "$ref": "#/$defs/ref" },
+        "deterministicValidationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "independentValidationRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "migrationPlanRef": { "type": ["string", "null"], "minLength": 1 },
+        "rollbackPlanRef": { "$ref": "#/$defs/ref" },
+        "consumerMapRefs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "responsibilityCoverageRef": { "type": ["string", "null"], "minLength": 1 },
+        "stopConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "decisionEvidenceRefs",
+        "automaticPromotion",
+        "sourceMutation",
+        "removalExecuted"
+      ],
+      "properties": {
+        "disposition": { "enum": ["recommend", "reject", "require_context"] },
+        "decisionEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ref" },
+          "uniqueItems": true
+        },
+        "automaticPromotion": { "const": false },
+        "sourceMutation": { "const": false },
+        "removalExecuted": { "const": false }
+      }
+    },
+    "nextCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parentOutcomeRef", "outcomeObservationRequired", "reassessmentTriggers"],
+      "properties": {
+        "parentOutcomeRef": { "type": ["string", "null"], "minLength": 1 },
+        "outcomeObservationRequired": { "const": true },
+        "reassessmentTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}

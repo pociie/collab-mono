@@ -1,0 +1,26 @@
+{
+  "kind": "reusable-artifact-discovery-request/v1",
+  "schemaVersion": 1,
+  "requestId": "artifact-discovery:context-tool-memory:2026-08-24",
+  "purposeRef": "purpose:engineer-context-tool-memory-loop",
+  "query": "재사용 아티팩트 탐색 컨텍스트 도구 메모리 워크플로 알고리즘 평가",
+  "requiredCapabilities": [
+    "algorithm.introduction.assessment",
+    "artifact.discovery",
+    "context.discovery.governance",
+    "memory.workspace.snapshot"
+  ],
+  "optionalCapabilities": [
+    "knowledge.research.progressive",
+    "tool.effect.idempotency",
+    "workflow.pattern.governance"
+  ],
+  "allowedKinds": ["contract", "knowledge", "loop", "workflow"],
+  "allowedStatuses": ["current"],
+  "riskClass": "high",
+  "maxItems": 8,
+  "budgetUnits": 16,
+  "diversityLambda": 0.7,
+  "rrfK": 60,
+  "authorityEffect": "none"
+}

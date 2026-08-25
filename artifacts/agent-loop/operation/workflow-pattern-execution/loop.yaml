@@ -2,6 +2,7 @@ schema: harness-loop/v1
 id: workflow-pattern-execution
 status: report_only
 authorityEffect: none
+scopeBindingRef: artifacts/loop-architecture/package/loop-scope-hierarchy-contract/examples/framework-workflow-pattern-execution.example.json
 
 frameworkRefs:
   - artifacts/loop-architecture

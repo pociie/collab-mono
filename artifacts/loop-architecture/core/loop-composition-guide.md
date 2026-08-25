@@ -4,16 +4,22 @@
 
 This guide explains how common loop architecture, context-specific loop packages, and skills are combined during work.
 
+Before composition, resolve the reusable package's framework, team, or
+personal scope through [Loop Scope Hierarchy Governance](loop-scope-hierarchy-governance.md).
+Scope selects the parent policy and narrowing envelope; it does not select the
+six-mode route, workflow pattern, agent count, or effect authority.
+
 ## Composition Order
 
 Use this priority order:
 
 1. Latest user request.
-2. Context-specific loop package entry document.
-3. Common loop architecture documents.
-4. Local skills from the context package.
-5. Discovered source evidence.
-6. Historical plans or supporting notes.
+2. Common framework scope and exact parent policy.
+3. Context-specific team loop package entry document.
+4. Optional identity-free personal template and runtime narrowing.
+5. Local skills and capability bindings from the selected packages.
+6. Discovered source evidence.
+7. Historical plans or supporting notes.
 
 The latest user request may narrow or redirect the loop.
 It should not silently override hard guardrails without explicit approval.

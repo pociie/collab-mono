@@ -1,0 +1,136 @@
+schema: harness-loop/v1
+id: agent-coordination-policy
+status: report_only
+authorityEffect: none
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop, docs/plan]
+  titleHints: [Agent Coordination, Multi Agent Agreement, Communication Policy, Consensus]
+  sourceSectionHints: [Agent Architecture, Communication, Coordination, Agreement, Token Budget]
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/operation/agent-coordination-policy
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/agent-coordination-policy/agent-coordination-policy-governance-structure.md
+  skill: artifacts/agent-loop/operation/agent-coordination-policy/skill/agent-coordination-policy-review/SKILL.md
+
+fixedAgents: []
+
+governance:
+  preRouteRef: artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+  workflowExecutionRef: artifacts/agent-loop/operation/workflow-pattern-execution/loop.yaml
+  coordinationContractRef: artifacts/loop-architecture/package/agent-coordination-policy-contract/README.md
+  coordinationSchemaRef: artifacts/loop-architecture/package/agent-coordination-policy-contract/schemas/agent-coordination-policy.schema.json
+  patternCatalogRef: artifacts/loop-architecture/package/agent-coordination-policy-contract/vocabularies/agent-coordination-pattern-catalog.json
+  reviewArchitectureRef: artifacts/loop-architecture/package/agent-review-architecture-contract/README.md
+  promptEngineeringRef: artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+  controlStrength: report_only
+  authorityEffect: none
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  reusableProfileRefs:
+    - artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+    - artifacts/agents/agent-operation/agents/context-curator.yaml
+    - artifacts/agents/engineering/agents/bounded-source-implementer.yaml
+    - artifacts/agents/engineering/agents/quality-reviewer.yaml
+    - artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+    - artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+  dynamicAgentPolicy: typed_gap_only_run_local_until_promoted
+  bindings:
+    - agentId: work-orchestration-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: validated-report-only-coordination-policy
+      outputContract: work-execution-binding/v1
+      decisionScopes: [reuse_inventory, topology_selection, agreement_selection, lossless_synthesis]
+      nonAuthority: [worker_activation, source_mutation, acceptance, integration, external_effect]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [stale_candidate, missing_owner, missing_capability, repeated_disagreement]
+    - agentId: context-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: role-scoped-context-capsules-defined
+      outputContract: context-selection-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [context_selection, omission_classification, token_budget]
+      nonAuthority: [instruction_admission, worker_activation, acceptance, integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [context_gap, semantic_omission, privacy_conflict]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-coordination-policy-independently-validated
+      outputContract: quality-review-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [schema_validation, semantic_invariants, non_authority_boundary]
+      nonAuthority: [policy_mutation, runtime_activation, candidate_acceptance, integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [policy_digest_mismatch, unsafe_agreement, context_boundary_failure]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: separately-accepted-policy-handed-to-owned-integration
+      outputContract: bounded-source-integration-report
+      parentAgentId: work-orchestration-coordinator
+      decisionScopes: [accepted_handoff_verification, scoped_integration, settlement]
+      nonAuthority: [policy_authoring, self_acceptance, runtime_activation, external_effect]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [target_drift, acceptance_missing, predecessor_unsettled]
+  selectionOwner: external_pre_route_owner
+  activationOwner: external_runtime_owner
+  acceptanceOwner: external_acceptance_owner
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+policyFlow:
+  - freeze_exact_objective_phase_and_pattern_candidate
+  - inventory_existing_agents_loops_skills_knowledge_and_tools
+  - classify_communication_and_agreement_need
+  - select_smallest_topology_and_mechanism
+  - bind_participants_channels_delivery_and_context_capsules
+  - validate_schema_semantics_privacy_and_integrity
+  - publish_report_only_policy_and_unresolved_findings
+  - return_to_external_execution_or_human_gate
+
+guardrails:
+  - no_agent_spawn_or_transport_effect
+  - no_workflow_pattern_selection_effect
+  - no_consensus_as_truth_or_acceptance
+  - no_silence_as_consent
+  - no_full_context_fanout
+  - no_prompt_body_private_reasoning_transcript_secret_or_runtime_handle
+  - no_efficiency_claim_without_exact_accepted_outcome_join
+  - no_phase_transition_integration_or_external_effect
+
+outputs:
+  expected:
+    - agent-coordination-policy/v1
+    - topology-and-mechanism-selection-rationale
+    - missing-capability-or-authority-findings
+    - context-and-message-budget-observation-plan
+    - report-only-validation-receipt

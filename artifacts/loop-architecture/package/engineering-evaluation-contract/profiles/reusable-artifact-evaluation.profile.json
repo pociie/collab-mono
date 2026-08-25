@@ -1,0 +1,191 @@
+{
+  "kind": "engineering-evaluation-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "engineering-evaluation:reusable-artifact/v1",
+  "profileRevision": 1,
+  "subjectFamily": "reusable_artifact",
+  "subjectKinds": ["reusable_artifact"],
+  "applicableStages": ["discovery", "pre_adoption", "shadow", "post_adoption", "periodic"],
+  "perspectives": ["design", "development", "operation", "optimization", "maintenance"],
+  "criteria": [
+    {
+      "criterionId": "artifact.stable_responsibility",
+      "questionId": "Does the artifact own one stable reusable responsibility without taking another owner's role?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["discovery", "pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "quality_scenario_rubric"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.reuse_diversity_observation"]
+    },
+    {
+      "criterionId": "artifact.provenance_integrity",
+      "questionId": "Are identity, source, owner, revision, digest, license, freshness, and limitations current and traceable?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["discovery", "pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["deterministic_checker"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": []
+    },
+    {
+      "criterionId": "artifact.contract_completeness",
+      "questionId": "Are input, output, evidence, error, stop, fallback, version, and retirement contracts explicit?",
+      "perspective": "development",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["discovery", "pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "independent_human_review"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.interoperability_safety"]
+    },
+    {
+      "criterionId": "artifact.context_applicability",
+      "questionId": "Is the artifact applicable to the current purpose, domain, environment, consumer, constraints, and time?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": [
+        "quality_scenario_rubric",
+        "independent_human_review",
+        "model_assisted_rubric"
+      ],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.negative_transfer_guard"]
+    },
+    {
+      "criterionId": "artifact.semantic_dependency_closure",
+      "questionId": "Are required consumers, dependencies, adapters, conflicts, and unresolved nodes closed and typed?",
+      "perspective": "maintenance",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.migration_rollback"]
+    },
+    {
+      "criterionId": "artifact.interoperability_safety",
+      "questionId": "Do producer and consumer preserve structure, meaning, protocol, authority, recovery, and provenance?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["contract_scenario_test", "independent_human_review"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.contract_completeness"]
+    },
+    {
+      "criterionId": "artifact.representative_validation",
+      "questionId": "Has the artifact been evaluated on representative normal, edge, failure, recovery, and drift cases?",
+      "perspective": "development",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["paired_workload", "shadow_replay"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.negative_transfer_guard"]
+    },
+    {
+      "criterionId": "artifact.migration_rollback",
+      "questionId": "Are adoption, migration, rollback, deprecation, and consumer-settlement routes verified?",
+      "perspective": "maintenance",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["state_machine_trace", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.semantic_dependency_closure"]
+    },
+    {
+      "criterionId": "artifact.negative_transfer_guard",
+      "questionId": "Does reuse avoid regression of protected outcomes against the frozen current or bespoke baseline?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["paired_workload", "shadow_replay", "bounded_canary"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.context_applicability", "artifact.accepted_outcome_benefit"]
+    },
+    {
+      "criterionId": "artifact.accepted_outcome_benefit",
+      "questionId": "Is reuse joined to an independently accepted consumer outcome?",
+      "perspective": "operation",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["post_adoption", "periodic"],
+      "allowedMethodIds": ["bounded_canary", "observational_time_series", "controlled_experiment"],
+      "minimumEvidenceLevel": "E5",
+      "outcomeJoinRequired": true,
+      "counterCriterionIds": ["artifact.negative_transfer_guard", "artifact.adaptation_cost"]
+    },
+    {
+      "criterionId": "artifact.retained_benefit",
+      "questionId": "Does the accepted benefit remain after the declared maintenance and correction window?",
+      "perspective": "maintenance",
+      "kind": "qualifying",
+      "protected": false,
+      "activationStages": ["periodic"],
+      "allowedMethodIds": ["observational_time_series"],
+      "minimumEvidenceLevel": "E5",
+      "outcomeJoinRequired": true,
+      "counterCriterionIds": ["artifact.adaptation_cost"]
+    },
+    {
+      "criterionId": "artifact.adaptation_cost",
+      "questionId": "Among protected eligible candidates, what adapter, migration, validation, and maintenance cost does adoption impose?",
+      "perspective": "optimization",
+      "kind": "comparative",
+      "protected": false,
+      "activationStages": ["shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["paired_workload", "observational_time_series"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.accepted_outcome_benefit", "artifact.retained_benefit"]
+    },
+    {
+      "criterionId": "artifact.reuse_diversity_observation",
+      "questionId": "Across which independent contexts and consumer families has the artifact been evaluated?",
+      "perspective": "maintenance",
+      "kind": "observational",
+      "protected": false,
+      "activationStages": ["periodic"],
+      "allowedMethodIds": ["graph_closure", "observational_time_series"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["artifact.stable_responsibility"]
+    }
+  ],
+  "metricRefs": [
+    "design.requirement_traceability_coverage_ratio",
+    "operation.accepted_outcome_sli_ratio",
+    "optimization.cost_per_accepted_outcome",
+    "maintenance.semantic_consumer_closure_ratio",
+    "maintenance.migration_success_ratio",
+    "maintenance.rollback_rehearsal_success_ratio",
+    "reuse.context_applicability_coverage_ratio",
+    "reuse.interoperability_scenario_coverage_ratio",
+    "reuse.negative_transfer_ratio",
+    "reuse.adaptation_cost_per_accepted_adoption",
+    "reuse.retained_benefit_ratio"
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:198d92042edbf59ff14160ce67300ee19c7ad2ab33187bf49a04fb9b09a06108"
+  }
+}

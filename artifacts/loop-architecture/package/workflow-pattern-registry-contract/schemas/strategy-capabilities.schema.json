@@ -34,6 +34,26 @@
         "completionDelivery": { "const": true },
         "resourceSettlement": { "const": true }
       }
+    },
+    "portable_work_stealing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownedTaskDeque",
+        "pullBasedAllocation",
+        "checkpointTransfer",
+        "ownerFencing",
+        "duplicateSuppression",
+        "resourceSettlement"
+      ],
+      "properties": {
+        "ownedTaskDeque": { "const": true },
+        "pullBasedAllocation": { "const": true },
+        "checkpointTransfer": { "const": true },
+        "ownerFencing": { "const": true },
+        "duplicateSuppression": { "const": true },
+        "resourceSettlement": { "const": true }
+      }
     }
   }
 }

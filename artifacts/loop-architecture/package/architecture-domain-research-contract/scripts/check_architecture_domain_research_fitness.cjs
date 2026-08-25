@@ -10,6 +10,11 @@ const DEFAULTS = {
   packet: path.join(PACKAGE, 'examples/artifact-architecture-research-packet.example.json'),
   projection: path.join(PACKAGE, 'examples/artifact-domain-workflow-projection.example.json'),
   evaluation: path.join(PACKAGE, 'examples/architecture-domain-evaluation-corpus.example.json'),
+  semanticIr: path.join(PACKAGE, 'examples/artifact-architecture-domain-semantic-ir.example.json'),
+  semanticIrCandidate: path.join(
+    PACKAGE,
+    'examples/artifact-architecture-domain-semantic-ir.candidate.json',
+  ),
 };
 
 function loadCheckers(requireFn = require) {
@@ -18,7 +23,8 @@ function loadCheckers(requireFn = require) {
     const coverage = requireFn('./check_architecture_domain_coverage.cjs');
     const projection = requireFn('./check_architecture_domain_workflow_projection.cjs');
     const evaluation = requireFn('./check_architecture_domain_evaluation.cjs');
-    return { available: true, research, coverage, projection, evaluation };
+    const semanticIr = requireFn('./check_architecture_domain_semantic_ir.cjs');
+    return { available: true, research, coverage, projection, evaluation, semanticIr };
   } catch (error) {
     return {
       available: false,
@@ -61,7 +67,14 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
     };
   }
   const packet = records.packet || load(DEFAULTS.packet);
-  const { research, coverage, projection, evaluation } = checkers;
+  const { research, coverage, projection, evaluation, semanticIr } = checkers;
+  const semanticIrReport = records.semanticIr
+    ? semanticIr.reportFromRecord(records.semanticIr)
+    : semanticIr.reportFromText(fs.readFileSync(DEFAULTS.semanticIr, 'utf8'));
+  const semanticIrCandidate = records.semanticIrCandidate || load(DEFAULTS.semanticIrCandidate);
+  const semanticIrCandidateReport = records.semanticIrCandidate
+    ? semanticIr.reportFromRecord(semanticIrCandidate)
+    : semanticIr.reportFromText(fs.readFileSync(DEFAULTS.semanticIrCandidate, 'utf8'));
   const checks = [
     { checkId: 'catalog', findings: research.catalogFindings(records.catalog || research.CATALOG) },
     {
@@ -80,9 +93,33 @@ function fitnessReport(records = {}, checkers = loadCheckers()) {
       checkId: 'evaluation_corpus',
       findings: evaluation.evaluationFindings(records.evaluation || load(DEFAULTS.evaluation)),
     },
+    {
+      checkId: 'semantic_ir_pending_baseline',
+      findings: semanticIrReport.findings,
+      acceptedAsEvidence: semanticIrReport.acceptedAsEvidence,
+      structuralValidity: semanticIrReport.structuralValidity,
+      referentialValidity: semanticIrReport.referentialValidity,
+      freshness: semanticIrReport.freshness,
+      qualificationReady: semanticIrReport.qualificationReady,
+      semanticAcceptance: semanticIrReport.semanticAcceptance,
+    },
+    {
+      checkId: 'semantic_ir_candidate',
+      findings: semanticIrCandidateReport.findings,
+      acceptedAsEvidence: semanticIrCandidateReport.acceptedAsEvidence,
+      structuralValidity: semanticIrCandidateReport.structuralValidity,
+      referentialValidity: semanticIrCandidateReport.referentialValidity,
+      freshness: semanticIrCandidateReport.freshness,
+      qualificationReady: semanticIrCandidateReport.qualificationReady,
+      semanticAcceptance: semanticIrCandidateReport.semanticAcceptance,
+      externalEvidenceReadback: semanticIrCandidateReport.externalEvidenceReadback,
+      populationDigests: semanticIrCandidateReport.populationDigests,
+      indexProjection: semanticIrCandidate.indexProjection,
+      optimizationMeasurements: semanticIrCandidate.optimizationMeasurements,
+    },
   ].map(check => ({
     ...check,
-    acceptedAsEvidence: check.findings.length === 0,
+    acceptedAsEvidence: check.acceptedAsEvidence ?? check.findings.length === 0,
   }));
   return {
     kind: 'architecture-domain-research-fitness-report/v1',

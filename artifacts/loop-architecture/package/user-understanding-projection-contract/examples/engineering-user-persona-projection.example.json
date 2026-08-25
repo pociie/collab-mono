@@ -1,0 +1,161 @@
+{
+  "kind": "engineering-user-persona-projection/v1",
+  "schemaVersion": 1,
+  "recordId": "persona-projection:task-user:example",
+  "revision": "revision:1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "subjectRef": "subject:requester",
+    "projectionKind": "task_user",
+    "identityStored": false
+  },
+  "boundary": {
+    "taskRef": "task:user-understanding-architecture-investigation",
+    "objectiveRef": "objective:explain-mode-specific-user-understanding",
+    "scopeRef": "scope:current-request-only",
+    "purposeRef": "purpose:adapt-report-presentation-and-evidence-package",
+    "consumerRefs": ["consumer:investigation-assistant", "consumer:requester"],
+    "impactRef": "impact:report-presentation-only",
+    "riskRef": "risk:unsupported-stable-trait-inference",
+    "environmentRef": "environment:collab-loop-architecture",
+    "claimCeiling": "declared_single_user",
+    "storageClass": "ephemeral",
+    "validFrom": "2026-08-25T09:00:00+09:00",
+    "expiresAt": "2026-08-31T09:00:00+09:00"
+  },
+  "evidenceItems": [
+    {
+      "evidenceRef": "evidence:user-request:detailed-explanation",
+      "evidenceClass": "declared_preference",
+      "sourceClass": "explicit_user",
+      "sourceRef": "source:current-request",
+      "consentRef": "consent:current-request-use",
+      "purposeRef": "purpose:adapt-report-presentation-and-evidence-package",
+      "observedAt": "2026-08-25T09:00:00+09:00",
+      "validUntil": "2026-08-31T09:00:00+09:00",
+      "correctionRef": "correction:current-conversation",
+      "deletionRef": "deletion:task-expiry",
+      "coverage": "supported"
+    }
+  ],
+  "attributes": [
+    {
+      "attributeId": "persona-attribute:structured-detailed-explanation",
+      "dimensionId": "interaction_and_presentation",
+      "valueRef": "preference:structured-detailed-explanation",
+      "evidenceRefs": ["evidence:user-request:detailed-explanation"],
+      "coverage": "supported",
+      "permittedUses": ["interaction_presentation"],
+      "prohibitedUses": [
+        "identity",
+        "permission",
+        "authority",
+        "safety_waiver",
+        "privacy_waiver",
+        "factual_truth",
+        "factual_evidence_strength",
+        "reviewer_competence",
+        "reviewer_independence",
+        "comprehension",
+        "approval",
+        "effect_permission",
+        "acceptance",
+        "settlement",
+        "protected_trait_inference"
+      ],
+      "expiresAt": "2026-08-31T09:00:00+09:00",
+      "invalidationTriggerIds": ["user_correction", "objective_change", "task_expiry"]
+    }
+  ],
+  "unknownDimensionIds": [
+    "goal_and_outcome",
+    "role_and_relationship",
+    "knowledge_and_experience",
+    "accessibility_functional_need",
+    "autonomy_and_control",
+    "evidence_and_trust",
+    "collaboration",
+    "validity_and_rights"
+  ],
+  "correction": {
+    "correctionRouteRef": "correction:current-conversation",
+    "withdrawalRouteRef": "withdrawal:current-conversation",
+    "deletionRouteRef": "deletion:task-expiry",
+    "userCorrectionPrecedence": true,
+    "appendOnlyCorrectionLineage": true
+  },
+  "nonEffects": {
+    "mayAnswerForHuman": false,
+    "mayInferIdentity": false,
+    "mayGrantPermission": false,
+    "mayEstablishExpertise": false,
+    "mayEstablishReviewerIndependence": false,
+    "mayAcceptOutput": false,
+    "mayChangeAuthority": false
+  },
+  "rubric": {
+    "catalogRef": "user-understanding-rubric-catalog/v1",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "purpose_and_consumer_binding",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:boundary"]
+      },
+      {
+        "criterionId": "provenance_and_evidence_class",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:user-request:detailed-explanation"]
+      },
+      {
+        "criterionId": "persona_user_agent_separation",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:non-effects"]
+      },
+      {
+        "criterionId": "consent_privacy_and_minimization",
+        "anchor": "supported",
+        "evidenceRefs": ["consent:current-request-use"]
+      },
+      {
+        "criterionId": "correction_withdrawal_expiry",
+        "anchor": "supported",
+        "evidenceRefs": ["correction:current-conversation"]
+      },
+      { "criterionId": "mode_profile_alignment", "anchor": "not_applicable", "evidenceRefs": [] },
+      {
+        "criterionId": "authority_truth_and_acceptance_neutrality",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:non-effects"]
+      },
+      {
+        "criterionId": "protected_trait_non_inference",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:unknowns-preserved"]
+      },
+      { "criterionId": "functional_accessibility", "anchor": "not_applicable", "evidenceRefs": [] },
+      {
+        "criterionId": "task_relevance",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:user-request:detailed-explanation"]
+      },
+      {
+        "criterionId": "recipient_minimum_disclosure",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:single-attribute"]
+      },
+      {
+        "criterionId": "correction_cost",
+        "anchor": "supported",
+        "evidenceRefs": ["correction:current-conversation"]
+      },
+      { "criterionId": "user_burden", "anchor": "unavailable", "evidenceRefs": [] }
+    ],
+    "disposition": "ready"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:8cab8cc412272156444f5daacfba01aa3684649da525df82416f933f2298f2d3"
+  }
+}

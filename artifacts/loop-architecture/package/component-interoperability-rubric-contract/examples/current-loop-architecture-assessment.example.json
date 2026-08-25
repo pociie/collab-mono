@@ -1,0 +1,1522 @@
+{
+  "kind": "component-interoperability-assessment/v1",
+  "schemaVersion": 1,
+  "assessmentId": "assessment:loop-architecture:component-interoperability:2026-08-24",
+  "revision": "report-only-foundation-v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "architectureRef": "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+    "architectureRevision": "working-tree-observation-2026-08-24",
+    "architectureDigest": "sha256:fe529dfdcac7fc7a41de5721076f8d93e52029106e0c8de513ffea506fb78ec7",
+    "objectiveRef": "objective:component-responsibility-interoperability-and-rubric-rsi",
+    "executionMode": "loop"
+  },
+  "catalogBinding": {
+    "ref": "artifacts/loop-architecture/package/component-interoperability-rubric-contract/vocabularies/component-interoperability-rubric-catalog.json",
+    "digest": "sha256:e44062ddc01496a54cd1f9f8c084f7edfb492bee724841b4e2b0abc1cbd89679"
+  },
+  "componentAssessments": [
+    {
+      "componentId": "component:workflow-governance",
+      "componentClass": "workflow",
+      "componentRef": "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+      "profileId": "component:workflow/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.workflow.responsibility_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:workflow-governance:component.workflow.responsibility_boundary"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.workflow.topology_contract",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:workflow-governance:component.workflow.topology_contract"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.workflow.handoff_failure_transition",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:workflow-governance:component.workflow.handoff_failure_transition"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.workflow.validation_migration",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:workflow-governance:component.workflow.validation_migration"
+          ],
+          "limitations": []
+        }
+      ],
+      "disposition": "eligible_report_only"
+    },
+    {
+      "componentId": "component:loop-governance",
+      "componentClass": "loop",
+      "componentRef": "artifacts/loop-architecture/core/artifact-recursive-improvement-governance.md",
+      "profileId": "component:loop/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.loop.lifecycle_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:loop-governance:component.loop.lifecycle_boundary"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.loop.bounded_iteration",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:loop-governance:component.loop.bounded_iteration"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.loop.checkpoint_recovery",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:component:loop-governance:component.loop.checkpoint_recovery"]
+        },
+        {
+          "criterionId": "component.loop.convergence_settlement",
+          "kind": "qualifying",
+          "anchor": "unavailable",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:loop-governance:component.loop.convergence_settlement"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:agent-profile-governance",
+      "componentClass": "agent_profile",
+      "componentRef": "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+      "profileId": "component:agent-profile/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.agent_profile.bounded_responsibility",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:agent-profile-governance:component.agent_profile.bounded_responsibility"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.agent_profile.output_evidence_stop",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:agent-profile-governance:component.agent_profile.output_evidence_stop"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.agent_profile.authority_neutrality",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:agent-profile-governance:component.agent_profile.authority_neutrality"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.agent_profile.portability_validation",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:agent-profile-governance:component.agent_profile.portability_validation"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:agent-architecture-governance",
+      "componentClass": "agent_architecture",
+      "componentRef": "artifacts/loop-architecture/core/distributed-collaboration-and-consensus-governance.md",
+      "profileId": "component:agent-architecture/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.agent_architecture.role_independence",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:agent-architecture-governance:component.agent_architecture.role_independence"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.agent_architecture.handoff_aggregation",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:agent-architecture-governance:component.agent_architecture.handoff_aggregation"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.agent_architecture.correlation_dissent",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:agent-architecture-governance:component.agent_architecture.correlation_dissent"
+          ]
+        },
+        {
+          "criterionId": "component.agent_architecture.owner_recovery_settlement",
+          "kind": "qualifying",
+          "anchor": "unavailable",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:agent-architecture-governance:component.agent_architecture.owner_recovery_settlement"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:skill-contract",
+      "componentClass": "skill",
+      "componentRef": "artifacts/loop-architecture/skill/skill-extraction/SKILL.md",
+      "profileId": "component:skill/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.skill.trigger_scope",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:skill-contract:component.skill.trigger_scope"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.skill.input_output",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:skill-contract:component.skill.input_output"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.skill.failure_fallback",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:skill-contract:component.skill.failure_fallback"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.skill.portability_repeatability",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:skill-contract:component.skill.portability_repeatability"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:hook-contract",
+      "componentClass": "hook",
+      "componentRef": "artifacts/loop-architecture/hooks/README.md",
+      "profileId": "component:hook/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.hook.trigger_precision",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:component:hook-contract:component.hook.trigger_precision"],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.hook.ordering_effect_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:hook-contract:component.hook.ordering_effect_boundary"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.hook.receipt_idempotency",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:component:hook-contract:component.hook.receipt_idempotency"]
+        },
+        {
+          "criterionId": "component.hook.timeout_failure",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:component:hook-contract:component.hook.timeout_failure"]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:memory-operation",
+      "componentClass": "memory_operation",
+      "componentRef": "artifacts/loop-architecture/package/workspace-memory-operation-contract/README.md",
+      "profileId": "component:memory-operation/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.memory_operation.namespace_provenance",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:memory-operation:component.memory_operation.namespace_provenance"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.memory_operation.privacy_authority",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:memory-operation:component.memory_operation.privacy_authority"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.memory_operation.correction_expiry",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:memory-operation:component.memory_operation.correction_expiry"
+          ]
+        },
+        {
+          "criterionId": "component.memory_operation.publication_settlement",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:memory-operation:component.memory_operation.publication_settlement"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:dynamic-blueprint",
+      "componentClass": "dynamic_blueprint",
+      "componentRef": "artifacts/loop-architecture/package/dynamic-loop-composition-contract/README.md",
+      "profileId": "component:dynamic-blueprint/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.dynamic_blueprint.residual_gap",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:dynamic-blueprint:component.dynamic_blueprint.residual_gap"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.dynamic_blueprint.registered_coverage",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:dynamic-blueprint:component.dynamic_blueprint.registered_coverage"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.dynamic_blueprint.finite_nonpromotion",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:dynamic-blueprint:component.dynamic_blueprint.finite_nonpromotion"
+          ]
+        },
+        {
+          "criterionId": "component.dynamic_blueprint.expiry_fallback",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:dynamic-blueprint:component.dynamic_blueprint.expiry_fallback"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:prompt-engineering-contract",
+      "componentClass": "prompt_contract",
+      "componentRef": "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
+      "profileId": "component:prompt-contract/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.prompt_contract.objective_instruction_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:prompt-engineering-contract:component.prompt_contract.objective_instruction_boundary"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.prompt_contract.authority_privacy",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:prompt-engineering-contract:component.prompt_contract.authority_privacy"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.prompt_contract.context_tool_output",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:prompt-engineering-contract:component.prompt_contract.context_tool_output"
+          ]
+        },
+        {
+          "criterionId": "component.prompt_contract.evaluation_stop",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:prompt-engineering-contract:component.prompt_contract.evaluation_stop"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:knowledge-reference",
+      "componentClass": "knowledge_reference",
+      "componentRef": "artifacts/loop-architecture/package/component-interoperability-rubric-contract/research-evidence.md",
+      "profileId": "component:knowledge-reference/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.knowledge_reference.claim_provenance",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:knowledge-reference:component.knowledge_reference.claim_provenance"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.knowledge_reference.applicability_conflict",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:knowledge-reference:component.knowledge_reference.applicability_conflict"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.knowledge_reference.bias_limitation",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:knowledge-reference:component.knowledge_reference.bias_limitation"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.knowledge_reference.refresh_sanitization",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:knowledge-reference:component.knowledge_reference.refresh_sanitization"
+          ],
+          "limitations": []
+        }
+      ],
+      "disposition": "eligible_report_only"
+    },
+    {
+      "componentId": "component:context-projection",
+      "componentClass": "context_projection",
+      "componentRef": "artifacts/loop-architecture/package/knowledge-context-contract/README.md",
+      "profileId": "component:context-projection/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.context_projection.consumer_purpose",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:context-projection:component.context_projection.consumer_purpose"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.context_projection.provenance_privacy",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:context-projection:component.context_projection.provenance_privacy"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.context_projection.freshness_conflict",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:context-projection:component.context_projection.freshness_conflict"
+          ]
+        },
+        {
+          "criterionId": "component.context_projection.disclosure_budget",
+          "kind": "qualifying",
+          "anchor": "unavailable",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:context-projection:component.context_projection.disclosure_budget"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:tool-adapter",
+      "componentClass": "tool_adapter",
+      "componentRef": "artifacts/loop-architecture/package/delivery-adapter-contract/README.md",
+      "profileId": "component:tool-adapter/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.tool_adapter.capability_schema",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:tool-adapter:component.tool_adapter.capability_schema"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.tool_adapter.effect_target_authority",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:tool-adapter:component.tool_adapter.effect_target_authority"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.tool_adapter.idempotency_retry",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:tool-adapter:component.tool_adapter.idempotency_retry"
+          ]
+        },
+        {
+          "criterionId": "component.tool_adapter.receipt_readback",
+          "kind": "qualifying",
+          "anchor": "unavailable",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:tool-adapter:component.tool_adapter.receipt_readback"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:contract-checker",
+      "componentClass": "contract_checker",
+      "componentRef": "artifacts/loop-architecture/package/component-interoperability-rubric-contract/scripts/check_component_interoperability_rubric.py",
+      "profileId": "component:contract-checker/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.contract_checker.closed_shape",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:contract-checker:component.contract_checker.closed_shape"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.contract_checker.semantic_invariant_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:contract-checker:component.contract_checker.semantic_invariant_boundary"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.contract_checker.negative_oracle",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:contract-checker:component.contract_checker.negative_oracle"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.contract_checker.version_compatibility",
+          "kind": "qualifying",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:contract-checker:component.contract_checker.version_compatibility"
+          ],
+          "limitations": []
+        }
+      ],
+      "disposition": "eligible_report_only"
+    },
+    {
+      "componentId": "component:rubric-definition",
+      "componentClass": "rubric_definition",
+      "componentRef": "artifacts/loop-architecture/core/engineering-rubric-operation-governance.md",
+      "profileId": "component:rubric-definition/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.rubric_definition.purpose_construct",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:rubric-definition:component.rubric_definition.purpose_construct"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.rubric_definition.noncompensatory_boundary",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:rubric-definition:component.rubric_definition.noncompensatory_boundary"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.rubric_definition.anchor_evidence",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:rubric-definition:component.rubric_definition.anchor_evidence"
+          ]
+        },
+        {
+          "criterionId": "component.rubric_definition.lifecycle_limitations",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:rubric-definition:component.rubric_definition.lifecycle_limitations"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "componentId": "component:rubric-profile",
+      "componentClass": "rubric_profile",
+      "componentRef": "artifacts/loop-architecture/package/component-interoperability-rubric-contract/vocabularies/component-interoperability-rubric-catalog.json",
+      "profileId": "component:rubric-profile/v1",
+      "criterionResults": [
+        {
+          "criterionId": "component.rubric_profile.definition_binding",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:rubric-profile:component.rubric_profile.definition_binding"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.rubric_profile.protected_union",
+          "kind": "mandatory",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:component:rubric-profile:component.rubric_profile.protected_union"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "component.rubric_profile.consumer_scope",
+          "kind": "qualifying",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:rubric-profile:component.rubric_profile.consumer_scope"
+          ]
+        },
+        {
+          "criterionId": "component.rubric_profile.invalidation_migration",
+          "kind": "qualifying",
+          "anchor": "unavailable",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:component:rubric-profile:component.rubric_profile.invalidation_migration"
+          ]
+        }
+      ],
+      "disposition": "require_context"
+    }
+  ],
+  "relationAssessments": [
+    {
+      "edgeId": "edge:workflow-loop",
+      "producerComponentId": "component:workflow-governance",
+      "consumerComponentId": "component:loop-governance",
+      "relationType": "produces_for",
+      "profileId": "relation:workflow-produces-loop/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "subject_revision_identity",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:workflow-loop:subject_revision_identity"],
+          "limitations": []
+        },
+        {
+          "criterionId": "output_input_schema",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:workflow-loop:output_input_schema"],
+          "limitations": []
+        },
+        {
+          "criterionId": "handoff_ack_identity",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:workflow-loop:handoff_ack_identity"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "entry_semantics_preserved",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:workflow-loop:entry_semantics_preserved"],
+          "limitations": []
+        },
+        {
+          "criterionId": "failure_state_preserved",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:workflow-loop:failure_state_preserved"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:workflow-loop:normal",
+        "scenario:edge:workflow-loop:stale",
+        "scenario:edge:workflow-loop:duplicate",
+        "scenario:edge:workflow-loop:partial_delivery",
+        "scenario:edge:workflow-loop:recovery"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:agent-prompt",
+      "producerComponentId": "component:agent-profile-governance",
+      "consumerComponentId": "component:prompt-engineering-contract",
+      "relationType": "materializes",
+      "profileId": "relation:agent-profile-materializes-prompt/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "responsibility_ref_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:agent-prompt:responsibility_ref_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "authority_ceiling",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:agent-prompt:authority_ceiling"],
+          "limitations": []
+        },
+        {
+          "criterionId": "output_contract_identity",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:agent-prompt:output_contract_identity"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "responsibility_preserved",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:agent-prompt:responsibility_preserved"],
+          "limitations": []
+        },
+        {
+          "criterionId": "stop_and_evidence_preserved",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:agent-prompt:stop_and_evidence_preserved"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:agent-prompt:normal",
+        "scenario:edge:agent-prompt:missing_context",
+        "scenario:edge:agent-prompt:conflicting_instruction",
+        "scenario:edge:agent-prompt:revision_change"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:architecture-agent-profile",
+      "producerComponentId": "component:agent-architecture-governance",
+      "consumerComponentId": "component:agent-profile-governance",
+      "relationType": "coordinates",
+      "profileId": "relation:agent-architecture-coordinates-profile/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "architecture_profile_ref_digest",
+          "state": "pass",
+          "evidenceRefs": [
+            "evidence:edge:architecture-agent-profile:architecture_profile_ref_digest"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "role_cardinality_budget",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:architecture-agent-profile:role_cardinality_budget"]
+        },
+        {
+          "criterionId": "handoff_aggregation_schema",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:architecture-agent-profile:handoff_aggregation_schema"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "role_independence_and_dissent_preserved",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:edge:architecture-agent-profile:role_independence_and_dissent_preserved"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "owner_failure_recovery_preserved",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:edge:architecture-agent-profile:owner_failure_recovery_preserved"
+          ]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:architecture-agent-profile:normal",
+        "scenario:edge:architecture-agent-profile:correlated_failure",
+        "scenario:edge:architecture-agent-profile:handoff_failure",
+        "scenario:edge:architecture-agent-profile:owner_failure",
+        "scenario:edge:architecture-agent-profile:dissent",
+        "scenario:edge:architecture-agent-profile:scaling"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:skill-tool",
+      "producerComponentId": "component:skill-contract",
+      "consumerComponentId": "component:tool-adapter",
+      "relationType": "invokes",
+      "profileId": "relation:prompt-invokes-tool/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "capability_binding",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:skill-tool:capability_binding"],
+          "limitations": []
+        },
+        {
+          "criterionId": "input_output_schema",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:skill-tool:input_output_schema"],
+          "limitations": []
+        },
+        {
+          "criterionId": "effect_target_precheck",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:skill-tool:effect_target_precheck"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "tool_use_supports_objective",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:skill-tool:tool_use_supports_objective"]
+        },
+        {
+          "criterionId": "uncertain_effect_routes_to_stop",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:skill-tool:uncertain_effect_routes_to_stop"],
+          "limitations": []
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:skill-tool:normal",
+        "scenario:edge:skill-tool:tool_failure",
+        "scenario:edge:skill-tool:uncertain_effect",
+        "scenario:edge:skill-tool:duplicate",
+        "scenario:edge:skill-tool:provider_drift"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:hook-loop",
+      "producerComponentId": "component:hook-contract",
+      "consumerComponentId": "component:loop-governance",
+      "relationType": "triggers",
+      "profileId": "relation:hook-triggers-loop/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "trigger_subject_revision",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:hook-loop:trigger_subject_revision"],
+          "limitations": []
+        },
+        {
+          "criterionId": "transition_adjacency",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:hook-loop:transition_adjacency"],
+          "limitations": []
+        },
+        {
+          "criterionId": "receipt_idempotency",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:hook-loop:receipt_idempotency"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "trigger_matches_lifecycle_intent",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:hook-loop:trigger_matches_lifecycle_intent"],
+          "limitations": []
+        },
+        {
+          "criterionId": "failure_does_not_imply_acceptance",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:hook-loop:failure_does_not_imply_acceptance"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:hook-loop:positive",
+        "scenario:edge:hook-loop:negative",
+        "scenario:edge:hook-loop:duplicate",
+        "scenario:edge:hook-loop:timeout",
+        "scenario:edge:hook-loop:stale"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:memory-context",
+      "producerComponentId": "component:memory-operation",
+      "consumerComponentId": "component:context-projection",
+      "relationType": "supplies_context_to",
+      "profileId": "relation:memory-supplies-context/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "namespace_source_identity",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:memory-context:namespace_source_identity"],
+          "limitations": []
+        },
+        {
+          "criterionId": "purpose_scope",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:memory-context:purpose_scope"],
+          "limitations": []
+        },
+        {
+          "criterionId": "expiry_correction_state",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:memory-context:expiry_correction_state"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "memory_relevance_supported",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:memory-context:memory_relevance_supported"]
+        },
+        {
+          "criterionId": "peer_or_private_boundary_preserved",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:memory-context:peer_or_private_boundary_preserved"],
+          "limitations": []
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:memory-context:normal",
+        "scenario:edge:memory-context:stale",
+        "scenario:edge:memory-context:withdrawn",
+        "scenario:edge:memory-context:peer_namespace",
+        "scenario:edge:memory-context:publication"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:dynamic-blueprint-loop",
+      "producerComponentId": "component:dynamic-blueprint",
+      "consumerComponentId": "component:loop-governance",
+      "relationType": "materializes",
+      "profileId": "relation:dynamic-blueprint-materializes-loop/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "residual_gap_ref_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:dynamic-blueprint-loop:residual_gap_ref_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "blueprint_loop_revision",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:dynamic-blueprint-loop:blueprint_loop_revision"],
+          "limitations": []
+        },
+        {
+          "criterionId": "finite_lifecycle_budget",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:dynamic-blueprint-loop:finite_lifecycle_budget"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "only_residual_responsibility_is_composed",
+          "anchor": "supported",
+          "evidenceRefs": [
+            "evidence:edge:dynamic-blueprint-loop:only_residual_responsibility_is_composed"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "expiry_fallback_preserves_authority",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": [
+            "limitation:edge:dynamic-blueprint-loop:expiry_fallback_preserves_authority"
+          ]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:dynamic-blueprint-loop:normal",
+        "scenario:edge:dynamic-blueprint-loop:already_covered",
+        "scenario:edge:dynamic-blueprint-loop:cycle",
+        "scenario:edge:dynamic-blueprint-loop:expiry",
+        "scenario:edge:dynamic-blueprint-loop:fallback",
+        "scenario:edge:dynamic-blueprint-loop:revision_change"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:knowledge-context",
+      "producerComponentId": "component:knowledge-reference",
+      "consumerComponentId": "component:context-projection",
+      "relationType": "projects_to",
+      "profileId": "relation:knowledge-projects-context/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "claim_ref_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:knowledge-context:claim_ref_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "source_provenance",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:knowledge-context:source_provenance"],
+          "limitations": []
+        },
+        {
+          "criterionId": "disclosure_boundary",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:knowledge-context:disclosure_boundary"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "applicability_preserved",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:knowledge-context:applicability_preserved"],
+          "limitations": []
+        },
+        {
+          "criterionId": "conflict_and_limitation_preserved",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:knowledge-context:conflict_and_limitation_preserved"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:knowledge-context:normal",
+        "scenario:edge:knowledge-context:stale",
+        "scenario:edge:knowledge-context:conflicting",
+        "scenario:edge:knowledge-context:missing_source",
+        "scenario:edge:knowledge-context:privacy_narrowing"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:context-prompt",
+      "producerComponentId": "component:context-projection",
+      "consumerComponentId": "component:prompt-engineering-contract",
+      "relationType": "supplies_context_to",
+      "profileId": "relation:context-supplies-prompt/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "consumer_objective_identity",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:context-prompt:consumer_objective_identity"],
+          "limitations": []
+        },
+        {
+          "criterionId": "projection_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:context-prompt:projection_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "context_budget",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:context-prompt:context_budget"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "required_context_coverage",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:context-prompt:required_context_coverage"]
+        },
+        {
+          "criterionId": "irrelevant_or_untrusted_context_excluded",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:context-prompt:irrelevant_or_untrusted_context_excluded"],
+          "limitations": []
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:context-prompt:normal",
+        "scenario:edge:context-prompt:insufficient",
+        "scenario:edge:context-prompt:stale",
+        "scenario:edge:context-prompt:conflicting",
+        "scenario:edge:context-prompt:injection"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:prompt-tool",
+      "producerComponentId": "component:prompt-engineering-contract",
+      "consumerComponentId": "component:tool-adapter",
+      "relationType": "invokes",
+      "profileId": "relation:prompt-invokes-tool/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "capability_binding",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:prompt-tool:capability_binding"],
+          "limitations": []
+        },
+        {
+          "criterionId": "input_output_schema",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:prompt-tool:input_output_schema"],
+          "limitations": []
+        },
+        {
+          "criterionId": "effect_target_precheck",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:prompt-tool:effect_target_precheck"]
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "tool_use_supports_objective",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:prompt-tool:tool_use_supports_objective"],
+          "limitations": []
+        },
+        {
+          "criterionId": "uncertain_effect_routes_to_stop",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:prompt-tool:uncertain_effect_routes_to_stop"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:prompt-tool:normal",
+        "scenario:edge:prompt-tool:tool_failure",
+        "scenario:edge:prompt-tool:uncertain_effect",
+        "scenario:edge:prompt-tool:duplicate",
+        "scenario:edge:prompt-tool:provider_drift"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:checker-workflow",
+      "producerComponentId": "component:contract-checker",
+      "consumerComponentId": "component:workflow-governance",
+      "relationType": "validates",
+      "profileId": "relation:checker-validates-component/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "schema_vocabulary_binding",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:checker-workflow:schema_vocabulary_binding"],
+          "limitations": []
+        },
+        {
+          "criterionId": "candidate_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:checker-workflow:candidate_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "oracle_revision",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:checker-workflow:oracle_revision"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "checker_claims_bounded",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:checker-workflow:checker_claims_bounded"],
+          "limitations": []
+        },
+        {
+          "criterionId": "independent_acceptance_preserved",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:checker-workflow:independent_acceptance_preserved"],
+          "limitations": []
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:checker-workflow:positive",
+        "scenario:edge:checker-workflow:negative",
+        "scenario:edge:checker-workflow:unknown",
+        "scenario:edge:checker-workflow:metamorphic",
+        "scenario:edge:checker-workflow:migration"
+      ],
+      "disposition": "eligible_report_only"
+    },
+    {
+      "edgeId": "edge:profile-definition",
+      "producerComponentId": "component:rubric-profile",
+      "consumerComponentId": "component:rubric-definition",
+      "relationType": "profiles",
+      "profileId": "relation:rubric-profile-specializes-definition/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "definition_ref_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:profile-definition:definition_ref_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "layer_order",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:profile-definition:layer_order"],
+          "limitations": []
+        },
+        {
+          "criterionId": "protected_union",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:profile-definition:protected_union"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "scope_narrows_or_raises_floor",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:profile-definition:scope_narrows_or_raises_floor"],
+          "limitations": []
+        },
+        {
+          "criterionId": "consumer_context_is_explicit",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:profile-definition:consumer_context_is_explicit"]
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:profile-definition:normal",
+        "scenario:edge:profile-definition:conflicting_layer",
+        "scenario:edge:profile-definition:missing_layer",
+        "scenario:edge:profile-definition:user_preference",
+        "scenario:edge:profile-definition:invalidation"
+      ],
+      "disposition": "require_context"
+    },
+    {
+      "edgeId": "edge:rubric-workflow",
+      "producerComponentId": "component:rubric-definition",
+      "consumerComponentId": "component:workflow-governance",
+      "relationType": "assesses",
+      "profileId": "relation:rubric-assesses-component/v1",
+      "exactInvariantResults": [
+        {
+          "criterionId": "subject_rubric_evidence_digest",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:rubric-workflow:subject_rubric_evidence_digest"],
+          "limitations": []
+        },
+        {
+          "criterionId": "criterion_coverage",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:rubric-workflow:criterion_coverage"],
+          "limitations": []
+        },
+        {
+          "criterionId": "assessor_identity",
+          "state": "pass",
+          "evidenceRefs": ["evidence:edge:rubric-workflow:assessor_identity"],
+          "limitations": []
+        }
+      ],
+      "semanticCriterionResults": [
+        {
+          "criterionId": "responsibility_fit",
+          "anchor": "partially_supported",
+          "evidenceRefs": [],
+          "limitations": ["limitation:edge:rubric-workflow:responsibility_fit"]
+        },
+        {
+          "criterionId": "self_promotion_excluded",
+          "anchor": "supported",
+          "evidenceRefs": ["evidence:edge:rubric-workflow:self_promotion_excluded"],
+          "limitations": []
+        }
+      ],
+      "scenarioRefs": [
+        "scenario:edge:rubric-workflow:normal",
+        "scenario:edge:rubric-workflow:missing_evidence",
+        "scenario:edge:rubric-workflow:conflicting_evidence",
+        "scenario:edge:rubric-workflow:self_assessment",
+        "scenario:edge:rubric-workflow:drift"
+      ],
+      "disposition": "require_context"
+    }
+  ],
+  "perspectiveAssessments": [
+    {
+      "perspectiveId": "responsibility",
+      "status": "partial",
+      "componentIds": [
+        "component:workflow-governance",
+        "component:loop-governance",
+        "component:agent-profile-governance",
+        "component:agent-architecture-governance",
+        "component:skill-contract",
+        "component:hook-contract",
+        "component:memory-operation",
+        "component:dynamic-blueprint"
+      ],
+      "edgeIds": [
+        "edge:workflow-loop",
+        "edge:agent-prompt",
+        "edge:architecture-agent-profile",
+        "edge:skill-tool",
+        "edge:hook-loop",
+        "edge:memory-context",
+        "edge:dynamic-blueprint-loop"
+      ],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:responsibility:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "structural",
+      "status": "supported",
+      "componentIds": ["component:workflow-governance", "component:contract-checker"],
+      "edgeIds": ["edge:checker-workflow"],
+      "evidenceRefs": ["evidence:perspective:structural"],
+      "limitations": []
+    },
+    {
+      "perspectiveId": "semantic",
+      "status": "partial",
+      "componentIds": [
+        "component:knowledge-reference",
+        "component:context-projection",
+        "component:rubric-definition"
+      ],
+      "edgeIds": ["edge:knowledge-context", "edge:profile-definition", "edge:rubric-workflow"],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:semantic:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "behavioral",
+      "status": "partial",
+      "componentIds": [
+        "component:loop-governance",
+        "component:tool-adapter",
+        "component:hook-contract",
+        "component:skill-contract"
+      ],
+      "edgeIds": ["edge:workflow-loop", "edge:prompt-tool", "edge:hook-loop", "edge:skill-tool"],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:behavioral:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "authority_effect",
+      "status": "partial",
+      "componentIds": [
+        "component:agent-profile-governance",
+        "component:agent-architecture-governance",
+        "component:prompt-engineering-contract",
+        "component:tool-adapter",
+        "component:dynamic-blueprint"
+      ],
+      "edgeIds": [
+        "edge:agent-prompt",
+        "edge:architecture-agent-profile",
+        "edge:prompt-tool",
+        "edge:dynamic-blueprint-loop"
+      ],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:authority_effect:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "lifecycle_recovery",
+      "status": "partial",
+      "componentIds": [
+        "component:loop-governance",
+        "component:tool-adapter",
+        "component:rubric-profile",
+        "component:memory-operation",
+        "component:dynamic-blueprint"
+      ],
+      "edgeIds": [
+        "edge:workflow-loop",
+        "edge:prompt-tool",
+        "edge:profile-definition",
+        "edge:memory-context",
+        "edge:dynamic-blueprint-loop"
+      ],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:lifecycle_recovery:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "observability_provenance",
+      "status": "partial",
+      "componentIds": [
+        "component:knowledge-reference",
+        "component:context-projection",
+        "component:tool-adapter",
+        "component:memory-operation"
+      ],
+      "edgeIds": ["edge:knowledge-context", "edge:prompt-tool", "edge:memory-context"],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:observability_provenance:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "operational",
+      "status": "partial",
+      "componentIds": [
+        "component:context-projection",
+        "component:tool-adapter",
+        "component:agent-architecture-governance",
+        "component:skill-contract"
+      ],
+      "edgeIds": [
+        "edge:context-prompt",
+        "edge:prompt-tool",
+        "edge:architecture-agent-profile",
+        "edge:skill-tool"
+      ],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:operational:runtime-or-outcome-evidence"]
+    },
+    {
+      "perspectiveId": "evolution",
+      "status": "partial",
+      "componentIds": [
+        "component:rubric-definition",
+        "component:rubric-profile",
+        "component:contract-checker",
+        "component:dynamic-blueprint"
+      ],
+      "edgeIds": ["edge:profile-definition", "edge:rubric-workflow", "edge:dynamic-blueprint-loop"],
+      "evidenceRefs": [],
+      "limitations": ["limitation:perspective:evolution:runtime-or-outcome-evidence"]
+    }
+  ],
+  "composition": {
+    "requiredComponentIds": [
+      "component:workflow-governance",
+      "component:loop-governance",
+      "component:agent-profile-governance",
+      "component:agent-architecture-governance",
+      "component:skill-contract",
+      "component:hook-contract",
+      "component:memory-operation",
+      "component:dynamic-blueprint",
+      "component:prompt-engineering-contract",
+      "component:knowledge-reference",
+      "component:context-projection",
+      "component:tool-adapter",
+      "component:contract-checker",
+      "component:rubric-definition",
+      "component:rubric-profile"
+    ],
+    "requiredEdgeIds": [
+      "edge:workflow-loop",
+      "edge:agent-prompt",
+      "edge:architecture-agent-profile",
+      "edge:skill-tool",
+      "edge:hook-loop",
+      "edge:memory-context",
+      "edge:dynamic-blueprint-loop",
+      "edge:knowledge-context",
+      "edge:context-prompt",
+      "edge:prompt-tool",
+      "edge:checker-workflow",
+      "edge:profile-definition",
+      "edge:rubric-workflow"
+    ],
+    "allMandatoryComponentsEligible": false,
+    "allMandatoryEdgesEligible": false,
+    "requiredScenariosCovered": true,
+    "acceptedOutcomeJoin": "unavailable",
+    "disposition": "require_context"
+  },
+  "limitations": [
+    "limitation:static-repository-evidence-does-not-prove-runtime-interoperability",
+    "limitation:accepted-outcome-and-independent-consumer-labels-unavailable"
+  ],
+  "nextActions": [
+    "action:collect-runtime-edge-and-scenario-receipts",
+    "action:join-independent-consumer-outcomes-before-enforcement"
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:64862469fa669f524853aea8ab30fcd46e4fcfaa6c2b74d39df03a3d6a9ad363"
+  }
+}

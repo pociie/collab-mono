@@ -4,7 +4,7 @@
 
 - Candidate: `project-knowledge-operation/non-runtime-candidate-v2`
 - Base commit: `3654f42ee903f703cd3b08aa76855ce5a88cd6c9`
-- Manifest: `artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256`
+- Manifest: `review-evidence/non-runtime-candidate-v2.sha256`
 - Manifest SHA-256: `5aef22d1f82d67756bc95bcdc5b2d364bbedc3e739f04da6e0aa981e4156c4dd`
 - Subject verification: three reviewers independently confirmed `74/74` entry hashes before review and confirmed that they modified no files.
 - Run: `run_b3910c24007e`

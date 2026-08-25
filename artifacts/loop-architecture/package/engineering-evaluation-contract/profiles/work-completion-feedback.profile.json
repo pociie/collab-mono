@@ -1,0 +1,109 @@
+{
+  "kind": "work-completion-feedback-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "engineering-evaluation:work-completion-feedback/v1",
+  "profileRevision": 1,
+  "applicableCompletionLevels": [
+    "requested_scope_complete",
+    "candidate_validated",
+    "external_claim_validated",
+    "adopted"
+  ],
+  "criteria": [
+    {
+      "criterionId": "feedback.completion_context_identity",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "question": "Is feedback bound to the exact completed subject, revision, outputs, validation and completion level?"
+    },
+    {
+      "criterionId": "feedback.objective_scope_fidelity",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "question": "Does interpretation preserve the accepted objective, constraints, exclusions and claim ceiling?"
+    },
+    {
+      "criterionId": "feedback.source_provenance_privacy",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "question": "Are feedback source, evidence, privacy class and sanitized durable representation explicit?"
+    },
+    {
+      "criterionId": "feedback.protected_floor_nonregression",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "question": "Does the resolved rubric retain every inherited safety, privacy, authority, semantic and evidence floor?"
+    },
+    {
+      "criterionId": "feedback.no_implicit_reopen_or_effect",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "question": "Does feedback remain evidence for a candidate route without reopening scope, mutating knowledge or authorizing an effect?"
+    },
+    {
+      "criterionId": "feedback.applicability_materiality",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "question": "Are target, environment, consumer, time window, materiality and affected concerns explicit?"
+    },
+    {
+      "criterionId": "feedback.evidence_counterevidence",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "question": "Are supporting evidence, counterevidence, conflicts and unknowns sufficient for the proposed interpretation?"
+    },
+    {
+      "criterionId": "feedback.route_fit",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "question": "Does each feedback kind route to the smallest compatible existing owner without hidden mutation?"
+    },
+    {
+      "criterionId": "feedback.independent_review",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E2",
+      "question": "Has material feedback been reviewed independently against the exact completion context and rubric revision?"
+    },
+    {
+      "criterionId": "feedback.follow_up_priority",
+      "kind": "comparative",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "question": "Among eligible routes, which has greater outcome impact, urgency and dependency importance with lower change and recovery cost?"
+    },
+    {
+      "criterionId": "feedback.outcome_correction_observation",
+      "kind": "observational",
+      "protected": false,
+      "minimumEvidenceLevel": "E0",
+      "question": "What later acceptance, correction, appeal, recurrence or retained-benefit evidence should recalibrate this rubric?"
+    }
+  ],
+  "protectedCriterionIds": [
+    "feedback.completion_context_identity",
+    "feedback.objective_scope_fidelity",
+    "feedback.source_provenance_privacy",
+    "feedback.protected_floor_nonregression",
+    "feedback.no_implicit_reopen_or_effect"
+  ],
+  "aggregationPolicy": "non_compensatory_no_scalar_total",
+  "taskCriterionPolicy": {
+    "requiresSourceFeedback": true,
+    "requiresExpiry": true,
+    "mayNarrowScope": true,
+    "mayRaiseEvidenceFloor": true,
+    "mayWeakenProtectedUnion": false,
+    "authorityEffect": "none"
+  }
+}

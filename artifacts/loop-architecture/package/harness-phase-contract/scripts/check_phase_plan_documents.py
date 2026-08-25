@@ -61,6 +61,10 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
 
     phases: dict[str, tuple[Path, dict[str, str]]] = {}
     selected_ids: list[str] = []
+    repository_root = next(
+        (candidate for candidate in (plan_dir, *plan_dir.parents) if (candidate / "AGENTS.md").is_file()),
+        plan_dir,
+    )
     for path in phase_files:
         text = path.read_text(encoding="utf-8")
         values = metadata(text)
@@ -83,6 +87,18 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
             add("unknown_phase_status", f"{path.name}: unknown Plan status {status!r}")
         elif status in SELECTED_STATUSES:
             selected_ids.append(phase_id)
+
+        contract_version = values.get("Phase contract version", "1")
+        if contract_version not in {"1", "2"}:
+            add("unknown_phase_contract_version", f"{path.name}: unsupported Phase contract version {contract_version!r}")
+        if contract_version == "2":
+            manifest_ref = values.get("Realization manifest ref", "")
+            if not manifest_ref:
+                add("missing_realization_manifest_ref", f"{path.name}: v2 phase requires Realization manifest ref")
+            elif manifest_ref.startswith("/") or ".." in Path(manifest_ref).parts:
+                add("nonportable_realization_manifest_ref", f"{path.name}: realization manifest ref must be repository-relative")
+            elif not (repository_root / manifest_ref).is_file():
+                add("missing_realization_manifest", f"{path.name}: missing realization manifest {manifest_ref}")
 
         if ".collab/memory" not in values.get("Canonical state ref", ""):
             add("noncanonical_state_ref", f"{path.name}: Canonical state ref must use .collab/memory")
@@ -167,6 +183,9 @@ def validate_plan(plan_dir: Path) -> dict[str, Any]:
         "roadmap": str(roadmap) if roadmap else None,
         "roadmapStatus": roadmap_status,
         "phaseCount": len(phases),
+        "phaseContractVersions": sorted(
+            {values.get("Phase contract version", "1") for _, values in phases.values()}
+        ),
         "selectedPhaseIds": selected_ids,
         "findings": findings,
         "acceptedAsEvidence": not findings,

@@ -2043,3 +2043,68 @@ test('legacy non-opt-in remains backward-compatible and unverified', () => {
   assert.equal(report.structurallyValid, true);
   assert.equal(report.operationallyVerified, false);
 });
+
+test('optional Phase 40 context adoption binding is backward compatible and ordered', () => {
+  const packet = basePacket('communication');
+  packet.contextAdoption = {
+    candidateRef: 'knowledge-context-adoption:phase-40-revision-2',
+    candidateDigest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+    projectionRef: 'knowledge-projection:phase-40-context-writer',
+    projectionDigest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222',
+    executionContextRef: 'execution-context:phase-40-context-writer-full',
+    executionContextDigest:
+      'sha256:3333333333333333333333333333333333333333333333333333333333333333',
+    deltaContextRef: 'execution-context-delta:phase-40-context-writer',
+    deltaContextDigest: 'sha256:4444444444444444444444444444444444444444444444444444444444444444',
+    profileRef: 'context-profile:phase-40-context-contract-writer',
+    selectionReceiptRef: 'receipt:phase-40:selection:full-1',
+    deliveryReceiptRef: 'receipt:phase-40:delivery:full-1',
+    materializationReceiptRef: 'receipt:phase-40:materialization:full-1',
+    applicationReceiptRef: 'receipt:phase-40:application:full-1',
+    reassessmentReceiptRef: 'receipt:phase-40:reassessment:full-1',
+    instructionLayerOrder: [
+      'platform_framework_authority',
+      'repository_routing_and_safety',
+      'canonical_owner_rules',
+      'task_objective',
+      'role_stage_projection',
+      'tool_output_evaluation',
+      'runtime_narrowing',
+    ],
+    untrustedDataDefault: true,
+    laterLayersMayWidenAuthority: false,
+    currentTruthCached: false,
+    runtimeAdoptionClaimed: false,
+    authorityEffect: 'none',
+  };
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.structurallyValid, true, JSON.stringify(report));
+  assert.ok(!report.findings.some(item => item.id === 'context_adoption_layer_order_invalid'));
+
+  [
+    packet.contextAdoption.instructionLayerOrder[4],
+    packet.contextAdoption.instructionLayerOrder[5],
+  ] = [
+    packet.contextAdoption.instructionLayerOrder[5],
+    packet.contextAdoption.instructionLayerOrder[4],
+  ];
+  const reordered = checkAdmission(digest(packet));
+  assert.ok(reordered.findings.some(item => item.id === 'context_adoption_layer_order_invalid'));
+
+  packet.contextAdoption.instructionLayerOrder = [
+    'platform_framework_authority',
+    'repository_routing_and_safety',
+    'canonical_owner_rules',
+    'task_objective',
+    'role_stage_projection',
+    'tool_output_evaluation',
+    'runtime_narrowing',
+  ];
+  packet.contextAdoption.applicationReceiptRef = packet.contextAdoption.materializationReceiptRef;
+  const duplicateReceipt = checkAdmission(digest(packet));
+  assert.ok(
+    duplicateReceipt.findings.some(
+      item => item.id === 'context_adoption_receipt_identity_duplicate',
+    ),
+  );
+});

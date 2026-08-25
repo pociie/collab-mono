@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge-graph-projection/v1",
+  "id": "graph:progressive-knowledge-shadow",
+  "revision": 1,
+  "sourceCatalog": {
+    "ref": "catalog:artifact-knowledge-snapshot",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "sourceIds": ["source:progressive-knowledge-page"]
+  },
+  "textUnits": [
+    {
+      "id": "textunit:progressive-knowledge-claim",
+      "sourceRef": "source:progressive-knowledge-page",
+      "sourceDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "contentRef": "knowledge:operation:progressive-knowledge-acquisition-modeling#claim:pka:gap-first-class",
+      "contentDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "claimRefs": ["claim:pka:gap-first-class"],
+      "accessClass": "public",
+      "lifecycle": "active"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node:progressive-knowledge",
+      "nodeType": "knowledge",
+      "canonicalRef": "knowledge:operation:progressive-knowledge-acquisition-modeling",
+      "labelRef": "label:progressive-knowledge-acquisition",
+      "origin": "explicit_authored",
+      "sourceRefs": ["source:progressive-knowledge-page"],
+      "textUnitRefs": ["textunit:progressive-knowledge-claim"],
+      "contextFacetRefs": [],
+      "confidence": "high",
+      "lifecycle": "active"
+    },
+    {
+      "id": "node:knowledge-gap",
+      "nodeType": "concept",
+      "canonicalRef": "concept:knowledge-gap",
+      "labelRef": "label:knowledge-gap",
+      "origin": "explicit_authored",
+      "sourceRefs": ["source:progressive-knowledge-page"],
+      "textUnitRefs": ["textunit:progressive-knowledge-claim"],
+      "contextFacetRefs": [],
+      "confidence": "high",
+      "lifecycle": "active"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:progressive-knowledge-supports-gap",
+      "type": "supports",
+      "sourceNodeRef": "node:progressive-knowledge",
+      "targetNodeRef": "node:knowledge-gap",
+      "origin": "explicit_authored",
+      "sourceRefs": ["source:progressive-knowledge-page"],
+      "textUnitRefs": ["textunit:progressive-knowledge-claim"],
+      "claimRefs": ["claim:pka:gap-first-class"],
+      "confidence": "high",
+      "lifecycle": "active"
+    }
+  ],
+  "derivedViews": [
+    {
+      "id": "view:progressive-knowledge-community",
+      "kind": "community",
+      "inputRefs": [
+        "node:progressive-knowledge",
+        "node:knowledge-gap",
+        "edge:progressive-knowledge-supports-gap"
+      ],
+      "memberNodeRefs": ["node:progressive-knowledge", "node:knowledge-gap"],
+      "methodRef": "method:deterministic-connected-component",
+      "methodRevision": "v1",
+      "outputRef": "artifact:graph-shadow/community-progressive-knowledge",
+      "outputDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "lossy": false,
+      "limitations": ["The generated community is not a domain or ownership boundary."],
+      "lifecycle": "candidate",
+      "authorityEffect": "none"
+    }
+  ],
+  "queryProfiles": [
+    {
+      "id": "query:exact-knowledge-id",
+      "intent": "exact_lookup",
+      "strategy": "catalog_lexical",
+      "fallback": "catalog_lexical",
+      "requiredEvidence": ["current source catalog binding"],
+      "abstainConditions": ["source missing or stale"]
+    },
+    {
+      "id": "query:bounded-knowledge-relation",
+      "intent": "bounded_multihop",
+      "strategy": "graph_local",
+      "fallback": "hybrid",
+      "requiredEvidence": ["evidence-backed active edges"],
+      "abstainConditions": ["unsupported edge or unresolved source freshness"]
+    },
+    {
+      "id": "query:knowledge-corpus-theme",
+      "intent": "corpus_global",
+      "strategy": "graph_global",
+      "fallback": "hybrid",
+      "requiredEvidence": ["derived view lineage and source-backed members"],
+      "abstainConditions": ["lossy summary hides material conflict"]
+    }
+  ],
+  "sync": {
+    "sourceFreshness": "current",
+    "projectionState": "current",
+    "changedSourceRefs": [],
+    "tombstonedTextUnitRefs": [],
+    "tombstonedNodeRefs": [],
+    "tombstonedEdgeRefs": [],
+    "affectedRefs": [],
+    "rebuildReasonCodes": []
+  },
+  "authorityEffect": "none"
+}

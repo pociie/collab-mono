@@ -1,0 +1,484 @@
+{
+  "kind": "artifact-rsi-profile-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "responsibilityCatalogRef": "artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/component-responsibility-catalog.json",
+  "responsibilityCatalogDigest": "sha256:e81e51967f7280cc2248c43f613ec84c0a528e64e7b385a337529ad7926dcc93",
+  "profiles": [
+    {
+      "profileId": "artifact-rsi:workflow/v1",
+      "componentClass": "workflow",
+      "stableUnit": "stage graph, typed handoffs, branching, fan-in, validation and failure transitions",
+      "recursionInput": [
+        "accepted_stage_outputs",
+        "handoff_failures",
+        "fan_in_loss",
+        "topology_change"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_stage_subgraphs",
+        "different_change_reasons",
+        "disjoint_consumers"
+      ],
+      "mergeSignals": [
+        "duplicate_stage_graph",
+        "repeated_lossless_composition",
+        "compatible_failure_semantics"
+      ],
+      "mandatoryCriteria": [
+        "topology_identity",
+        "handoff_contract",
+        "consumer_closure",
+        "failure_transition",
+        "migration_rollback"
+      ],
+      "qualifyingEvidence": [
+        "accepted_graph_replays",
+        "branch_and_fan_in_cases",
+        "failure_and_recovery_case"
+      ],
+      "metrics": [
+        "handoff_completion",
+        "fan_in_loss",
+        "stage_rework",
+        "topology_change_amplification"
+      ],
+      "mustNotOptimize": [
+        "stage_count",
+        "parallelism_without_independence",
+        "completion_without_acceptance"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:loop/v1",
+      "componentClass": "loop",
+      "stableUnit": "entry, continuation, exit, bounded iteration, checkpoint, recovery, convergence and acceptance ordering",
+      "recursionInput": [
+        "accepted_iteration_outcome",
+        "retry_exhaustion",
+        "checkpoint_recovery",
+        "settlement_failure"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_convergence_conditions",
+        "different_lifecycle_owners",
+        "separable_retry_domains"
+      ],
+      "mergeSignals": [
+        "same_entry_exit_contract",
+        "duplicate_convergence_logic",
+        "always_coupled_iterations"
+      ],
+      "mandatoryCriteria": [
+        "entry_exit_identity",
+        "bounded_retry",
+        "checkpoint_recovery",
+        "convergence",
+        "settlement"
+      ],
+      "qualifyingEvidence": [
+        "terminal_and_nonterminal_replay",
+        "retry_stop_case",
+        "recovery_and_settlement_case"
+      ],
+      "metrics": [
+        "convergence_rate",
+        "retry_count",
+        "time_to_recovery",
+        "unsettled_resource_count"
+      ],
+      "mustNotOptimize": ["iteration_count", "worker_count", "completion_without_convergence"]
+    },
+    {
+      "profileId": "artifact-rsi:agent-profile/v1",
+      "componentClass": "agent_profile",
+      "stableUnit": "bounded purpose, responsibility, output, evidence, skill, stop and reporting contract",
+      "recursionInput": [
+        "accepted_output",
+        "responsibility_collision",
+        "stop_condition_miss",
+        "validation_rejection"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "multiple_independent_outputs",
+        "conflicting_authority_boundaries",
+        "different_validator_needs"
+      ],
+      "mergeSignals": [
+        "same_responsibility_and_output",
+        "duplicate_stop_contract",
+        "interchangeable_consumers"
+      ],
+      "mandatoryCriteria": [
+        "responsibility_identity",
+        "output_contract",
+        "authority_neutrality",
+        "stop_reporting",
+        "independent_validation"
+      ],
+      "qualifyingEvidence": [
+        "representative_assignments",
+        "negative_and_escalation_case",
+        "distinct_executor_context"
+      ],
+      "metrics": [
+        "accepted_output_ratio",
+        "responsibility_collision",
+        "validation_rework",
+        "context_portability"
+      ],
+      "mustNotOptimize": ["agent_count", "activity_count", "persona_similarity", "self_promotion"]
+    },
+    {
+      "profileId": "artifact-rsi:agent-architecture/v1",
+      "componentClass": "agent_architecture",
+      "stableUnit": "responsibility independence, handoff, aggregation, correlation, authority and settlement model",
+      "recursionInput": [
+        "pattern_execution_outcome",
+        "coordinator_bottleneck",
+        "aggregation_loss",
+        "correlated_failure"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_subtrees",
+        "separate_authority_domains",
+        "local_synthesis_boundary"
+      ],
+      "mergeSignals": [
+        "duplicate_coordination_graph",
+        "same_aggregation_owner",
+        "no_independence_gain"
+      ],
+      "mandatoryCriteria": [
+        "responsibility_separation",
+        "independence_evidence",
+        "handoff_aggregation",
+        "correlation_control",
+        "settlement"
+      ],
+      "qualifyingEvidence": [
+        "same_workload_shadow",
+        "dissent_and_failure_case",
+        "owner_transfer_or_recovery"
+      ],
+      "metrics": [
+        "coordinator_throughput",
+        "aggregation_loss",
+        "handoff_wait",
+        "subtree_compression",
+        "recovery_time"
+      ],
+      "mustNotOptimize": [
+        "agent_count",
+        "message_count",
+        "consensus_without_dissent",
+        "parallelism_without_settlement"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:skill/v1",
+      "componentClass": "skill",
+      "stableUnit": "bounded repeatable procedure with explicit input, output, failure and optional deterministic helper",
+      "recursionInput": ["procedure_outcome", "step_failure", "tool_drift", "portability_failure"],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_procedures",
+        "different_trigger_conditions",
+        "different_tool_effect_boundaries"
+      ],
+      "mergeSignals": ["duplicate_steps", "same_trigger_and_output", "shared_failure_recovery"],
+      "mandatoryCriteria": [
+        "trigger_scope",
+        "input_output",
+        "procedure_repeatability",
+        "failure_handling",
+        "portability"
+      ],
+      "qualifyingEvidence": [
+        "repeat_execution",
+        "failure_fixture",
+        "provider_or_context_variation"
+      ],
+      "metrics": ["procedure_success", "step_rework", "context_cost", "tool_fallback_rate"],
+      "mustNotOptimize": [
+        "instruction_length",
+        "invocation_count",
+        "provider_specific_shortcut",
+        "role_authority"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:hook/v1",
+      "componentClass": "hook",
+      "stableUnit": "lifecycle trigger, matcher, ordering, receipt, timeout, failure and side-effect policy",
+      "recursionInput": ["hook_receipt", "false_trigger", "missed_trigger", "timeout_or_failure"],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "multiple_lifecycle_boundaries",
+        "different_failure_policies",
+        "mixed_side_effect_modes"
+      ],
+      "mergeSignals": [
+        "same_boundary_and_matcher",
+        "compatible_ordering",
+        "identical_receipt_contract"
+      ],
+      "mandatoryCriteria": [
+        "trigger_precision",
+        "ordering",
+        "receipt_idempotency",
+        "timeout_failure",
+        "side_effect_boundary"
+      ],
+      "qualifyingEvidence": [
+        "positive_negative_trigger_cases",
+        "timeout_case",
+        "duplicate_delivery_case"
+      ],
+      "metrics": [
+        "false_trigger",
+        "missed_trigger",
+        "timeout",
+        "duplicate_receipt",
+        "successor_fence"
+      ],
+      "mustNotOptimize": [
+        "hook_count",
+        "blocking_rate",
+        "implicit_rollback",
+        "acceptance_inference"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:contract-checker/v1",
+      "componentClass": "contract_checker",
+      "stableUnit": "closed vocabulary, schema, invariant, decision order and deterministic evidence validation",
+      "recursionInput": [
+        "checker_result",
+        "false_positive",
+        "false_negative",
+        "schema_or_vocabulary_change"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "unrelated_record_kinds",
+        "different_authority_owners",
+        "independent_version_lifecycles"
+      ],
+      "mergeSignals": [
+        "same_record_semantics",
+        "duplicate_vocabularies",
+        "identical_invariant_order"
+      ],
+      "mandatoryCriteria": [
+        "closed_shape",
+        "semantic_invariant",
+        "noncompensatory_order",
+        "negative_fixture",
+        "compatibility"
+      ],
+      "qualifyingEvidence": [
+        "positive_negative_adversarial_cases",
+        "metamorphic_replay",
+        "independent_oracle"
+      ],
+      "metrics": [
+        "false_positive",
+        "false_negative",
+        "unknown_context",
+        "deterministic_replay",
+        "migration_breakage"
+      ],
+      "mustNotOptimize": [
+        "passing_fixture_count",
+        "schema_size",
+        "self_validation",
+        "weakened_gate"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:knowledge-reference/v1",
+      "componentClass": "knowledge_reference",
+      "stableUnit": "portable claim, provenance, applicability, conflict, limitation, bias and refresh rule",
+      "recursionInput": [
+        "consumer_feedback",
+        "source_change",
+        "conflict",
+        "retrieval_or_projection_loss"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "different_claim_owners",
+        "different_refresh_cadence",
+        "divergent_domain_or_context_facets"
+      ],
+      "mergeSignals": ["duplicate_claim_identity", "compatible_provenance", "conflicts_preserved"],
+      "mandatoryCriteria": [
+        "claim_identity",
+        "provenance",
+        "applicability",
+        "conflict_and_bias",
+        "refresh_and_sanitization"
+      ],
+      "qualifyingEvidence": [
+        "source_family_coverage",
+        "counterevidence_review",
+        "projection_and_consumer_check"
+      ],
+      "metrics": [
+        "claim_coverage",
+        "stale_claim",
+        "conflict_preservation",
+        "retrieval_exposure",
+        "citation_faithfulness"
+      ],
+      "mustNotOptimize": ["document_count", "citation_count", "popularity", "bias_free_claim"]
+    },
+    {
+      "profileId": "artifact-rsi:dynamic-blueprint/v1",
+      "componentClass": "dynamic_blueprint",
+      "stableUnit": "finite residual-gap composition reusing registered responsibility and lifecycle semantics",
+      "recursionInput": [
+        "materialization_outcome",
+        "residual_gap_change",
+        "registered_coverage_change",
+        "expiry"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_residual_gaps",
+        "different_lifecycle_bounds",
+        "different_consumers"
+      ],
+      "mergeSignals": ["same_residual_gap", "same_registered_composition", "compatible_expiry"],
+      "mandatoryCriteria": [
+        "residual_gap",
+        "registered_coverage",
+        "finite_lifecycle",
+        "authority_neutrality",
+        "non_promotion"
+      ],
+      "qualifyingEvidence": [
+        "materialization_validation",
+        "expiry_or_stop_case",
+        "fallback_to_registered_components"
+      ],
+      "metrics": ["gap_coverage", "materialization_failure", "expiry_compliance", "promotion_leak"],
+      "mustNotOptimize": [
+        "blueprint_count",
+        "permanent_task_topology",
+        "self_promotion",
+        "authority_widening"
+      ]
+    }
+  ],
+  "crossClassRubric": {
+    "mandatory": [
+      "exact_identity",
+      "owner",
+      "consumer_dependency_closure",
+      "privacy_security_license",
+      "validation_recovery",
+      "migration_rollback",
+      "role_separation"
+    ],
+    "qualifying": [
+      "representative_context",
+      "failure_path",
+      "accepted_outcome_join",
+      "version_and_retirement"
+    ],
+    "comparative": [
+      "reuse_coverage",
+      "change_amplification",
+      "maintenance_cost",
+      "discovery_latency",
+      "context_size",
+      "operator_load"
+    ],
+    "observational": [
+      "proposal_count",
+      "acceptance_count",
+      "lineage_depth",
+      "co_change",
+      "reference_count"
+    ]
+  }
+}

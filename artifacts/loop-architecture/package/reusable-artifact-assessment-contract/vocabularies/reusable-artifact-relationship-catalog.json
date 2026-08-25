@@ -1,0 +1,49 @@
+{
+  "kind": "reusable-artifact-relationship-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "relationships": [
+    {
+      "id": "binds_capability",
+      "meaning": "binds a separately admitted capability without granting its effects"
+    },
+    {
+      "id": "consumes",
+      "meaning": "uses the target's public responsibility as an input"
+    },
+    {
+      "id": "defines",
+      "meaning": "is the source owner of the target vocabulary, interface, or responsibility"
+    },
+    {
+      "id": "depends_on",
+      "meaning": "requires the target contract or responsibility to remain compatible"
+    },
+    {
+      "id": "generates",
+      "meaning": "deterministically produces the target projection"
+    },
+    {
+      "id": "migrates_from",
+      "meaning": "provides an explicit migration path from the target revision"
+    },
+    {
+      "id": "observed_in",
+      "meaning": "has sanitized immutable observation evidence in the target"
+    },
+    {
+      "id": "supersedes",
+      "meaning": "is a report-only or accepted successor candidate for the target"
+    },
+    {
+      "id": "validates",
+      "meaning": "checks deterministic shape or invariant evidence for the target"
+    }
+  ],
+  "rules": [
+    "source and target ids resolve within the same inventory unless targetKind is external_ref",
+    "revision-sensitive relationships carry a target digest or version",
+    "relationships are evidence and have no authority or lifecycle effect"
+  ]
+}

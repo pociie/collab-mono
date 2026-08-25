@@ -1,0 +1,7 @@
+interface:
+  display_name: Mode-Aware Prompt Assistance
+  short_description: Compile a selected-mode prompt reasoning envelope.
+  default_prompt: Use $mode-aware-prompt-assistance-loop-operation after exact six-mode routing to bind mode-specific observable reasoning obligations, purpose-bound context, protected and expiring rubrics, and a report-only prompt-materialization handoff without execution authority.
+
+policy:
+  allow_implicit_invocation: true

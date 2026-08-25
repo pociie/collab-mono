@@ -264,12 +264,50 @@
       ]
     },
     {
+      "id": "mode_user_support_projection",
+      "definition": "Expiring, consumer-minimized and report-only support decisions derived from eight current-task context facets, admitted persona evidence, current engineering evidence and one caller-selected six-mode profile",
+      "excludedMeanings": [
+        "durable_user_profile",
+        "mode_selection",
+        "runtime_instruction",
+        "authority",
+        "acceptance"
+      ]
+    },
+    {
       "id": "self_pilot_session_facilitation",
       "definition": "Neutral presentation and capture of an authorized protocol's actual single-user responses without answering, consenting, accepting or making population claims for the participant",
       "excludedMeanings": [
         "synthetic_persona_simulation",
         "representative_cohort",
         "independent_review"
+      ]
+    },
+    {
+      "id": "workflow_bottleneck_diagnostic",
+      "definition": "Report-only, workload- and topology-bound assessment of telemetry quality, persistence, likely cause, affected semantic closure, and transitionability",
+      "excludedMeanings": [
+        "single_metric_spike",
+        "causal_proof_from_correlation",
+        "transition_authority"
+      ]
+    },
+    {
+      "id": "task_redistribution_protocol",
+      "definition": "Bounded allocation mechanism over a consistently snapshotted and exactly classified in-flight task set using Contract Net, auction-consensus, or work stealing",
+      "excludedMeanings": [
+        "owner_transfer_without_fencing",
+        "output_acceptance",
+        "replicated_state_consensus"
+      ]
+    },
+    {
+      "id": "adaptive_architecture_transition",
+      "definition": "Guarded change to an active workflow kernel, delivery adapter, execution strategy, or allocation protocol that preserves objective, acceptance, effect, ownership, rollback, and settlement boundaries",
+      "excludedMeanings": [
+        "six_mode_transition",
+        "pre_activation_fallback",
+        "metric_triggered_automatic_activation"
       ]
     }
   ],
