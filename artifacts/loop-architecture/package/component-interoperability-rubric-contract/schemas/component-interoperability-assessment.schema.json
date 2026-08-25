@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component-interoperability-assessment.schema.json",
+  "title": "Component Interoperability Assessment v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "assessmentId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "subject",
+    "catalogBinding",
+    "componentAssessments",
+    "relationAssessments",
+    "perspectiveAssessments",
+    "composition",
+    "limitations",
+    "nextActions",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "component-interoperability-assessment/v1" },
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "subject": { "$ref": "#/$defs/subject" },
+    "catalogBinding": { "$ref": "#/$defs/binding" },
+    "componentAssessments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/componentAssessment" }
+    },
+    "relationAssessments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/relationAssessment" }
+    },
+    "perspectiveAssessments": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/perspectiveAssessment" }
+    },
+    "composition": { "$ref": "#/$defs/composition" },
+    "limitations": { "$ref": "#/$defs/nonEmptyRefs" },
+    "nextActions": { "$ref": "#/$defs/nonEmptyRefs" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9.][A-Za-z0-9._:/#@+~-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "anchor": {
+      "enum": [
+        "not_applicable",
+        "unavailable",
+        "conflicting",
+        "fails_mandatory",
+        "partially_supported",
+        "supported",
+        "independently_verified"
+      ]
+    },
+    "criterionKind": { "enum": ["mandatory", "qualifying", "comparative", "observational"] },
+    "disposition": { "enum": ["eligible_report_only", "require_context", "blocked"] },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architectureRef",
+        "architectureRevision",
+        "architectureDigest",
+        "objectiveRef",
+        "executionMode"
+      ],
+      "properties": {
+        "architectureRef": { "$ref": "#/$defs/ref" },
+        "architectureRevision": { "$ref": "#/$defs/id" },
+        "architectureDigest": { "$ref": "#/$defs/digest" },
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "executionMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "criterionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "kind", "anchor", "evidenceRefs", "limitations"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/criterionKind" },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "componentAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "componentClass",
+        "componentRef",
+        "profileId",
+        "criterionResults",
+        "disposition"
+      ],
+      "properties": {
+        "componentId": { "$ref": "#/$defs/id" },
+        "componentClass": { "$ref": "#/$defs/id" },
+        "componentRef": { "$ref": "#/$defs/ref" },
+        "profileId": { "$ref": "#/$defs/id" },
+        "criterionResults": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/criterionResult" }
+        },
+        "disposition": { "$ref": "#/$defs/disposition" }
+      }
+    },
+    "exactResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "state", "evidenceRefs", "limitations"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["pass", "fail", "unavailable"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "semanticResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "anchor", "evidenceRefs", "limitations"],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/id" },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "relationAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edgeId",
+        "producerComponentId",
+        "consumerComponentId",
+        "relationType",
+        "profileId",
+        "exactInvariantResults",
+        "semanticCriterionResults",
+        "scenarioRefs",
+        "disposition"
+      ],
+      "properties": {
+        "edgeId": { "$ref": "#/$defs/id" },
+        "producerComponentId": { "$ref": "#/$defs/id" },
+        "consumerComponentId": { "$ref": "#/$defs/id" },
+        "relationType": { "$ref": "#/$defs/id" },
+        "profileId": { "$ref": "#/$defs/id" },
+        "exactInvariantResults": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/exactResult" }
+        },
+        "semanticCriterionResults": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/semanticResult" }
+        },
+        "scenarioRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "disposition": { "$ref": "#/$defs/disposition" }
+      }
+    },
+    "perspectiveAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perspectiveId",
+        "status",
+        "componentIds",
+        "edgeIds",
+        "evidenceRefs",
+        "limitations"
+      ],
+      "properties": {
+        "perspectiveId": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["supported", "partial", "unavailable", "conflicting"] },
+        "componentIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "edgeIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredComponentIds",
+        "requiredEdgeIds",
+        "allMandatoryComponentsEligible",
+        "allMandatoryEdgesEligible",
+        "requiredScenariosCovered",
+        "acceptedOutcomeJoin",
+        "disposition"
+      ],
+      "properties": {
+        "requiredComponentIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "requiredEdgeIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "allMandatoryComponentsEligible": { "type": "boolean" },
+        "allMandatoryEdgesEligible": { "type": "boolean" },
+        "requiredScenariosCovered": { "type": "boolean" },
+        "acceptedOutcomeJoin": { "enum": ["complete", "partial", "unavailable"] },
+        "disposition": { "$ref": "#/$defs/disposition" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-completion-feedback-profile.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "profileId",
+    "profileRevision",
+    "applicableCompletionLevels",
+    "criteria",
+    "protectedCriterionIds",
+    "aggregationPolicy",
+    "taskCriterionPolicy"
+  ],
+  "properties": {
+    "kind": { "const": "work-completion-feedback-profile/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "profileId": { "type": "string", "minLength": 1 },
+    "profileRevision": { "type": "integer", "minimum": 1 },
+    "applicableCompletionLevels": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "requested_scope_complete",
+          "candidate_validated",
+          "external_claim_validated",
+          "adopted"
+        ]
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterionId", "kind", "protected", "minimumEvidenceLevel", "question"],
+        "properties": {
+          "criterionId": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["mandatory", "qualifying", "comparative", "observational"] },
+          "protected": { "type": "boolean" },
+          "minimumEvidenceLevel": { "enum": ["E0", "E1", "E2", "E3", "E4", "E5"] },
+          "question": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "protectedCriterionIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "aggregationPolicy": { "const": "non_compensatory_no_scalar_total" },
+    "taskCriterionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiresSourceFeedback",
+        "requiresExpiry",
+        "mayNarrowScope",
+        "mayRaiseEvidenceFloor",
+        "mayWeakenProtectedUnion",
+        "authorityEffect"
+      ],
+      "properties": {
+        "requiresSourceFeedback": { "const": true },
+        "requiresExpiry": { "const": true },
+        "mayNarrowScope": { "const": true },
+        "mayRaiseEvidenceFloor": { "const": true },
+        "mayWeakenProtectedUnion": { "const": false },
+        "authorityEffect": { "const": "none" }
+      }
+    }
+  }
+}

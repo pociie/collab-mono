@@ -23,6 +23,8 @@ specialization, concrete provider selection, or live assignment state.
 Use [Agent Configuration Governance](../loop-architecture/core/agent-configuration-governance.md)
 and [Agent Composition Binding Contract](../loop-architecture/package/agent-composition-binding-contract.md)
 before binding a profile into a loop.
+Also bind the loop's framework, team, or personal parent and ceilings through
+the [Loop Scope Hierarchy Contract](../loop-architecture/package/loop-scope-hierarchy-contract/README.md).
 When a profile consumes a Knowledge Projection or a task needs dynamic
 composition, also use
 [Agent Knowledge-role Governance](../loop-architecture/core/agent-knowledge-role-governance.md)
@@ -104,6 +106,13 @@ Mutable settings projections belong under `.collab/memory/configuration/`.
 Reusable instructions, skills, MCP adapter refs, and initialization assets
 belong in a validated source-managed package under this directory; do not
 regenerate them into `.collab.artifact/agents`.
+
+Classify capability assets by responsibility before reuse: agent capability
+packages own profiles and source-managed assets; skills own bounded
+procedures; tool capability profiles own version-matched capability knowledge;
+tool adapters own exact effects and read-back; MCP bindings own trust,
+allowlist, approval and disclosure selection only. No capability declaration
+grants its effect authority.
 
 Do not create tracked `.agents/**` discovery copies. Repository-owned reusable
 profiles, skills, and provider metadata live under `artifacts/agents/**`.

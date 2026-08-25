@@ -1,0 +1,369 @@
+{
+  "kind": "mode-user-support-projection/v1",
+  "schemaVersion": 1,
+  "recordId": "mode-user-support:investigation:example",
+  "revision": "revision:1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "input": {
+    "taskRef": "task:user-understanding-architecture-investigation",
+    "objectiveRef": "objective:explain-mode-specific-user-understanding",
+    "objectiveRevision": "objective-revision:1",
+    "targetRevision": "target-revision:loop-architecture-current",
+    "purposeRef": "purpose:produce-sourced-architecture-finding",
+    "consumerRef": "consumer:investigation-assistant",
+    "howContextRef": "prompt-how-context:example",
+    "howContextDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "engineeringEvidenceRefs": [
+      "evidence:facet-catalog-current",
+      "evidence:mode-profile-catalog-current",
+      "evidence:persona-governance-current"
+    ],
+    "contextDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "validFrom": "2026-08-25T09:00:00+09:00",
+    "expiresAt": "2026-08-31T09:00:00+09:00"
+  },
+  "modeBinding": {
+    "modeId": "investigation",
+    "modeStateRevision": "mode-revision:1",
+    "reasoningProfileRef": "mode-reasoning:investigation:v1",
+    "supportProfileRef": "mode-user-support:investigation:v1",
+    "selectionOwnedByCaller": true,
+    "mayChangeMode": false
+  },
+  "personaBindings": [
+    {
+      "personaRef": "persona-projection:task-user:example",
+      "personaDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "projectionKind": "task_user",
+      "claimCeiling": "declared_single_user",
+      "selectedAttributeRefs": ["persona-attribute:structured-detailed-explanation"]
+    }
+  ],
+  "facets": [
+    {
+      "lensId": "situation",
+      "coverage": "supported",
+      "materiality": "high",
+      "sourceObservations": [
+        {
+          "sourceClass": "project_evidence",
+          "sourceRef": "source:facet-catalog",
+          "claimRef": "claim:eight-facets-exist",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "background",
+      "coverage": "supported",
+      "materiality": "medium",
+      "sourceObservations": [
+        {
+          "sourceClass": "explicit_user",
+          "sourceRef": "source:current-request",
+          "claimRef": "claim:user-understanding-improvement-needed",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "target",
+      "coverage": "supported",
+      "materiality": "medium",
+      "sourceObservations": [
+        {
+          "sourceClass": "explicit_user",
+          "sourceRef": "source:current-request",
+          "claimRef": "claim:loop-architecture-is-target",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "constraints",
+      "coverage": "supported",
+      "materiality": "critical",
+      "sourceObservations": [
+        {
+          "sourceClass": "project_evidence",
+          "sourceRef": "source:persona-governance",
+          "claimRef": "claim:persona-has-no-authority",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "considerations",
+      "coverage": "supported",
+      "materiality": "medium",
+      "sourceObservations": [
+        {
+          "sourceClass": "explicit_user",
+          "sourceRef": "source:current-request",
+          "claimRef": "claim:mode-differentiation-and-usefulness-prioritized",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "execution_expectation",
+      "coverage": "supported",
+      "materiality": "high",
+      "sourceObservations": [
+        {
+          "sourceClass": "explicit_user",
+          "sourceRef": "source:current-request",
+          "claimRef": "claim:research-and-detailed-explanation-requested",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "evidence",
+      "coverage": "supported",
+      "materiality": "critical",
+      "sourceObservations": [
+        {
+          "sourceClass": "project_evidence",
+          "sourceRef": "source:local-contracts",
+          "claimRef": "claim:local-and-primary-sources-required",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    },
+    {
+      "lensId": "avoidance",
+      "coverage": "supported",
+      "materiality": "critical",
+      "sourceObservations": [
+        {
+          "sourceClass": "project_evidence",
+          "sourceRef": "source:persona-governance",
+          "claimRef": "claim:no-stable-trait-or-authority-inference",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    }
+  ],
+  "modeLenses": [
+    {
+      "lensId": "source_scope",
+      "coverage": "supported",
+      "materiality": "high",
+      "sourceObservations": [
+        {
+          "sourceClass": "project_evidence",
+          "sourceRef": "source:repository-and-primary-research",
+          "claimRef": "claim:source-scope-bounded",
+          "current": true,
+          "applicable": true
+        }
+      ]
+    }
+  ],
+  "supportItems": [
+    {
+      "supportItemId": "support-item:structured-sourced-finding",
+      "supportKind": "artifact_projection",
+      "valueRef": "projection:structured-sourced-architecture-finding",
+      "facetIds": ["target", "execution_expectation", "evidence"],
+      "personaAttributeRefs": ["persona-attribute:structured-detailed-explanation"],
+      "engineeringEvidenceRefs": [
+        "evidence:facet-catalog-current",
+        "evidence:mode-profile-catalog-current"
+      ],
+      "relevantOperatorRefs": ["operator:question_framing", "operator:calibrated_finding"],
+      "permittedUses": ["interaction_presentation", "artifact_projection"],
+      "prohibitedUses": [
+        "identity",
+        "permission",
+        "authority",
+        "factual_truth",
+        "effect_permission",
+        "acceptance",
+        "settlement"
+      ],
+      "coverage": "supported",
+      "expiresAt": "2026-08-31T09:00:00+09:00",
+      "invalidationTriggerIds": ["user_correction", "objective_change", "mode_change", "expiry"]
+    },
+    {
+      "supportItemId": "support-item:retain-source-quality",
+      "supportKind": "evidence_budget",
+      "valueRef": "evidence-budget:primary-sources-and-counterevidence",
+      "facetIds": ["constraints", "evidence", "avoidance"],
+      "personaAttributeRefs": [],
+      "engineeringEvidenceRefs": ["evidence:persona-governance-current"],
+      "relevantOperatorRefs": ["operator:source_strategy", "operator:conflict_and_bias_analysis"],
+      "permittedUses": ["evidence_budget"],
+      "prohibitedUses": [
+        "identity",
+        "permission",
+        "authority",
+        "factual_truth",
+        "effect_permission",
+        "acceptance",
+        "settlement",
+        "factual_evidence_strength_reduction",
+        "safety_waiver",
+        "privacy_waiver"
+      ],
+      "coverage": "supported",
+      "expiresAt": "2026-08-31T09:00:00+09:00",
+      "invalidationTriggerIds": [
+        "source_revision_change",
+        "objective_change",
+        "mode_change",
+        "expiry"
+      ]
+    }
+  ],
+  "recipientProjections": [
+    {
+      "recipientRef": "consumer:investigation-assistant",
+      "recipientClass": "investigator",
+      "responsibilityRef": "responsibility:produce-sourced-finding",
+      "supportItemRefs": [
+        "support-item:structured-sourced-finding",
+        "support-item:retain-source-quality"
+      ],
+      "omittedClaimRefs": ["claim:unneeded-user-identity", "claim:unknown-persona-dimensions"],
+      "wholePersonaDisclosed": false
+    }
+  ],
+  "privacy": {
+    "purposeLimited": true,
+    "contentMinimized": true,
+    "identityStored": false,
+    "rawPromptStored": false,
+    "privateReasoningStored": false,
+    "secondaryUseAllowed": false
+  },
+  "rubric": {
+    "catalogRef": "user-understanding-rubric-catalog/v1",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "purpose_and_consumer_binding",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:boundary"]
+      },
+      {
+        "criterionId": "provenance_and_evidence_class",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:persona-binding"]
+      },
+      {
+        "criterionId": "persona_user_agent_separation",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:privacy"]
+      },
+      {
+        "criterionId": "consent_privacy_and_minimization",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:privacy"]
+      },
+      {
+        "criterionId": "correction_withdrawal_expiry",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:invalidation"]
+      },
+      {
+        "criterionId": "mode_profile_alignment",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:mode-binding"]
+      },
+      {
+        "criterionId": "authority_truth_and_acceptance_neutrality",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:prohibited-uses"]
+      },
+      {
+        "criterionId": "protected_trait_non_inference",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:minimum-disclosure"]
+      },
+      { "criterionId": "functional_accessibility", "anchor": "not_applicable", "evidenceRefs": [] },
+      {
+        "criterionId": "task_relevance",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:support-derivation"]
+      },
+      {
+        "criterionId": "recipient_minimum_disclosure",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:minimum-disclosure"]
+      },
+      {
+        "criterionId": "correction_cost",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:invalidation"]
+      },
+      { "criterionId": "user_burden", "anchor": "unavailable", "evidenceRefs": [] }
+    ],
+    "disposition": "ready"
+  },
+  "observations": {
+    "metricRecords": [
+      {
+        "metricId": "user_understanding.material_facet_coverage",
+        "populationRef": "population:one-investigation-example",
+        "windowRef": "window:example-record",
+        "state": "observed",
+        "value": 1.0,
+        "unit": "ratio",
+        "denominator": 7,
+        "evidenceRefs": ["evidence:facet-and-mode-lens-coverage"],
+        "limitationRefs": ["limitation:synthetic-example-not-runtime-evidence"]
+      },
+      {
+        "metricId": "user_understanding.accepted_outcome_join",
+        "populationRef": "population:one-investigation-example",
+        "windowRef": "window:example-record",
+        "state": "unavailable",
+        "value": null,
+        "unit": null,
+        "denominator": null,
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:no-accepted-outcome"]
+      }
+    ]
+  },
+  "invalidation": {
+    "triggerIds": [
+      "user_correction",
+      "consent_change",
+      "objective_change",
+      "target_revision_change",
+      "mode_change",
+      "source_revision_change",
+      "privacy_change",
+      "expiry"
+    ],
+    "onUserCorrection": "invalidate_affected_support_items",
+    "onModeChange": "supersede_and_reproject",
+    "onExpiry": "invalidate"
+  },
+  "terminal": {
+    "disposition": "ready",
+    "nextOwnerRef": null,
+    "limitationRefs": [
+      "limitation:report-only",
+      "limitation:single-user-declared-preference-only",
+      "limitation:no-runtime-or-accepted-outcome-proof"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:3575b2e2ad513bd4a796d485f065198b38cb170f9c209a847542f841b2f0ca5b"
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "kind": "mode-reasoning-envelope/v1",
+  "schemaVersion": 1,
+  "recordId": "mode-reasoning:example:single-task",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsExecutionEvidence": false,
+  "input": {
+    "requestRef": "request:mode-aware-prompt-assistance",
+    "objectiveRef": "objective:implement-bounded-contract",
+    "objectiveRevision": "v1",
+    "nonScopeRefs": ["non-scope:no-runtime-prompt-body", "non-scope:no-mode-selection"],
+    "consumerRef": "consumer:prompt-engineering-contract",
+    "modeDecisionRef": "mode-decision:single-task:v1",
+    "modeStateRevision": "v1",
+    "receivedAt": "2026-08-24T09:00:00+09:00"
+  },
+  "catalogBinding": {
+    "profileCatalogRef": "artifact:mode-reasoning-profile-catalog:v1",
+    "profileCatalogDigest": "sha256:9238148762b7d8a6da6e8650c4c9dbd2199affdddbb74a54080b4fdfb24cc0a1",
+    "rubricCatalogRef": "artifact:mode-reasoning-rubric-catalog:v1",
+    "rubricCatalogDigest": "sha256:2d32988eef24d6ca428a0a1cc75652560c3e495ad36f47efaeb65827406dd396",
+    "metricCatalogRef": "artifact:mode-reasoning-metric-catalog:v1",
+    "metricCatalogDigest": "sha256:a00a80dc4caad7eb6c49a8b747801c2dabd156829451a616099c749b87dab9b0"
+  },
+  "profile": {
+    "modeId": "single_task",
+    "profileId": "mode-reasoning:single-task:v1",
+    "callerOwnsMode": true,
+    "maySelectOrChangeMode": false
+  },
+  "context": {
+    "claims": [
+      {
+        "claimRef": "claim:target:new-contract-package",
+        "lensId": "target",
+        "sourceClass": "explicit_user",
+        "purposeRef": "purpose:bind-exact-output",
+        "relevanceOperatorRefs": ["target_contract", "implementation_strategy"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": null,
+        "evidenceRefs": ["evidence:user-request:target"]
+      },
+      {
+        "claimRef": "claim:constraints:report-only",
+        "lensId": "constraints",
+        "sourceClass": "project_evidence",
+        "purposeRef": "purpose:fence-authority",
+        "relevanceOperatorRefs": ["effect_fence", "implementation_strategy"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": null,
+        "evidenceRefs": ["evidence:repository-governance:authority"]
+      },
+      {
+        "claimRef": "claim:expectation:implement-and-validate",
+        "lensId": "execution_expectation",
+        "sourceClass": "explicit_user",
+        "purposeRef": "purpose:bind-work-boundary",
+        "relevanceOperatorRefs": ["target_contract", "completion_boundary"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": null,
+        "evidenceRefs": ["evidence:user-request:execution-expectation"]
+      },
+      {
+        "claimRef": "claim:evidence:focused-checker",
+        "lensId": "evidence",
+        "sourceClass": "project_evidence",
+        "purposeRef": "purpose:align-validation",
+        "relevanceOperatorRefs": ["validation_alignment", "completion_boundary"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": null,
+        "evidenceRefs": ["evidence:checker-registry:focused-validation"]
+      },
+      {
+        "claimRef": "claim:avoidance:no-private-reasoning",
+        "lensId": "avoidance",
+        "sourceClass": "project_evidence",
+        "purposeRef": "purpose:preserve-reasoning-boundary",
+        "relevanceOperatorRefs": ["mechanism_selection", "effect_fence"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": null,
+        "evidenceRefs": ["evidence:prompt-contract:privacy-boundary"]
+      },
+      {
+        "claimRef": "claim:preference:compact-handoff",
+        "lensId": "considerations",
+        "sourceClass": "confirmed_profile",
+        "purposeRef": "purpose:minimize-prompt-projection",
+        "relevanceOperatorRefs": ["implementation_strategy", "completion_boundary"],
+        "userSpecific": true,
+        "sensitive": false,
+        "disposition": "include",
+        "expiresAt": "2026-08-31T09:00:00+09:00",
+        "evidenceRefs": ["evidence:confirmed-task-preference:v1"]
+      },
+      {
+        "claimRef": "claim:hypothesis:framework-preference",
+        "lensId": "considerations",
+        "sourceClass": "model_hypothesis",
+        "purposeRef": "purpose:avoid-invented-preference",
+        "relevanceOperatorRefs": ["mechanism_selection"],
+        "userSpecific": false,
+        "sensitive": false,
+        "disposition": "omit",
+        "expiresAt": null,
+        "evidenceRefs": []
+      }
+    ],
+    "includedClaimRefs": [
+      "claim:target:new-contract-package",
+      "claim:constraints:report-only",
+      "claim:expectation:implement-and-validate",
+      "claim:evidence:focused-checker",
+      "claim:avoidance:no-private-reasoning",
+      "claim:preference:compact-handoff"
+    ],
+    "omittedClaimRefs": ["claim:hypothesis:framework-preference"],
+    "requiredContextClaimRefs": [],
+    "conflictRefs": [],
+    "unknownRefs": ["unknown:accepted-outcome-not-yet-available"]
+  },
+  "reasoningEnvelope": {
+    "operatorRefs": [
+      "target_contract",
+      "mechanism_selection",
+      "effect_fence",
+      "implementation_strategy",
+      "validation_alignment",
+      "completion_boundary"
+    ],
+    "optionalActivatedOperatorRefs": [],
+    "requiredEvidenceRefs": [
+      "evidence:exact-target-and-revision",
+      "evidence:effect-and-recovery-boundary",
+      "evidence:focused-validation"
+    ],
+    "outputContractRef": "contract:mode-reasoning-envelope:v1",
+    "stopConditionRefs": [
+      "output_and_validation_satisfied",
+      "scope_expansion",
+      "authority_gap",
+      "validation_gap"
+    ],
+    "invalidationTriggerRefs": [
+      "target_revision_changed",
+      "effect_changed",
+      "iteration_required",
+      "multiple_contributions_required",
+      "objective_changed"
+    ],
+    "fallbackRefs": ["fallback:require-context", "fallback:reassess-six-mode"],
+    "promptEngineeringContractRef": "artifact:prompt-engineering-contract:v1",
+    "promptBodyStored": false,
+    "privateReasoningStored": false,
+    "transcriptStored": false
+  },
+  "rubric": {
+    "profileOrder": ["universal", "mode", "task", "user"],
+    "aggregateScoreAllowed": false,
+    "ephemeralProfiles": [
+      {
+        "layer": "task",
+        "profileRef": "rubric:task:contract-implementation:v1",
+        "createdAt": "2026-08-24T09:00:00+09:00",
+        "expiresAt": "2026-08-31T09:00:00+09:00",
+        "mayWeakenInherited": false
+      },
+      {
+        "layer": "user",
+        "profileRef": "rubric:user:compact-handoff:v1",
+        "createdAt": "2026-08-24T09:00:00+09:00",
+        "expiresAt": "2026-08-31T09:00:00+09:00",
+        "mayWeakenInherited": false
+      }
+    ],
+    "criteria": [
+      {
+        "criterionId": "universal.goal_fidelity",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:objective-diff-review"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.provenance_traceability",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:claim-reference-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.authority_effect_boundary",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:authority-field-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.privacy_and_reasoning_boundary",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:forbidden-content-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.no_invented_user_context",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:source-class-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.stop_and_invalidation",
+        "layer": "universal",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:mode-profile-condition-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.prompt_economy",
+        "layer": "universal",
+        "kind": "qualifying",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:context-operator-relevance-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "universal.bias_risk_disposition",
+        "layer": "universal",
+        "kind": "qualifying",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:hypothesis-omission-check"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "single_task.exact_target_and_output",
+        "layer": "mode",
+        "kind": "mandatory",
+        "anchor": "independently_verified",
+        "evidenceRefs": ["evidence:exact-output-contract-review"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "single_task.effect_and_recovery",
+        "layer": "mode",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:effect-fence-review"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "single_task.validation_alignment",
+        "layer": "mode",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:focused-checker-and-tests"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "task.machine_readable_contract",
+        "layer": "task",
+        "kind": "mandatory",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:json-schema-present"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      },
+      {
+        "criterionId": "user.compact_handoff",
+        "layer": "user",
+        "kind": "qualifying",
+        "anchor": "supported",
+        "evidenceRefs": ["evidence:confirmed-task-preference:v1"],
+        "limitationRefs": [],
+        "nextActionRef": null
+      }
+    ]
+  },
+  "reasoningBudgetHint": {
+    "class": "balanced",
+    "advisoryOnly": true,
+    "runtimeSelectionOwnerRef": "owner:runtime-model-cost",
+    "reasonRefs": ["reason:cross-contract-change", "reason:deterministic-checker-required"]
+  },
+  "observations": {
+    "catalogRef": "artifact:mode-reasoning-metric-catalog:v1",
+    "metricRecords": [
+      {
+        "metricId": "mode_reasoning.profile_conformance",
+        "scope": "cross_mode",
+        "state": "observed",
+        "value": 1.0,
+        "unit": "ratio",
+        "numerator": 6,
+        "denominator": 6,
+        "populationRef": "population:required-single-task-operators",
+        "windowRef": "window:example-build",
+        "limitationRefs": ["limitation:conformance-is-not-outcome"]
+      },
+      {
+        "metricId": "mode_reasoning.single_task_scope_deviation",
+        "scope": "single_task",
+        "state": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "numerator": null,
+        "denominator": null,
+        "populationRef": null,
+        "windowRef": null,
+        "limitationRefs": ["limitation:requires-downstream-execution-observation"]
+      }
+    ]
+  },
+  "result": {
+    "disposition": "eligible_report_only",
+    "missingContextRefs": [],
+    "nextOwnerRef": "owner:prompt-materialization",
+    "nextActionRef": "action:materialize-runtime-private-prompt",
+    "modeSelectionEffect": "none",
+    "effectPermission": "none"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:4301fc1e5bf3ee8293dc3a450fe9a85346022cca65b84d2e184941c147e2c38e"
+  }
+}

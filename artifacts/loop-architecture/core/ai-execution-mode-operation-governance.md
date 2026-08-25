@@ -74,6 +74,30 @@ coordination overhead, evidence/validation independence, lifecycle convergence,
 recovery complexity, routing stability, and outcome quality. They cannot grant
 permission, prove activation, advance a phase, or override an exact blocker.
 
+## Mode-Aware Prompt Assistance
+
+After one exact mode and mode-state revision are selected, a consumer may use
+the report-only [Mode Reasoning Assistance Contract](../package/mode-reasoning-assistance-contract/README.md)
+before runtime-private prompt materialization. The assistance layer performs
+exact profile lookup; it does not repeat routing or infer a mode from prose.
+
+Each profile names observable output obligations rather than chain-of-thought:
+communication binds intent and response boundaries; investigation binds source
+and conflict treatment; single task binds target, mechanism, effect,
+validation, and completion; loop binds checkpoint, delta, next action, and
+convergence; orchestration binds contributions, dissent, aggregation, and
+settlement; session control binds identity, revision, control preconditions,
+recovery, and receipts.
+
+The assistance envelope may include only purpose- and evidence-bound context
+claims that can change an active obligation. It applies non-compensatory
+universal and selected-mode criteria before expiring task/user preferences. It
+may recommend a reasoning-budget class, but a separate runtime owner selects
+the model and provider parameters. It cannot retrieve knowledge, call tools,
+dispatch agents, mutate memory/source, grant effects, advance a phase, accept
+output, or settle work. A material mode/revision change supersedes the
+envelope.
+
 ## Minimum Operation Envelope
 
 Every non-communication execution records or references:
@@ -90,6 +114,43 @@ The record may be a runtime task context, Knowledge Projection, execution
 context, selected plan, or bounded generated artifact. It need not become a
 new durable wiki page. `communication` is the exception because a direct
 answer may intentionally have no workspace or execution context.
+
+### Context, Tool, And Memory Operating Cycle
+
+For material non-communication work, the minimum envelope should resolve a
+digest-bound `context-tool-memory-binding/v1` before the first material tool
+call. The binding composes current owner projections without taking ownership
+from them:
+
+1. select and account for reusable claims, project references, conflicts,
+   unknowns, omissions, freshness, and context budget;
+2. bind the exact consumer, objective revision, target revision, execution
+   context digest, and canonical session event cursor;
+3. select tools through tool context, adapter manifest, operation binding,
+   capability, authority ceiling, effect class, exact-target, pre/post-read,
+   idempotency, approval, and fallback requirements;
+4. run one bounded inference or tool step and capture a
+   `loop-step-receipt/v1` with context transition, tool attempt, memory
+   candidate, checkpoint, validation, limitation, and next-decision evidence;
+5. append observed facts to the canonical session ledger, then reassemble or
+   invalidate context before continuing;
+6. keep semantic and procedural memory as sourced candidates until their
+   destination owner validates and publishes them.
+
+Working memory belongs to the active execution context, episodic memory to the
+canonical session ledger, semantic memory to the reusable knowledge store,
+procedural memory to source-managed instructions, and recovery memory to
+checkpoint anchors. These classes may be joined by refs and digests but must
+not be merged into a competing runtime root.
+
+Rebind on objective, target, authority, capability, selected-claim,
+classification, event-cursor, or owner-fact change. Stop or request context
+when a required owner projection is missing, a context transition is
+invalidated, a material effect is unsettled, or privacy classification is
+unresolved. The binding and receipt remain report-only and grant no phase,
+authority, approval, acceptance, completion, or settlement effect. Their
+machine-checkable owner is the
+[AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md#context-tool-and-memory-join).
 
 ## Instruction Execution Admission
 
@@ -168,6 +229,30 @@ observed source revisions, rejects stale requests, and keeps requested,
 selected, effected and observed state distinct. The checker remains
 `report_only`, has `authorityEffect: none`, and cannot select or effect a live
 mode.
+
+### Composition Across Turns
+
+A conversation may use several modes over time, but one objective and
+mode-state revision has exactly one effective primary mode. Treat a material
+change as a sequential transition. Treat a temporary lower-scope activity as a
+bounded nested segment only when the parent mode, outer completion obligation,
+owner, authority ceiling, and settlement responsibility remain unchanged.
+
+The allowed containment order follows the primary ladder: investigation may
+contain communication; single task may also contain investigation; loop may
+also contain a single task; orchestration may also contain a loop. A parent may
+contain any still-lower primary mode, but a lower mode cannot contain a higher
+one. `session_control` contains no ordinary work and only suspends or resumes a
+saved primary mode.
+
+Every turn records its objective relation, prior observed state, canonical
+event cursor, context transition, five memory-class actions, document-manifest
+revision, outer-obligation state, and component rubric. Follow
+[Multi-Turn Mode Composition Governance](./multi-turn-mode-composition-governance.md)
+and the
+[AI Execution Mode Composition Contract](../package/ai-execution-mode-composition-contract/README.md).
+Response delivery or nested-segment completion never settles an active parent
+by implication.
 
 ## Mode Profiles
 
@@ -333,6 +418,9 @@ flags or project package commands.
   documents, scripts, paths, and observed versions.
 - the selected tool adapter and live preflight own exact target resolution and
   effect receipts.
+- the AI execution envelope owns only the digest-bound join between selected
+  context, tool policy, and memory cursor plus the report-only step receipt; it
+  does not become a tool, knowledge, memory, or authority owner.
 
 A command appearing in a guide does not authorize its execution. Destructive
 Git operations, session control, external publication, and source delivery

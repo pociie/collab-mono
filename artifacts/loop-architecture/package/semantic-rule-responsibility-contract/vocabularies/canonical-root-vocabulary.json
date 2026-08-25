@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "semantic-rule-canonical-root-vocabulary/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "roots": [
+    {
+      "rootId": "root:loop-package",
+      "pathPrefix": "artifacts/loop-architecture/package/",
+      "admission": "allowed",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "stateClasses": ["reusable_source", "report_only_evidence"]
+    },
+    {
+      "rootId": "root:loop-composition-script",
+      "pathPrefix": "artifacts/loop-architecture/scripts/",
+      "admission": "allowed",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "stateClasses": ["reusable_source"]
+    },
+    {
+      "rootId": "root:reusable-agent-profile",
+      "pathPrefix": "artifacts/agents/",
+      "admission": "allowed",
+      "semanticOwnerRef": "owner:agent-operation",
+      "stateClasses": ["reusable_source"]
+    },
+    {
+      "rootId": "root:topic-narrative-ledger",
+      "pathPrefix": "docs/report/",
+      "admission": "allowed",
+      "semanticOwnerRef": "owner:topic-narrative",
+      "stateClasses": ["reusable_source", "report_only_evidence"]
+    },
+    {
+      "rootId": "root:generated-run-evidence",
+      "pathPrefix": ".collab/artifacts/",
+      "admission": "allowed",
+      "semanticOwnerRef": "owner:runtime-evidence",
+      "stateClasses": ["report_only_evidence"]
+    },
+    {
+      "rootId": "root:retired-loop-architecture-evidence",
+      "pathPrefix": "artifacts/loop-architecture/evidence/",
+      "admission": "forbidden_deprecated_root",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "stateClasses": ["deprecated_root"]
+    },
+    {
+      "rootId": "root:retired-review",
+      "pathPrefix": "artifacts/review/",
+      "admission": "forbidden_deprecated_root",
+      "semanticOwnerRef": "owner:loop-architecture",
+      "stateClasses": ["deprecated_root"]
+    }
+  ],
+  "unknownRootDisposition": "location_pending",
+  "pathInferenceProhibited": true
+}

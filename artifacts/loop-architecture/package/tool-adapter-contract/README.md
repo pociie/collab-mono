@@ -18,6 +18,23 @@ particular effect attempt. It classifies ambient observations, targeted
 instructions, lifecycle signals, ownership effects, and source effects without
 granting execution, acceptance, or ownership authority.
 
+Phase 55 additionally composes these existing primitives into the report-only
+`engineering-operation-binding/v1` projection. The projection binds
+provider-neutral domain contracts and application ports to exact
+provider-owned translations, keeps every qualification stage and operational
+state axis independent, and produces a sanitized Phase 60 readiness packet.
+It does not move ownership of worktree, Git, instruction-admission,
+observability, or checker-optimization semantics into this package; it
+references those owner contracts and verifies their joins.
+
+The Phase 55 binding and Phase 60 packet carry the same portable
+`repositoryRuntime` identity as the upstream checker model. Its exact Node
+selector and bounded engine range come from raw-digest-bound `.nvmrc` and
+`package.json#/engines/node` catalog leaves; neither projection stores a local
+executable path. Any selector, engine, raw source byte or hidden runtime digest
+change invalidates the checker model and both downstream projections without
+adding a checker, subprocess, formatter pass or output root.
+
 ## Files
 
 - `schemas/tool-adapter-manifest.schema.json`: adapter and extension shape;
@@ -28,6 +45,11 @@ granting execution, acceptance, or ownership authority.
 - `schemas/tool-adapter-qualification.schema.json`: exact-revision lifecycle
   qualification with stage evidence, stop provenance, archive/release
   separation, normalized failure and no authority effect;
+- `schemas/engineering-operation-binding.schema.json`: Phase 55 cross-owner
+  binding, translation, qualification, reconciliation, conformance and
+  successor-handoff projection;
+- `schemas/phase-60-readiness-packet.schema.json`: sanitized, non-activating
+  successor packet with supported, degraded and unavailable paths;
 - `examples/orchestration-adapter.example.json`: report-only example;
 - `examples/orca-orchestration-pilot-adapter.example.json`: granular,
   exact-version pilot binding for separately admitted Orca execution;
@@ -42,6 +64,15 @@ granting execution, acceptance, or ownership authority.
   non-actionable worktree-observer projection;
 - `examples/external-tool-operation-binding.targeted-lifecycle.example.json`:
   exact run-consumer lifecycle delivery projection;
+- `examples/engineering-operation-binding.phase-55.candidate.json`:
+  deterministic Phase 55 candidate with exact supported, degraded,
+  unavailable and non-applicable dispositions;
+- `examples/phase-60-readiness.phase-55.example.json`: sanitized successor
+  readiness packet that remains non-activating and pre-delivery;
+- `fixtures/engineering-operation-binding.phase-55-fixtures.json`: positive,
+  anti-corruption, wrong-target, missing/empty/stale/false-digest/wrong-kind/
+  nonportable/run-local stage evidence, failed-readback, ambiguous-selector,
+  foreign-recipient, fallback and state-axis-collapse cases;
 - `scripts/check_tool_adapter_manifest.py`: deterministic boundary checker;
 - `scripts/check_tool_adapter_qualification.py`: lifecycle, evidence, privacy,
   root-cause and authority checker;
@@ -51,6 +82,13 @@ granting execution, acceptance, or ownership authority.
   recipient, effect, authority, and privacy checker;
 - `scripts/test_check_external_tool_operation_binding.py`: positive and
   adversarial operation-binding tests;
+- `scripts/generate_engineering_operation_binding.cjs`: deterministic Phase 55
+  candidate and Phase 60 packet generator using the shared formatter-identity-
+  checked JSON renderer;
+- `scripts/check_engineering_operation_binding.cjs`: independent semantic and
+  integrity checker;
+- `scripts/test_check_engineering_operation_binding.cjs`: positive and
+  adversarial Phase 55 regression suite;
 - `../../core/tool-integration-governance.md`: selection and guardrails.
 
 ## Resolution
@@ -102,6 +140,14 @@ Qualification keeps these observations independent:
 - coordinator/provider/worker/external stop provenance;
 - confirmed, suspected or unproven root cause;
 - common failure category and provider-specific detail code.
+
+A verified stage requires at least one evidence binding that resolves uniquely
+through the admitted source catalog and binds its exact digest, repository or
+run-local source kind, and content kind. Repository evidence is reread and
+hashed; run-local evidence remains unavailable in the deterministic tracked
+candidate even when the catalog records its expected sanitized identity. Empty,
+missing, stale, false-digest, wrong-kind and nonportable evidence produces a
+typed finding and cannot be converted into a verified stage.
 
 `qualified` and `qualified_with_limitations` require every declared required
 stage to be verified. `closed_unsuccessful` requires a terminal observation
@@ -194,4 +240,10 @@ python3 -m unittest \
   artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_tool_adapter_qualification.py \
   artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_context.py \
   artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_external_tool_operation_binding.py
+
+node artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs --check
+
+node artifacts/loop-architecture/package/tool-adapter-contract/scripts/check_engineering_operation_binding.cjs --pretty
+
+node artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs
 ```

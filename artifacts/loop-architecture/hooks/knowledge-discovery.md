@@ -35,6 +35,11 @@ objective changes.
 7. Evaluate grounding and budget for every material packet. Add retrieval,
    answer/use quality, freshness, safety, and privacy according to risk; high
    and critical risk require safety, privacy, and freshness evidence.
+   For material multi-dimensional judgment, bind a report-only
+   `knowledge-lifecycle-rubric-assessment/v1`: use `intake` for placement,
+   `source_assurance` for claim/source review, and `retrieval_selection` only
+   after typed candidates and negative evidence exist. Do not apply one rubric
+   across several lifecycle stages or infer truth from its candidate route.
 8. Assemble `knowledge-projection/v1` when task-view reuse, derivation,
    normalization, role, or phase meaning matters. Validate its sources, claims,
    conflicts, exclusions, unknowns, transformations, evaluations, provenance,
@@ -44,6 +49,10 @@ objective changes.
    omissions, safety, and validation. `knowledge-context/v2` remains a valid
    combined packet, and `knowledge-context/v1` remains valid without inferred
    newer fields.
+   When transformation, omission, consumer fitness, or risk requires semantic
+   judgment, apply the exact stage rubric at `projection_composition` or
+   `execution_context_assembly` and retain its digest as evidence. The
+   assessment does not select or deliver the context.
 10. Bind record digests into the consuming issue, plan, assignment, or decision
     evidence without granting that consumer new authority.
 11. When the consumer will use an external CLI, MCP, API, or runtime, compose
@@ -51,6 +60,15 @@ objective changes.
     official/version-matched sources, installed observation, project owners,
     gaps and exact portable targets. Keep credentials, mutable handles,
     absolute paths and raw provider output in a runtime-only local envelope.
+12. Before a material non-communication tool call, compose
+    `context-tool-memory-binding/v1` from the Projection, execution context,
+    external tool context or local adapter bindings, capability/effect
+    decisions, and canonical session cursor. After the step, produce a
+    `loop-step-receipt/v1`; treat observed tool results as sourced context
+    deltas, append durable episodic facts through the session ledger, and keep
+    semantic or procedural memory as a candidate until the destination owner
+    validates and publishes it. Use the
+    [AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md#context-tool-and-memory-join).
 
 ## Stop Conditions
 
@@ -63,6 +81,10 @@ For an external tool, also stop when a required capability is missing, the
 selected surface/toolset is unobserved, a blocking documentation gap lacks an
 owner disposition, a mutation target is ambiguous, or an uncertain provider
 effect has not been reread.
+Also stop when the context/tool/memory binding is stale or malformed, a
+mutating tool lacks its exact-target or pre/post-read policy, the session
+cursor diverges, an invalidated context attempts to continue, or reusable
+memory lacks source, validation, and owner-admission evidence.
 
 ## Output
 
@@ -71,3 +93,6 @@ selected/excluded item and claim IDs, applicability, source/content digests,
 freshness, transformations, conflicts, budget declaration/use, evaluations,
 safety and feedback disposition, rationale, packet digest, checker result, and
 consuming reference.
+For material non-communication work, also record the context/tool/memory
+binding and loop-step receipt refs and digests, context transition, tool-effect
+settlement, event cursor, memory-candidate disposition, and next decision.

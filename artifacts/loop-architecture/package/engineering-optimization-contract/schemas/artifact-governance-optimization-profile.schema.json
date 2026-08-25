@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-governance-optimization-profile.schema.json",
+  "title": "Artifact Governance Optimization Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "profileId",
+    "authorityEffect",
+    "selection",
+    "parallelism",
+    "cache",
+    "noWrite",
+    "propertyBudget",
+    "checkers"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-governance-optimization-profile/v1" },
+    "schemaVersion": { "const": 1 },
+    "profileId": { "$ref": "#/$defs/id" },
+    "authorityEffect": { "const": "none" },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "emptyChangeBehavior", "fullCanaryEvery"],
+      "properties": {
+        "strategy": { "const": "changed_path_bidirectional_dependency_closure" },
+        "emptyChangeBehavior": { "const": "full" },
+        "fullCanaryEvery": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "parallelism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxWorkers", "deterministicOrder", "conflictPolicy", "groupLimits"],
+      "properties": {
+        "maxWorkers": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "deterministicOrder": { "const": "checker_id_lexicographic" },
+        "conflictPolicy": { "const": "exclusive_resource_and_group_limit" },
+        "groupLimits": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 32 }
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "keyDimensions", "excludedDimensions", "mutableFreshnessClasses"],
+      "properties": {
+        "mode": { "const": "content_addressed_result_cache" },
+        "keyDimensions": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "excludedDimensions": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "mutableFreshnessClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "mutable_authority",
+              "mutable_capability",
+              "mutable_effect",
+              "mutable_settlement"
+            ]
+          }
+        }
+      }
+    },
+    "noWrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "localObservation",
+        "ciEnforcement",
+        "temporaryOutputRoot",
+        "trackedOutputAllowed"
+      ],
+      "properties": {
+        "localObservation": { "const": "tracked_and_visible_untracked_digest" },
+        "ciEnforcement": { "const": "read_only_mount_or_equivalent_sandbox" },
+        "temporaryOutputRoot": {
+          "type": "string",
+          "pattern": "^\\.collab/runtime/[A-Za-z0-9._/-]+$"
+        },
+        "trackedOutputAllowed": { "const": false }
+      }
+    },
+    "propertyBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxTopLevelProperties",
+        "maxRecursiveProperties",
+        "maxDepth",
+        "maxInlineBytes",
+        "maxMetricDimensions",
+        "maxMetricSeriesPerWorkloadCell",
+        "overflowPolicy"
+      ],
+      "properties": {
+        "maxTopLevelProperties": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "maxRecursiveProperties": { "type": "integer", "minimum": 1, "maximum": 2048 },
+        "maxDepth": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "maxInlineBytes": { "type": "integer", "minimum": 1024, "maximum": 1048576 },
+        "maxMetricDimensions": { "const": 6 },
+        "maxMetricSeriesPerWorkloadCell": { "const": 256 },
+        "overflowPolicy": { "const": "externalize_content_addressed_subject" }
+      }
+    },
+    "checkers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/checker" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "pathSelector": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+(?:/\\*\\*)?$"
+    },
+    "checker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "command",
+        "dependencies",
+        "readSelectors",
+        "parallelGroup",
+        "exclusiveResources",
+        "cacheable",
+        "freshnessClass",
+        "costClass"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "readSelectors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pathSelector" }
+        },
+        "parallelGroup": { "$ref": "#/$defs/id" },
+        "exclusiveResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "cacheable": { "type": "boolean" },
+        "freshnessClass": {
+          "enum": [
+            "immutable_source",
+            "mutable_authority",
+            "mutable_capability",
+            "mutable_effect",
+            "mutable_settlement"
+          ]
+        },
+        "costClass": { "enum": ["small", "medium", "large"] }
+      }
+    }
+  }
+}

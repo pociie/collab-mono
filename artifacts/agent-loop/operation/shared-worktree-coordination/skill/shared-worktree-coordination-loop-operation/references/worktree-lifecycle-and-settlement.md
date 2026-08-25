@@ -25,6 +25,11 @@ Capture one immutable evidence packet:
 Do not repeatedly rediscover a moving checkout while deciding. If any
 authority-bearing input changes, capture a new packet.
 
+Keep every packet at an assignment-and-HEAD-specific private runtime path. Do
+not overwrite another chat's generic preflight or settlement filename. Writer
+eligibility additionally requires a current atomic claim receipt from the
+repository-shared claim registry.
+
 Before checkout, switch, rebase, reset, or another ref change, run settlement
 with operation `change_ref`. Do not proceed while a generated effect is
 planned, present, or unknown. Remove reproducible ignored output, checkpoint
@@ -61,6 +66,10 @@ not integrated contribution, record it as an integration predecessor.
 7. Choose resume, transfer, checkpoint fork, owned restore, commit adoption, or
    preserved abandonment.
 8. Create a new recovery epoch after any accepted recovery mutation.
+
+Release an atomic writer claim only with its owner token and a digest-bound
+settlement reference. A terminal becoming idle, a clean status, or an Orca card
+change does not release ownership.
 
 ## Retire
 

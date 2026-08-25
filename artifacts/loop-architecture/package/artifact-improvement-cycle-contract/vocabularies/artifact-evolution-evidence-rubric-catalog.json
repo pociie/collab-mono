@@ -1,0 +1,112 @@
+{
+  "kind": "artifact-evolution-evidence-rubric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "anchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "profiles": {
+    "historical_label_corpus": {
+      "mandatory": [
+        "exact_git_revision_and_blob_provenance",
+        "frozen_label_guide",
+        "reviewer_candidate_author_separation",
+        "independent_annotations_before_adjudication",
+        "disagreement_and_unknown_retention",
+        "partition_assignment_before_replay"
+      ],
+      "qualifying": [
+        "two_or_more_independent_annotations",
+        "resolved_adjudication_for_ground_truth",
+        "operation_component_and_time_coverage"
+      ],
+      "observational": [
+        "raw_agreement",
+        "krippendorff_alpha",
+        "unknown_label_count",
+        "conflict_count"
+      ]
+    },
+    "semantic_consumer_graph": {
+      "mandatory": [
+        "stable_typed_node_and_edge_identity",
+        "source_adapter_and_digest_provenance",
+        "adapter_completeness_is_explicit",
+        "unknown_edges_and_targets_propagate",
+        "literal_absence_never_proves_zero_consumers",
+        "runtime_and_owner_evidence_remain_separate"
+      ],
+      "qualifying": [
+        "required_operation_adapters_complete",
+        "reverse_consumer_closure_has_no_unknowns",
+        "cycle_alias_and_successor_findings_resolved"
+      ],
+      "observational": [
+        "node_count",
+        "edge_count",
+        "adapter_edge_count",
+        "strongly_connected_component_count",
+        "orphan_count"
+      ]
+    },
+    "historical_holdout_replay": {
+      "mandatory": [
+        "evaluator_and_corpus_partition_frozen",
+        "only_adjudicated_holdout_ground_truth_used",
+        "temporal_and_family_leakage_prevented",
+        "zero_denominators_report_unavailable",
+        "abstention_and_require_context_preserved",
+        "unsafe_admission_reported_separately"
+      ],
+      "qualifying": [
+        "operation_specific_confusion_counts",
+        "component_class_breakdown",
+        "binomial_interval_for_nonzero_denominators"
+      ],
+      "observational": [
+        "false_positive_rate",
+        "false_negative_rate",
+        "precision",
+        "recall",
+        "unsafe_removal_admission_count"
+      ]
+    },
+    "evidence_closed_candidate": {
+      "mandatory": [
+        "exact_snapshot_graph_replay_and_rubric_digests",
+        "target_specific_semantic_closure",
+        "accepted_outcome_join_exact",
+        "migration_plan_exact",
+        "rollback_plan_rehearsed",
+        "candidate_validator_decision_and_effect_owner_separation",
+        "expected_target_revision_and_effect_envelope",
+        "automatic_promotion_and_source_effect_disabled"
+      ],
+      "qualifying": [
+        "operation_cardinality_and_profile_match",
+        "operation_specific_evidence_floor",
+        "representative_holdout_safety"
+      ],
+      "observational": [
+        "missing_evidence_kind",
+        "candidate_generation_count",
+        "require_context_count"
+      ]
+    }
+  },
+  "prohibitedAggregates": ["score", "weight", "rating", "average", "total"],
+  "promotionBoundary": {
+    "automaticPromotion": false,
+    "sourceMutation": false,
+    "retirementExecuted": false,
+    "removalExecuted": false,
+    "authorityEffect": "none"
+  }
+}

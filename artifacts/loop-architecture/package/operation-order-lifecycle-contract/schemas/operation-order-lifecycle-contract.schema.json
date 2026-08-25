@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/operation-order-lifecycle-contract.schema.json",
+  "title": "Operation Order Lifecycle Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "candidateRef",
+    "candidateRevision",
+    "status",
+    "authorityEffect",
+    "stateMutationPerformed",
+    "runtimeIntegrationAuthorized",
+    "phaseBinding",
+    "routingDecision",
+    "sourceBindings",
+    "sharedDefinitions",
+    "operationGraph",
+    "topologyProjection",
+    "invalidation",
+    "lifecycle",
+    "contextMapBoundary",
+    "causalBoundary",
+    "deprecatedRootProtocol",
+    "requirementDispositions",
+    "findings",
+    "validation",
+    "generatedEffect",
+    "propertySemanticsBinding",
+    "optimizationMeasurements",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "operation-order-lifecycle-contract/v1" },
+    "candidateRef": { "type": "string", "minLength": 1 },
+    "candidateRevision": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["report_only_candidate", "report_only_candidate_with_blocking_findings"] },
+    "authorityEffect": { "const": "none" },
+    "stateMutationPerformed": { "const": false },
+    "runtimeIntegrationAuthorized": { "const": false },
+    "phaseBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phaseId",
+        "phaseRevision",
+        "assignmentBaseCommit",
+        "assignmentBaseTree",
+        "rejectedCandidateCommit",
+        "rejectedCandidateTree",
+        "correctionFingerprint",
+        "predecessors",
+        "authorityEffect"
+      ],
+      "properties": {
+        "phaseId": { "const": "phase-20-operation-order-and-lifecycle-vocabulary" },
+        "phaseRevision": { "const": 2 },
+        "assignmentBaseCommit": { "type": "string", "minLength": 40 },
+        "assignmentBaseTree": { "type": "string", "minLength": 40 },
+        "rejectedCandidateCommit": { "type": "string", "minLength": 40 },
+        "rejectedCandidateTree": { "type": "string", "minLength": 40 },
+        "correctionFingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "predecessors": {
+          "type": "object",
+          "required": ["phase05", "phase10", "compatibility"],
+          "properties": {
+            "phase05": { "$ref": "#/$defs/predecessorBinding" },
+            "phase10": { "$ref": "#/$defs/predecessorBinding" },
+            "compatibility": { "type": "object" }
+          }
+        },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "routingDecision": { "type": "object" },
+    "sourceBindings": { "type": "array", "minItems": 1 },
+    "sharedDefinitions": { "type": "object" },
+    "operationGraph": { "type": "object" },
+    "topologyProjection": { "type": "object" },
+    "invalidation": { "type": "object" },
+    "lifecycle": { "type": "object" },
+    "contextMapBoundary": { "type": "object" },
+    "causalBoundary": { "type": "object" },
+    "deprecatedRootProtocol": { "type": "object" },
+    "requirementDispositions": { "type": "array", "minItems": 5, "maxItems": 5 },
+    "findings": { "type": "array" },
+    "validation": { "type": "object" },
+    "generatedEffect": { "type": "object" },
+    "propertySemanticsBinding": { "type": "object" },
+    "optimizationMeasurements": { "type": "object" },
+    "integrity": { "type": "object" }
+  },
+  "$defs": {
+    "predecessorBinding": {
+      "type": "object",
+      "required": [
+        "artifactRef",
+        "artifactKind",
+        "artifactRefIdentity",
+        "artifactRevision",
+        "artifactPhaseId",
+        "artifactContractPhaseRevision",
+        "currentPlanRef",
+        "currentPlanRevision",
+        "rawDigest",
+        "internalDigest",
+        "acceptedInputDisposition",
+        "compatibilityDisposition"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "artifactKind": { "type": "string", "minLength": 1 },
+        "artifactRefIdentity": { "type": "string", "minLength": 1 },
+        "artifactRevision": { "type": "integer", "minimum": 1 },
+        "artifactPhaseId": { "type": "string", "minLength": 1 },
+        "artifactContractPhaseRevision": { "type": "integer", "minimum": 1 },
+        "currentPlanRef": { "type": "string", "minLength": 1 },
+        "currentPlanRevision": { "type": "integer", "minimum": 1 },
+        "rawDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "internalDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "acceptedInputDisposition": { "type": "string", "minLength": 1 },
+        "compatibilityDisposition": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

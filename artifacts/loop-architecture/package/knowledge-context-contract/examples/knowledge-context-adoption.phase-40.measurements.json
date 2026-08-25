@@ -1,0 +1,105 @@
+{
+  "kind": "knowledge-context-adoption-measurements/v1",
+  "measurementId": "measurement:phase-40-knowledge-context-adoption-candidate-1",
+  "candidateRef": "knowledge-context-adoption:phase-40-revision-2",
+  "candidateDigest": "sha256:88d5020f2f369166fbba3accc6fe75e5333aad8a9f3f7cf5e1eca6699753b8cf",
+  "runtime": {
+    "node": "v22.23.1",
+    "iterations": 7,
+    "timer": "process.hrtime.bigint"
+  },
+  "cold": {
+    "sourceFilesRead": 12,
+    "sourceBytesRead": 2262485,
+    "sourceTokenEstimate": 565622,
+    "deliveredFiles": 1,
+    "deliveredBytes": 30916,
+    "deliveryTokenEstimate": 7729,
+    "ownerReferenceHops": 3
+  },
+  "warm": {
+    "sourceFilesRead": 0,
+    "sourceBytesRead": 0,
+    "sourceTokenEstimate": 0,
+    "deliveredFiles": 1,
+    "deliveredBytes": 4440,
+    "deliveryTokenEstimate": 1110,
+    "ownerReferenceHops": 2
+  },
+  "medianCostMicroseconds": {
+    "parse": 2896.084,
+    "hash": 735.625,
+    "validation": 8095.334,
+    "assembly": 6815.959,
+    "coldCacheMissAssembly": 7375.041,
+    "warmCacheHitMaterialization": 285.042
+  },
+  "cacheBehavior": {
+    "cold": "miss_then_digest_bound_store",
+    "warm": "hit_then_delta_materialization",
+    "staticCacheKey": "sha256:17a2c3fc5811629fc8d01d1465ed3cec4db49c0055b5801678a4ca783f2580e0",
+    "currentTruthCacheDisposition": "never_cache_current_authority_capability_worktree_admission_lifecycle",
+    "invalidationFanOut": [
+      {
+        "trigger": "objective_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "owner_rule_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "domain_closure_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "translation_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "tool_schema_change",
+        "affectedProfiles": 2,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "adapter_capability_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "risk_or_effect_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      },
+      {
+        "trigger": "worktree_or_assignment_or_lifecycle_change",
+        "affectedProfiles": 3,
+        "invalidateAdmission": true
+      }
+    ]
+  },
+  "equivalence": {
+    "fullDeltaEquivalent": true,
+    "semanticLoss": 0,
+    "authorityLoss": 0,
+    "privacyLoss": 0,
+    "stopRuleLoss": 0
+  },
+  "consumerTaskSuccess": {
+    "cold": true,
+    "warm": true,
+    "evidenceRef": "fixture-corpus:knowledge-context-adoption-phase-40",
+    "criterion": "all_twelve_deterministic_cases_match_expected_findings"
+  },
+  "limitations": [
+    "wall_clock_costs_are_local_seven_sample_medians_not_runtime_slas",
+    "token_estimate_is_utf8_bytes_divided_by_four",
+    "warm_measurement_excludes_runtime_private_current_truth_which_is_never_cached"
+  ],
+  "authorityEffect": "none",
+  "digest": "sha256:d7bf6add8d2f31fede7c59bbc47adc5c7bf6a32e44379719d475dbe7a2f9ecb7"
+}

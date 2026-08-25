@@ -1,0 +1,50 @@
+{
+  "kind": "capability-gap-record/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "gapId": "gap:external-capability-qualification",
+  "consumer": "reusable-artifact assessment owner",
+  "outcome": "Compare external Skill, tool, and MCP candidates with exact local coverage and non-compensatory admission gates.",
+  "inventoryRef": "git:ddcc5e07461e32e53ffc9e6e2fab082fdce99708:artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+  "inventoryDigest": "623ca2277ea1412efb1a0d74242affd9b1c0781cf78f531cea871f78e07096e3",
+  "uncoveredResponsibility": "Phase 10 has inventory and responsibility cards but no closed external-candidate admission record.",
+  "localCoverage": {
+    "reuse": "Tool and prompt contracts cover operation boundaries but not a portfolio-level Skill, tool, and MCP candidate comparison.",
+    "composition": "Existing contracts can supply evidence but do not own the candidate disposition.",
+    "improvement": "Extend the existing reusable-artifact assessment package rather than create a parallel owner.",
+    "evidenceRefs": [
+      "artifacts/loop-architecture/package/reusable-artifact-assessment-contract/README.md",
+      "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+      "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+    ]
+  },
+  "dataClassification": "public",
+  "effectClass": "none",
+  "compatibilityConstraints": [
+    "provider-neutral report-only source",
+    "revision-bound external evidence",
+    "no installation or invocation"
+  ],
+  "lifecycleConstraints": [
+    "explicit fallback and rollback",
+    "refresh on external revision drift",
+    "separate owner acceptance and promotion"
+  ],
+  "candidateCategories": ["skill", "tool", "mcp_server", "standard"],
+  "searchedOwnerSources": [
+    "https://agentskills.io/specification",
+    "https://modelcontextprotocol.io/registry/faq",
+    "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md"
+  ],
+  "residualGapProven": true,
+  "disposition": "search_external",
+  "decisionDeadline": "Before selecting a Phase 30 external capability pilot.",
+  "refreshTrigger": "Agent Skills, MCP, OpenTelemetry GenAI, local tool-adapter, or inventory revision change.",
+  "blockingState": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "6a68e16df7744baa9b3eda9dcbd3769c248393639f0967853bb12579fc230c84"
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "kind": "external-capability-candidate/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "candidateId": "external:otel-genai-telemetry-tooling",
+  "candidateType": "tool",
+  "requestedCapability": "Emit bounded privacy-aware observations for Agent, tool, context, recovery, and settlement operations.",
+  "gapRef": "artifacts/loop-architecture/package/reusable-artifact-assessment-contract/examples/capability-gap-record.example.json",
+  "gapDigest": "6a68e16df7744baa9b3eda9dcbd3769c248393639f0967853bb12579fc230c84",
+  "localResidualGapProven": true,
+  "identity": {
+    "name": "OpenTelemetry GenAI telemetry tooling candidate",
+    "source": {
+      "value": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "publisher": {
+      "value": "OpenTelemetry",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "maintainer": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "license": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "version": {
+      "value": "development",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "digest": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "packageOrEndpoint": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "releaseStatus": {
+      "value": "development",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "deprecationStatus": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "protocolRevision": {
+      "value": "not_applicable",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    }
+  },
+  "surface": {
+    "transport": {
+      "value": "telemetry SDK or collector adapter",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "capabilities": [
+      "Agent and tool operation spans",
+      "bounded metric dimensions",
+      "trace-linked evidence refs"
+    ],
+    "dependencies": ["exact SDK and collector remain unselected"],
+    "installMechanism": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "updateMechanism": {
+      "value": "re-qualify convention and selected SDK revisions",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "compatibility": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] }
+  },
+  "effects": {
+    "filesystem": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "network": {
+      "state": "required",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "secrets": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "dataDisclosure": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "read": {
+      "state": "required",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "write": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "externalEffect": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "humanConsent": {
+      "state": "possible",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    }
+  },
+  "operationControls": {
+    "schema": {
+      "value": "OpenTelemetry GenAI semantic conventions",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "discovery": {
+      "value": "selected SDK capability inspection required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "authorization": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "preRead": {
+      "value": "classify every emitted attribute before enablement",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "receipt": {
+      "value": "local adapter receipt required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "readBack": {
+      "value": "collector read-back required for external export",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "idempotency": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "cancellation": { "value": null, "evidenceClassification": "unavailable", "evidenceRefs": [] },
+    "retry": {
+      "value": "bounded local adapter policy required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "timeout": {
+      "value": "bounded local adapter policy required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "failure": {
+      "value": "telemetry failure must not change task acceptance",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "fallback": {
+      "value": "retain local sanitized evidence without external export",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "drift": {
+      "value": "refresh on convention or selected SDK stability change",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "outage": {
+      "value": "continue without external telemetry and preserve bounded local evidence",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "rollback": {
+      "value": "disable adapter and external export",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "retirement": {
+      "value": "remove adapter after consumer migration and evidence retention settlement",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    }
+  },
+  "mandatoryGates": {
+    "provenance": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "license": { "status": "unavailable", "evidenceRefs": [] },
+    "version": {
+      "status": "fail",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "compatibility": { "status": "unavailable", "evidenceRefs": [] },
+    "effects": { "status": "unavailable", "evidenceRefs": [] },
+    "privacy": { "status": "unavailable", "evidenceRefs": [] },
+    "authorization": { "status": "unavailable", "evidenceRefs": [] },
+    "fallback": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "rollback": {
+      "status": "pass",
+      "evidenceRefs": ["artifacts/loop-architecture/package/tool-adapter-contract/README.md"]
+    },
+    "retirement": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"
+      ]
+    }
+  },
+  "existingAlternatives": [
+    ".collab/artifacts",
+    "artifacts/loop-architecture/hooks/operational-observability-review.md"
+  ],
+  "evidenceRefs": [
+    "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+  ],
+  "disposition": "require_context",
+  "operationsPerformed": {
+    "installed": false,
+    "connected": false,
+    "authenticated": false,
+    "invoked": false,
+    "effected": false,
+    "secretAccessed": false
+  },
+  "limitations": [
+    "No exact SDK, package, license, digest, exporter, endpoint, or authorization profile is selected.",
+    "Development conventions and opt-in content attributes are not a stable admission target."
+  ],
+  "refreshTrigger": "Select an exact SDK and exporter after the convention and privacy mapping are current.",
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "92c36371ea089d007afb784fbc778d89774212df4c82180d2cabfb31126ac09e"
+  }
+}

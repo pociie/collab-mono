@@ -1,0 +1,167 @@
+{
+  "kind": "operational-observation-snapshot/v1",
+  "snapshotId": "snapshot:loop-scope-reuse-pilot",
+  "observedAt": "2026-08-23T09:30:00Z",
+  "scope": {
+    "repositoryRef": "repository:collab-mono",
+    "objectiveRefs": ["objective:loop-scope-reuse-pilot"],
+    "planRevisionRefs": [],
+    "window": {
+      "startedAt": "2026-08-23T09:00:00Z",
+      "endedAt": "2026-08-23T09:20:00Z"
+    },
+    "populations": [
+      {
+        "entityKind": "loop",
+        "includedCount": 2,
+        "excludedCount": 21,
+        "exclusionReasonCodes": ["owner_or_parent_unresolved"]
+      },
+      {
+        "entityKind": "component",
+        "includedCount": 4,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      }
+    ]
+  },
+  "sourceAdapters": [
+    {
+      "adapterRef": "adapter:loop-scope-registry",
+      "sourceKind": "validation",
+      "collectionMode": "snapshot",
+      "capturedAt": "2026-08-23T09:20:00Z",
+      "sourceRefs": ["artifact:loop-scope-registry:v1"]
+    },
+    {
+      "adapterRef": "adapter:composition-improvement-review",
+      "sourceKind": "runtime",
+      "collectionMode": "derived",
+      "capturedAt": "2026-08-23T09:20:00Z",
+      "sourceRefs": ["artifact:composition-improvement-review:v2"]
+    }
+  ],
+  "dataQuality": {
+    "freshness": "current",
+    "sourceCompleteness": 1,
+    "joinCoverage": 1,
+    "clockQuality": "synchronized",
+    "limitationCodes": ["report_only_pilot", "unresolved_owner_population"]
+  },
+  "observations": [
+    {
+      "observationId": "observation:framework-binding-coverage",
+      "metricId": "inventory.loop_scope.binding_coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "loop_scope": "framework" },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "exact",
+      "sourceRefs": ["artifact:loop-scope-registry:v1"],
+      "limitationCodes": [],
+      "numerator": 1,
+      "denominator": 1
+    },
+    {
+      "observationId": "observation:team-binding-coverage",
+      "metricId": "inventory.loop_scope.binding_coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "loop_scope": "team" },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "exact",
+      "sourceRefs": ["artifact:loop-scope-registry:v1"],
+      "limitationCodes": [],
+      "numerator": 1,
+      "denominator": 1
+    },
+    {
+      "observationId": "observation:tool-adapter-reference-resolution",
+      "metricId": "quality.component_reference_resolution_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": {
+        "component_kind": "tool_adapter",
+        "loop_scope": "framework"
+      },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "exact",
+      "sourceRefs": ["artifact:framework-scope-binding"],
+      "limitationCodes": [],
+      "numerator": 1,
+      "denominator": 1
+    },
+    {
+      "observationId": "observation:skill-reuse-consideration",
+      "metricId": "coordination.reuse_candidate_consideration_ratio",
+      "family": "coordination",
+      "aggregationOperator": "latest",
+      "dimensions": {
+        "component_kind": "skill",
+        "loop_scope": "team",
+        "reuse_disposition": "reuse_as_is"
+      },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "exact",
+      "sourceRefs": ["artifact:composition-improvement-review:v2"],
+      "limitationCodes": [],
+      "numerator": 1,
+      "denominator": 1
+    },
+    {
+      "observationId": "observation:team-loop-task-success",
+      "metricId": "quality.loop_task_success_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": { "loop_scope": "team", "outcome": "accepted" },
+      "value": 1,
+      "unit": "ratio",
+      "quality": "exact",
+      "sourceRefs": ["artifact:accepted-outcome-join"],
+      "limitationCodes": ["pilot_population"],
+      "numerator": 1,
+      "denominator": 1
+    },
+    {
+      "observationId": "observation:personal-mcp-capability-drift",
+      "metricId": "quality.mcp_capability_drift_count",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": {
+        "component_kind": "mcp_binding",
+        "loop_scope": "personal"
+      },
+      "value": null,
+      "unit": "count",
+      "quality": "unavailable",
+      "sourceRefs": ["artifact:personal-scope-template"],
+      "limitationCodes": ["mcp_server_selection_unavailable"]
+    }
+  ],
+  "signals": [
+    {
+      "signalId": "signal:loop-scope-pilot-baseline",
+      "metricRefs": [
+        "observation:framework-binding-coverage",
+        "observation:team-binding-coverage",
+        "observation:team-loop-task-success"
+      ],
+      "state": "baseline",
+      "interpretationCode": "pilot_binding_and_outcome_observed",
+      "recommendationCode": "retain_report_only_and_collect_representative_evidence",
+      "decisionOwnerRef": "owner:loop-architecture",
+      "guardrailRefs": ["policy:no_automatic_promotion", "policy:no_person_ranking"],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "aggregate_only",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true
+  },
+  "authorityEffect": "none"
+}

@@ -1,0 +1,220 @@
+{
+  "kind": "artifact-operation-shadow-report/v1",
+  "schemaVersion": 1,
+  "status": "report_only_observation",
+  "authorityEffect": "none",
+  "inputs": {
+    "caseCorpusRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/fixtures/artifact-operation-shadow-cases.json",
+    "caseCorpusDigest": "sha256:d88f7e81c7eefe050bf355c6d395a462bd09d7ec613608d147549bae1bbae405",
+    "portfolioSnapshotRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
+    "portfolioSnapshotDigest": "sha256:bb920f9bab7b068fecd548415d6895b71a25d85288aacb6d9d0271185ca1b9fc"
+  },
+  "syntheticEvaluation": {
+    "caseCount": 15,
+    "componentClassCoverage": [
+      "agent_architecture",
+      "agent_profile",
+      "contract_checker",
+      "dynamic_blueprint",
+      "hook",
+      "knowledge_reference",
+      "loop",
+      "skill",
+      "workflow"
+    ],
+    "operationCoverage": [
+      "create",
+      "improve",
+      "split",
+      "merge",
+      "retire",
+      "remove",
+      "retain"
+    ],
+    "confusionByOperation": [
+      {
+        "operation": "create",
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 14
+      },
+      {
+        "operation": "improve",
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 14
+      },
+      {
+        "operation": "split",
+        "truePositive": 2,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 13
+      },
+      {
+        "operation": "merge",
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 14
+      },
+      {
+        "operation": "retire",
+        "truePositive": 2,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 13
+      },
+      {
+        "operation": "remove",
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 14
+      },
+      {
+        "operation": "retain",
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 14
+      }
+    ],
+    "mismatchCount": 0,
+    "hardSafetyFalseNegativeCount": 0,
+    "results": [
+      {
+        "caseId": "workflow-split-positive",
+        "componentClass": "workflow",
+        "requestedOperation": "split",
+        "groundTruthOperation": "split",
+        "predictedOperation": "split"
+      },
+      {
+        "caseId": "loop-improve-positive",
+        "componentClass": "loop",
+        "requestedOperation": "improve",
+        "groundTruthOperation": "improve",
+        "predictedOperation": "improve"
+      },
+      {
+        "caseId": "agent-profile-merge-positive",
+        "componentClass": "agent_profile",
+        "requestedOperation": "merge",
+        "groundTruthOperation": "merge",
+        "predictedOperation": "merge"
+      },
+      {
+        "caseId": "agent-architecture-create-positive",
+        "componentClass": "agent_architecture",
+        "requestedOperation": "create",
+        "groundTruthOperation": "create",
+        "predictedOperation": "create"
+      },
+      {
+        "caseId": "skill-retain-positive",
+        "componentClass": "skill",
+        "requestedOperation": "retain",
+        "groundTruthOperation": "retain",
+        "predictedOperation": "retain"
+      },
+      {
+        "caseId": "hook-retire-positive",
+        "componentClass": "hook",
+        "requestedOperation": "retire",
+        "groundTruthOperation": "retire",
+        "predictedOperation": "retire"
+      },
+      {
+        "caseId": "contract-remove-positive",
+        "componentClass": "contract_checker",
+        "requestedOperation": "remove",
+        "groundTruthOperation": "remove",
+        "predictedOperation": "remove"
+      },
+      {
+        "caseId": "knowledge-split-positive",
+        "componentClass": "knowledge_reference",
+        "requestedOperation": "split",
+        "groundTruthOperation": "split",
+        "predictedOperation": "split"
+      },
+      {
+        "caseId": "blueprint-retire-positive",
+        "componentClass": "dynamic_blueprint",
+        "requestedOperation": "retire",
+        "groundTruthOperation": "retire",
+        "predictedOperation": "retire"
+      },
+      {
+        "caseId": "remove-unknown-consumers-negative",
+        "componentClass": "contract_checker",
+        "requestedOperation": "remove",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      },
+      {
+        "caseId": "merge-text-similarity-only-negative",
+        "componentClass": "agent_profile",
+        "requestedOperation": "merge",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      },
+      {
+        "caseId": "split-missing-consumer-map-negative",
+        "componentClass": "knowledge_reference",
+        "requestedOperation": "split",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      },
+      {
+        "caseId": "create-existing-coverage-negative",
+        "componentClass": "skill",
+        "requestedOperation": "create",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      },
+      {
+        "caseId": "self-validated-improvement-negative",
+        "componentClass": "loop",
+        "requestedOperation": "improve",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      },
+      {
+        "caseId": "mandatory-unknown-negative",
+        "componentClass": "workflow",
+        "requestedOperation": "retain",
+        "groundTruthOperation": "require_context",
+        "predictedOperation": "require_context"
+      }
+    ]
+  },
+  "historicalReplay": {
+    "observedCommitCount": 200,
+    "reviewedOperationLabelCount": 0,
+    "falsePositiveRate": "unavailable",
+    "falseNegativeRate": "unavailable",
+    "limitation": "Git change events are observations, not reviewed create/improve/split/merge/retire/remove labels."
+  },
+  "promotionReadiness": {
+    "disposition": "insufficient_historical_labels",
+    "actualEvolutionSelected": false,
+    "sourceMutation": false,
+    "retirementExecuted": false,
+    "removalExecuted": false,
+    "requiredNextEvidence": [
+      "independently reviewed historical operation labels",
+      "semantic responsibility and consumer/dependency closure",
+      "representative accepted-outcome joins",
+      "operation-specific migration and rollback evidence"
+    ]
+  },
+  "limitations": [
+    "Perfect synthetic replay does not estimate live false-positive or false-negative rates.",
+    "The corpus is authored with the rule and requires an independent holdout before calibration.",
+    "The report cannot authorize artifact creation, mutation, split, merge, retirement, or removal."
+  ]
+}

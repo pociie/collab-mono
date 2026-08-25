@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:6828bc0ea3321ee140e9c97d4813104a6e7358ab81f67c516cef9de7770217ff"
+    "registryDigest": "sha256:e3ac53587d3a591d475e7d140c3a9279c7ee97d4af4110d8bf1d3a70db19f5cc"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -13,7 +13,7 @@
   },
   "population": {
     "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
-    "uniqueArtifactCount": 130,
+    "uniqueArtifactCount": 147,
     "limitations": [
       "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
       "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
@@ -27,6 +27,7 @@
         "artifacts/agents/project-structure/project-structure-governance-structure.md",
         "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
         "artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md",
+        "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
         "artifacts/loop-architecture/package/context-documentation-governance.md",
         "artifacts/loop-architecture/package/documentation-surface-contract/README.md"
       ],
@@ -47,7 +48,8 @@
         "artifacts/loop-architecture/package/agent-knowledge-consumption-contract/README.md",
         "artifacts/loop-architecture/package/knowledge-context-assessment-contract/README.md",
         "artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/README.md",
-        "artifacts/loop-architecture/package/knowledge-store-projection-contract/README.md"
+        "artifacts/loop-architecture/package/knowledge-store-projection-contract/README.md",
+        "artifacts/loop-architecture/package/reusable-artifact-discovery-contract/README.md"
       ],
       "secondaryDomainIds": ["artifact_memory_privacy_and_retention"],
       "traitDimensionIds": ["deterministic_semantic", "closed_discovered"],
@@ -63,6 +65,7 @@
         "artifacts/loop-architecture/package/ai-execution-envelope-contract.md",
         "artifacts/loop-architecture/package/ai-execution-mode-catalog.json",
         "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
+        "artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md",
         "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
         "artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json"
       ],
@@ -81,6 +84,9 @@
         "artifacts/loop-architecture/core/loop-governance.md",
         "artifacts/loop-architecture/package/architecture-domain-research-contract/README.md",
         "artifacts/loop-architecture/package/dynamic-loop-composition-contract/README.md",
+        "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md",
+        "artifacts/agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md",
+        "artifacts/agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md",
         "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
         "artifacts/loop-architecture/package/loop-context-contract.md",
         "artifacts/loop-architecture/package/loop-package-standard.md",
@@ -107,7 +113,9 @@
         "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
         "artifacts/loop-architecture/package/agent-role-profile-contract.md",
         "artifacts/loop-architecture/package/dynamic-agent-composition-contract/README.md",
-        "artifacts/loop-architecture/package/prompt-engineering-contract/README.md"
+        "artifacts/loop-architecture/package/prompt-engineering-contract/README.md",
+        "artifacts/loop-architecture/package/mode-reasoning-assistance-contract/README.md",
+        "artifacts/loop-architecture/package/prompt-how-context-contract/README.md"
       ],
       "secondaryDomainIds": ["knowledge_context_and_evidence"],
       "traitDimensionIds": ["reusable_run_bound", "independent_correlated"],
@@ -180,6 +188,7 @@
         "artifacts/agent-loop/operation/agent-review/agent-review-governance-structure.md",
         "artifacts/agent-loop/operation/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
         "artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
+        "artifacts/loop-architecture/package/distributed-collaboration-contract/README.md",
         "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md",
         "artifacts/loop-architecture/package/semantic-contribution-reconciliation/README.md"
       ],
@@ -247,17 +256,23 @@
         "artifacts/loop-architecture/core/governance-fitness-management.md",
         "artifacts/loop-architecture/core/loop-execution-guardrails.md",
         "artifacts/loop-architecture/package/loop-fitness-checks.md",
+        "artifacts/loop-architecture/core/engineering-rubric-operation-governance.md",
+        "artifacts/loop-architecture/package/algorithm-mechanism-assessment-contract/README.md",
+        "artifacts/loop-architecture/package/engineering-rubric-operation-contract/README.md",
         "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/README.md",
         "artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md",
         "artifacts/agent-loop/operation/engineering-calibration/engineering-calibration-governance-structure.md",
         "artifacts/agent-loop/operation/engineering-gate/engineering-gate-governance-structure.md",
         "artifacts/agent-loop/operation/engineering-optimization/engineering-optimization-governance-structure.md",
+        "artifacts/agent-loop/operation/engineering-evaluation/engineering-evaluation-governance-structure.md",
         "artifacts/loop-architecture/core/engineering-calibration-and-review-governance.md",
+        "artifacts/loop-architecture/core/engineering-evaluation-governance.md",
         "artifacts/loop-architecture/core/engineering-gate-governance.md",
         "artifacts/loop-architecture/core/engineering-optimization-governance.md",
         "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/README.md",
         "artifacts/loop-architecture/package/engineering-gate-contract/README.md",
-        "artifacts/loop-architecture/package/engineering-optimization-contract/README.md"
+        "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+        "artifacts/loop-architecture/package/engineering-evaluation-contract/README.md"
       ],
       "secondaryDomainIds": ["workflow_loop_and_dynamic_composition"],
       "traitDimensionIds": ["deterministic_semantic", "strict_experimental"],
@@ -268,9 +283,11 @@
       "responsibilityOwnerRef": "responsibility-owner:architecture-domain:observability_feedback_and_improvement",
       "artifactRefs": [
         "artifacts/agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md",
+        "artifacts/loop-architecture/core/artifact-recursive-improvement-governance.md",
         "artifacts/loop-architecture/core/operational-observability-governance.md",
         "artifacts/loop-architecture/core/slice-delivery-observability-governance.md",
-        "artifacts/loop-architecture/package/operational-observability-contract/README.md"
+        "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/README.md"
       ],
       "secondaryDomainIds": ["quality_gates_evaluation_and_promotion"],
       "traitDimensionIds": ["declared_observed", "report_only_effective"],
@@ -287,6 +304,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:80e46cbede5320f4138ee1b1498d5f7634de8d53faee33586ceab9a58ccb70f3"
+    "digest": "sha256:cca3abeb171e7550fdbd8c51ca32d37c054e81027bdddb24ddb899f9c6c7c620"
   }
 }

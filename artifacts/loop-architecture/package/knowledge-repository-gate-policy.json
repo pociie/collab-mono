@@ -90,6 +90,28 @@
       "falsePositivePolicy": "availability, discovery, retrieval, selection, delivery, application, and acceptance are never inferred from one another",
       "rollback": "discard the unaccepted receipt and return the state to unknown without mutating its source",
       "waiverPolicy": "private runtime content is never required in a portable receipt; missing live evidence remains unknown"
+    },
+    {
+      "ruleId": "KRG-009",
+      "ruleClass": "semantic",
+      "scope": "knowledge and reference lifecycle-stage rubric assessment",
+      "strength": "report_only",
+      "owner": "knowledge lifecycle rubric assessment owner",
+      "evidence": "knowledge-lifecycle-rubric-assessment/v1 bound to exact target, profile, metric catalog, lifecycle stage, active protected union, context, roles, observations, and digest",
+      "falsePositivePolicy": "the rubric emits blocked, require-context, or eligible-report-only candidate routes; it cannot prove claim truth, reviewer independence, consumer value, publication acceptance, or effect eligibility",
+      "rollback": "discard the unaccepted assessment or prior rubric candidate without publishing, mutating, selecting, applying, or accepting its target",
+      "waiverPolicy": "authority, privacy, provenance, conflicts, revision integrity, and no-effect criteria are non-compensatory; task criteria expire and cannot weaken them"
+    },
+    {
+      "ruleId": "KRG-010",
+      "ruleClass": "evidence",
+      "scope": "knowledge lifecycle rubric RSI and hard-gate promotion",
+      "strength": "report_only",
+      "owner": "knowledge rubric calibration and promotion decision owner",
+      "evidence": "independently labelled representative holdout, per-stage and per-group false allow/block, abstention, disagreement, correction, negative transfer, outcome joins, drift, duration, cost, migration, compatibility, monitoring, waiver, and rollback evidence",
+      "falsePositivePolicy": "page count, citation count, retrieval rank, agreement, activity, or one scalar score cannot stand in for representative accepted outcomes",
+      "rollback": "return to the last independently accepted report-only profile/checker revision and re-evaluate affected assessments",
+      "waiverPolicy": "no self-promotion; candidate author, label owner, validator, decision owner, publication owner, and effect owner remain distinct for material activation"
     }
   ],
   "hardGatePromotion": {

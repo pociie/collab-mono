@@ -1,0 +1,136 @@
+schema: harness-loop/v1
+id: mode-aware-prompt-assistance
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture/package/mode-reasoning-assistance-contract
+    - artifacts/loop-architecture/package/prompt-engineering-contract
+    - artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md
+  titleHints:
+    - Mode Reasoning Assistance
+    - Prompt Assistance Meta Loop
+    - Six Mode Prompting
+    - 프롬프팅 보조
+  sourceSectionHints:
+    - Selected Mode
+    - Reasoning Profile
+    - Context Lens
+    - Rubric Stack
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/loop-architecture/package/mode-reasoning-assistance-contract
+  - artifacts/loop-architecture/package/prompt-engineering-contract
+  - artifacts/agent-loop/operation/mode-aware-prompt-assistance
+
+entrypoint:
+  structure: artifacts/agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md
+  skill: artifacts/agent-loop/operation/mode-aware-prompt-assistance/skill/mode-aware-prompt-assistance-loop-operation/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: []
+  bindings:
+    - agentId: mode-aware-prompt-assistance-local-owner
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: mode-reasoning-assistance-settled
+      outputContract: mode-reasoning-envelope/v1
+      decisionScopes:
+        [profile_resolution, context_filtering, rubric_binding, envelope_validation, handoff]
+      nonAuthority:
+        [
+          goal_revision,
+          mode_selection,
+          mode_transition,
+          knowledge_retrieval,
+          model_selection,
+          reasoning_effort,
+          tool_grant,
+          agent_dispatch,
+          source_mutation,
+          memory_mutation,
+          phase_advance,
+          acceptance,
+          settlement,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          missing_mode_decision,
+          stale_mode_revision,
+          missing_required_context,
+          mandatory_rubric_failure,
+          objective_change,
+        ]
+  humanGates: []
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: none
+  profileDetail: explicit
+  preferredPatterns: [pipeline]
+
+modeInteroperation:
+  supportedModes: [communication, investigation, single_task, loop, orchestration, session_control]
+  selectedByCaller: true
+  modeChangeAllowed: false
+  childEnvelopeNarrowsParent: true
+  childEnvelopeMaySettleParent: false
+  reassessOn:
+    [
+      new_turn,
+      user_correction,
+      objective_change,
+      mode_revision_change,
+      target_revision_change,
+      checkpoint_change,
+      rubric_expiry,
+    ]
+
+control:
+  lifecycleMechanism: deterministic_state_machine
+  profileMechanism: exact_mode_catalog_lookup
+  contextMechanism: purpose_bound_claim_filtering
+  rubricMechanism: ordered_noncompensatory_layers
+  reasoningBudgetMechanism: advisory_evaluation_bound_hint
+  aggregateScoreAllowed: false
+  maximumEphemeralRubricHours: 168
+  runtimePromptStorage: forbidden
+  privateReasoningStorage: forbidden
+
+sourceEvidence:
+  guaranteed:
+    - artifacts/loop-architecture/package/mode-reasoning-assistance-contract/README.md
+    - artifacts/loop-architecture/package/mode-reasoning-assistance-contract/vocabularies/mode-reasoning-profile-catalog.json
+    - artifacts/loop-architecture/package/mode-reasoning-assistance-contract/vocabularies/mode-reasoning-rubric-catalog.json
+    - artifacts/loop-architecture/package/mode-reasoning-assistance-contract/vocabularies/mode-reasoning-metric-catalog.json
+    - artifacts/loop-architecture/package/prompt-engineering-contract/README.md
+  discoveredAtRuntime:
+    - caller-owned six-mode decision and exact revision
+    - objective, non-scope, consumer and target revision
+    - explicit user context and confirmed expiring preferences
+    - admitted project or external evidence
+    - selected-mode rubric observations and limitations
+    - downstream outcome and correction observations
+
+outputs:
+  expected:
+    - mode-reasoning-envelope/v1 report-only candidate
+    - exact selected-mode profile and ordered operator refs
+    - provenance-bound included, omitted and required-context claims
+    - universal, mode and optional expiring task/user rubric assessment
+    - advisory reasoning-budget hint with separate runtime owner
+    - eligible, require_context, incompatible or superseded disposition
+    - exact downstream owner and action when applicable
+    - authorityEffect none

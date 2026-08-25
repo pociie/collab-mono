@@ -1,0 +1,154 @@
+{
+  "kind": "task-context-rubric-metric-policy/v1",
+  "schemaVersion": 1,
+  "policyId": "policy:task-context-rubric-metrics",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "goalCategories": {
+    "order": ["design", "development", "operations", "maintenance", "optimization", "security"],
+    "prefixes": {
+      "design": "DES-",
+      "development": "DEV-",
+      "operations": "OPS-",
+      "maintenance": "MNT-",
+      "optimization": "OPT-",
+      "security": "SEC-"
+    },
+    "protectedGoalIds": [
+      "DES-01",
+      "DEV-01",
+      "DEV-02",
+      "OPS-03",
+      "OPT-01",
+      "OPT-02",
+      "SEC-01",
+      "SEC-02",
+      "SEC-03"
+    ],
+    "comparisonRule": "protected_union_before_cross_category_comparison",
+    "universalCategoryWeightsAllowed": false
+  },
+  "lifetime": {
+    "maximumProfileHours": 168,
+    "maximumPreferenceHours": 72,
+    "retention": "discard_on_expiry",
+    "renewal": "reconstruct_from_current_sources",
+    "requiredInvalidations": [
+      "objective_changed",
+      "subject_revision_changed",
+      "consumer_changed",
+      "rubric_revision_changed",
+      "protected_evidence_changed",
+      "preference_corrected_or_withdrawn",
+      "task_closed"
+    ]
+  },
+  "contextSignals": {
+    "dimensions": [
+      "situation",
+      "background",
+      "target",
+      "constraint",
+      "priority",
+      "expected_scope",
+      "acceptance_evidence",
+      "avoidance",
+      "preference",
+      "correction"
+    ],
+    "sourceClasses": [
+      "current_task_statement",
+      "explicit_correction",
+      "confirmed_task_preference",
+      "accepted_project_source",
+      "current_work_observation",
+      "unavailable",
+      "conflicting"
+    ],
+    "preferenceSourceClasses": [
+      "current_task_statement",
+      "explicit_correction",
+      "confirmed_task_preference"
+    ],
+    "rawContentAllowed": false,
+    "identityWideInferenceAllowed": false
+  },
+  "metrics": {
+    "roles": ["guard", "decision", "personalization", "diagnostic"],
+    "scales": ["boolean", "count", "ratio", "duration", "ordinal", "category", "relation"],
+    "directions": ["higher", "lower", "target", "none"],
+    "allowedUses": [
+      "eligibility",
+      "comparison",
+      "presentation",
+      "workflow_assistance",
+      "diagnosis"
+    ],
+    "missingDispositions": ["require_context", "withhold_comparison", "not_applicable"],
+    "privacyClasses": ["non_sensitive", "minimized_context"],
+    "activityIsValue": false,
+    "unknownIsZero": false,
+    "highCardinalityLabelsAllowed": false,
+    "personalizationProtectedGoalTargetingAllowed": false
+  },
+  "preference": {
+    "modes": [
+      "none",
+      "explicit_pairwise",
+      "interval_importance",
+      "robust_ordinal",
+      "adaptive_shadow"
+    ],
+    "requiredControls": [
+      "explicit_source",
+      "purpose_bound",
+      "correctable",
+      "withdrawable",
+      "expiring"
+    ],
+    "pointWeightsAreTruth": false,
+    "allowedOutputs": [
+      "necessary_preferred",
+      "possible_preferred",
+      "equivalent",
+      "incomparable",
+      "no_recommendation"
+    ]
+  },
+  "mechanismSelection": {
+    "algorithmRef": "algorithm:task-context-comparison-selection/v1",
+    "mechanisms": [
+      "none",
+      "deterministic_rule",
+      "pareto_frontier",
+      "robust_ordinal_regression",
+      "smaa_shadow",
+      "value_of_information",
+      "contextual_bandit_shadow"
+    ],
+    "precedence": [
+      "withhold_when_protected_not_eligible",
+      "use_deterministic_rule_for_one_candidate",
+      "use_contextual_bandit_shadow_only_for_consented_propensity_logged_adaptation",
+      "use_value_of_information_for_high_uncertainty_with_information_action",
+      "use_robust_ordinal_regression_for_explicit_pairwise_or_ordinal_preference",
+      "use_smaa_shadow_for_interval_preference_uncertainty",
+      "otherwise_expose_pareto_frontier"
+    ],
+    "solverImplemented": false,
+    "runtimeActivationAllowed": false
+  },
+  "privacy": {
+    "rawInteractionStored": false,
+    "directIdentityStored": false,
+    "privateReasoningStored": false,
+    "credentialsStored": false,
+    "runtimeHandlesStored": false,
+    "highCardinalityMetricLabelsStored": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:9a7d472447208d25548f6f63a35f153f466956f8f19a20bd2c8723345822f0a1"
+  }
+}

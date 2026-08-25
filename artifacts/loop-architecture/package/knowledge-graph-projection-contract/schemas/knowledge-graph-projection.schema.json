@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-graph-projection.schema.json",
+  "title": "knowledge-graph-projection/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "sourceCatalog",
+    "textUnits",
+    "nodes",
+    "edges",
+    "derivedViews",
+    "queryProfiles",
+    "sync",
+    "authorityEffect"
+  ],
+  "properties": {
+    "schema": { "const": "knowledge-graph-projection/v1" },
+    "id": { "$ref": "#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "sourceCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "sourceIds"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "textUnits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceRef",
+          "sourceDigest",
+          "contentRef",
+          "contentDigest",
+          "claimRefs",
+          "accessClass",
+          "lifecycle"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "sourceRef": { "$ref": "#/$defs/id" },
+          "sourceDigest": { "$ref": "#/$defs/digest" },
+          "contentRef": { "$ref": "#/$defs/ref" },
+          "contentDigest": { "$ref": "#/$defs/digest" },
+          "claimRefs": { "$ref": "#/$defs/refs" },
+          "accessClass": { "enum": ["public", "internal", "confidential", "restricted"] },
+          "lifecycle": { "$ref": "#/$defs/lifecycle" }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nodeType",
+          "canonicalRef",
+          "labelRef",
+          "origin",
+          "sourceRefs",
+          "textUnitRefs",
+          "contextFacetRefs",
+          "confidence",
+          "lifecycle"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "nodeType": {
+            "enum": [
+              "knowledge",
+              "concept",
+              "claim",
+              "source",
+              "owner_document",
+              "artifact",
+              "gap",
+              "research_task",
+              "evidence",
+              "context_facet"
+            ]
+          },
+          "canonicalRef": { "$ref": "#/$defs/ref" },
+          "labelRef": { "$ref": "#/$defs/ref" },
+          "origin": { "$ref": "#/$defs/origin" },
+          "sourceRefs": { "$ref": "#/$defs/refs" },
+          "textUnitRefs": { "$ref": "#/$defs/refs" },
+          "contextFacetRefs": { "$ref": "#/$defs/refs" },
+          "confidence": { "enum": ["low", "medium", "high", "unknown"] },
+          "lifecycle": { "$ref": "#/$defs/lifecycle" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "sourceNodeRef",
+          "targetNodeRef",
+          "origin",
+          "sourceRefs",
+          "textUnitRefs",
+          "claimRefs",
+          "confidence",
+          "lifecycle"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "type": {
+            "enum": [
+              "is_a",
+              "instance_of",
+              "part_of",
+              "realizes",
+              "implements",
+              "uses",
+              "depends_on",
+              "supports",
+              "contradicts",
+              "derived_from",
+              "projects",
+              "applies_in",
+              "supersedes",
+              "validates",
+              "owned_by",
+              "generated_by"
+            ]
+          },
+          "sourceNodeRef": { "$ref": "#/$defs/ref" },
+          "targetNodeRef": { "$ref": "#/$defs/ref" },
+          "origin": { "$ref": "#/$defs/origin" },
+          "sourceRefs": { "$ref": "#/$defs/refs" },
+          "textUnitRefs": { "$ref": "#/$defs/refs" },
+          "claimRefs": { "$ref": "#/$defs/refs" },
+          "confidence": { "enum": ["low", "medium", "high", "unknown"] },
+          "lifecycle": { "$ref": "#/$defs/lifecycle" }
+        }
+      }
+    },
+    "derivedViews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "inputRefs",
+          "memberNodeRefs",
+          "methodRef",
+          "methodRevision",
+          "outputRef",
+          "outputDigest",
+          "lossy",
+          "limitations",
+          "lifecycle",
+          "authorityEffect"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["community", "community_report", "embedding"] },
+          "inputRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          },
+          "memberNodeRefs": { "$ref": "#/$defs/refs" },
+          "methodRef": { "$ref": "#/$defs/ref" },
+          "methodRevision": { "type": "string", "minLength": 1 },
+          "outputRef": { "$ref": "#/$defs/ref" },
+          "outputDigest": { "$ref": "#/$defs/digest" },
+          "lossy": { "type": "boolean" },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "lifecycle": { "$ref": "#/$defs/lifecycle" },
+          "authorityEffect": { "const": "none" }
+        }
+      }
+    },
+    "queryProfiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "intent",
+          "strategy",
+          "fallback",
+          "requiredEvidence",
+          "abstainConditions"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "intent": {
+            "enum": [
+              "exact_lookup",
+              "entity_local",
+              "bounded_multihop",
+              "corpus_global",
+              "exploratory"
+            ]
+          },
+          "strategy": { "$ref": "#/$defs/queryStrategy" },
+          "fallback": { "$ref": "#/$defs/queryStrategy" },
+          "requiredEvidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "abstainConditions": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceFreshness",
+        "projectionState",
+        "changedSourceRefs",
+        "tombstonedTextUnitRefs",
+        "tombstonedNodeRefs",
+        "tombstonedEdgeRefs",
+        "affectedRefs",
+        "rebuildReasonCodes"
+      ],
+      "properties": {
+        "sourceFreshness": { "enum": ["current", "stale", "unknown"] },
+        "projectionState": { "enum": ["current", "stale", "unknown", "rebuild_required"] },
+        "changedSourceRefs": { "$ref": "#/$defs/refs" },
+        "tombstonedTextUnitRefs": { "$ref": "#/$defs/refs" },
+        "tombstonedNodeRefs": { "$ref": "#/$defs/refs" },
+        "tombstonedEdgeRefs": { "$ref": "#/$defs/refs" },
+        "affectedRefs": { "$ref": "#/$defs/refs" },
+        "rebuildReasonCodes": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:-]{2,127}$" },
+    "ref": { "type": "string", "minLength": 3, "maxLength": 512 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "origin": { "enum": ["explicit_authored", "deterministic_derived", "model_inferred"] },
+    "lifecycle": { "enum": ["active", "candidate", "rejected", "tombstone"] },
+    "queryStrategy": {
+      "enum": ["catalog_lexical", "hybrid", "graph_local", "graph_global", "graph_exploratory"]
+    }
+  }
+}

@@ -29,10 +29,18 @@ const CATEGORY_WORKFLOWS = [
   {
     file: '.woodpecker/ci-loop-architecture.yml',
     step: 'loop-architecture',
-    image: 'python:3.12',
+    image: 'node:22.22.0-bookworm',
     command: 'python3 artifacts/loop-architecture/scripts/check_loop_architecture.py',
     needsTurboEnv: false,
-    needsNpmCi: false,
+    needsNpmCi: true,
+    cloneIncludes: ['partial: false', 'depth: 0'],
+    stepIncludes: [
+      'node --version',
+      'python3 --version',
+      '- npm ci --ignore-scripts',
+      'python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture',
+      'python3 artifacts/loop-architecture/scripts/check_loop_registry.py',
+    ],
   },
   {
     file: '.woodpecker/ci-quality.yml',
@@ -211,8 +219,14 @@ for (const workflow of CATEGORY_WORKFLOWS) {
   assertIncludes(text, 'git-user-name: woodpecker-ci', workflow.file, failures);
   assertIncludes(text, 'git-user-email: woodpecker-ci@localhost', workflow.file, failures);
   assertIncludes(text, 'backend: docker', workflow.file, failures);
+  for (const needle of workflow.cloneIncludes ?? []) {
+    assertIncludes(text, needle, workflow.file, failures);
+  }
   assertStepIncludes(text, workflow.step, `image: ${workflow.image}`, workflow.file, failures);
   assertStepIncludes(text, workflow.step, workflow.command, workflow.file, failures);
+  for (const needle of workflow.stepIncludes ?? []) {
+    assertStepIncludes(text, workflow.step, needle, workflow.file, failures);
+  }
   if (workflow.needsNpmCi) {
     assertStepIncludes(text, workflow.step, '- npm ci', workflow.file, failures);
   }

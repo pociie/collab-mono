@@ -131,6 +131,28 @@ lifecycle readiness, material source conflict, or session action invalidates
 the affected routing decision and requires reassessment from the normalized
 facts.
 
+## Multi-Turn Mode Composition
+
+Reassess the six-mode decision at every new turn before reusing the prior route.
+Classify the objective relation as unchanged, refined, replaced, or a control
+action, and keep turn sequence, objective revision, mode-state revision, phase
+revision, event cursor, context digest, and document-manifest revision separate.
+
+There is always one effective primary mode. Cross-turn composition is either a
+canonical sequential transition or a bounded lower-mode segment under an
+unchanged higher primary mode. A lower segment may complete its own response,
+finding, or task packet, but it cannot complete the parent objective, inherit
+new authority, or discard an unsettled outer obligation.
+
+Use [Multi-Turn Mode Composition Governance](multi-turn-mode-composition-governance.md)
+and the report-only
+[composition contract](../package/ai-execution-mode-composition-contract/README.md)
+to bind context and memory actions, document lifecycle, saved mode,
+provenance, and the noncompensatory rubric. Continue to use the separate
+mode-transition contract for an actual primary-state change. Composition
+evidence grants no execution, phase, effect, acceptance, or settlement
+authority.
+
 ## Execution Evidence Rule
 
 A workflow candidate is not execution evidence by itself.

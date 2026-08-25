@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:orca:loop-architecture:context-tool-memory-binding:v1",
+  "title": "Context Tool Memory Binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "bindingId",
+    "objective",
+    "consumer",
+    "context",
+    "tools",
+    "memory",
+    "lifecycle",
+    "privacy",
+    "authorityEffect",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "context-tool-memory-binding/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "bindingId": { "$ref": "#/$defs/nonEmptyString" },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "revision", "mode", "phaseRef", "targetRevision"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/nonEmptyString" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "mode": {
+          "enum": ["investigation", "single_task", "loop", "orchestration", "session_control"]
+        },
+        "phaseRef": { "$ref": "#/$defs/nonEmptyString" },
+        "targetRevision": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessionRef", "runRef", "assignmentRef", "consumerRef"],
+      "properties": {
+        "sessionRef": { "$ref": "#/$defs/nonEmptyString" },
+        "runRef": { "$ref": "#/$defs/nonEmptyString" },
+        "assignmentRef": { "$ref": "#/$defs/nonEmptyString" },
+        "consumerRef": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectionRef",
+        "projectionDigest",
+        "executionContextRef",
+        "contextDigest",
+        "claimInventoryRefs",
+        "selectedClaimRefs",
+        "omissions",
+        "conflictRefs",
+        "unknownRefs",
+        "declaredTokenBudget",
+        "measuredTokenUse",
+        "freshnessPolicyRef",
+        "invalidationTriggers"
+      ],
+      "properties": {
+        "projectionRef": { "$ref": "#/$defs/nonEmptyString" },
+        "projectionDigest": { "$ref": "#/$defs/sha256" },
+        "executionContextRef": { "$ref": "#/$defs/nonEmptyString" },
+        "contextDigest": { "$ref": "#/$defs/sha256" },
+        "claimInventoryRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "selectedClaimRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claimRef", "reason"],
+            "properties": {
+              "claimRef": { "$ref": "#/$defs/nonEmptyString" },
+              "reason": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        },
+        "conflictRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "unknownRefs": { "$ref": "#/$defs/uniqueStrings" },
+        "declaredTokenBudget": { "type": "integer", "minimum": 1 },
+        "measuredTokenUse": { "type": "integer", "minimum": 0 },
+        "freshnessPolicyRef": { "$ref": "#/$defs/nonEmptyString" },
+        "invalidationTriggers": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolContextRef",
+        "adapterManifestRefs",
+        "operationBindingRefs",
+        "capabilityRefs",
+        "authorityCeilingRef",
+        "selectedTools"
+      ],
+      "properties": {
+        "toolContextRef": { "$ref": "#/$defs/nonEmptyString" },
+        "adapterManifestRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "operationBindingRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "capabilityRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "authorityCeilingRef": { "$ref": "#/$defs/nonEmptyString" },
+        "selectedTools": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/selectedTool" }
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalRoot",
+        "sessionRef",
+        "eventCursor",
+        "checkpointPolicyRef",
+        "handoffPolicyRef",
+        "recoveryPolicyRef",
+        "memoryClasses",
+        "writeCandidates"
+      ],
+      "properties": {
+        "canonicalRoot": { "const": ".collab/memory" },
+        "sessionRef": { "$ref": "#/$defs/nonEmptyString" },
+        "eventCursor": { "type": "integer", "minimum": 0 },
+        "checkpointPolicyRef": { "$ref": "#/$defs/nonEmptyString" },
+        "handoffPolicyRef": { "$ref": "#/$defs/nonEmptyString" },
+        "recoveryPolicyRef": { "$ref": "#/$defs/nonEmptyString" },
+        "memoryClasses": {
+          "type": "array",
+          "minItems": 5,
+          "items": { "$ref": "#/$defs/memoryClass" }
+        },
+        "writeCandidates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/writeCandidate" }
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryBoundary", "nextBoundary", "reassessmentTriggers", "stopConditions"],
+      "properties": {
+        "entryBoundary": { "$ref": "#/$defs/nonEmptyString" },
+        "nextBoundary": { "$ref": "#/$defs/nonEmptyString" },
+        "reassessmentTriggers": { "$ref": "#/$defs/nonEmptyStrings" },
+        "stopConditions": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "prohibitedPortableContent", "retentionPolicyRef"],
+      "properties": {
+        "classification": { "$ref": "#/$defs/nonEmptyString" },
+        "prohibitedPortableContent": { "$ref": "#/$defs/nonEmptyStrings" },
+        "retentionPolicyRef": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "authorityEffect": { "const": "none" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "uniqueStrings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "selectedTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolRef",
+        "effectClass",
+        "exactTargetRequired",
+        "preReadRequired",
+        "postReadRequired",
+        "idempotencyRequired",
+        "approvalRequired",
+        "fallback"
+      ],
+      "properties": {
+        "toolRef": { "$ref": "#/$defs/nonEmptyString" },
+        "effectClass": {
+          "enum": ["none", "read_only", "local_mutation", "external_mutation", "session_mutation"]
+        },
+        "exactTargetRequired": { "type": "boolean" },
+        "preReadRequired": { "type": "boolean" },
+        "postReadRequired": { "type": "boolean" },
+        "idempotencyRequired": { "type": "boolean" },
+        "approvalRequired": { "type": "boolean" },
+        "fallback": {
+          "enum": ["report_only", "typed_noop", "alternate_adapter", "fail_closed"]
+        }
+      }
+    },
+    "memoryClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "ownerRef", "destinationClass", "writePolicy"],
+      "properties": {
+        "class": {
+          "enum": ["working", "session_episodic", "semantic", "procedural", "recovery"]
+        },
+        "ownerRef": { "$ref": "#/$defs/nonEmptyString" },
+        "destinationClass": {
+          "enum": [
+            "execution_context",
+            "canonical_session_ledger",
+            "reusable_knowledge_store",
+            "source_managed_instruction",
+            "recovery_anchor"
+          ]
+        },
+        "writePolicy": {
+          "enum": [
+            "ephemeral_only",
+            "append_fact",
+            "proposal_then_review",
+            "owner_publication",
+            "checkpoint_only"
+          ]
+        }
+      }
+    },
+    "writeCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "class", "sourceRefs", "disposition"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/nonEmptyString" },
+        "class": {
+          "enum": ["working", "session_episodic", "semantic", "procedural", "recovery"]
+        },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "disposition": { "enum": ["pending", "accepted", "rejected", "quarantined"] },
+        "validatorRef": { "$ref": "#/$defs/nonEmptyString" },
+        "ownerDecisionRef": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}

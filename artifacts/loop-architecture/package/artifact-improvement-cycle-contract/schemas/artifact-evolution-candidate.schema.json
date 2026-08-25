@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-evolution-candidate.schema.json",
+  "title": "Evidence-Closed Artifact Evolution Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nullableDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nullableRef": { "type": ["string", "null"], "minLength": 1 },
+    "operation": { "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"] },
+    "evidenceAnchor": {
+      "enum": [
+        "not_applicable",
+        "unavailable",
+        "conflicting",
+        "fails_mandatory",
+        "partially_supported",
+        "supported",
+        "independently_verified"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "externalEvidence": {
+      "type": "object",
+      "required": ["availability", "ref", "digest"],
+      "properties": {
+        "availability": { "enum": ["unavailable", "partial", "exact"] },
+        "ref": { "$ref": "#/$defs/nullableRef" },
+        "digest": { "$ref": "#/$defs/nullableDigest" }
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "candidateId",
+    "requestedOperation",
+    "targetArtifactIds",
+    "proposedArtifactRefs",
+    "reasonRef",
+    "inputs",
+    "externalEvidence",
+    "roleBindings",
+    "assessments",
+    "decision",
+    "candidateFingerprint",
+    "candidateDigest"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-evolution-candidate/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_candidate" },
+    "authorityEffect": { "const": "none" },
+    "candidateId": { "type": "string", "minLength": 1 },
+    "requestedOperation": { "$ref": "#/$defs/operation" },
+    "targetArtifactIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "proposedArtifactRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "reasonRef": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["portfolio", "semanticGraph", "historicalReplay", "rubric"],
+      "properties": {
+        "portfolio": { "$ref": "#/$defs/input" },
+        "semanticGraph": { "$ref": "#/$defs/input" },
+        "historicalReplay": { "$ref": "#/$defs/input" },
+        "rubric": { "$ref": "#/$defs/input" }
+      }
+    },
+    "externalEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["acceptedOutcome", "migrationPlan", "rollbackPlan"],
+      "properties": {
+        "acceptedOutcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["availability", "ref", "digest", "accepted"],
+          "properties": {
+            "availability": { "enum": ["unavailable", "partial", "exact"] },
+            "ref": { "$ref": "#/$defs/nullableRef" },
+            "digest": { "$ref": "#/$defs/nullableDigest" },
+            "accepted": { "type": ["boolean", "null"] }
+          }
+        },
+        "migrationPlan": { "$ref": "#/$defs/externalEvidence" },
+        "rollbackPlan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["availability", "ref", "digest", "rehearsed"],
+          "properties": {
+            "availability": { "enum": ["unavailable", "partial", "exact"] },
+            "ref": { "$ref": "#/$defs/nullableRef" },
+            "digest": { "$ref": "#/$defs/nullableDigest" },
+            "rehearsed": { "type": ["boolean", "null"] }
+          }
+        }
+      }
+    },
+    "roleBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthorRef",
+        "deterministicValidatorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "effectOwnerRef",
+        "expectedTargetRevision",
+        "effectEnvelopeRef"
+      ],
+      "properties": {
+        "candidateAuthorRef": { "$ref": "#/$defs/nullableRef" },
+        "deterministicValidatorRef": { "$ref": "#/$defs/nullableRef" },
+        "independentValidatorRef": { "$ref": "#/$defs/nullableRef" },
+        "decisionOwnerRef": { "$ref": "#/$defs/nullableRef" },
+        "effectOwnerRef": { "$ref": "#/$defs/nullableRef" },
+        "expectedTargetRevision": { "$ref": "#/$defs/nullableRef" },
+        "effectEnvelopeRef": { "$ref": "#/$defs/nullableRef" }
+      }
+    },
+    "assessments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion", "anchor", "blocking", "evidenceRefs"],
+        "properties": {
+          "criterion": { "type": "string", "minLength": 1 },
+          "anchor": { "$ref": "#/$defs/evidenceAnchor" },
+          "blocking": { "type": "boolean" },
+          "evidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "eligibleForSeparateEffectReview",
+        "missingEvidenceKinds",
+        "automaticPromotion",
+        "sourceMutation",
+        "retirementExecuted",
+        "removalExecuted"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": ["require_context", "reject", "recommend_for_separate_effect_review"]
+        },
+        "eligibleForSeparateEffectReview": { "type": "boolean" },
+        "missingEvidenceKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "automaticPromotion": { "const": false },
+        "sourceMutation": { "const": false },
+        "retirementExecuted": { "const": false },
+        "removalExecuted": { "const": false }
+      }
+    },
+    "candidateFingerprint": { "$ref": "#/$defs/digest" },
+    "candidateDigest": { "$ref": "#/$defs/digest" }
+  }
+}

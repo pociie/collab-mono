@@ -8,9 +8,9 @@
 - Scope: `every-prompt six-mode assessment, authority admission, agent architecture selection, review, and routing observability`
 - Owners: `Agent Runtime, Chat Gateway, loop-architecture, observability, assurance, and control-transition owners`
 - Tags: `prompt, routing, execution-mode, authority, phase, admission, agent-architecture, review, observability`
-- Last reviewed: `2026-08-17`
+- Last reviewed: `2026-08-24`
 - Review cadence: `30 days or on prompt ingress, routing catalog, runtime-mode, admission, observability, review, or control-transition change`
-- Content revision: `current-state alignment at a0e017ada9b394e244872f3674f4a65e10e5bcc2`
+- Content revision: `runtime alignment at a0e017ada9b394e244872f3674f4a65e10e5bcc2 plus report-only multi-turn composition revision 1`
 - Projection profile ref: `projection:six-mode-prompt-routing-agent-architecture/current`
 
 ## Summary
@@ -66,6 +66,7 @@ session, and workspace details remain outside the project Projection.
 | `claim:routing:accepted-outcome-observation`   | local observability        | procedure      | normative   | Routing quality and cost require exact validation, acceptance, delivery, and settlement joins; activity or completion alone is insufficient.                                                                                                | high       | `source:local:observability`                                                                                                        |
 | `claim:routing:report-only-promotion-boundary` | current runtime inspection | observation    | normative   | The current purpose-based prompt observer is compatibility evidence only until full structural assessment is calibrated and accepted.                                                                                                       | high       | `source:runtime:prompt-shadow`, `source:local:control-transition`                                                                   |
 | `claim:routing:hitl-feedback-boundary`         | local and external         | procedure      | normative   | Post-completion user feedback may correct sanitized labels, constraints, examples, or population scope through a new offline candidate; it never mutates an accepted baseline or grants runtime, acceptance, or policy authority by itself. | high       | `source:local:hitl-feedback`, `source:external:nist-ai-rmf`, `source:external:google-pair-feedback`, `source:external:openai-evals` |
+| `claim:routing:multi-turn-composition`         | local owner contract       | procedure      | normative   | One effective primary mode is retained per objective/state revision; legal multi-turn composition is a canonical sequential transition or a bounded lower-mode segment that preserves the parent obligation and authority ceiling.          | high       | `source:local:mode-composition`, `source:local:mode-governance`                                                                     |
 
 ## Core Model
 
@@ -87,6 +88,50 @@ permitted. Phase answers which evidence has matured enough to consider the next
 effect. Ownership answers who may change the relevant state. Agent architecture
 answers how multiple bounded responsibilities cooperate. None substitutes for
 another.
+
+## Multi-Turn Composition And Continuity
+
+Re-evaluate routing on each turn, then classify the turn as reaffirm,
+promotion, demotion, reclassification, suspend, resume, bounded nested segment,
+or require-context. Do not model mixed-mode reasoning as simultaneous primary
+states. The legal nested order is strictly downward:
+
+```text
+orchestration
+  -> loop
+      -> single_task
+          -> investigation
+              -> communication
+```
+
+The outer mode retains completion, ownership, authority, fan-in, and settlement
+responsibility. `session_control` is outside this containment chain and may only
+freeze a named primary mode at a checkpoint and return to that saved mode.
+Use an explicit outer-obligation action: preserve it, activate a new bounded
+task-or-higher obligation, settle it with mode-specific completion evidence, or
+clear it only during a later legal demotion. Objective replacement is fenced
+while the prior obligation remains active.
+
+Keep the following clocks independent: conversation turn, objective revision,
+mode-state revision, phase revision, episodic event cursor, context digest, and
+document-manifest revision. Context is either carried, reassembled, frozen, or
+invalidated. Working memory is carried, rebound, frozen, or discarded;
+episodic memory appends; semantic and procedural memory emit candidates only;
+recovery memory checkpoints or verifies. No turn publishes directly into
+reusable knowledge or the project wiki.
+
+Document projections remain owner-specific: responses are ephemeral; findings,
+validation, fan-in, and settlement are generated evidence; mutable task/phase
+state remains runtime-local; plans remain planning history; checkpoints remain
+recovery anchors; and knowledge/reference changes remain candidates until their
+destination lifecycle accepts them.
+
+At turn admission, transition construction, context/document projection, and
+post-turn reconciliation, apply the noncompensatory composition rubric. A
+missing, conflicting, or failed structural, containment, outer-obligation,
+authority, document, memory/provenance, or privacy component cannot be offset by
+an aggregate score. The report-only machine contract is the
+[AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md).
 
 ## Six-Mode Routing Matrix
 
@@ -338,6 +383,7 @@ assessment.
 | Source ID                              | Authority          | Locator                                                                                                                                             | Revision or observation                                         | Supports                                                                          | Limitation                                                      |
 | -------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | `source:local:mode-governance`         | owner document     | [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)                       | selected repository baseline                                    | six-mode boundaries and operation envelopes                                       | does not grant runtime authority                                |
+| `source:local:mode-composition`        | owner contract     | [AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md)             | report-only revision 1, 2026-08-24                              | turn continuity, legal nesting, document/memory lifecycle, and rubric             | no live selector, transition, publication, or authority effect  |
 | `source:local:routing-policy`          | owner catalog      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)                        | selected repository baseline                                    | dimensions, precedence, blockers, pattern compatibility                           | report-only policy candidate                                    |
 | `source:local:pre-route`               | owner document     | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                         | selected repository baseline                                    | workflow resolution before architecture activation                                | runtime binding remains separate                                |
 | `source:local:responsibility`          | owner document     | [Workflow, loop, and agent responsibility governance](../../../artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md)   | selected repository baseline                                    | responsibility and topology ownership                                             | does not create live assignments                                |
@@ -369,6 +415,7 @@ assessment.
 - [Six-mode offline evaluation contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
 - [Six-mode HITL feedback contract](../../../artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/README.md)
 - [Six-mode follow-up loop routing contract](../../../artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/README.md)
+- [AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md)
 - [Six-mode HITL feedback operation](../../../artifacts/agent-loop/operation/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)
 - [Engineering decision rubrics and reuse evaluation](../../../artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md)
 - [Engineering decision rubric governance plan](../../plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md)
@@ -379,10 +426,11 @@ assessment.
 
 ## Retrieval Cues
 
-Retrieve for six execution modes, per-prompt routing, mode escalation, prompt
-admission, routing metrics, agent architecture selection, fan-out/fan-in,
-session control, report-only shadow routing, authority separation, or routing
-promotion.
+Retrieve for six execution modes, per-prompt routing, multi-turn composition,
+mode retention, nested mode segment, mode escalation, objective revision,
+context or memory transition, document lifecycle, prompt admission, routing
+metrics, agent architecture selection, fan-out/fan-in, session control,
+report-only shadow routing, authority separation, or routing promotion.
 
 ## Execution-context Boundary
 
@@ -408,6 +456,9 @@ authority.
   and run the post-completion feedback operation.
 - The agent-review Phase 10 contract is accepted, but representative runtime
   calibration and control disposition remain explicitly held and unavailable.
+- The report-only composition package validates synthetic traces only. A live
+  multi-turn ledger, independently labeled holdout, shadow comparison, canary,
+  rollback owner, and post-effect observer remain unavailable.
 
 ## Invalidation And Refresh
 
@@ -437,6 +488,9 @@ acceptance, integration, risk, or control authority.
   reusable report-only operation responsibilities, and composition-improvement
   closeout; no runtime component, root registry, or active-child-owned path
   changed.
+- `2026-08-24`: added report-only multi-turn mode composition, hierarchical
+  containment, separate revision clocks, document/memory transition rules, and
+  noncompensatory evaluation; no runtime selector or held phase changed.
 - Baseline: local owner documents and source at
   `a0e017ada9b394e244872f3674f4a65e10e5bcc2`; external sources observed
   2026-08-17.

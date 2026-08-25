@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "formatter-identity/v1",
+  "packageRunner": {
+    "packageManifest": {
+      "ref": "package.json",
+      "digest": "sha256:45e9578218398674c7327cb1d5cc8d32e9c2f3b232016a5d4ccd7c64e994184c"
+    },
+    "formatScript": "node config/formatting/run-prettier.mjs --write .",
+    "checkScript": "node config/formatting/run-prettier.mjs --check .",
+    "pathCatalog": {
+      "ref": "config/quality/quality-paths.mjs",
+      "digest": "sha256:9221f3c65680b24655000521d1541d80c55b61a5aacc2e4637b59cb317be0e1a"
+    },
+    "implementation": {
+      "ref": "config/formatting/run-prettier.mjs",
+      "digest": "sha256:6ad4bde0c45dd3274d40903a490c554cd4d844b455ea6c158e0453a43a3e97bc"
+    },
+    "config": {
+      "ref": "config/formatting/prettier.config.js",
+      "digest": "sha256:87552e18cb6266f3d813979325d31dca5eede7b060f319125a1f1230ea6cf077"
+    },
+    "ignore": {
+      "ref": "config/formatting/prettierignore",
+      "digest": "sha256:a71f9357a036cecabc235803c081a5e410c172038cb2c1b1f43c8c472b2e7a4b"
+    }
+  },
+  "lockedFormatter": {
+    "packageName": "prettier",
+    "version": "3.8.4",
+    "lockfile": {
+      "ref": "package-lock.json",
+      "digest": "sha256:e4258e240246640c1030143d86f49a2e0666bd5979ef87f0c050834ab39dbdd6",
+      "packagePath": "node_modules/prettier"
+    },
+    "packageManifest": {
+      "ref": "node_modules/prettier/package.json",
+      "digest": "sha256:2c7d58429b725977becee0620b040da1692085adea3ebfb14adfc24d76c279cf"
+    },
+    "executable": {
+      "ref": "node_modules/prettier/bin/prettier.cjs",
+      "digest": "sha256:ac5523cd57e7e9d8eac71caef7e022a8a8489bcdc19ca8a778b7e728ec103b93"
+    }
+  },
+  "authorityEffect": "none"
+}

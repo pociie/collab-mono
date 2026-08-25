@@ -25,6 +25,12 @@ The six kernels are a closed owner-reviewed set for this framework revision.
 They are not the global set of every workflow, provider, transport, model, or
 context strategy. `moderated_debate` demonstrates a context delivery extension
 over `generator_validator`; it is not a seventh kernel.
+Independent one-round group consultation similarly extends
+`fan_out_fan_in`, while iterative consultation extends the moderated
+`generator_validator` adapter. Collaboration adapters bind a versioned
+protocol schema and canonical structural example; round, speaker, termination,
+quorum, and dissent semantics remain in that protocol instead of becoming
+untyped adapter prose.
 
 ## Role Separation
 
@@ -33,12 +39,30 @@ owners define execution-surface evidence and budgets. Responsibility-profile
 owners bind assignees at runtime or in reusable packages. Delivery-adapter
 owners define candidate handoff semantics. None may assume the validation,
 acceptance, integration, settlement, or authority owned elsewhere.
+Active-owner transfer, synthesis-owner continuity, leader election, and
+replicated control state are lifecycle or execution-strategy concerns. They are
+not delivery adapters and cannot be inferred from collaboration agreement.
 
 The Orca strategy evidence schema uses one `unitReceipts` row per execution
 unit so Task, Dispatch, worker, terminal, claim, and lifecycle receipts remain
 correlated. It does not replace the execution record's separate external
 resource-universe declaration, validation evidence, delivery identity, or
 settlement decision.
+
+Strategy `fallback` remains an ordered pre-activation route. The separate
+`runtimeTransition` descriptor can be `unsupported`, `report_only_candidate`,
+or `qualified` and binds candidate kernel pairs, safe-point policies, and
+qualification evidence. Only `qualified` plus current per-execution capability
+evidence can participate in an authorized active-workflow transition. The
+current provider strategies are not qualified. Portable work stealing is a
+report-only scheduling candidate with its own snapshot, task-partition,
+checkpoint, fencing, duplicate-suppression, and settlement evidence shape.
+
+Contract Net and auction-consensus delivery adapters bind their typed
+redistribution protocol records to `supervisor` and
+`hierarchical_delegation`. They do not add workflow kernels and their allocation
+agreement does not imply output validation, human acceptance, owner transfer,
+or replicated-state consensus.
 
 ## Governance
 
@@ -64,6 +88,9 @@ owns v2 record validation; runtimes own actual capabilities and effects.
   must be supported by both source and target strategies, `never` has no
   routes, and the per-kernel fallback graph must be acyclic. Registration never
   implies that an unsupported kernel may be serialized or silently downgraded.
+- Keep runtime transition separate from fallback. Reject unknown or unsupported
+  target kernels, duplicate transition pairs, capability claims on an
+  `unsupported` strategy, and `qualified` status without exact evidence.
 - Resolve registered and third-party responsibility profiles to the exact
   registry source kind, kernel, slot set, and assignees without editing a
   kernel descriptor. Reject duplicate slot bindings. Dynamic profiles remain

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collaboration-protocol.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "protocolRef",
+    "protocolType",
+    "kernelBinding",
+    "roles",
+    "budgets",
+    "speakerPolicy",
+    "claimPolicy",
+    "termination",
+    "dissent",
+    "checkpointPolicy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "collaboration-protocol/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "protocolRef": { "$ref": "#/$defs/ref" },
+    "protocolType": {
+      "enum": ["moderated_debate", "independent_panel", "iterative_consultation"]
+    },
+    "kernelBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernelId", "deliveryAdapterId"],
+      "properties": {
+        "kernelId": { "enum": ["fan_out_fan_in", "generator_validator"] },
+        "deliveryAdapterId": { "type": "string", "pattern": "^delivery\\." }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moderatorRef",
+        "validatorRef",
+        "synthesisOwnerRef",
+        "speakerRefs",
+        "independenceEvidenceRef"
+      ],
+      "properties": {
+        "moderatorRef": { "type": ["string", "null"] },
+        "validatorRef": { "$ref": "#/$defs/ref" },
+        "synthesisOwnerRef": { "$ref": "#/$defs/ref" },
+        "speakerRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "independenceEvidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxParticipants", "maxRounds", "maxTurnsPerSpeaker", "maxContextBytes"],
+      "properties": {
+        "maxParticipants": { "type": "integer", "minimum": 2, "maximum": 12 },
+        "maxRounds": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "maxTurnsPerSpeaker": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "maxContextBytes": { "type": "integer", "minimum": 1024, "maximum": 1048576 }
+      }
+    },
+    "speakerPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligibilityPolicyRef", "order", "missingSpeakerRoute"],
+      "properties": {
+        "eligibilityPolicyRef": { "$ref": "#/$defs/ref" },
+        "order": { "enum": ["parallel_independent", "fixed_rotation", "moderator_selected"] },
+        "missingSpeakerRoute": { "enum": ["abstain", "continue_if_quorum", "stop"] }
+      }
+    },
+    "claimPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requireClaimId", "requireEvidenceRefs", "requireRebuttalTarget"],
+      "properties": {
+        "requireClaimId": { "const": true },
+        "requireEvidenceRefs": { "const": true },
+        "requireRebuttalTarget": { "type": "boolean" }
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conditionIds", "quorum", "tieRoute", "noQuorumRoute"],
+      "properties": {
+        "conditionIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "max_rounds",
+              "no_new_material",
+              "rubric_threshold",
+              "quorum",
+              "safety_escalation"
+            ]
+          }
+        },
+        "quorum": { "type": "integer", "minimum": 2, "maximum": 12 },
+        "tieRoute": { "enum": ["preserve_dissent_and_validate", "escalate", "stop"] },
+        "noQuorumRoute": { "enum": ["preserve_and_stop", "escalate"] }
+      }
+    },
+    "dissent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preserveMinorityClaims", "preserveAbstentions", "unresolvedDissentRoute"],
+      "properties": {
+        "preserveMinorityClaims": { "const": true },
+        "preserveAbstentions": { "const": true },
+        "unresolvedDissentRoute": {
+          "enum": ["independent_validation", "human_decision", "blocked"]
+        }
+      }
+    },
+    "checkpointPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpointEveryRound", "retainedFieldIds", "excludedContentIds"],
+      "properties": {
+        "checkpointEveryRound": { "const": true },
+        "retainedFieldIds": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "claim_refs",
+              "evidence_refs",
+              "rebuttal_refs",
+              "dissent_refs",
+              "termination_state",
+              "round_digest"
+            ]
+          }
+        },
+        "excludedContentIds": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "prompt_body",
+              "transcript",
+              "private_reasoning",
+              "secret",
+              "credential",
+              "runtime_handle"
+            ]
+          }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 }
+  }
+}

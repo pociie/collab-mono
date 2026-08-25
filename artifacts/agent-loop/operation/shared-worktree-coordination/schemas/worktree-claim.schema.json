@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worktree-claim.schema.json",
+  "title": "Atomic Worktree Claim Acquisition Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "preflightRef", "preflightDigest", "role", "ownerToken"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "preflightRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\\\).+$"
+    },
+    "preflightDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "role": { "enum": ["worker", "integration_owner"] },
+    "ownerToken": { "type": "string", "minLength": 16 }
+  }
+}

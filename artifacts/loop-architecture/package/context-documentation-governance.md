@@ -105,6 +105,38 @@ Do not force every module into the same domain vocabulary. Use the vocabulary
 that matches the module role, such as core domain capability, service runtime,
 supporting app, web app, tool, infrastructure, config, or shared engine.
 
+## Common Owner-Document Template
+
+Apply only the sections that answer a material responsibility question:
+
+- responsibility and explicit non-responsibility;
+- normative versus informative statements;
+- accepted inputs and provided outputs/contracts;
+- guaranteed, optional, parallel-safe, failure, recovery, and reassessment
+  order;
+- conflict, unknown, limitation, and stop dispositions;
+- enforcement/adoption state and the separately owned authority boundary; and
+- related semantic owners, consumers, translation boundaries, and invalidation
+  triggers.
+
+Do not add empty headings merely for uniformity. A generated view may project
+these fields but cannot become their owner or upgrade informative text to
+normative force.
+
+## Report Topic Surface Contract
+
+Each `docs/report/<topic>/` has one indexed `problem.md` / `solution.md` pair or
+an explicit exclusion. `problem.md` owns stable problem IDs and evidence-backed
+current/expected-state framing. `solution.md` is the canonical topic narrative
+and status explanation, never canonical runtime, phase, review, acceptance, or
+settlement state. Bounded evidence links from the narrative and keeps its own
+source digest and lifecycle; raw logs and runtime-private identifiers remain in
+their owning runtime boundary.
+
+New root standalone reports are wrong-root findings, not implicit topics.
+Existing standalone files may remain compatibility exceptions only with an
+owner-pending migration disposition.
+
 ## Collaboration Vocabulary
 
 Use stable terms when documenting collaboration boundaries:

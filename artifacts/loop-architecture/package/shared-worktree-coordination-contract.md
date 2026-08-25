@@ -131,7 +131,10 @@ Before a worker starts, persist:
   lifecycle operations.
 
 The dispatch is invalid if any required value is unknown or if an active claim
-intersects the proposed write set.
+intersects the proposed write set. Runtime inputs are immutable,
+assignment-scoped records whose names include the assignment and baseline HEAD;
+a generic shared `preflight-input.json` or settlement filename is not a writer
+coordination mechanism.
 
 Before changing refs, the producing assignment settles its generated effects
 and records the receipt. Reproducible ignored output is removed, non-reproducible
@@ -345,11 +348,14 @@ Ownership is evaluated at two levels:
 - integration ownership binds semantic conflict domains to one ordered lane for
   a repository and integration target.
 
-Every source-writing assignment records a repository id, integration target
-ref and expected HEAD, exact write paths, semantic conflict domains, governing
-contract ids and digests, and any required integration predecessors. Active
-assignments with a different worktree id are still compared when their
-repository and integration target match.
+Every source-writing assignment records a repository id, integration family id,
+integration target ref and expected HEAD, exact write paths, semantic conflict
+domains, governing contract ids and digests, and any required integration
+predecessors. Active assignments with a different worktree id are still
+compared. Claim registry v1 fail-closes by comparing every exact path and
+semantic domain in the same Git common directory; a declared integration family
+is planning metadata and cannot narrow admission. A future partition requires
+an authoritative family policy and separate promotion evidence.
 
 An exact-path collision in one worktree is a shared-write overlap. An
 exact-path collision across worktrees is a cross-worktree overlap. A semantic
@@ -360,6 +366,43 @@ the later writer or fence its successor gates.
 Examples of semantic conflict domains include a database schema, migration
 sequence, public API, package manifest, boundary map, generated registry,
 shared plan, and validation fixture family.
+
+## Atomic Claim Admission
+
+Report-only preflight discovers conflicts but cannot close the race between its
+snapshot and the first write. A source writer therefore acquires an atomic
+claim after an allowed preflight and before mutation:
+
+- the registry is one canonical JSON blob addressed by the repository-local
+  `refs/collab/worktree-claims/v1` ref in the shared Git common directory;
+- acquisition hashes a proposed registry and updates the ref with
+  `git update-ref <ref> <new> <expected-old>`, rereading and retrying when the
+  compare-and-swap fails;
+- the acquisition packet references an immutable preflight input by path and
+  SHA-256; the adapter reruns preflight against current Git, requires an allowed
+  role-specific decision, resolves the target ref, and derives baseline, paths,
+  domains, worktree identity, and common-directory identity rather than trusting
+  duplicate caller fields;
+- an integration-owner claim additionally requires the current full symbolic
+  ref and HEAD to equal the verified target, and binds the task-root selector
+  receipt to the physical checkout path;
+- claims are compared across all linked worktrees in the same Git common
+  directory, even when declared families or immediate target refs differ;
+- the registry stores only a digest of the assignment owner token; the raw
+  token remains in ignored runtime state;
+- release requires the matching owner token plus an in-worktree settlement
+  input and SHA-256. The adapter reruns settlement, verifies assignment,
+  worktree identity, exact scope, current candidate, accepted/integrated state,
+  and the role-specific decision. Integration-owner release also proves the
+  stored target ref now equals the settled current HEAD; a clean directory or
+  idle terminal never releases it.
+
+Integration indexes and generated registries that aggregate multiple child
+contributions are `fan-in-only` paths. A worker must not claim or edit them. It
+returns a bounded index intent with its commit, and the integration owner
+applies the aggregate change after accepted contributions are ordered. The
+accepted-target policy file extends a non-removable built-in minimum; callers
+cannot provide a replacement policy.
 
 Conflict decisions derive a typed, revision-bound graph under the
 [Work Coordination Graph Contract](work-coordination-graph-contract.md).
@@ -446,11 +489,19 @@ observation; it must not fall back to an actionable broadcast.
 4. The integration owner verifies commit identity, changed paths, validation
    evidence, current target drift, active cross-worktree claims, semantic
    conflict domains, and integration predecessors.
-5. Integrate the validated commit with an explicit cherry-pick or equivalent
-   commit-preserving operation. Never copy an unreviewed dirty tree wholesale.
-6. Run widened validation, record the integration commit, settle lifecycle
-   events, release claims, and retire the child worktree through the managing
-   runtime.
+5. After commit and review settlement, release the child worker claim. Before
+   touching the target, the integration owner acquires a new claim for the
+   accepted paths and any fan-in intents in the target worktree. If another
+   claim wins that interval, integration stays fenced; do not bypass it.
+6. Integrate the validated commit with an explicit cherry-pick or equivalent
+   commit-preserving three-way operation. `cp`, directory synchronization, and
+   mutable-checkout copying are not source integration because they discard the
+   candidate parent, provenance, and conflict base.
+7. The integration owner applies any declared fan-in-only index intent after
+   accepted contribution ordering is known.
+8. Run widened validation, record the integration commit, settle lifecycle
+   events, release the integration claim with the settlement digest, and retire
+   the child worktree through the managing runtime.
 
 If the target branch is dirty, integration stops when the accepted commit
 overlaps an existing dirty path. Unrelated dirty paths are not staged, reverted,
@@ -507,6 +558,13 @@ also consistent with [Long-running Agents](https://addyosmani.com/blog/long-runn
   each path to an owner, and move remaining writes to children.
 - Cross-worktree path or semantic collision: freeze the later lane, record an
   integration predecessor, and resume only after the earlier lane settles.
+- Atomic claim collision: preserve both inputs, reread the registry ref, and
+  freeze the losing lane; never overwrite the winner or bypass the CAS result.
+- Worker requests a fan-in-only path: remove the path from its claim, emit an
+  index intent, and defer the aggregate edit to the integration owner.
+- Generic runtime coordination record was overwritten: treat its evidence as
+  stale, recapture an assignment-and-HEAD-scoped baseline, and reacquire rather
+  than inferring ownership from the surviving file.
 - Governing contract changed after commit: preserve the commit, mark it
   `fenced_contract_drift`, close successor gates, and revalidate from the
   accepted contract and target baseline.
@@ -518,12 +576,15 @@ Recovery preserves existing user changes and immutable event history.
 
 ## Report-Only Promotion
 
-Automated preflight begins report-only. Promotion to a hard dispatch gate
+Automated preflight begins report-only. The atomic claim is a bounded local CAS
+effect that follows an allowed preflight; it cannot turn a denied or unknown
+preflight into permission. Promotion to a hard dispatch gate
 requires fixture coverage for clean, dirty, overlapping, stale-baseline,
 cross-worktree overlap, semantic-domain overlap, contract-drift,
 consumer-conflict, worktree-retirement, and lifecycle-divergence cases; at
 least two successful real runs; no known false-negative ownership collision;
-and an explicit governance decision.
+concurrent-CAS, linked-worktree visibility, owner-token release, and
+fan-in-only rejection evidence; and an explicit governance decision.
 
 Generation-baton promotion additionally requires an accepted runtime adapter
 that atomically persists generations, intercepts every mutation surface,

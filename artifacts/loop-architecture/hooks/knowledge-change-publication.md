@@ -20,15 +20,19 @@ publishing a change drafted in another session, branch, or worktree.
    worktrees, including peers outside the selected Orca lineage.
 4. Keep the draft private and construct `knowledge-change-set/v1`. Transfer it
    across sessions only through a digest-bound handoff.
-5. Obtain independent validation for traceability, applicability, freshness,
+5. After deterministic page/link/digest/privacy checks pass, construct a
+   `knowledge-lifecycle-rubric-assessment/v1` at `pre_publication`. Bind the
+   exact target, profile, metric catalog, context and active protected union.
+   A `publication_candidate` is evidence for the next owner, not publication.
+6. Obtain independent validation for traceability, applicability, freshness,
    contradiction handling, replacement direction, sensitive content, and
    non-authority. Where agents contributed, record correlation, sealed dissent,
    and observed input/capability/delivery readiness rather than agent count.
-6. Run worktree settlement and shared-document publication governance. One
+7. Run worktree settlement and shared-document publication governance. One
    publication owner acquires the exact target claim and reconciles any drift.
-7. Publish through the store adapter, re-read the result, refresh indexes and
+8. Publish through the store adapter, re-read the result, refresh indexes and
    reverse relationships, and retain a publication receipt.
-8. Notify affected issues, plans, or assignments with the new knowledge ID and
+9. Notify affected issues, plans, or assignments with the new knowledge ID and
    digest. Route material active-work impact through the objective-change hook.
 
 ## Stop Conditions

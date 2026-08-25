@@ -11,6 +11,11 @@ const {
   computedDigest,
 } = require('./build_documentation_surface_catalog.cjs');
 const { catalogFindings } = require('./check_documentation_surface_catalog.cjs');
+const {
+  DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS,
+  SOURCE_REFS,
+  canonicalRouteInputDigest,
+} = require('./phase30_documentation_model.cjs');
 
 const ROOT = path.resolve(__dirname, '../../../../..');
 
@@ -27,13 +32,63 @@ function redigest(record) {
   return record;
 }
 
-function ids(record) {
-  return catalogFindings(record).map(finding => finding.id);
+function ids(record, options) {
+  return catalogFindings(record, options).map(finding => finding.id);
 }
 
-test('generated catalog and progressive views are accepted', () => {
-  assert.deepEqual(catalogFindings(load()), []);
+test('generated catalog and progressive views retain structural parity', () => {
+  assert.deepEqual(catalogFindings(load(), { boundCoverageFindings: [] }), []);
   assert.deepEqual(load(), buildCatalog());
+});
+
+test('domain route-input projection excludes source-binding, validation, integrity, and byte churn', () => {
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'));
+  const baseline = canonicalRouteInputDigest(source);
+  const changed = clone(source);
+  changed.sourceSnapshot.artifactBindings[0].digest = `sha256:${'1'.repeat(64)}`;
+  changed.validation.structuralValidity = 'changed_without_route_input_effect';
+  changed.integrity.digest = `sha256:${'2'.repeat(64)}`;
+  changed.optimizationMeasurements.candidate.bytes += 1;
+  assert.equal(canonicalRouteInputDigest(changed), baseline);
+});
+
+test('every consumed domain route-input population invalidates its projection digest', () => {
+  const source = JSON.parse(fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'));
+  const baseline = canonicalRouteInputDigest(source);
+  for (const field of DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS) {
+    const changed = clone(source);
+    if (field === 'conflicts') changed[field].push({ conflictId: 'projection-regression' });
+    else changed[field][0] = { ...changed[field][0], projectionRegression: true };
+    assert.notEqual(canonicalRouteInputDigest(changed), baseline, field);
+  }
+});
+
+test('source projection metadata and checker digest calculation remain in parity', () => {
+  const record = clone(load());
+  const domainBinding = record.phase30.sourceBindings.find(
+    binding => binding.sourceId === 'domain',
+  );
+  assert.equal(domainBinding.digestKind, 'canonical_route_input_projection_sha256');
+  assert.deepEqual(domainBinding.projectionFields, DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS);
+  domainBinding.projectionFields = ['domains'];
+  assert(
+    ids(redigest(record), { boundCoverageFindings: [] }).includes(
+      'phase30_source_projection_drift',
+    ),
+  );
+});
+
+test('invalid bound architecture-domain coverage is propagated without regenerating outputs', () => {
+  const record = load();
+  const options = { boundCoverageFindings: [{ id: 'registry_digest_mismatch' }] };
+  const findings = catalogFindings(record, options);
+  assert(ids(record, options).includes('bound_coverage_invalid'));
+  assert.equal(
+    findings.find(finding => finding.id === 'bound_coverage_invalid').reason,
+    'bound architecture-domain coverage failed: registry_digest_mismatch',
+  );
+  assert.deepEqual(record, load());
+  assert.deepEqual(record, buildCatalog());
 });
 
 test('registered surface omission is rejected', () => {
@@ -93,4 +148,81 @@ test('unsealed catalog mutation is rejected', () => {
   record.surfaces[0].title = 'mutated';
   assert(ids(record).includes('generated_catalog_drift'));
   assert(ids(record).includes('integrity_digest_mismatch'));
+});
+
+test('exactly one operating default router is required', () => {
+  const record = clone(load());
+  record.surfaces.find(surface =>
+    surface.artifactRef.endsWith('/registry/start-here.md'),
+  ).defaultContext = true;
+  assert(
+    ids(redigest(record), { boundCoverageFindings: [] }).includes('default_router_not_unique'),
+  );
+});
+
+test('domain, rule, and relationship closure are independent', () => {
+  for (const [field, expected] of [
+    ['domainRoutes', 'orphan_domain'],
+    ['ruleRoutes', 'orphan_rule'],
+    ['relationshipRoutes', 'orphan_relationship'],
+  ]) {
+    const record = clone(load());
+    record.phase30[field].pop();
+    assert(ids(redigest(record), { boundCoverageFindings: [] }).includes(expected));
+  }
+});
+
+test('hidden secondary domains and missing owner terminals are rejected', () => {
+  const record = clone(load());
+  record.phase30.ruleRoutes[0].secondaryDomainIds.push('knowledge_context_and_evidence');
+  delete record.phase30.ruleRoutes[0].terminal;
+  const findings = ids(redigest(record), { boundCoverageFindings: [] });
+  assert(findings.includes('hidden_secondary_domain'));
+  assert(findings.includes('owner_terminal_missing'));
+});
+
+test('cross-domain translation and generated-authority termination are enforced', () => {
+  const record = clone(load());
+  delete record.phase30.relationshipRoutes[0].translationBoundary;
+  record.phase30.intentRoutes[0].terminal.ownerContractRef =
+    'artifacts/loop-architecture/registry/by-domain.md';
+  const findings = ids(redigest(record), { boundCoverageFindings: [] });
+  assert(findings.includes('contract_translation_hidden'));
+  assert(findings.includes('generated_authority_terminal'));
+});
+
+test('deprecated roots and incomplete report topics remain typed findings', () => {
+  const record = clone(load());
+  record.phase30.admissionFindings.push({
+    path: 'artifacts/review/recreated-live-output.json',
+    finding: 'deprecated_root_read_only_source',
+    disposition: 'current',
+  });
+  record.phase30.reportTopics[0].solutionRef = null;
+  const findings = ids(redigest(record), { boundCoverageFindings: [] });
+  assert(findings.includes('deprecated_root_admitted'));
+  assert(findings.includes('report_topic_pair_missing'));
+});
+
+test('optimization cannot compensate for semantic loss or incremental mismatch', () => {
+  const record = clone(load());
+  record.phase30.optimization.nonCompensatoryGuardrails.ownerTerminalLoss = 1;
+  record.phase30.optimization.fullIncrementalEquivalent = false;
+  const findings = ids(redigest(record), { boundCoverageFindings: [] });
+  assert(findings.includes('optimization_semantic_loss'));
+  assert(findings.includes('incremental_full_mismatch'));
+});
+
+test('adversarial fixture catalog names every exercised invariant', () => {
+  const fixture = JSON.parse(
+    fs.readFileSync(
+      path.resolve(
+        ROOT,
+        'artifacts/loop-architecture/package/documentation-surface-contract/fixtures/adversarial-route-fixtures.json',
+      ),
+      'utf8',
+    ),
+  );
+  assert.equal(fixture.fixtures.length, 12);
+  assert.equal(new Set(fixture.fixtures.map(item => item.expectedFinding)).size, 12);
 });

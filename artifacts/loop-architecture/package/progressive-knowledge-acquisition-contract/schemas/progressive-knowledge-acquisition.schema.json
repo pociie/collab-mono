@@ -1,0 +1,564 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "progressive-knowledge-acquisition.schema.json",
+  "title": "progressive-knowledge-acquisition/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "stage",
+    "objective",
+    "competencyQuestions",
+    "knowledgeModel",
+    "gaps",
+    "researchTasks",
+    "evidence",
+    "claims",
+    "rubricAssessment",
+    "termination",
+    "authorityEffect"
+  ],
+  "properties": {
+    "schema": { "const": "progressive-knowledge-acquisition/v1" },
+    "id": { "$ref": "#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "stage": { "$ref": "#/$defs/researchStage" },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirementRef",
+        "consumerRef",
+        "decisionRef",
+        "successCriteria",
+        "nonScope",
+        "riskClass"
+      ],
+      "properties": {
+        "requirementRef": { "$ref": "#/$defs/ref" },
+        "consumerRef": { "$ref": "#/$defs/ref" },
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "successCriteria": { "$ref": "#/$defs/nonEmptyStrings" },
+        "nonScope": { "$ref": "#/$defs/nonEmptyStrings" },
+        "riskClass": { "enum": ["low", "medium", "high", "critical"] }
+      }
+    },
+    "competencyQuestions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "questionRef",
+          "requiredDisclosureDepth",
+          "requiredAbstractionLevels",
+          "requiredContextFacetTypes",
+          "requiredEvidenceKinds",
+          "coverage"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "questionRef": { "$ref": "#/$defs/ref" },
+          "requiredDisclosureDepth": { "$ref": "#/$defs/disclosureDepth" },
+          "requiredAbstractionLevels": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/abstractionLevel" }
+          },
+          "requiredContextFacetTypes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/contextFacetType" }
+          },
+          "requiredEvidenceKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/evidenceKind" }
+          },
+          "coverage": { "$ref": "#/$defs/coverageState" }
+        }
+      }
+    },
+    "knowledgeModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "schemeRef",
+        "nodes",
+        "relations",
+        "contextFacets",
+        "revisions"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "schemeRef": { "$ref": "#/$defs/ref" },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "conceptType",
+              "abstractionLevel",
+              "disclosureDepth",
+              "discoveryState",
+              "coverage",
+              "evidenceState",
+              "freshness",
+              "scope",
+              "contextFacetRefs",
+              "supportsQuestionRefs"
+            ],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "label": { "type": "string", "minLength": 1 },
+              "conceptType": { "type": "string", "minLength": 1 },
+              "abstractionLevel": { "$ref": "#/$defs/abstractionLevel" },
+              "disclosureDepth": { "$ref": "#/$defs/disclosureDepth" },
+              "discoveryState": { "enum": ["unexplored", "discovered", "mapped"] },
+              "coverage": { "$ref": "#/$defs/coverageState" },
+              "evidenceState": {
+                "enum": ["unavailable", "low_evidence", "supported", "corroborated", "conflicted"]
+              },
+              "freshness": { "enum": ["current", "review_due", "stale", "superseded", "unknown"] },
+              "scope": { "enum": ["direct", "supporting", "adjacent", "out_of_scope"] },
+              "contextFacetRefs": { "$ref": "#/$defs/refs" },
+              "supportsQuestionRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "sourceNodeRef",
+              "targetNodeRef",
+              "origin",
+              "evidenceRefs",
+              "sourceRefs"
+            ],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "type": { "$ref": "#/$defs/relationType" },
+              "sourceNodeRef": { "$ref": "#/$defs/ref" },
+              "targetNodeRef": { "$ref": "#/$defs/ref" },
+              "origin": {
+                "enum": ["explicit_authored", "deterministic_derived", "model_inferred"]
+              },
+              "evidenceRefs": { "$ref": "#/$defs/refs" },
+              "sourceRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "contextFacets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "schemeRef",
+              "valueRef",
+              "sourceRefs",
+              "scopeNote",
+              "confidence"
+            ],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "type": { "$ref": "#/$defs/contextFacetType" },
+              "schemeRef": { "$ref": "#/$defs/ref" },
+              "valueRef": { "$ref": "#/$defs/ref" },
+              "sourceRefs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/ref" }
+              },
+              "scopeNote": { "type": "string", "minLength": 1 },
+              "confidence": { "enum": ["low", "medium", "high", "unknown"] },
+              "validFrom": { "type": ["string", "null"], "format": "date-time" },
+              "validThrough": { "type": ["string", "null"], "format": "date-time" }
+            }
+          }
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "fromVersion",
+              "toVersion",
+              "kind",
+              "changedQuestionRefs",
+              "evidenceRefs",
+              "rationaleRef",
+              "migrationRefs",
+              "invalidationConditions"
+            ],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "fromVersion": { "type": "integer", "minimum": 1 },
+              "toVersion": { "type": "integer", "minimum": 2 },
+              "kind": { "enum": ["concept_refinement", "facet_discovery", "model_revision"] },
+              "changedQuestionRefs": { "$ref": "#/$defs/refs" },
+              "evidenceRefs": { "$ref": "#/$defs/refs" },
+              "rationaleRef": { "$ref": "#/$defs/ref" },
+              "migrationRefs": { "$ref": "#/$defs/refs" },
+              "invalidationConditions": { "$ref": "#/$defs/nonEmptyStrings" }
+            }
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "questionRefs",
+          "nodeRefs",
+          "gapType",
+          "coverage",
+          "state",
+          "decisionImpact",
+          "uncertainty",
+          "dependencyImportance",
+          "freshnessRisk",
+          "researchCost",
+          "requiredEvidenceKinds",
+          "nextAction"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "questionRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          },
+          "nodeRefs": { "$ref": "#/$defs/refs" },
+          "gapType": {
+            "enum": [
+              "concept",
+              "relationship",
+              "context",
+              "empirical_evidence",
+              "counterevidence",
+              "freshness",
+              "source_authority",
+              "applicability",
+              "implementation_evidence"
+            ]
+          },
+          "coverage": { "$ref": "#/$defs/coverageState" },
+          "state": {
+            "enum": ["open", "selected", "researching", "resolved", "retained", "blocked"]
+          },
+          "decisionImpact": { "$ref": "#/$defs/priorityOrdinal" },
+          "uncertainty": { "$ref": "#/$defs/priorityOrdinal" },
+          "dependencyImportance": { "$ref": "#/$defs/priorityOrdinal" },
+          "freshnessRisk": { "$ref": "#/$defs/priorityOrdinal" },
+          "researchCost": { "$ref": "#/$defs/priorityOrdinal" },
+          "requiredEvidenceKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/evidenceKind" }
+          },
+          "nextAction": {
+            "enum": [
+              "local_discovery",
+              "external_research",
+              "triangulate",
+              "revise_model",
+              "request_context",
+              "stop"
+            ]
+          }
+        }
+      }
+    },
+    "researchTasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "gapRefs",
+          "stage",
+          "researchScope",
+          "inclusionCriteria",
+          "exclusionCriteria",
+          "sourceClasses",
+          "budget",
+          "route",
+          "status",
+          "outputRefs"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "gapRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          },
+          "stage": { "$ref": "#/$defs/researchStage" },
+          "researchScope": {
+            "enum": ["local_only", "local_then_external", "external_primary_required"]
+          },
+          "inclusionCriteria": { "$ref": "#/$defs/nonEmptyStrings" },
+          "exclusionCriteria": { "$ref": "#/$defs/nonEmptyStrings" },
+          "sourceClasses": { "$ref": "#/$defs/nonEmptyStrings" },
+          "budget": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["maxRounds", "maxSources", "maxDocuments", "maxTokens"],
+            "properties": {
+              "maxRounds": { "type": "integer", "minimum": 1 },
+              "maxSources": { "type": "integer", "minimum": 1 },
+              "maxDocuments": { "type": "integer", "minimum": 1 },
+              "maxTokens": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "route": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pattern", "candidates", "selectedReason", "fallbackRef"],
+            "properties": {
+              "pattern": { "const": "expert_pool" },
+              "candidates": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["specialistRef", "capabilityRef", "selected", "reasonCode"],
+                  "properties": {
+                    "specialistRef": { "$ref": "#/$defs/ref" },
+                    "capabilityRef": { "$ref": "#/$defs/ref" },
+                    "selected": { "type": "boolean" },
+                    "reasonCode": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "selectedReason": { "type": "string", "minLength": 1 },
+              "fallbackRef": { "$ref": "#/$defs/ref" }
+            }
+          },
+          "status": {
+            "enum": ["planned", "active", "completed", "blocked", "exhausted", "cancelled"]
+          },
+          "outputRefs": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceRef",
+          "sourceAuthority",
+          "sourceRevision",
+          "observedAt",
+          "evidenceKind",
+          "supportsClaimRefs",
+          "contradictsClaimRefs",
+          "contextFacetRefs",
+          "status"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "sourceRef": { "$ref": "#/$defs/ref" },
+          "sourceAuthority": {
+            "enum": [
+              "owner_document",
+              "primary_external",
+              "work_item",
+              "runtime_observation",
+              "secondary"
+            ]
+          },
+          "sourceRevision": { "type": "string", "minLength": 1 },
+          "observedAt": { "type": "string", "format": "date-time" },
+          "evidenceKind": { "$ref": "#/$defs/evidenceKind" },
+          "supportsClaimRefs": { "$ref": "#/$defs/refs" },
+          "contradictsClaimRefs": { "$ref": "#/$defs/refs" },
+          "contextFacetRefs": { "$ref": "#/$defs/refs" },
+          "status": { "enum": ["admitted", "excluded", "quarantined", "unavailable"] }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nodeRef",
+          "statementRef",
+          "evidenceRefs",
+          "counterevidenceRefs",
+          "contextFacetRefs",
+          "status",
+          "confidence",
+          "limitations"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "nodeRef": { "$ref": "#/$defs/ref" },
+          "statementRef": { "$ref": "#/$defs/ref" },
+          "evidenceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/ref" }
+          },
+          "counterevidenceRefs": { "$ref": "#/$defs/refs" },
+          "contextFacetRefs": { "$ref": "#/$defs/refs" },
+          "status": {
+            "enum": ["candidate", "supported", "corroborated", "conflicted", "accepted", "rejected"]
+          },
+          "confidence": { "enum": ["low", "medium", "high", "unknown"] },
+          "limitations": { "$ref": "#/$defs/nonEmptyStrings" }
+        }
+      }
+    },
+    "rubricAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criteria", "validatorRef"],
+      "properties": {
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "anchor", "evidenceRefs", "rationaleCode"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "kind": { "enum": ["mandatory", "qualifying", "comparative", "observational"] },
+              "anchor": {
+                "enum": [
+                  "not_applicable",
+                  "unavailable",
+                  "conflicting",
+                  "fails_mandatory",
+                  "partially_supported",
+                  "supported",
+                  "independently_verified"
+                ]
+              },
+              "evidenceRefs": { "$ref": "#/$defs/refs" },
+              "rationaleCode": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "validatorRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "termination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "recommendation", "reasonCodes", "unresolvedGapRefs"],
+      "properties": {
+        "status": { "enum": ["sufficient", "insufficient", "blocked", "unknown"] },
+        "recommendation": { "enum": ["continue", "request_context", "stop"] },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyStrings" },
+        "unresolvedGapRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:-]{2,127}$" },
+    "ref": { "type": "string", "minLength": 3, "maxLength": 512 },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "disclosureDepth": { "enum": ["D0", "D1", "D2", "D3", "D4"] },
+    "abstractionLevel": { "enum": ["A0", "A1", "A2", "A3", "A4", "A5", "A6"] },
+    "researchStage": {
+      "enum": [
+        "R0_orient",
+        "R1_map",
+        "R2_decompose",
+        "R3_deep_dive",
+        "R4_triangulate",
+        "R5_saturate"
+      ]
+    },
+    "contextFacetType": {
+      "enum": [
+        "temporal",
+        "situational",
+        "organizational",
+        "cultural_linguistic",
+        "jurisdictional",
+        "stakeholder_viewpoint",
+        "technical_environmental",
+        "historical_background"
+      ]
+    },
+    "coverageState": { "enum": ["unexplored", "partial", "covered", "missing", "blocked"] },
+    "evidenceKind": {
+      "enum": [
+        "owner_source",
+        "standard",
+        "official_documentation",
+        "original_research",
+        "implementation_observation",
+        "counterexample",
+        "stakeholder_evidence"
+      ]
+    },
+    "relationType": {
+      "enum": [
+        "is_a",
+        "instance_of",
+        "part_of",
+        "realizes",
+        "implements",
+        "supports",
+        "uses",
+        "depends_on",
+        "related_to",
+        "derived_from",
+        "applies_in",
+        "contradicts",
+        "supersedes"
+      ]
+    },
+    "priorityOrdinal": { "enum": ["low", "medium", "high", "critical", "unknown"] }
+  }
+}

@@ -1,0 +1,1240 @@
+{
+  "schemaVersion": "engineering-operation-binding/v1",
+  "repositoryRuntime": {
+    "selectedVersion": "22.22.0",
+    "engineRange": ">=22.22 <23",
+    "inputs": {
+      "selector": {
+        "ref": ".nvmrc",
+        "digest": "sha256:4137094e7792cb49fe1afddc3f87208f0ef4adfef7d3acd1def0198786d393c2",
+        "value": "22.22.0"
+      },
+      "engine": {
+        "ref": "package.json",
+        "digest": "sha256:45e9578218398674c7327cb1d5cc8d32e9c2f3b232016a5d4ccd7c64e994184c",
+        "jsonPointer": "/engines/node",
+        "value": ">=22.22 <23"
+      }
+    },
+    "executablePathStored": false,
+    "identityDigest": "sha256:dad12f6a22b334b14e16f14bb09ef54b2d882fa0f539889419dab170c42ef83d"
+  },
+  "phase": {
+    "id": "phase-55-engineering-operation-binding-and-tool-qualification",
+    "revision": 5,
+    "baseCommit": "b70c494f1f7175006d7b6753c38f4cfae4e03a8a",
+    "baseTree": "0561aeb20579ad7e6ce9ac515e466e9f5900784f",
+    "selectedMode": "orchestration",
+    "candidateState": "report_only_candidate"
+  },
+  "sources": [
+    {
+      "ref": ".nvmrc",
+      "digest": "sha256:4137094e7792cb49fe1afddc3f87208f0ef4adfef7d3acd1def0198786d393c2",
+      "role": "repository_node_selector",
+      "sourceClass": "repository",
+      "contentKind": "text"
+    },
+    {
+      "ref": "artifacts/loop-architecture/core/source-control-governance.md",
+      "digest": "sha256:57fc5ef52c2a6482900fa15459314f77da15efd9c42cfddf3c74a6eac9ddd769",
+      "role": "git_state_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "digest": "sha256:b3b178574f524289ea1bd3d9deb3859512ab03818da0b3c46db8062b45d2100e",
+      "role": "tool_integration_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
+      "digest": "sha256:a914d89c2b57a89ac93c9a4c7b26fedadde255173ad8e98bec34de2206f1ae1e",
+      "role": "worktree_state_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/README.md",
+      "digest": "sha256:97eb864d9d11099125695faf6d13ee8b12248434f54343af19a3f1016a5f56e5",
+      "role": "predecessor_migration_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
+      "digest": "sha256:58dcdba1347d584b21542d9d67e15889958cf1c675375cd72c74d8c0cc63a9cc",
+      "role": "shared_checker_execution_model",
+      "sourceClass": "repository",
+      "contentKind": "json"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+      "digest": "sha256:d368a16a6d9c9a818a63996d27b40ace715f5b8c9f7910aa2f7bc4d7d3ff944a",
+      "role": "checker_optimization_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs",
+      "digest": "sha256:e7e0a329a75cb889701cdb7acb0b8d78c9421dc7b53aeadaf442cb2863c70c0b",
+      "role": "generator_json_renderer",
+      "sourceClass": "repository",
+      "contentKind": "text"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json",
+      "digest": "sha256:ce73ddd75779a2e06a165cbfd61b2d41f128e38552626e0cb3e7b25a249e33fe",
+      "role": "formatter_identity",
+      "sourceClass": "repository",
+      "contentKind": "json"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "digest": "sha256:74268b93c28644ae10d56e8444152bdbc2a216761ab7459db2da7ea8ece4e32a",
+      "role": "instruction_admission_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/operational-observability-contract/README.md",
+      "digest": "sha256:fbb1759deb5f0474771b0374b6558317f460f21153a9f0c6eaf96c8c528b8af8",
+      "role": "observation_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/README.md",
+      "digest": "sha256:27dee4017dd46e31f78a701327f6b72ce9e721c48b6b1458f160e4eea3f9e8f9",
+      "role": "adapter_contract_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json",
+      "digest": "sha256:23432703ffd0023ad15ea51e6958c3891630c1ad261e21eca4cd75698d22dc37",
+      "role": "phase_55_binding_schema",
+      "sourceClass": "repository",
+      "contentKind": "json_schema"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/schemas/phase-60-readiness-packet.schema.json",
+      "digest": "sha256:b94621b813204f66e1f9df88e3ae4de7756f02b06b25b3b162e8fd18aa5c3e18",
+      "role": "phase_60_readiness_schema",
+      "sourceClass": "repository",
+      "contentKind": "json_schema"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs",
+      "digest": "sha256:d95f637dcdf0e17c5063fa246f246ec57676d693e9a34666c149547a7c716f5f",
+      "role": "phase_55_binding_generator",
+      "sourceClass": "repository",
+      "contentKind": "text"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
+      "digest": "sha256:94a56b89646e0b863e6dfc5cce80934be558445236450b61eb2eb47ee4b4c908",
+      "role": "phase_55_source_catalog",
+      "sourceClass": "repository",
+      "contentKind": "json"
+    },
+    {
+      "ref": "artifacts/loop-architecture/package/work-execution-binding-contract/README.md",
+      "digest": "sha256:ce2169038b8e2e9777eebbf18f7685925712958a578a1b1a76cacde5551614e5",
+      "role": "work_binding_owner",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/55-engineering-operation-binding-and-tool-qualification.md",
+      "digest": "sha256:4204f6e6e5b07b601fe0b381e95669c8a9649b190f1f8e75e725dc27cbc794f6",
+      "role": "phase_contract",
+      "sourceClass": "repository",
+      "contentKind": "markdown"
+    },
+    {
+      "ref": "package.json",
+      "digest": "sha256:45e9578218398674c7327cb1d5cc8d32e9c2f3b232016a5d4ccd7c64e994184c",
+      "role": "repository_node_engine_range",
+      "sourceClass": "repository",
+      "contentKind": "json"
+    }
+  ],
+  "domainContracts": [
+    {
+      "id": "domain-contract:exact-target-identity",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "invariant": "A material operation binds one exact portable target and never infers it from a label, lineage, ambient visibility or mutable selector.",
+      "providerNeutral": true
+    },
+    {
+      "id": "domain-contract:lifecycle-stage-separation",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "invariant": "Readiness, acknowledgement, execution, output, completion, closure, archive, release and readback remain independently evidenced.",
+      "providerNeutral": true
+    },
+    {
+      "id": "domain-contract:authority-effect-separation",
+      "ownerRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "invariant": "Capability, availability, command success and structural validity grant no effect, acceptance, integration or settlement authority.",
+      "providerNeutral": true
+    },
+    {
+      "id": "domain-contract:state-axis-convergence",
+      "ownerRef": "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
+      "invariant": "Worktree, source, contribution, assignment, session, control-plane, effect, validation, settlement and memory observations never collapse into one done state.",
+      "providerNeutral": true
+    },
+    {
+      "id": "domain-contract:deterministic-validation-equivalence",
+      "ownerRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+      "invariant": "Change-scoped and full checker execution produce the same normalized findings and exit code for the selected semantic closure.",
+      "providerNeutral": true
+    }
+  ],
+  "applicationPorts": [
+    {
+      "id": "application-port:resolve-tool-context",
+      "domainContractId": "domain-contract:exact-target-identity",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "tool_context_resolve",
+      "inputContract": "resolve-tool-context-input/v1",
+      "outputContract": "resolve-tool-context-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:qualify-tool-adapter",
+      "domainContractId": "domain-contract:lifecycle-stage-separation",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "tool_adapter_qualify",
+      "inputContract": "qualify-tool-adapter-input/v1",
+      "outputContract": "qualify-tool-adapter-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:bind-external-operation",
+      "domainContractId": "domain-contract:authority-effect-separation",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "operation_bind",
+      "inputContract": "bind-external-operation-input/v1",
+      "outputContract": "bind-external-operation-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:observe-effect-readback",
+      "domainContractId": "domain-contract:lifecycle-stage-separation",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "effect_readback_observe",
+      "inputContract": "observe-effect-readback-input/v1",
+      "outputContract": "observe-effect-readback-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:observe-source-state",
+      "domainContractId": "domain-contract:state-axis-convergence",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "source_state_observe",
+      "inputContract": "observe-source-state-input/v1",
+      "outputContract": "observe-source-state-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:execute-validation",
+      "domainContractId": "domain-contract:deterministic-validation-equivalence",
+      "ownerRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+      "capability": "validation_execute",
+      "inputContract": "execute-validation-input/v1",
+      "outputContract": "execute-validation-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:reconcile-state-axes",
+      "domainContractId": "domain-contract:state-axis-convergence",
+      "ownerRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "capability": "state_axes_reconcile",
+      "inputContract": "reconcile-state-axes-input/v1",
+      "outputContract": "reconcile-state-axes-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    },
+    {
+      "id": "application-port:project-checker-dag",
+      "domainContractId": "domain-contract:deterministic-validation-equivalence",
+      "ownerRef": "artifacts/loop-architecture/package/engineering-optimization-contract/README.md",
+      "capability": "checker_dag_project",
+      "inputContract": "project-checker-dag-input/v1",
+      "outputContract": "project-checker-dag-result/v1",
+      "failureContract": "typed-unavailable-degraded-failed-or-unknown/v1"
+    }
+  ],
+  "adapterTranslations": [
+    {
+      "id": "adapter:git-cli-local",
+      "providerFamily": "git",
+      "applicationPortIds": ["application-port:observe-source-state"],
+      "implementationRef": "artifacts/loop-architecture/core/source-control-governance.md",
+      "translationOwnerRef": "owner:source-control",
+      "providerRevision": "git-version-2.39.3-apple-git-146",
+      "providerVocabulary": ["branch", "HEAD", "worktree", "commit"],
+      "targetPolicy": "exact repository, branch, base commit and HEAD; no inference from remote name or Orca lineage",
+      "fallback": "fail_closed",
+      "decision": "incomplete",
+      "stages": [
+        {
+          "id": "process_start",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
+        },
+        {
+          "id": "session_readiness",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "capability_negotiation",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
+        },
+        {
+          "id": "input_acceptance",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "instruction_acknowledgement",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "execution",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "output_delivery",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "completion",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "dispatch_closure",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "archive",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "release",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No provider session or external publication is part of the local Git qualification."
+        },
+        {
+          "id": "readback",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Git preflight receipt for this stage."
+        }
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "adapter:orca-orchestration-public-cli",
+      "providerFamily": "orca",
+      "applicationPortIds": [
+        "application-port:resolve-tool-context",
+        "application-port:qualify-tool-adapter",
+        "application-port:bind-external-operation",
+        "application-port:observe-effect-readback",
+        "application-port:reconcile-state-axes"
+      ],
+      "implementationRef": "artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-pilot-adapter.example.json",
+      "translationOwnerRef": "owner:external-tool-qualification",
+      "providerRevision": "orca-runtime-1.4.188",
+      "providerVocabulary": ["Run", "Task", "Dispatch", "worker_done", "worker_release"],
+      "targetPolicy": "exact Phase 55 task-root, branch, HEAD, Task acknowledgement and assignment revision; no ambiguous current or active selector",
+      "fallback": "fail_closed",
+      "decision": "incomplete",
+      "stages": [
+        {
+          "id": "process_start",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
+        },
+        {
+          "id": "session_readiness",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
+        },
+        {
+          "id": "capability_negotiation",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
+        },
+        {
+          "id": "input_acceptance",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
+        },
+        {
+          "id": "instruction_acknowledgement",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "The tracked candidate has no repository-resolvable run-local Orca receipt for this stage."
+        },
+        {
+          "id": "execution",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "output_delivery",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "completion",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "dispatch_closure",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "archive",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "release",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        },
+        {
+          "id": "readback",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "The active writer cannot use its own unfinished output, completion, closure, archive or release as prior qualification evidence."
+        }
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "adapter:local-validation-process",
+      "providerFamily": "validation",
+      "applicationPortIds": [
+        "application-port:execute-validation",
+        "application-port:project-checker-dag"
+      ],
+      "implementationRef": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
+      "translationOwnerRef": "owner:engineering-optimization",
+      "providerRevision": "v22.22.0+python-3.9.6",
+      "providerVocabulary": ["process_exit", "stdout", "stderr"],
+      "targetPolicy": "exact source and schema digests from one immutable repository-local inventory",
+      "fallback": "report_only",
+      "decision": "incomplete",
+      "stages": [
+        {
+          "id": "process_start",
+          "required": true,
+          "status": "unavailable",
+          "evidenceRefs": [],
+          "limitation": "A tracked source catalog cannot prove a run-local validation process start."
+        },
+        {
+          "id": "session_readiness",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "capability_negotiation",
+          "required": true,
+          "status": "verified",
+          "evidenceRefs": [
+            {
+              "ref": "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json",
+              "expectedDigest": "sha256:94a56b89646e0b863e6dfc5cce80934be558445236450b61eb2eb47ee4b4c908",
+              "expectedSourceKind": "repository",
+              "expectedContentKind": "json"
+            }
+          ],
+          "limitation": null
+        },
+        {
+          "id": "input_acceptance",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "instruction_acknowledgement",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "execution",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "Focused and repository validation receipts are produced after the deterministic source candidate."
+        },
+        {
+          "id": "output_delivery",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "Focused and repository validation receipts are produced after the deterministic source candidate."
+        },
+        {
+          "id": "completion",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "dispatch_closure",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "archive",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "release",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "Validation uses local processes without provider session lifecycle."
+        },
+        {
+          "id": "readback",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "Focused and repository validation receipts are produced after the deterministic source candidate."
+        }
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "adapter:model-provider",
+      "providerFamily": "model",
+      "applicationPortIds": ["application-port:resolve-tool-context"],
+      "implementationRef": "artifacts/loop-architecture/package/model-execution-policy-catalog.json",
+      "translationOwnerRef": "owner:model-execution-policy",
+      "providerRevision": "unavailable",
+      "providerVocabulary": ["model_id", "reasoning_effort", "usage"],
+      "targetPolicy": "exact provider model and instruction contract receipt required before any runtime parity claim",
+      "fallback": "report_only",
+      "decision": "unavailable",
+      "stages": [
+        {
+          "id": "process_start",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current model provider observation exists."
+        },
+        {
+          "id": "session_readiness",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "capability_negotiation",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current model provider observation exists."
+        },
+        {
+          "id": "input_acceptance",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "instruction_acknowledgement",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "execution",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "output_delivery",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "completion",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "dispatch_closure",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "archive",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "release",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No model effect is admitted in Phase 55."
+        },
+        {
+          "id": "readback",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current model provider observation exists."
+        }
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "id": "adapter:github-provider",
+      "providerFamily": "github",
+      "applicationPortIds": ["application-port:observe-effect-readback"],
+      "implementationRef": "artifacts/loop-architecture/core/branch-operation-governance.md",
+      "translationOwnerRef": "owner:source-publication",
+      "providerRevision": "unavailable",
+      "providerVocabulary": ["pull_request", "check_status", "repository"],
+      "targetPolicy": "exact repository, head, base and provider reread required; external delivery is prohibited in Phase 55",
+      "fallback": "typed_no_op",
+      "decision": "unavailable",
+      "stages": [
+        {
+          "id": "process_start",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current github provider observation exists."
+        },
+        {
+          "id": "session_readiness",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "capability_negotiation",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current github provider observation exists."
+        },
+        {
+          "id": "input_acceptance",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "instruction_acknowledgement",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "execution",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "output_delivery",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "completion",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "dispatch_closure",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "archive",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "release",
+          "required": false,
+          "status": "not_applicable",
+          "evidenceRefs": [],
+          "limitation": "No github effect is admitted in Phase 55."
+        },
+        {
+          "id": "readback",
+          "required": true,
+          "status": "unknown",
+          "evidenceRefs": [],
+          "limitation": "No admitted current github provider observation exists."
+        }
+      ],
+      "authorityEffect": "none"
+    }
+  ],
+  "operationBindings": [
+    {
+      "id": "operation-binding:ambient-readiness-observation",
+      "eventClass": "ambient_observation",
+      "deliveryScope": "worktree_observers",
+      "recipientPolicy": "observers receive no task instruction or acknowledgement request",
+      "adapterIds": ["adapter:orca-orchestration-public-cli"],
+      "effectClass": "none",
+      "exactTargetRequired": false,
+      "providerReread": "not_applicable",
+      "foreignRecipientDisposition": "ignore_and_preserve_assignment",
+      "fallback": "typed_no_op",
+      "authorityEffect": "none"
+    },
+    {
+      "id": "operation-binding:phase55-targeted-lifecycle",
+      "eventClass": "lifecycle_signal",
+      "deliveryScope": "single_recipient",
+      "recipientPolicy": "bind the exact acknowledged assignment and current run consumer in runtime-private state",
+      "adapterIds": ["adapter:orca-orchestration-public-cli"],
+      "effectClass": "none",
+      "exactTargetRequired": true,
+      "providerReread": "required",
+      "foreignRecipientDisposition": "ignore_and_preserve_assignment",
+      "fallback": "fail_closed",
+      "authorityEffect": "none"
+    },
+    {
+      "id": "operation-binding:phase55-local-source-effect",
+      "eventClass": "source_effect",
+      "deliveryScope": "single_recipient",
+      "recipientPolicy": "bind only the admitted Phase 55 writer and exact task-root source target",
+      "adapterIds": ["adapter:git-cli-local"],
+      "effectClass": "local_source_mutation",
+      "exactTargetRequired": true,
+      "providerReread": "required",
+      "foreignRecipientDisposition": "ignore_and_preserve_assignment",
+      "fallback": "fail_closed",
+      "authorityEffect": "none"
+    }
+  ],
+  "runtimeEnvelopeBoundary": {
+    "storageClass": "runtime_private",
+    "allowedContent": ["mutable_locator", "credential_reference", "raw_provider_receipt"],
+    "prohibitedPortableContent": [
+      "prompt_body",
+      "transcript",
+      "private_reasoning",
+      "secret",
+      "credential",
+      "absolute_path",
+      "runtime_handle",
+      "raw_provider_output"
+    ],
+    "retainedInTrackedCandidate": false
+  },
+  "antiCorruptionRules": [
+    {
+      "id": "anti-corruption:provider-status-is-observation",
+      "providerObservation": "provider_status_success",
+      "normalizedMeaning": "one provider-owned stage observation only",
+      "forbiddenInference": "domain completion, acceptance or settlement"
+    },
+    {
+      "id": "anti-corruption:command-success-is-not-readback",
+      "providerObservation": "process_exit_zero",
+      "normalizedMeaning": "local process completion with separate output evidence",
+      "forbiddenInference": "effect success or canonical readback"
+    },
+    {
+      "id": "anti-corruption:task-is-not-assignment",
+      "providerObservation": "Task status",
+      "normalizedMeaning": "provider DAG-node observation",
+      "forbiddenInference": "instruction acknowledgement or source ownership"
+    },
+    {
+      "id": "anti-corruption:workspace-is-not-git",
+      "providerObservation": "workspace card or comment",
+      "normalizedMeaning": "non-authoritative control-plane projection",
+      "forbiddenInference": "branch, HEAD, contribution or settlement state"
+    },
+    {
+      "id": "anti-corruption:release-is-not-archive",
+      "providerObservation": "resource release success",
+      "normalizedMeaning": "one resource-disposition receipt",
+      "forbiddenInference": "output capture, archive, validation or acceptance"
+    }
+  ],
+  "modeBindings": [
+    {
+      "mode": "communication",
+      "disposition": "not_applicable",
+      "applicationPortIds": [],
+      "adapterIds": [],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": "communication is not the selected Phase 55 execution mode or lacks a separately admitted current operation."
+    },
+    {
+      "mode": "investigation",
+      "disposition": "not_applicable",
+      "applicationPortIds": [],
+      "adapterIds": [],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": "investigation is not the selected Phase 55 execution mode or lacks a separately admitted current operation."
+    },
+    {
+      "mode": "single_task",
+      "disposition": "not_applicable",
+      "applicationPortIds": [],
+      "adapterIds": [],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": "single_task is not the selected Phase 55 execution mode or lacks a separately admitted current operation."
+    },
+    {
+      "mode": "loop",
+      "disposition": "not_applicable",
+      "applicationPortIds": [],
+      "adapterIds": [],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": "loop is not the selected Phase 55 execution mode or lacks a separately admitted current operation."
+    },
+    {
+      "mode": "orchestration",
+      "disposition": "bound",
+      "applicationPortIds": [
+        "application-port:resolve-tool-context",
+        "application-port:qualify-tool-adapter",
+        "application-port:bind-external-operation",
+        "application-port:observe-effect-readback",
+        "application-port:observe-source-state",
+        "application-port:execute-validation",
+        "application-port:reconcile-state-axes",
+        "application-port:project-checker-dag"
+      ],
+      "adapterIds": [
+        "adapter:git-cli-local",
+        "adapter:orca-orchestration-public-cli",
+        "adapter:local-validation-process"
+      ],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": null
+    },
+    {
+      "mode": "session_control",
+      "disposition": "unavailable",
+      "applicationPortIds": [],
+      "adapterIds": [],
+      "ownerContractRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
+      "limitation": "session_control is not the selected Phase 55 execution mode or lacks a separately admitted current operation."
+    }
+  ],
+  "stateReconciliation": {
+    "projectionId": "phase-55-state-axis-reconciliation",
+    "axes": [
+      {
+        "id": "assignment",
+        "ownerRef": "owner:work-assignment",
+        "observedState": "acknowledged_current_instruction",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "contribution",
+        "ownerRef": "owner:semantic-contribution",
+        "observedState": "working_pre_commit_candidate",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "effect",
+        "ownerRef": "owner:effect-authority",
+        "observedState": "no_external_effect",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "git",
+        "ownerRef": "owner:source-control",
+        "observedState": "base_and_head_b70c494f1f7175006d7b6753c38f4cfae4e03a8a",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "orca_workspace",
+        "ownerRef": "owner:orca-workspace-projection",
+        "observedState": "in_progress_projection_non_authoritative",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "session",
+        "ownerRef": "owner:runtime-work-session",
+        "observedState": "active_writer",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "settlement",
+        "ownerRef": "owner:worktree-settlement",
+        "observedState": "not_yet_applicable_active_writer",
+        "freshness": "not_applicable",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "terminal_process",
+        "ownerRef": "owner:orca-terminal-lifecycle",
+        "observedState": "active_process_observation",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "validation",
+        "ownerRef": "owner:independent-validation",
+        "observedState": "author_validation_pending",
+        "freshness": "unknown",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "workspace_memory",
+        "ownerRef": "owner:workspace-memory-operation",
+        "observedState": "no_shared_publication",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      },
+      {
+        "id": "worktree",
+        "ownerRef": "owner:worktree-lifecycle",
+        "observedState": "isolated_dirty_owned_candidate",
+        "freshness": "current",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "from": "assignment",
+        "to": "session",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "preserve the acknowledged instruction binding"
+      },
+      {
+        "from": "contribution",
+        "to": "validation",
+        "status": "unavailable",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "bind author validation and then independent validation to the immutable commit"
+      },
+      {
+        "from": "effect",
+        "to": "settlement",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "retain the no-external-effect disposition"
+      },
+      {
+        "from": "git",
+        "to": "contribution",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "create one phase-atomic commit after validation"
+      },
+      {
+        "from": "orca_workspace",
+        "to": "git",
+        "status": "divergent",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "retain card state as a projection and reread Git independently"
+      },
+      {
+        "from": "session",
+        "to": "terminal_process",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "observe terminal disposition separately after completion"
+      },
+      {
+        "from": "terminal_process",
+        "to": "settlement",
+        "status": "unavailable",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "coordinator releases or retains the settled Dispatch after worker_done"
+      },
+      {
+        "from": "validation",
+        "to": "settlement",
+        "status": "unavailable",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "independent validator and coordinator own successor settlement"
+      },
+      {
+        "from": "workspace_memory",
+        "to": "settlement",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "no publication or memory merge is required"
+      },
+      {
+        "from": "worktree",
+        "to": "git",
+        "status": "exact",
+        "evidenceRefs": [
+          "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json"
+        ],
+        "nextOwnerAction": "preserve exact branch base and HEAD through commit"
+      }
+    ],
+    "deterministicOrder": "axis-id-then-join-tuple/v1",
+    "mutationAllowed": false
+  },
+  "conformance": [
+    {
+      "level": "declared",
+      "status": "verified",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "level": "delivered",
+      "status": "verified",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "level": "structurally_checked",
+      "status": "verified",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "level": "runtime_observed",
+      "status": "unavailable",
+      "evidenceRefs": [],
+      "authorityEffect": "none"
+    },
+    {
+      "level": "effect_enforced",
+      "status": "unavailable",
+      "evidenceRefs": [],
+      "authorityEffect": "none"
+    },
+    {
+      "level": "outcome_accepted",
+      "status": "unavailable",
+      "evidenceRefs": [],
+      "authorityEffect": "none"
+    }
+  ],
+  "requirementDispositions": [
+    {
+      "id": "P-EWO-006",
+      "status": "candidate_complete_with_unavailable_runtime_evidence",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "phase60Boundary": "Phase 60 owns runtime effect and readback parity for selected provider adapters."
+    },
+    {
+      "id": "P-EWO-007",
+      "status": "candidate_complete_with_unavailable_runtime_evidence",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "phase60Boundary": "Phase 60 owns post-execution convergence while Phase 55 preserves exact divergent axes."
+    },
+    {
+      "id": "P-EWO-010",
+      "status": "candidate_complete",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "phase60Boundary": "Phase 55 remains the independent report-only qualification gate between migration and runtime parity."
+    },
+    {
+      "id": "P-EWO-011",
+      "status": "candidate_complete",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "phase60Boundary": "Phase 60 owns runtime consumer parity after Phase 55 binds every provider translation to a neutral port and owner."
+    },
+    {
+      "id": "P-EWO-012",
+      "status": "candidate_complete",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
+        "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json"
+      ],
+      "phase60Boundary": "Phase 60 owns low-cardinality runtime telemetry after Phase 55 qualifies checker reuse and measurement."
+    }
+  ],
+  "checkerExecutionModel": {
+    "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
+    "digest": "sha256:58dcdba1347d584b21542d9d67e15889958cf1c675375cd72c74d8c0cc63a9cc",
+    "decision": "qualified_report_only"
+  },
+  "phase60Readiness": {
+    "ref": "artifacts/loop-architecture/package/tool-adapter-contract/examples/phase-60-readiness.phase-55.example.json",
+    "digest": "sha256:7d2f03b4f95205b2a342de94e0c83bbbc7930f3e6f79adce3b794e7b6f3e0b5f",
+    "decision": "ready_with_limitations"
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:cc3141afa1cbacc498541813be64a1106cf7cf02f72d72a05f3286b24aa1769b"
+  }
+}

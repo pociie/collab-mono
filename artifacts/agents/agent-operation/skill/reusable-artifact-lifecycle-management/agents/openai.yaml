@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reusable Artifact Lifecycle"
+  short_description: "Discover and qualify reusable Agents, Skills, tools, MCP, context, memory, and loops"
+  default_prompt: "Use $reusable-artifact-lifecycle-management to discover local reusable coverage, preserve missing facts, and return a report-only reuse, improvement, external qualification, wrapping, or internal construction path."

@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-rsi-evaluation.schema.json",
+  "title": "Artifact RSI lifecycle evaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nullableRef": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "numerator", "denominator", "windowRef", "evidenceRefs"],
+      "properties": {
+        "status": { "enum": ["observed", "partial", "unavailable"] },
+        "value": { "type": ["number", "null"] },
+        "numerator": { "type": ["number", "null"] },
+        "denominator": { "type": ["number", "null"] },
+        "windowRef": { "$ref": "#/$defs/nullableRef" },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "upper", "level", "method"],
+      "properties": {
+        "lower": { "type": "number" },
+        "upper": { "type": "number" },
+        "level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "method": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "evaluationId",
+    "revision",
+    "subject",
+    "bindings",
+    "roleBindings",
+    "measurementPlan",
+    "perspectiveEvaluations",
+    "metricEvaluations",
+    "decision",
+    "limitations",
+    "nextActions",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-rsi-evaluation/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_evaluation" },
+    "authorityEffect": { "const": "none" },
+    "evaluationId": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "artifactDigest",
+        "componentClass",
+        "rsiProfileId",
+        "operation",
+        "baselineRevision",
+        "candidateRevision",
+        "objectiveRef",
+        "acceptedOutcomeRef"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "artifactDigest": { "$ref": "#/$defs/digest" },
+        "componentClass": { "type": "string", "minLength": 1 },
+        "rsiProfileId": { "type": "string", "minLength": 1 },
+        "operation": {
+          "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+        },
+        "baselineRevision": { "type": "string", "minLength": 1 },
+        "candidateRevision": { "type": "string", "minLength": 1 },
+        "objectiveRef": { "type": "string", "minLength": 1 },
+        "acceptedOutcomeRef": { "$ref": "#/$defs/nullableRef" }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluationCatalog", "rsiProfileCatalog", "operationalMetricCatalog"],
+      "properties": {
+        "evaluationCatalog": { "$ref": "#/$defs/binding" },
+        "rsiProfileCatalog": { "$ref": "#/$defs/binding" },
+        "operationalMetricCatalog": { "$ref": "#/$defs/binding" }
+      }
+    },
+    "roleBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterionOwnerRef",
+        "metricOwnerRef",
+        "evaluatorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "acceptanceOwnerRef",
+        "effectOwnerRef"
+      ],
+      "properties": {
+        "criterionOwnerRef": { "type": "string", "minLength": 1 },
+        "metricOwnerRef": { "type": "string", "minLength": 1 },
+        "evaluatorRef": { "type": "string", "minLength": 1 },
+        "independentValidatorRef": { "type": "string", "minLength": 1 },
+        "decisionOwnerRef": { "type": "string", "minLength": 1 },
+        "acceptanceOwnerRef": { "type": "string", "minLength": 1 },
+        "effectOwnerRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "measurementPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designId",
+        "populationRef",
+        "unitOfAnalysis",
+        "baselineWindowRef",
+        "candidateWindowRef",
+        "workloadIdentityRef",
+        "environmentRef",
+        "assignmentRef",
+        "baselineSampleSize",
+        "candidateSampleSize",
+        "independenceState",
+        "missingnessState",
+        "confounderRefs",
+        "claimCeiling",
+        "stopConditionRefs",
+        "rollbackRef",
+        "frozenBeforeCandidate"
+      ],
+      "properties": {
+        "designId": { "type": "string", "minLength": 1 },
+        "populationRef": { "type": "string", "minLength": 1 },
+        "unitOfAnalysis": { "type": "string", "minLength": 1 },
+        "baselineWindowRef": { "$ref": "#/$defs/nullableRef" },
+        "candidateWindowRef": { "$ref": "#/$defs/nullableRef" },
+        "workloadIdentityRef": { "$ref": "#/$defs/nullableRef" },
+        "environmentRef": { "type": "string", "minLength": 1 },
+        "assignmentRef": { "$ref": "#/$defs/nullableRef" },
+        "baselineSampleSize": { "type": ["integer", "null"], "minimum": 0 },
+        "candidateSampleSize": { "type": ["integer", "null"], "minimum": 0 },
+        "independenceState": { "enum": ["unavailable", "declared", "independently_verified"] },
+        "missingnessState": { "enum": ["unavailable", "partial", "complete"] },
+        "confounderRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "claimCeiling": { "enum": ["none", "descriptive", "associative", "comparative", "causal"] },
+        "stopConditionRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rollbackRef": { "$ref": "#/$defs/nullableRef" },
+        "frozenBeforeCandidate": { "type": "boolean" }
+      }
+    },
+    "perspectiveEvaluations": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["perspectiveId", "activated", "criterionResults", "state"],
+        "properties": {
+          "perspectiveId": {
+            "enum": ["design", "development", "operation", "optimization", "maintenance"]
+          },
+          "activated": { "type": "boolean" },
+          "criterionResults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["criterionId", "state", "evidenceRefs", "limitations"],
+              "properties": {
+                "criterionId": { "type": "string", "minLength": 1 },
+                "state": {
+                  "enum": ["supported", "partial", "unavailable", "conflicting", "fails_mandatory"]
+                },
+                "evidenceRefs": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          },
+          "state": { "enum": ["supported", "partial", "unavailable", "conflicting", "blocked"] }
+        }
+      }
+    },
+    "metricEvaluations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "componentMetricId",
+          "perspective",
+          "role",
+          "direction",
+          "unit",
+          "baseline",
+          "candidate",
+          "delta",
+          "evidenceLevel",
+          "outcomeState",
+          "acceptedOutcomeJoin",
+          "countermetricRefs",
+          "evidenceRefs",
+          "limitations"
+        ],
+        "properties": {
+          "componentMetricId": { "type": "string", "minLength": 1 },
+          "perspective": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "direction": { "type": "string", "minLength": 1 },
+          "unit": { "type": "string", "minLength": 1 },
+          "baseline": { "$ref": "#/$defs/observation" },
+          "candidate": { "$ref": "#/$defs/observation" },
+          "delta": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "absolute", "relative", "interval"],
+            "properties": {
+              "status": { "enum": ["computed", "unavailable"] },
+              "absolute": { "type": ["number", "null"] },
+              "relative": { "type": ["number", "null"] },
+              "interval": { "oneOf": [{ "$ref": "#/$defs/interval" }, { "type": "null" }] }
+            }
+          },
+          "evidenceLevel": { "enum": ["E0", "E1", "E2", "E3", "E4", "E5"] },
+          "outcomeState": {
+            "enum": [
+              "unavailable",
+              "observed_only",
+              "inconclusive",
+              "improved",
+              "unchanged",
+              "regressed",
+              "conflicting"
+            ]
+          },
+          "acceptedOutcomeJoin": { "enum": ["complete", "partial", "unavailable"] },
+          "countermetricRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "limitations": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryOutcomeState",
+        "protectedGuardrailState",
+        "sustainabilityState",
+        "efficiencyComparisonState",
+        "acceptedOutcomeJoin",
+        "independentReviewState",
+        "disposition",
+        "reasonCodes"
+      ],
+      "properties": {
+        "primaryOutcomeState": {
+          "enum": ["unavailable", "inconclusive", "improved", "unchanged", "regressed"]
+        },
+        "protectedGuardrailState": {
+          "enum": ["unavailable", "passed", "regressed", "conflicting"]
+        },
+        "sustainabilityState": { "enum": ["unavailable", "passed", "regressed", "conflicting"] },
+        "efficiencyComparisonState": { "enum": ["unavailable", "observed", "comparable"] },
+        "acceptedOutcomeJoin": { "enum": ["complete", "partial", "unavailable"] },
+        "independentReviewState": { "enum": ["unavailable", "planned", "complete"] },
+        "disposition": { "enum": ["eligible_report_only", "require_context", "blocked"] },
+        "reasonCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "nextActions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256-canonical-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

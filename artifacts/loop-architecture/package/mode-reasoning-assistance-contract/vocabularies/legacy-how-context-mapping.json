@@ -1,0 +1,44 @@
+{
+  "kind": "legacy-how-context-mapping/v1",
+  "schemaVersion": 1,
+  "status": "legacy_compatibility",
+  "authorityEffect": "none",
+  "sourceKind": "prompt-how-context/v1",
+  "targetKind": "mode-reasoning-envelope/v1",
+  "preferredForNewConsumers": false,
+  "facetToLens": {
+    "situation": "situation",
+    "background": "background",
+    "target": "target",
+    "constraints": "constraints",
+    "considerations": "considerations",
+    "execution_expectation": "execution_expectation",
+    "evidence": "evidence",
+    "avoidance": "avoidance"
+  },
+  "nonDerivableTargets": [
+    "selected_mode",
+    "mode_profile",
+    "reasoning_operators",
+    "mode_rubric_results",
+    "reasoning_budget_hint",
+    "runtime_adoption",
+    "authority",
+    "acceptance"
+  ],
+  "migrationRequirements": [
+    "bind_current_six_mode_decision",
+    "resolve_exact_mode_profile",
+    "reassess_context_claim_provenance",
+    "apply_universal_and_mode_rubrics",
+    "validate_new_envelope",
+    "preserve_legacy_source_ref_and_digest"
+  ],
+  "retirementRequirements": [
+    "semantic_consumer_closure",
+    "accepted_migration",
+    "rollback",
+    "named_decision_owner",
+    "separate_effect_owner"
+  ]
+}

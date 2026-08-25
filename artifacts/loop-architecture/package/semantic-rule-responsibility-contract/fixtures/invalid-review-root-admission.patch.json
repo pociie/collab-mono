@@ -1,0 +1,5 @@
+{
+  "operation": "admit_new_file_under_deprecated_root",
+  "path": "artifacts/review/new-review.json",
+  "canonicalRoot": "root:retired-review"
+}

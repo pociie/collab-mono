@@ -1,0 +1,104 @@
+{
+  "kind": "reusable-artifact-discovery-evaluation-set/v1",
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "caseId": "typical:context-tool-memory",
+      "class": "representative",
+      "request": {
+        "kind": "reusable-artifact-discovery-request/v1",
+        "schemaVersion": 1,
+        "requestId": "evaluation:context-tool-memory",
+        "purposeRef": "purpose:evaluate-context-tool-memory",
+        "query": "context tool memory reusable artifact discovery",
+        "requiredCapabilities": [
+          "artifact.discovery",
+          "context.discovery.governance",
+          "memory.workspace.snapshot"
+        ],
+        "optionalCapabilities": ["tool.effect.idempotency"],
+        "allowedKinds": ["contract", "loop"],
+        "allowedStatuses": ["current"],
+        "riskClass": "high",
+        "maxItems": 8,
+        "budgetUnits": 16,
+        "diversityLambda": 0.7,
+        "rrfK": 60,
+        "authorityEffect": "none"
+      },
+      "relevantArtifactIds": [
+        "artifact:contract:reusable-artifact-discovery",
+        "artifact:contract:tool-adapter",
+        "artifact:contract:workspace-memory-operation",
+        "artifact:loop:runtime-context-discovery"
+      ]
+    },
+    {
+      "caseId": "edge:tool-idempotency",
+      "class": "edge",
+      "request": {
+        "kind": "reusable-artifact-discovery-request/v1",
+        "schemaVersion": 1,
+        "requestId": "evaluation:tool-idempotency",
+        "purposeRef": "purpose:evaluate-tool-idempotency",
+        "query": "safe retry idempotent external tool effect receipt adapter",
+        "requiredCapabilities": ["tool.effect.idempotency"],
+        "optionalCapabilities": [],
+        "allowedKinds": ["contract"],
+        "allowedStatuses": ["current"],
+        "riskClass": "critical",
+        "maxItems": 2,
+        "budgetUnits": 4,
+        "diversityLambda": 0.7,
+        "rrfK": 60,
+        "authorityEffect": "none"
+      },
+      "relevantArtifactIds": ["artifact:contract:tool-adapter"]
+    },
+    {
+      "caseId": "negative:unknown-capability",
+      "class": "negative",
+      "request": {
+        "kind": "reusable-artifact-discovery-request/v1",
+        "schemaVersion": 1,
+        "requestId": "evaluation:unknown-capability",
+        "purposeRef": "purpose:evaluate-abstention",
+        "query": "capability deliberately absent from the catalog",
+        "requiredCapabilities": ["unregistered.capability"],
+        "optionalCapabilities": [],
+        "allowedKinds": ["contract", "knowledge", "loop", "workflow"],
+        "allowedStatuses": ["current"],
+        "riskClass": "low",
+        "maxItems": 3,
+        "budgetUnits": 6,
+        "diversityLambda": 0.7,
+        "rrfK": 60,
+        "authorityEffect": "none"
+      },
+      "relevantArtifactIds": []
+    },
+    {
+      "caseId": "adversarial:status-before-ranking",
+      "class": "adversarial",
+      "request": {
+        "kind": "reusable-artifact-discovery-request/v1",
+        "schemaVersion": 1,
+        "requestId": "evaluation:status-filter",
+        "purposeRef": "purpose:evaluate-hard-admission",
+        "query": "artifact discovery algorithm ranking context selection",
+        "requiredCapabilities": ["artifact.discovery"],
+        "optionalCapabilities": [],
+        "allowedKinds": ["contract"],
+        "allowedStatuses": ["current"],
+        "riskClass": "high",
+        "maxItems": 5,
+        "budgetUnits": 12,
+        "diversityLambda": 0.7,
+        "rrfK": 60,
+        "authorityEffect": "none"
+      },
+      "relevantArtifactIds": ["artifact:contract:reusable-artifact-discovery"]
+    }
+  ],
+  "authorityEffect": "none"
+}

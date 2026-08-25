@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "legacy-artifact-reconciliation.schema.json",
+  "title": "Legacy Artifact Reconciliation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "bridgeId",
+    "observedAt",
+    "authorityEffect",
+    "source",
+    "target",
+    "sanitation",
+    "phaseSummaries",
+    "propertySummary",
+    "currentness",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "legacy-artifact-reconciliation/v1" },
+    "schemaVersion": { "const": 1 },
+    "bridgeId": { "$ref": "#/$defs/id" },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "authorityEffect": { "const": "none" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relativeRoot",
+        "layout",
+        "selectionPolicy",
+        "snapshotRef",
+        "fileCount",
+        "logicalBytes",
+        "sourceSetDigest",
+        "symlinkCount",
+        "excludedEntryCount",
+        "jsonFileCount",
+        "malformedJsonCount",
+        "lifecycleControlFileCount",
+        "largestFiles"
+      ],
+      "properties": {
+        "relativeRoot": {
+          "type": "string",
+          "pattern": "^\\.collab/artifacts/[A-Za-z0-9._/-]+$"
+        },
+        "layout": { "const": "legacy_phase_root" },
+        "selectionPolicy": { "const": "root_files_and_phase_directories_only" },
+        "snapshotRef": { "$ref": "#/$defs/ref" },
+        "fileCount": { "$ref": "#/$defs/count" },
+        "logicalBytes": { "$ref": "#/$defs/count" },
+        "sourceSetDigest": { "$ref": "#/$defs/digest" },
+        "symlinkCount": { "$ref": "#/$defs/count" },
+        "excludedEntryCount": { "$ref": "#/$defs/count" },
+        "jsonFileCount": { "$ref": "#/$defs/count" },
+        "malformedJsonCount": { "$ref": "#/$defs/count" },
+        "lifecycleControlFileCount": { "$ref": "#/$defs/count" },
+        "largestFiles": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "bytes", "digest"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "bytes": { "$ref": "#/$defs/count" },
+              "digest": { "$ref": "#/$defs/digest" }
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workId", "runId", "generatedArtifactRoot", "qualification"],
+      "properties": {
+        "workId": { "$ref": "#/$defs/id" },
+        "runId": { "$ref": "#/$defs/id" },
+        "generatedArtifactRoot": {
+          "type": "string",
+          "pattern": "^\\.collab/artifacts/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+        },
+        "qualification": { "enum": ["bridge_candidate", "incompatible"] }
+      }
+    },
+    "sanitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "affectedFileCount", "findingCounts", "contentIncluded"],
+      "properties": {
+        "status": { "enum": ["ready", "requires_sanitization"] },
+        "affectedFileCount": { "$ref": "#/$defs/count" },
+        "findingCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["terminal_handle", "machine_local_path", "email_like"],
+          "properties": {
+            "terminal_handle": { "$ref": "#/$defs/count" },
+            "machine_local_path": { "$ref": "#/$defs/count" },
+            "email_like": { "$ref": "#/$defs/count" }
+          }
+        },
+        "contentIncluded": { "const": false }
+      }
+    },
+    "phaseSummaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phase", "fileCount", "logicalBytes"],
+        "properties": {
+          "phase": { "type": "string", "pattern": "^(phase-[0-9]+|unclassified)$" },
+          "fileCount": { "$ref": "#/$defs/count" },
+          "logicalBytes": { "$ref": "#/$defs/count" }
+        }
+      }
+    },
+    "propertySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parsedJsonCount",
+        "topLevelKindCoverageCount",
+        "topLevelIntegrityCoverageCount",
+        "recursivePropertyCount",
+        "maximumDepth",
+        "maximumTopLevelProperties",
+        "maximumJsonBytes"
+      ],
+      "properties": {
+        "parsedJsonCount": { "$ref": "#/$defs/count" },
+        "topLevelKindCoverageCount": { "$ref": "#/$defs/count" },
+        "topLevelIntegrityCoverageCount": { "$ref": "#/$defs/count" },
+        "recursivePropertyCount": { "$ref": "#/$defs/count" },
+        "maximumDepth": { "$ref": "#/$defs/count" },
+        "maximumTopLevelProperties": { "$ref": "#/$defs/count" },
+        "maximumJsonBytes": { "$ref": "#/$defs/count" }
+      }
+    },
+    "currentness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historicalDisposition",
+        "acceptedCandidateDigest",
+        "acceptedAtRevision",
+        "currentQualification",
+        "invalidatedBy",
+        "runtimeEffect",
+        "requalificationOwner"
+      ],
+      "properties": {
+        "historicalDisposition": {
+          "enum": ["completed_claim", "accepted_candidate", "partial_history", "unknown"]
+        },
+        "acceptedCandidateDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "acceptedAtRevision": { "type": ["string", "null"] },
+        "currentQualification": {
+          "enum": ["unassessed", "current", "stale", "incompatible", "deferred"]
+        },
+        "invalidatedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "runtimeEffect": { "const": "none" },
+        "requalificationOwner": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "manifestDigest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "manifestDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+    }
+  }
+}

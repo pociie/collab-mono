@@ -89,6 +89,17 @@ A generated loop binds one contract per materially distinct model-backed
 consumer or stage. It should not duplicate the complete roadmap or history in
 each contract. Use a small Knowledge Projection and exact stage objective.
 
+After the caller resolves the exact six-mode decision, new consumers should
+use the additive [Mode Reasoning Assistance Contract](../mode-reasoning-assistance-contract/README.md).
+It binds that mode's observable reasoning obligations, purpose-bound context,
+non-compensatory rubric layers, and advisory reasoning-budget class before
+runtime-private materialization. The older
+[Prompt How-Context Contract](../prompt-how-context-contract/README.md) remains
+readable as a compatibility source for its eight context facets, but it cannot
+manufacture a selected-mode profile or complete the new envelope. None of
+these contracts stores prompt bodies or private reasoning, selects the
+six-mode route, or turns an assessment into execution authority.
+
 ## Validation
 
 ```sh
@@ -124,6 +135,8 @@ competence, tool success, task completion, or runtime enforcement.
 - [Dynamic Agent Composition Contract](../dynamic-agent-composition-contract/README.md)
 - [Tool Adapter Contract](../tool-adapter-contract/README.md)
 - [Runtime Operation Convergence Contract](../runtime-operation-convergence-contract.md)
+- [Prompt How-Context Contract](../prompt-how-context-contract/README.md)
+- [Mode Reasoning Assistance Contract](../mode-reasoning-assistance-contract/README.md)
 
 ## Adoption And Compatibility
 

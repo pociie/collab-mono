@@ -57,6 +57,12 @@ Common architecture owns the vocabulary and promotion rules. Context packages
 own their selected control strength and local checks. Individual loop reports
 own the current run state.
 
+Use [Loop Scope Hierarchy Governance](loop-scope-hierarchy-governance.md) when
+the reusable package itself must be classified as framework, team, or
+personal. A personal loop is an identity-free reusable template whose live
+selection remains in runtime configuration. Individual governance is the
+current worker run and is not a fourth reusable scope.
+
 Start governance checks as report-only unless the owning loop has accepted the
 rule as strict or as a hard gate.
 
