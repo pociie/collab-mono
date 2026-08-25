@@ -9,7 +9,12 @@ const test = require('node:test');
 
 const {
   checkAdmission,
+  computedAuthorityScopeDigest,
   computedDigest,
+  computedHandoffScopeDigest,
+  computedOwnedPathsDigest,
+  computedRecoveryScopeDigest,
+  computedTargetDigest,
   currentCatalogDigest,
 } = require('./check_instruction_execution_admission.cjs');
 
@@ -537,77 +542,556 @@ function basePacket(mode) {
   return digest(packet);
 }
 
-function upgradeToV2(packet) {
+function addProvenanceBinding(packet, role, ref, digestValue, origin, projection = {}) {
+  if (!packet.evidence.some(item => item.ref === ref)) {
+    addEvidence(packet, evidence(ref, digestValue, origin, '40', []));
+  }
+  const binding = {
+    role,
+    ref,
+    digest: digestValue,
+    subjectRef: projection.subjectRef ?? ref,
+    subjectKind: projection.subjectKind ?? null,
+    scopeRef: projection.scopeRef ?? null,
+    scopeDigest: projection.scopeDigest ?? null,
+  };
+  const existing = packet.provenance.bindings.find(item => item.role === role && item.ref === ref);
+  if (existing) Object.assign(existing, binding);
+  else packet.provenance.bindings.push(binding);
+}
+
+function v2Packet(mode = 'single_task') {
+  const packet = basePacket(mode);
   packet.kind = 'instruction-execution-admission/v2';
   packet.schemaVersion = 2;
-  packet.assignments.forEach((item, position) => {
-    item.inputTransportReceiptRef = `receipt:input-transport:${item.role}`;
-    item.workerTaskAcknowledgementRef = `receipt:task-ack:${item.role}`;
-    item.acknowledgedInstructionDigest = packet.instruction.contentDigest;
-    addEvidence(
+  const effectClass =
+    mode === 'session_control'
+      ? 'session_control'
+      : ['single_task', 'loop', 'orchestration'].includes(mode)
+        ? 'workspace_write'
+        : null;
+  const scope = {
+    ref: 'scope:synthetic-operation',
+    digest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+    runRef: 'execution:synthetic-run',
+    objectiveRef: 'objective:synthetic-operation',
+    objectiveRevision: 'objective-rev-1',
+    sessionRef:
+      mode === 'session_control' ? packet.sessionControl.sessionRef : 'session:synthetic-operation',
+    sessionRevision: mode === 'session_control' ? 'rev-1' : 'session-rev-1',
+    recoveryEpoch: mode === 'session_control' ? 'recovery-epoch-2' : 'recovery-epoch-1',
+    instructionContentDigest: packet.instruction.contentDigest,
+    targetRef: packet.target?.requestedTaskRootRef || null,
+    targetDigest: computedTargetDigest(packet.target),
+    planRef: packet.plan?.sourcePlan.ref || null,
+    planRevision: packet.plan?.planRevision || null,
+    phaseRef: packet.plan?.canonicalState.ref || null,
+    phaseRevision: packet.plan?.phaseRevision || null,
+  };
+  scope.digest = computedAuthorityScopeDigest(scope);
+  const rootInstruction = {
+    instructionId: 'instruction:synthetic-objective',
+    revision: 'objective-selection-rev-1',
+    contentDigest: 'sha256:4242424242424242424242424242424242424242424242424242424242424242',
+  };
+  const currentPurpose =
+    mode === 'communication'
+      ? 'result_delivery'
+      : mode === 'investigation'
+        ? 'observation'
+        : mode === 'session_control'
+          ? 'session_resume'
+          : 'execution_request';
+  const currentRecoveryEpoch = mode === 'session_control' ? 'recovery-epoch-2' : 'recovery-epoch-1';
+  const root = {
+    envelopeRef: 'envelope:synthetic-user-objective',
+    sequence: 0,
+    actor: { kind: 'human_requester', ref: 'actor:synthetic-human' },
+    purpose: 'objective_selection',
+    channel: 'direct_user_input',
+    instruction: rootInstruction,
+    runRef: 'execution:synthetic-run',
+    objectiveRef: 'objective:synthetic-operation',
+    objectiveRevision: 'objective-rev-1',
+    sessionRef:
+      mode === 'session_control' ? packet.sessionControl.sessionRef : 'session:synthetic-operation',
+    sessionRevision: mode === 'session_control' ? 'session-rev-0' : 'session-rev-1',
+    recoveryEpoch: 'recovery-epoch-1',
+    disposition: 'consumed',
+    predecessorInstructionRef: null,
+    rejectionFingerprint: null,
+    rejectionOrdinal: 0,
+    claims: null,
+    targetObservation: null,
+    actorEvidenceRef: 'actor-evidence:synthetic-human',
+    actorEvidenceDigest: 'sha256:4343434343434343434343434343434343434343434343434343434343434343',
+    lifecycleFreshnessRef: 'lifecycle:synthetic-user-objective',
+    lifecycleFreshnessDigest:
+      'sha256:4444444444444444444444444444444444444444444444444444444444444444',
+    authority: {
+      requestedClasses: [],
+      grants: [],
+      explicitNonAuthority: [],
+      scope,
+    },
+    causationRefs: [],
+    correlationRefs: ['correlation:synthetic-operation'],
+  };
+  const current = {
+    envelopeRef: 'envelope:synthetic-current',
+    sequence: mode === 'session_control' ? 2 : 1,
+    actor: { kind: 'worker', ref: 'actor:synthetic-worker' },
+    purpose: currentPurpose,
+    channel: mode === 'session_control' ? 'orchestration_message' : 'supervised_dispatch',
+    instruction: clone(packet.instruction),
+    runRef: 'execution:synthetic-run',
+    objectiveRef: 'objective:synthetic-operation',
+    objectiveRevision: 'objective-rev-1',
+    sessionRef:
+      mode === 'session_control' ? packet.sessionControl.sessionRef : 'session:synthetic-operation',
+    sessionRevision: mode === 'session_control' ? 'rev-1' : 'session-rev-1',
+    recoveryEpoch: currentRecoveryEpoch,
+    disposition: 'current',
+    predecessorInstructionRef:
+      mode === 'session_control'
+        ? 'instruction:synthetic-session-decision'
+        : rootInstruction.instructionId,
+    rejectionFingerprint: null,
+    rejectionOrdinal: 0,
+    claims:
+      mode === 'session_control'
+        ? {
+            ref: 'claims:synthetic-session',
+            digest: 'sha256:4545454545454545454545454545454545454545454545454545454545454545',
+          }
+        : null,
+    targetObservation:
+      mode === 'session_control'
+        ? {
+            ref: 'target-observation:synthetic-session',
+            digest: 'sha256:4646464646464646464646464646464646464646464646464646464646464646',
+          }
+        : null,
+    actorEvidenceRef: 'actor-evidence:synthetic-worker',
+    actorEvidenceDigest: 'sha256:4747474747474747474747474747474747474747474747474747474747474747',
+    lifecycleFreshnessRef: 'lifecycle:synthetic-current',
+    lifecycleFreshnessDigest:
+      'sha256:4848484848484848484848484848484848484848484848484848484848484848',
+    authority: {
+      requestedClasses: effectClass ? [effectClass] : [],
+      grants: effectClass
+        ? [
+            {
+              authorityClass: effectClass,
+              ref: packet.authority.effectAuthorityRef,
+              digest: packet.evidence.find(item => item.ref === packet.authority.effectAuthorityRef)
+                .digest,
+              issuerKind: 'human_requester',
+              issuerRef: root.actor.ref,
+              scopeRef: scope.ref,
+              scopeDigest: scope.digest,
+              fresh: true,
+              revoked: false,
+            },
+          ]
+        : [],
+      explicitNonAuthority: [],
+      scope,
+    },
+    causationRefs:
+      mode === 'session_control' ? ['envelope:synthetic-session-decision'] : [root.envelopeRef],
+    correlationRefs: ['correlation:synthetic-operation'],
+  };
+  const sessionDecision =
+    mode === 'session_control'
+      ? {
+          envelopeRef: 'envelope:synthetic-session-decision',
+          sequence: 1,
+          actor: { kind: 'human_requester', ref: root.actor.ref },
+          purpose: 'hitl_decision',
+          channel: 'decision_gate',
+          instruction: {
+            instructionId: 'instruction:synthetic-session-decision',
+            revision: 'session-decision-rev-1',
+            contentDigest:
+              'sha256:5656565656565656565656565656565656565656565656565656565656565656',
+          },
+          runRef: current.runRef,
+          objectiveRef: current.objectiveRef,
+          objectiveRevision: current.objectiveRevision,
+          sessionRef: current.sessionRef,
+          sessionRevision: current.sessionRevision,
+          recoveryEpoch: current.recoveryEpoch,
+          disposition: 'consumed',
+          predecessorInstructionRef: root.instruction.instructionId,
+          rejectionFingerprint: null,
+          rejectionOrdinal: 0,
+          claims: null,
+          targetObservation: null,
+          actorEvidenceRef: 'actor-evidence:synthetic-session-human',
+          actorEvidenceDigest:
+            'sha256:5757575757575757575757575757575757575757575757575757575757575757',
+          lifecycleFreshnessRef: 'lifecycle:synthetic-session-decision',
+          lifecycleFreshnessDigest:
+            'sha256:5858585858585858585858585858585858585858585858585858585858585858',
+          authority: {
+            requestedClasses: [],
+            grants: [],
+            explicitNonAuthority: [],
+            scope,
+          },
+          causationRefs: [root.envelopeRef],
+          correlationRefs: ['correlation:synthetic-operation'],
+        }
+      : null;
+  packet.provenance = {
+    currentEnvelopeRef: current.envelopeRef,
+    currentRunRef: current.runRef,
+    currentObjectiveRef: current.objectiveRef,
+    currentObjectiveRevision: current.objectiveRevision,
+    currentSessionRef: current.sessionRef,
+    currentSessionRevision: current.sessionRevision,
+    currentRecoveryEpoch,
+    envelopes: sessionDecision ? [root, current, sessionDecision] : [root, current],
+    rejectionGate: {
+      ledgerRef: 'rejection-ledger:synthetic-operation',
+      ledgerDigest: 'sha256:4949494949494949494949494949494949494949494949494949494949494949',
+      basis: 'none',
+      totalCount: 0,
+      sameFingerprintCount: 0,
+      fingerprint: null,
+      scopeRef: scope.ref,
+      scopeDigest: scope.digest,
+    },
+    sessionTransition:
+      mode === 'session_control'
+        ? {
+            action: 'resume',
+            fromSessionRevision: 'session-rev-0',
+            toSessionRevision: current.sessionRevision,
+            fromObjectiveRevision: current.objectiveRevision,
+            toObjectiveRevision: current.objectiveRevision,
+            fromRecoveryEpoch: 'recovery-epoch-1',
+            toRecoveryEpoch: currentRecoveryEpoch,
+            pauseDecision: {
+              ref: 'session-decision:synthetic-pause',
+              digest: 'sha256:5050505050505050505050505050505050505050505050505050505050505050',
+            },
+            checkpoint: {
+              ref: 'session-checkpoint:synthetic',
+              digest: 'sha256:5151515151515151515151515151515151515151515151515151515151515151',
+            },
+            claimAudit: {
+              ref: 'claim-audit:synthetic',
+              digest: 'sha256:5252525252525252525252525252525252525252525252525252525252525252',
+            },
+            targetObservation: clone(current.targetObservation),
+          }
+        : null,
+    hitl: null,
+    handoff: null,
+    objectiveChange: null,
+    recovery: null,
+    privacy: {
+      classification: 'synthetic',
+      payloadPolicy: 'content_free_refs_only',
+      inlineContent: false,
+      managedContentStatus: 'not_applicable',
+      managedContentRef: null,
+      managedContentDigest: null,
+      accessPolicy: 'not_applicable',
+    },
+    bindings: [],
+  };
+
+  for (const envelope of packet.provenance.envelopes) {
+    addProvenanceBinding(
       packet,
-      evidence(
-        item.inputTransportReceiptRef,
-        `sha256:${String(position + 6).repeat(64)}`,
-        'runtime_observation',
-        '31',
-        ['input_transport'],
-      ),
+      'instruction_origin',
+      envelope.envelopeRef,
+      envelope.instruction.contentDigest,
+      'owner_source',
+      { subjectRef: envelope.instruction.instructionId },
     );
-    addEvidence(
+    addProvenanceBinding(
       packet,
-      evidence(
-        item.workerTaskAcknowledgementRef,
-        `sha256:${String(position + 7).repeat(64)}`,
-        'provider_readback',
-        '32',
-        ['task_acknowledgement'],
-      ),
+      'actor_identity',
+      envelope.actorEvidenceRef,
+      envelope.actorEvidenceDigest,
+      'owner_source',
+      { subjectRef: envelope.actor.ref, subjectKind: envelope.actor.kind },
     );
-  });
-  if (packet.mode === 'orchestration') {
-    packet.capabilityProbe = {
-      ref: 'probe:synthetic-orchestration',
-      digest: 'sha256:abababababababababababababababababababababababababababababababab',
-      adapterFingerprint: 'adapter-orca-version-1',
-      placement: 'verified',
-      taskAcknowledgement: 'verified',
-      outputDelivery: 'verified',
-      workerDone: 'verified',
-      dispatchClosure: 'verified',
-      resourceDisposition: 'verified',
-    };
-    addEvidence(
+    addProvenanceBinding(
       packet,
-      evidence(packet.capabilityProbe.ref, packet.capabilityProbe.digest, 'validator', '33', [
-        'capability_probe',
-      ]),
+      'lifecycle_observation',
+      envelope.lifecycleFreshnessRef,
+      envelope.lifecycleFreshnessDigest,
+      'runtime_observation',
+      {
+        subjectRef: envelope.envelopeRef,
+        scopeRef: envelope.authority.scope.ref,
+        scopeDigest: envelope.authority.scope.digest,
+      },
     );
-    packet.runtimeConvergence =
-      packet.evaluationStage === 'pre_execution'
-        ? null
-        : {
-            ref: 'report:synthetic-runtime-convergence',
-            digest: 'sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd',
-            kind: 'runtime-operation-convergence-report/v2',
-            decision: 'converged',
-          };
-    if (packet.runtimeConvergence) {
-      addEvidence(
+  }
+  for (const envelope of packet.provenance.envelopes) {
+    for (const causeRef of envelope.causationRefs) {
+      const cause = packet.provenance.envelopes.find(item => item.envelopeRef === causeRef);
+      addProvenanceBinding(
         packet,
-        evidence(
-          packet.runtimeConvergence.ref,
-          packet.runtimeConvergence.digest,
-          'validator',
-          '34',
-          ['runtime_convergence'],
-        ),
+        'causal_predecessor',
+        cause.envelopeRef,
+        cause.instruction.contentDigest,
+        'owner_source',
+        { subjectRef: cause.envelopeRef },
       );
     }
-  } else {
-    packet.capabilityProbe = null;
-    packet.runtimeConvergence = null;
   }
+  addProvenanceBinding(
+    packet,
+    'correlation_context',
+    'correlation:synthetic-operation',
+    'sha256:5353535353535353535353535353535353535353535353535353535353535353',
+    'runtime_observation',
+  );
+  addProvenanceBinding(packet, 'authority_scope', scope.ref, scope.digest, 'owner_source', {
+    subjectRef: scope.ref,
+    scopeRef: scope.ref,
+    scopeDigest: scope.digest,
+  });
+  addProvenanceBinding(packet, 'rejection_scope', scope.ref, scope.digest, 'owner_source', {
+    subjectRef: current.envelopeRef,
+    scopeRef: scope.ref,
+    scopeDigest: scope.digest,
+  });
+  addProvenanceBinding(
+    packet,
+    'rejection_ledger',
+    packet.provenance.rejectionGate.ledgerRef,
+    packet.provenance.rejectionGate.ledgerDigest,
+    'runtime_observation',
+    {
+      subjectRef: current.envelopeRef,
+      scopeRef: scope.ref,
+      scopeDigest: scope.digest,
+    },
+  );
+  if (effectClass) {
+    const grant = current.authority.grants[0];
+    addProvenanceBinding(packet, 'authority_grant', grant.ref, grant.digest, 'owner_source', {
+      subjectRef: grant.issuerRef,
+      subjectKind: grant.issuerKind,
+      scopeRef: grant.scopeRef,
+      scopeDigest: grant.scopeDigest,
+    });
+  }
+  if (mode === 'session_control') {
+    addProvenanceBinding(
+      packet,
+      'session_claims',
+      current.claims.ref,
+      current.claims.digest,
+      'runtime_observation',
+      {
+        subjectRef: current.envelopeRef,
+        scopeRef: scope.ref,
+        scopeDigest: scope.digest,
+      },
+    );
+    addProvenanceBinding(
+      packet,
+      'target_observation',
+      current.targetObservation.ref,
+      current.targetObservation.digest,
+      'runtime_observation',
+      {
+        subjectRef: current.envelopeRef,
+        scopeRef: scope.ref,
+        scopeDigest: scope.digest,
+      },
+    );
+    for (const [role, record, origin] of [
+      ['session_pause_decision', packet.provenance.sessionTransition.pauseDecision, 'owner_source'],
+      ['session_checkpoint', packet.provenance.sessionTransition.checkpoint, 'runtime_observation'],
+      [
+        'session_claim_audit',
+        packet.provenance.sessionTransition.claimAudit,
+        'runtime_observation',
+      ],
+    ]) {
+      addProvenanceBinding(packet, role, record.ref, record.digest, origin, {
+        subjectRef: current.envelopeRef,
+        scopeRef: scope.ref,
+        scopeDigest: scope.digest,
+      });
+    }
+  }
+  return digest(packet);
+}
+
+function addDigestRecords(packet, records) {
+  for (const [role, record, origin, projection] of records) {
+    addProvenanceBinding(packet, role, record.ref, record.digest, origin, projection);
+  }
+  return digest(packet);
+}
+
+function refreshV2Scope(packet) {
+  const current = packet.provenance.envelopes.find(
+    envelope => envelope.envelopeRef === packet.provenance.currentEnvelopeRef,
+  );
+  const scope = current.authority.scope;
+  Object.assign(scope, {
+    runRef: packet.provenance.currentRunRef,
+    objectiveRef: packet.provenance.currentObjectiveRef,
+    objectiveRevision: packet.provenance.currentObjectiveRevision,
+    sessionRef: packet.provenance.currentSessionRef,
+    sessionRevision: packet.provenance.currentSessionRevision,
+    recoveryEpoch: packet.provenance.currentRecoveryEpoch,
+    instructionContentDigest: packet.instruction.contentDigest,
+    targetRef: packet.target?.requestedTaskRootRef || null,
+    targetDigest: computedTargetDigest(packet.target),
+    planRef: packet.plan?.sourcePlan.ref || null,
+    planRevision: packet.plan?.planRevision || null,
+    phaseRef: packet.plan?.canonicalState.ref || null,
+    phaseRevision: packet.plan?.phaseRevision || null,
+  });
+  scope.digest = computedAuthorityScopeDigest(scope);
+  packet.provenance.envelopes.forEach(envelope => {
+    envelope.authority.scope = clone(scope);
+    envelope.authority.grants.forEach(grant => {
+      grant.scopeRef = scope.ref;
+      grant.scopeDigest = scope.digest;
+    });
+  });
+  packet.provenance.rejectionGate.scopeRef = scope.ref;
+  packet.provenance.rejectionGate.scopeDigest = scope.digest;
+  if (packet.provenance.hitl) {
+    packet.provenance.hitl.scopeRef = scope.ref;
+    packet.provenance.hitl.scopeDigest = scope.digest;
+  }
+  packet.evidence.find(item => item.ref === scope.ref).digest = scope.digest;
+  packet.provenance.bindings
+    .filter(item => item.ref === scope.ref)
+    .forEach(item => {
+      item.digest = scope.digest;
+    });
+  packet.provenance.bindings
+    .filter(item => item.scopeRef === scope.ref)
+    .forEach(item => {
+      item.scopeDigest = scope.digest;
+    });
+  return digest(packet);
+}
+
+function rebindV2ScopeDigest(packet) {
+  const current = packet.provenance.envelopes.find(
+    envelope => envelope.envelopeRef === packet.provenance.currentEnvelopeRef,
+  );
+  const scope = current.authority.scope;
+  scope.digest = computedAuthorityScopeDigest(scope);
+  packet.provenance.envelopes.forEach(envelope => {
+    envelope.authority.scope = clone(scope);
+    envelope.authority.grants.forEach(grant => {
+      grant.scopeRef = scope.ref;
+      grant.scopeDigest = scope.digest;
+    });
+  });
+  packet.provenance.rejectionGate.scopeRef = scope.ref;
+  packet.provenance.rejectionGate.scopeDigest = scope.digest;
+  if (packet.provenance.hitl) packet.provenance.hitl.scopeDigest = scope.digest;
+  packet.evidence.find(item => item.ref === scope.ref).digest = scope.digest;
+  packet.provenance.bindings
+    .filter(item => item.ref === scope.ref)
+    .forEach(item => {
+      item.digest = scope.digest;
+    });
+  packet.provenance.bindings
+    .filter(item => item.scopeRef === scope.ref)
+    .forEach(item => {
+      item.scopeDigest = scope.digest;
+    });
+  return digest(packet);
+}
+
+function completeHandoff(packet) {
+  const capsuleRef = 'handoff-capsule:synthetic';
+  const capsuleDigest = 'sha256:6969696969696969696969696969696969696969696969696969696969696969';
+  const record = suffix => ({
+    ref: `handoff:${suffix}`,
+    digest: `sha256:${String(60 + record.positions[suffix]).repeat(32)}`,
+    scopeRef: 'handoff:synthetic-operation',
+    scopeDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+  });
+  record.positions = {
+    checkpoint: 0,
+    seal: 1,
+    offer: 2,
+    delivery: 3,
+    acceptance: 4,
+    release: 5,
+    transfer: 6,
+    claim: 7,
+    revalidation: 8,
+  };
+  packet.provenance.handoff = {
+    handoffRef: 'handoff:synthetic-operation',
+    scopeDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+    capsuleRef,
+    capsuleDigest,
+    sourceSessionRef: 'session:synthetic-source',
+    targetSessionRef: packet.provenance.currentSessionRef,
+    checkpoint: record('checkpoint'),
+    seal: record('seal'),
+    offer: record('offer'),
+    delivery: record('delivery'),
+    acceptance: record('acceptance'),
+    sourceRelease: record('release'),
+    ownershipTransfer: record('transfer'),
+    targetClaim: record('claim'),
+    revalidation: record('revalidation'),
+    accepted: true,
+    transferred: true,
+    revalidated: true,
+  };
+  const handoffScopeDigest = computedHandoffScopeDigest(packet.provenance.handoff);
+  packet.provenance.handoff.scopeDigest = handoffScopeDigest;
+  for (const field of [
+    'checkpoint',
+    'seal',
+    'offer',
+    'delivery',
+    'acceptance',
+    'sourceRelease',
+    'ownershipTransfer',
+    'targetClaim',
+    'revalidation',
+  ]) {
+    packet.provenance.handoff[field].scopeDigest = handoffScopeDigest;
+  }
+  addDigestRecords(
+    packet,
+    [
+      ['handoff_checkpoint', packet.provenance.handoff.checkpoint, 'runtime_observation'],
+      ['handoff_seal', packet.provenance.handoff.seal, 'runtime_observation'],
+      ['handoff_offer', packet.provenance.handoff.offer, 'owner_source'],
+      ['message_delivery', packet.provenance.handoff.delivery, 'runtime_observation'],
+      ['handoff_acceptance', packet.provenance.handoff.acceptance, 'owner_source'],
+      ['source_release', packet.provenance.handoff.sourceRelease, 'runtime_observation'],
+      ['ownership_transfer', packet.provenance.handoff.ownershipTransfer, 'runtime_observation'],
+      ['target_claim', packet.provenance.handoff.targetClaim, 'runtime_observation'],
+      ['handoff_revalidation', packet.provenance.handoff.revalidation, 'validator'],
+    ].map(([role, scopedRecord, origin]) => [
+      role,
+      scopedRecord,
+      origin,
+      {
+        subjectRef: packet.provenance.handoff.handoffRef,
+        scopeRef: packet.provenance.handoff.handoffRef,
+        scopeDigest: handoffScopeDigest,
+      },
+    ]),
+  );
   return digest(packet);
 }
 
@@ -743,7 +1227,7 @@ test('requested and observed Task Root, worktree, HEAD, and tree mismatch are no
   packet.target.observedWorktreeRef = 'worktree:synthetic-other';
   packet.target.observedHead = 'cccccccccccccccccccccccccccccccccccccccc';
   packet.target.observedTree = 'dddddddddddddddddddddddddddddddddddddddd';
-  const report = checkAdmission(digest(packet));
+  let report = checkAdmission(digest(packet));
   const ids = report.findings.map(item => item.id);
   assert.equal(report.decision, 'not_admitted');
   assert.ok(ids.includes('requested_observed_task_root_mismatch'));
@@ -1380,72 +1864,6 @@ test('complete post-execution orchestration requires and accepts worker_done set
   assert.equal(report.operationallyVerified, true);
 });
 
-test('v2 post-execution orchestration composes Task acknowledgement and runtime convergence', () => {
-  const packet = basePacket('orchestration');
-  settlePostExecution(packet);
-  const report = checkAdmission(upgradeToV2(packet));
-  assert.equal(report.kind, 'instruction-execution-admission-report/v2');
-  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
-  assert.equal(report.operationallyVerified, true);
-});
-
-test('v2 input transport cannot substitute for worker Task acknowledgement', () => {
-  const packet = basePacket('orchestration');
-  upgradeToV2(packet);
-  packet.assignments[0].workerTaskAcknowledgementRef = null;
-  packet.assignments[0].acknowledgedInstructionDigest = null;
-  const report = checkAdmission(digest(packet));
-  assert.equal(report.decision, 'require_context', JSON.stringify(report));
-  const ids = report.findings.map(item => item.id);
-  assert.ok(ids.includes('worker_task_acknowledgement_missing'));
-  assert.ok(ids.includes('acknowledged_instruction_digest_missing'));
-});
-
-test('v2 failed completion probe closes orchestration admission', () => {
-  const packet = basePacket('orchestration');
-  upgradeToV2(packet);
-  packet.capabilityProbe.workerDone = 'failed';
-  packet.capabilityProbe.resourceDisposition = 'failed';
-  const report = checkAdmission(digest(packet));
-  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
-  assert.ok(report.findings.some(item => item.id === 'orchestration_capability_probe_failed'));
-});
-
-test('v2 post-execution orchestration rejects unresolved runtime convergence', () => {
-  const packet = basePacket('orchestration');
-  settlePostExecution(packet);
-  upgradeToV2(packet);
-  packet.runtimeConvergence.decision = 'not_converged';
-  const report = checkAdmission(digest(packet));
-  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
-  assert.ok(report.findings.some(item => item.id === 'runtime_convergence_not_converged'));
-});
-
-test('v1 admission remains compatible after v2 lifecycle hardening', () => {
-  const packet = basePacket('orchestration');
-  const report = checkAdmission(settlePostExecution(packet));
-  assert.equal(report.kind, 'instruction-execution-admission-report/v1');
-  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
-});
-
-test('instruction admission kind and schema version cannot be mixed', () => {
-  const packet = basePacket('orchestration');
-  packet.kind = 'instruction-execution-admission/v2';
-  const report = checkAdmission(digest(packet));
-  assert.equal(report.structurallyValid, false, JSON.stringify(report));
-  assert.equal(report.decision, 'not_admitted');
-  assert.ok(report.findings.some(item => item.id === 'instruction_admission_version_mismatch'));
-});
-
-test('v1 cannot carry v2 lifecycle composition fields', () => {
-  const packet = basePacket('orchestration');
-  packet.assignments[0].inputTransportReceiptRef = 'receipt:v2-only';
-  const report = checkAdmission(digest(packet));
-  assert.equal(report.structurallyValid, false, JSON.stringify(report));
-  assert.equal(report.decision, 'not_admitted');
-  assert.ok(report.findings.some(item => item.id === 'instruction_admission_version_mismatch'));
-});
-
 test('post-execution accepts explicit fallback evidence for a rejected lifecycle send', () => {
   const packet = basePacket('orchestration');
   settlePostExecution(packet);
@@ -1907,6 +2325,21 @@ test('privacy scan rejects portable-path, provider-ID, credential, and secret fa
       packet.target.requestedTaskRootRef = 'workspace:C:\\Users\\example';
     },
     packet => {
+      packet.target.requestedTaskRootRef = 'workspace:note-/tmp/private';
+    },
+    packet => {
+      packet.target.requestedTaskRootRef = 'workspace:note-C:\\Users\\example';
+    },
+    packet => {
+      packet.target.requestedTaskRootRef = 'workspace:note-\\\\server\\share\\private';
+    },
+    packet => {
+      packet.target.requestedTaskRootRef = 'workspace:file:///Users/example/private';
+    },
+    packet => {
+      packet.target.requestedTaskRootRef = 'workspace:opaque:/Users/example/private';
+    },
+    packet => {
       packet.packetId = '\\\\server\\share';
     },
     packet => {
@@ -1920,6 +2353,12 @@ test('privacy scan rejects portable-path, provider-ID, credential, and secret fa
         'workspace:custom+safe://user:password@example.test/path';
     },
     packet => {
+      packet.target.requestedTaskRootRef = 'workspace:ssh://git@example.test/path';
+    },
+    packet => {
+      packet.target.requestedTaskRootRef = 'workspace:https://example.test/path?file=/tmp/private';
+    },
+    packet => {
       packet.packetId = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
     },
     packet => {
@@ -1927,6 +2366,9 @@ test('privacy scan rejects portable-path, provider-ID, credential, and secret fa
     },
     packet => {
       packet.packetId = 'terminal:12345';
+    },
+    packet => {
+      packet.packetId = 'runtime:10c7f012-14f2-4fbe-9fb7-fdac52efd9a0';
     },
   ];
   for (const prefix of [
@@ -1976,6 +2418,10 @@ test('privacy scan rejects portable-path, provider-ID, credential, and secret fa
   safe.target.observedWorktreeRef = safe.target.requestedWorktreeRef;
   safe.output.contractRef = 'output:relative/path';
   safe.assignments[0].role = 'terminal:synthetic';
+  safe.target.writePaths = ['docs/reference/synthetic-operation.md'];
+  safe.target.requestedTaskRootRef =
+    'workspace:https://example.test/remote/path?next=docs/reference/safe';
+  safe.target.observedTaskRootRef = safe.target.requestedTaskRootRef;
   const report = checkAdmission(digest(safe));
   assert.ok(!report.findings.some(item => item.id === 'sensitive_payload'), JSON.stringify(report));
 });
@@ -2107,4 +2553,1113 @@ test('optional Phase 40 context adoption binding is backward compatible and orde
       item => item.id === 'context_adoption_receipt_identity_duplicate',
     ),
   );
+});
+
+test('v2 accepts typed current causal chains for all six modes', () => {
+  for (const mode of [
+    'communication',
+    'investigation',
+    'single_task',
+    'loop',
+    'orchestration',
+    'session_control',
+  ]) {
+    const report = checkAdmission(v2Packet(mode));
+    assert.equal(report.decision, 'report_only_candidate', `${mode}: ${JSON.stringify(report)}`);
+    assert.equal(report.operationallyVerified, true, mode);
+    assert.equal(report.provenanceStatus, 'correlated_supplied_chain', mode);
+    assert.equal(report.authorityEffect, 'none', mode);
+    assert.equal(report.acceptedAsEvidence, false, mode);
+  }
+});
+
+test('v2 requires complete provenance but distinguishes missing context from contradiction', () => {
+  const missing = v2Packet('single_task');
+  missing.provenance = null;
+  let report = checkAdmission(digest(missing));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_context_missing'));
+
+  const missingBinding = v2Packet('single_task');
+  missingBinding.provenance.bindings = missingBinding.provenance.bindings.filter(
+    item => item.role !== 'authority_grant',
+  );
+  report = checkAdmission(digest(missingBinding));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_missing'));
+
+  const wrongOrigin = v2Packet('single_task');
+  wrongOrigin.evidence.find(item => item.ref === wrongOrigin.authority.effectAuthorityRef).origin =
+    'validator';
+  report = checkAdmission(digest(wrongOrigin));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+});
+
+test('v2 rejects untyped, orphaned, multiple-current, and lifecycle-drift chains', () => {
+  const unknownCause = v2Packet('single_task');
+  unknownCause.provenance.envelopes[1].causationRefs = ['envelope:unknown'];
+  let report = checkAdmission(digest(unknownCause));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_causal_chain_invalid'));
+
+  const multiple = v2Packet('single_task');
+  multiple.provenance.envelopes[0].disposition = 'current';
+  report = checkAdmission(digest(multiple));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+
+  const drift = v2Packet('single_task');
+  drift.provenance.envelopes[1].runRef = 'execution:stale-run';
+  report = checkAdmission(digest(drift));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_lifecycle_mismatch'));
+});
+
+test('v2 authority issuer must be typed, causal, exact-scope, and channel-valid', () => {
+  for (const channel of ['unverified_terminal_input', 'orchestration_message']) {
+    const packet = v2Packet('single_task');
+    packet.provenance.envelopes[0].channel = channel;
+    const report = checkAdmission(digest(packet));
+    assert.equal(report.decision, 'not_admitted', `${channel}: ${JSON.stringify(report)}`);
+    assert.ok(
+      report.findings.some(item => item.id === 'provenance_actor_channel_invalid'),
+      JSON.stringify(report),
+    );
+    assert.ok(
+      report.findings.some(item => item.id === 'provenance_authority_evidence_invalid'),
+      JSON.stringify(report),
+    );
+  }
+
+  const coordinator = v2Packet('single_task');
+  const root = coordinator.provenance.envelopes[0];
+  root.actor = { kind: 'coordinator', ref: 'actor:synthetic-coordinator' };
+  root.channel = 'orchestration_message';
+  coordinator.provenance.envelopes[1].authority.grants[0].issuerKind = 'coordinator';
+  coordinator.provenance.envelopes[1].authority.grants[0].issuerRef = root.actor.ref;
+  const report = checkAdmission(digest(coordinator));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_authority_class_forbidden'));
+});
+
+test('v2 rejection ledger requires exact fresh HITL after threshold', () => {
+  const missing = v2Packet('single_task');
+  const current = missing.provenance.envelopes[1];
+  current.rejectionFingerprint = 'fingerprint:synthetic-third';
+  current.rejectionOrdinal = 3;
+  missing.provenance.rejectionGate.basis = 'total_phase';
+  missing.provenance.rejectionGate.totalCount = 3;
+  missing.provenance.rejectionGate.sameFingerprintCount = 1;
+  missing.provenance.rejectionGate.fingerprint = current.rejectionFingerprint;
+  let report = checkAdmission(digest(missing));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_hitl_missing'));
+
+  const approved = v2Packet('single_task');
+  const approvedCurrent = approved.provenance.envelopes[1];
+  const human = approved.provenance.envelopes[0];
+  approvedCurrent.rejectionFingerprint = 'fingerprint:synthetic-third';
+  approvedCurrent.rejectionOrdinal = 3;
+  approved.provenance.rejectionGate.basis = 'total_phase';
+  approved.provenance.rejectionGate.totalCount = 3;
+  approved.provenance.rejectionGate.sameFingerprintCount = 1;
+  approved.provenance.rejectionGate.fingerprint = approvedCurrent.rejectionFingerprint;
+  approved.provenance.hitl = {
+    decisionRef: 'decision:synthetic-hitl',
+    decisionDigest: human.instruction.contentDigest,
+    envelopeRef: human.envelopeRef,
+    decision: 'approve',
+    scopeRef: approvedCurrent.authority.scope.ref,
+    scopeDigest: approvedCurrent.authority.scope.digest,
+    objectiveRevision: approved.provenance.currentObjectiveRevision,
+    instructionDigest: approved.instruction.contentDigest,
+    rejectionFingerprint: approvedCurrent.rejectionFingerprint,
+    rejectionOrdinal: 3,
+    fresh: true,
+    revoked: false,
+  };
+  addProvenanceBinding(
+    approved,
+    'hitl_decision',
+    approved.provenance.hitl.decisionRef,
+    approved.provenance.hitl.decisionDigest,
+    'owner_source',
+    {
+      subjectRef: human.envelopeRef,
+      subjectKind: 'human_requester',
+      scopeRef: approvedCurrent.authority.scope.ref,
+      scopeDigest: approvedCurrent.authority.scope.digest,
+    },
+  );
+  report = checkAdmission(digest(approved));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  const replayed = clone(approved);
+  replayed.provenance.hitl.envelopeRef = replayed.provenance.envelopes[1].envelopeRef;
+  report = checkAdmission(digest(replayed));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_hitl_invalid'));
+
+  const repeated = v2Packet('single_task');
+  repeated.provenance.envelopes[1].rejectionFingerprint = 'fingerprint:synthetic-repeat';
+  repeated.provenance.envelopes[1].rejectionOrdinal = 2;
+  repeated.provenance.rejectionGate.basis = 'same_fingerprint';
+  repeated.provenance.rejectionGate.totalCount = 2;
+  repeated.provenance.rejectionGate.sameFingerprintCount = 2;
+  repeated.provenance.rejectionGate.fingerprint = 'fingerprint:synthetic-repeat';
+  report = checkAdmission(digest(repeated));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_hitl_missing'));
+});
+
+test('v2 pause and resume bind stage-specific session transitions', () => {
+  const resume = v2Packet('session_control');
+  let report = checkAdmission(resume);
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  const missing = v2Packet('session_control');
+  missing.provenance.sessionTransition = null;
+  report = checkAdmission(digest(missing));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_session_transition_missing'));
+
+  const objectiveDrift = v2Packet('session_control');
+  objectiveDrift.provenance.sessionTransition.fromObjectiveRevision = 'objective-rev-0';
+  report = checkAdmission(digest(objectiveDrift));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+
+  const wrongTarget = v2Packet('session_control');
+  wrongTarget.provenance.sessionTransition.targetObservation.ref =
+    'target-observation:unrelated-session';
+  report = checkAdmission(digest(wrongTarget));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_session_resume_incomplete'));
+
+  const pause = v2Packet('session_control');
+  const current = pause.provenance.envelopes[1];
+  current.purpose = 'session_pause';
+  pause.sessionControl.action = 'pause';
+  pause.provenance.sessionTransition.action = 'pause';
+  pause.provenance.sessionTransition.fromRecoveryEpoch = pause.provenance.currentRecoveryEpoch;
+  pause.provenance.sessionTransition.toRecoveryEpoch = pause.provenance.currentRecoveryEpoch;
+  report = checkAdmission(digest(pause));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('v2 handoff separates delivery, acceptance, transfer, claim, and revalidation', () => {
+  const handoff = v2Packet('investigation');
+  const current = handoff.provenance.envelopes[1];
+  current.actor = { kind: 'coordinator', ref: 'actor:synthetic-coordinator' };
+  current.purpose = 'coordinator_handoff';
+  current.channel = 'sealed_handoff';
+  addProvenanceBinding(
+    handoff,
+    'actor_identity',
+    current.actorEvidenceRef,
+    current.actorEvidenceDigest,
+    'owner_source',
+    { subjectRef: current.actor.ref, subjectKind: current.actor.kind },
+  );
+  completeHandoff(handoff);
+  let report = checkAdmission(digest(handoff));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  for (const field of [
+    'acceptance',
+    'sourceRelease',
+    'ownershipTransfer',
+    'targetClaim',
+    'revalidation',
+  ]) {
+    const incomplete = clone(handoff);
+    incomplete.provenance.handoff[field] = null;
+    report = checkAdmission(digest(incomplete));
+    assert.equal(report.decision, 'not_admitted', `${field}: ${JSON.stringify(report)}`);
+    assert.ok(report.findings.some(item => item.id === 'provenance_handoff_incomplete'));
+  }
+
+  const resume = v2Packet('session_control');
+  completeHandoff(resume);
+  report = checkAdmission(digest(resume));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('v2 material objective change binds HITL, impact, affected owners, and invalidation', () => {
+  const packet = v2Packet('single_task');
+  const root = packet.provenance.envelopes[0];
+  const current = packet.provenance.envelopes[1];
+  const changeDigest = 'sha256:7070707070707070707070707070707070707070707070707070707070707070';
+  const change = clone(root);
+  change.envelopeRef = 'envelope:synthetic-objective-change';
+  change.sequence = 1;
+  change.purpose = 'objective_change';
+  change.channel = 'decision_gate';
+  change.instruction = {
+    instructionId: 'instruction:synthetic-objective-change',
+    revision: 'objective-change-rev-1',
+    contentDigest: changeDigest,
+  };
+  change.objectiveRevision = 'objective-rev-2';
+  change.disposition = 'consumed';
+  change.predecessorInstructionRef = root.instruction.instructionId;
+  change.actorEvidenceRef = 'actor-evidence:synthetic-change-human';
+  change.actorEvidenceDigest =
+    'sha256:7676767676767676767676767676767676767676767676767676767676767676';
+  change.lifecycleFreshnessRef = 'lifecycle:synthetic-objective-change';
+  change.lifecycleFreshnessDigest =
+    'sha256:7777777777777777777777777777777777777777777777777777777777777777';
+  change.causationRefs = [root.envelopeRef];
+  current.sequence = 2;
+  current.purpose = 'execution_request';
+  current.objectiveRevision = 'objective-rev-2';
+  current.predecessorInstructionRef = change.instruction.instructionId;
+  current.causationRefs = [change.envelopeRef];
+  packet.provenance.currentObjectiveRevision = current.objectiveRevision;
+  packet.provenance.envelopes = [root, change, current];
+  const priorEffectAuthorityRef = packet.authority.effectAuthorityRef;
+  const successorEffectAuthorityRef = 'authority:synthetic-successor-owner';
+  const successorEffectAuthorityDigest =
+    'sha256:9595959595959595959595959595959595959595959595959595959595959595';
+  packet.authority.effectAuthorityRef = successorEffectAuthorityRef;
+  current.authority.grants[0].ref = successorEffectAuthorityRef;
+  current.authority.grants[0].digest = successorEffectAuthorityDigest;
+  addEvidence(
+    packet,
+    evidence(successorEffectAuthorityRef, successorEffectAuthorityDigest, 'owner_source', '41', [
+      'effect_authority',
+    ]),
+  );
+  packet.provenance.bindings = packet.provenance.bindings.filter(
+    item => !(item.role === 'authority_grant' && item.ref === priorEffectAuthorityRef),
+  );
+  addProvenanceBinding(
+    packet,
+    'authority_grant',
+    successorEffectAuthorityRef,
+    successorEffectAuthorityDigest,
+    'owner_source',
+    {
+      subjectRef: current.authority.grants[0].issuerRef,
+      subjectKind: current.authority.grants[0].issuerKind,
+      scopeRef: current.authority.grants[0].scopeRef,
+      scopeDigest: current.authority.grants[0].scopeDigest,
+    },
+  );
+  packet.provenance.hitl = {
+    decisionRef: 'decision:synthetic-objective-change',
+    decisionDigest: changeDigest,
+    envelopeRef: change.envelopeRef,
+    decision: 'approve',
+    scopeRef: current.authority.scope.ref,
+    scopeDigest: current.authority.scope.digest,
+    objectiveRevision: current.objectiveRevision,
+    instructionDigest: packet.instruction.contentDigest,
+    rejectionFingerprint: null,
+    rejectionOrdinal: 0,
+    fresh: true,
+    revoked: false,
+  };
+  packet.provenance.objectiveChange = {
+    material: true,
+    changeRef: 'change:synthetic-objective',
+    changeDigest,
+    priorObjectiveRevision: 'objective-rev-1',
+    impactReview: {
+      ref: 'change-impact:synthetic',
+      digest: 'sha256:7171717171717171717171717171717171717171717171717171717171717171',
+    },
+    checkpoint: {
+      ref: 'change-checkpoint:synthetic',
+      digest: 'sha256:7272727272727272727272727272727272727272727272727272727272727272',
+    },
+    affectedOwnerRefs: ['owner:writer'],
+    affectedOwnerDigest: 'sha256:7878787878787878787878787878787878787878787878787878787878787878',
+    ownerAcknowledgements: [
+      {
+        ownerRef: 'owner:writer',
+        ref: 'owner-ack:synthetic-writer',
+        digest: 'sha256:7373737373737373737373737373737373737373737373737373737373737373',
+        changeRef: 'change:synthetic-objective',
+        changeDigest,
+        priorObjectiveRevision: 'objective-rev-1',
+        successorObjectiveRevision: current.objectiveRevision,
+        affectedOwnerDigest:
+          'sha256:7878787878787878787878787878787878787878787878787878787878787878',
+      },
+    ],
+    invalidatedEvidenceRefs: [priorEffectAuthorityRef],
+    successorObjectiveRevision: current.objectiveRevision,
+    decision: 'approve_successor',
+  };
+  refreshV2Scope(packet);
+  for (const envelope of [change]) {
+    addProvenanceBinding(
+      packet,
+      'instruction_origin',
+      envelope.envelopeRef,
+      envelope.instruction.contentDigest,
+      'owner_source',
+      { subjectRef: envelope.instruction.instructionId },
+    );
+    addProvenanceBinding(
+      packet,
+      'actor_identity',
+      envelope.actorEvidenceRef,
+      envelope.actorEvidenceDigest,
+      'owner_source',
+      { subjectRef: envelope.actor.ref, subjectKind: envelope.actor.kind },
+    );
+    addProvenanceBinding(
+      packet,
+      'lifecycle_observation',
+      envelope.lifecycleFreshnessRef,
+      envelope.lifecycleFreshnessDigest,
+      'runtime_observation',
+      {
+        subjectRef: envelope.envelopeRef,
+        scopeRef: envelope.authority.scope.ref,
+        scopeDigest: envelope.authority.scope.digest,
+      },
+    );
+  }
+  addProvenanceBinding(
+    packet,
+    'causal_predecessor',
+    change.envelopeRef,
+    change.instruction.contentDigest,
+    'owner_source',
+    { subjectRef: change.envelopeRef },
+  );
+  addDigestRecords(packet, [
+    [
+      'hitl_decision',
+      {
+        ref: packet.provenance.hitl.decisionRef,
+        digest: packet.provenance.hitl.decisionDigest,
+      },
+      'owner_source',
+      {
+        subjectRef: change.envelopeRef,
+        subjectKind: 'human_requester',
+        scopeRef: current.authority.scope.ref,
+        scopeDigest: current.authority.scope.digest,
+      },
+    ],
+    [
+      'change_impact',
+      packet.provenance.objectiveChange.impactReview,
+      'owner_source',
+      {
+        subjectRef: packet.provenance.objectiveChange.changeRef,
+        scopeRef: packet.provenance.objectiveChange.changeRef,
+        scopeDigest: packet.provenance.objectiveChange.changeDigest,
+      },
+    ],
+    [
+      'change_checkpoint',
+      packet.provenance.objectiveChange.checkpoint,
+      'runtime_observation',
+      {
+        subjectRef: packet.provenance.objectiveChange.changeRef,
+        scopeRef: packet.provenance.objectiveChange.changeRef,
+        scopeDigest: packet.provenance.objectiveChange.changeDigest,
+      },
+    ],
+    [
+      'owner_acknowledgement',
+      packet.provenance.objectiveChange.ownerAcknowledgements[0],
+      'owner_source',
+      {
+        subjectRef: packet.provenance.objectiveChange.ownerAcknowledgements[0].ownerRef,
+        scopeRef: packet.provenance.objectiveChange.changeRef,
+        scopeDigest: packet.provenance.objectiveChange.changeDigest,
+      },
+    ],
+  ]);
+  let report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  const missingAck = clone(packet);
+  missingAck.provenance.objectiveChange.ownerAcknowledgements = [];
+  report = checkAdmission(digest(missingAck));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+
+  const reused = clone(packet);
+  reused.provenance.objectiveChange.invalidatedEvidenceRefs = [reused.authority.effectAuthorityRef];
+  report = checkAdmission(digest(reused));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_objective_change_incomplete'));
+
+  const plainRefReused = clone(packet);
+  plainRefReused.provenance.objectiveChange.invalidatedEvidenceRefs = [
+    plainRefReused.output.contractRef,
+  ];
+  report = checkAdmission(digest(plainRefReused));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_objective_change_incomplete'));
+
+  const unsafeDecision = v2Packet('single_task');
+  unsafeDecision.provenance.envelopes[1].actor = {
+    kind: 'human_requester',
+    ref: 'actor:synthetic-human',
+  };
+  unsafeDecision.provenance.envelopes[1].purpose = 'objective_change';
+  unsafeDecision.provenance.envelopes[1].channel = 'direct_user_input';
+  report = checkAdmission(digest(unsafeDecision));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_objective_change_incomplete'));
+});
+
+test('v2 rollback requires separate owner decision, safety checkpoint, and forward epoch', () => {
+  const packet = v2Packet('session_control');
+  const current = packet.provenance.envelopes[1];
+  const ownerDecisionEnvelope = packet.provenance.envelopes[2];
+  const ownerDecisionDigest =
+    'sha256:7575757575757575757575757575757575757575757575757575757575757575';
+  current.purpose = 'rollback_request';
+  ownerDecisionEnvelope.purpose = 'recovery_decision';
+  ownerDecisionEnvelope.instruction.contentDigest = ownerDecisionDigest;
+  packet.evidence.find(item => item.ref === ownerDecisionEnvelope.envelopeRef).digest =
+    ownerDecisionDigest;
+  packet.provenance.bindings.find(
+    item => item.role === 'instruction_origin' && item.ref === ownerDecisionEnvelope.envelopeRef,
+  ).digest = ownerDecisionDigest;
+  packet.provenance.bindings.find(
+    item => item.role === 'causal_predecessor' && item.ref === ownerDecisionEnvelope.envelopeRef,
+  ).digest = ownerDecisionDigest;
+  packet.sessionControl.action = 'recover';
+  packet.provenance.sessionTransition = null;
+  packet.provenance.recovery = {
+    recoveryRef: 'recovery:synthetic-operation',
+    decisionEnvelopeRef: ownerDecisionEnvelope.envelopeRef,
+    scopeDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+    targetRef: packet.target.requestedTaskRootRef,
+    ownedPathsDigest: computedOwnedPathsDigest(packet.target),
+    checkpoint: {
+      ref: 'recovery-checkpoint:synthetic',
+      digest: 'sha256:7474747474747474747474747474747474747474747474747474747474747474',
+      scopeRef: 'recovery:synthetic-operation',
+      scopeDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+    },
+    ownerDecision: {
+      ref: 'recovery-decision:synthetic',
+      digest: ownerDecisionDigest,
+      scopeRef: 'recovery:synthetic-operation',
+      scopeDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000',
+    },
+    mode: 'fork_from_checkpoint',
+    fromRecoveryEpoch: 'recovery-epoch-1',
+    toRecoveryEpoch: packet.provenance.currentRecoveryEpoch,
+    historyRewrite: false,
+  };
+  packet.provenance.recovery.scopeDigest = computedRecoveryScopeDigest(packet.provenance.recovery);
+  packet.provenance.recovery.checkpoint.scopeDigest = packet.provenance.recovery.scopeDigest;
+  packet.provenance.recovery.ownerDecision.scopeDigest = packet.provenance.recovery.scopeDigest;
+  addDigestRecords(packet, [
+    [
+      'recovery_checkpoint',
+      packet.provenance.recovery.checkpoint,
+      'runtime_observation',
+      {
+        subjectRef: packet.provenance.recovery.recoveryRef,
+        scopeRef: packet.provenance.recovery.recoveryRef,
+        scopeDigest: packet.provenance.recovery.scopeDigest,
+      },
+    ],
+    [
+      'recovery_decision',
+      packet.provenance.recovery.ownerDecision,
+      'owner_source',
+      {
+        subjectRef: packet.provenance.recovery.recoveryRef,
+        subjectKind: 'human_requester',
+        scopeRef: packet.provenance.recovery.recoveryRef,
+        scopeDigest: packet.provenance.recovery.scopeDigest,
+      },
+    ],
+  ]);
+  let report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  const wrongOrigin = clone(packet);
+  wrongOrigin.evidence.find(
+    item => item.ref === wrongOrigin.provenance.recovery.ownerDecision.ref,
+  ).origin = 'validator';
+  report = checkAdmission(digest(wrongOrigin));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+
+  const sameEpoch = clone(packet);
+  sameEpoch.provenance.recovery.fromRecoveryEpoch = sameEpoch.provenance.recovery.toRecoveryEpoch;
+  report = checkAdmission(digest(sameEpoch));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+
+  for (const mutate of [
+    candidate => {
+      candidate.provenance.recovery.targetRef = 'workspace:unrelated-target';
+    },
+    candidate => {
+      candidate.provenance.recovery.ownedPathsDigest =
+        'sha256:9696969696969696969696969696969696969696969696969696969696969696';
+    },
+    candidate => {
+      candidate.provenance.recovery.fromRecoveryEpoch = 'recovery-epoch-unrelated';
+    },
+    candidate => {
+      candidate.sessionControl.action = 'cancel';
+    },
+  ]) {
+    const invalid = clone(packet);
+    mutate(invalid);
+    report = checkAdmission(digest(invalid));
+    assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+    assert.ok(report.findings.some(item => item.id === 'provenance_recovery_invalid'));
+  }
+});
+
+test('malformed v2 packets are structurally denied without throwing', () => {
+  const malformed = v2Packet('single_task');
+  delete malformed.integrity;
+  assert.doesNotThrow(() => checkAdmission(malformed));
+  const report = checkAdmission(malformed);
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.equal(report.decision, 'not_admitted');
+});
+
+test('v2 mode and purpose matrix rejects latent privileged grants', () => {
+  const investigation = v2Packet('investigation');
+  const current = investigation.provenance.envelopes[1];
+  const authorityRef = 'authority:latent-write';
+  const authorityDigest = 'sha256:8181818181818181818181818181818181818181818181818181818181818181';
+  current.authority.requestedClasses = ['workspace_write'];
+  current.authority.grants = [
+    {
+      authorityClass: 'workspace_write',
+      ref: authorityRef,
+      digest: authorityDigest,
+      issuerKind: 'human_requester',
+      issuerRef: investigation.provenance.envelopes[0].actor.ref,
+      scopeRef: current.authority.scope.ref,
+      scopeDigest: current.authority.scope.digest,
+      fresh: true,
+      revoked: false,
+    },
+  ];
+  addProvenanceBinding(
+    investigation,
+    'authority_grant',
+    authorityRef,
+    authorityDigest,
+    'owner_source',
+  );
+  let report = checkAdmission(digest(investigation));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_authority_class_forbidden'));
+
+  const observe = v2Packet('session_control');
+  observe.sessionControl.action = 'observe';
+  observe.authority.effectRequested = false;
+  observe.authority.effectAuthorityRef = null;
+  observe.authority.capabilityEvidenceRefs = [];
+  observe.intake = null;
+  observe.target.mutationIntent = 'none';
+  observe.provenance.envelopes[1].purpose = 'observation';
+  observe.provenance.envelopes[1].authority.requestedClasses = [];
+  observe.provenance.envelopes[1].authority.grants = [];
+  observe.provenance.sessionTransition = null;
+  refreshV2Scope(observe);
+  report = checkAdmission(digest(observe));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('v2 validator finding cannot self-authorize correction while a human grant can', () => {
+  const invalid = v2Packet('single_task');
+  const invalidCurrent = invalid.provenance.envelopes[1];
+  invalidCurrent.actor = { kind: 'validator', ref: 'actor:synthetic-validator' };
+  invalidCurrent.purpose = 'validator_finding';
+  invalidCurrent.channel = 'validator_report';
+  invalidCurrent.authority.requestedClasses.push('correction');
+  invalidCurrent.authority.grants.push({
+    authorityClass: 'correction',
+    ref: 'authority:validator-correction',
+    digest: 'sha256:8282828282828282828282828282828282828282828282828282828282828282',
+    issuerKind: 'validator',
+    issuerRef: invalidCurrent.actor.ref,
+    scopeRef: invalidCurrent.authority.scope.ref,
+    scopeDigest: invalidCurrent.authority.scope.digest,
+    fresh: true,
+    revoked: false,
+  });
+  addProvenanceBinding(
+    invalid,
+    'authority_grant',
+    'authority:validator-correction',
+    invalidCurrent.authority.grants[1].digest,
+    'owner_source',
+  );
+  let report = checkAdmission(digest(invalid));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_authority_class_forbidden'));
+
+  const valid = v2Packet('single_task');
+  const validCurrent = valid.provenance.envelopes[1];
+  validCurrent.purpose = 'correction_request';
+  validCurrent.authority.requestedClasses.push('correction');
+  validCurrent.authority.grants.push({
+    authorityClass: 'correction',
+    ref: 'authority:human-correction',
+    digest: 'sha256:8383838383838383838383838383838383838383838383838383838383838383',
+    issuerKind: 'human_requester',
+    issuerRef: valid.provenance.envelopes[0].actor.ref,
+    scopeRef: validCurrent.authority.scope.ref,
+    scopeDigest: validCurrent.authority.scope.digest,
+    fresh: true,
+    revoked: false,
+  });
+  addProvenanceBinding(
+    valid,
+    'authority_grant',
+    'authority:human-correction',
+    validCurrent.authority.grants[1].digest,
+    'owner_source',
+    {
+      subjectRef: validCurrent.authority.grants[1].issuerRef,
+      subjectKind: validCurrent.authority.grants[1].issuerKind,
+      scopeRef: validCurrent.authority.grants[1].scopeRef,
+      scopeDigest: validCurrent.authority.grants[1].scopeDigest,
+    },
+  );
+  report = checkAdmission(digest(valid));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('v2 delivery requires exact human HITL and external-effect authority', () => {
+  const packet = v2Packet('single_task');
+  const current = packet.provenance.envelopes[1];
+  const human = packet.provenance.envelopes[0];
+  current.purpose = 'delivery_request';
+  current.authority.requestedClasses.push('external_effect');
+  current.authority.grants.push({
+    authorityClass: 'external_effect',
+    ref: 'authority:synthetic-delivery',
+    digest: 'sha256:8484848484848484848484848484848484848484848484848484848484848484',
+    issuerKind: 'human_requester',
+    issuerRef: human.actor.ref,
+    scopeRef: current.authority.scope.ref,
+    scopeDigest: current.authority.scope.digest,
+    fresh: true,
+    revoked: false,
+  });
+  addProvenanceBinding(
+    packet,
+    'authority_grant',
+    current.authority.grants[1].ref,
+    current.authority.grants[1].digest,
+    'owner_source',
+    {
+      subjectRef: current.authority.grants[1].issuerRef,
+      subjectKind: current.authority.grants[1].issuerKind,
+      scopeRef: current.authority.grants[1].scopeRef,
+      scopeDigest: current.authority.grants[1].scopeDigest,
+    },
+  );
+  let report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'require_context', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_hitl_missing'));
+
+  packet.provenance.hitl = {
+    decisionRef: 'decision:synthetic-delivery',
+    decisionDigest: human.instruction.contentDigest,
+    envelopeRef: human.envelopeRef,
+    decision: 'approve',
+    scopeRef: current.authority.scope.ref,
+    scopeDigest: current.authority.scope.digest,
+    objectiveRevision: current.objectiveRevision,
+    instructionDigest: packet.instruction.contentDigest,
+    rejectionFingerprint: null,
+    rejectionOrdinal: 0,
+    fresh: true,
+    revoked: false,
+  };
+  addProvenanceBinding(
+    packet,
+    'hitl_decision',
+    packet.provenance.hitl.decisionRef,
+    packet.provenance.hitl.decisionDigest,
+    'owner_source',
+    {
+      subjectRef: human.envelopeRef,
+      subjectKind: 'human_requester',
+      scopeRef: current.authority.scope.ref,
+      scopeDigest: current.authority.scope.digest,
+    },
+  );
+  report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+});
+
+test('v2 common capsule and scope digests reject cross-packet receipt mixing', () => {
+  const handoff = v2Packet('session_control');
+  completeHandoff(handoff);
+  handoff.provenance.handoff.targetClaim.scopeDigest =
+    'sha256:8686868686868686868686868686868686868686868686868686868686868686';
+  let report = checkAdmission(digest(handoff));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+
+  const recovery = v2Packet('session_control');
+  recovery.provenance.envelopes[1].purpose = 'rollback_request';
+  recovery.sessionControl.action = 'recover';
+  recovery.provenance.sessionTransition = null;
+  recovery.provenance.recovery = {
+    recoveryRef: 'recovery:mixed',
+    decisionEnvelopeRef: recovery.provenance.envelopes[2].envelopeRef,
+    scopeDigest: 'sha256:8787878787878787878787878787878787878787878787878787878787878787',
+    targetRef: 'target:synthetic',
+    ownedPathsDigest: 'sha256:8888888888888888888888888888888888888888888888888888888888888888',
+    checkpoint: {
+      ref: 'recovery-checkpoint:mixed',
+      digest: 'sha256:8989898989898989898989898989898989898989898989898989898989898989',
+      scopeRef: 'recovery:other',
+      scopeDigest: 'sha256:8787878787878787878787878787878787878787878787878787878787878787',
+    },
+    ownerDecision: {
+      ref: 'recovery-decision:mixed',
+      digest: 'sha256:9090909090909090909090909090909090909090909090909090909090909090',
+      scopeRef: 'recovery:mixed',
+      scopeDigest: 'sha256:8787878787878787878787878787878787878787878787878787878787878787',
+    },
+    mode: 'resume',
+    fromRecoveryEpoch: 'recovery-epoch-1',
+    toRecoveryEpoch: recovery.provenance.currentRecoveryEpoch,
+    historyRewrite: false,
+  };
+  addDigestRecords(recovery, [
+    ['recovery_checkpoint', recovery.provenance.recovery.checkpoint, 'runtime_observation'],
+    ['recovery_decision', recovery.provenance.recovery.ownerDecision, 'owner_source'],
+  ]);
+  report = checkAdmission(digest(recovery));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+});
+
+test('v2 privacy status matrix is content-free and fail-closed', () => {
+  for (const status of ['access_denied', 'unavailable']) {
+    const packet = v2Packet('single_task');
+    packet.provenance.privacy = {
+      classification: 'managed_content_ref',
+      payloadPolicy: 'content_free_refs_only',
+      inlineContent: false,
+      managedContentStatus: status,
+      managedContentRef: null,
+      managedContentDigest: null,
+      accessPolicy: 'explicit_owner_authorization_required',
+    };
+    const report = checkAdmission(digest(packet));
+    assert.equal(report.decision, 'report_only_candidate', `${status}: ${JSON.stringify(report)}`);
+  }
+
+  const available = v2Packet('single_task');
+  available.provenance.privacy = {
+    classification: 'managed_content_ref',
+    payloadPolicy: 'content_free_refs_only',
+    inlineContent: false,
+    managedContentStatus: 'classified_available',
+    managedContentRef: 'managed-content:synthetic',
+    managedContentDigest: 'sha256:9191919191919191919191919191919191919191919191919191919191919191',
+    accessPolicy: 'explicit_owner_authorization_required',
+  };
+  addProvenanceBinding(
+    available,
+    'managed_content',
+    available.provenance.privacy.managedContentRef,
+    available.provenance.privacy.managedContentDigest,
+    'provider_readback',
+  );
+  let report = checkAdmission(digest(available));
+  assert.equal(report.decision, 'report_only_candidate', JSON.stringify(report));
+
+  const mismatched = clone(available);
+  mismatched.provenance.privacy.managedContentStatus = 'unavailable';
+  report = checkAdmission(digest(mismatched));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_privacy_policy_invalid'));
+});
+
+test('v2 schema enforces closed vocabulary and bounded portable cardinality', () => {
+  const tooMany = v2Packet('single_task');
+  while (tooMany.provenance.envelopes.length < 33) {
+    const extra = clone(tooMany.provenance.envelopes[0]);
+    extra.envelopeRef = `envelope:extra-${tooMany.provenance.envelopes.length}`;
+    extra.sequence = tooMany.provenance.envelopes.length;
+    tooMany.provenance.envelopes.push(extra);
+  }
+  let report = checkAdmission(digest(tooMany));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+
+  const unknown = v2Packet('single_task');
+  unknown.provenance.envelopes[1].actor.kind = 'impersonated_user';
+  report = checkAdmission(digest(unknown));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+});
+
+test('v2 authority scope binds every current execution projection', () => {
+  const mutations = [
+    scope => {
+      scope.runRef = 'execution:other-run';
+    },
+    scope => {
+      scope.objectiveRef = 'objective:other';
+    },
+    scope => {
+      scope.objectiveRevision = 'objective-rev-other';
+    },
+    scope => {
+      scope.sessionRef = 'session:other';
+    },
+    scope => {
+      scope.sessionRevision = 'session-rev-other';
+    },
+    scope => {
+      scope.recoveryEpoch = 'recovery-epoch-other';
+    },
+    scope => {
+      scope.instructionContentDigest =
+        'sha256:9292929292929292929292929292929292929292929292929292929292929292';
+    },
+    scope => {
+      scope.targetRef = 'workspace:other-task-root';
+    },
+    scope => {
+      scope.targetDigest =
+        'sha256:9393939393939393939393939393939393939393939393939393939393939393';
+    },
+    scope => {
+      scope.planRef = 'plan:other';
+    },
+    scope => {
+      scope.planRevision = 'plan-rev-other';
+    },
+    scope => {
+      scope.phaseRef = 'phase:other';
+    },
+    scope => {
+      scope.phaseRevision = 'phase-rev-other';
+    },
+  ];
+  for (const mutateScope of mutations) {
+    const packet = v2Packet('loop');
+    const current = packet.provenance.envelopes[1];
+    mutateScope(current.authority.scope);
+    rebindV2ScopeDigest(packet);
+    const report = checkAdmission(digest(packet));
+    assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+    assert.ok(
+      report.findings.some(item => item.id === 'provenance_authority_evidence_invalid'),
+      JSON.stringify(report),
+    );
+  }
+});
+
+test('v2 preserves stale history without inheriting replay authority', () => {
+  const replayIssuer = v2Packet('single_task');
+  replayIssuer.provenance.envelopes[0].disposition = 'replay_only';
+  replayIssuer.provenance.envelopes[0].runRef = 'execution:stale-history';
+  let report = checkAdmission(digest(replayIssuer));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_authority_evidence_invalid'));
+
+  const currentReplay = v2Packet('single_task');
+  currentReplay.provenance.envelopes[1].channel = 'replay';
+  currentReplay.provenance.envelopes[1].disposition = 'replay_only';
+  report = checkAdmission(digest(currentReplay));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_replay_authority_forbidden'));
+
+  const staleRun = v2Packet('single_task');
+  staleRun.provenance.envelopes[1].runRef = 'execution:stale-history';
+  report = checkAdmission(digest(staleRun));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_lifecycle_mismatch'));
+});
+
+test('v2 HITL must name the exact fresh current-scope decision envelope', () => {
+  const packet = v2Packet('single_task');
+  const current = packet.provenance.envelopes[1];
+  const human = packet.provenance.envelopes[0];
+  current.rejectionFingerprint = 'fingerprint:synthetic-third';
+  current.rejectionOrdinal = 3;
+  packet.provenance.rejectionGate.basis = 'total_phase';
+  packet.provenance.rejectionGate.totalCount = 3;
+  packet.provenance.rejectionGate.sameFingerprintCount = 1;
+  packet.provenance.rejectionGate.fingerprint = current.rejectionFingerprint;
+  packet.provenance.hitl = {
+    decisionRef: 'decision:synthetic-stale-hitl',
+    decisionDigest: 'sha256:9494949494949494949494949494949494949494949494949494949494949494',
+    envelopeRef: human.envelopeRef,
+    decision: 'approve',
+    scopeRef: current.authority.scope.ref,
+    scopeDigest: current.authority.scope.digest,
+    objectiveRevision: current.objectiveRevision,
+    instructionDigest: packet.instruction.contentDigest,
+    rejectionFingerprint: current.rejectionFingerprint,
+    rejectionOrdinal: 3,
+    fresh: false,
+    revoked: false,
+  };
+  addProvenanceBinding(
+    packet,
+    'hitl_decision',
+    packet.provenance.hitl.decisionRef,
+    packet.provenance.hitl.decisionDigest,
+    'owner_source',
+  );
+  const report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_hitl_invalid'));
+});
+
+test('privacy scan preserves credential-free remote URI absolute-looking paths', () => {
+  for (const uri of [
+    'workspace:https://example.test/tmp/remote-artifact',
+    'workspace:ssh://example.test/Users/synthetic/repository',
+  ]) {
+    const packet = basePacket('single_task');
+    packet.target.requestedTaskRootRef = uri;
+    packet.target.observedTaskRootRef = uri;
+    const report = checkAdmission(digest(packet));
+    assert.ok(
+      !report.findings.some(item => item.id === 'sensitive_payload'),
+      `${uri}: ${JSON.stringify(report)}`,
+    );
+  }
+});
+
+test('v2 evidence bindings reject actor and authority subject or scope relabelling', () => {
+  const actorRelabelled = v2Packet('single_task');
+  actorRelabelled.provenance.envelopes[1].actor.ref = 'actor:relabelled-worker';
+  let report = checkAdmission(digest(actorRelabelled));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+
+  const grantRelabelled = v2Packet('single_task');
+  const grant = grantRelabelled.provenance.envelopes[1].authority.grants[0];
+  grantRelabelled.provenance.bindings.find(
+    item => item.role === 'authority_grant' && item.ref === grant.ref,
+  ).subjectRef = 'actor:unrelated-owner';
+  report = checkAdmission(digest(grantRelabelled));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+
+  const lifecycleRelabelled = v2Packet('single_task');
+  lifecycleRelabelled.provenance.bindings.find(
+    item =>
+      item.role === 'lifecycle_observation' && item.subjectRef === 'envelope:synthetic-current',
+  ).scopeDigest = 'sha256:9999999999999999999999999999999999999999999999999999999999999999';
+  report = checkAdmission(digest(lifecycleRelabelled));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+});
+
+test('v2 handoff aggregate binds one immutable causal capsule projection', () => {
+  const packet = v2Packet('session_control');
+  completeHandoff(packet);
+  packet.provenance.handoff.handoffRef = 'handoff:relabelled-operation';
+  let report = checkAdmission(digest(packet));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_handoff_incomplete'));
+  assert.ok(report.findings.some(item => item.id === 'provenance_evidence_binding_invalid'));
+
+  const capsuleRelabelled = v2Packet('session_control');
+  completeHandoff(capsuleRelabelled);
+  capsuleRelabelled.provenance.handoff.capsuleRef = 'handoff-capsule:unrelated';
+  report = checkAdmission(digest(capsuleRelabelled));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_handoff_incomplete'));
+
+  const topScopeRelabelled = v2Packet('session_control');
+  completeHandoff(topScopeRelabelled);
+  topScopeRelabelled.provenance.handoff.scopeDigest =
+    'sha256:9797979797979797979797979797979797979797979797979797979797979797';
+  report = checkAdmission(digest(topScopeRelabelled));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_handoff_incomplete'));
+});
+
+test('v2 bounds packet bytes and evidence cardinality without changing v1 decisions', () => {
+  const longPacketId = v2Packet('single_task');
+  longPacketId.packetId = `packet:${'x'.repeat(10000)}`;
+  let report = checkAdmission(digest(longPacketId));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_payload_limit_exceeded'));
+
+  const oversized = v2Packet('single_task');
+  oversized.provenance.bindings[0].subjectRef = `subject:${'x'.repeat(270000)}`;
+  report = checkAdmission(digest(oversized));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_payload_limit_exceeded'));
+
+  const tooMuchEvidence = v2Packet('single_task');
+  while (tooMuchEvidence.evidence.length <= 256) {
+    const position = tooMuchEvidence.evidence.length;
+    addEvidence(
+      tooMuchEvidence,
+      evidence(
+        `evidence:bounded-${position}`,
+        `sha256:${position.toString(16).padStart(64, '0')}`,
+        'runtime_observation',
+        String(position % 60).padStart(2, '0'),
+      ),
+    );
+  }
+  report = checkAdmission(digest(tooMuchEvidence));
+  assert.equal(report.structurallyValid, false, JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_payload_limit_exceeded'));
+
+  const legacy = basePacket('single_task');
+  while (legacy.evidence.length <= 256) {
+    const position = legacy.evidence.length;
+    addEvidence(
+      legacy,
+      evidence(
+        `evidence:legacy-${position}`,
+        `sha256:${position.toString(16).padStart(64, '0')}`,
+        'runtime_observation',
+        String(position % 60).padStart(2, '0'),
+      ),
+    );
+  }
+  report = checkAdmission(digest(legacy));
+  assert.ok(
+    !report.findings.some(item => item.id === 'provenance_payload_limit_exceeded'),
+    JSON.stringify(report),
+  );
+});
+
+test('privacy scan distinguishes safe URI fragments and encoded local or secret material', () => {
+  const safe = basePacket('single_task');
+  safe.target.requestedTaskRootRef = 'workspace:https://example.test/#/docs/reference';
+  safe.target.observedTaskRootRef = safe.target.requestedTaskRootRef;
+  let report = checkAdmission(digest(safe));
+  assert.ok(!report.findings.some(item => item.id === 'sensitive_payload'), JSON.stringify(report));
+
+  for (const unsafeValue of [
+    'workspace:https://example.test/#/tmp/private',
+    'workspace:https://example.test/path?next=%2Fprivate%2Fpayload',
+    'ghp%5Fabcdefghijklmnopqrstuvwxyz123456',
+    'sk%2Dproj%2Dabcdefghijklmnopqrstuvwxyz123456',
+  ]) {
+    const packet = basePacket('single_task');
+    packet.target.requestedTaskRootRef = unsafeValue;
+    report = checkAdmission(digest(packet));
+    assert.ok(
+      report.findings.some(item => item.id === 'sensitive_payload'),
+      `${unsafeValue}: ${JSON.stringify(report)}`,
+    );
+  }
+
+  const syntheticManagedAccess = v2Packet('single_task');
+  syntheticManagedAccess.provenance.privacy.accessPolicy = 'explicit_owner_authorization_required';
+  report = checkAdmission(digest(syntheticManagedAccess));
+  assert.equal(report.decision, 'not_admitted', JSON.stringify(report));
+  assert.ok(report.findings.some(item => item.id === 'provenance_privacy_policy_invalid'));
 });
