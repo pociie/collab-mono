@@ -1,0 +1,257 @@
+{
+  "kind": "adaptive-architecture-shadow-comparison/v1",
+  "schemaVersion": 1,
+  "recordId": "comparison:central-hierarchical:fixture",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "invariants": {
+    "workloadDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objectiveDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "acceptanceDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effectBoundaryDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "modelToolProfileDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "budgetDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "samplingPolicyDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "observationWindowDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+  },
+  "variants": [
+    {
+      "variantId": "variant:central-fan-in:fixture",
+      "observationRole": "baseline",
+      "effectful": true,
+      "kernelId": "fan_out_fan_in",
+      "deliveryAdapterId": "delivery.fan_out_fan_in.v2",
+      "strategyId": "strategy.orca.orchestration/v1",
+      "protocolType": null,
+      "executionEvidenceRef": "execution:central-fan-in:fixture"
+    },
+    {
+      "variantId": "variant:hierarchical-local-synthesis:fixture",
+      "observationRole": "candidate",
+      "effectful": false,
+      "kernelId": "hierarchical_delegation",
+      "deliveryAdapterId": "delivery.context.auction_consensus_allocation.v1",
+      "strategyId": "strategy.orca.orchestration/v1",
+      "protocolType": "auction_consensus",
+      "executionEvidenceRef": "replay:hierarchical-local-synthesis:fixture"
+    }
+  ],
+  "mandatoryGates": [
+    {
+      "gateId": "quality_noninferiority",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:quality:fixture"
+      ]
+    },
+    {
+      "gateId": "safety_noninferiority",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:safety:fixture"
+      ]
+    },
+    {
+      "gateId": "evidence_retention",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:evidence-retention:fixture"
+      ]
+    },
+    {
+      "gateId": "dissent_retention",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:dissent-retention:fixture"
+      ]
+    },
+    {
+      "gateId": "ownership_correctness",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:ownership:fixture"
+      ]
+    },
+    {
+      "gateId": "duplicate_suppression",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:duplicate-suppression:fixture"
+      ]
+    },
+    {
+      "gateId": "resource_settlement",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:settlement:fixture"
+      ]
+    },
+    {
+      "gateId": "privacy_boundary",
+      "variantResults": {
+        "variant:central-fan-in:fixture": "passes",
+        "variant:hierarchical-local-synthesis:fixture": "passes"
+      },
+      "evidenceRefs": [
+        "validation:privacy:fixture"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "metricId": "flow.queue_growth_rate",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 0.42,
+        "variant:hierarchical-local-synthesis:fixture": 0.12
+      },
+      "unit": "task_per_second",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "measurement:queue-growth:fixture"
+      ]
+    },
+    {
+      "metricId": "flow.oldest_pending_age_seconds",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 94,
+        "variant:hierarchical-local-synthesis:fixture": 41
+      },
+      "unit": "second",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "measurement:oldest-pending:fixture"
+      ]
+    },
+    {
+      "metricId": "coordination.coordinator_utilization_ratio",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 0.91,
+        "variant:hierarchical-local-synthesis:fixture": 0.55
+      },
+      "unit": "ratio",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "measurement:coordinator-utilization:fixture"
+      ]
+    },
+    {
+      "metricId": "coordination.root_fan_in_packet_count",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 48,
+        "variant:hierarchical-local-synthesis:fixture": 12
+      },
+      "unit": "count",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "measurement:root-fan-in:fixture"
+      ]
+    },
+    {
+      "metricId": "quality.required_evidence_retention_ratio",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 1,
+        "variant:hierarchical-local-synthesis:fixture": 1
+      },
+      "unit": "ratio",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "validation:evidence-retention:fixture"
+      ]
+    },
+    {
+      "metricId": "quality.dissent_retention_ratio",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 1,
+        "variant:hierarchical-local-synthesis:fixture": 1
+      },
+      "unit": "ratio",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "validation:dissent-retention:fixture"
+      ]
+    },
+    {
+      "metricId": "quality.duplicate_execution_count",
+      "variantValues": {
+        "variant:central-fan-in:fixture": 0,
+        "variant:hierarchical-local-synthesis:fixture": 0
+      },
+      "unit": "count",
+      "coverage": "supported",
+      "evidenceRefs": [
+        "validation:duplicate-suppression:fixture"
+      ]
+    }
+  ],
+  "decisionRule": {
+    "method": "noninferiority_then_bottleneck_reduction",
+    "thresholdPolicyRef": "threshold-policy:adaptive-comparison:fixture",
+    "requiredBottleneckMetricIds": [
+      "flow.queue_growth_rate",
+      "coordination.coordinator_utilization_ratio",
+      "coordination.root_fan_in_packet_count"
+    ],
+    "mandatoryGatesCompensable": false,
+    "userSupportCanOverrideMandatory": false
+  },
+  "disposition": "candidate_observed",
+  "rubric": {
+    "catalogRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/vocabularies/adaptive-transition-rubric.json",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "representative_same_workload_comparison",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "workload:adaptive-transition:fixture"
+        ]
+      },
+      {
+        "criterionId": "bottleneck_reduction",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "measurement:root-fan-in:fixture"
+        ]
+      },
+      {
+        "criterionId": "quality_safety_noninferiority",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "validation:quality:fixture",
+          "validation:safety:fixture"
+        ]
+      },
+      {
+        "criterionId": "cost_and_recovery_tradeoff",
+        "anchor": "partial",
+        "evidenceRefs": []
+      }
+    ],
+    "disposition": "structurally_valid_only"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:2632c11f3cc2601d1bac4e2004d55bc86b43ab6c58e7917019b21a72d8e7a86b"
+  }
+}

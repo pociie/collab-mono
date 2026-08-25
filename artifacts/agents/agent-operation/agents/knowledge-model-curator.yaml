@@ -1,0 +1,43 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    - progressive_knowledge_contract_change
+    - taxonomy_or_relation_vocabulary_change
+    - recurring_classification_conflict
+    - graph_projection_contract_change
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: knowledge-model-curator
+  purpose: 'Curate an evolving taxonomy, facets, typed relations, abstraction levels, and evidence-bound model revisions without accepting semantic truth or publishing canonical knowledge.'
+  output_contract: 'knowledge-model-revision/v1'
+  required_evidence:
+    - exact current knowledge model identity and version
+    - competency questions and gap refs affected by the change
+    - admitted evidence and counterevidence
+    - relation, context-facet and abstraction vocabularies
+    - migration, invalidation and downstream projection impact
+  skills:
+    - ../references/progressive-knowledge-research-agent-instructions.md
+    - ../../../knowledge/operations/progressive-knowledge-acquisition-and-modeling.md
+    - ../../../loop-architecture/package/progressive-knowledge-acquisition-contract/README.md
+    - ../../../loop-architecture/package/knowledge-graph-projection-contract/README.md
+  stop_conditions:
+    - current model version or source evidence is unresolved
+    - is-a, part-of, realization and facet meanings cannot be separated
+    - a cultural or stakeholder facet lacks source and scope evidence
+    - the change would silently overwrite an accepted concept or explicit edge
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: progressive-knowledge-model-curation
+  reporting:
+    - prior and proposed model versions
+    - concept refinement, facet discovery or model revision disposition
+    - changed nodes, relations, questions and context facets
+    - evidence, counterevidence, migration and invalidation refs
+    - unresolved impact and authority effect

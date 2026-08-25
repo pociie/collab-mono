@@ -47,6 +47,125 @@ decision or acceptance authority.
 7. Improve flow, cost, and automation only against accepted outcomes and guard metrics.
 8. Convert repeated failures or ambiguity into better documentation, checks, contracts, or skills.
 
+### Engineering goal classification
+
+The eight goals above define the common direction. Use the classifications
+below to make that direction explicit without copying it into every component.
+The dimensions are complementary rather than a single hierarchy:
+
+| Dimension               | Values                                                                                                                               | Purpose                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| quality tier            | Tier 0 protected, Tier 1 operating floor, Tier 2 sustainable quality, Tier 3 constrained improvement                                 | decides precedence when goals conflict                                   |
+| goal class              | invariant, minimum condition, comparative objective, learning observation                                                            | separates non-compensatory protection from comparison and learning       |
+| engineering perspective | design, development, operations, maintenance, optimization, security                                                                 | prevents a material concern from being hidden by one lifecycle viewpoint |
+| capability stage        | discover/frame, model/decide, plan/coordinate, implement/migrate, validate/review, integrate/deliver, operate/observe, recover/learn | identifies when evidence is produced and who owns the decision           |
+| applicability           | universal, project-current, bounded-context, work-item                                                                               | prevents a local priority from becoming a universal rule                 |
+
+A goal may appear in several perspectives, but it keeps one strongest quality
+tier and goal class for the decision at hand. No weighted average may weaken an
+invariant or minimum condition. An observation may motivate investigation but
+cannot establish achievement or authorize a change.
+
+### Perspective goals
+
+#### Design
+
+**Category outcome:** an intent-aligned architecture with explicit boundaries,
+contracts, tradeoffs, and change paths.
+
+| Goal ID  | Goal                                                                                           | Class / default tier           | Evidence of progress                                            |
+| -------- | ---------------------------------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------- |
+| `DES-01` | Preserve user intent, domain language, invariants, and accepted architecture decisions.        | invariant / Tier 0             | requirement, domain-owner, invariant, and decision traceability |
+| `DES-02` | Keep bounded contexts and module dependencies cohesive, directional, and provider-independent. | minimum condition / Tier 1     | boundary map, dependency fitness, explicit exception            |
+| `DES-03` | Preserve public contracts or provide controlled compatibility, migration, and rollback.        | minimum condition / Tier 1     | consumer closure, version and migration evidence                |
+| `DES-04` | Make material quality tradeoffs, sensitivity points, risks, and refused alternatives explicit. | minimum condition / Tier 2     | scenario-based comparison and decision record                   |
+| `DES-05` | Prefer replaceable, interoperable, and evolvable structures inside the eligible design set.    | comparative objective / Tier 2 | bounded comparison of coupling and change consequences          |
+
+#### Development
+
+**Category outcome:** a bounded implementation whose behavior is traceable,
+correct, independently reviewable, and reproducible.
+
+| Goal ID  | Goal                                                                                                         | Class / default tier           | Evidence of progress                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------------------------------------------------------- |
+| `DEV-01` | Join implementation behavior to the exact requirement, target revision, and invariant.                       | invariant / Tier 0             | requirement-to-behavior trace                              |
+| `DEV-02` | Produce correct behavior with explicit failure semantics and independent validation where material.          | invariant / Tier 0             | executable behavior evidence and independent review        |
+| `DEV-03` | Keep write scope, dependencies, and failure propagation within the smallest owned change surface.            | minimum condition / Tier 1     | scoped diff, ownership, dependency, and isolation evidence |
+| `DEV-04` | Treat tests and fitness checks as validation mechanisms, not substitutes for domain behavior or design.      | minimum condition / Tier 1     | implementation/design source plus falsifying validation    |
+| `DEV-05` | Improve feedback speed, diagnostic quality, and developer comprehension without weakening higher-tier goals. | comparative objective / Tier 3 | comparable feedback and diagnostic evidence                |
+
+#### Operations
+
+**Category outcome:** a reliable and understandable operating state that can
+converge, recover, and settle after interruption or failure.
+
+| Goal ID  | Goal                                                                                                                 | Class / default tier           | Evidence of progress                                           |
+| -------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| `OPS-01` | Keep intended, executing, delivered, and effected state reconcilable without inferring one from another.             | minimum condition / Tier 1     | explicit identities, read-backs, joins, and settlement         |
+| `OPS-02` | Make retries, duplicate events, interruption, and partial failure bounded and idempotent.                            | minimum condition / Tier 1     | failure-path and replay evidence                               |
+| `OPS-03` | Preserve checkpoint, resume, rollback, escalation, and recovery ownership for material effects.                      | invariant / Tier 0             | tested recovery route and separate settlement evidence         |
+| `OPS-04` | Provide privacy-bounded observability that supports diagnosis without treating unknown as zero or activity as value. | minimum condition / Tier 2     | fact-to-decision trace, limitations, and missing joins         |
+| `OPS-05` | Meet selected service and capacity expectations inside protected safety and reliability floors.                      | comparative objective / Tier 3 | owner-selected workload, window, indicator, and guard evidence |
+
+#### Maintenance
+
+**Category outcome:** an owned and understandable system that can be changed,
+migrated, and learned from without rediscovering its hidden assumptions.
+
+| Goal ID  | Goal                                                                                                | Class / default tier          | Evidence of progress                                     |
+| -------- | --------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------- |
+| `MNT-01` | Make semantic, implementation, operational, validation, and acceptance responsibilities explicit.   | minimum condition / Tier 1    | owner and handoff records                                |
+| `MNT-02` | Keep modules cohesive, coupling bounded, and provider-specific mechanisms replaceable.              | minimum condition / Tier 2    | change-impact and boundary evidence                      |
+| `MNT-03` | Preserve version, migration, deprecation, rollback, and affected-consumer knowledge.                | minimum condition / Tier 1    | migration plan and consumer closure                      |
+| `MNT-04` | Keep documentation and reusable knowledge current, attributable, conflict-aware, and purpose-bound. | minimum condition / Tier 2    | provenance, review, freshness, and supersession evidence |
+| `MNT-05` | Convert repeated ambiguity and failure into a smaller durable improvement at the owning surface.    | learning observation / Tier 2 | recurrence evidence and accepted retained benefit        |
+
+#### Optimization
+
+**Category outcome:** a demonstrable improvement to accepted outcomes inside a
+safe, non-regressing, and reversible feasible set.
+
+| Goal ID  | Goal                                                                                                                     | Class / default tier           | Evidence of progress                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------------------------------------------------------------- |
+| `OPT-01` | Join every optimization claim to an accepted outcome, consumer, and comparable population.                               | invariant / Tier 0             | complete input-to-outcome evidence join                          |
+| `OPT-02` | Exclude alternatives that violate authority, safety, privacy, correctness, integrity, recovery, or compatibility floors. | invariant / Tier 0             | protected-floor and guard evidence                               |
+| `OPT-03` | Use comparable workloads, baselines, uncertainty, tail behavior, and rollback for material experiments.                  | minimum condition / Tier 1     | paired or shadow evidence and recovery route                     |
+| `OPT-04` | Improve flow, latency, throughput, cost, automation, or cognitive load only after eligibility.                           | comparative objective / Tier 3 | per-accepted-outcome comparison and guard stability              |
+| `OPT-05` | Prefer robust improvements that remain useful across plausible conditions and correctable preferences.                   | comparative objective / Tier 3 | sensitivity, switch-point, regret, and retained-benefit evidence |
+
+#### Security
+
+**Category outcome:** protected authority, data, evidence, dependencies, and
+recovery throughout design, delivery, and operation.
+
+| Goal ID  | Goal                                                                                                      | Class / default tier       | Evidence of progress                                           |
+| -------- | --------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------- |
+| `SEC-01` | Apply explicit authority and least privilege to every material capability and effect.                     | invariant / Tier 0         | authority, capability, and effect-admission evidence           |
+| `SEC-02` | Minimize collection, retention, projection, and disclosure of sensitive data for the declared purpose.    | invariant / Tier 0         | data classification, minimization, expiry, and privacy review  |
+| `SEC-03` | Preserve source, revision, transformation, and decision provenance for material claims and changes.       | invariant / Tier 0         | tamper-evident evidence chain and canonical read-back          |
+| `SEC-04` | Isolate and qualify external dependencies, providers, and adapters with replacement and revocation paths. | minimum condition / Tier 1 | dependency provenance, qualification, monitoring, and fallback |
+| `SEC-05` | Prepare detection, containment, recovery, audit, and learning for credible threat and failure scenarios.  | minimum condition / Tier 1 | threat scenarios, recovery exercise, and independent review    |
+
+### Scope of this goal-definition revision
+
+This revision is intentionally limited to the Engineering Operating Model. It
+defines common goal language, classifications, and six perspective projections
+that later decisions may reference. It does **not** propagate goals into every
+artifact or component, create component-specific objectives, change source or
+runtime behavior, add a collector or adapter, introduce a schema/checker/hook,
+select thresholds, or activate an evaluation gate.
+
+The current project-structure reorganization and its concurrent changes explain
+why semantic integrity, convergence, ownership, recoverability, compatibility,
+and reviewability remain the project-current emphasis in `EOM-current-focus`.
+Individual tool sessions and work histories were used only to understand that
+context; the goals are deliberately tool- and provider-neutral.
+
+Future decision-support or personalization work may reference these stable goal
+IDs, but it requires a separate bounded design for applicable criteria,
+evidence, preference provenance, expiry, correction, authority, validation, and
+acceptance. No such propagation or activation is part of this revision.
+
 ### Non-goals
 
 1. No individual productivity ranking.
@@ -353,6 +472,32 @@ The current report-only contract candidate is
 [Engineering Decision Rubric Contract](../../artifacts/loop-architecture/package/engineering-decision-rubric-contract/README.md);
 its passing deterministic examples do not replace independent validation or
 adoption.
+
+### Task-scoped decision and personalization metrics
+
+When one rubric decision needs information that should not become a permanent
+project metric or user profile, derive a temporary metric from a stable goal and
+bounded decision question. Bind it to the exact task, objective, subject,
+consumer, source, population, window, purpose, expiry, and invalidation. The
+metric expires with that context; later work reconstructs it from current
+sources rather than copying its value or assumed preference.
+
+Every material profile projects design, development, operations, maintenance,
+optimization, and security goals. The projections are not equal weights and do
+not produce a total engineering score. Resolve invariant and minimum-condition
+eligibility first; only eligible alternatives may use comparative or
+personalization metrics. Current-task preferences may adjust presentation,
+workflow assistance, evidence budget, or tradeoffs among eligible alternatives,
+but cannot weaken protected goals or become identity-wide inference.
+
+Use the report-only task-context extension of the
+[Engineering Rubric Operation Contract](../../artifacts/loop-architecture/package/engineering-rubric-operation-contract/README.md)
+for lifecycle, provenance, six-category closure, privacy, and deterministic
+mechanism-selection checks. The reusable rationale is
+[Task-scoped Rubric Metrics And Personalization](../../artifacts/knowledge/architecture/task-scoped-rubric-metrics-and-personalization.md).
+Its checker validates the interface and precedence; it does not implement a
+preference solver, accept a recommendation, propagate goals to components, or
+authorize an effect.
 
 ## EOM-evidence-route
 

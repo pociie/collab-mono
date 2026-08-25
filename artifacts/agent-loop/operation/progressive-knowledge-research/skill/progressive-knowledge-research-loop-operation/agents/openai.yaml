@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Progressive Knowledge Research'
+  short_description: 'Research requirement-driven knowledge gaps'
+  default_prompt: 'Use $progressive-knowledge-research-loop-operation to form competency questions, discover local knowledge first, route one selected gap to qualified evidence research, revise the knowledge model explicitly, and settle with a non-compensatory rubric.'
+
+policy:
+  allow_implicit_invocation: true

@@ -23,6 +23,13 @@
       "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
       "budgets": { "maxExecutionUnits": 16, "maxConcurrentUnits": 1, "maxRetries": 2 },
       "fallback": { "routes": [], "when": "never" },
+      "runtimeTransition": {
+        "status": "unsupported",
+        "contractRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/README.md",
+        "safePointPolicies": ["before_activation_only"],
+        "candidateKernelTransitions": [],
+        "qualificationEvidenceRef": null
+      },
       "preservesInvariants": [
         "authority_non_effect",
         "selection_precedes_activation",
@@ -59,6 +66,16 @@
           }
         ],
         "when": "before_activation_only"
+      },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/README.md",
+        "safePointPolicies": ["drain_affected_closure", "checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "hierarchical_delegation" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
       },
       "preservesInvariants": [
         "authority_non_effect",
@@ -97,6 +114,16 @@
         ],
         "when": "before_activation_only"
       },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/README.md",
+        "safePointPolicies": ["drain_affected_closure", "checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "hierarchical_delegation" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
+      },
       "preservesInvariants": [
         "authority_non_effect",
         "selection_precedes_activation",
@@ -109,6 +136,39 @@
       ],
       "providerBinding": "orca:orchestration",
       "canonicalExampleRef": "artifacts/agent-loop/operation/workflow-pattern-execution/examples/v2/moderated-debate.example.json"
+    },
+    {
+      "strategyId": "strategy.portable.work_stealing/v1",
+      "namespace": "portable",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "supportedKernelIds": ["fan_out_fan_in", "supervisor", "hierarchical_delegation"],
+      "capabilitySchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/strategy-capabilities.schema.json#/$defs/portable_work_stealing",
+      "evidenceSchemaRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/schemas/execution-strategy-evidence.schema.json#/$defs/portable_work_stealing",
+      "budgets": { "maxExecutionUnits": 64, "maxConcurrentUnits": 16, "maxRetries": 2 },
+      "fallback": { "routes": [], "when": "never" },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/README.md",
+        "safePointPolicies": ["checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "fan_out_fan_in" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "supervisor" },
+          { "sourceKernelId": "hierarchical_delegation", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
+      },
+      "preservesInvariants": [
+        "authority_non_effect",
+        "selection_precedes_activation",
+        "validation_independence",
+        "acceptance_separation",
+        "monotonic_lifecycle",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ],
+      "providerBinding": null,
+      "canonicalExampleRef": "artifacts/loop-architecture/package/adaptive-agent-architecture-transition-contract/examples/work-stealing-redistribution.example.json"
     }
   ]
 }

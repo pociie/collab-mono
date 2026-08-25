@@ -1,0 +1,97 @@
+{
+  "kind": "persona-evidence-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "projectionKinds": [
+    {
+      "id": "task_user",
+      "allowedEvidenceClasses": ["declared_preference", "observed_human_response"],
+      "allowedClaimCeilings": ["declared_single_user", "descriptive_single_user"]
+    },
+    {
+      "id": "accessibility",
+      "allowedEvidenceClasses": ["declared_preference", "observed_human_response"],
+      "allowedClaimCeilings": ["declared_single_user", "descriptive_single_user"]
+    },
+    {
+      "id": "role_viewpoint",
+      "allowedEvidenceClasses": ["declared_preference", "synthetic_simulation"],
+      "allowedClaimCeilings": ["declared_single_user", "synthetic_only"]
+    },
+    {
+      "id": "research_segment",
+      "allowedEvidenceClasses": ["observed_human_response"],
+      "allowedClaimCeilings": ["descriptive_single_user"]
+    },
+    {
+      "id": "synthetic_scenario",
+      "allowedEvidenceClasses": ["synthetic_simulation"],
+      "allowedClaimCeilings": ["synthetic_only"]
+    }
+  ],
+  "evidenceClasses": [
+    {
+      "id": "declared_preference",
+      "supports": ["current_task_personalization", "communication_default"],
+      "doesNotSupport": ["stable_trait", "consent", "comprehension", "approval"]
+    },
+    {
+      "id": "observed_human_response",
+      "supports": ["descriptive_within_person_evidence"],
+      "doesNotSupport": ["representative_population", "new_user_prediction", "permission"]
+    },
+    {
+      "id": "synthetic_simulation",
+      "supports": ["counterfactual_coverage", "bias_coverage", "failure_coverage"],
+      "doesNotSupport": ["observed_human_behavior", "human_reliability", "consent"]
+    }
+  ],
+  "dimensions": [
+    "goal_and_outcome",
+    "role_and_relationship",
+    "knowledge_and_experience",
+    "interaction_and_presentation",
+    "accessibility_functional_need",
+    "autonomy_and_control",
+    "evidence_and_trust",
+    "collaboration",
+    "validity_and_rights"
+  ],
+  "allowedUses": [
+    "interaction_presentation",
+    "eligible_workflow_preference",
+    "eligible_option_comparison",
+    "evidence_budget",
+    "accessibility_accommodation",
+    "clarification_priority",
+    "collaboration_interface"
+  ],
+  "prohibitedUses": [
+    "identity",
+    "permission",
+    "authority",
+    "safety_waiver",
+    "privacy_waiver",
+    "factual_truth",
+    "factual_evidence_strength",
+    "reviewer_competence",
+    "reviewer_independence",
+    "comprehension",
+    "approval",
+    "effect_permission",
+    "acceptance",
+    "settlement",
+    "protected_trait_inference"
+  ],
+  "rules": [
+    "represented_user_persona_projection_and_executing_agent_are_distinct",
+    "model_hypothesis_is_never_persona_evidence",
+    "synthetic_evidence_is_never_observed_human_evidence",
+    "accessibility_uses_functional_needs_not_diagnosis",
+    "one_task_does_not_establish_a_stable_trait",
+    "unknown_is_preserved",
+    "user_correction_invalidates_affected_attributes",
+    "later_personalization_never_weakens_protected_criteria"
+  ]
+}

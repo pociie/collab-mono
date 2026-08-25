@@ -181,6 +181,37 @@ class PhasePlanDocumentsTest(unittest.TestCase):
             self.assertFalse(report["acceptedAsEvidence"])
             self.assertIn("missing_phase_heading", {item["id"] for item in report["findings"]})
 
+    def test_v2_phase_requires_realization_manifest_ref(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            (target / "phases").mkdir()
+            (target / "sample-roadmap.md").write_text(
+                "# Roadmap\n\n- Plan status: `planned`\n\nphase-a.md\n",
+                encoding="utf-8",
+            )
+            source = (SELECTED_PLAN / "phases" / "phase-2-workflow-publication.md").read_text(
+                encoding="utf-8"
+            )
+            source = source.replace(
+                "- Phase ID: `phase-2-workflow-publication`",
+                "- Phase ID: `phase-a`\n- Phase contract version: `2`",
+            ).replace(
+                "Plan status: `completed`", "Plan status: `planned`", 1
+            ).replace(
+                "Predecessor phase: `phase-1-phase-contract-and-checker`",
+                "Predecessor phase: `none`",
+            ).replace(
+                "Successor phase: `phase-3-shadow-adoption`",
+                "Successor phase: `none`",
+            )
+            (target / "phases" / "phase-a.md").write_text(source, encoding="utf-8")
+            report = validate_plan(target)
+            self.assertFalse(report["acceptedAsEvidence"])
+            self.assertIn(
+                "missing_realization_manifest_ref",
+                {item["id"] for item in report["findings"]},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

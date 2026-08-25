@@ -1,0 +1,37 @@
+{
+  "kind": "active-owner-transfer/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "transferRef": "owner-transfer:subtree-a:epoch-7",
+  "scopeRef": "subtree:a",
+  "sourceOwnerRef": "assignment:lead-a:attempt-1",
+  "targetOwnerRef": "assignment:lead-a-successor:attempt-1",
+  "handoffRef": "handoff:subtree-a:revision-12",
+  "acceptedDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "claimRefs": ["claim:subtree-a:source-set"],
+  "epochs": {
+    "source": 6,
+    "target": 7
+  },
+  "leaseReceipts": {
+    "sourceReleaseRef": "receipt:lease:source-released",
+    "targetAcquisitionRef": "receipt:lease:target-acquired",
+    "fencingTokenRef": "fencing-token:subtree-a:epoch-7"
+  },
+  "state": "activated",
+  "stateReceiptRefs": [
+    "receipt:transfer:accepted",
+    "receipt:transfer:source-fenced",
+    "receipt:transfer:target-acquired",
+    "receipt:transfer:activated"
+  ],
+  "transferDecisionRef": "decision:owner-transfer:subtree-a:epoch-7",
+  "rollbackRoute": "select_successor",
+  "authorityPreservation": {
+    "validationSeparate": true,
+    "acceptanceSeparate": true,
+    "integrationSeparate": true,
+    "humanAuthoritySeparate": true
+  },
+  "authorityEffect": "none"
+}

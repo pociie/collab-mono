@@ -1,0 +1,5 @@
+{
+  "operation": "admit_new_file_under_deprecated_root",
+  "path": "artifacts/loop-architecture/evidence/new-rule.json",
+  "canonicalRoot": "root:retired-loop-architecture-evidence"
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "artifact-semantic-graph-adapter-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "adapters": [
+    {
+      "adapterId": "adapter:repository-path-reference/v1",
+      "evidenceClass": "statically_derived",
+      "relations": ["references", "consumes", "depends_on"],
+      "requiredOperations": ["improve", "split", "merge", "retire", "remove", "retain"]
+    },
+    {
+      "adapterId": "adapter:markdown-link/v1",
+      "evidenceClass": "statically_derived",
+      "relations": ["documents", "consumes"],
+      "requiredOperations": ["improve", "split", "merge", "retire", "remove"]
+    },
+    {
+      "adapterId": "adapter:json-schema-ref/v1",
+      "evidenceClass": "statically_derived",
+      "relations": ["validates", "depends_on"],
+      "requiredOperations": ["improve", "split", "merge", "retire", "remove"]
+    },
+    {
+      "adapterId": "adapter:source-import/v1",
+      "evidenceClass": "statically_derived",
+      "relations": ["consumes", "depends_on"],
+      "requiredOperations": ["improve", "split", "merge", "retire", "remove"]
+    },
+    {
+      "adapterId": "adapter:registry-binding/v1",
+      "evidenceClass": "declared",
+      "relations": ["registers", "activates", "supersedes"],
+      "requiredOperations": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+    },
+    {
+      "adapterId": "adapter:owner-attestation/v1",
+      "evidenceClass": "owner_attested",
+      "relations": ["owned_by"],
+      "requiredOperations": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+    },
+    {
+      "adapterId": "adapter:runtime-lineage/v1",
+      "evidenceClass": "runtime_observed",
+      "relations": ["observed_using", "accepted_as"],
+      "requiredOperations": ["improve", "split", "merge", "retire", "remove"]
+    },
+    {
+      "adapterId": "adapter:worktree-settlement/v1",
+      "evidenceClass": "runtime_observed",
+      "relations": ["settled_for"],
+      "requiredOperations": ["remove"]
+    }
+  ],
+  "completenessStates": ["complete", "partial", "unavailable"],
+  "edgeStates": ["active", "migrated", "compatible_alias", "retired", "stale", "unknown"],
+  "prohibitedInferences": [
+    "missing_edge_means_no_dependency",
+    "zero_literal_reference_means_zero_consumer",
+    "static_edge_proves_runtime_use",
+    "runtime_use_proves_owner_acceptance",
+    "complete_one_adapter_proves_graph_closure"
+  ]
+}

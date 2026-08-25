@@ -60,6 +60,10 @@ sensitive-content, transformation, evaluation, and authority boundaries.
 - **Knowledge Context Assessment**: a need-bound, provider-neutral disposition
   of coverage, applicability, conflicts, freshness, safety, unknowns, and
   sufficiency with a continue, request-context, or stop recommendation.
+- **Knowledge Lifecycle Rubric Assessment**: a target-, profile-, and
+  stage-bound semantic evaluation that retains the protected criterion union,
+  expiring task specialization, independent observations, and a report-only
+  candidate route without publishing or selecting use.
 - **Knowledge Consumption Receipt**: evidence of the greatest observed state
   from availability through discovery, retrieval, selection, delivery,
   application, and separate acceptance for one consumer and source channel.
@@ -169,6 +173,36 @@ change set. They do not automatically update a corpus, reference page, work
 item, plan, or previously accepted decision. Refresh, deletion, tombstone,
 re-index, and decommission effects remain adapter/owner operations with
 receipts.
+
+### Stage-bound rubric operation
+
+Use the lifecycle rubric only after exact identity, purpose, target, source,
+consumer, risk, constraint, bias concern, feedback, and validity facts are
+bound. Select exactly one of `intake`, `source_assurance`, `pre_publication`,
+`projection_composition`, `retrieval_selection`,
+`execution_context_assembly`, `post_use_observation`, or `feedback_refresh`.
+These are evidence-classification stages, not plan phases or mutable
+publication states.
+
+Run deterministic schema, ID, link, digest, portability, privacy, graph, and
+budget checks first. Then resolve the exact
+`knowledge-rubric:lifecycle/v1` stage criteria. Project, consumer, user, or
+task criteria must cite a bound source/constraint/bias/feedback ref, expire
+inside the assessment window, and cannot weaken the protected provenance,
+privacy/authority, conflict, revision-integrity, or no-effect union. A
+mandatory failure blocks; missing, partial, conflicting, or under-evidenced
+required criteria request context; a complete result is only
+`eligible_report_only`.
+
+Keep all metrics separate by population, window, target, profile, evaluator,
+and evidence revision. Never turn citation count, page count, retrieval rank,
+agreement, latency, cost, or a weighted total into truth or publication
+authority. Join later accepted/rejected use, correction, negative transfer,
+false allow/block, abstention, disagreement, recurrence, and drift to the
+exact assessment before changing the rubric. Profile/checker RSI begins as a
+shadow candidate and requires independent labels, migration, compatibility,
+monitoring, an expiring waiver route, rollback, and acceptance by a distinct
+owner before any hard-gate promotion.
 
 ## Add, Update, Supersede, And Archive Protocol
 

@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-context-adoption-assessment.schema.json",
+  "title": "Knowledge context adoption assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "assessmentId",
+    "assessmentRevisionRef",
+    "candidateBinding",
+    "profileCoverage",
+    "semanticCoverage",
+    "predecessorDispositionCoverage",
+    "receiptCoverage",
+    "instructionAdmission",
+    "evaluationCases",
+    "typedUnavailable",
+    "privacy",
+    "decision",
+    "integrity",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-context-adoption-assessment/v1" },
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "$ref": "#/$defs/ref" },
+    "assessmentRevisionRef": { "$ref": "#/$defs/ref" },
+    "candidateBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateRef",
+        "candidateDigest",
+        "projectionRef",
+        "projectionDigest",
+        "fullContextRef",
+        "fullContextDigest",
+        "deltaContextRef",
+        "deltaContextDigest"
+      ],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" },
+        "fullContextRef": { "$ref": "#/$defs/ref" },
+        "fullContextDigest": { "$ref": "#/$defs/digest" },
+        "deltaContextRef": { "$ref": "#/$defs/ref" },
+        "deltaContextDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "profileCoverage": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profileRef", "status", "contextRef", "reasonCode"],
+        "properties": {
+          "profileRef": { "$ref": "#/$defs/ref" },
+          "status": { "enum": ["bounded_context_available", "typed_unavailable"] },
+          "contextRef": { "type": ["string", "null"] },
+          "reasonCode": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "semanticCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainCount",
+        "requiredRuleCount",
+        "contractClosureCount",
+        "selectedExcludedPartition",
+        "hiddenSecondaryDomainLoss",
+        "translationLoss",
+        "unknownConflictLoss"
+      ],
+      "properties": {
+        "domainCount": { "const": 14 },
+        "requiredRuleCount": { "type": "integer", "minimum": 1 },
+        "contractClosureCount": { "const": 42 },
+        "selectedExcludedPartition": { "const": true },
+        "hiddenSecondaryDomainLoss": { "const": 0 },
+        "translationLoss": { "const": 0 },
+        "unknownConflictLoss": { "const": 0 }
+      }
+    },
+    "predecessorDispositionCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptedPredecessorDeferment",
+        "missingContextMapContract",
+        "sameDomainRulePending",
+        "preservedThroughSelection",
+        "preservedThroughCompression",
+        "preservedThroughDelta"
+      ],
+      "properties": {
+        "acceptedPredecessorDeferment": { "const": 2 },
+        "missingContextMapContract": { "const": 32 },
+        "sameDomainRulePending": { "const": 8 },
+        "preservedThroughSelection": { "const": true },
+        "preservedThroughCompression": { "const": true },
+        "preservedThroughDelta": { "const": true }
+      }
+    },
+    "receiptCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stages", "distinctIdentities", "sameRevisionBound", "authorityEffect"],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["selection", "delivery", "materialization", "application", "reassessment"]
+          }
+        },
+        "distinctIdentities": { "const": true },
+        "sameRevisionBound": { "const": true },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "instructionAdmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adoptionDisposition",
+        "untrustedDataDefault",
+        "laterLayersMayWidenAuthority",
+        "runtimeDecision",
+        "currentTruthCached"
+      ],
+      "properties": {
+        "adoptionDisposition": { "const": "bound" },
+        "untrustedDataDefault": { "const": true },
+        "laterLayersMayWidenAuthority": { "const": false },
+        "runtimeDecision": { "const": "typed_unavailable_runtime_private_not_claimed" },
+        "currentTruthCached": { "const": false }
+      }
+    },
+    "evaluationCases": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["caseId", "class", "expectedFindingCode", "result"],
+        "properties": {
+          "caseId": { "$ref": "#/$defs/ref" },
+          "class": { "$ref": "#/$defs/ref" },
+          "expectedFindingCode": { "type": ["string", "null"] },
+          "result": { "const": "pass" }
+        }
+      }
+    },
+    "typedUnavailable": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prohibitedFieldCount",
+        "reasoningEvidenceMode",
+        "reasoningEvidencePayloadCount",
+        "deprecatedRootDirectLoadCount"
+      ],
+      "properties": {
+        "prohibitedFieldCount": { "const": 0 },
+        "reasoningEvidenceMode": { "const": "policy_refs_only_activation_off" },
+        "reasoningEvidencePayloadCount": { "const": 0 },
+        "deprecatedRootDirectLoadCount": { "const": 0 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "recommendation", "runtimeAdoption", "limitations"],
+      "properties": {
+        "status": { "const": "sufficient_for_report_only_candidate" },
+        "recommendation": { "const": "independent_validation_required" },
+        "runtimeAdoption": { "const": "not_claimed" },
+        "limitations": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalizationRef", "digest"],
+      "properties": {
+        "canonicalizationRef": {
+          "const": "canonicalization:sorted-json-without-integrity-digest/v1"
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  }
+}

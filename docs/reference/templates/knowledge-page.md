@@ -41,6 +41,48 @@ Name included contexts, excluded contexts, prerequisites, and version limits.
 - Phase view: `<ordered claim refs and role sections>`
 - Integrity evidence: `<machine Projection digest when instantiated, or why this is a reusable profile>`
 
+## Context And Domain Facets
+
+| Facet ID     | Dimension | Scheme and value refs | Project scope and combination rule | Valid interval or observed at | Evidence refs  | Limitations         |
+| ------------ | --------- | --------------------- | ---------------------------------- | ----------------------------- | -------------- | ------------------- | -------------- | --------------------- | ----------------------- | -------------------------------------- | ---------------------------------------- | -------------------------------------------- | --------------- | ---------- |
+| `facet:<id>` | `<domain  | temporal              | situational                        | technical-environment         | organizational | cultural-linguistic | jurisdictional | stakeholder-viewpoint | historical-background>` | `<scheme ref>; <value ref or unknown>` | `<where it applies and how it combines>` | `<interval, observation, or not-applicable>` | `<source refs>` | `<limits>` |
+
+Facets specialize applicability for this project purpose. They do not rewrite
+the reusable claim, infer group traits, or transfer authority. Preserve
+conflicting and unknown facet values when the sources or viewpoints differ.
+
+## Semantic Model And Typed Relationships
+
+| Concept ID     | Concept type | Abstraction level | Scheme ref | Project role and scope | Claim refs |
+| -------------- | ------------ | ----------------- | ---------- | ---------------------- | ---------- | --------- | ----------- | ----------------- | -------------- | ---------------------------- | -------------- |
+| `concept:<id>` | `<instance   | artifact          | mechanism  | pattern                | capability | principle | metamodel>` | `<A0 through A6>` | `<scheme ref>` | `<selected meaning and use>` | `<claim refs>` |
+
+| Relation ID     | Source ref      | Relation type | Target ref  | Origin  | Claim/evidence refs | Context facet refs |
+| --------------- | --------------- | ------------- | ----------- | ------- | ------------------- | ------------------ | ---- | ---------- | -------- | ----------- | ---------- | ------------ | --------------- | ------------------- | --------------------- | ---------------- | -------- | -------------- |
+| `relation:<id>` | `<concept ref>` | `<is_a        | instance_of | part_of | realizes            | implements         | uses | depends_on | supports | contradicts | related_to | supersedes>` | `<concept ref>` | `<explicit_authored | deterministic_derived | model_inferred>` | `<refs>` | `<facet refs>` |
+
+## Projection Materialization Profiles
+
+| Profile ID     | Record kind               | Project purpose and consumer | Bound inputs and exclusions     | Maximum disclosure | Materialization and persistence boundary | Refresh, deletion, and fallback | Authority effect                                        |
+| -------------- | ------------------------- | ---------------------------- | ------------------------------- | ------------------ | ---------------------------------------- | ------------------------------- | ------------------------------------------------------- | ------------------------- | ------ |
+| `profile:<id>` | `<knowledge-projection/v1 | execution-context/v1         | knowledge-graph-projection/v1>` | `<bounded use>`    | `<source/projection refs and digests>`   | `<D0 through D4>`               | `<durable profile, ephemeral record, or derived graph>` | `<triggers and fallback>` | `none` |
+
+The tracked page describes reusable materialization rules. Exact
+`knowledge-projection/v1` and `knowledge-graph-projection/v1` records carry
+their own digests; an `execution-context/v1` instance remains bound to one
+named consumer and immutable Projection outside this page.
+
+## Bias And Coverage Assurance
+
+| Bias ID     | Bias class | Stage | Risk mechanism              | Detection evidence | Mitigation and counterevidence | Residual limitation | Review owner   |
+| ----------- | ---------- | ----- | --------------------------- | ------------------ | ------------------------------ | ------------------- | -------------- | --------- | ---------- | ----------- | ---------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------- | ------------------ | -------- |
+| `bias:<id>` | `<systemic | human | statistical-computational>` | `<demand           | collection                     | classification      | transformation | retrieval | evaluation | publication | feedback>` | `<selection, exclusion, framing, ranking, language, temporal, survivorship, or other mechanism>` | `<coverage, dissent, source-family, cohort, or evaluation refs>` | `<bounded control and retained alternatives>` | `<remaining risk>` | `<role>` |
+
+Record selected and excluded source families, missing viewpoints, conflicting
+evidence, transformation loss, retrieval exposure, and feedback effects. A
+page may be accepted with explicit residual bias risk; it must not claim to be
+bias-free.
+
 ## Knowledge Claims
 
 | Claim ID | Origin                | Epistemic kind                                                   | Project roles         | Source authority                   | Normativity                             | Lifecycle/freshness       | Overrideability                        | Statement         | Confidence                        | Source/input refs |

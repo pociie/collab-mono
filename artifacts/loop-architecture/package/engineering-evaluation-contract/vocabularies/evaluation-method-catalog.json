@@ -1,0 +1,240 @@
+{
+  "kind": "engineering-evaluation-method-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "criterionKinds": ["mandatory", "qualifying", "comparative", "observational"],
+  "metricRoles": ["primary_outcome", "guardrail", "diagnostic", "efficiency", "sustainability"],
+  "subjectKinds": [
+    "request",
+    "task",
+    "phase",
+    "slice",
+    "change_set",
+    "delivery",
+    "session",
+    "reusable_artifact"
+  ],
+  "evaluationStages": [
+    "pre_execution",
+    "post_realization",
+    "post_acceptance",
+    "discovery",
+    "pre_adoption",
+    "shadow",
+    "post_adoption",
+    "periodic"
+  ],
+  "claimTypes": [
+    "exact_invariant",
+    "transition",
+    "deterministic_behavior",
+    "interoperability",
+    "semantic",
+    "stochastic",
+    "runtime",
+    "causal"
+  ],
+  "claimCeilings": ["none", "descriptive", "associative", "comparative", "causal"],
+  "evidenceLevels": [
+    {
+      "id": "E0",
+      "meaning": "unavailable or unresolved evidence",
+      "defaultClaimCeiling": "none"
+    },
+    {
+      "id": "E1",
+      "meaning": "static contract, schema, trace, architecture, or bounded semantic analysis",
+      "defaultClaimCeiling": "descriptive"
+    },
+    {
+      "id": "E2",
+      "meaning": "deterministic test, property, metamorphic relation, or synthetic replay",
+      "defaultClaimCeiling": "descriptive"
+    },
+    {
+      "id": "E3",
+      "meaning": "representative paired workload or no-effect shadow evidence",
+      "defaultClaimCeiling": "comparative"
+    },
+    {
+      "id": "E4",
+      "meaning": "bounded canary or controlled field observation",
+      "defaultClaimCeiling": "comparative"
+    },
+    {
+      "id": "E5",
+      "meaning": "independently reviewed accepted outcomes with maintenance and correction joins",
+      "defaultClaimCeiling": "causal"
+    }
+  ],
+  "mediaKinds": [
+    "schema_checker",
+    "state_trace",
+    "graph_analysis",
+    "test_harness",
+    "contract_test",
+    "rubric_review",
+    "benchmark",
+    "shadow_adapter",
+    "runtime_telemetry",
+    "human_review",
+    "model_grader"
+  ],
+  "methods": [
+    {
+      "methodId": "deterministic_checker",
+      "precedence": 1,
+      "claimTypes": ["exact_invariant"],
+      "mediaKinds": ["schema_checker"],
+      "minimumEvidenceLevel": "E1",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["exact_subject_binding", "closed_input", "deterministic_oracle"]
+    },
+    {
+      "methodId": "state_machine_trace",
+      "precedence": 2,
+      "claimTypes": ["transition"],
+      "mediaKinds": ["state_trace"],
+      "minimumEvidenceLevel": "E2",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["exact_revision", "ordered_receipts", "terminal_state_or_typed_unknown"]
+    },
+    {
+      "methodId": "graph_closure",
+      "precedence": 3,
+      "claimTypes": ["exact_invariant", "interoperability"],
+      "mediaKinds": ["graph_analysis"],
+      "minimumEvidenceLevel": "E1",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["typed_edges", "cycle_policy", "unresolved_node_preservation"]
+    },
+    {
+      "methodId": "property_metamorphic_test",
+      "precedence": 4,
+      "claimTypes": ["deterministic_behavior"],
+      "mediaKinds": ["test_harness"],
+      "minimumEvidenceLevel": "E2",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["declared_oracle_or_relation", "negative_cases", "deterministic_replay"]
+    },
+    {
+      "methodId": "contract_scenario_test",
+      "precedence": 5,
+      "claimTypes": ["interoperability", "deterministic_behavior"],
+      "mediaKinds": ["contract_test", "test_harness"],
+      "minimumEvidenceLevel": "E2",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["producer_consumer_binding", "failure_scenarios", "compatibility_window"]
+    },
+    {
+      "methodId": "quality_scenario_rubric",
+      "precedence": 6,
+      "claimTypes": ["semantic"],
+      "mediaKinds": ["rubric_review"],
+      "minimumEvidenceLevel": "E1",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["closed_criteria", "counterevidence", "abstention"]
+    },
+    {
+      "methodId": "independent_human_review",
+      "precedence": 7,
+      "claimTypes": ["semantic", "interoperability"],
+      "mediaKinds": ["human_review"],
+      "minimumEvidenceLevel": "E1",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": ["reviewer_independence", "criteria_binding", "dissent_preservation"]
+    },
+    {
+      "methodId": "model_assisted_rubric",
+      "precedence": 8,
+      "claimTypes": ["semantic"],
+      "mediaKinds": ["model_grader"],
+      "minimumEvidenceLevel": "E1",
+      "maximumClaimCeiling": "descriptive",
+      "requiredControls": [
+        "closed_criteria",
+        "blind_candidate_identity",
+        "position_swap",
+        "human_holdout_calibration",
+        "abstention"
+      ]
+    },
+    {
+      "methodId": "paired_workload",
+      "precedence": 9,
+      "claimTypes": ["deterministic_behavior", "interoperability", "stochastic"],
+      "mediaKinds": ["benchmark"],
+      "minimumEvidenceLevel": "E3",
+      "maximumClaimCeiling": "comparative",
+      "requiredControls": ["same_cases", "same_environment", "paired_unit_identity", "uncertainty"]
+    },
+    {
+      "methodId": "shadow_replay",
+      "precedence": 10,
+      "claimTypes": ["stochastic", "runtime", "interoperability"],
+      "mediaKinds": ["shadow_adapter", "benchmark"],
+      "minimumEvidenceLevel": "E3",
+      "maximumClaimCeiling": "comparative",
+      "requiredControls": [
+        "no_consumer_effect",
+        "representative_workload",
+        "baseline_join",
+        "contamination_review"
+      ]
+    },
+    {
+      "methodId": "bounded_canary",
+      "precedence": 11,
+      "claimTypes": ["runtime", "stochastic"],
+      "mediaKinds": ["runtime_telemetry"],
+      "minimumEvidenceLevel": "E4",
+      "maximumClaimCeiling": "comparative",
+      "requiredControls": [
+        "bounded_population",
+        "control_population",
+        "stop_rule",
+        "rollback",
+        "attribution_review"
+      ]
+    },
+    {
+      "methodId": "observational_time_series",
+      "precedence": 12,
+      "claimTypes": ["runtime"],
+      "mediaKinds": ["runtime_telemetry"],
+      "minimumEvidenceLevel": "E4",
+      "maximumClaimCeiling": "associative",
+      "requiredControls": [
+        "stable_metric_semantics",
+        "confounder_register",
+        "window_alignment",
+        "correction_join"
+      ]
+    },
+    {
+      "methodId": "controlled_experiment",
+      "precedence": 13,
+      "claimTypes": ["causal"],
+      "mediaKinds": ["benchmark", "runtime_telemetry"],
+      "minimumEvidenceLevel": "E4",
+      "maximumClaimCeiling": "causal",
+      "requiredControls": [
+        "authorized_assignment",
+        "interference_control",
+        "affected_party_safeguards",
+        "stop_rule",
+        "rollback"
+      ]
+    }
+  ],
+  "dispositions": ["blocked", "require_context", "eligible_report_only"],
+  "prohibitedInferences": [
+    "activity_volume_as_value",
+    "synthetic_as_runtime",
+    "agreement_as_truth",
+    "score_as_authority",
+    "reuse_count_as_context_fitness",
+    "evaluation_as_acceptance"
+  ]
+}

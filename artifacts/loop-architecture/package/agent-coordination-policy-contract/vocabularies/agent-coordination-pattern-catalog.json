@@ -1,0 +1,94 @@
+{
+  "kind": "agent-coordination-pattern-catalog/v1",
+  "schemaVersion": 1,
+  "communicationTopologies": [
+    {
+      "id": "direct_request_reply",
+      "shape": "one_to_one",
+      "useWhen": "one participant needs one bounded response from another",
+      "risks": ["hidden_context_transfer", "unacknowledged_delivery"]
+    },
+    {
+      "id": "coordinator_brokered",
+      "shape": "hub_and_spoke",
+      "useWhen": "one coordinator owns routing and lossless synthesis",
+      "risks": ["coordinator_bottleneck", "single_point_of_context_loss"]
+    },
+    {
+      "id": "shared_artifact_blackboard",
+      "shape": "shared_immutable_reference_space",
+      "useWhen": "participants can exchange durable artifact references without copying payloads",
+      "risks": ["stale_reference", "implicit_write_ownership"]
+    },
+    {
+      "id": "publish_subscribe_observation",
+      "shape": "one_to_many_observation",
+      "useWhen": "receivers need non-critical observations without reply coupling",
+      "risks": ["message_loss", "observation_treated_as_instruction"]
+    },
+    {
+      "id": "ordered_handoff",
+      "shape": "one_to_one_ownership_sequence",
+      "useWhen": "the next declared participant must take over a bounded stage",
+      "risks": ["lost_responsibility", "history_amplification"]
+    },
+    {
+      "id": "event_driven_mailbox",
+      "shape": "asynchronous_addressed_delivery",
+      "useWhen": "participants operate asynchronously and need durable acknowledgement",
+      "risks": ["duplicate_delivery", "stale_revision", "dead_letter_growth"]
+    },
+    {
+      "id": "hierarchical_up_down",
+      "shape": "declared_multi_level_tree",
+      "useWhen": "natural ownership levels require downward assignment and upward synthesis",
+      "risks": ["authority_inflation", "game_of_telephone", "slow_escalation"]
+    },
+    {
+      "id": "contract_net",
+      "shape": "one_initiator_to_many_proposers",
+      "useWhen": "a coordinator must compare capability-bound proposals against one explicit objective and deadline",
+      "risks": ["proposal_cost", "late_response", "opaque_selection"]
+    }
+  ],
+  "agreementMechanisms": [
+    { "id": "not_required", "decisionShape": "none", "minimumParticipants": 0 },
+    { "id": "all_required", "decisionShape": "unanimous", "minimumParticipants": 2 },
+    {
+      "id": "quorum_with_veto",
+      "decisionShape": "threshold_with_protection",
+      "minimumParticipants": 3
+    },
+    {
+      "id": "consent_no_material_objection",
+      "decisionShape": "reasoned_objection_resolution",
+      "minimumParticipants": 2
+    },
+    {
+      "id": "evidence_adjudication",
+      "decisionShape": "independent_evidence_decision",
+      "minimumParticipants": 2
+    },
+    {
+      "id": "owner_decides_after_advice",
+      "decisionShape": "single_owner_with_advice",
+      "minimumParticipants": 1
+    },
+    {
+      "id": "negotiated_revision",
+      "decisionShape": "bounded_revision_convergence",
+      "minimumParticipants": 2
+    },
+    { "id": "human_mediation", "decisionShape": "external_human_gate", "minimumParticipants": 1 }
+  ],
+  "nonAuthority": [
+    "semantic_truth",
+    "phase_transition",
+    "reviewer_qualification",
+    "candidate_acceptance",
+    "integration",
+    "risk_acceptance",
+    "external_effect"
+  ],
+  "authorityEffect": "none"
+}

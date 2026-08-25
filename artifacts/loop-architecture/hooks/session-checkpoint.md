@@ -40,7 +40,16 @@ After readiness acceptance and before dispatch:
     intent, expected base digest, exact target claim, publication owner, and
     recovery policy from
     [Shared Document Publication Governance](../core/shared-document-publication-governance.md).
-14. Start dispatch only after Worktree Settlement, the activation event, and
+14. For each material non-communication assignment, freeze the current
+    `context-tool-memory-binding/v1` ref/digest, Projection and execution-context
+    digests, selected tool-policy refs, memory class destinations, canonical
+    event cursor, and invalidation triggers. A binding grants no authority.
+15. When current-task personalization is active, freeze the
+    `mode-user-support-projection/v1` ref/digest, exact mode-state revision,
+    selected recipient item refs, omissions, claim ceiling, expiry, correction
+    cursor, and invalidation triggers. Never checkpoint a whole persona, raw
+    preference text, or identity.
+16. Start dispatch only after Worktree Settlement, the activation event, and
     ownership audit agree.
 
 ## Running Checkpoints
@@ -59,6 +68,12 @@ Record:
 - exact, estimated, and inferred metric classifications;
 - model selection, returned-model, pricing, usage, actual-cost, validation,
   budget-remaining, and escalation refs;
+- current context/tool/memory binding and loop-step receipt refs, before/after
+  context digests, claim omissions, tool-effect settlement, memory-candidate
+  dispositions, and event cursor;
+- current user-support projection ref/digest when active, recipient item refs,
+  omissions, expiry, correction cursor, invalidated item refs, and persona
+  claim ceiling;
 - accepted decisions, blockers, next actions, and stop conditions.
 
 Every checkpoint projection uses one structured shape:
@@ -73,8 +88,17 @@ Every checkpoint projection uses one structured shape:
 - `reviewQueueDepth` and `oldestUnreviewedAgeMinutes` for backpressure.
 - `modelDecisionRefs`, `modelUsageObservationRefs`, `costEnvelopeRefs`,
   `pricingSnapshotRefs`, and `modelCostOutcomeRefs` for model-backed work.
+- `contextToolMemoryBindingRef`, `contextToolMemoryBindingDigest`,
+  `lastLoopStepReceiptRef`, and `lastLoopStepReceiptDigest` for material
+  non-communication work.
+- `modeUserSupportProjectionRef`, `modeUserSupportProjectionDigest`,
+  `modeUserSupportItemRefs`, `modeUserSupportOmissionRefs`,
+  `personaClaimCeiling`, and `personaCorrectionCursor` when personalization is
+  active.
 
 The event offset and projection revision must reconcile before resume or close.
+The loop-step receipt cursor and bound context/session identity must reconcile
+with the same canonical event offset; otherwise invalidate context and pause.
 Non-root checkpoint events retain the workflow correlation id and immediate
 causation id. A projection mismatch pauses dispatch; it is not repaired by
 editing the projection.
@@ -155,3 +179,8 @@ The checkpoint report should contain:
 - worktree, Run, task, worker, gate, canonical-session, and projection
   convergence summary;
 - warnings, blockers, and next action.
+- context/tool/memory binding currency, loop-step receipt lineage, context
+  transition, tool-effect settlement, and memory-candidate disposition.
+
+The report-only binding and receipt shapes are owned by the
+[AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md#context-tool-and-memory-join).

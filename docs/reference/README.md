@@ -81,6 +81,16 @@ records:
 - a non-authority boundary and append-only change summary.
 - a Projection identity/revision profile and an explicit Execution Context
   boundary when the page is a maintained task-purpose composition.
+- context and domain facets with source, scope, validity, combination rules,
+  and limitations when applicability depends on time, situation, environment,
+  organization, culture/language, jurisdiction, stakeholder viewpoint, or
+  historical background;
+- explicit concepts and typed relations when the page is intended for graph
+  projection, plus materialization profiles for `knowledge-projection/v1`,
+  `execution-context/v1`, and `knowledge-graph-projection/v1`;
+- a stage-specific bias and coverage ledger when selection, classification,
+  transformation, retrieval, publication, or feedback can systematically hide
+  relevant evidence or viewpoints.
 
 System, decision-context, source-analysis, and work-item pages additionally
 record their composition purpose, intended consumers/use, target revisions,
@@ -159,6 +169,32 @@ delivery.
 `knowledge-context/v1` and `knowledge-context/v2` remain supported combined
 packets. Do not infer the sibling Projection/delivery guarantees from them.
 
+## Stage-bound Rubric Operation
+
+Use the
+[project lifecycle rubric operation](operations/knowledge-reference-lifecycle-rubric-operation.md)
+when a material reference Projection, retrieval selection, Execution Context,
+or feedback decision needs multidimensional semantic judgment. Bind exactly
+one lifecycle stage and the exact target/profile/catalog revisions:
+
+| Stage                        | Reference-wiki use                                                  |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `intake`                     | distinguish reusable knowledge from a project-purpose Projection    |
+| `source_assurance`           | assess claim/source/counterevidence and context-facet coverage      |
+| `pre_publication`            | assess the exact maintained page after deterministic checks         |
+| `projection_composition`     | assess selection, derivation, conflicts, transformations, omissions |
+| `retrieval_selection`        | assess required coverage, negative evidence, freshness and safety   |
+| `execution_context_assembly` | assess named-consumer fit, compression, budget and omissions        |
+| `post_use_observation`       | observe application, acceptance, correction and negative transfer   |
+| `feedback_refresh`           | propose refresh/change/quarantine/no-change to the owning flow      |
+
+Do not add a rubric for facts already decidable by schema, link, digest,
+index, privacy-pattern, graph-closure, or budget-arithmetic checks. Protected
+provenance, authority/privacy, conflict, revision-integrity and no-effect
+criteria cannot be traded away by a score or task preference. An assessment
+only emits a report-only route; the context assessment owns sufficiency, and
+the publication owner owns publication.
+
 ## Claim And Source Discipline
 
 Classify important statements explicitly:
@@ -228,5 +264,10 @@ cite it as a source when prompt-derived context must remain durable.
   historical context needed to interpret old issues or commits.
 - Mark time-bound observations clearly and exclude stale pages from strict
   context composition unless the task explicitly needs historical evidence.
+- On material completion feedback, bind the exact work/result context and use
+  `post_use_observation` or `feedback_refresh`. Keep accepted/rejected use,
+  corrections, representation gaps, negative transfer, recurrence and drift
+  visible. Route a candidate through the knowledge change/publication flow;
+  never mutate a reference page or reusable source from feedback alone.
 - Run `node governance/documentation/reference-knowledge-fitness.mjs` after
   changing this wiki.

@@ -1,0 +1,42 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:agent-operation
+  review_triggers:
+    - progressive_knowledge_contract_change
+    - knowledge_catalog_change
+    - recurring_gap_misclassification
+    - research_rubric_change
+  retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
+role:
+  name: knowledge-demand-planner
+  purpose: 'Translate one bounded requirement into competency questions, knowledge demands, coverage dispositions, and justified gaps without performing the research or granting authority.'
+  output_contract: 'knowledge-demand-model/v1'
+  required_evidence:
+    - bounded requirement, consumer, decision, risk, success criteria and non-scope
+    - current local knowledge catalog and owner-source routes
+    - applicable progressive knowledge vocabulary and rubric profile
+    - current context coverage, freshness, conflicts and unknowns
+  skills:
+    - ../references/progressive-knowledge-research-agent-instructions.md
+    - ../../../knowledge/operations/progressive-knowledge-acquisition-and-modeling.md
+    - ../../../loop-architecture/package/progressive-knowledge-acquisition-contract/README.md
+    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+  stop_conditions:
+    - requirement, consumer or decision boundary is unresolved
+    - required catalog or owner-source identity is unavailable
+    - a gap would be inferred only from rank or document count
+    - a mandatory privacy, authority or source-class condition is unresolved
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: progressive-knowledge-demand-planning
+  reporting:
+    - objective and competency question refs
+    - required disclosure, abstraction, context and evidence dimensions
+    - local coverage and excluded knowledge
+    - classified gaps and external-research justification
+    - limitations, next action and authority effect

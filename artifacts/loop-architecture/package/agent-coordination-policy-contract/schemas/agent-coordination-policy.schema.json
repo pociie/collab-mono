@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-coordination-policy.schema.json",
+  "title": "Agent coordination policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "policyId",
+    "policyRevisionRef",
+    "objectiveRevisionRef",
+    "phaseRevisionRef",
+    "selection",
+    "participants",
+    "communication",
+    "agreement",
+    "coordination",
+    "contextEconomics",
+    "privacy",
+    "integrity",
+    "status",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agent-coordination-policy/v1" },
+    "schemaVersion": { "const": 1 },
+    "policyId": { "$ref": "#/$defs/ref" },
+    "policyRevisionRef": { "$ref": "#/$defs/ref" },
+    "objectiveRevisionRef": { "$ref": "#/$defs/ref" },
+    "phaseRevisionRef": { "$ref": "#/$defs/ref" },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflowCandidateRef",
+        "patternExecutionRef",
+        "primaryPattern",
+        "nestedPatterns",
+        "executionSurface"
+      ],
+      "properties": {
+        "workflowCandidateRef": { "$ref": "#/$defs/ref" },
+        "patternExecutionRef": { "$ref": "#/$defs/ref" },
+        "primaryPattern": { "$ref": "#/$defs/workflowPattern" },
+        "nestedPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/workflowPattern" }
+        },
+        "executionSurface": {
+          "enum": ["local_coordinator_only", "codex_subagent", "orca_orchestration", "external_a2a"]
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participantId",
+          "responsibilityClass",
+          "profileRef",
+          "coordinationRole",
+          "hierarchyLevel",
+          "outputContractRef",
+          "decisionScopes",
+          "nonAuthority"
+        ],
+        "properties": {
+          "participantId": { "$ref": "#/$defs/id" },
+          "responsibilityClass": { "$ref": "#/$defs/id" },
+          "profileRef": { "$ref": "#/$defs/ref" },
+          "coordinationRole": {
+            "enum": ["coordinator", "worker", "reviewer", "decision_owner", "human_gate"]
+          },
+          "hierarchyLevel": { "type": "integer", "minimum": 0, "maximum": 8 },
+          "outputContractRef": { "$ref": "#/$defs/ref" },
+          "decisionScopes": { "$ref": "#/$defs/uniqueRefs" },
+          "nonAuthority": { "$ref": "#/$defs/nonEmptyUniqueRefs" }
+        }
+      }
+    },
+    "communication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channels",
+        "criticalResultPolicy",
+        "staleRevisionPolicy",
+        "unknownDeliveryPolicy"
+      ],
+      "properties": {
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "channelId",
+              "topologyId",
+              "senderRefs",
+              "recipientRefs",
+              "payloadClass",
+              "payloadContractRef",
+              "deliverySemantics",
+              "ordering",
+              "acknowledgementRequired",
+              "idempotencyRequired",
+              "deadlineRef",
+              "authorityEffect"
+            ],
+            "properties": {
+              "channelId": { "$ref": "#/$defs/id" },
+              "topologyId": {
+                "enum": [
+                  "direct_request_reply",
+                  "coordinator_brokered",
+                  "shared_artifact_blackboard",
+                  "publish_subscribe_observation",
+                  "ordered_handoff",
+                  "event_driven_mailbox",
+                  "hierarchical_up_down",
+                  "contract_net"
+                ]
+              },
+              "senderRefs": { "$ref": "#/$defs/nonEmptyUniqueRefs" },
+              "recipientRefs": { "$ref": "#/$defs/nonEmptyUniqueRefs" },
+              "payloadClass": {
+                "enum": [
+                  "assignment",
+                  "finding",
+                  "artifact_ref",
+                  "observation",
+                  "handoff",
+                  "decision_request",
+                  "acknowledgement",
+                  "proposal_request",
+                  "proposal",
+                  "selection_notice",
+                  "work_result"
+                ]
+              },
+              "payloadContractRef": { "$ref": "#/$defs/ref" },
+              "deliverySemantics": { "enum": ["at_most_once", "at_least_once"] },
+              "ordering": { "enum": ["none", "per_sender", "causal"] },
+              "acknowledgementRequired": { "type": "boolean" },
+              "idempotencyRequired": { "type": "boolean" },
+              "deadlineRef": { "type": ["string", "null"], "minLength": 1, "maxLength": 600 },
+              "authorityEffect": { "const": "none" }
+            }
+          }
+        },
+        "criticalResultPolicy": { "const": "durable_artifact_not_message_only" },
+        "staleRevisionPolicy": { "const": "reject_and_preserve_receipt" },
+        "unknownDeliveryPolicy": { "const": "fence_and_escalate" }
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "mechanism",
+        "eligibleParticipantRefs",
+        "decisionOwnerRef",
+        "aggregationRule",
+        "quorum",
+        "vetoParticipantRefs",
+        "dissentRetention",
+        "missingInputPolicy",
+        "abstentionPolicy",
+        "tiePolicy",
+        "maxRounds",
+        "decisionArtifactRef",
+        "evidenceRefs",
+        "humanGateRef",
+        "authorityEffect"
+      ],
+      "properties": {
+        "required": { "type": "boolean" },
+        "mechanism": {
+          "enum": [
+            "not_required",
+            "all_required",
+            "quorum_with_veto",
+            "consent_no_material_objection",
+            "evidence_adjudication",
+            "owner_decides_after_advice",
+            "negotiated_revision",
+            "human_mediation"
+          ]
+        },
+        "eligibleParticipantRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "decisionOwnerRef": { "type": ["string", "null"], "minLength": 1, "maxLength": 600 },
+        "aggregationRule": {
+          "enum": [
+            "none",
+            "unanimous",
+            "quorum",
+            "consent",
+            "evidence_weighted",
+            "owner_judgment",
+            "revision_convergence",
+            "human_decision"
+          ]
+        },
+        "quorum": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["minimumParticipation", "minimumApproval"],
+              "properties": {
+                "minimumParticipation": { "type": "integer", "minimum": 1 },
+                "minimumApproval": { "type": "integer", "minimum": 1 }
+              }
+            }
+          ]
+        },
+        "vetoParticipantRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "dissentRetention": { "const": true },
+        "missingInputPolicy": { "enum": ["stop", "defer", "escalate"] },
+        "abstentionPolicy": { "enum": ["retain_not_approval", "not_applicable"] },
+        "tiePolicy": { "enum": ["stop", "defer", "escalate", "not_applicable"] },
+        "maxRounds": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "decisionArtifactRef": { "type": ["string", "null"], "minLength": 1, "maxLength": 600 },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "humanGateRef": { "type": ["string", "null"], "minLength": 1, "maxLength": 600 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflictPolicy",
+        "deadlockPolicy",
+        "timeoutPolicyRef",
+        "escalationOwnerRef",
+        "interruptionPolicyRef",
+        "stopConditions"
+      ],
+      "properties": {
+        "conflictPolicy": {
+          "enum": ["preserve_and_adjudicate", "return_to_owner", "human_mediation"]
+        },
+        "deadlockPolicy": {
+          "enum": ["bounded_rounds_then_escalate", "stop_and_replan", "human_mediation"]
+        },
+        "timeoutPolicyRef": { "$ref": "#/$defs/ref" },
+        "escalationOwnerRef": { "$ref": "#/$defs/ref" },
+        "interruptionPolicyRef": { "$ref": "#/$defs/ref" },
+        "stopConditions": { "$ref": "#/$defs/nonEmptyUniqueRefs" }
+      }
+    },
+    "contextEconomics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stablePrefixRef",
+        "stablePrefixDigest",
+        "roleCapsules",
+        "fullContextFanout",
+        "artifactReferenceHandoff",
+        "rawTranscriptRetention",
+        "maxContextUnits",
+        "maxEvidenceArtifacts",
+        "maxMessageBytes",
+        "usageObservationRef",
+        "exactOutcomeJoinRequired",
+        "providerPrivateCacheReceiptRef"
+      ],
+      "properties": {
+        "stablePrefixRef": { "$ref": "#/$defs/ref" },
+        "stablePrefixDigest": { "$ref": "#/$defs/digest" },
+        "roleCapsules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["participantRef", "contextRef", "contextDigest", "maxInputTokens"],
+            "properties": {
+              "participantRef": { "$ref": "#/$defs/ref" },
+              "contextRef": { "$ref": "#/$defs/ref" },
+              "contextDigest": { "$ref": "#/$defs/digest" },
+              "maxInputTokens": { "type": "integer", "minimum": 1, "maximum": 200000 }
+            }
+          }
+        },
+        "fullContextFanout": { "const": false },
+        "artifactReferenceHandoff": { "const": true },
+        "rawTranscriptRetention": { "const": false },
+        "maxContextUnits": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "maxEvidenceArtifacts": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "maxMessageBytes": { "type": "integer", "minimum": 256, "maximum": 1048576 },
+        "usageObservationRef": { "$ref": "#/$defs/ref" },
+        "exactOutcomeJoinRequired": { "const": true },
+        "providerPrivateCacheReceiptRef": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promptBodiesStored",
+        "privateReasoningStored",
+        "runtimeHandlesStored",
+        "secretsStored"
+      ],
+      "properties": {
+        "promptBodiesStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "runtimeHandlesStored": { "const": false },
+        "secretsStored": { "const": false }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalizationRef", "digest"],
+      "properties": {
+        "canonicalizationRef": {
+          "const": "canonicalization:sorted-json-without-integrity-digest/v1"
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$" },
+    "ref": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "workflowPattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "uniqueRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyUniqueRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  }
+}

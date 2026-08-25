@@ -54,6 +54,8 @@
         "aggregationRule": { "type": "string", "minLength": 1 },
         "interruptionPolicy": { "type": "string", "minLength": 1 },
         "resumePolicy": { "type": "string", "minLength": 1 },
+        "collaborationProtocolSchemaRef": { "type": "string", "minLength": 1 },
+        "canonicalProtocolExampleRef": { "type": "string", "minLength": 1 },
         "preservesInvariants": { "$ref": "#/$defs/strings" }
       }
     }

@@ -1,0 +1,183 @@
+{
+  "kind": "engineering-evaluation-report/v1",
+  "schemaVersion": 1,
+  "status": "report_only_evaluation",
+  "authorityEffect": "none",
+  "evaluationId": "evaluation:work-fixture",
+  "evaluationRevision": 1,
+  "evaluationStage": "post_realization",
+  "subject": {
+    "subjectKind": "phase",
+    "subjectRef": "artifacts/loop-architecture/package/harness-phase-contract/examples/phase-realization-manifest.example.json",
+    "subjectRevision": "fixture-v1",
+    "subjectDigest": "sha256:33ddefcdf317c0727ba7597dfa0baf466b108966dfc9721e1d294c588d399da3",
+    "componentClass": null
+  },
+  "bindings": {
+    "plan": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/examples/work-evaluation.plan.example.json",
+      "digest": "sha256:6ddfbbbd24996029358cdf934de1675e068b1e63177363bf9d3334f2e09231d0"
+    },
+    "profile": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/profiles/work-evaluation.profile.json",
+      "digest": "sha256:db992292e599a215716d95404687e39f4e1b66e20e8c900f1a4edf6a68947fd5"
+    },
+    "methodCatalog": {
+      "ref": "artifacts/loop-architecture/package/engineering-evaluation-contract/vocabularies/evaluation-method-catalog.json",
+      "digest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79"
+    }
+  },
+  "criterionResults": [
+    {
+      "criterionId": "work.objective_scope_binding",
+      "claimId": "evaluation:work-fixture:claim-01",
+      "methodId": "deterministic_checker",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:work.objective_scope_binding:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.authority_effect_integrity",
+      "claimId": "evaluation:work-fixture:claim-02",
+      "methodId": "state_machine_trace",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:work.authority_effect_integrity:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.required_output_realization",
+      "claimId": "evaluation:work-fixture:claim-03",
+      "methodId": "deterministic_checker",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:work.required_output_realization:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.semantic_correctness",
+      "claimId": "evaluation:work-fixture:claim-04",
+      "methodId": "property_metamorphic_test",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:work.semantic_correctness:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.validation_adequacy",
+      "claimId": "evaluation:work-fixture:claim-05",
+      "methodId": "contract_scenario_test",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:work.validation_adequacy:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.architecture_quality_scenario_fit",
+      "claimId": "evaluation:work-fixture:claim-06",
+      "methodId": "quality_scenario_rubric",
+      "state": "partial",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["representative evidence is intentionally absent"]
+    },
+    {
+      "criterionId": "work.recovery_settlement",
+      "claimId": "evaluation:work-fixture:claim-07",
+      "methodId": "state_machine_trace",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:work.recovery_settlement:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.rework_observation",
+      "claimId": "evaluation:work-fixture:claim-08",
+      "methodId": "state_machine_trace",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": ["evidence:work.rework_observation:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    },
+    {
+      "criterionId": "work.scope_deviation_observation",
+      "claimId": "evaluation:work-fixture:claim-09",
+      "methodId": "graph_closure",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:work.scope_deviation_observation:fixture"],
+      "evaluatorRef": "role:evaluator",
+      "limitations": ["fixture evidence is illustrative only"]
+    }
+  ],
+  "perspectiveResults": [
+    {
+      "perspective": "design",
+      "state": "partial",
+      "criterionIds": [
+        "work.objective_scope_binding",
+        "work.authority_effect_integrity",
+        "work.architecture_quality_scenario_fit"
+      ]
+    },
+    {
+      "perspective": "development",
+      "state": "supported",
+      "criterionIds": [
+        "work.required_output_realization",
+        "work.semantic_correctness",
+        "work.validation_adequacy",
+        "work.rework_observation",
+        "work.scope_deviation_observation"
+      ]
+    },
+    {
+      "perspective": "operation",
+      "state": "supported",
+      "criterionIds": ["work.recovery_settlement"]
+    },
+    { "perspective": "optimization", "state": "unavailable", "criterionIds": [] },
+    { "perspective": "maintenance", "state": "unavailable", "criterionIds": [] }
+  ],
+  "metricObservations": [
+    {
+      "metricRef": "design.requirement_traceability_coverage_ratio",
+      "role": "diagnostic",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:not-observed",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["example does not claim an observed metric"]
+    }
+  ],
+  "outcomeJoin": { "state": "not_required", "acceptedOutcomeRef": null, "evidenceRefs": [] },
+  "independentReview": {
+    "state": "pending",
+    "reviewerRef": "role:independent-validator",
+    "evidenceRefs": []
+  },
+  "decision": {
+    "disposition": "require_context",
+    "reasonCodes": ["active_criterion_partial", "independent_review_pending"],
+    "nextActionCodes": ["collect_representative_evidence", "run_independent_review"]
+  },
+  "limitations": ["report is a non-authoritative fixture"],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:6e964e125b664e96f772fc125de70567b54188013b060bad27b727491fd84e6b"
+  }
+}

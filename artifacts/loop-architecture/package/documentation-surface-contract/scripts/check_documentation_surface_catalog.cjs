@@ -12,11 +12,25 @@ const {
   generatedViews,
   registryEntries,
 } = require('./build_documentation_surface_catalog.cjs');
+const {
+  DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS,
+  SOURCE_REFS,
+  digestBytes,
+  rawDigest,
+  sourceDigest,
+} = require('./phase30_documentation_model.cjs');
+const {
+  coverageFindings,
+} = require('../../architecture-domain-research-contract/scripts/check_architecture_domain_coverage.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const ROOT = path.resolve(PACKAGE, '../../../..');
 const SCHEMA = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'schemas/documentation-surface-catalog.schema.json'), 'utf8'),
+);
+const COVERAGE_REF = path.resolve(
+  ROOT,
+  'artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json',
 );
 
 function issue(id, reason, pointer = '$') {
@@ -44,7 +58,7 @@ function guaranteedReferenceLinks(surfaceRef) {
     .filter(Boolean);
 }
 
-function catalogFindings(record) {
+function catalogFindings(record, options = {}) {
   const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
   const validate = ajv.compile(SCHEMA);
   if (!validate(record)) {
@@ -53,6 +67,20 @@ function catalogFindings(record) {
     );
   }
   const findings = [];
+  const boundCoverageFindings =
+    options.boundCoverageFindings ??
+    coverageFindings(JSON.parse(fs.readFileSync(COVERAGE_REF, 'utf8')));
+  if (boundCoverageFindings.length)
+    findings.push(
+      issue(
+        'bound_coverage_invalid',
+        `bound architecture-domain coverage failed: ${boundCoverageFindings
+          .map(finding => finding.id)
+          .sort()
+          .join(', ')}`,
+        '$.bindings.architectureDomainCoverageRef',
+      ),
+    );
   const surfaces = new Map();
   for (const [index, surface] of record.surfaces.entries()) {
     if (surfaces.has(surface.artifactRef))
@@ -84,6 +112,15 @@ function catalogFindings(record) {
         ),
       );
   }
+  const defaults = record.surfaces.filter(surface => surface.defaultContext);
+  if (defaults.length !== 1 || defaults[0]?.artifactRef !== 'artifacts/loop-architecture/README.md')
+    findings.push(
+      issue(
+        'default_router_not_unique',
+        'exactly the root operating router must be default context',
+        '$.surfaces',
+      ),
+    );
   const registeredExpected = new Set(registryEntries().map(entry => entry.artifactRef));
   const registeredActual = new Set(
     record.surfaces.filter(surface => surface.registered).map(surface => surface.artifactRef),
@@ -136,6 +173,202 @@ function catalogFindings(record) {
         findings.push(issue('unknown_intent_surface', ref, `$.intentRoutes.${index}`));
     }
   }
+  const phase30 = record.phase30;
+  const sourceBindings = new Map(
+    phase30.sourceBindings.map(binding => [binding.sourceId, binding]),
+  );
+  for (const [sourceId, ref] of Object.entries(SOURCE_REFS)) {
+    const binding = sourceBindings.get(sourceId);
+    if (!binding || binding.ref !== ref || binding.digest !== sourceDigest(sourceId, ref))
+      findings.push(issue('phase30_source_digest_drift', ref, '$.phase30.sourceBindings'));
+    const expectedDigestKind =
+      sourceId === 'domain' ? 'canonical_route_input_projection_sha256' : 'raw_sha256';
+    const expectedProjectionFields =
+      sourceId === 'domain' ? DOMAIN_ROUTE_INPUT_PROJECTION_FIELDS : ['$rawBytes'];
+    if (
+      !binding ||
+      binding.digestKind !== expectedDigestKind ||
+      JSON.stringify(binding.projectionFields || []) !== JSON.stringify(expectedProjectionFields)
+    )
+      findings.push(issue('phase30_source_projection_drift', ref, '$.phase30.sourceBindings'));
+  }
+  const acceptedDomain = JSON.parse(
+    fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.domain), 'utf8'),
+  );
+  const acceptedRule = JSON.parse(fs.readFileSync(path.resolve(ROOT, SOURCE_REFS.rule), 'utf8'));
+  if (phase30.domainRoutes.length !== acceptedDomain.domains.length)
+    findings.push(issue('orphan_domain', 'domain route population is incomplete'));
+  if (phase30.relationshipRoutes.length !== acceptedDomain.contextMapEdges.length)
+    findings.push(
+      issue('orphan_relationship', 'cross-domain relationship route population is incomplete'),
+    );
+  if (phase30.ruleRoutes.length !== acceptedRule.semanticRules.length)
+    findings.push(issue('orphan_rule', 'semantic rule route population is incomplete'));
+  const expectedSecondary = new Map(
+    acceptedRule.semanticRules.map(item => [
+      item.payload.ruleId,
+      [...item.payload.secondaryDomains.refs].sort(),
+    ]),
+  );
+  for (const route of phase30.ruleRoutes) {
+    if (
+      !sameSet(
+        new Set(route.secondaryDomainIds),
+        new Set(expectedSecondary.get(route.ruleId) || []),
+      )
+    )
+      findings.push(issue('hidden_secondary_domain', route.ruleId, '$.phase30.ruleRoutes'));
+    if (
+      !route.terminal ||
+      !['canonical_owner', 'owner_pending', 'unavailable'].includes(route.terminal.status)
+    )
+      findings.push(issue('owner_terminal_missing', route.ruleId, '$.phase30.ruleRoutes'));
+  }
+  for (const route of [...phase30.domainRoutes, ...phase30.relationshipRoutes]) {
+    if (
+      !route.terminal ||
+      !['canonical_owner', 'owner_pending', 'unavailable'].includes(route.terminal.status)
+    )
+      findings.push(issue('owner_terminal_missing', JSON.stringify(route), '$.phase30'));
+    if (route.terminal.status === 'canonical_owner' && !route.terminal.ownerContractRef)
+      findings.push(issue('canonical_owner_ref_missing', JSON.stringify(route), '$.phase30'));
+  }
+  for (const route of phase30.relationshipRoutes) {
+    if (!route.translationBoundary || !route.providedContract || !route.consumedContract)
+      findings.push(
+        issue('contract_translation_hidden', route.relationshipRef, '$.phase30.relationshipRoutes'),
+      );
+  }
+  const requiredFamilies = [
+    'byLifecycle',
+    'byStage',
+    'byEffectiveMode',
+    'byRole',
+    'byRiskEffect',
+    'byToolFamily',
+    'byConformance',
+    'byRuntimeConsumer',
+  ];
+  for (const family of requiredFamilies) {
+    if (!Array.isArray(phase30.routeFamilies[family]) || !phase30.routeFamilies[family].length)
+      findings.push(issue('route_family_missing', family, '$.phase30.routeFamilies'));
+  }
+  const generatedRefs = new Set(
+    record.surfaces
+      .filter(surface => surface.documentRole === 'generated_navigation')
+      .map(surface => surface.artifactRef),
+  );
+  const terminals = [
+    ...phase30.intentRoutes,
+    ...phase30.domainRoutes,
+    ...phase30.relationshipRoutes,
+    ...phase30.ruleRoutes,
+    ...phase30.responsibilityRoutes,
+    ...Object.values(phase30.routeFamilies).flat(),
+  ].map(route => route.terminal);
+  if (
+    terminals.some(
+      terminal =>
+        terminal?.status === 'canonical_owner' && generatedRefs.has(terminal.ownerContractRef),
+    )
+  )
+    findings.push(
+      issue(
+        'generated_authority_terminal',
+        'generated views cannot terminate as semantic authority',
+      ),
+    );
+  for (const finding of phase30.admissionFindings) {
+    if (
+      (finding.path.startsWith('artifacts/loop-architecture/evidence/') ||
+        finding.path.startsWith('artifacts/review/')) &&
+      finding.disposition !== 'not_default_not_current_not_new_output'
+    )
+      findings.push(issue('deprecated_root_admitted', finding.path, '$.phase30.admissionFindings'));
+  }
+  const requiredAdmissionFields = [
+    'path',
+    'purpose',
+    'semanticOwner',
+    'stateClass',
+    'lifecycle',
+    'authorityEffect',
+    'privacyRetention',
+    'canonicalRoot',
+    'indexDisposition',
+  ];
+  for (const [index, admission] of phase30.newFileAdmissions.entries()) {
+    if (requiredAdmissionFields.some(field => admission[field] == null || admission[field] === ''))
+      findings.push(
+        issue(
+          'new_file_admission_incomplete',
+          admission.path,
+          `$.phase30.newFileAdmissions.${index}`,
+        ),
+      );
+    if (!fs.existsSync(path.resolve(ROOT, admission.path)))
+      findings.push(
+        issue(
+          'new_file_admission_target_missing',
+          admission.path,
+          `$.phase30.newFileAdmissions.${index}`,
+        ),
+      );
+  }
+  for (const topic of phase30.reportTopics) {
+    if (!topic.problemRef || !topic.solutionRef)
+      findings.push(issue('report_topic_pair_missing', topic.topicId, '$.phase30.reportTopics'));
+    if (!topic.statusBoundary || topic.canonicalNarrativeRef !== topic.solutionRef)
+      findings.push(
+        issue('report_status_boundary_missing', topic.topicId, '$.phase30.reportTopics'),
+      );
+    if (!topic.stableProblemIds.length)
+      findings.push(issue('report_problem_id_missing', topic.topicId, '$.phase30.reportTopics'));
+  }
+  if (phase30.coverage.routes.ownerTerminalSuccess !== phase30.coverage.routes.total)
+    findings.push(
+      issue('route_closure_incomplete', 'every route must reach an owner or typed terminal'),
+    );
+  if (phase30.readerTasks.some(task => task.success !== true))
+    findings.push(
+      issue('reader_task_failed', 'representative reader task did not reach its expected terminal'),
+    );
+  if (Object.values(phase30.optimization.nonCompensatoryGuardrails).some(value => value !== 0))
+    findings.push(
+      issue('optimization_semantic_loss', 'size reduction cannot compensate for semantic loss'),
+    );
+  if (!phase30.optimization.fullIncrementalEquivalent)
+    findings.push(issue('incremental_full_mismatch', 'incremental and full route findings differ'));
+  const fullRouteIds = [
+    ...phase30.intentRoutes.map(route => `intent:${route.intentId}`),
+    ...phase30.domainRoutes.map(route => `domain:${route.domainId}`),
+    ...phase30.relationshipRoutes.map(route => `relationship:${route.relationshipRef}`),
+    ...phase30.ruleRoutes.map(route => `rule:${route.ruleId}`),
+    ...phase30.responsibilityRoutes.map(route => `responsibility:${route.responsibilityId}`),
+    ...Object.entries(phase30.routeFamilies).flatMap(([family, routes]) =>
+      routes.map(route => `${family}:${route.routeId}`),
+    ),
+  ].sort();
+  const indexedRouteIds = phase30.incrementalInvalidation.sourceRoutes
+    .flatMap(item => item.routeIds)
+    .sort();
+  if (
+    JSON.stringify(fullRouteIds) !== JSON.stringify(indexedRouteIds) ||
+    phase30.incrementalInvalidation.fullRouteCount !== fullRouteIds.length ||
+    phase30.incrementalInvalidation.indexedRouteCount !== indexedRouteIds.length ||
+    phase30.incrementalInvalidation.findingOrderDigest !== digestBytes(fullRouteIds.join('\n'))
+  )
+    findings.push(
+      issue(
+        'incremental_full_mismatch',
+        'source invalidation index differs from full route closure',
+      ),
+    );
+  const serialized = JSON.stringify(phase30);
+  for (const prohibited of ['/Users/', 'term_', 'dispatch-capability', 'BEGIN PRIVATE KEY']) {
+    if (serialized.includes(prohibited))
+      findings.push(issue('tracked_runtime_private_fact', prohibited, '$.phase30'));
+  }
   const expectedPatterns = new Set(
     JSON.parse(
       fs.readFileSync(path.resolve(ROOT, record.bindings.kernelRegistryRef), 'utf8'),
@@ -187,6 +420,26 @@ function catalogFindings(record) {
     if (observed !== expectedContent)
       findings.push(issue('generated_view_drift', `${ref} is stale or missing`, `$.views.${ref}`));
   }
+  const evidenceRef = path.resolve(
+    ROOT,
+    'artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-generation-evidence.json',
+  );
+  if (!fs.existsSync(evidenceRef)) {
+    findings.push(issue('generation_evidence_missing', path.relative(ROOT, evidenceRef)));
+  } else {
+    const evidence = JSON.parse(fs.readFileSync(evidenceRef, 'utf8'));
+    const expectedGenerated = Object.entries(views).map(([ref, content]) => ({
+      ref,
+      bytes: Buffer.byteLength(content),
+      digest: digestBytes(content),
+    }));
+    if (JSON.stringify(evidence.generated) !== JSON.stringify(expectedGenerated))
+      findings.push(issue('generation_evidence_drift', 'generated byte/digest evidence is stale'));
+    if (evidence.catalogDigest !== record.integrity.digest)
+      findings.push(
+        issue('generation_catalog_digest_drift', 'generation evidence catalog digest is stale'),
+      );
+  }
   if (record.integrity.digest !== computedDigest(record))
     findings.push(issue('integrity_digest_mismatch', 'catalog integrity digest is stale'));
   return findings.sort((a, b) => `${a.pointer}:${a.id}`.localeCompare(`${b.pointer}:${b.id}`));
@@ -215,4 +468,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { catalogFindings, guaranteedReferenceLinks };
+module.exports = { COVERAGE_REF, catalogFindings, guaranteedReferenceLinks };

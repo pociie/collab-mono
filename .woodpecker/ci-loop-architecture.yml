@@ -9,6 +9,8 @@ clone:
   git:
     image: woodpeckerci/plugin-git
     settings:
+      partial: false
+      depth: 0
       lfs: false
       merge-pull-request: true
       git-user-name: woodpecker-ci
@@ -19,8 +21,11 @@ labels:
 
 steps:
   - name: loop-architecture
-    image: python:3.12
+    image: node:22.22.0-bookworm
     commands:
+      - node --version
+      - python3 --version
+      - npm ci --ignore-scripts
       - python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
       - python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture
       - python3 artifacts/loop-architecture/scripts/check_loop_registry.py

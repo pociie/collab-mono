@@ -10,18 +10,35 @@ source phase projection, canonical phase state, assignments, output,
 validation, completion signals, and per-resource settlement without reading
 private runtime state.
 
-The accepted input kinds are `instruction-execution-admission/v1` and
-`instruction-execution-admission/v2`; the checker emits the matching report
-kind, `instruction-execution-admission-report/v1` or
-`instruction-execution-admission-report/v2`. Version 1 remains compatibility
-evidence. Version 2 composes an exact
-orchestration capability probe and a runtime-operation-convergence v2 report so
-transport acceptance, worker Task acknowledgement, `worker_done`, Dispatch
-closure, terminal disposition, and resource disposition cannot be collapsed.
-Both remain `report_only`, have
-`authorityEffect: none`, and set `acceptedAsEvidence: false`. Structural
-validity and operational verification are independent. A structurally valid
-packet may still be `require_context`, `not_admitted`, or `legacy_unverified`.
+The checker accepts additive input kinds
+`instruction-execution-admission/v1` and
+`instruction-execution-admission/v2` and emits the matching report revision.
+Those report kinds are `instruction-execution-admission-report/v1` and
+`instruction-execution-admission-report/v2` respectively.
+Both remain `report_only`, have `authorityEffect: none`, and set
+`acceptedAsEvidence: false`. Structural validity, supplied-evidence
+correlation, and operational completeness are independent. A structurally
+valid packet may still be `require_context`, `not_admitted`, or
+`legacy_unverified`.
+
+Revision 1 remains at its historical schema and semantic boundary and reports
+`provenanceStatus: unverified_legacy`. It is never reinterpreted as
+provenance-complete. Revision 2 composes the unchanged v1 execution facts with
+a required nullable typed provenance overlay. A null v2 overlay is readable
+missing context before execution, not implicit authority. A complete overlay
+reports `provenanceStatus: correlated_supplied_chain`. “Correlated” means only
+that caller-supplied refs, digests, roles, and projections agree. It does not
+authenticate an actor, verify a signature, read private runtime state, or
+grant authority.
+
+Phase 40 adds an optional, backward-compatible `contextAdoption` consumer
+binding to both packet versions. When present, it digest-binds the selected
+projection, full and delta contexts, profile, and five distinct receipt
+identities; preserves the exact framework-to-runtime instruction-layer order;
+defaults tool output to untrusted data; forbids later-layer authority widening
+and caching of current authority, capability, worktree, admission, or lifecycle
+truth; and explicitly declines runtime-adoption effect. Its absence preserves
+all existing v1 and v2 packet behavior.
 
 ## Layout
 
@@ -29,6 +46,7 @@ packet may still be `require_context`, `not_admitted`, or `legacy_unverified`.
 instruction-execution-admission-contract/
   README.md
   schemas/instruction-execution-admission.schema.json
+  schemas/instruction-execution-admission-v2.schema.json
   fixtures/six-mode-admission-matrix.json
   examples/missing-worker-done.incident.json
   scripts/check_instruction_execution_admission.cjs
@@ -57,10 +75,92 @@ The decisions are:
 None of these decisions authorizes execution. Runtime or provider enforcement
 requires a separately owned promotion, adapter, and effect decision.
 
-A plan `phase_transition` and an AI execution-mode transition are different
-state changes. When both occur, bind the phase chain here and a separate
-[`ai-execution-mode-transition/v1`](../ai-execution-mode-transition-contract/README.md)
-packet. Neither report supplies the other's authority or observation.
+## Revision 2 Provenance Chain
+
+V2 requires `currentEnvelopeRef` plus one bounded, connected `envelopes[]`
+causal chain. Exactly one envelope is `current`, exactly one envelope is the
+causal root, and every supplied predecessor is a typed earlier record rather
+than an opaque causation string. Each envelope binds actor and actor evidence;
+purpose and channel; instruction identity/revision/digest; Run, objective,
+session, and recovery epoch; lifecycle disposition; causal/correlation refs;
+and requested, granted, and explicitly denied authority.
+
+The closed actor set is human requester, coordinator, worker, validator,
+runtime adapter, provider adapter, and unverified sender. A human authority
+issuer arrives through direct user input or a decision gate. A coordinator can
+supply coordination only and a validator validation only. Worker, runtime,
+provider, replay, and unverified actors cannot issue owner effect authority.
+Actor type constrains what is forbidden; it never proves a grant.
+
+Every provenance role resolves both in the v2 binding table and to fresh exact
+`packet.evidence`. Authority, HITL, owner acknowledgement, and recovery
+decisions use owner-source evidence. Lifecycle, claim, target, and handoff
+observations use only their allowed runtime/provider/validator origins.
+Self-report and validator evidence cannot satisfy an owner authority role.
+Effect authority also equals the v1 `effectAuthorityRef`; actor, lifecycle,
+intake, capability, handoff, and effect refs remain distinct.
+Each binding projects its exact subject, optional actor kind, and causal scope.
+An actor identity therefore cannot be relabelled onto unrelated evidence, and
+authority, lifecycle, HITL, handoff, acknowledgement, and recovery evidence
+cannot be moved to an unrelated subject or scope while retaining its digest.
+
+The authority-scope digest is recomputed from a closed projection of the
+current Run; objective/session refs and revisions; recovery epoch; instruction
+digest; target identity/digest; and applicable plan/phase refs and revisions.
+Grants, rejection gates, and HITL bind that exact scope. This prevents an
+unrelated opaque digest from being relabelled as the current operation while
+preserving the report-only trust boundary.
+
+## Lifecycle And Change Semantics
+
+- Rejection gates bind a fresh ledger, total and same-fingerprint counts,
+  fingerprint, threshold basis, and scope. Three total or two
+  same-fingerprint rejections require a named fresh HITL record.
+- HITL names the exact typed human decision envelope and binds its evidence,
+  instruction digest, scope, objective revision, fingerprint, and count.
+- Pause and resume bind from/to session, objective, and recovery projections.
+  Ordinary pause/resume preserves the objective revision; resume advances the
+  recovery epoch and keeps execute-now intake distinct from effect authority.
+- Handoff composes checkpoint, seal, offer, delivery, acceptance, source
+  release, ownership transfer, target claim, and revalidation under one
+  capsule. Its aggregate digest is recomputed from the handoff and capsule
+  identity plus distinct source and target sessions, and every receipt binds
+  that aggregate. Delivery or acceptance alone is never transfer.
+- Material objective change is a non-effect human decision in the causal past,
+  followed by a distinct successor execution/resume envelope. It binds impact
+  review, checkpoint, exact affected-owner acknowledgements, invalidated
+  evidence, and fresh HITL.
+- Rollback binds one recovery scope, safety checkpoint, separate owner
+  decision and its exact causal envelope, target, owned-path digest, from/to
+  epoch, and one closed recovery mode. The scope digest is recomputed from
+  those projections; `rollback_request` additionally requires the exact
+  current target, owned paths, and `recover` session action. History rewrite
+  remains false.
+- Rejected, replay-only, superseded, stale-Run, replay-channel, and unverified
+  terminal records may remain history but cannot supply current source,
+  correction, workspace, session, HITL, external-effect, integration, or
+  acceptance authority.
+
+`consumed` is the only non-current disposition that may represent a still
+applicable typed human decision in the current causal scope. `superseded`,
+`rejected`, and `replay_only` are historical only and cannot issue current
+authority or satisfy HITL.
+
+Missing required context during `pre_execution` yields `require_context`.
+Supplied but stale, wrong-origin, wrong-digest, wrong-scope, contradictory,
+reused, or causally inconsistent evidence yields `not_admitted`. Later stages
+deny both incomplete and contradictory execution evidence.
+
+## Revision 2 Mode Authority Matrix
+
+Communication and investigation forbid latent privileged grants.
+Investigation remains read/observe only. Session observe carries no provenance
+effect grant; effectful session actions carry only session-control authority.
+Normal single-task, loop, and orchestration execution carries bounded
+workspace-write authority. Correction additionally requires separate human
+owner correction authority. Delivery additionally requires exact
+external-effect authority and fresh HITL. None of these report findings is an
+effect receipt.
 
 ## Common Invariants
 
@@ -79,7 +179,7 @@ Every v1 packet:
 6. keeps roadmap `planRevision`, selected `phaseRevision`, supplied source
    plan, canonical state, snapshot, predecessor disposition, and transition
    chain distinct and digest-bound;
-7. keeps assignment input transport, worker-side Task acknowledgement, output delivery, validation,
+7. keeps assignment input acknowledgement, output delivery, validation,
    completion signal, Dispatch completion, release, and resource settlement
    separate;
 8. resolves every owner, typed capability, plan, checkpoint, transition,
@@ -95,28 +195,18 @@ Every v1 packet:
 
 ## Six-Mode Semantics
 
-| Mode              | Required operational evidence                                                                                                                                                                                                                                                                                  |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `communication`   | no target, assignment, execution effect, or durable output claim                                                                                                                                                                                                                                               |
-| `investigation`   | exact read-only source target and explicit absence of writer/effect authority                                                                                                                                                                                                                                  |
-| `single_task`     | exact requested/observed Task Root/worktree/HEAD/tree, one acknowledged assignment, bounded writer/effect authority and write paths, output/validation, and applicable settlement                                                                                                                              |
-| `loop`            | all single-task rules plus separately bound roadmap plan, source-phase and canonical-phase projections, a checkpoint, stage-appropriate contiguous transition evidence, revision bound, and stop bound                                                                                                         |
-| `orchestration`   | all loop rules plus at least two acknowledged assignments, dependency shape, aggregation owner, exact Dispatch completion signal, release, and per-resource settlement; v2 also requires an exact capability probe and post-execution runtime convergence; retained resources name owner/reason/wake condition |
-| `session_control` | exact session/action/current and expected revision plus owner authority; workspace or external authority is never inherited                                                                                                                                                                                    |
+| Mode              | Required operational evidence                                                                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `communication`   | no target, assignment, execution effect, or durable output claim                                                                                                                                                            |
+| `investigation`   | exact read-only source target and explicit absence of writer/effect authority                                                                                                                                               |
+| `single_task`     | exact requested/observed Task Root/worktree/HEAD/tree, one acknowledged assignment, bounded writer/effect authority and write paths, output/validation, and applicable settlement                                           |
+| `loop`            | all single-task rules plus separately bound roadmap plan, source-phase and canonical-phase projections, a checkpoint, stage-appropriate contiguous transition evidence, revision bound, and stop bound                      |
+| `orchestration`   | all loop rules plus at least two acknowledged assignments, dependency shape, aggregation owner, exact Dispatch completion signal, release, and per-resource settlement; retained resources name owner/reason/wake condition |
+| `session_control` | exact session/action/current and expected revision plus owner authority; workspace or external authority is never inherited                                                                                                 |
 
-Legacy inputs that do not opt into v1 or v2 are classified
-`legacy_unverified`. They remain usable under their existing report-only
-contracts but cannot be represented as v1- or v2-admitted.
-
-For v2, `inputTransportReceiptRef` proves only transport. Every assignment also
-binds `workerTaskAcknowledgementRef` and the exact acknowledged instruction
-digest. Orchestration capability probes separately classify placement, Task
-acknowledgement, output delivery, `worker_done`, Dispatch closure, and resource
-disposition as `verified`, `failed`, `unknown`, or `not_applicable`. Every stage
-must be `verified`; an explicit failure is `not_admitted`, while missing or
-unknown pre-execution evidence requires context. Post-execution orchestration
-also binds a fresh `runtime-operation-convergence-report/v2` whose decision is
-`converged`.
+Legacy inputs that do not opt into v1 are classified `legacy_unverified`. They
+remain usable under their existing report-only contracts but cannot be
+represented as v1-admitted.
 
 A `phase_transition` packet, or any packet whose supplied source-phase and
 canonical-phase ID/state/revision/digest differ, requires a non-empty
@@ -149,10 +239,7 @@ and denied at every stage.
 
 Post-execution orchestration requires exact bidirectional Task/Dispatch
 inventory coverage, assignment receipts, completion receipts, release
-evidence, and independent resource-settlement receipts. Version 2 additionally
-requires runtime lifecycle convergence; a stopped Dispatch, absent terminal,
-or rejected release can never be normalized into successful release by this
-checker.
+evidence, and independent resource-settlement receipts.
 
 A pre-execution orchestration packet always carries exact current-execution
 `pending` Task and Dispatch inventory for every assignment; `unknown` is a
@@ -197,6 +284,32 @@ raw prompts, transcript content, credentials, access tokens, private
 reasoning, terminal handles, absolute filesystem paths, or replayable
 approvals. Exact runtime selectors may exist only in a separately approved
 runtime-local envelope.
+
+V2 makes the portable payload policy explicit:
+
+- `synthetic` and `sanitized_metadata` are content-free;
+- `managed_content_ref` carries either one classified ref/digest with explicit
+  owner authorization, or status-only `access_denied`/`unavailable` with no
+  invented content ref;
+- `payloadPolicy` is `content_free_refs_only` and `inlineContent` is false;
+- bounded lengths and cardinalities prevent unclassified high-cardinality
+  content from becoming a portable side channel. A v2 packet is bounded at
+  262,144 serialized UTF-8 bytes, 256 evidence items, and 512 packet-ID bytes;
+  v1 retains its unchanged legacy boundary.
+
+The shared scanner rejects embedded POSIX, Windows, UNC, `file:` and opaque
+absolute locators; URI userinfo; local-path query smuggling; runtime-shaped
+Run/Task/Dispatch/session/terminal/runtime IDs; and high-confidence
+token/secret material. Credential-free remote URI paths such as
+`https://host/tmp/artifact`, repository-relative `docs/...` paths, and
+synthetic colon refs remain allowed, including a repository fragment such as
+`https://host/#/docs/reference`. URI queries and local-looking fragments remain
+visible to the scanner, and percent-encoded single-field values are decoded
+before applying the named path and high-confidence provider-token patterns.
+The scanner proves only these named families. It cannot universally infer a
+secret split across otherwise valid fields or detect every possible encoding.
+V2's closed content-free schema and byte/cardinality limits are therefore the
+primary portable boundary, not a claim of universal secret detection.
 
 The checker is evidence, not authority. `structurallyValid: true`,
 `operationallyVerified: true`, or `report_only_candidate` does not admit an

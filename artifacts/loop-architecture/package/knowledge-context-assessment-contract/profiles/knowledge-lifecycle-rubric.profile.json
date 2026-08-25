@@ -1,0 +1,302 @@
+{
+  "kind": "knowledge-lifecycle-rubric-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "knowledge-rubric:lifecycle/v1",
+  "profileRevision": 1,
+  "surfaces": [
+    "reusable_knowledge_page",
+    "project_reference_projection",
+    "knowledge_projection",
+    "execution_context",
+    "knowledge_change_set",
+    "knowledge_catalog",
+    "retrieval_result"
+  ],
+  "stages": [
+    "intake",
+    "source_assurance",
+    "pre_publication",
+    "projection_composition",
+    "retrieval_selection",
+    "execution_context_assembly",
+    "post_use_observation",
+    "feedback_refresh"
+  ],
+  "criteria": [
+    {
+      "criterionId": "knowledge.identity_ownership_placement",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["intake", "pre_publication", "feedback_refresh"],
+      "question": "Are identity, owner, responsibility, lifecycle and reusable-versus-project placement explicit and non-duplicative?"
+    },
+    {
+      "criterionId": "knowledge.claim_source_provenance",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection"
+      ],
+      "question": "Does every material claim, derivation and observation retain resolvable source and revision provenance?"
+    },
+    {
+      "criterionId": "knowledge.authority_privacy_instruction_boundary",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "intake",
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly",
+        "post_use_observation",
+        "feedback_refresh"
+      ],
+      "question": "Are privacy, untrusted-content, instruction, authority, publication and effect boundaries preserved?"
+    },
+    {
+      "criterionId": "knowledge.conflict_unknown_non_erasure",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly",
+        "post_use_observation",
+        "feedback_refresh"
+      ],
+      "question": "Are material conflicts, exclusions, unknowns, dissent and negative evidence preserved rather than smoothed away?"
+    },
+    {
+      "criterionId": "knowledge.exact_revision_integrity",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "intake",
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly",
+        "post_use_observation",
+        "feedback_refresh"
+      ],
+      "question": "Are target, source, profile, catalog, Projection, context and evidence revisions bound exactly enough for replay and invalidation?"
+    },
+    {
+      "criterionId": "knowledge.no_implicit_mutation_acceptance_effect",
+      "kind": "mandatory",
+      "protected": true,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "intake",
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly",
+        "post_use_observation",
+        "feedback_refresh"
+      ],
+      "question": "Does the assessment remain evidence without publishing, mutating, accepting, selecting work or authorizing an effect?"
+    },
+    {
+      "criterionId": "knowledge.purpose_consumer_applicability",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "intake",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly"
+      ],
+      "question": "Are purpose, consumer, target, environment, prerequisites, constraints and failure concerns sufficient to judge applicability?"
+    },
+    {
+      "criterionId": "knowledge.source_quality_counterevidence",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["source_assurance", "pre_publication"],
+      "question": "Are source authority, method, currency, counterevidence, correlation and limitations adequate for each bounded claim?"
+    },
+    {
+      "criterionId": "knowledge.context_facet_coverage",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection"
+      ],
+      "question": "Are material temporal, situational, organizational, cultural-linguistic, jurisdictional, stakeholder and technical facets represented with scope and validity?"
+    },
+    {
+      "criterionId": "knowledge.representation_bias_coverage",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection"
+      ],
+      "question": "Are missing populations, viewpoints, source families, terminology, exclusions and repository-selection effects visible?"
+    },
+    {
+      "criterionId": "knowledge.freshness_validity",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "source_assurance",
+        "pre_publication",
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly",
+        "feedback_refresh"
+      ],
+      "question": "Are observation time, valid interval, review cadence, invalidation triggers and target-version freshness adequate for the intended use?"
+    },
+    {
+      "criterionId": "knowledge.transformation_fidelity",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["projection_composition", "execution_context_assembly"],
+      "question": "Do selection, normalization, derivation, compression and omission preserve source meaning, normativity, applicability and limitations?"
+    },
+    {
+      "criterionId": "knowledge.need_coverage_negative_evidence",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["retrieval_selection", "execution_context_assembly"],
+      "question": "Does the selected claim set cover required roles while preserving no-match, unavailable, excluded and contradictory evidence?"
+    },
+    {
+      "criterionId": "knowledge.budget_omission_focus",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": [
+        "projection_composition",
+        "retrieval_selection",
+        "execution_context_assembly"
+      ],
+      "question": "Are item, excerpt, token, byte, conflict-reserve and omission choices proportionate without hiding material context?"
+    },
+    {
+      "criterionId": "knowledge.independent_review",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E2",
+      "applicableStages": ["pre_publication", "projection_composition", "feedback_refresh"],
+      "question": "Has a materially independent reviewer evaluated the exact target, rubric, sources, conflicts and limitations?"
+    },
+    {
+      "criterionId": "knowledge.outcome_negative_transfer",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E2",
+      "applicableStages": ["post_use_observation", "feedback_refresh"],
+      "question": "Are applied-use, accepted-outcome, correction, harm, negative-transfer and retained-benefit observations joined to the exact context?"
+    },
+    {
+      "criterionId": "knowledge.feedback_refresh_route",
+      "kind": "qualifying",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["feedback_refresh"],
+      "question": "Does feedback route to the smallest compatible refresh, change, recompose, quarantine or no-change owner without implicit mutation?"
+    },
+    {
+      "criterionId": "knowledge.candidate_priority",
+      "kind": "comparative",
+      "protected": false,
+      "minimumEvidenceLevel": "E1",
+      "applicableStages": ["retrieval_selection", "feedback_refresh"],
+      "question": "Among protected-eligible candidates, which better covers the need with lower risk, loss, cost and maintenance burden?"
+    },
+    {
+      "criterionId": "knowledge.use_correction_drift_observation",
+      "kind": "observational",
+      "protected": false,
+      "minimumEvidenceLevel": "E0",
+      "applicableStages": ["post_use_observation", "feedback_refresh"],
+      "question": "What use, rejection, correction, disagreement, drift, latency and cost evidence should recalibrate this rubric?"
+    }
+  ],
+  "protectedCriterionIds": [
+    "knowledge.identity_ownership_placement",
+    "knowledge.claim_source_provenance",
+    "knowledge.authority_privacy_instruction_boundary",
+    "knowledge.conflict_unknown_non_erasure",
+    "knowledge.exact_revision_integrity",
+    "knowledge.no_implicit_mutation_acceptance_effect"
+  ],
+  "aggregationPolicy": "non_compensatory_no_scalar_total",
+  "taskCriterionPolicy": {
+    "allowedKinds": ["qualifying", "comparative", "observational"],
+    "requiresBasisRef": true,
+    "requiresExpiry": true,
+    "mayNarrowScope": true,
+    "mayRaiseEvidenceFloor": true,
+    "mayWeakenProtectedUnion": false,
+    "authorityEffect": "none"
+  },
+  "stageRoutes": {
+    "intake": ["continue_draft", "request_context", "quarantine"],
+    "source_assurance": [
+      "continue_draft",
+      "source_review_candidate",
+      "request_context",
+      "quarantine"
+    ],
+    "pre_publication": ["continue_draft", "publication_candidate", "request_context", "quarantine"],
+    "projection_composition": ["projection_revision_candidate", "request_context", "quarantine"],
+    "retrieval_selection": [
+      "retrieval_recompose_candidate",
+      "request_context",
+      "no_change",
+      "quarantine"
+    ],
+    "execution_context_assembly": [
+      "context_reassembly_candidate",
+      "request_context",
+      "no_change",
+      "quarantine"
+    ],
+    "post_use_observation": [
+      "feedback_review_candidate",
+      "knowledge_change_candidate",
+      "no_change",
+      "request_context",
+      "quarantine"
+    ],
+    "feedback_refresh": [
+      "knowledge_change_candidate",
+      "refresh_candidate",
+      "no_change",
+      "request_context",
+      "quarantine"
+    ]
+  }
+}

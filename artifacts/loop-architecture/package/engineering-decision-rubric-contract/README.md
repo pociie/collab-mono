@@ -196,9 +196,18 @@ widen authority. A candidate remains report-only until representative
 evaluation, false-positive/negative review, independent validation, rollback,
 owner acceptance, and a separate lifecycle transition are complete.
 
+Applicability, universal-to-task profile composition, bounded personalization,
+assessment timing, accepted-outcome observation, meta-rubric review,
+recalibration, deprecation, and retirement are owned by the separate
+[Engineering Rubric Operation Contract](../engineering-rubric-operation-contract/README.md).
+That contract references this definition/profile/assessment family and does
+not change its disposition or authority.
+
 ## Related Governance
 
 - [Engineering Decision Rubrics And Reuse Evaluation](../../../knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md)
+- [Engineering Rubric Operation Governance](../../core/engineering-rubric-operation-governance.md)
+- [Engineering Rubric Operation Contract](../engineering-rubric-operation-contract/README.md)
 - [Engineering Operating Model](../../../../docs/architecture/engineering-operating-model.md)
 - [Engineering Decision Rubric Governance Plan](../../../../docs/plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md)
 - [Prompt Engineering Contract](../prompt-engineering-contract/README.md)

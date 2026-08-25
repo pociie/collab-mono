@@ -14,15 +14,57 @@ function load(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-test('package fitness accepts all bound contract layers', () => {
+test('package fitness retains the two inherited findings and composes both semantic IR states', () => {
   const report = fitnessReport();
   assert.equal(report.status, 'report_only');
   assert.equal(report.authorityEffect, 'none');
-  assert.equal(report.acceptedAsEvidence, true);
+  assert.equal(report.acceptedAsEvidence, false);
   assert.deepEqual(
     report.checks.map(check => check.checkId),
-    ['catalog', 'registry_coverage', 'research_packet', 'workflow_projection', 'evaluation_corpus'],
+    [
+      'catalog',
+      'registry_coverage',
+      'research_packet',
+      'workflow_projection',
+      'evaluation_corpus',
+      'semantic_ir_pending_baseline',
+      'semantic_ir_candidate',
+    ],
   );
+  assert.deepEqual(
+    report.checks.flatMap(check => check.findings.map(finding => finding.id)),
+    ['source_digest_mismatch', 'bound_packet_invalid'],
+  );
+  for (const checkId of ['semantic_ir_pending_baseline', 'semantic_ir_candidate']) {
+    const semantic = report.checks.find(check => check.checkId === checkId);
+    assert.equal(semantic.acceptedAsEvidence, true);
+    assert.equal(semantic.structuralValidity, true);
+    assert.equal(semantic.referentialValidity, true);
+    assert.equal(semantic.freshness, true);
+    assert.equal(semantic.qualificationReady, false);
+    assert.equal(semantic.semanticAcceptance, 'required_external');
+  }
+  const candidate = report.checks.find(check => check.checkId === 'semantic_ir_candidate');
+  assert.equal(candidate.externalEvidenceReadback, 'not_requested');
+  assert.equal(
+    candidate.populationDigests.materialRulePopulation,
+    'sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab',
+  );
+  assert.equal(candidate.indexProjection.impactAlgorithm, 'typed-directed-seed-bounded/v1');
+  assert.equal(candidate.optimizationMeasurements.candidate.duplication.storedOwnerPendingItems, 0);
+  assert.equal(
+    candidate.optimizationMeasurements.candidate.duplication.storedSuccessorDefermentRefs,
+    0,
+  );
+  assert.equal(
+    candidate.optimizationMeasurements.fanOut.selectivity.siblingRuleFanOutViolations,
+    0,
+  );
+  assert.equal(
+    candidate.optimizationMeasurements.fanOut.selectivity.deferredEdgeDomainBridgeViolations,
+    0,
+  );
+  assert.equal(candidate.optimizationMeasurements.fanOut.selectivity.catalogEdgeCandidateCount, 13);
 });
 
 test('one failed layer fails package fitness without granting authority', () => {

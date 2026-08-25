@@ -21,6 +21,21 @@ receipt. Select the concrete protocol through a validated
 7. Publish a receipt binding operation and read-back digests, limitations,
    residual effects, and recovery/decision owner.
 8. Re-read every canonical surface changed by a separately authorized effect.
+9. For a material non-communication operation, emit one
+   `loop-step-receipt/v1` bound to the current context/tool/memory digest. Record
+   precheck, operation, and post-read refs; settled or unknown effect state;
+   before/after context digests and transformations; canonical event cursor;
+   memory candidates; validation; limitations; checkpoint decision; and the
+   next loop decision.
+10. Append accepted episodic facts through the canonical session ledger before
+    advancing its cursor. Reassemble or invalidate execution context from
+    sourced observations. Do not publish semantic or procedural memory without
+    destination-owner validation and admission.
+11. When user-support items were consumed, record their refs and recipient,
+    explicit corrections, support-item invalidations, disclosure omissions,
+    false-proceed or false-ask candidates, and exact accepted-outcome join when
+    available. Do not turn silence, tool use, speed, completion, or one outcome
+    into a durable persona trait.
 
 ## Guardrails
 
@@ -30,8 +45,17 @@ receipt. Select the concrete protocol through a validated
 - Handler failure or timeout follows the binding failure policy and is not an
   empty successful observation.
 - Report-only results cannot manufacture retries or apply their own advice.
+- An unknown material effect remains unsettled, fences successors, and cannot
+  be hidden by a successful model response or memory write.
+- A successful output cannot promote its persona, support projection, rubric,
+  metric threshold, or personalization policy.
 
 ## Report
 
 Record the hook set/binding revision, boundary, operation/read-back digests,
 protocol, result, drift, unsettled resources/effects, and recovery or HITL ref.
+When applicable, include the digest-bound loop-step receipt described by the
+[AI Execution Envelope Contract](../package/ai-execution-envelope-contract.md#context-tool-and-memory-join).
+Include user-support observations only as opaque refs, metric records, and
+limitations; exclude identities, prompts, transcripts, private reasoning, and
+content-bearing preference text.

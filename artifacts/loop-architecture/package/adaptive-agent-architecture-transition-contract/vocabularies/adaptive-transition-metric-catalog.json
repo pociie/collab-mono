@@ -1,0 +1,25 @@
+{
+  "kind": "adaptive-transition-metric-catalog/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "unknownIsZero": false,
+  "universalThresholds": false,
+  "metrics": [
+    { "metricId": "flow.arrival_rate", "unit": "task_per_second", "direction": "contextual" },
+    { "metricId": "flow.completion_rate", "unit": "task_per_second", "direction": "higher" },
+    { "metricId": "flow.queue_depth", "unit": "count", "direction": "lower" },
+    { "metricId": "flow.queue_growth_rate", "unit": "task_per_second", "direction": "lower" },
+    { "metricId": "flow.oldest_pending_age_seconds", "unit": "second", "direction": "lower" },
+    { "metricId": "coordination.coordinator_utilization_ratio", "unit": "ratio", "direction": "lower" },
+    { "metricId": "coordination.root_fan_in_packet_count", "unit": "count", "direction": "lower" },
+    { "metricId": "coordination.subtree_compression_ratio", "unit": "ratio", "direction": "contextual" },
+    { "metricId": "coordination.reallocation_churn_ratio", "unit": "ratio", "direction": "lower" },
+    { "metricId": "coordination.consensus_round_count", "unit": "count", "direction": "lower" },
+    { "metricId": "quality.required_evidence_retention_ratio", "unit": "ratio", "direction": "higher" },
+    { "metricId": "quality.dissent_retention_ratio", "unit": "ratio", "direction": "higher" },
+    { "metricId": "quality.duplicate_execution_count", "unit": "count", "direction": "lower" },
+    { "metricId": "recovery.architecture_transition_seconds", "unit": "second", "direction": "lower" },
+    { "metricId": "recovery.architecture_rollback_seconds", "unit": "second", "direction": "lower" },
+    { "metricId": "recovery.unsettled_task_count", "unit": "count", "direction": "lower" }
+  ]
+}

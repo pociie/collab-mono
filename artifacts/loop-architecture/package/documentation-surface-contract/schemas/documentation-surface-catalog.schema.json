@@ -14,6 +14,7 @@
     "responsibilityBindings",
     "intentRoutes",
     "patternRepresentation",
+    "phase30",
     "validation",
     "integrity"
   ],
@@ -83,6 +84,45 @@
         }
       }
     },
+    "phase30": {
+      "type": "object",
+      "required": [
+        "phaseId",
+        "phaseRevision",
+        "lifecycle",
+        "authorityEffect",
+        "sourceBindings",
+        "defaultRouter",
+        "surfaceFacets",
+        "intentRoutes",
+        "domainRoutes",
+        "relationshipRoutes",
+        "ruleRoutes",
+        "responsibilityRoutes",
+        "routeFamilies",
+        "reportTopics",
+        "admissionFindings",
+        "consumerMigration",
+        "newFileAdmissions",
+        "knownLimitations",
+        "incrementalInvalidation",
+        "coverage",
+        "readerTasks",
+        "optimization"
+      ],
+      "properties": {
+        "phaseId": { "const": "phase-30-progressive-disclosure-and-documentation-surfaces" },
+        "phaseRevision": { "const": 2 },
+        "lifecycle": { "const": "report_only_candidate" },
+        "authorityEffect": { "const": "none" },
+        "sourceBindings": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/sourceBinding" }
+        }
+      }
+    },
     "validation": {
       "type": "object",
       "additionalProperties": false,
@@ -104,7 +144,7 @@
     "code": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
     "artifactRef": {
       "type": "string",
-      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
+      "pattern": "^(?:artifacts|docs/report)/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
     },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "codes": {
@@ -117,6 +157,35 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/artifactRef" }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "ref",
+        "digest",
+        "digestKind",
+        "projectionFields",
+        "lifecycle",
+        "authorityEffect"
+      ],
+      "properties": {
+        "sourceId": { "enum": ["domain", "rule", "lifecycle", "routing", "reportIndex"] },
+        "ref": { "$ref": "#/$defs/nonEmpty" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "digestKind": {
+          "enum": ["canonical_route_input_projection_sha256", "raw_sha256"]
+        },
+        "projectionFields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "lifecycle": { "const": "accepted_input_or_current_owner_projection" },
+        "authorityEffect": { "const": "none" }
+      }
     },
     "surface": {
       "type": "object",
@@ -131,7 +200,14 @@
         "disclosureTier",
         "audienceIds",
         "primaryDomainId",
-        "defaultContext"
+        "defaultContext",
+        "secondaryDomainIds",
+        "ownedRuleIds",
+        "providedContractRefs",
+        "consumedContractRefs",
+        "crossDomainEdgeRefs",
+        "limitationRefs",
+        "ownerTerminalStatus"
       ],
       "properties": {
         "artifactRef": { "$ref": "#/$defs/artifactRef" },
@@ -179,7 +255,38 @@
         },
         "audienceIds": { "$ref": "#/$defs/codes" },
         "primaryDomainId": { "$ref": "#/$defs/code" },
-        "defaultContext": { "type": "boolean" }
+        "defaultContext": { "type": "boolean" },
+        "secondaryDomainIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/code" }
+        },
+        "ownedRuleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "providedContractRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "consumedContractRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "crossDomainEdgeRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "limitationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "ownerTerminalStatus": { "enum": ["canonical_owner", "owner_pending", "unavailable"] }
       }
     },
     "responsibilityBinding": {

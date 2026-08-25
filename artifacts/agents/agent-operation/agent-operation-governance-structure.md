@@ -9,10 +9,12 @@ artifacts/agents/agent-operation/
 ```
 
 The package owns loop-aware agent roles and skills for context curation,
-Knowledge Projection binding, dynamic-agent composition and validation, safe
-shared-document publication, plan slicing, skill routing, issue execution
-orchestration, incremental execution, and report-only loop-model inspection
-across loop packages. Its current
+architecture-domain qualification, Knowledge Projection binding, dynamic-agent
+composition and validation, safe shared-document publication, plan slicing,
+skill routing, issue execution orchestration, incremental execution, and
+report-only loop-model inspection across loop packages. It also owns
+reusable-artifact discovery, metadata-only workspace-memory evidence selection,
+and non-compensatory reusable-capability assessment roles. Its current
 rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -22,6 +24,7 @@ rules are expressed only through local package files under
 artifacts/agents/agent-operation/
   agent-operation-governance-structure.md
   agents/
+    architecture-domain-qualification-curator.yaml
     context-curator.yaml
     external-tool-surface-curator.yaml
     knowledge-projection-curator.yaml
@@ -33,7 +36,10 @@ artifacts/agents/agent-operation/
     execution-bottleneck-inspector.yaml
     loop-operation-model-inspector.yaml
     plan-slicer.yaml
+    reusable-artifact-discovery-curator.yaml
+    reusable-capability-assessor.yaml
     skill-router.yaml
+    workspace-memory-evidence-curator.yaml
     work-orchestration-coordinator.yaml
     worktree-loop-delivery-owner.yaml
   skill/
@@ -42,6 +48,7 @@ artifacts/agents/agent-operation/
     planning-and-task-breakdown/
     incremental-implementation/
     loop-operation-modeling-cli/
+    reusable-artifact-lifecycle-management/
     task-assignment/
 ```
 
@@ -153,6 +160,11 @@ When this package is used:
     reusable profiles, current owner guides, installed observations and
     adapter refs; it does not execute an effect or infer authority from tool
     availability.
+19. Bind `architecture-domain-qualification-curator` only to one exact,
+    selected report-only qualification slice with frozen domain, rule, and edge
+    populations. It may propose evidence-supported semantic bindings and
+    per-target deferments, but it cannot approve, publish, integrate, activate
+    runtime behavior, accept the candidate, or select a successor.
 
 ## Guardrails
 
@@ -174,6 +186,10 @@ When this package is used:
   new authority mode, or promote an ephemeral blueprint automatically.
 - Do not copy provider manuals, exact mutable locators or raw CLI/API/MCP
   output into common contracts, role profiles or portable readiness reports.
+- Do not let an architecture-domain qualification profile infer a domain or
+  owner from representation, directory, provider, tool, runtime, or generated
+  projection identity, or collapse a population deferment into per-target
+  qualification.
 
 ## Guaranteed Local References
 
@@ -232,6 +248,13 @@ current loop behavior is represented by:
 - `skill/context-engineering/` and `agents/context-curator.yaml`;
 - `skill/planning-and-task-breakdown/` and `agents/plan-slicer.yaml`;
 - `skill/incremental-implementation/` and `agents/plan-slicer.yaml`.
+- reusable-artifact lifecycle operation is represented by
+  `skill/reusable-artifact-lifecycle-management/`,
+  `agents/reusable-artifact-discovery-curator.yaml`,
+  `agents/workspace-memory-evidence-curator.yaml`, and
+  `agents/reusable-capability-assessor.yaml`; existing context, knowledge,
+  Skill-routing, external-tool, dynamic-composition, and validation profiles
+  remain referenced rather than copied.
 - shared-document publication is represented by
   `agents/document-integration-owner.yaml` and the common publication
   governance; it introduces no private copy of the common skill.

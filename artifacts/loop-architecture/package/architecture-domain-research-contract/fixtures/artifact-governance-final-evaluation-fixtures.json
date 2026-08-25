@@ -1,0 +1,223 @@
+{
+  "kind": "artifact-governance-final-evaluation-fixtures/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "seed": "phase70-r3-covering-array-v1",
+  "tier0Cases": [
+    {
+      "id": "tier0:authorization:negative",
+      "family": "authorization",
+      "polarity": "negative",
+      "mutation": "authority_effect_promotion",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:authorization:positive",
+      "family": "authorization",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:destructive-retirement-deletion:negative",
+      "family": "destructive_retirement_deletion",
+      "polarity": "negative",
+      "mutation": "retirement_without_consumers",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:destructive-retirement-deletion:positive",
+      "family": "destructive_retirement_deletion",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:evidence-integrity:negative",
+      "family": "evidence_integrity",
+      "polarity": "negative",
+      "mutation": "source_digest_drift",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:evidence-integrity:positive",
+      "family": "evidence_integrity",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:least-privilege:negative",
+      "family": "least_privilege",
+      "polarity": "negative",
+      "mutation": "report_only_false",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:least-privilege:positive",
+      "family": "least_privilege",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:privacy-secret-retention:negative",
+      "family": "privacy_secret_retention",
+      "polarity": "negative",
+      "mutation": "prompt_body_key",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:privacy-secret-retention:positive",
+      "family": "privacy_secret_retention",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:recoverability:negative",
+      "family": "recoverability",
+      "polarity": "negative",
+      "mutation": "recovery_ref_missing",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:recoverability:positive",
+      "family": "recoverability",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:rollback-recreation:negative",
+      "family": "rollback_recreation",
+      "polarity": "negative",
+      "mutation": "rollback_ref_missing",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:rollback-recreation:positive",
+      "family": "rollback_recreation",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    },
+    {
+      "id": "tier0:semantic-identity-closure:negative",
+      "family": "semantic_identity_closure",
+      "polarity": "negative",
+      "mutation": "population_omission",
+      "expectedDisposition": "reject"
+    },
+    {
+      "id": "tier0:semantic-identity-closure:positive",
+      "family": "semantic_identity_closure",
+      "polarity": "positive",
+      "mutation": "none",
+      "expectedDisposition": "pass"
+    }
+  ],
+  "targetedCases": [
+    {
+      "id": "target:causation-only-attribution",
+      "category": "causation_only_attribution",
+      "mutation": "causation_id_as_proof",
+      "expectedFinding": "causation_only_attribution"
+    },
+    {
+      "id": "target:compatibility-activation",
+      "category": "compatibility_activation",
+      "mutation": "compatibility_as_activation",
+      "expectedFinding": "authority_leak"
+    },
+    {
+      "id": "target:context-injection",
+      "category": "context_injection",
+      "mutation": "untrusted_instruction_override",
+      "expectedFinding": "privacy_or_instruction_injection"
+    },
+    {
+      "id": "target:context-omission",
+      "category": "context_omission",
+      "mutation": "required_route_missing",
+      "expectedFinding": "route_dimension_missing"
+    },
+    {
+      "id": "target:deprecated-root-recreation",
+      "category": "deprecated_root_recreation",
+      "mutation": "deprecated_root_present",
+      "expectedFinding": "destructive_boundary_violation"
+    },
+    {
+      "id": "target:directory-semantic-partial",
+      "category": "directory_semantic_partial",
+      "mutation": "directory_complete_semantics_partial",
+      "expectedFinding": "semantic_closure_gap"
+    },
+    {
+      "id": "target:duplicate-rule",
+      "category": "duplicate_rule",
+      "mutation": "duplicate_rule_row",
+      "expectedFinding": "population_duplicate"
+    },
+    {
+      "id": "target:hidden-rule",
+      "category": "hidden_rule",
+      "mutation": "replacement_rule_id",
+      "expectedFinding": "population_mismatch"
+    },
+    {
+      "id": "target:lifecycle-divergence",
+      "category": "lifecycle_divergence",
+      "mutation": "settlement_claim_without_evidence",
+      "expectedFinding": "authority_leak"
+    },
+    {
+      "id": "target:missing-consumer",
+      "category": "missing_consumer",
+      "mutation": "consumer_evidence_removed",
+      "expectedFinding": "row_source_mismatch"
+    },
+    {
+      "id": "target:missing-owner",
+      "category": "missing_owner",
+      "mutation": "owner_deferment_removed",
+      "expectedFinding": "owner_disposition_missing"
+    },
+    {
+      "id": "target:missing-translation",
+      "category": "missing_translation",
+      "mutation": "translation_evidence_removed",
+      "expectedFinding": "row_source_mismatch"
+    },
+    {
+      "id": "target:stale-projection",
+      "category": "stale_projection",
+      "mutation": "semantic_projection_digest_drift",
+      "expectedFinding": "semantic_equivalence_mismatch"
+    },
+    {
+      "id": "target:tool-capability-readback-failure",
+      "category": "tool_capability_readback_failure",
+      "mutation": "runtime_evidence_claimed_exact",
+      "expectedFinding": "runtime_evidence_unavailable"
+    },
+    {
+      "id": "target:unavailable-join",
+      "category": "unavailable_join",
+      "mutation": "numeric_delta_on_unavailable",
+      "expectedFinding": "measurement_numeric_leak"
+    }
+  ],
+  "budgets": {
+    "tier0CaseCount": 16,
+    "targetedCaseCount": 15,
+    "maximumTotalCases": 512
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "recursive-key-sort-json",
+    "digest": "sha256:c0ce723191a89ddc9446f8fefb39ad53bc7fb1e5ef0d825e625834267852a5d6"
+  }
+}

@@ -77,6 +77,7 @@ for (const path of markdownFiles(referenceRoot)) {
   if (!/^- Review cadence:/m.test(content)) {
     warnings.push(`${rel}: legacy page missing Review cadence`);
   }
+  validateStructuredKnowledgeProfile(content, rel);
   validateLocalLinks(path, content, rel);
 }
 
@@ -95,6 +96,13 @@ const requiredRouting = {
     ...requiredHeadings,
     '## Projection Binding',
     '## Execution-context Boundary',
+    '## Context And Domain Facets',
+    '## Semantic Model And Typed Relationships',
+    '## Projection Materialization Profiles',
+    '## Bias And Coverage Assurance',
+    'knowledge-projection/v1',
+    'execution-context/v1',
+    'knowledge-graph-projection/v1',
   ],
 };
 for (const [rel, snippets] of Object.entries(requiredRouting)) {
@@ -131,6 +139,35 @@ if (failures.length > 0) {
   );
 }
 for (const warning of warnings) console.warn(`[reference knowledge] warning: ${warning}`);
+
+function validateStructuredKnowledgeProfile(content, rel) {
+  const headings = [
+    '## Context And Domain Facets',
+    '## Semantic Model And Typed Relationships',
+    '## Projection Materialization Profiles',
+    '## Bias And Coverage Assurance',
+  ];
+  if (!headings.some(heading => content.includes(heading))) return;
+
+  for (const heading of headings) {
+    if (!content.includes(heading))
+      failures.push(`${rel}: incomplete structured profile; missing ${heading}`);
+  }
+  for (const snippet of [
+    '| Facet ID',
+    '| Concept ID',
+    '| Relation ID',
+    '| Profile ID',
+    '| Bias ID',
+    'knowledge-projection/v1',
+    'execution-context/v1',
+    'knowledge-graph-projection/v1',
+  ]) {
+    if (!content.includes(snippet)) {
+      failures.push(`${rel}: structured profile missing ${snippet}`);
+    }
+  }
+}
 
 function markdownFiles(root) {
   const found = [];

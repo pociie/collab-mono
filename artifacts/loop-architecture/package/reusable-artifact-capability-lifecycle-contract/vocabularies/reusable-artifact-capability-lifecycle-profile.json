@@ -1,0 +1,49 @@
+{
+  "kind": "reusable-artifact-capability-lifecycle-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "algorithm": {
+    "id": "deterministic-evidence-tier-selection/v1",
+    "stages": [
+      "mandatory_filter",
+      "direct_identity",
+      "bounded_relationship_expansion",
+      "deterministic_lexical_match",
+      "non_compensatory_rubric",
+      "residual_gap"
+    ],
+    "tieBreakers": [
+      "evidence_tier_ascending",
+      "graph_distance_ascending",
+      "matched_term_count_descending",
+      "artifact_id_ascending",
+      "source_digest_ascending"
+    ],
+    "prohibited": [
+      "weighted_total",
+      "score_as_authority",
+      "popularity_as_reuse",
+      "missing_fact_imputation",
+      "unbounded_graph_expansion",
+      "automatic_external_adoption",
+      "automatic_internal_construction"
+    ]
+  },
+  "dispositions": [
+    "build_internal",
+    "compose_existing",
+    "improve_existing",
+    "qualify_external",
+    "reject",
+    "require_context",
+    "retain_task_specific",
+    "reuse_as_is",
+    "wrap_external"
+  ],
+  "rubricLayers": ["mandatory", "qualifying", "comparative", "observational"],
+  "evidenceTiers": ["direct", "relationship", "lexical"],
+  "progressiveDisclosure": ["inventory", "responsibility_card", "selected_source"],
+  "workspaceMemoryPolicy": "metadata_only_source_namespaced_no_merge",
+  "externalCapabilityPolicy": "qualification_precedes_binding_execution_and_acceptance"
+}

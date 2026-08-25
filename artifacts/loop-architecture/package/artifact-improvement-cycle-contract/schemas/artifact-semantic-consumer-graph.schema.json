@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-semantic-consumer-graph.schema.json",
+  "title": "Artifact Semantic Consumer Dependency Graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "graphId",
+    "observedRevision",
+    "portfolioSnapshot",
+    "adapterCatalog",
+    "nodes",
+    "edges",
+    "adapterCoverage",
+    "targetClosures",
+    "graphAnalysis",
+    "readiness",
+    "limitations",
+    "graphDigest"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-semantic-consumer-graph/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_observation" },
+    "authorityEffect": { "const": "none" },
+    "graphId": { "type": "string", "minLength": 1 },
+    "observedRevision": { "type": "object" },
+    "portfolioSnapshot": { "type": "object" },
+    "adapterCatalog": { "type": "object" },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nodeId", "nodeType", "sourceRef", "sourceDigest", "state"],
+        "properties": {
+          "nodeId": { "type": "string", "minLength": 1 },
+          "nodeType": { "enum": ["artifact", "repository_file", "owner"] },
+          "sourceRef": { "type": "string", "minLength": 1 },
+          "sourceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+          "state": { "enum": ["active", "unknown"] }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edgeId",
+          "fromNodeId",
+          "toNodeId",
+          "relation",
+          "adapterId",
+          "evidenceClass",
+          "sourceRef",
+          "sourceDigest",
+          "observedRevision",
+          "lifecycleState",
+          "limitations"
+        ],
+        "properties": {
+          "edgeId": { "type": "string", "minLength": 1 },
+          "fromNodeId": { "type": "string", "minLength": 1 },
+          "toNodeId": { "type": "string", "minLength": 1 },
+          "relation": { "type": "string", "minLength": 1 },
+          "adapterId": { "type": "string", "minLength": 1 },
+          "evidenceClass": {
+            "enum": ["declared", "statically_derived", "runtime_observed", "owner_attested"]
+          },
+          "sourceRef": { "type": "string", "minLength": 1 },
+          "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "observedRevision": { "type": "string", "minLength": 1 },
+          "lifecycleState": {
+            "enum": ["active", "migrated", "compatible_alias", "retired", "stale", "unknown"]
+          },
+          "limitations": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "adapterCoverage": { "type": "array", "minItems": 8, "maxItems": 8 },
+    "targetClosures": { "type": "array", "minItems": 1 },
+    "graphAnalysis": { "type": "object" },
+    "readiness": { "type": "object" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "graphDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

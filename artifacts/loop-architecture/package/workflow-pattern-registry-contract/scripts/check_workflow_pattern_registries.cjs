@@ -74,6 +74,9 @@ function duplicates(values) {
     ),
   ];
 }
+function sortedEqual(left, right) {
+  return JSON.stringify([...(left || [])].sort()) === JSON.stringify([...(right || [])].sort());
+}
 function schemaFindings(name, record) {
   const schema = JSON.parse(fs.readFileSync(path.join(PACKAGE, SCHEMAS[name]), 'utf8'));
   const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
@@ -245,6 +248,82 @@ function semanticFindings(records) {
           `$.strategies.${index}.canonicalExampleRef`,
         ),
       );
+    const runtimeTransition = strategy.runtimeTransition;
+    if (!repositoryRefExists(runtimeTransition?.contractRef))
+      findings.push(
+        issue(
+          'missing_runtime_transition_contract',
+          String(runtimeTransition?.contractRef),
+          `$.strategies.${index}.runtimeTransition.contractRef`,
+        ),
+      );
+    const transitionPairs = runtimeTransition?.candidateKernelTransitions || [];
+    for (const duplicate of duplicates(
+      transitionPairs.map(row => `${row.sourceKernelId}->${row.targetKernelId}`),
+    ))
+      findings.push(
+        issue(
+          'duplicate_runtime_kernel_transition',
+          duplicate,
+          `$.strategies.${index}.runtimeTransition.candidateKernelTransitions`,
+        ),
+      );
+    for (const [transitionIndex, transition] of transitionPairs.entries()) {
+      const unknownTransitionKernel = [transition.sourceKernelId, transition.targetKernelId].filter(
+        kernelId => !kernelIds.includes(kernelId),
+      );
+      if (unknownTransitionKernel.length)
+        findings.push(
+          issue(
+            'runtime_transition_unknown_kernel',
+            unknownTransitionKernel.join(', '),
+            `$.strategies.${index}.runtimeTransition.candidateKernelTransitions.${transitionIndex}`,
+          ),
+        );
+      if (!strategy.supportedKernelIds.includes(transition.targetKernelId))
+        findings.push(
+          issue(
+            'runtime_transition_target_unsupported',
+            transition.targetKernelId,
+            `$.strategies.${index}.runtimeTransition.candidateKernelTransitions.${transitionIndex}`,
+          ),
+        );
+    }
+    if (
+      runtimeTransition?.status === 'unsupported' &&
+      (transitionPairs.length ||
+        runtimeTransition.qualificationEvidenceRef ||
+        !sortedEqual(runtimeTransition.safePointPolicies || [], ['before_activation_only']))
+    )
+      findings.push(
+        issue(
+          'unsupported_runtime_transition_has_capability',
+          strategy.strategyId,
+          `$.strategies.${index}.runtimeTransition`,
+        ),
+      );
+    if (
+      runtimeTransition?.status === 'report_only_candidate' &&
+      (runtimeTransition.qualificationEvidenceRef || !transitionPairs.length)
+    )
+      findings.push(
+        issue(
+          'report_only_runtime_transition_mismatch',
+          strategy.strategyId,
+          `$.strategies.${index}.runtimeTransition`,
+        ),
+      );
+    if (
+      runtimeTransition?.status === 'qualified' &&
+      (!runtimeTransition.qualificationEvidenceRef || !transitionPairs.length)
+    )
+      findings.push(
+        issue(
+          'qualified_runtime_transition_missing_evidence',
+          strategy.strategyId,
+          `$.strategies.${index}.runtimeTransition`,
+        ),
+      );
   }
   for (const kernelId of kernelIds) {
     const visiting = new Set();
@@ -351,6 +430,40 @@ function semanticFindings(records) {
           `$.adapters.${index}.preservesInvariants`,
         ),
       );
+    const protocolSchemaRef = adapter.collaborationProtocolSchemaRef;
+    const protocolExampleRef = adapter.canonicalProtocolExampleRef;
+    if (Boolean(protocolSchemaRef) !== Boolean(protocolExampleRef))
+      findings.push(
+        issue('adapter_protocol_binding_incomplete', adapter.adapterId, `$.adapters.${index}`),
+      );
+    if (protocolSchemaRef && protocolExampleRef) {
+      try {
+        const protocolSchema = resolveSchemaRef(protocolSchemaRef);
+        const protocolExample = load(protocolExampleRef);
+        const validate = new Ajv2020({
+          allErrors: true,
+          strict: false,
+          validateFormats: false,
+        }).compile(protocolSchema);
+        if (!validate(protocolExample))
+          findings.push(
+            issue(
+              'adapter_protocol_example_invalid',
+              (validate.errors || []).map(error => error.message).join(', '),
+              `$.adapters.${index}.canonicalProtocolExampleRef`,
+            ),
+          );
+        if (
+          protocolExample?.kernelBinding?.kernelId !== adapter.kernelId ||
+          protocolExample?.kernelBinding?.deliveryAdapterId !== adapter.adapterId
+        )
+          findings.push(
+            issue('adapter_protocol_binding_mismatch', adapter.adapterId, `$.adapters.${index}`),
+          );
+      } catch (error) {
+        findings.push(issue('unresolved_adapter_protocol', error.message, `$.adapters.${index}`));
+      }
+    }
     if (adapter.parentAdapterId) {
       const parent = adapterById.get(adapter.parentAdapterId);
       if (!parent)

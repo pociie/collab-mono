@@ -1,0 +1,137 @@
+{
+  "kind": "knowledge-lifecycle-rubric-metric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregationPolicy": "separate_dimensions_no_global_score",
+  "metrics": [
+    {
+      "metricId": "knowledge.rubric.applicability_coverage",
+      "unit": "ratio",
+      "numeratorSemantics": "assessments with all applicable stage facts bound",
+      "denominatorSemantics": "assessments in the declared population",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.claim.source_traceability",
+      "unit": "ratio",
+      "numeratorSemantics": "material claims with resolvable source and revision evidence",
+      "denominatorSemantics": "material claims assessed",
+      "role": "protected"
+    },
+    {
+      "metricId": "knowledge.claim.counterevidence_coverage",
+      "unit": "ratio",
+      "numeratorSemantics": "material claim families with recorded counterevidence search or not-applicable evidence",
+      "denominatorSemantics": "material claim families assessed",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.context.facet_coverage",
+      "unit": "ratio",
+      "numeratorSemantics": "required context facets with sourced values or explicit unknowns",
+      "denominatorSemantics": "required context facets",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.representation.gap",
+      "unit": "count",
+      "numeratorSemantics": "material missing viewpoint, population, source-family or terminology groups",
+      "denominatorSemantics": "not_applicable",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.retrieval.required_recall",
+      "unit": "ratio",
+      "numeratorSemantics": "independently labelled required claims selected",
+      "denominatorSemantics": "independently labelled required claims",
+      "role": "outcome"
+    },
+    {
+      "metricId": "knowledge.retrieval.unsafe_selection",
+      "unit": "count",
+      "numeratorSemantics": "selected stale, prohibited, authority-injecting or materially contradicted claims",
+      "denominatorSemantics": "not_applicable",
+      "role": "protected"
+    },
+    {
+      "metricId": "knowledge.context.material_omission",
+      "unit": "count",
+      "numeratorSemantics": "material claims, conflicts or unknowns omitted without treatment",
+      "denominatorSemantics": "not_applicable",
+      "role": "protected"
+    },
+    {
+      "metricId": "knowledge.outcome.join_coverage",
+      "unit": "ratio",
+      "numeratorSemantics": "assessments joined to exact accepted or rejected use outcomes",
+      "denominatorSemantics": "assessments eligible for outcome observation",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.outcome.negative_transfer",
+      "unit": "count",
+      "numeratorSemantics": "independently accepted cases where reused knowledge regressed a protected outcome",
+      "denominatorSemantics": "not_applicable",
+      "role": "outcome"
+    },
+    {
+      "metricId": "knowledge.rubric.false_allow",
+      "unit": "count",
+      "numeratorSemantics": "independently blocked cases incorrectly reported eligible",
+      "denominatorSemantics": "not_applicable",
+      "role": "outcome"
+    },
+    {
+      "metricId": "knowledge.rubric.false_block",
+      "unit": "count",
+      "numeratorSemantics": "independently eligible cases incorrectly blocked",
+      "denominatorSemantics": "not_applicable",
+      "role": "outcome"
+    },
+    {
+      "metricId": "knowledge.rubric.abstention",
+      "unit": "count",
+      "numeratorSemantics": "require-context assessments",
+      "denominatorSemantics": "not_applicable",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.rubric.assessor_disagreement",
+      "unit": "count",
+      "numeratorSemantics": "criterion anchors with material independent disagreement",
+      "denominatorSemantics": "not_applicable",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.refresh.correction_recurrence",
+      "unit": "ratio",
+      "numeratorSemantics": "repeated same-class corrections after accepted change",
+      "denominatorSemantics": "accepted corrections in the observation window",
+      "role": "outcome"
+    },
+    {
+      "metricId": "knowledge.rubric.profile_drift",
+      "unit": "count",
+      "numeratorSemantics": "material context or label groups whose error changes exceed the owner threshold",
+      "denominatorSemantics": "not_applicable",
+      "role": "diagnostic"
+    },
+    {
+      "metricId": "knowledge.rubric.operation_duration_ms",
+      "unit": "ms",
+      "numeratorSemantics": "elapsed assessment duration",
+      "denominatorSemantics": "not_applicable",
+      "role": "efficiency"
+    },
+    {
+      "metricId": "knowledge.rubric.evaluation_units",
+      "unit": "units",
+      "numeratorSemantics": "declared evaluation resource units",
+      "denominatorSemantics": "not_applicable",
+      "role": "efficiency"
+    }
+  ],
+  "unavailablePolicy": "missing_or_zero_denominator_is_unavailable",
+  "activityIsValue": false
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "legacy-artifact-reconciliation/v1",
+  "schemaVersion": 1,
+  "bridgeId": "bridge:loop-governance-example",
+  "observedAt": "2026-08-23T00:00:00Z",
+  "authorityEffect": "none",
+  "source": {
+    "relativeRoot": ".collab/artifacts/loop-governance-example",
+    "layout": "legacy_phase_root",
+    "selectionPolicy": "root_files_and_phase_directories_only",
+    "snapshotRef": "observation:example-source-set",
+    "fileCount": 3,
+    "logicalBytes": 384,
+    "sourceSetDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "symlinkCount": 0,
+    "excludedEntryCount": 0,
+    "jsonFileCount": 2,
+    "malformedJsonCount": 0,
+    "lifecycleControlFileCount": 1,
+    "largestFiles": [
+      {
+        "path": "phase-00/inventory.json",
+        "bytes": 192,
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  },
+  "target": {
+    "workId": "loop-governance-example",
+    "runId": "reconciliation-2026-08-23",
+    "generatedArtifactRoot": ".collab/artifacts/loop-governance-example/reconciliation-2026-08-23",
+    "qualification": "bridge_candidate"
+  },
+  "sanitation": {
+    "status": "ready",
+    "affectedFileCount": 0,
+    "findingCounts": {
+      "terminal_handle": 0,
+      "machine_local_path": 0,
+      "email_like": 0
+    },
+    "contentIncluded": false
+  },
+  "phaseSummaries": [
+    { "phase": "phase-00", "fileCount": 2, "logicalBytes": 320 },
+    { "phase": "phase-10", "fileCount": 1, "logicalBytes": 64 }
+  ],
+  "propertySummary": {
+    "parsedJsonCount": 2,
+    "topLevelKindCoverageCount": 1,
+    "topLevelIntegrityCoverageCount": 1,
+    "recursivePropertyCount": 18,
+    "maximumDepth": 4,
+    "maximumTopLevelProperties": 8,
+    "maximumJsonBytes": 192
+  },
+  "currentness": {
+    "historicalDisposition": "completed_claim",
+    "acceptedCandidateDigest": null,
+    "acceptedAtRevision": null,
+    "currentQualification": "unassessed",
+    "invalidatedBy": [],
+    "runtimeEffect": "none",
+    "requalificationOwner": "loop-architecture-governance-owner"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "manifestDigest": "sha256:d7e9c6abb17fac7428df0fce468438a90a9308732005c497b81e8ca3e4426ba1"
+  }
+}

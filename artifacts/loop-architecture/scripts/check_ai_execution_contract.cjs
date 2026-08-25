@@ -63,6 +63,7 @@ const EXPECTED_NON_COMMUNICATION_CONTEXT_KINDS = Object.freeze([
   'target_identity_and_revision',
   'project_reference_selection',
   'reusable_knowledge_selection',
+  'context_tool_memory_binding',
   'execution_surface',
   'capability_decisions',
   'output_contract',

@@ -1,0 +1,65 @@
+{
+  "kind": "collaboration-protocol/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "protocolRef": "collaboration-protocol:iterative-consultation:fixture-v1",
+  "protocolType": "iterative_consultation",
+  "kernelBinding": {
+    "kernelId": "generator_validator",
+    "deliveryAdapterId": "delivery.context.iterative_group_consultation.v1"
+  },
+  "roles": {
+    "moderatorRef": "responsibility:consultation-moderator",
+    "validatorRef": "responsibility:consultation-independent-validator",
+    "synthesisOwnerRef": "responsibility:consultation-synthesis-owner",
+    "speakerRefs": ["responsibility:consultant-a", "responsibility:consultant-b"],
+    "independenceEvidenceRef": "evidence:consultation-role-independence"
+  },
+  "budgets": {
+    "maxParticipants": 5,
+    "maxRounds": 2,
+    "maxTurnsPerSpeaker": 2,
+    "maxContextBytes": 65536
+  },
+  "speakerPolicy": {
+    "eligibilityPolicyRef": "policy:iterative-consultation-eligibility:v1",
+    "order": "fixed_rotation",
+    "missingSpeakerRoute": "continue_if_quorum"
+  },
+  "claimPolicy": {
+    "requireClaimId": true,
+    "requireEvidenceRefs": true,
+    "requireRebuttalTarget": true
+  },
+  "termination": {
+    "conditionIds": ["max_rounds", "no_new_material", "quorum", "safety_escalation"],
+    "quorum": 2,
+    "tieRoute": "preserve_dissent_and_validate",
+    "noQuorumRoute": "preserve_and_stop"
+  },
+  "dissent": {
+    "preserveMinorityClaims": true,
+    "preserveAbstentions": true,
+    "unresolvedDissentRoute": "independent_validation"
+  },
+  "checkpointPolicy": {
+    "checkpointEveryRound": true,
+    "retainedFieldIds": [
+      "claim_refs",
+      "evidence_refs",
+      "rebuttal_refs",
+      "dissent_refs",
+      "termination_state",
+      "round_digest"
+    ],
+    "excludedContentIds": [
+      "prompt_body",
+      "transcript",
+      "private_reasoning",
+      "secret",
+      "credential",
+      "runtime_handle"
+    ]
+  },
+  "authorityEffect": "none"
+}

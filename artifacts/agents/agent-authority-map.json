@@ -74,6 +74,48 @@
       "defaultOutputContract": "context-selection-report"
     },
     {
+      "agentId": "knowledge-demand-planner",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "knowledge-demand-model/v1"
+    },
+    {
+      "agentId": "knowledge-model-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "knowledge-model-revision/v1"
+    },
+    {
+      "agentId": "external-evidence-scout",
+      "profileRef": "artifacts/agents/agent-operation/agents/external-evidence-scout.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "external-evidence-packet/v1"
+    },
+    {
+      "agentId": "architecture-domain-qualification-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/architecture-domain-qualification-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "architecture-domain-semantic-qualification-candidate/v1"
+    },
+    {
+      "agentId": "semantic-rule-responsibility-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/semantic-rule-responsibility-curator.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "semantic-rule-responsibility-catalog/v1"
+    },
+    {
+      "agentId": "operation-order-lifecycle-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/operation-order-lifecycle-curator.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "operation-order-lifecycle-contract/v1"
+    },
+    {
       "agentId": "external-tool-surface-curator",
       "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
       "responsibilityClass": "specialist",
@@ -151,11 +193,32 @@
       "defaultOutputContract": "slice-plan-report"
     },
     {
+      "agentId": "reusable-artifact-discovery-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "reusable-artifact-selection-report/v1"
+    },
+    {
+      "agentId": "reusable-capability-assessor",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "reusable-capability-lifecycle-decision-report"
+    },
+    {
       "agentId": "skill-router",
       "profileRef": "artifacts/agents/agent-operation/agents/skill-router.yaml",
       "responsibilityClass": "specialist",
       "authorityMode": "advisory",
       "defaultOutputContract": "skill-routing-report"
+    },
+    {
+      "agentId": "workspace-memory-evidence-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "workspace-memory-evidence-selection-report"
     },
     {
       "agentId": "loop-operation-model-inspector",

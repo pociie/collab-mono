@@ -10,6 +10,12 @@ An agent loop owns the composition for its context. It does not own framework
 role semantics, duplicate reusable project profiles, choose a concrete model
 provider, or store live worker state.
 
+Each tracked `loop.yaml` is inventoried by the
+[Loop Scope Hierarchy Contract](../loop-architecture/package/loop-scope-hierarchy-contract/README.md).
+A manifest with accepted owner and parent evidence declares an exact
+`scopeBindingRef`; unresolved manifests remain explicitly report-only instead
+of being guessed as framework, team, or personal.
+
 ## Component Responsibilities
 
 | Component                      | Responsibility                                                                     |
@@ -29,6 +35,7 @@ Resolve configuration as:
 
 ```text
 framework responsibility
+  -> framework/team/personal scope and parent ceilings
   -> reusable project profile when selected
   -> loop-local specialization when selected
   -> validated dynamic agent only for a registered-profile coverage gap
@@ -86,6 +93,11 @@ communication contract or stricter authority boundary.
 The same project profile may be bound by several loops. Each loop supplies its
 own context capsule, outcome, decision scope, non-authority, validation,
 delegation and escalation rules.
+
+Scope does not replace profile reuse. Framework scope owns common mechanics,
+team scope owns durable context specialization, and personal scope owns only
+an identity-free source template whose live narrowing stays under
+`.collab/memory/configuration/**`. Runtime assignments are not reusable scope.
 
 ## Knowledge Consumption
 
