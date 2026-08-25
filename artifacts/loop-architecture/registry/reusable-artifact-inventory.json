@@ -7,7 +7,7 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "bee97ac095dc0f9a4c92f8342e92b896dd412705d3844f246f7ac0ce1e45ac49",
+    "digest": "a44d105f659242bc1465fa979a0dc50f57cd4d7d6613ec0c56d344e75e97edea",
     "memberCount": 1600,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -5120,7 +5120,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:artifact-improvement-cycle-contract",
-          "targetDigest": "37586ec7ae168b90698198928eea9b7c93c60c818909147c74991dc6319fa186",
+          "targetDigest": "31ab67bed8a2c58f9cea896560eef68faba88f53f5b0d9254ec875405d2b92d4",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json"
@@ -6588,7 +6588,7 @@
         "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/vocabularies/artifact-rsi-profile-catalog.json",
         "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/vocabularies/artifact-semantic-graph-adapter-catalog.json"
       ],
-      "sourceDigest": "37586ec7ae168b90698198928eea9b7c93c60c818909147c74991dc6319fa186",
+      "sourceDigest": "31ab67bed8a2c58f9cea896560eef68faba88f53f5b0d9254ec875405d2b92d4",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -8692,7 +8692,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:artifact-improvement-cycle-contract",
-          "targetDigest": "37586ec7ae168b90698198928eea9b7c93c60c818909147c74991dc6319fa186",
+          "targetDigest": "31ab67bed8a2c58f9cea896560eef68faba88f53f5b0d9254ec875405d2b92d4",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/artifact-rsi-evaluation-contract/examples/artifact-rsi-evaluation.current.json",
@@ -15592,7 +15592,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:artifact-improvement-cycle-contract",
-          "targetDigest": "37586ec7ae168b90698198928eea9b7c93c60c818909147c74991dc6319fa186",
+          "targetDigest": "31ab67bed8a2c58f9cea896560eef68faba88f53f5b0d9254ec875405d2b92d4",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json"

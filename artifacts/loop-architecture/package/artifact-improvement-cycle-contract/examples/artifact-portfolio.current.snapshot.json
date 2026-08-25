@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "af2c360e772259983b14e1619db666caf25dcc73",
-    "artifactTreeDigest": "sha256:8f7b1253fea22834ff66a232111232b420d5619c2672486b6658c5cc24500ebb",
+    "headCommit": "fb8ba512428eb47861de8d90e933291a2996842b",
+    "artifactTreeDigest": "sha256:5021e7a21a38bb4116971c521f34861642ba23e3c98409e5a1d0ef84fb0ee767",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -2435,23 +2435,23 @@
         "artifact:skill:agents-engineering-skill-source-driven-development"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-devops",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2479,23 +2479,23 @@
         "artifact:skill:agents-engineering-skill-source-driven-development"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-devops",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2524,23 +2524,23 @@
         "artifact:loop:agent-loop-design-visual-parity-remediation"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-devops",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2569,23 +2569,23 @@
         "artifact:skill:loop-architecture-skill-loop-operation"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2616,23 +2616,23 @@
         "artifact:skill:agents-engineering-skill-source-driven-development"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2661,23 +2661,23 @@
         "artifact:skill:agents-agent-operation-skill-planning-and-task-breakdown"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2706,23 +2706,23 @@
         "artifact:skill:agents-refactor-skill-behavior-preserving-test-design"
       ],
       "history": {
-        "commitCount": 2,
-        "added": 1,
+        "commitCount": 1,
+        "added": 0,
         "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-context-curator",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-document-integration-owner",
+            "count": 1
           },
           {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 2
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-plan-slicer",
+            "count": 1
           }
         ]
       }
@@ -2805,25 +2805,12 @@
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract"
       ],
       "history": {
-        "commitCount": 4,
-        "added": 4,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-back",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-data",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-work-area-agents-design",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -3298,7 +3285,7 @@
       "sourceRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract",
       "entryDigest": "sha256:04de69a1bd113b9e6aaa8761a9d33b497b4e6323619ea4d2438b595f5363c913",
-      "contentDigest": "sha256:56b55d7d8668087eece47a962eaac70a7da993aaaf863c3bfa74f27f94f1865f",
+      "contentDigest": "sha256:8360b6a76312263c3bcbfd26deb129ba3f3e92a5d052d9905206a34227404bd3",
       "contentFileCount": 28,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -3333,9 +3320,9 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 62,
+        "commitCount": 70,
         "added": 34,
-        "modified": 28,
+        "modified": 36,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -20462,5 +20449,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:2af54a6ba71b5db82782d3db5baca020e91ce066e4d8754382880a9d0aa7ada4"
+  "snapshotDigest": "sha256:bb920f9bab7b068fecd548415d6895b71a25d85288aacb6d9d0271185ca1b9fc"
 }

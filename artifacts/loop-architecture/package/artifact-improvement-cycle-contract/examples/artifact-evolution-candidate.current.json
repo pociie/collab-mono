@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:f223f8873449cf395ece9564",
+  "candidateId": "artifact-evolution-candidate:3b84819063956ecaa7631f54",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:loop-architecture-package-agent-review-architecture-contract-examples-multi-lens-review-example"
@@ -15,15 +15,15 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:2af54a6ba71b5db82782d3db5baca020e91ce066e4d8754382880a9d0aa7ada4"
+      "digest": "sha256:bb920f9bab7b068fecd548415d6895b71a25d85288aacb6d9d0271185ca1b9fc"
     },
     "semanticGraph": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:c6513f3f5e4b2286d92a99c417538ce6a6a6f07fd36cb999956472b48b6ddb3f"
+      "digest": "sha256:dd15151ecf5e15c54eaa0a15c89b7ae78c1da5264e673316786767d9e9984ba7"
     },
     "historicalReplay": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json",
-      "digest": "sha256:82ca3c66876dd4b7ea5cc0e61f51aa4d8a08cda1963e4c24357e5bed730a6892"
+      "digest": "sha256:de648aa16413f6cb592dcfd7a667418e2fb0fac99dcbb06ce216cc1a0ba37175"
     },
     "rubric": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/vocabularies/artifact-evolution-evidence-rubric-catalog.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:fdf8f87328c4d0a1c25954a42016bc814a3052c0f223f8873449cf395ece9564",
-  "candidateDigest": "sha256:ee94799cd2904d30f0c81a980cf63ab19ba03fcba2c591ddb039146757a79acf"
+  "candidateFingerprint": "sha256:c3078d3d1b69226fe175a04a93ce83e4c65070313b84819063956ecaa7631f54",
+  "candidateDigest": "sha256:df584a87fe62ab23f158d9e76eecfaa8d9303b4a64a7f1f27a7909103947d718"
 }
