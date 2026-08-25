@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "7a6a4edb9e7d52e42c5daf2ebfdf855f91fd69f5",
-    "artifactTreeDigest": "sha256:f432abec55e4672e42561e13ab54d8a364f31cb8689788c5c947907179f3805d",
+    "headCommit": "996e5739fa9d8f5a77f7571d35c64b05336502ef",
+    "artifactTreeDigest": "sha256:513b68b9c51b9cfe83f95ce8f39eae27bd616ba7fc72bb2c95169cdb581f566e",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -971,25 +971,12 @@
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation"
       ],
       "history": {
-        "commitCount": 1,
-        "added": 1,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -1105,15 +1092,15 @@
         "artifact:hook:loop-architecture-hooks-shared-worktree-preflight"
       ],
       "history": {
-        "commitCount": 6,
-        "added": 1,
+        "commitCount": 5,
+        "added": 0,
         "modified": 5,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:loop:agent-loop-operation-issue-worktree-orchestration",
-            "count": 6
+            "count": 5
           },
           {
             "artifactId": "artifact:knowledge_reference:knowledge-operations-event-driven-orchestration-supervision",
@@ -3062,7 +3049,6 @@
         "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
         "artifact:contract_checker:loop-architecture-package-artifact-package-migration-contract",
         "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
-        "artifact:contract_checker:loop-architecture-package-instruction-execution-admission-contract",
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
         "artifact:knowledge_reference:knowledge-operations-ai-execution-mode-transition-governance",
         "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
@@ -3347,9 +3333,9 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 52,
+        "commitCount": 56,
         "added": 34,
-        "modified": 18,
+        "modified": 22,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -3917,7 +3903,7 @@
       "sourceRef": "artifacts/loop-architecture/package/documentation-surface-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/documentation-surface-contract",
       "entryDigest": "sha256:50eb6812127a36772488621d58e5741b06706113b428d245e71fbc6c6f54c6e9",
-      "contentDigest": "sha256:90e73760e50d1b25163750f8b446822e952d0b272d3cdd502e6d3229ce37e1cb",
+      "contentDigest": "sha256:698e8bfa91a7aa858cfd4f349d84d46b27320227c3e8cad41f2d5d683dd40ee0",
       "contentFileCount": 11,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -4582,9 +4568,9 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 10,
+        "commitCount": 9,
         "added": 0,
-        "modified": 10,
+        "modified": 9,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -4593,11 +4579,11 @@
             "count": 3
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
             "count": 1
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-contract",
+            "artifactId": "artifact:hook:loop-architecture-hooks-knowledge-change-publication",
             "count": 1
           }
         ]
@@ -4697,22 +4683,22 @@
         "artifact:contract_checker:loop-architecture-package-tool-adapter-contract"
       ],
       "history": {
-        "commitCount": 45,
+        "commitCount": 41,
         "added": 10,
-        "modified": 35,
+        "modified": 31,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
-            "count": 4
+            "count": 3
           },
           {
             "artifactId": "artifact:knowledge_reference:knowledge-governance-knowledge-repository-policy",
             "count": 2
           },
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
             "count": 1
           }
         ]
@@ -4780,9 +4766,9 @@
       "rsiProfileRef": "artifact-rsi:contract-checker/v1",
       "sourceRef": "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/instruction-execution-admission-contract",
-      "entryDigest": "sha256:74268b93c28644ae10d56e8444152bdbc2a216761ab7459db2da7ea8ece4e32a",
-      "contentDigest": "sha256:77607f48eafe488e7dc4adfcf33b9fcd9b9515db6643472574dfe91a32ca3699",
-      "contentFileCount": 6,
+      "entryDigest": "sha256:f1017914d5806ce6b59d3f731da12a583f37a6c65df9394543d5842cc4765081",
+      "contentDigest": "sha256:88ab0d03515a1262ac9df549a06d16c483b33cdbc7894ff07d366593fcc0ed91",
+      "contentFileCount": 7,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
       "ownerEvidence": "class_default",
@@ -4809,20 +4795,21 @@
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/operations/agent-workflow.md",
+        "docs/plan/agent-operation/instruction-ingress-provenance-hardening/phases/20-provenance-and-admission-correction.md",
+        "docs/plan/agent-operation/instruction-ingress-provenance-hardening/phases/40-delivery-and-settlement.md",
         "docs/plan/agent-operation/six-mode-engineering-operation/orchestration-lifecycle-convergence-hardening.md",
         "docs/plan/agent-operation/six-mode-engineering-operation/phase-0-predecessor-and-scope-decision.md",
         "docs/reference/operations/ai-execution-mode-operation.md",
         "docs/reference/operations/orca-orchestration-execution-adoption.md",
         "docs/reference/operations/six-mode-prompt-routing-agent-architecture.md",
-        "docs/report/engineering-work-operation/problem.md"
+        "docs/report/engineering-work-operation/problem.md",
+        "docs/report/instruction-ingress-provenance-hardening/solution.md"
       ],
-      "dependencyArtifactIds": [
-        "artifact:contract_checker:loop-architecture-package-ai-execution-mode-transition-contract"
-      ],
+      "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 19,
-        "added": 6,
-        "modified": 13,
+        "commitCount": 25,
+        "added": 7,
+        "modified": 18,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -5594,6 +5581,7 @@
         "artifacts/loop-architecture/registry/by-lifecycle.md",
         "artifacts/loop-architecture/registry/loop-artifact-index.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+        "docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md",
         "docs/plan/agent-operation/prompt-engineering-operation/phases/10-prompt-knowledge-and-contract-integration.md",
         "docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md",
         "docs/plan/source-control/github-free-branch-policy-enforcement-plan.md",
@@ -6013,25 +6001,12 @@
         "artifact:skill:agents-agent-operation-skill-planning-and-task-breakdown"
       ],
       "history": {
-        "commitCount": 17,
-        "added": 8,
-        "modified": 9,
+        "commitCount": 5,
+        "added": 2,
+        "modified": 3,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -6474,8 +6449,8 @@
         "artifact:contract_checker:loop-architecture-package-workflow-pattern-registry-contract"
       ],
       "history": {
-        "commitCount": 81,
-        "added": 35,
+        "commitCount": 76,
+        "added": 30,
         "modified": 46,
         "deleted": 0,
         "renamed": 0,
@@ -6486,7 +6461,7 @@
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 4
+            "count": 3
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
@@ -6629,25 +6604,12 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 6,
-        "added": 6,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -6900,25 +6862,12 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
+        "commitCount": 0,
         "added": 0,
-        "modified": 1,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -7709,25 +7658,12 @@
         "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation"
       ],
       "history": {
-        "commitCount": 1,
-        "added": 1,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:hook:loop-architecture-hooks-slice-delivery-checkpoint",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:skill:loop-architecture-skill-loop-operation",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -7905,8 +7841,8 @@
       "rsiProfileRef": "artifact-rsi:hook/v1",
       "sourceRef": "artifacts/loop-architecture/hooks/shared-worktree-preflight.md",
       "contentRoot": "artifacts/loop-architecture/hooks/shared-worktree-preflight.md",
-      "entryDigest": "sha256:6fef8cf5b70d98d9568b2ec92508baaa524ec56f83d252d0657db0db86c09d2f",
-      "contentDigest": "sha256:0453937075256c9ee0c16eb1a4223e184b5e80ad2d232f4518a06decf060531d",
+      "entryDigest": "sha256:f4863c2fe4e8645331f1625cf41d8a35630d0ee42f5ac734a58e53e1c8103afd",
+      "contentDigest": "sha256:0926d48ad7b7e89ecaa0daeb975b0ae649b09e20ebd5705277d8884bd8f6fe31",
       "contentFileCount": 1,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:loop-architecture-hooks",
@@ -7931,18 +7867,18 @@
         "artifact:loop:agent-loop-operation-shared-worktree-coordination"
       ],
       "history": {
-        "commitCount": 5,
+        "commitCount": 6,
         "added": 0,
-        "modified": 5,
+        "modified": 6,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:hook:loop-architecture-hooks-worktree-settlement",
-            "count": 5
+            "artifactId": "artifact:loop:agent-loop-operation-shared-worktree-coordination",
+            "count": 6
           },
           {
-            "artifactId": "artifact:loop:agent-loop-operation-shared-worktree-coordination",
+            "artifactId": "artifact:hook:loop-architecture-hooks-worktree-settlement",
             "count": 5
           },
           {
@@ -8014,25 +7950,12 @@
         "artifact:hook:loop-architecture-hooks-semantic-contribution-reconciliation"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 0,
         "added": 0,
-        "modified": 1,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:hook:loop-architecture-hooks-semantic-contribution-reconciliation",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:skill:loop-architecture-skill-loop-operation",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -8129,25 +8052,12 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 1,
-        "added": 1,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -8221,8 +8131,10 @@
         "artifacts/loop-architecture/package/worktree-lifecycle-recovery-contract.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/operations/agent-workflow.md",
+        "docs/plan/agent-operation/local-worktree-operation/00-roadmap.md",
         "docs/plan/agent-operation/runtime-context-lifecycle-convergence/00-roadmap.md",
         "docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md",
+        "docs/reference/operations/local-worktree-parallel-operation.md",
         "docs/reference/operations/runtime-context-admission-and-lifecycle-convergence.md"
       ],
       "dependencyArtifactIds": [
@@ -8370,6 +8282,7 @@
         "artifacts/agent-loop/operation/semantic-contribution-reconciliation/records/2026-08-14-pr-88-91-integration.json",
         "artifacts/knowledge/index.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+        "docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md",
         "docs/report/prompt-engineering-operation/problem.md"
       ],
       "dependencyArtifactIds": [
@@ -11206,8 +11119,8 @@
       "rsiProfileRef": "artifact-rsi:knowledge-reference/v1",
       "sourceRef": "artifacts/knowledge/tools/git-capability-profile.md",
       "contentRoot": "artifacts/knowledge/tools/git-capability-profile.md",
-      "entryDigest": "sha256:d982487bf5c49f91afc18d5a122a2e41e6b37f3439cbc85508cb40d114dceae9",
-      "contentDigest": "sha256:7f3127a88e44628a5642a2b827d78532d3c670aa7400c16872442627f35a05c5",
+      "entryDigest": "sha256:f58c4e01ade1e97eb5544938b73f7c742552701650faf4381a7e3e74f0779d48",
+      "contentDigest": "sha256:6c9d91410d59010311ffff5dde5fc29fbd360e55468d2bfcb75591c4b6866106",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "source-control governance and integration owners",
@@ -11218,19 +11131,20 @@
         "artifacts/knowledge/index.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/plan/agent-operation/external-tool-context-operation/phases/10-capability-knowledge-and-gap-taxonomy.md",
-        "docs/reference/operations/external-tool-context-operation.md"
+        "docs/reference/operations/external-tool-context-operation.md",
+        "docs/reference/operations/local-worktree-parallel-operation.md"
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 2,
+        "commitCount": 3,
         "added": 1,
-        "modified": 1,
+        "modified": 2,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:knowledge_reference:knowledge-tools-orca-cli-capability-profile",
-            "count": 2
+            "count": 3
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
@@ -11334,8 +11248,8 @@
       "rsiProfileRef": "artifact-rsi:knowledge-reference/v1",
       "sourceRef": "artifacts/knowledge/tools/orca-cli-capability-profile.md",
       "contentRoot": "artifacts/knowledge/tools/orca-cli-capability-profile.md",
-      "entryDigest": "sha256:3c78cf1608521cb7fe6f5d7cdb795479de36903eedf9b6a604ef41e10517a0f2",
-      "contentDigest": "sha256:22b88ac45c457ae451c8bc52f25a0fda68947dbad9f9272191fa218f389d1a8c",
+      "entryDigest": "sha256:cf9668b4cd32c7db6310bb7b8581986f90fc0afcaf464086d8ce1bef4ae23474",
+      "contentDigest": "sha256:d640c1de7f9255346b91c45a263110b0c02d16409498148b956955aba5b4598e",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "tool integration governance and Orca operators",
@@ -11347,19 +11261,20 @@
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/plan/agent-operation/external-tool-context-operation/phases/10-capability-knowledge-and-gap-taxonomy.md",
         "docs/reference/operations/ai-execution-mode-operation.md",
-        "docs/reference/operations/external-tool-context-operation.md"
+        "docs/reference/operations/external-tool-context-operation.md",
+        "docs/reference/operations/local-worktree-parallel-operation.md"
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 2,
+        "commitCount": 3,
         "added": 1,
-        "modified": 1,
+        "modified": 2,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:knowledge_reference:knowledge-tools-git-capability-profile",
-            "count": 2
+            "count": 3
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-tool-adapter-contract",
@@ -11412,25 +11327,12 @@
         "artifact:loop:agent-loop-evidence-validation-reuse"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 0,
         "added": 0,
-        "modified": 1,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -11481,25 +11383,12 @@
         "artifact:loop:agent-loop-evidence-validation-reuse"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 0,
         "added": 0,
-        "modified": 1,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -11557,22 +11446,22 @@
         "artifact:loop:agent-loop-evidence-validation-reuse"
       ],
       "history": {
-        "commitCount": 2,
+        "commitCount": 1,
         "added": 0,
-        "modified": 2,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
             "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-improvement-cycle-contract",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-rsi-evaluation-contract",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
             "count": 1
           }
         ]
@@ -11615,25 +11504,12 @@
         "artifact:hook:loop-architecture-hooks-slice-delivery-checkpoint"
       ],
       "history": {
-        "commitCount": 2,
+        "commitCount": 0,
         "added": 0,
-        "modified": 2,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-github-work-item-contract",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:loop:agent-loop-operation-shared-worktree-coordination",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -11671,25 +11547,12 @@
         "artifact:agent_profile:agents-engineering-agents-source-evidence-reviewer"
       ],
       "history": {
-        "commitCount": 12,
+        "commitCount": 0,
         "added": 0,
-        "modified": 11,
+        "modified": 0,
         "deleted": 0,
-        "renamed": 1,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "renamed": 0,
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -11733,22 +11596,22 @@
         "artifact:hook:loop-architecture-hooks-shared-worktree-preflight"
       ],
       "history": {
-        "commitCount": 52,
+        "commitCount": 51,
         "added": 38,
-        "modified": 14,
+        "modified": 13,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
             "artifactId": "artifact:contract_checker:loop-architecture-package-assurance-control-transition-contract",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:knowledge_reference:knowledge-governance-independent-assurance-and-control-activation",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:knowledge_reference:knowledge-operations-tool-neutral-work-coordination-operation",
             "count": 1
           }
         ]
@@ -12339,15 +12202,15 @@
         "artifact:loop:agent-loop-operation-runtime-context-discovery"
       ],
       "history": {
-        "commitCount": 42,
-        "added": 13,
+        "commitCount": 40,
+        "added": 11,
         "modified": 29,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 6
+            "count": 5
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
@@ -12753,25 +12616,12 @@
         "artifact:hook:loop-architecture-hooks-session-resume-acceptance"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 0,
         "added": 0,
-        "modified": 1,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -12809,25 +12659,12 @@
         "artifact:hook:loop-architecture-hooks-slice-delivery-checkpoint"
       ],
       "history": {
-        "commitCount": 5,
+        "commitCount": 0,
         "added": 0,
-        "modified": 5,
+        "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-semantic-integration-reviewer",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-harness-phase-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -12836,9 +12673,9 @@
       "rsiProfileRef": "artifact-rsi:loop/v1",
       "sourceRef": "artifacts/agent-loop/operation/shared-worktree-coordination/loop.yaml",
       "contentRoot": "artifacts/agent-loop/operation/shared-worktree-coordination",
-      "entryDigest": "sha256:fb4d3711a610da0d1765302be1647c46160b629842ab02ae26923f7d214724fc",
-      "contentDigest": "sha256:aa42b250f8600d9354a973280c56afab29aaf83328028b5c1b8de986e3dff665",
-      "contentFileCount": 22,
+      "entryDigest": "sha256:1ac0beeed453cab3c4d000f42170cf4b69977d444bf88b7a2402b7a9e9258a54",
+      "contentDigest": "sha256:f8af584cf5301a872a60643c58ee032a7085508ccc18b917f566c059cbd9e417",
+      "contentFileCount": 27,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
       "ownerEvidence": "missing",
@@ -12860,12 +12697,17 @@
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "artifacts/loop-architecture/scripts/README.md",
         "docs/operations/agent-workflow.md",
+        "docs/plan/agent-operation/local-worktree-operation/00-roadmap.md",
+        "docs/plan/agent-operation/local-worktree-operation/phases/phase-1-lifecycle-report-and-operator-view.md",
+        "docs/plan/agent-operation/local-worktree-operation/phases/phase-2-admission-settlement-and-integration.md",
+        "docs/plan/agent-operation/local-worktree-operation/phases/phase-3-shadow-pilot-and-promotion-evaluation.md",
         "docs/plan/agent-operation/worktree-request-coordination/private-overlay-git-object-type-revalidation-plan.md",
         "docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md",
         "docs/plan/agent-operation/worktree-request-coordination/same-physical-checkout-writer-sequencing-plan.md",
         "docs/reference/operations/ai-execution-mode-operation.md",
         "docs/reference/operations/bounded-parallel-lane-planning.md",
         "docs/reference/operations/issue-execution-pre-route-lane.md",
+        "docs/reference/operations/local-worktree-parallel-operation.md",
         "docs/report/worktree-request-coordination/solution.md"
       ],
       "dependencyArtifactIds": [
@@ -12876,15 +12718,15 @@
         "artifact:hook:loop-architecture-hooks-worktree-settlement"
       ],
       "history": {
-        "commitCount": 45,
-        "added": 10,
-        "modified": 35,
+        "commitCount": 53,
+        "added": 15,
+        "modified": 38,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:hook:loop-architecture-hooks-shared-worktree-preflight",
-            "count": 5
+            "count": 6
           },
           {
             "artifactId": "artifact:hook:loop-architecture-hooks-worktree-settlement",
@@ -13769,9 +13611,9 @@
         "artifact:loop:agent-loop-operation-shared-worktree-coordination"
       ],
       "history": {
-        "commitCount": 7,
-        "added": 1,
-        "modified": 6,
+        "commitCount": 2,
+        "added": 0,
+        "modified": 2,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
@@ -13784,7 +13626,7 @@
             "count": 1
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-semantic-contribution-reconciliation",
+            "artifactId": "artifact:knowledge_reference:knowledge-ai-prompt-design-and-quality-engineering",
             "count": 1
           }
         ]
@@ -17079,11 +16921,6 @@
     {
       "fromArtifactId": "artifact:contract_checker:loop-architecture-package-human-decision-loop-contract",
       "toArtifactId": "artifact:contract_checker:loop-architecture-package-reviewer-competence-evaluation-contract",
-      "relation": "literal_reference"
-    },
-    {
-      "fromArtifactId": "artifact:contract_checker:loop-architecture-package-instruction-execution-admission-contract",
-      "toArtifactId": "artifact:contract_checker:loop-architecture-package-ai-execution-mode-transition-contract",
       "relation": "literal_reference"
     },
     {
@@ -20625,5 +20462,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:fb556c82d2563552d6b1d704a05ec8876b63d43bae894f98d79d75c741700be0"
+  "snapshotDigest": "sha256:9b726228f5ffe6a8d7bc8eb535b445e6b4433ba526e7768e0d021ddc4523af96"
 }

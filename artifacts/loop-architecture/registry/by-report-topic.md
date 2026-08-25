@@ -9,21 +9,22 @@
 
 Each `solution.md` is the canonical topic narrative only; runtime, phase, review, acceptance, and settlement truth stays with its owner.
 
-| Topic                                       | Problem IDs | Index     | Narrative                                                                              | Terminal          |
-| ------------------------------------------- | ----------: | --------- | -------------------------------------------------------------------------------------- | ----------------- |
-| `agent-engineering-external-tool-surface`   |           6 | `indexed` | [solution](../../../docs/report/agent-engineering-external-tool-surface/solution.md)   | `canonical_owner` |
-| `agent-workflow-pattern-reliability`        |           7 | `indexed` | [solution](../../../docs/report/agent-workflow-pattern-reliability/solution.md)        | `canonical_owner` |
-| `documentation-progressive-disclosure`      |           2 | `indexed` | [solution](../../../docs/report/documentation-progressive-disclosure/solution.md)      | `canonical_owner` |
-| `engineering-work-operation`                |          12 | `indexed` | [solution](../../../docs/report/engineering-work-operation/solution.md)                | `canonical_owner` |
-| `external-tool-context-operation`           |          18 | `indexed` | [solution](../../../docs/report/external-tool-context-operation/solution.md)           | `canonical_owner` |
-| `hitl-optimization-gates-architecture`      |          14 | `indexed` | [solution](../../../docs/report/hitl-optimization-gates-architecture/solution.md)      | `canonical_owner` |
-| `loop-architecture-artifact-migration`      |           9 | `indexed` | [solution](../../../docs/report/loop-architecture-artifact-migration/solution.md)      | `canonical_owner` |
-| `orca-orchestration-execution-adoption`     |           5 | `indexed` | [solution](../../../docs/report/orca-orchestration-execution-adoption/solution.md)     | `canonical_owner` |
-| `project-knowledge-operation`               |          11 | `indexed` | [solution](../../../docs/report/project-knowledge-operation/solution.md)               | `canonical_owner` |
-| `prompt-engineering-operation`              |           5 | `indexed` | [solution](../../../docs/report/prompt-engineering-operation/solution.md)              | `canonical_owner` |
-| `runtime-context-and-lifecycle-convergence` |           8 | `indexed` | [solution](../../../docs/report/runtime-context-and-lifecycle-convergence/solution.md) | `canonical_owner` |
-| `runtime-loop-agent-artifact-boundary`      |           7 | `indexed` | [solution](../../../docs/report/runtime-loop-agent-artifact-boundary/solution.md)      | `canonical_owner` |
-| `six-mode-transition-governance`            |           5 | `indexed` | [solution](../../../docs/report/six-mode-transition-governance/solution.md)            | `canonical_owner` |
-| `work-context-and-causal-analysis`          |          10 | `indexed` | [solution](../../../docs/report/work-context-and-causal-analysis/solution.md)          | `canonical_owner` |
-| `workspace-memory-operation`                |           6 | `indexed` | [solution](../../../docs/report/workspace-memory-operation/solution.md)                | `canonical_owner` |
-| `worktree-request-coordination`             |          18 | `indexed` | [solution](../../../docs/report/worktree-request-coordination/solution.md)             | `canonical_owner` |
+| Topic                                       | Problem IDs | Index                         | Narrative                                                                              | Terminal          |
+| ------------------------------------------- | ----------: | ----------------------------- | -------------------------------------------------------------------------------------- | ----------------- |
+| `agent-engineering-external-tool-surface`   |           6 | `indexed`                     | [solution](../../../docs/report/agent-engineering-external-tool-surface/solution.md)   | `canonical_owner` |
+| `agent-workflow-pattern-reliability`        |           7 | `indexed`                     | [solution](../../../docs/report/agent-workflow-pattern-reliability/solution.md)        | `canonical_owner` |
+| `documentation-progressive-disclosure`      |           2 | `indexed`                     | [solution](../../../docs/report/documentation-progressive-disclosure/solution.md)      | `canonical_owner` |
+| `engineering-work-operation`                |          12 | `indexed`                     | [solution](../../../docs/report/engineering-work-operation/solution.md)                | `canonical_owner` |
+| `external-tool-context-operation`           |          18 | `indexed`                     | [solution](../../../docs/report/external-tool-context-operation/solution.md)           | `canonical_owner` |
+| `hitl-optimization-gates-architecture`      |          14 | `indexed`                     | [solution](../../../docs/report/hitl-optimization-gates-architecture/solution.md)      | `canonical_owner` |
+| `instruction-ingress-provenance-hardening`  |          10 | `explicit_exclusion_required` | [solution](../../../docs/report/instruction-ingress-provenance-hardening/solution.md)  | `canonical_owner` |
+| `loop-architecture-artifact-migration`      |           9 | `indexed`                     | [solution](../../../docs/report/loop-architecture-artifact-migration/solution.md)      | `canonical_owner` |
+| `orca-orchestration-execution-adoption`     |           5 | `indexed`                     | [solution](../../../docs/report/orca-orchestration-execution-adoption/solution.md)     | `canonical_owner` |
+| `project-knowledge-operation`               |          11 | `indexed`                     | [solution](../../../docs/report/project-knowledge-operation/solution.md)               | `canonical_owner` |
+| `prompt-engineering-operation`              |           5 | `indexed`                     | [solution](../../../docs/report/prompt-engineering-operation/solution.md)              | `canonical_owner` |
+| `runtime-context-and-lifecycle-convergence` |           8 | `indexed`                     | [solution](../../../docs/report/runtime-context-and-lifecycle-convergence/solution.md) | `canonical_owner` |
+| `runtime-loop-agent-artifact-boundary`      |           7 | `indexed`                     | [solution](../../../docs/report/runtime-loop-agent-artifact-boundary/solution.md)      | `canonical_owner` |
+| `six-mode-transition-governance`            |           5 | `indexed`                     | [solution](../../../docs/report/six-mode-transition-governance/solution.md)            | `canonical_owner` |
+| `work-context-and-causal-analysis`          |          10 | `indexed`                     | [solution](../../../docs/report/work-context-and-causal-analysis/solution.md)          | `canonical_owner` |
+| `workspace-memory-operation`                |           6 | `indexed`                     | [solution](../../../docs/report/workspace-memory-operation/solution.md)                | `canonical_owner` |
+| `worktree-request-coordination`             |          18 | `indexed`                     | [solution](../../../docs/report/worktree-request-coordination/solution.md)             | `canonical_owner` |

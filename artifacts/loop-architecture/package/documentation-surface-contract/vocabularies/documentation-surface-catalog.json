@@ -10994,6 +10994,27 @@
         "terminalStatus": "canonical_owner"
       },
       {
+        "topicId": "instruction-ingress-provenance-hardening",
+        "problemRef": "docs/report/instruction-ingress-provenance-hardening/problem.md",
+        "solutionRef": "docs/report/instruction-ingress-provenance-hardening/solution.md",
+        "stableProblemIds": [
+          "P-IIP-001",
+          "P-IIP-002",
+          "P-IIP-003",
+          "P-IIP-004",
+          "P-IIP-005",
+          "P-IIP-006",
+          "P-IIP-007",
+          "P-IIP-008",
+          "P-IIP-009",
+          "P-IIP-010"
+        ],
+        "indexDisposition": "explicit_exclusion_required",
+        "canonicalNarrativeRef": "docs/report/instruction-ingress-provenance-hardening/solution.md",
+        "statusBoundary": "Topic narrative is not canonical runtime, phase, review, acceptance, or settlement state.",
+        "terminalStatus": "canonical_owner"
+      },
+      {
         "topicId": "loop-architecture-artifact-migration",
         "problemRef": "docs/report/loop-architecture-artifact-migration/problem.md",
         "solutionRef": "docs/report/loop-architecture-artifact-migration/solution.md",
@@ -11815,6 +11836,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:92932fd20f2e34f9f1b62c10c7db92a50d026795e96da509d5ce8dab312af9f1"
+    "digest": "sha256:ba305c046638dedf6bbc73e918d32cdb4314409dac910e63829fa2f7e576d460"
   }
 }

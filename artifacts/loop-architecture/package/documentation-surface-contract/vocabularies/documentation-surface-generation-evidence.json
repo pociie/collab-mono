@@ -2,7 +2,7 @@
   "kind": "documentation-surface-generation-evidence/v1",
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "catalogDigest": "sha256:92932fd20f2e34f9f1b62c10c7db92a50d026795e96da509d5ce8dab312af9f1",
+  "catalogDigest": "sha256:ba305c046638dedf6bbc73e918d32cdb4314409dac910e63829fa2f7e576d460",
   "sourceBindings": [
     {
       "sourceId": "domain",
@@ -128,8 +128,8 @@
     },
     {
       "ref": "artifacts/loop-architecture/registry/by-report-topic.md",
-      "bytes": 4772,
-      "digest": "sha256:a3e338af4e0f21ffb5f97056567c250ba17d3e25717853484600721cc5c95ae1"
+      "bytes": 5335,
+      "digest": "sha256:1d407d7345892f25a4e5d0a8ec246a972a8c634a5ff67bd3bbb6495fbef99a3b"
     },
     {
       "ref": "artifacts/loop-architecture/registry/by-admission.md",
@@ -137,7 +137,7 @@
       "digest": "sha256:fa435048723c92d31af3c1120470b1a2e3b70921e13a5b3f122236e60f83ed3b"
     }
   ],
-  "generatedBytes": 113478,
-  "candidateDigest": "sha256:0e645094d24398d0ccffe507681eade85d6ca3d9f55b78322ece7e8b28211896",
-  "deterministicTokenEstimate": 28370
+  "generatedBytes": 114041,
+  "candidateDigest": "sha256:bf64c350398539539ecf3dcf06b6fbbc87aa98078bdc841f279dd7f4f7bc946f",
+  "deterministicTokenEstimate": 28511
 }
