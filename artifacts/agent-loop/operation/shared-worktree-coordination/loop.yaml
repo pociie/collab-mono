@@ -148,6 +148,7 @@ outputs:
   expected:
     - immutable shared-worktree baseline
     - repository-wide cross-worktree claim and governing-contract baseline
+    - atomic cross-worktree claim acquisition and settlement-bound release receipt
     - collaboration-mode and isolation decision
     - exact worker write claims and dependency DAG
     - normalized failure fingerprints and retry state

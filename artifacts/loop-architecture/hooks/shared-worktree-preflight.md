@@ -67,7 +67,15 @@ worker commit into a target branch.
     parent path/domain/contract evidence set as drift.
 14. Before review, require zero active physical writers and a closed validator-
     eligibility record bound to the exact freeze and criteria.
-15. Emit a report-only decision with reason codes and the baseline digest.
+15. Persist the input and output under assignment-and-HEAD-specific ignored
+    runtime names; generic shared packet names are invalid for coordination.
+16. After an allowed writer decision, acquire the repository-shared atomic
+    claim before source mutation. A preflight without that claim remains
+    read-only, and a failed compare-and-swap requires a registry reread.
+17. Reject worker claims for fan-in-only index or registry paths. The worker
+    records an integration intent; only the integration owner may claim and
+    apply the aggregate edit.
+18. Emit a report-only decision with reason codes and the baseline digest.
 
 ## Decisions
 
@@ -94,6 +102,9 @@ worker commit into a target branch.
 - `deny_lifecycle`: coordinator, capability, or settlement state is invalid.
 - `deny_backpressure`: review or integration capacity is exhausted.
 - `deny_retry`: the same failure fingerprint exhausted its bounded retry budget.
+- `deny_claim_drift`: the atomic registry changed or a competing claim won
+  between baseline capture and admission.
+- `deny_fan_in_owner`: a non-integration worker requested a fan-in-only path.
 
 ## Output
 
@@ -131,9 +142,15 @@ adapter for private storage, complete mutation interception, leases, wake
 delivery, promotion, or GC, and this documentation does not enable disjoint
 live writers.
 
-The reference implementation is
+The report-only reference implementation is
 [`shared_worktree_preflight.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py).
 Its current input schema is v4. Version 3 remains readable but cannot prove
 generated-output provenance; version 2 additionally cannot prove task-root
 topology. Legacy inputs preserve their prior decision and append migration
 findings rather than silently inferring missing evidence.
+
+The bounded post-preflight effect is
+[`worktree_claim_registry.py`](../../agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py).
+It exposes `acquire`, `list`, and settlement-bound `release`; stores its blob
+behind `refs/collab/worktree-claims/v1`; and uses an expected-old ref update so
+linked worktrees cannot both win an overlapping claim.

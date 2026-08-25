@@ -59,6 +59,7 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:progressive-knowledge-research-graph-readiness`  | `procedure` | current | knowledge-research, competency-question, gap, expert-pool, GraphRAG                      | [Progressive knowledge research and graph readiness](operations/progressive-knowledge-research-and-graph-readiness.md)     |
 | `knowledge:operation:engineering-loop-algorithm-mechanism`            | `procedure` | current | algorithm, mechanism, rubric, artifact-discovery, context-selection, evaluation          | [Engineering loop algorithm and mechanism operation](operations/engineering-loop-algorithm-mechanism-operation.md)         |
 | `knowledge:projection:collab-bounded-parallel-lane-planning`          | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in                                     | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                                             |
+| `knowledge:operation:local-worktree-parallel-management`              | `procedure` | current | Git, GitHub, Orca, worktree, parallel-work, settlement, lifecycle                        | [Local worktree parallel operation](operations/local-worktree-parallel-operation.md)                                       |
 
 ## Sources
 

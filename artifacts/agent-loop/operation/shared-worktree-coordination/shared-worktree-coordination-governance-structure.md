@@ -25,10 +25,15 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
   scripts/test_check_generation_fenced_write_baton.py
   scripts/check_private_overlay_preparation.py
   scripts/test_check_private_overlay_preparation.py
+  schemas/worktree-claim.schema.json
+  schemas/worktree-claim-release.schema.json
   scripts/shared_worktree_preflight.py
   scripts/test_shared_worktree_preflight.py
   scripts/worktree_settlement.py
   scripts/test_worktree_settlement.py
+  scripts/worktree_claim_registry.py
+  scripts/test_worktree_claim_registry.py
+  worktree-claim-policy.json
   skill/shared-worktree-coordination-loop-operation/
     SKILL.md
     agents/openai.yaml
@@ -54,6 +59,9 @@ artifacts/agent-loop/operation/shared-worktree-coordination/
 - [Stale-Base Private-Overlay Example](examples/private-overlay-preparation.invalid-stale-base.json)
 - [Preflight Schema](schemas/shared-worktree-preflight.schema.json)
 - [Worktree Settlement Schema](schemas/worktree-settlement.schema.json)
+- [Atomic Worktree Claim Schema](schemas/worktree-claim.schema.json)
+- [Atomic Worktree Claim Release Schema](schemas/worktree-claim-release.schema.json)
+- [Atomic Worktree Claim Policy](worktree-claim-policy.json)
 - [Worktree Lifecycle And Settlement Protocol](skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md)
 
 ## Discovered Evidence
@@ -106,6 +114,19 @@ gates, and integration authority. Guardrails reject dirty-path overlap,
 cross-worktree path or semantic-domain overlap, stale baselines and contracts,
 shared writer ambiguity, consumer conflicts, capability-invalid lifecycle
 events, and unbounded correction loops.
+
+Preflight is discovery and remains report-only. An allowed writer must then
+acquire the atomic repository-local claim at
+`refs/collab/worktree-claims/v1`. The claim adapter uses a Git expected-old ref
+update and compares all overlapping claims in the same Git common directory;
+declared family metadata cannot narrow v1 admission. It reruns a digest-bound
+preflight before acquire and a digest-bound settlement before release. Fan-in
+minimums are built into the adapter and may only be extended by accepted-target
+policy. Integration-owner admission requires the checked-out full ref, HEAD,
+physical path, and task-root selector receipt to name the target; release proves
+that ref advanced to the settled HEAD. Runtime packets use immutable
+assignment-and-HEAD-specific names so a later session cannot silently overwrite
+the evidence used by an earlier writer.
 
 The default is one serialized source writer in the task root. Multiple readers
 may inspect it; the validator follows the writer checkpoint/release and remains
@@ -168,6 +189,10 @@ Create child assignments for all source writers affected by mandatory isolation
 triggers. Define exact path claims, validation, reviewer, commit policy, retry
 budget, and stop conditions.
 
+After an allowed preflight, acquire the repository-shared claim before any
+source mutation. If the ref compare-and-swap loses, reread and reclassify; do
+not retry the write or fall back to a directory-local lock.
+
 Allow the current checkout only when it has one writer, same-slice dirty
 ownership, a fresh checkpoint, and settled lifecycle/effects. Record both the
 workspace parent and actual Git base for every child.
@@ -198,6 +223,10 @@ writer freezes commit/tree/scope/generation and validation receipts before
 release or transfer. A correction never amends that frozen subject; it creates
 a new assignment revision and generation.
 
+Workers exclude fan-in-only indexes and generated registries from their write
+sets and return an index intent in the handoff. They hand off the bounded commit,
+not a copied mutable checkout.
+
 Exit on a bounded commit, a normalized rejection fingerprint, or a terminal
 blocked/escalated result.
 
@@ -206,9 +235,12 @@ blocked/escalated result.
 A read-only reviewer evaluates the child commit, governing-contract digests,
 and all declared rejection reasons. If accepted, the integration owner verifies
 exact paths, semantic domains, target drift, and predecessors, integrates the
-commit, and runs widened validation. A correction may repeat only within the
-fingerprint retry budget. Governing-contract drift fences the contribution and
-does not consume that budget.
+commit, applies accepted fan-in index intents, and runs widened validation. The
+settled worker claim is released before integration; the target worktree must
+win its own integration-owner claim before mutation. A correction may repeat
+only within the fingerprint retry budget.
+Governing-contract drift fences the contribution and does not consume that
+budget.
 
 The review packet also binds the exact freeze digest, criteria revision/digest,
 generation, scope, validation receipts, and one digest-closed validator-
@@ -287,7 +319,16 @@ Run the report-only checker before dispatch:
 
 ```sh
 python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py \
-  --repo-root . --input <preflight-input.json> --format markdown
+  --repo-root . --input <assignment-head-preflight.json> --format markdown
+```
+
+After an allowed decision, acquire and inspect the atomic claim:
+
+```sh
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py \
+  acquire --repo-root . --input <assignment-head-claim.json>
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py \
+  list --repo-root .
 ```
 
 Run settlement before current-checkout reuse, interruption recovery,
@@ -297,7 +338,9 @@ cannot prove generated-output provenance:
 
 ```sh
 python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py \
-  --repo-root . --input <worktree-settlement-input.json> --format markdown
+  --repo-root . --input <assignment-head-settlement.json> --format markdown
+python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py \
+  release --repo-root . --input <assignment-head-claim-release.json>
 ```
 
 Evaluate a closed generation-aware packet separately:

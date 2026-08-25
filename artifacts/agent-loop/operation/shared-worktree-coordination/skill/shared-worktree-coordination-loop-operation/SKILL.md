@@ -31,17 +31,26 @@ authority cannot be resolved.
    isolated child, ownership resolution, recovery, or retirement disposition.
 4. Run the shared-worktree preflight and select one collaboration mode across
    every worktree with the same repository and integration target.
-5. Route source writers affected by an isolation trigger to new child
+5. Persist preflight/settlement input under an assignment-and-HEAD-specific
+   immutable filename, then atomically acquire the writer claim through the
+   repository-shared Git claim registry. A report-only allow without a
+   successful claim receipt does not activate a writer.
+6. Route source writers affected by an isolation trigger to new child
    worktrees. Verify the child's actual Git HEAD because worktree lineage alone
    does not select its Git base. Keep reviewers read-only.
-6. Dispatch one bounded assignment with exact paths and a structured handoff.
-7. Independently validate the child commit against every declared contract
+7. Dispatch one bounded assignment with exact paths and a structured handoff.
+   Workers exclude fan-in-only catalogs and indexes from their write claims and
+   report the desired index entry as integration intent.
+8. Independently validate the child commit against every declared contract
    rejection reason and the recorded governing-contract digests.
-8. Integrate only an accepted commit with explicit paths and widened
-   validation.
-9. Settle terminal events, release claims, checkpoint progress, and unblock the
-   next phase only from accepted revalidation plus scoped integration.
-10. Retire only after clean Git state, reachable contribution evidence,
+9. Settle and release the reviewed worker claim, then acquire a separate
+   integration-owner claim in the target worktree. Integrate only the accepted
+   commit with explicit paths and widened validation. Never use `cp` or another
+   mutable-tree copy as source handoff.
+10. Settle terminal events, release the integration claim with the owner token
+    plus settlement digest, checkpoint progress, and unblock the
+    next phase only from accepted revalidation plus scoped integration.
+11. Retire only after clean Git state, reachable contribution evidence,
     lifecycle settlement, and zero task-owned resources or retained terminals.
 
 ## Fail Closed
@@ -50,6 +59,14 @@ authority cannot be resolved.
 - Do not add a second chat-session writer to the same checkout; route a known
   disjoint writer to a child and stop for unresolved ownership.
 - Do not allow overlapping or unresolved write claims.
+- Do not treat a report-only preflight result as writer admission without an
+  atomic claim receipt.
+- Do not reuse generic runtime filenames such as `preflight-input.json` across
+  assignments or chats; bind filenames to assignment plus baseline HEAD or
+  digest.
+- Do not let a child worker edit a fan-in-only catalog or index.
+- Do not copy a dirty source tree between worktrees; use an immutable commit,
+  independent review, and three-way integration.
 - Do not infer non-conflict from different worktree ids when repository,
   integration target, paths, or semantic domains intersect.
 - Do not review or integrate a contribution after governing-contract drift;
