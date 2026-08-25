@@ -6,7 +6,7 @@
   "corpusId": "artifact-operation-history:current-working-tree",
   "repositoryRef": "repository:collab-mono",
   "collection": {
-    "headCommit": "996e5739fa9d8f5a77f7571d35c64b05336502ef",
+    "headCommit": "af2c360e772259983b14e1619db666caf25dcc73",
     "commitWindow": 200,
     "observedCommitCount": 180,
     "candidateSelectionPolicy": "git-adr-or-multi-artifact-change/v1",
@@ -18,6 +18,60 @@
     "frozenBeforeReview": false
   },
   "cases": [
+    {
+      "caseId": "historical-case:047fb3ce68348304f41c5bff496acc1e5c8d85dd",
+      "baseCommit": "996e5739fa9d8f5a77f7571d35c64b05336502ef",
+      "targetCommit": "047fb3ce68348304f41c5bff496acc1e5c8d85dd",
+      "commitTimestamp": 1787636959,
+      "componentClass": "contract_checker",
+      "candidateAuthorRef": "git-author:9abd080666c9d198046a9b658a90c3eea732407132e854246bca5607708549bb",
+      "subjectArtifactRefs": [
+        "artifact:contract_checker:loop-architecture-package-artifact-improvement-cycle-contract",
+        "artifact:contract_checker:loop-architecture-package-documentation-surface-contract"
+      ],
+      "sourceRefs": [
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-evolution-candidate.current.json",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-corpus.current.json",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
+        "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json",
+        "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
+        "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-generation-evidence.json",
+        "artifacts/loop-architecture/registry/by-report-topic.md"
+      ],
+      "observedChanges": [
+        "modified_path",
+        "multi_artifact_change"
+      ],
+      "requestedOperation": null,
+      "signals": {
+        "mandatoryComplete": null,
+        "qualifyingComplete": null,
+        "independentValidation": null,
+        "reuseExhausted": null,
+        "stableGap": null,
+        "sameIdentity": null,
+        "consumerClosure": null,
+        "mixedResponsibilities": null,
+        "disjointConsumers": null,
+        "semanticOverlap": null,
+        "repeatedComposition": null,
+        "compatibleLifecycle": null,
+        "superseded": null,
+        "alreadyRetired": null,
+        "zeroActiveConsumers": null,
+        "retentionReady": null,
+        "noChangePreferred": null
+      },
+      "annotations": [],
+      "adjudication": {
+        "status": "pending",
+        "groundTruthOperation": null,
+        "adjudicatorRef": null,
+        "evidenceRefs": []
+      },
+      "datasetPartition": "unassigned"
+    },
     {
       "caseId": "historical-case:6c6dde191773850386f8ab48c7cf6ce3eed6222a",
       "baseCommit": "37832c842aeaf867785b958259a422456c2cbaba",
@@ -8300,76 +8354,6 @@
         "evidenceRefs": []
       },
       "datasetPartition": "unassigned"
-    },
-    {
-      "caseId": "historical-case:a713efaabee742e4573031d26961ebc21ae4fa14",
-      "baseCommit": "5750d36122b032ae653618476d5cb9820c71a97c",
-      "targetCommit": "a713efaabee742e4573031d26961ebc21ae4fa14",
-      "commitTimestamp": 1786440707,
-      "componentClass": "mixed",
-      "candidateAuthorRef": "git-author:9abd080666c9d198046a9b658a90c3eea732407132e854246bca5607708549bb",
-      "subjectArtifactRefs": [
-        "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
-        "artifact:hook:loop-architecture-hooks-operational-observability-review",
-        "artifact:loop:agent-loop-operation-issue-worktree-orchestration"
-      ],
-      "sourceRefs": [
-        "artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md",
-        "artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml",
-        "artifacts/loop-architecture/README.md",
-        "artifacts/loop-architecture/core/distributed-work-coordination-governance.md",
-        "artifacts/loop-architecture/core/operational-observability-governance.md",
-        "artifacts/loop-architecture/core/plan-execution-efficiency-governance.md",
-        "artifacts/loop-architecture/core/runtime-work-session-governance.md",
-        "artifacts/loop-architecture/core/slice-delivery-observability-governance.md",
-        "artifacts/loop-architecture/core/tool-integration-governance.md",
-        "artifacts/loop-architecture/core/ubiquitous-language-governance.md",
-        "artifacts/loop-architecture/hooks/README.md",
-        "artifacts/loop-architecture/hooks/operational-observability-review.md",
-        "artifacts/loop-architecture/package/engineering-ubiquitous-language-vocabulary.json",
-        "artifacts/loop-architecture/package/operational-observability-contract/README.md",
-        "artifacts/loop-architecture/package/operational-observability-contract/examples/orca-history-baseline.example.json",
-        "artifacts/loop-architecture/package/operational-observability-contract/schemas/operational-observation-snapshot.schema.json",
-        "artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py",
-        "artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py",
-        "artifacts/loop-architecture/package/operational-observability-contract/vocabularies/operational-metric-catalog.json",
-        "artifacts/loop-architecture/registry/loop-artifact-index.md",
-        "artifacts/loop-architecture/scripts/README.md",
-        "artifacts/loop-architecture/scripts/check_loop_architecture.py"
-      ],
-      "observedChanges": [
-        "added_path",
-        "modified_path",
-        "multi_artifact_change"
-      ],
-      "requestedOperation": null,
-      "signals": {
-        "mandatoryComplete": null,
-        "qualifyingComplete": null,
-        "independentValidation": null,
-        "reuseExhausted": null,
-        "stableGap": null,
-        "sameIdentity": null,
-        "consumerClosure": null,
-        "mixedResponsibilities": null,
-        "disjointConsumers": null,
-        "semanticOverlap": null,
-        "repeatedComposition": null,
-        "compatibleLifecycle": null,
-        "superseded": null,
-        "alreadyRetired": null,
-        "zeroActiveConsumers": null,
-        "retentionReady": null,
-        "noChangePreferred": null
-      },
-      "annotations": [],
-      "adjudication": {
-        "status": "pending",
-        "groundTruthOperation": null,
-        "adjudicatorRef": null,
-        "evidenceRefs": []
-      },
-      "datasetPartition": "unassigned"
     }
   ],
   "limitations": [
@@ -8378,5 +8362,5 @@
     "Candidate author identity is a mailmap-aware SHA-256 pseudonym; reviewer identity mapping still requires controlled review custody.",
     "No case may enter replay until label guide, annotations, adjudication, and partition are frozen."
   ],
-  "corpusDigest": "sha256:9980501f4127b1bc9702e5870955ed2206b7380edd7360241e694fa1ea37ace3"
+  "corpusDigest": "sha256:57dd33647b129ee2e1fdb6647789fdc6f63774f947d4ae089ba58db4bf8b404a"
 }
