@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:92529698aa7eb968c272ad73",
+  "candidateId": "artifact-evolution-candidate:a9de890729cdc830e17fee51",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:loop-architecture-package-agent-review-architecture-contract-examples-multi-lens-review-example"
@@ -15,11 +15,11 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:e82f1194d499f700b9016e0914497105619b079a1947e8dec7165915af7ea537"
+      "digest": "sha256:fb556c82d2563552d6b1d704a05ec8876b63d43bae894f98d79d75c741700be0"
     },
     "semanticGraph": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:a6a67f2c07210b93f63dd7d8341faf830796e0310511e05f90992b4c135f9b62"
+      "digest": "sha256:325bbb59ac8364fe254232bb9dac838b579b26a4e7951312369d5f6325c70695"
     },
     "historicalReplay": {
       "ref": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-operation-historical-replay.current.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:56692cdd314b83f25e205521cf66b637a2a65df092529698aa7eb968c272ad73",
-  "candidateDigest": "sha256:e47240e68030597c10fb56c7f67f81669afc0564d90b7de753bd27400f0dba8a"
+  "candidateFingerprint": "sha256:a182dbe05c20db95dd1609347c5b678017b1c212a9de890729cdc830e17fee51",
+  "candidateDigest": "sha256:bfd8aad608fbe78b59b0dcde83fe8e1e89b7f2625e82e8fc50d9c04b13640666"
 }

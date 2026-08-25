@@ -7,7 +7,7 @@
     "caseCorpusRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/fixtures/artifact-operation-shadow-cases.json",
     "caseCorpusDigest": "sha256:d88f7e81c7eefe050bf355c6d395a462bd09d7ec613608d147549bae1bbae405",
     "portfolioSnapshotRef": "artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json",
-    "portfolioSnapshotDigest": "sha256:e82f1194d499f700b9016e0914497105619b079a1947e8dec7165915af7ea537"
+    "portfolioSnapshotDigest": "sha256:fb556c82d2563552d6b1d704a05ec8876b63d43bae894f98d79d75c741700be0"
   },
   "syntheticEvaluation": {
     "caseCount": 15,

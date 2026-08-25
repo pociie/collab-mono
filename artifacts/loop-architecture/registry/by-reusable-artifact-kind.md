@@ -6,7 +6,7 @@ This report-only projection classifies stable reusable responsibilities. It gran
 
 ## Snapshot
 
-- Source digest: `1eedc318290a79474e574ea3db4443c6d95f6cc274eca4b2c12c93850ac1cc79`
+- Source digest: `0cd38bd6e7786ea0155f0c0c9fc001050759f1cf83b19bd6d416e8e905b04175`
 - Source members: 1594
 - Stable units: 395
 - Classified members: 1581

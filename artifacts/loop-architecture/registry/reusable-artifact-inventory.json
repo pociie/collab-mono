@@ -7,7 +7,7 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "1eedc318290a79474e574ea3db4443c6d95f6cc274eca4b2c12c93850ac1cc79",
+    "digest": "0cd38bd6e7786ea0155f0c0c9fc001050759f1cf83b19bd6d416e8e905b04175",
     "memberCount": 1594,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -461,7 +461,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/reusable-artifact-discovery-curator",
-          "targetDigest": "6aafe40df5ea024b23c174832609451809de72f735b5e5654fa3e7218e256f61",
+          "targetDigest": "52d979b5e99a5c969daaf277366705a4779ef0794d93a569bfb7815cd49b97ec",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-authority-map.json"
@@ -471,7 +471,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/reusable-capability-assessor",
-          "targetDigest": "4e3a4fbe9e25a4311129566926b6386cc07d829ee94c1498b233ded2db337484",
+          "targetDigest": "21135dfb5219577f5d607465d4a2dab5e656933ea8d14ddb9af49027f30f9830",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-authority-map.json"
@@ -521,7 +521,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/workspace-memory-evidence-curator",
-          "targetDigest": "3961629ae905c17a50b2504248d84670aa6391704bfd6fb93d9b8fa446439bc9",
+          "targetDigest": "7462e2b4b9d1e02dc9276ae4ec6f7f3b635d4dfac4d73fc4cddc267f8ee54b08",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-authority-map.json"
@@ -1867,7 +1867,7 @@
       "sourceMembers": [
         "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml"
       ],
-      "sourceDigest": "6aafe40df5ea024b23c174832609451809de72f735b5e5654fa3e7218e256f61",
+      "sourceDigest": "52d979b5e99a5c969daaf277366705a4779ef0794d93a569bfb7815cd49b97ec",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -1901,7 +1901,7 @@
       "sourceMembers": [
         "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml"
       ],
-      "sourceDigest": "4e3a4fbe9e25a4311129566926b6386cc07d829ee94c1498b233ded2db337484",
+      "sourceDigest": "21135dfb5219577f5d607465d4a2dab5e656933ea8d14ddb9af49027f30f9830",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -2092,7 +2092,7 @@
       "sourceMembers": [
         "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml"
       ],
-      "sourceDigest": "3961629ae905c17a50b2504248d84670aa6391704bfd6fb93d9b8fa446439bc9",
+      "sourceDigest": "7462e2b4b9d1e02dc9276ae4ec6f7f3b635d4dfac4d73fc4cddc267f8ee54b08",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -6483,7 +6483,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/reusable-artifact-capability-lifecycle",
-          "targetDigest": "2f1096c8ff2271797c85485d840cd8979274d831f39d3d394c749196d5c08daf",
+          "targetDigest": "205bae8214d7ff5fb084b394b7bdb5166b6e65fc5514f79d4239ac3e99080b56",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json"
@@ -13008,7 +13008,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/reusable-artifact-capability-lifecycle",
-          "targetDigest": "2f1096c8ff2271797c85485d840cd8979274d831f39d3d394c749196d5c08daf",
+          "targetDigest": "205bae8214d7ff5fb084b394b7bdb5166b6e65fc5514f79d4239ac3e99080b56",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/loop-scope-hierarchy-contract/vocabularies/loop-scope-registry.json"
@@ -13988,7 +13988,7 @@
         "artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/scripts/test_reusable_artifact_capability_lifecycle.py",
         "artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/vocabularies/reusable-artifact-capability-lifecycle-profile.json"
       ],
-      "sourceDigest": "068023a37e5f3335f92903dff8c7d72f6089bbbc1d08e933d14822064bd9a809",
+      "sourceDigest": "3ee9a66227c4481d62c999ea1408fa07cd92ce0d0638e831ee1560eb611c3f30",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -25496,7 +25496,7 @@
         "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/references/external-capability-and-internal-build-disposition.md",
         "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md"
       ],
-      "sourceDigest": "2f1096c8ff2271797c85485d840cd8979274d831f39d3d394c749196d5c08daf",
+      "sourceDigest": "205bae8214d7ff5fb084b394b7bdb5166b6e65fc5514f79d4239ac3e99080b56",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -25558,7 +25558,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/reusable-artifact-discovery-curator",
-          "targetDigest": "6aafe40df5ea024b23c174832609451809de72f735b5e5654fa3e7218e256f61",
+          "targetDigest": "52d979b5e99a5c969daaf277366705a4779ef0794d93a569bfb7815cd49b97ec",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml"
@@ -25568,7 +25568,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/reusable-capability-assessor",
-          "targetDigest": "4e3a4fbe9e25a4311129566926b6386cc07d829ee94c1498b233ded2db337484",
+          "targetDigest": "21135dfb5219577f5d607465d4a2dab5e656933ea8d14ddb9af49027f30f9830",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml"
@@ -25588,7 +25588,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/workspace-memory-evidence-curator",
-          "targetDigest": "3961629ae905c17a50b2504248d84670aa6391704bfd6fb93d9b8fa446439bc9",
+          "targetDigest": "7462e2b4b9d1e02dc9276ae4ec6f7f3b635d4dfac4d73fc4cddc267f8ee54b08",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml"
@@ -25658,7 +25658,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:reusable-artifact-capability-lifecycle-contract",
-          "targetDigest": "068023a37e5f3335f92903dff8c7d72f6089bbbc1d08e933d14822064bd9a809",
+          "targetDigest": "3ee9a66227c4481d62c999ea1408fa07cd92ce0d0638e831ee1560eb611c3f30",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml",
@@ -25669,7 +25669,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "skill:agents/agent-operation/skill/reusable-artifact-lifecycle-management",
-          "targetDigest": "bd6a17e3431859a0b4fa73ae3a6dc03dab52d058d200b5f167bb83d1f3299569",
+          "targetDigest": "5a27aaf74c0a3a71c8a1285b42572d7a84fd56bef0eb5877ce88539d68b8709c",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml"
@@ -27840,7 +27840,7 @@
         "artifacts/agents/agent-operation/skill/reusable-artifact-lifecycle-management/agents/openai.yaml",
         "artifacts/agents/agent-operation/skill/reusable-artifact-lifecycle-management/references/operation-protocol.md"
       ],
-      "sourceDigest": "bd6a17e3431859a0b4fa73ae3a6dc03dab52d058d200b5f167bb83d1f3299569",
+      "sourceDigest": "5a27aaf74c0a3a71c8a1285b42572d7a84fd56bef0eb5877ce88539d68b8709c",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [

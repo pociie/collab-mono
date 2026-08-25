@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "047feea0607991297e384c393f3858164dce15f1",
-    "artifactTreeDigest": "sha256:e161a8195990605df0fb82d9159b4e10a34d61b0b9c92be2a5315533361e6b73",
+    "headCommit": "7a6a4edb9e7d52e42c5daf2ebfdf855f91fd69f5",
+    "artifactTreeDigest": "sha256:f432abec55e4672e42561e13ab54d8a364f31cb8689788c5c947907179f3805d",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -864,8 +864,8 @@
       "rsiProfileRef": "artifact-rsi:agent-profile/v1",
       "sourceRef": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
       "contentRoot": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
-      "entryDigest": "sha256:8ec15f464c0f68a932bcbe951214a107076bebe829332fe0bb9a7f8d2552b148",
-      "contentDigest": "sha256:52e239a55b776f27a8657033d835548b96972fdd0f724e12112247da27352707",
+      "entryDigest": "sha256:948230ff9977d1a3930d9387aeb66eeb62c4a6b12ec5b4abfb7a413214c5a105",
+      "contentDigest": "sha256:c8d134445eb196b543394dea5430f2b65e337cc8e58cdad4f5d3ab8bb6d677ab",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:agent-operation",
@@ -881,12 +881,25 @@
         "artifact:skill:agents-agent-operation-skill-reusable-artifact-lifecycle-management"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -895,8 +908,8 @@
       "rsiProfileRef": "artifact-rsi:agent-profile/v1",
       "sourceRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
       "contentRoot": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
-      "entryDigest": "sha256:226e721968e7f515315a60ce4ae6da4edee86c03f30defafcf2a59ac637b1e4f",
-      "contentDigest": "sha256:124b2f94f3856cf8bea17af517a587ec676e6f5b1a67a53a637adae720f3d1a9",
+      "entryDigest": "sha256:0588af93c0cc8eb607ed942236b460130a5d226d480d538cb83267d2d85f70eb",
+      "contentDigest": "sha256:9290dad84ee623b77b73b8b25875f505517211226b7945f02bfe64230f6e40b2",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:agent-operation",
@@ -913,12 +926,25 @@
         "artifact:skill:agents-agent-operation-skill-reusable-artifact-lifecycle-management"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -1106,8 +1132,8 @@
       "rsiProfileRef": "artifact-rsi:agent-profile/v1",
       "sourceRef": "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml",
       "contentRoot": "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml",
-      "entryDigest": "sha256:a6edfd78ce24b854b3d1a6da01eb243b1158079c0776a3c94361383df8ee127a",
-      "contentDigest": "sha256:1d4604726336c0b5b63675d3b4a2e28ea28fe98fa5108f148d43cc248f20d1bb",
+      "entryDigest": "sha256:be951afa5d77690d0d16b9201ea0c5813956a2d8c124d48ee2354b0b61c7429b",
+      "contentDigest": "sha256:1d1fa8f7b4cad2e7e69d213fdd5c2615dc27726386c65dbbd9cf227d376f77f0",
       "contentFileCount": 1,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:agent-operation",
@@ -1123,12 +1149,25 @@
         "artifact:knowledge_reference:knowledge-operations-agentic-workspace-runtime-memory"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -3245,22 +3284,22 @@
         "artifact:loop:agent-loop-operation-workflow-pattern-execution"
       ],
       "history": {
-        "commitCount": 92,
+        "commitCount": 95,
         "added": 35,
-        "modified": 57,
+        "modified": 60,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
-            "count": 8
+            "count": 9
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-knowledge-context-assessment-contract",
             "count": 3
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-improvement-cycle-contract",
             "count": 2
           }
         ]
@@ -3308,22 +3347,22 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 48,
+        "commitCount": 52,
         "added": 34,
-        "modified": 14,
+        "modified": 18,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-rsi-evaluation-contract",
-            "count": 2
-          },
-          {
             "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+            "count": 3
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
             "count": 2
           },
           {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-operational-observability-contract",
+            "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-rsi-evaluation-contract",
             "count": 2
           }
         ]
@@ -3978,15 +4017,15 @@
         "artifact:workflow:agent-loop-operation-workflow-pattern-execution-examples-v2-supervisor-example"
       ],
       "history": {
-        "commitCount": 52,
+        "commitCount": 54,
         "added": 11,
-        "modified": 41,
+        "modified": 43,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-architecture-domain-research-contract",
-            "count": 8
+            "count": 9
           },
           {
             "artifactId": "artifact:loop:agent-loop-operation-workflow-pattern-execution",
@@ -4543,8 +4582,8 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 16,
-        "added": 6,
+        "commitCount": 10,
+        "added": 0,
         "modified": 10,
         "deleted": 0,
         "renamed": 0,
@@ -5162,22 +5201,22 @@
         "artifact:loop:agent-loop-operation-workflow-pattern-execution"
       ],
       "history": {
-        "commitCount": 11,
+        "commitCount": 12,
         "added": 11,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-improvement-cycle-contract",
-            "count": 1
-          },
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-artifact-rsi-evaluation-contract",
-            "count": 1
+            "count": 2
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-package-documentation-surface-contract",
+            "count": 2
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
             "count": 1
           }
         ]
@@ -5678,12 +5717,25 @@
         "artifact:knowledge_reference:knowledge-operations-reusable-artifact-lifecycle-and-capability-admission"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 30,
+        "added": 30,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -5693,7 +5745,7 @@
       "sourceRef": "artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/README.md",
       "contentRoot": "artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract",
       "entryDigest": "sha256:2396f4eb134b5cc47af439d0f29a627f5217ff88c66ed18aa98ff79e03176841",
-      "contentDigest": "sha256:c7ccf49c8aa1716c400873a7263dacc74db1c162efdef554d17818f00065cecf",
+      "contentDigest": "sha256:b1f3d0cdf8ade7bd986b246ff49ca9cf60b2d32b8d72667206085ae507983f86",
       "contentFileCount": 9,
       "responsibilityEvidence": "declared",
       "ownerRef": "owner:package-specific",
@@ -5709,12 +5761,25 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 9,
+        "added": 9,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -7075,17 +7140,12 @@
         "artifact:contract_checker:loop-architecture-package-github-work-item-contract"
       ],
       "history": {
-        "commitCount": 1,
-        "added": 1,
+        "commitCount": 0,
+        "added": 0,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": [
-          {
-            "artifactId": "artifact:contract_checker:loop-architecture-package-github-work-item-contract",
-            "count": 1
-          }
-        ]
+        "topCoChangeArtifactIds": []
       }
     },
     {
@@ -10390,12 +10450,25 @@
         "artifact:hook:loop-architecture-hooks-composition-improvement-review"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -12564,7 +12637,7 @@
       "sourceRef": "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml",
       "contentRoot": "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle",
       "entryDigest": "sha256:b78aa927fee4f9051a0f605570e4712622d2517a367c7da573b2c830bbb663db",
-      "contentDigest": "sha256:22fcb9c49b44a61573dedee386f2f3909734d106128205bc231e71ef69220591",
+      "contentDigest": "sha256:9954502e81d52a397e54562c28b8b086cb6193d7569195c37718b014f399953d",
       "contentFileCount": 3,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -12596,12 +12669,25 @@
         "artifact:skill:agents-agent-operation-skill-reusable-artifact-lifecycle-management"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 3,
+        "added": 3,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -13274,8 +13360,8 @@
       "rsiProfileRef": "artifact-rsi:skill/v1",
       "sourceRef": "artifacts/agents/agent-operation/skill/reusable-artifact-lifecycle-management/SKILL.md",
       "contentRoot": "artifacts/agents/agent-operation/skill/reusable-artifact-lifecycle-management",
-      "entryDigest": "sha256:b3703bc1da265a0c580d40e49c0ab846c0d82a1882a349b2aebfe5229de6d372",
-      "contentDigest": "sha256:24bad64b37bdf4151da2d9334c1bd356c1003338f2090528560468bb38e7cb7f",
+      "entryDigest": "sha256:33fe789bcfc4bf1b71dbd86216d990eba443a4cc060cd691f31f450e07754599",
+      "contentDigest": "sha256:b0812d127286934f1341baf3d79a2f42b392981da7f0e015bfe8753e8414212f",
       "contentFileCount": 3,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -13290,12 +13376,25 @@
         "artifact:contract_checker:loop-architecture-package-reusable-artifact-capability-lifecycle-contract"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 3,
+        "added": 3,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-artifact-discovery-curator",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-reusable-capability-assessor",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-workspace-memory-evidence-curator",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -20526,5 +20625,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:e82f1194d499f700b9016e0914497105619b079a1947e8dec7165915af7ea537"
+  "snapshotDigest": "sha256:fb556c82d2563552d6b1d704a05ec8876b63d43bae894f98d79d75c741700be0"
 }
