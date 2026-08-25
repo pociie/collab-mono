@@ -15,7 +15,7 @@
   "mode": "orchestration",
   "catalog": {
     "ref": "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json",
-    "digest": "sha256:4d2a6642d49c0f7fe44f4a221e38845d1aa165b2d64f52e2b2e4d65f08f63375"
+    "digest": "sha256:60940d906e2c0c65ee9708901d97be4e34ea7b744a1e7428b03f9a7c771fdb1a"
   },
   "target": {
     "requestedTaskRootRef": "workspace:synthetic-task-root",
@@ -377,6 +377,6 @@
   ],
   "integrity": {
     "canonicalization": "sorted-json-without-packet-digest/v1",
-    "packetDigest": "sha256:2911eb38d2979342484cbe7e6bc276a050fb867a65a75219a84275feb7d28dc8"
+    "packetDigest": "sha256:bae2d95f308921a98c43848ce4f08f5659ebd6bad1b5bf0ef3498cece55ffa9e"
   }
 }
