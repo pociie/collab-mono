@@ -54,6 +54,7 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:loop-operation-modeling-framework-qualification` | `system`    | draft   | Langium, XState, document-graph, phase, authority, settlement, Unicode                   | [Loop operation modeling framework qualification](operations/loop-operation-modeling-framework-qualification.md)           |
 | `knowledge:operation:loop-operation-modeling-agent-cli`               | `procedure` | current | agent, CLI, Langium, XState, six-mode, validation, portable-report                       | [Loop operation modeling CLI for agents](operations/loop-operation-modeling-cli.md)                                        |
 | `knowledge:projection:collab-bounded-parallel-lane-planning`          | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in                                     | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                                             |
+| `knowledge:operation:local-worktree-parallel-management`              | `procedure` | current | Git, GitHub, Orca, worktree, parallel-work, settlement, lifecycle                        | [Local worktree parallel operation](operations/local-worktree-parallel-operation.md)                                       |
 
 ## Sources
 

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "fanInOnlyPaths": [
+    {
+      "path": "artifacts/knowledge/index.md",
+      "reason": "reusable knowledge catalog aggregation belongs to the integration owner"
+    },
+    {
+      "path": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+      "reason": "loop artifact registry aggregation belongs to the integration owner"
+    },
+    {
+      "path": "docs/reference/index.md",
+      "reason": "project reference catalog aggregation belongs to the integration owner"
+    }
+  ]
+}

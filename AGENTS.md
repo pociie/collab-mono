@@ -43,8 +43,13 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   `docs/reference/**` as the project knowledge wiki, compose it through the
   loop-architecture knowledge contract, and make the issue an executable
   handoff.
-- Before parallel source-writing work, run the shared-worktree preflight and
-  use isolated child worktrees when the integration checkout is dirty.
+- Before parallel source-writing work, run settlement and shared-worktree
+  preflight, then acquire the repository-shared atomic writer claim. Use
+  assignment/HEAD-specific runtime filenames and isolated child worktrees when
+  the integration checkout is dirty.
+- Child workers do not edit fan-in-only indexes or copy mutable trees between
+  worktrees. Hand off a bounded commit; the integration owner updates indexes
+  and resolves accepted changes with Git's three-way machinery.
 - Before reusing, recovering, integrating, abandoning, or retiring a worktree, run the
   worktree settlement check; unresolved ownership permits read-only review only.
 - Before discovering, collecting, comparing, archiving, selecting, or resuming
