@@ -52,7 +52,17 @@ const TEXT_EXTENSIONS = new Set([
   '.tsx',
   '.py',
 ]);
-const EXCLUDED_DIRS = new Set(['.git', '.collab', 'node_modules', 'dist', 'coverage', '.turbo']);
+const EXCLUDED_DIRS = new Set([
+  '.git',
+  '.collab',
+  'node_modules',
+  'dist',
+  'coverage',
+  '.turbo',
+  '__pycache__',
+]);
+const EXCLUDED_FILES = new Set(['.DS_Store']);
+const EXCLUDED_EXTENSIONS = new Set(['.pyc', '.pyo']);
 
 function rel(filePath) {
   return path.relative(REPO_ROOT, filePath).replaceAll(path.sep, '/');
@@ -105,7 +115,13 @@ function walk(root, predicate = () => true) {
       if (entry.isDirectory() && EXCLUDED_DIRS.has(entry.name)) continue;
       const item = path.join(current, entry.name);
       if (entry.isDirectory()) visit(item);
-      else if (entry.isFile() && predicate(item)) files.push(item);
+      else if (
+        entry.isFile() &&
+        !EXCLUDED_FILES.has(entry.name) &&
+        !EXCLUDED_EXTENSIONS.has(path.extname(entry.name)) &&
+        predicate(item)
+      )
+        files.push(item);
     }
   };
   visit(root);
@@ -550,4 +566,5 @@ module.exports = {
   canonicalDigest,
   currentStateProjection,
   matchesCurrentState,
+  walk,
 };

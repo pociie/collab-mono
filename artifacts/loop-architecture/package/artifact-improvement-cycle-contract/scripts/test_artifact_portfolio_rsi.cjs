@@ -3,6 +3,8 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const test = require('node:test');
 
 const {
@@ -10,6 +12,7 @@ const {
   OUTPUT_PATH,
   buildSnapshot,
   canonicalDigest,
+  walk,
 } = require('./collect_artifact_portfolio.cjs');
 const { validateSnapshot } = require('./check_artifact_portfolio.cjs');
 const { OPERATIONS, buildReport, classify } = require('./evaluate_artifact_operation_shadow.cjs');
@@ -28,6 +31,18 @@ test('collector is deterministic and covers every component RSI profile', () => 
   );
   assert.equal(first.readiness.actualEvolutionDisposition, 'require_context');
   assert.equal(first.readiness.sourceMutation, false);
+});
+
+test('collector walk excludes runtime cache files without hiding source artifacts', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'artifact-portfolio-walk-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, '__pycache__'));
+  fs.writeFileSync(path.join(root, '__pycache__', 'check.cpython-311.pyc'), 'runtime cache');
+  fs.writeFileSync(path.join(root, 'detached.pyc'), 'runtime cache');
+  fs.writeFileSync(path.join(root, '.DS_Store'), 'runtime metadata');
+  fs.writeFileSync(path.join(root, 'contract.md'), '# Contract\n');
+
+  assert.deepEqual(walk(root), [path.join(root, 'contract.md')]);
 });
 
 test('collector projects canonical workflows and validated architecture examples', () => {
