@@ -7,8 +7,8 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "0cd38bd6e7786ea0155f0c0c9fc001050759f1cf83b19bd6d416e8e905b04175",
-    "memberCount": 1594,
+    "digest": "bee97ac095dc0f9a4c92f8342e92b896dd412705d3844f246f7ac0ce1e45ac49",
+    "memberCount": 1600,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
       "artifacts/loop-architecture/registry/by-reusable-artifact-kind.md",
@@ -49,7 +49,7 @@
   ],
   "summary": {
     "unitCount": 395,
-    "classifiedMemberCount": 1581,
+    "classifiedMemberCount": 1587,
     "unresolvedMemberCount": 13,
     "countsByBaseClass": {
       "agent_architecture": 9,
@@ -4482,7 +4482,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "hook:shared-worktree-preflight",
-          "targetDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+          "targetDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json"
@@ -5351,7 +5351,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json",
@@ -6514,7 +6514,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -7384,7 +7384,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
@@ -8153,7 +8153,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "knowledge:knowledge/tools/git-capability-profile",
-          "targetDigest": "4b578d1f38fb704802e75c049eebf1f64f8177b7e5f99a523e8ecebb4fb907f2",
+          "targetDigest": "d985ac6e1cb00f78bfc77618857fefb457289c10c687a9586542eecc55e8a04d",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
@@ -8185,7 +8185,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "knowledge:knowledge/tools/orca-cli-capability-profile",
-          "targetDigest": "3f831b856e800bbe0833b8b982e17c235c2cb6f18a7fc72859548c0d6fa75904",
+          "targetDigest": "4205fb83d672c2315028b8f8799f22ad5e69cc44019dbe80a2595fcc7f6a62a6",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
@@ -8395,7 +8395,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json"
@@ -9306,7 +9306,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/documentation-surface-contract/scripts/phase30_documentation_model.cjs"
@@ -9575,7 +9575,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json"
@@ -9910,7 +9910,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "hook:shared-worktree-preflight",
-          "targetDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+          "targetDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/dynamic-loop-composition-contract/examples/dynamic-loop-blueprint.example.json"
@@ -9950,7 +9950,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/dynamic-loop-composition-contract/examples/dynamic-loop-blueprint.example.json"
@@ -10625,7 +10625,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/engineering-optimization-contract/examples/checker-execution-model.phase-55.example.json",
@@ -11304,11 +11304,12 @@
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/fixtures/six-mode-admission-matrix.json",
+        "artifacts/loop-architecture/package/instruction-execution-admission-contract/schemas/instruction-execution-admission-v2.schema.json",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/schemas/instruction-execution-admission.schema.json",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs"
       ],
-      "sourceDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+      "sourceDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -11343,6 +11344,7 @@
       ],
       "validationRefs": [
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/examples/missing-worker-done.incident.json",
+        "artifacts/loop-architecture/package/instruction-execution-admission-contract/schemas/instruction-execution-admission-v2.schema.json",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/schemas/instruction-execution-admission.schema.json",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs",
         "artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/test_check_instruction_execution_admission.cjs"
@@ -11572,7 +11574,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/knowledge-context-contract/examples/knowledge-context-adoption.phase-40.candidate.json",
@@ -11950,6 +11952,8 @@
       },
       "consumerRefs": [
         "artifacts/agent-loop/operation/semantic-contribution-reconciliation/records/2026-08-14-pr-88-91-integration.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/worktree-claim-policy.json",
         "artifacts/loop-architecture/package/algorithm-mechanism-assessment-contract/examples/algorithm-mechanism-assessments.example.json",
         "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.candidate.json",
         "artifacts/loop-architecture/package/architecture-domain-research-contract/examples/artifact-architecture-domain-semantic-ir.example.json",
@@ -12333,7 +12337,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "hook:shared-worktree-preflight",
-          "targetDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+          "targetDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs"
@@ -12353,7 +12357,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/scripts/README.md"
@@ -13048,7 +13052,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/loop-scope-hierarchy-contract/vocabularies/loop-scope-registry.json"
@@ -14341,7 +14345,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/runtime-artifact-bundle-contract/examples/materialization-request.example.json"
@@ -14967,7 +14971,7 @@
       "sourceMembers": [
         "artifacts/loop-architecture/package/shared-worktree-coordination-contract.md"
       ],
-      "sourceDigest": "32aabfc39cd78edb1e4c0ec037df5d6afb3a9285f7f4e08d02306423753778c8",
+      "sourceDigest": "78f710f9cb7662845a61a9b7a735562ec48f9f3fec9756b03be2c439f4cbdab8",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -15674,7 +15678,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:instruction-execution-admission-contract",
-          "targetDigest": "00cc10f2e64d95dd7046aafae07dedb63f579eab6538af20489af24ea1299317",
+          "targetDigest": "e8d868cfc9a75fb600673373d442af8baaf418d1034f139c220420295cbfb518",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/package/tool-adapter-contract/examples/engineering-operation-binding.phase-55.candidate.json",
@@ -19474,7 +19478,7 @@
       "sourceMembers": [
         "artifacts/loop-architecture/hooks/shared-worktree-preflight.md"
       ],
-      "sourceDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+      "sourceDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -20534,6 +20538,8 @@
       },
       "consumerRefs": [
         "artifacts/agent-loop/operation/semantic-contribution-reconciliation/records/2026-08-14-pr-88-91-integration.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/worktree-claim-policy.json",
         "artifacts/knowledge/operations/progressive-knowledge-acquisition-and-modeling.md",
         "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json"
       ],
@@ -22004,7 +22010,7 @@
       "sourceMembers": [
         "artifacts/knowledge/tools/git-capability-profile.md"
       ],
-      "sourceDigest": "4b578d1f38fb704802e75c049eebf1f64f8177b7e5f99a523e8ecebb4fb907f2",
+      "sourceDigest": "d985ac6e1cb00f78bfc77618857fefb457289c10c687a9586542eecc55e8a04d",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -22099,7 +22105,7 @@
       "sourceMembers": [
         "artifacts/knowledge/tools/orca-cli-capability-profile.md"
       ],
-      "sourceDigest": "3f831b856e800bbe0833b8b982e17c235c2cb6f18a7fc72859548c0d6fa75904",
+      "sourceDigest": "4205fb83d672c2315028b8f8799f22ad5e69cc44019dbe80a2595fcc7f6a62a6",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -22792,7 +22798,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:shared-worktree-coordination-contract",
-          "targetDigest": "32aabfc39cd78edb1e4c0ec037df5d6afb3a9285f7f4e08d02306423753778c8",
+          "targetDigest": "78f710f9cb7662845a61a9b7a735562ec48f9f3fec9756b03be2c439f4cbdab8",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md"
@@ -22875,7 +22881,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "hook:shared-worktree-preflight",
-          "targetDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+          "targetDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md"
@@ -23952,7 +23958,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "contract:shared-worktree-coordination-contract",
-          "targetDigest": "32aabfc39cd78edb1e4c0ec037df5d6afb3a9285f7f4e08d02306423753778c8",
+          "targetDigest": "78f710f9cb7662845a61a9b7a735562ec48f9f3fec9756b03be2c439f4cbdab8",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md"
@@ -24700,7 +24706,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "hook:shared-worktree-preflight",
-          "targetDigest": "b9d8f6dad28879cfa618fc4d85fa3cc221ceb158e8bc520629ee38cc558d7dc7",
+          "targetDigest": "f2d95674418fd64efbb9bde4a77ceb79d15bda9f210aafc4be1453b2045a3ebe",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml"
@@ -26002,6 +26008,8 @@
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/shared-worktree-preflight.schema.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-claim-release.schema.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-claim.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-settlement.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py",
@@ -26009,11 +26017,14 @@
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_shared_worktree_preflight.py",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_claim_registry.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_settlement.py",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py",
-        "artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md"
+        "artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/worktree-claim-policy.json"
       ],
-      "sourceDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+      "sourceDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -26045,12 +26056,15 @@
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/shared-worktree-preflight.schema.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-claim-release.schema.json",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-claim.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/worktree-settlement.schema.json",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_shared_worktree_preflight.py",
+        "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_claim_registry.py",
         "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_settlement.py"
       ],
       "relationships": [
@@ -26107,8 +26121,19 @@
         {
           "type": "depends_on",
           "targetKind": "inventory_unit",
+          "target": "contract:loop-architecture-registry",
+          "targetDigest": "c263f8a4ba3330ad201b89411324539c836f61e78db3f44bc06c79c4dfd2bb27",
+          "evidenceClassification": "derived",
+          "evidenceRefs": [
+            "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py",
+            "artifacts/agent-loop/operation/shared-worktree-coordination/worktree-claim-policy.json"
+          ]
+        },
+        {
+          "type": "depends_on",
+          "targetKind": "inventory_unit",
           "target": "contract:shared-worktree-coordination-contract",
-          "targetDigest": "32aabfc39cd78edb1e4c0ec037df5d6afb3a9285f7f4e08d02306423753778c8",
+          "targetDigest": "78f710f9cb7662845a61a9b7a735562ec48f9f3fec9756b03be2c439f4cbdab8",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/shared-worktree-coordination/examples/private-overlay-preparation.invalid-stale-base.json",
@@ -26118,8 +26143,19 @@
         {
           "type": "depends_on",
           "targetKind": "inventory_unit",
+          "target": "knowledge:knowledge/index",
+          "targetDigest": "1d09ab3b1cb7578f7346bb7be6742cc4cb4f251577417e1f07a23d581738ed6a",
+          "evidenceClassification": "derived",
+          "evidenceRefs": [
+            "artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py",
+            "artifacts/agent-loop/operation/shared-worktree-coordination/worktree-claim-policy.json"
+          ]
+        },
+        {
+          "type": "depends_on",
+          "targetKind": "inventory_unit",
           "target": "skill:agent-loop/operation/shared-worktree-coordination/skill/shared-worktree-coordination-loop-operation",
-          "targetDigest": "e8c2514d97bd54bbfc88dc99dd625597bf793e4c2b096b3de9d6badae18f3624",
+          "targetDigest": "6378be59c37d7629a3752faaf24ee5c97fbead963043e46d2ab930fc9436cc05",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/shared-worktree-coordination/loop.yaml"
@@ -27476,7 +27512,7 @@
         "artifacts/agent-loop/operation/shared-worktree-coordination/skill/shared-worktree-coordination-loop-operation/references/coordination-protocol.md",
         "artifacts/agent-loop/operation/shared-worktree-coordination/skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md"
       ],
-      "sourceDigest": "e8c2514d97bd54bbfc88dc99dd625597bf793e4c2b096b3de9d6badae18f3624",
+      "sourceDigest": "6378be59c37d7629a3752faaf24ee5c97fbead963043e46d2ab930fc9436cc05",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -27497,7 +27533,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/operation/shared-worktree-coordination/skill/shared-worktree-coordination-loop-operation/references/worktree-lifecycle-and-settlement.md"
@@ -28271,7 +28307,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/operation/shared-worktree-coordination",
-          "targetDigest": "ff7a1ab44539029ce3eeccf484b9952f1625bcdf8efa3f4299449dc58243f6ca",
+          "targetDigest": "dc6f5d9ecbed66eb1fbac86bdc053608712d5ad0b4752a8abbec9369b3afa58e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md"
