@@ -193,11 +193,32 @@
       "defaultOutputContract": "slice-plan-report"
     },
     {
+      "agentId": "reusable-artifact-discovery-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "reusable-artifact-selection-report/v1"
+    },
+    {
+      "agentId": "reusable-capability-assessor",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "reusable-capability-lifecycle-decision-report"
+    },
+    {
       "agentId": "skill-router",
       "profileRef": "artifacts/agents/agent-operation/agents/skill-router.yaml",
       "responsibilityClass": "specialist",
       "authorityMode": "advisory",
       "defaultOutputContract": "skill-routing-report"
+    },
+    {
+      "agentId": "workspace-memory-evidence-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "workspace-memory-evidence-selection-report"
     },
     {
       "agentId": "loop-operation-model-inspector",

@@ -76,6 +76,19 @@ parent scope, owner, authority ceiling, reusable components, context and memory
 boundaries, and runtime evidence. Scope classification is report-only: it does
 not grant execution, ownership, acceptance, or promotion authority.
 
+## Reusable Artifact Capability Boundary
+
+Use [Reusable Artifact Assessment Governance](./core/reusable-artifact-improvement-governance.md)
+to inventory stable responsibilities and compare reuse, composition,
+improvement, external qualification, and internal construction. The
+[assessment contract](./package/reusable-artifact-assessment-contract/README.md)
+and [capability lifecycle contract](./package/reusable-artifact-capability-lifecycle-contract/README.md)
+bind an exact objective and inventory digest to a bounded shortlist,
+progressive evidence, non-compensatory rubric, and report-only disposition.
+The [lifecycle loop](../agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md)
+does not install, connect, authenticate, invoke, promote, retire, or remove a
+capability.
+
 ## Start With One Intent
 
 Use the [generated operating router](./registry/start-here.md) to select one

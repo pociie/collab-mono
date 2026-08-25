@@ -40,7 +40,7 @@
 
 - None declared.
 
-## `operating` (145)
+## `operating` (146)
 
 - [design-editor-governance-structure.md](../../agent-loop/design/design-editor/design-editor-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [frontend-design-source-governance-structure.md](../../agent-loop/design/frontend-design-source/frontend-design-source-governance-structure.md) — `execution_package_entry`, `owner_contract`
@@ -61,6 +61,7 @@
 - [post-completion-reconciliation-governance-structure.md](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [prompt-how-context-enrichment-governance-structure.md](../../agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [reasoning-evidence-retention-governance-structure.md](../../agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md) — `execution_package_entry`, `owner_contract`
+- [reusable-artifact-capability-lifecycle-governance-structure.md](../../agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-handoff-resume-governance-structure.md](../../agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [session-slice-delivery-governance-structure.md](../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md) — `execution_package_entry`, `owner_contract`
 - [shared-worktree-coordination-governance-structure.md](../../agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md) — `execution_package_entry`, `owner_contract`

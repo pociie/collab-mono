@@ -109,6 +109,11 @@
             "classificationState": "requires_owner_selection",
             "reasonCode": "owner_or_parent_unresolved"
         },
+        {
+            "loopRef": "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/loop.yaml",
+            "classificationState": "requires_owner_selection",
+            "reasonCode": "owner_or_parent_unresolved"
+        },
     {
       "loopRef": "artifacts/agent-loop/operation/runtime-context-discovery/loop.yaml",
       "classificationState": "requires_owner_selection",

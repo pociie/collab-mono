@@ -49,6 +49,7 @@ tool mutation.
 | `knowledge:operation:knowledge-catalog-corpus-lifecycle`                          | `procedure`        | draft   | knowledge-catalog, corpus, RAG, provenance, freshness, agent-context    | [Knowledge catalog and retrieval corpus lifecycle](operations/knowledge-catalog-corpus-lifecycle.md)                                       |
 | `knowledge:operation:progressive-knowledge-acquisition-modeling`                  | `system`           | current | knowledge-acquisition, competency-question, gap, taxonomy, GraphRAG     | [Progressive knowledge acquisition and contextual modeling](operations/progressive-knowledge-acquisition-and-modeling.md)                  |
 | `knowledge:operation:legacy-reference-projection-migration-review`                | `procedure`        | draft   | reference, projection, verification, migration, independent-review      | [Legacy reference Projection migration and independent review](operations/legacy-reference-projection-migration-and-independent-review.md) |
+| `knowledge:operation:reusable-artifact-lifecycle-capability-admission`            | `system`           | current | reuse, artifacts, skills, tools, MCP, provenance, lifecycle             | [Reusable artifact lifecycle and capability admission](operations/reusable-artifact-lifecycle-and-capability-admission.md)                 |
 
 ## Source Analysis
 

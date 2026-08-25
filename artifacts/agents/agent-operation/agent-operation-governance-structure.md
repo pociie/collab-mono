@@ -12,7 +12,9 @@ The package owns loop-aware agent roles and skills for context curation,
 architecture-domain qualification, Knowledge Projection binding, dynamic-agent
 composition and validation, safe shared-document publication, plan slicing,
 skill routing, issue execution orchestration, incremental execution, and
-report-only loop-model inspection across loop packages. Its current
+report-only loop-model inspection across loop packages. It also owns
+reusable-artifact discovery, metadata-only workspace-memory evidence selection,
+and non-compensatory reusable-capability assessment roles. Its current
 rules are expressed only through local package files under
 `artifacts/agents/agent-operation/`.
 
@@ -34,7 +36,10 @@ artifacts/agents/agent-operation/
     execution-bottleneck-inspector.yaml
     loop-operation-model-inspector.yaml
     plan-slicer.yaml
+    reusable-artifact-discovery-curator.yaml
+    reusable-capability-assessor.yaml
     skill-router.yaml
+    workspace-memory-evidence-curator.yaml
     work-orchestration-coordinator.yaml
     worktree-loop-delivery-owner.yaml
   skill/
@@ -43,6 +48,7 @@ artifacts/agents/agent-operation/
     planning-and-task-breakdown/
     incremental-implementation/
     loop-operation-modeling-cli/
+    reusable-artifact-lifecycle-management/
     task-assignment/
 ```
 
@@ -242,6 +248,13 @@ current loop behavior is represented by:
 - `skill/context-engineering/` and `agents/context-curator.yaml`;
 - `skill/planning-and-task-breakdown/` and `agents/plan-slicer.yaml`;
 - `skill/incremental-implementation/` and `agents/plan-slicer.yaml`.
+- reusable-artifact lifecycle operation is represented by
+  `skill/reusable-artifact-lifecycle-management/`,
+  `agents/reusable-artifact-discovery-curator.yaml`,
+  `agents/workspace-memory-evidence-curator.yaml`, and
+  `agents/reusable-capability-assessor.yaml`; existing context, knowledge,
+  Skill-routing, external-tool, dynamic-composition, and validation profiles
+  remain referenced rather than copied.
 - shared-document publication is represented by
   `agents/document-integration-owner.yaml` and the common publication
   governance; it introduces no private copy of the common skill.

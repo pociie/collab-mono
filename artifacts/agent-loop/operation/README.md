@@ -29,6 +29,7 @@ ownership, source-control approval, or runtime adapters.
 | [engineering-calibration](./engineering-calibration/engineering-calibration-governance-structure.md)                      | Compose collection-readiness curation, content-free custody verification, human authorization, canonical run validation, freeze, and existing assurance handoffs without observation or authority effects. |
 | [successor-activation](./successor-activation/successor-activation-governance-structure.md)                               | Distinguish generic continuation from explicit outcomes, compose reusable persona/collection/review/delivery actors, and produce one bounded successor handoff without implicit effects.                   |
 | [workflow-pattern-execution](./workflow-pattern-execution/workflow-pattern-execution-governance-structure.md)             | Operate an already accepted canonical agent workflow pattern through bounded activation, waves, handoffs, lossless synthesis, recovery, validation evidence, delivery handoff, and resource settlement.    |
+| [reusable-artifact-capability-lifecycle](./reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md) | Discover and compose reusable context, knowledge, memory metadata, artifacts, Agents, Skills, tools, and MCP candidates; apply non-compensatory gates; and return a report-only reuse, qualification, build, or stop disposition. |
 
 ## Relationship To Common Loop Architecture
 

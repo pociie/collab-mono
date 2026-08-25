@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-capability-candidate.schema.json",
+  "title": "External Capability Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "candidateId",
+    "candidateType",
+    "requestedCapability",
+    "gapRef",
+    "gapDigest",
+    "localResidualGapProven",
+    "identity",
+    "surface",
+    "effects",
+    "operationControls",
+    "mandatoryGates",
+    "existingAlternatives",
+    "evidenceRefs",
+    "disposition",
+    "operationsPerformed",
+    "limitations",
+    "refreshTrigger",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "external-capability-candidate/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "candidateId": { "$ref": "#/$defs/id" },
+    "candidateType": {
+      "enum": ["skill", "cli", "api", "sdk", "tool", "connected_app", "mcp_server", "standard"]
+    },
+    "requestedCapability": { "type": "string", "minLength": 1 },
+    "gapRef": { "$ref": "#/$defs/ref" },
+    "gapDigest": { "$ref": "#/$defs/digest" },
+    "localResidualGapProven": { "type": "boolean" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source",
+        "publisher",
+        "maintainer",
+        "license",
+        "version",
+        "digest",
+        "packageOrEndpoint",
+        "releaseStatus",
+        "deprecationStatus",
+        "protocolRevision"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/evidencedValue" },
+        "publisher": { "$ref": "#/$defs/evidencedValue" },
+        "maintainer": { "$ref": "#/$defs/evidencedValue" },
+        "license": { "$ref": "#/$defs/evidencedValue" },
+        "version": { "$ref": "#/$defs/evidencedValue" },
+        "digest": { "$ref": "#/$defs/evidencedValue" },
+        "packageOrEndpoint": { "$ref": "#/$defs/evidencedValue" },
+        "releaseStatus": { "$ref": "#/$defs/evidencedValue" },
+        "deprecationStatus": { "$ref": "#/$defs/evidencedValue" },
+        "protocolRevision": { "$ref": "#/$defs/evidencedValue" }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport",
+        "capabilities",
+        "dependencies",
+        "installMechanism",
+        "updateMechanism",
+        "compatibility"
+      ],
+      "properties": {
+        "transport": { "$ref": "#/$defs/evidencedValue" },
+        "capabilities": { "$ref": "#/$defs/strings" },
+        "dependencies": { "$ref": "#/$defs/stringsOrEmpty" },
+        "installMechanism": { "$ref": "#/$defs/evidencedValue" },
+        "updateMechanism": { "$ref": "#/$defs/evidencedValue" },
+        "compatibility": { "$ref": "#/$defs/evidencedValue" }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filesystem",
+        "network",
+        "secrets",
+        "dataDisclosure",
+        "read",
+        "write",
+        "externalEffect",
+        "humanConsent"
+      ],
+      "properties": {
+        "filesystem": { "$ref": "#/$defs/effectFact" },
+        "network": { "$ref": "#/$defs/effectFact" },
+        "secrets": { "$ref": "#/$defs/effectFact" },
+        "dataDisclosure": { "$ref": "#/$defs/effectFact" },
+        "read": { "$ref": "#/$defs/effectFact" },
+        "write": { "$ref": "#/$defs/effectFact" },
+        "externalEffect": { "$ref": "#/$defs/effectFact" },
+        "humanConsent": { "$ref": "#/$defs/effectFact" }
+      }
+    },
+    "operationControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "discovery",
+        "authorization",
+        "preRead",
+        "receipt",
+        "readBack",
+        "idempotency",
+        "cancellation",
+        "retry",
+        "timeout",
+        "failure",
+        "fallback",
+        "drift",
+        "outage",
+        "rollback",
+        "retirement"
+      ],
+      "properties": {
+        "schema": { "$ref": "#/$defs/evidencedValue" },
+        "discovery": { "$ref": "#/$defs/evidencedValue" },
+        "authorization": { "$ref": "#/$defs/evidencedValue" },
+        "preRead": { "$ref": "#/$defs/evidencedValue" },
+        "receipt": { "$ref": "#/$defs/evidencedValue" },
+        "readBack": { "$ref": "#/$defs/evidencedValue" },
+        "idempotency": { "$ref": "#/$defs/evidencedValue" },
+        "cancellation": { "$ref": "#/$defs/evidencedValue" },
+        "retry": { "$ref": "#/$defs/evidencedValue" },
+        "timeout": { "$ref": "#/$defs/evidencedValue" },
+        "failure": { "$ref": "#/$defs/evidencedValue" },
+        "fallback": { "$ref": "#/$defs/evidencedValue" },
+        "drift": { "$ref": "#/$defs/evidencedValue" },
+        "outage": { "$ref": "#/$defs/evidencedValue" },
+        "rollback": { "$ref": "#/$defs/evidencedValue" },
+        "retirement": { "$ref": "#/$defs/evidencedValue" }
+      }
+    },
+    "mandatoryGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance",
+        "license",
+        "version",
+        "compatibility",
+        "effects",
+        "privacy",
+        "authorization",
+        "fallback",
+        "rollback",
+        "retirement"
+      ],
+      "properties": {
+        "provenance": { "$ref": "#/$defs/gate" },
+        "license": { "$ref": "#/$defs/gate" },
+        "version": { "$ref": "#/$defs/gate" },
+        "compatibility": { "$ref": "#/$defs/gate" },
+        "effects": { "$ref": "#/$defs/gate" },
+        "privacy": { "$ref": "#/$defs/gate" },
+        "authorization": { "$ref": "#/$defs/gate" },
+        "fallback": { "$ref": "#/$defs/gate" },
+        "rollback": { "$ref": "#/$defs/gate" },
+        "retirement": { "$ref": "#/$defs/gate" }
+      }
+    },
+    "existingAlternatives": { "$ref": "#/$defs/refs" },
+    "evidenceRefs": { "$ref": "#/$defs/refs" },
+    "disposition": {
+      "enum": [
+        "adopt",
+        "wrap",
+        "build_internal",
+        "retain_task_specific",
+        "reject",
+        "require_context"
+      ]
+    },
+    "operationsPerformed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installed",
+        "connected",
+        "authenticated",
+        "invoked",
+        "effected",
+        "secretAccessed"
+      ],
+      "properties": {
+        "installed": { "const": false },
+        "connected": { "const": false },
+        "authenticated": { "const": false },
+        "invoked": { "const": false },
+        "effected": { "const": false },
+        "secretAccessed": { "const": false }
+      }
+    },
+    "limitations": { "$ref": "#/$defs/strings" },
+    "refreshTrigger": { "type": "string", "minLength": 1 },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "effectFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["none", "possible", "required", "unavailable", "conflicting"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "evidencedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidenceClassification", "evidenceRefs"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "evidenceClassification": {
+          "enum": ["exact", "derived", "inferred", "conflicting", "unavailable"]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidenceRefs"],
+      "properties": {
+        "status": { "enum": ["pass", "fail", "unavailable", "conflicting", "not_applicable"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true },
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "stringsOrEmpty": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}

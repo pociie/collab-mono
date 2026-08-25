@@ -1,0 +1,58 @@
+{
+  "kind": "reusable-artifact-pilot/v1",
+  "schemaVersion": 1,
+  "status": "completed_report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "pilotId": "pilot:framework-contract-validation",
+  "pilotKind": "framework",
+  "objective": "Reproduce the reusable-artifact contract, inventory, and generated-view validation without external effects.",
+  "scope": {
+    "value": "framework",
+    "evidenceClassification": "exact",
+    "evidenceRefs": ["artifacts/loop-architecture/core/reusable-artifact-improvement-governance.md"]
+  },
+  "components": [
+    {
+      "id": "contract:reusable-artifact-assessment-contract",
+      "digest": "2e95629743ce9ddac43e4c4c4ff0043e24fc55acfeb959f0fd6fdf159f5aea34"
+    }
+  ],
+  "bindings": {
+    "contextRefs": [
+      "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+    ],
+    "toolRefs": [
+      "artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/check_reusable_artifact_inventory.py"
+    ],
+    "memoryRefs": [
+      "artifacts/loop-architecture/package/workspace-memory-operation-contract/README.md"
+    ]
+  },
+  "budgets": { "attempts": 1, "toolCalls": 0, "externalEffects": 0 },
+  "scenarios": ["capability_available", "recovery"],
+  "operations": {
+    "externalEffects": 0,
+    "secretAccessed": false,
+    "personalDataCaptured": false,
+    "contentTelemetryCaptured": false
+  },
+  "outcome": {
+    "state": "validated_candidate",
+    "acceptedOutcome": false,
+    "firstPassValidation": true,
+    "recoveryObserved": false
+  },
+  "validationRefs": [
+    ".collab/artifacts/reusable-artifact-improvement-program/phase-20/validation.md"
+  ],
+  "dispositions": ["improve_existing", "reuse_as_is"],
+  "limitations": [
+    "The pilot validates deterministic local invariants only and has no independent acceptance."
+  ],
+  "settlement": { "state": "settled", "retainedResources": 0, "unresolvedEffects": 0 },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "16b5ca712bef78eb97784b771642742836d6be94fee73d1a25a6c38326467244"
+  }
+}

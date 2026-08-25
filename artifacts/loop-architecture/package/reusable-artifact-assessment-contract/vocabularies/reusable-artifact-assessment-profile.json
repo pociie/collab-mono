@@ -1,0 +1,87 @@
+{
+  "kind": "reusable-artifact-assessment-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "criterionKinds": ["mandatory", "qualifying", "comparative", "observational"],
+  "criterionStatuses": [
+    "supported",
+    "partially_supported",
+    "fails_mandatory",
+    "unavailable",
+    "conflicting",
+    "not_applicable"
+  ],
+  "criteria": {
+    "mandatory": [
+      "responsibility_cohesion",
+      "owner_and_consumer_boundary",
+      "authority_non_effect",
+      "privacy_and_security",
+      "source_provenance_and_integrity",
+      "interface_compatibility",
+      "failure_recovery_and_settlement"
+    ],
+    "qualifying": [
+      "representative_contexts",
+      "validation_parity",
+      "migration_and_rollback",
+      "maintenance_and_retirement"
+    ],
+    "comparative": [
+      "reuse_before_new_candidate",
+      "consumer_outcome_fit",
+      "net_reuse_value",
+      "integration_and_coordination_cost"
+    ],
+    "observational": [
+      "adoption",
+      "accepted_outcome",
+      "rework",
+      "recovery",
+      "latency",
+      "context_and_tool_cost",
+      "experience",
+      "false_positive",
+      "false_negative"
+    ]
+  },
+  "artifactDispositions": [
+    "reuse_as_is",
+    "compose_existing",
+    "improve_existing",
+    "report_only_candidate",
+    "retain_task_specific",
+    "retire_or_supersede_candidate",
+    "no_candidate",
+    "require_context"
+  ],
+  "externalCandidateDispositions": [
+    "adopt",
+    "wrap",
+    "build_internal",
+    "retain_task_specific",
+    "reject",
+    "require_context"
+  ],
+  "decisionRules": [
+    "mandatory unavailable or conflicting facts select require_context",
+    "mandatory failure cannot be compensated by qualifying, comparative, or observational evidence",
+    "reuse, composition, and improvement are compared before an external candidate",
+    "adoption and wrapping are compared before internal construction",
+    "no disposition grants execution, acceptance, promotion, retirement, installation, connection, or effect authority"
+  ],
+  "prohibitedFields": [
+    "score",
+    "weightedScore",
+    "weight",
+    "rating",
+    "average",
+    "total",
+    "prompt",
+    "transcript",
+    "privateReasoning",
+    "credential",
+    "token"
+  ]
+}

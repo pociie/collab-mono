@@ -5,9 +5,9 @@
   "authorityEffect": "none",
   "bindings": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:1da8e7277bdee7e475f9a816b94074a843e877748699de0dd00ea5c05fa94b87",
+    "registryDigest": "sha256:e3ac53587d3a591d475e7d140c3a9279c7ee97d4af4110d8bf1d3a70db19f5cc",
     "coverageIndexRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
-    "coverageIndexDigest": "sha256:1bc62eb742035cb97423ff0f344e2a81cdc0d3bd0169645f9c9291b04ed84ff2",
+    "coverageIndexDigest": "sha256:cca3abeb171e7550fdbd8c51ca32d37c054e81027bdddb24ddb899f9c6c7c620",
     "patternVocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json",
     "patternVocabularyDigest": "sha256:9276df2085df8c15ee0141205ae4b527fff2716e510326a16cb10bad6bf680dc",
     "kernelRegistryRef": "artifacts/loop-architecture/package/workflow-pattern-registry-contract/registries/workflow-pattern-kernels.json",
@@ -371,6 +371,25 @@
       "audienceIds": ["coordinator", "workflow_operator"],
       "defaultContext": false,
       "primaryDomainId": "artifact_memory_privacy_and_retention",
+      "secondaryDomainIds": [],
+      "ownedRuleIds": [],
+      "providedContractRefs": [],
+      "consumedContractRefs": [],
+      "crossDomainEdgeRefs": [],
+      "limitationRefs": [],
+      "ownerTerminalStatus": "canonical_owner"
+    },
+    {
+      "artifactRef": "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md",
+      "title": "reusable-artifact-capability-lifecycle-governance-structure.md",
+      "registered": true,
+      "documentRole": "execution_package_entry",
+      "authorityClass": "execution_governance",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "owner_contract",
+      "audienceIds": ["coordinator", "workflow_operator"],
+      "defaultContext": false,
+      "primaryDomainId": "workflow_loop_and_dynamic_composition",
       "secondaryDomainIds": [],
       "ownedRuleIds": [],
       "providedContractRefs": [],
@@ -3681,6 +3700,16 @@
       },
       {
         "artifactRef": "artifacts/agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md",
+        "secondaryDomainIds": [],
+        "ownedRuleIds": [],
+        "providedContractRefs": [],
+        "consumedContractRefs": [],
+        "crossDomainEdgeRefs": [],
+        "limitationRefs": [],
+        "ownerTerminalStatus": "canonical_owner"
+      },
+      {
+        "artifactRef": "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md",
         "secondaryDomainIds": [],
         "ownedRuleIds": [],
         "providedContractRefs": [],
@@ -11664,8 +11693,8 @@
     },
     "coverage": {
       "files": {
-        "total": 171,
-        "routed": 171,
+        "total": 172,
+        "routed": 172,
         "status": "complete_projection"
       },
       "rules": {
@@ -11756,9 +11785,9 @@
       },
       "candidate": {
         "defaultFiles": 1,
-        "sourceBytes": 7036,
+        "sourceBytes": 7883,
         "generatedRoutePayloadBytes": 137049,
-        "deterministicTokenEstimate": 1759,
+        "deterministicTokenEstimate": 1971,
         "representativeHops": 2
       },
       "shiftedCost": "Readers add one generated-view hop for facet comparison; maintainers regenerate one digest-bound catalog and its projections.",
@@ -11786,6 +11815,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:154b31192cda73637d8c8a09525601aa013c422df5495ea185ffbd73b0c3a187"
+    "digest": "sha256:92932fd20f2e34f9f1b62c10c7db92a50d026795e96da509d5ce8dab312af9f1"
   }
 }

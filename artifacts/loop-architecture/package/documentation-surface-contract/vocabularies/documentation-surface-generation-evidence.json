@@ -2,7 +2,7 @@
   "kind": "documentation-surface-generation-evidence/v1",
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "catalogDigest": "sha256:154b31192cda73637d8c8a09525601aa013c422df5495ea185ffbd73b0c3a187",
+  "catalogDigest": "sha256:92932fd20f2e34f9f1b62c10c7db92a50d026795e96da509d5ce8dab312af9f1",
   "sourceBindings": [
     {
       "sourceId": "domain",
@@ -54,7 +54,7 @@
     {
       "ref": "artifacts/loop-architecture/registry/start-here.md",
       "bytes": 6856,
-      "digest": "sha256:290e7951c3e9aafe0871c3f4f1e8aa4732d8a08102154d921ef74795b56ac2a3"
+      "digest": "sha256:f32b2af5d6496712156fda429493ff90f777c10a0cedf7e6f774b1a531e3638f"
     },
     {
       "ref": "artifacts/loop-architecture/registry/by-intent.md",
@@ -63,8 +63,8 @@
     },
     {
       "ref": "artifacts/loop-architecture/registry/by-lifecycle.md",
-      "bytes": 25073,
-      "digest": "sha256:73afcf6922fa9ad41b77d090129db6d1e699308004f2d8cf65ae01f13210abb4"
+      "bytes": 25318,
+      "digest": "sha256:6156b4d54368d1a2a043a35b6d7ecdfe483823b8bff7393d74e519324a48c3b1"
     },
     {
       "ref": "artifacts/loop-architecture/registry/by-pattern.md",
@@ -137,7 +137,7 @@
       "digest": "sha256:fa435048723c92d31af3c1120470b1a2e3b70921e13a5b3f122236e60f83ed3b"
     }
   ],
-  "generatedBytes": 113233,
-  "candidateDigest": "sha256:f7696b904f54e7826a8961fde2939b61ff07011bfffdba4a3a117aca837abfea",
-  "deterministicTokenEstimate": 28309
+  "generatedBytes": 113478,
+  "candidateDigest": "sha256:0e645094d24398d0ccffe507681eade85d6ca3d9f55b78322ece7e8b28211896",
+  "deterministicTokenEstimate": 28370
 }

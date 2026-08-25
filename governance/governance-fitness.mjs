@@ -1108,6 +1108,42 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-DOC-073',
+    label: 'reusable artifact assessment contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_assessment.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-074',
+    label: 'reusable artifact inventory generation parity',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_inventory.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-075',
+    label: 'reusable artifact pilot contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_pilot.py',
+    ],
+  },
+  {
+    id: 'GOV-DOC-076',
+    label: 'reusable artifact capability lifecycle contract tests',
+    mode: 'strict',
+    command: [
+      'python3',
+      'artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/scripts/test_reusable_artifact_capability_lifecycle.py',
+    ],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

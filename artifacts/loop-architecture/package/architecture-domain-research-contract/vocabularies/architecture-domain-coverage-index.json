@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/loop-artifact-index.md",
-    "registryDigest": "sha256:1da8e7277bdee7e475f9a816b94074a843e877748699de0dd00ea5c05fa94b87"
+    "registryDigest": "sha256:e3ac53587d3a591d475e7d140c3a9279c7ee97d4af4110d8bf1d3a70db19f5cc"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
@@ -13,7 +13,7 @@
   },
   "population": {
     "selectionRule": "unique_portable_artifact_links_in_markdown_table_rows",
-    "uniqueArtifactCount": 146,
+    "uniqueArtifactCount": 147,
     "limitations": [
       "Registry coverage classifies registered entry points, not every tracked file or semantic consumer.",
       "Primary-domain classification is report-only and requires semantic review when registry purpose or responsibility changes."
@@ -84,6 +84,7 @@
         "artifacts/loop-architecture/core/loop-governance.md",
         "artifacts/loop-architecture/package/architecture-domain-research-contract/README.md",
         "artifacts/loop-architecture/package/dynamic-loop-composition-contract/README.md",
+        "artifacts/agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md",
         "artifacts/agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md",
         "artifacts/agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md",
         "artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md",
@@ -303,6 +304,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:1bc62eb742035cb97423ff0f344e2a81cdc0d3bd0169645f9c9291b04ed84ff2"
+    "digest": "sha256:cca3abeb171e7550fdbd8c51ca32d37c054e81027bdddb24ddb899f9c6c7c620"
   }
 }
