@@ -1,5 +1,7 @@
 // @ts-check
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { ciPipeline } from '../../pipeline/definition.mjs';
 import { parseJsonContract, turboAffectedQuerySchema } from '../../pipeline/contracts.mjs';
 import { resolveAffectedContext, turboAffectedArguments } from '../../pipeline/affected.mjs';
@@ -100,6 +102,12 @@ export function selectionArguments(selection, affected, context) {
 export function selectPackages(packageNames, context) {
   if (packageNames.length === 0) return { kind: 'turbo-graph' };
   if (context.mode !== 'affected') return { kind: 'packages', names: [...packageNames] };
+  if (context.impact.classification === 'global') {
+    const names = selectChangedPackageOwners(packageNames, context.changedFiles);
+    return names.length === 0
+      ? { kind: 'skip', reason: 'no selected package owns a changed file' }
+      : { kind: 'packages', names };
+  }
 
   const result = spawnSync(
     'npm',
@@ -143,6 +151,60 @@ export function selectPackages(packageNames, context) {
     return { kind: 'skip', reason: 'no selected package is affected' };
   }
   return { kind: 'packages', names };
+}
+
+/**
+ * Global build-graph changes still expand typecheck, build, test, and fitness.
+ * Coverage is different: its package thresholds describe a package-owned test
+ * subject, so selecting every workspace would turn unrelated baseline debt
+ * into a false regression. Resolve the longest workspace root for each changed
+ * file and retain only selected package owners.
+ *
+ * @param {readonly string[]} packageNames
+ * @param {readonly string[]} changedFiles
+ * @param {string} [cwd]
+ */
+export function selectChangedPackageOwners(packageNames, changedFiles, cwd = process.cwd()) {
+  /** @type {{ workspaces?: unknown }} */
+  const rootPackage = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8'));
+  const selected = new Set(packageNames);
+  const workspacePaths = Array.isArray(rootPackage.workspaces)
+    ? rootPackage.workspaces.filter(workspace => typeof workspace === 'string')
+    : [];
+  /** @type {{ name: string, root: string }[]} */
+  const workspaces = [];
+  for (const workspace of workspacePaths) {
+    if (workspace.includes('*')) continue;
+    const manifestPath = resolve(cwd, workspace, 'package.json');
+    try {
+      /** @type {{ name?: unknown }} */
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      if (typeof manifest.name === 'string' && selected.has(manifest.name)) {
+        workspaces.push({
+          name: manifest.name,
+          root: normalizeRepositoryPath(relative(cwd, dirname(manifestPath))),
+        });
+      }
+    } catch {
+      // A missing or malformed workspace cannot own a selected coverage subject.
+    }
+  }
+  workspaces.sort((left, right) => right.root.length - left.root.length);
+
+  const owners = new Set();
+  for (const changedFile of changedFiles) {
+    const normalized = normalizeRepositoryPath(changedFile);
+    const owner = workspaces.find(
+      workspace => normalized === workspace.root || normalized.startsWith(`${workspace.root}/`),
+    );
+    if (owner) owners.add(owner.name);
+  }
+  return packageNames.filter(packageName => owners.has(packageName));
+}
+
+/** @param {string} value */
+function normalizeRepositoryPath(value) {
+  return sep === '/' ? value : value.split(sep).join('/');
 }
 
 /**

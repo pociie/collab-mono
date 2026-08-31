@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
   parseAffectedPackageNames,
+  selectChangedPackageOwners,
   selectionArguments,
   selectPackages,
 } from './run-turbo-task.mjs';
@@ -95,3 +99,31 @@ test('installed Turbo package query satisfies the affected package contract', ()
   const parsed = parseAffectedPackageNames(result.stdout);
   assert.equal(parsed.ok, true, parsed.ok ? undefined : parsed.error);
 });
+
+test('global-impact coverage selects exact longest workspace owners', () => {
+  const root = mkdtempSync(join(tmpdir(), 'collab-cicd-package-owners-'));
+  writeJson(join(root, 'package.json'), {
+    workspaces: ['apps/infra', 'apps/infra/gateway', 'apps/feature'],
+  });
+  writeJson(join(root, 'apps/infra/package.json'), { name: '@collab/infra' });
+  writeJson(join(root, 'apps/infra/gateway/package.json'), { name: '@collab/gateway' });
+  writeJson(join(root, 'apps/feature/package.json'), { name: '@collab/feature' });
+
+  assert.deepEqual(
+    selectChangedPackageOwners(
+      ['@collab/infra', '@collab/gateway', '@collab/feature'],
+      [
+        'config/cicd/pipeline/definition.mjs',
+        'apps/infra/gateway/src/index.ts',
+        'apps/feature/test/example.test.ts',
+      ],
+      root,
+    ),
+    ['@collab/gateway', '@collab/feature'],
+  );
+});
+
+function writeJson(filePath, value) {
+  mkdirSync(join(filePath, '..'), { recursive: true });
+  writeFileSync(filePath, `${JSON.stringify(value)}\n`);
+}
