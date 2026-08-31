@@ -287,6 +287,18 @@ test_denies_governance_rejection if {
 	"CI/CD governance policy was not allowed" in decision.denials
 }
 
+test_denies_null_governance_payload_without_evaluation_error if {
+	result := object.union(governance_evidence.result, {"payload": null})
+	malformed := object.union(governance_evidence, {"result": result})
+	evidence := object.union(valid_pr_input.evidence, {"governance": malformed})
+	candidate := object.union(valid_pr_input, {"evidence": evidence})
+	decision := merge_admission with input as candidate
+	not decision.allow
+	"governance constraints were not allowed" in decision.denials
+	"CI/CD governance policy was not allowed" in decision.denials
+	"dependency governance policy was not allowed" in decision.denials
+}
+
 test_denies_stale_openssf_promotion_evidence if {
 	freshness := object.union(openssf_evidence.freshness, {
 		"validUntil": "2026-08-27T00:30:00.000Z",
@@ -297,4 +309,14 @@ test_denies_stale_openssf_promotion_evidence if {
 	decision := promotion_admission with input as candidate
 	not decision.allow
 	"promotion OpenSSF evidence is missing, failed, stale, or belongs to another repository subject" in decision.denials
+}
+
+test_denies_null_openssf_payload_without_evaluation_error if {
+	result := object.union(openssf_evidence.result, {"payload": null})
+	malformed := object.union(openssf_evidence, {"result": result})
+	evidence := object.union(valid_promotion_input.evidence, {"openSsf": malformed})
+	candidate := object.union(valid_promotion_input, {"evidence": evidence})
+	decision := promotion_admission with input as candidate
+	not decision.allow
+	"promotion OpenSSF evidence was not collected by Scorecard" in decision.denials
 }
