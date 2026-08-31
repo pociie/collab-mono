@@ -16,8 +16,13 @@ test('committed Woodpecker workflow is generated from the pipeline definition', 
   const rendered = renderWoodpeckerPipeline(ciPipeline);
   assert.equal(readFileSync(ciPipeline.workflowPath, 'utf8'), rendered);
   assert.equal((rendered.match(/- npm ci$/gm) ?? []).length, 1);
+  assert.match(rendered, /ref: \$\{CI_COMMIT_REF\}/);
   assert.match(rendered, /depth: 64/);
   assert.doesNotMatch(rendered, /depth: 0/);
+  assert.match(
+    rendered,
+    /if \[ "\$\$\{CI_PIPELINE_EVENT\}" != "pull_request" \]; then git reset --hard "\$\$\{CI_COMMIT_SHA\}"; fi/,
+  );
   assert.match(rendered, /- name: test[\s\S]*?depends_on:\n      - build/);
   assert.match(rendered, /- name: coverage[\s\S]*?depends_on:\n      - build/);
   assert.match(rendered, /- name: typecheck[\s\S]*?depends_on:\n      - build/);
