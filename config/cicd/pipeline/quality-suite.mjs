@@ -170,6 +170,8 @@ export function createCicdQualityWorkflow(repositoryRoot = process.cwd()) {
  */
 export function createCicdQualityExecutionSteps({ affected = false } = {}) {
   const affectedContext = affected ? resolveAffectedContext() : null;
+  const formatComparisonContext =
+    affectedContext ?? resolveAffectedContext({ globalImpactMode: 'preserve' });
   const diffRange =
     affectedContext?.mode === 'affected'
       ? `${affectedContext.base}...${affectedContext.head}`
@@ -201,7 +203,7 @@ export function createCicdQualityExecutionSteps({ affected = false } = {}) {
       ),
     ),
   ];
-  const formatCandidatePaths = selectFormatCandidatePaths({ affected, affectedContext });
+  const formatCandidatePaths = selectFormatCandidatePaths(formatComparisonContext);
   const formatSteps = formatCandidatePaths
     ? prettierChecks(formatCandidatePaths)
     : [commandCheck('format', ['npm', 'run', 'format:check'])];
@@ -228,12 +230,12 @@ export function createCicdQualityExecutionSteps({ affected = false } = {}) {
  * changed-subject invariant whenever an exact comparison supplied that
  * subject. An unresolved comparison falls back to the repository-wide check.
  *
- * @param {{ readonly affected: boolean, readonly affectedContext: import('./affected.mjs').AffectedResolution | null }} input
+ * @param {import('./affected.mjs').AffectedResolution | null} comparisonContext
  * @returns {readonly string[] | null}
  */
-export function selectFormatCandidatePaths(input) {
-  if (!input.affected || !input.affectedContext) return null;
-  return input.affectedContext.changedFiles.length > 0 ? input.affectedContext.changedFiles : null;
+export function selectFormatCandidatePaths(comparisonContext) {
+  if (!comparisonContext) return null;
+  return comparisonContext.changedFiles.length > 0 ? comparisonContext.changedFiles : null;
 }
 
 /**
