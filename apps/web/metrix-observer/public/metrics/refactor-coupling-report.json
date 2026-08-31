@@ -365,10 +365,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck"
-      ],
+      "packageScripts": ["build", "typecheck"],
       "fileCount": 10,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 286,
@@ -399,15 +396,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "serve",
-        "start",
-        "typecheck",
-        "dev",
-        "lint",
-        "format:check"
-      ],
+      "packageScripts": ["build", "serve", "start", "typecheck", "dev", "lint", "format:check"],
       "fileCount": 30,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 744,
@@ -487,13 +476,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "test",
-        "test:coverage",
-        "coverage"
-      ],
+      "packageScripts": ["build", "typecheck", "test", "test:coverage", "coverage"],
       "fileCount": 59,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 6024,
@@ -524,12 +507,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "generate:registry",
-        "typecheck",
-        "test"
-      ],
+      "packageScripts": ["build", "generate:registry", "typecheck", "test"],
       "fileCount": 5,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 9,
@@ -560,13 +538,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "test",
-        "test:coverage",
-        "coverage"
-      ],
+      "packageScripts": ["build", "typecheck", "test", "test:coverage", "coverage"],
       "fileCount": 35,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 980,
@@ -597,15 +569,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "dev",
-        "serve",
-        "start",
-        "typecheck",
-        "lint",
-        "format:check"
-      ],
+      "packageScripts": ["build", "dev", "serve", "start", "typecheck", "lint", "format:check"],
       "fileCount": 3,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 73,
@@ -732,12 +696,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "lint",
-        "test"
-      ],
+      "packageScripts": ["build", "typecheck", "lint", "test"],
       "fileCount": 4,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 1212,
@@ -899,14 +858,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "test",
-        "test:coverage",
-        "coverage",
-        "cli"
-      ],
+      "packageScripts": ["build", "typecheck", "test", "test:coverage", "coverage", "cli"],
       "fileCount": 13,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 924,
@@ -1015,12 +967,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "lint",
-        "format:check"
-      ],
+      "packageScripts": ["build", "typecheck", "lint", "format:check"],
       "fileCount": 14,
       "generatedSourceFileCount": 21,
       "sourceLineCount": 735,
@@ -1125,13 +1072,7 @@
       "boundarySource": "module-boundary-map",
       "hasPackageJson": true,
       "hasFitness": false,
-      "packageScripts": [
-        "build",
-        "typecheck",
-        "dev",
-        "lint",
-        "format:check"
-      ],
+      "packageScripts": ["build", "typecheck", "dev", "lint", "format:check"],
       "fileCount": 73,
       "generatedSourceFileCount": 0,
       "sourceLineCount": 2921,
@@ -9159,9 +9100,7 @@
   "cycles": [
     {
       "kind": "file",
-      "modules": [
-        "tool-design-editor"
-      ],
+      "modules": ["tool-design-editor"],
       "files": [
         "apps/tools/design-editor/server/authenticatedToolSession.ts",
         "apps/tools/design-editor/server/designEditorToolSessionRegistry.ts",
@@ -9171,9 +9110,7 @@
     },
     {
       "kind": "file",
-      "modules": [
-        "tool-design-editor"
-      ],
+      "modules": ["tool-design-editor"],
       "files": [
         "apps/tools/design-editor/src/ideation/designIdeationModel.ts",
         "apps/tools/design-editor/src/mcp/toolTypes.ts"
@@ -9182,9 +9119,7 @@
     },
     {
       "kind": "file",
-      "modules": [
-        "tool-design-editor"
-      ],
+      "modules": ["tool-design-editor"],
       "files": [
         "apps/tools/design-editor/src/source/editOperationSourceCandidate.ts",
         "apps/tools/design-editor/src/source/sourceCandidateModel.ts"
@@ -9193,9 +9128,7 @@
     },
     {
       "kind": "file",
-      "modules": [
-        "app-web-react"
-      ],
+      "modules": ["app-web-react"],
       "files": [
         "apps/web/react/src/pages/preset/preset-slot-content.tsx",
         "apps/web/react/src/pages/preset/preset-slots.tsx"
