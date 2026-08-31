@@ -89,6 +89,14 @@ repository_evidence_valid(evidence, id) if {
 	evidence_fresh(evidence)
 }
 
+external_evidence_payload(evidence) := payload if {
+	is_object(evidence)
+	result := object.get(evidence, "result", {})
+	is_object(result)
+	payload := object.get(result, "payload", {})
+	is_object(payload)
+} else := {}
+
 denial contains message if {
 	object.get(input, "schemaVersion", "") != "collab-ci-admission-input/v2"
 	message := "admission input schema version is unsupported"
@@ -292,19 +300,19 @@ denial contains "governance evidence is missing, failed, stale, or belongs to an
 denial contains "governance constraints were not allowed" if {
 	governance := object.get(object.get(input, "evidence", {}), "governance", {})
 	is_object(governance)
-	object.get(object.get(object.get(governance, "result", {}), "payload", {}), "allowGovernanceConstraints", false) != true
+	object.get(external_evidence_payload(governance), "allowGovernanceConstraints", false) != true
 }
 
 denial contains "CI/CD governance policy was not allowed" if {
 	governance := object.get(object.get(input, "evidence", {}), "governance", {})
 	is_object(governance)
-	object.get(object.get(object.get(governance, "result", {}), "payload", {}), "cicdAllow", false) != true
+	object.get(external_evidence_payload(governance), "cicdAllow", false) != true
 }
 
 denial contains "dependency governance policy was not allowed" if {
 	governance := object.get(object.get(input, "evidence", {}), "governance", {})
 	is_object(governance)
-	object.get(object.get(object.get(governance, "result", {}), "payload", {}), "dependencyCruiserAllow", false) != true
+	object.get(external_evidence_payload(governance), "dependencyCruiserAllow", false) != true
 }
 
 denial contains "promotion OpenSSF evidence is missing, failed, stale, or belongs to another repository subject" if {
@@ -317,7 +325,7 @@ denial contains "promotion OpenSSF evidence was not collected by Scorecard" if {
 	input.decision.kind == "promotion_admission"
 	openssf := object.get(object.get(input, "evidence", {}), "openSsf", {})
 	is_object(openssf)
-	object.get(object.get(object.get(openssf, "result", {}), "payload", {}), "status", "") != "executed"
+	object.get(external_evidence_payload(openssf), "status", "") != "executed"
 }
 
 denial contains "promotion OpenSSF freshness policy is missing" if {

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-31T09:57:59.203Z",
+  "generatedAt": "2026-08-31T12:48:27.728Z",
   "summary": {
     "moduleCount": 28,
     "officialBoundaryCount": 28,
     "discoveredWorkspaceCount": 0,
     "modulesWithFitnessCount": 0,
     "modulesMissingFitnessCount": 28,
-    "generatedSourceFileCount": 21,
+    "generatedSourceFileCount": 37,
     "averageScore": 88,
     "failCount": 2,
     "warnCount": 4,
@@ -79,13 +79,13 @@
         "lint",
         "format:check"
       ],
-      "fileCount": 610,
+      "fileCount": 611,
       "generatedSourceFileCount": 0,
-      "sourceLineCount": 149982,
-      "testFileCount": 152,
+      "sourceLineCount": 150015,
+      "testFileCount": 153,
       "domainFileCount": 213,
       "applicationFileCount": 170,
-      "adapterFileCount": 78,
+      "adapterFileCount": 79,
       "fanIn": 4,
       "fanOut": 0,
       "instability": 0,
@@ -446,9 +446,9 @@
         "lint",
         "format:check"
       ],
-      "fileCount": 117,
-      "generatedSourceFileCount": 0,
-      "sourceLineCount": 9260,
+      "fileCount": 107,
+      "generatedSourceFileCount": 10,
+      "sourceLineCount": 5363,
       "testFileCount": 11,
       "domainFileCount": 25,
       "applicationFileCount": 9,
@@ -456,14 +456,14 @@
       "fanIn": 1,
       "fanOut": 1,
       "instability": 0.5,
-      "abstractness": 0.313,
-      "distanceFromMainSequence": 0.187,
+      "abstractness": 0.288,
+      "distanceFromMainSequence": 0.212,
       "circularDependencyCount": 0,
       "forbiddenDependencyCount": 0,
       "encapsulationViolationCount": 0,
       "deprecatedAliasCount": 3,
-      "compatibilityWrapperCount": 50,
-      "hotspotCount": 12,
+      "compatibilityWrapperCount": 49,
+      "hotspotCount": 8,
       "fitnessStatus": "pass",
       "score": 91
     },
@@ -508,9 +508,9 @@
       "hasPackageJson": true,
       "hasFitness": false,
       "packageScripts": ["build", "generate:registry", "typecheck", "test"],
-      "fileCount": 5,
-      "generatedSourceFileCount": 0,
-      "sourceLineCount": 9,
+      "fileCount": 4,
+      "generatedSourceFileCount": 1,
+      "sourceLineCount": 7,
       "testFileCount": 0,
       "domainFileCount": 0,
       "applicationFileCount": 0,
@@ -518,8 +518,8 @@
       "fanIn": 0,
       "fanOut": 1,
       "instability": 1,
-      "abstractness": 0.2,
-      "distanceFromMainSequence": 0.2,
+      "abstractness": 0.25,
+      "distanceFromMainSequence": 0.25,
       "circularDependencyCount": 0,
       "forbiddenDependencyCount": 0,
       "encapsulationViolationCount": 0,
@@ -608,9 +608,9 @@
         "test:coverage",
         "coverage"
       ],
-      "fileCount": 65,
-      "generatedSourceFileCount": 0,
-      "sourceLineCount": 3966,
+      "fileCount": 63,
+      "generatedSourceFileCount": 2,
+      "sourceLineCount": 3705,
       "testFileCount": 7,
       "domainFileCount": 24,
       "applicationFileCount": 20,
@@ -618,8 +618,8 @@
       "fanIn": 6,
       "fanOut": 1,
       "instability": 0.143,
-      "abstractness": 0.217,
-      "distanceFromMainSequence": 0.64,
+      "abstractness": 0.219,
+      "distanceFromMainSequence": 0.638,
       "circularDependencyCount": 0,
       "forbiddenDependencyCount": 0,
       "encapsulationViolationCount": 0,
@@ -828,26 +828,26 @@
         "test:publication-token",
         "cli"
       ],
-      "fileCount": 39,
-      "generatedSourceFileCount": 0,
-      "sourceLineCount": 5969,
+      "fileCount": 36,
+      "generatedSourceFileCount": 3,
+      "sourceLineCount": 4560,
       "testFileCount": 14,
       "domainFileCount": 12,
       "applicationFileCount": 6,
-      "adapterFileCount": 19,
+      "adapterFileCount": 16,
       "fanIn": 0,
       "fanOut": 0,
       "instability": 0,
-      "abstractness": 0.357,
-      "distanceFromMainSequence": 0.643,
+      "abstractness": 0.395,
+      "distanceFromMainSequence": 0.605,
       "circularDependencyCount": 0,
       "forbiddenDependencyCount": 0,
       "encapsulationViolationCount": 0,
       "deprecatedAliasCount": 1,
-      "compatibilityWrapperCount": 26,
-      "hotspotCount": 7,
+      "compatibilityWrapperCount": 12,
+      "hotspotCount": 5,
       "fitnessStatus": "pass",
-      "score": 88
+      "score": 89
     },
     {
       "id": "tool-surface-doctor",
@@ -1001,7 +1001,7 @@
       "packageScripts": [],
       "fileCount": 98,
       "generatedSourceFileCount": 0,
-      "sourceLineCount": 13358,
+      "sourceLineCount": 13429,
       "testFileCount": 14,
       "domainFileCount": 0,
       "applicationFileCount": 0,
@@ -1015,8 +1015,8 @@
       "forbiddenDependencyCount": 0,
       "encapsulationViolationCount": 0,
       "deprecatedAliasCount": 0,
-      "compatibilityWrapperCount": 98,
-      "hotspotCount": 34,
+      "compatibilityWrapperCount": 99,
+      "hotspotCount": 35,
       "fitnessStatus": "warn",
       "score": 81
     },
@@ -5022,6 +5022,30 @@
       "fromFile": "apps/components/core-domain/agent-runtime/adapters/outbound/in-memory/in-memory-agent-definition-repository.ts",
       "specifier": "../../../application/ports/outbound/repositories.js",
       "importKind": "type",
+      "boundary": "allowed_external"
+    },
+    {
+      "fromModule": "feature-agent-runtime",
+      "toModule": "external",
+      "fromFile": "apps/components/core-domain/agent-runtime/adapters/outbound/in-memory/in-memory-agent-trace-repository.test.ts",
+      "specifier": "vitest",
+      "importKind": "value",
+      "boundary": "allowed_external"
+    },
+    {
+      "fromModule": "feature-agent-runtime",
+      "toModule": "unknown",
+      "fromFile": "apps/components/core-domain/agent-runtime/adapters/outbound/in-memory/in-memory-agent-trace-repository.test.ts",
+      "specifier": "../../../domain/trace/agent-trace.js",
+      "importKind": "value",
+      "boundary": "allowed_external"
+    },
+    {
+      "fromModule": "feature-agent-runtime",
+      "toModule": "unknown",
+      "fromFile": "apps/components/core-domain/agent-runtime/adapters/outbound/in-memory/in-memory-agent-trace-repository.test.ts",
+      "specifier": "./in-memory-agent-trace-repository.js",
+      "importKind": "value",
       "boundary": "allowed_external"
     },
     {
@@ -9071,30 +9095,6 @@
       "specifier": "./ports/outbound/agent-runtime-driver.js",
       "importKind": "type",
       "boundary": "allowed_external"
-    },
-    {
-      "fromModule": "feature-agent-runtime",
-      "toModule": "unknown",
-      "fromFile": "apps/components/core-domain/agent-runtime/application/runtime-driver-session.ts",
-      "specifier": "./ports/outbound/workflow-ai-client.js",
-      "importKind": "type",
-      "boundary": "allowed_external"
-    },
-    {
-      "fromModule": "feature-agent-runtime",
-      "toModule": "unknown",
-      "fromFile": "apps/components/core-domain/agent-runtime/application/runtime-driver-session.ts",
-      "specifier": "./runtime-tool-projection.js",
-      "importKind": "value",
-      "boundary": "allowed_external"
-    },
-    {
-      "fromModule": "feature-agent-runtime",
-      "toModule": "unknown",
-      "fromFile": "apps/components/core-domain/agent-runtime/application/runtime-driver-session.ts",
-      "specifier": "../domain/trace/index.js",
-      "importKind": "value",
-      "boundary": "allowed_external"
     }
   ],
   "cycles": [
@@ -9408,15 +9408,6 @@
       "suggestion": "Split responsibilities while preserving public wrappers."
     },
     {
-      "moduleId": "service-reporting",
-      "file": "apps/components/generic-sub-domain/reporting/generated/prisma/models/ReportEventRecord.ts",
-      "reason": "large_file",
-      "severity": "warning",
-      "value": 1280,
-      "threshold": 320,
-      "suggestion": "Split responsibilities while preserving public wrappers."
-    },
-    {
       "moduleId": "feature-agent-runtime",
       "file": "apps/components/core-domain/agent-runtime/domain/execution-routing/routing-domain-contract.ts",
       "reason": "large_file",
@@ -9476,15 +9467,6 @@
       "reason": "large_file",
       "severity": "warning",
       "value": 1184,
-      "threshold": 320,
-      "suggestion": "Split responsibilities while preserving public wrappers."
-    },
-    {
-      "moduleId": "service-reporting",
-      "file": "apps/components/generic-sub-domain/reporting/generated/prisma/models/ReportStream.ts",
-      "reason": "large_file",
-      "severity": "warning",
-      "value": 1176,
       "threshold": 320,
       "suggestion": "Split responsibilities while preserving public wrappers."
     },
@@ -9696,15 +9678,6 @@
       "suggestion": "Split responsibilities while preserving public wrappers."
     },
     {
-      "moduleId": "tool-loop-operation-modeling",
-      "file": "apps/tools/loop-operation-modeling/src/adapters/outbound/langium/generated/grammar.ts",
-      "reason": "large_file",
-      "severity": "warning",
-      "value": 963,
-      "threshold": 320,
-      "suggestion": "Split responsibilities while preserving public wrappers."
-    },
-    {
       "moduleId": "app-chat-gateway",
       "file": "apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/chat-prompt-cli-runner.ts",
       "reason": "large_file",
@@ -9854,6 +9827,33 @@
       "reason": "large_file",
       "severity": "warning",
       "value": 829,
+      "threshold": 320,
+      "suggestion": "Split responsibilities while preserving public wrappers."
+    },
+    {
+      "moduleId": "feature-agent-runtime",
+      "file": "apps/components/core-domain/agent-runtime/test/context-package.test.ts",
+      "reason": "large_file",
+      "severity": "warning",
+      "value": 826,
+      "threshold": 320,
+      "suggestion": "Split responsibilities while preserving public wrappers."
+    },
+    {
+      "moduleId": "tool-design-editor",
+      "file": "apps/tools/design-editor/scripts/smoke-figma-settings-controls.mjs",
+      "reason": "large_file",
+      "severity": "warning",
+      "value": 822,
+      "threshold": 320,
+      "suggestion": "Split responsibilities while preserving public wrappers."
+    },
+    {
+      "moduleId": "feature-agent-runtime",
+      "file": "apps/components/core-domain/agent-runtime/test/execution-routing-domain-contract.test.ts",
+      "reason": "large_file",
+      "severity": "warning",
+      "value": 818,
       "threshold": 320,
       "suggestion": "Split responsibilities while preserving public wrappers."
     }
@@ -10146,7 +10146,7 @@
       "status": "fail",
       "command": "node governance/governance-fitness.mjs",
       "summary": "Fitness failed",
-      "durationMs": 20002,
+      "durationMs": 20003,
       "timedOut": true,
       "output": ""
     }

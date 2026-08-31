@@ -34,7 +34,11 @@ const ignoredDirectoryNames = new Set([
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs']);
 const importPattern =
   /\b(import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-const generatedSourcePatterns = [/\/design-system\/app\/assets\/.+\.(?:js|jsx|mjs)$/];
+const generatedSourcePatterns = [
+  /\/generated\//,
+  /\.generated\.(?:ts|tsx|js|jsx|mjs)$/,
+  /\/design-system\/app\/assets\/.+\.(?:js|jsx|mjs)$/,
+];
 
 main();
 
@@ -266,7 +270,7 @@ function packageScriptsAt(workspace) {
 function collectSourceFiles(root) {
   const directory = absolute(root);
   if (!existsSync(directory)) return [];
-  return walk(directory)
+  return walk(directory, { skipGeneratedDirectories: true })
     .map(file => slash(relative(projectRoot, file)))
     .filter(file => sourceExtensions.has(extname(file)))
     .filter(file => !isGeneratedSourceFile(file))
@@ -286,11 +290,14 @@ function isGeneratedSourceFile(file) {
   return generatedSourcePatterns.some(pattern => pattern.test(file));
 }
 
-function walk(directory) {
+function walk(directory, options = {}) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     if (ignoredDirectoryNames.has(entry.name)) return [];
+    if (options.skipGeneratedDirectories && entry.isDirectory() && entry.name === 'generated') {
+      return [];
+    }
     const next = join(directory, entry.name);
-    if (entry.isDirectory()) return walk(next);
+    if (entry.isDirectory()) return walk(next, options);
     if (!entry.isFile()) return [];
     return [next];
   });
