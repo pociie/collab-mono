@@ -243,6 +243,24 @@ export function taskCommand(task, profile) {
   return /** @type {Command} */ ([...task.command, ...(task.profileArgs[profile.id] ?? [])]);
 }
 
+/**
+ * Resolve task execution scope without letting a profile-wide full default
+ * erase a task's explicit changed-package policy. An operator override remains
+ * authoritative, and tasks that do not support affected execution stay full.
+ *
+ * @param {PipelineTask} task
+ * @param {PipelineProfile} profile
+ * @param {string | undefined} executionModeOverride
+ */
+export function taskUsesAffectedExecution(task, profile, executionModeOverride) {
+  if (!task.affected) return false;
+  if (executionModeOverride === 'affected') return true;
+  if (executionModeOverride === 'full') return false;
+  return (
+    profile.executionMode === 'affected' || task.globalImpactExecution === 'changed-packages'
+  );
+}
+
 /** @param {ProfileId} [profileId] */
 export function requiredTaskIds(profileId = pipelineProfileForEnvironment().id) {
   return ciPipeline.tasks

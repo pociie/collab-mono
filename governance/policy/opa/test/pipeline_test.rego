@@ -159,6 +159,28 @@ test_promotion_admission_allows_complete_fresh_evidence if {
 	count(decision.denials) == 0
 }
 
+test_promotion_allows_changed_package_coverage_under_full_profile if {
+	original := valid_promotion_input.evidence.tasks.coverage
+	affected_input := object.union(original.input, {
+		"command": [
+			"node",
+			"config/cicd/scripts/core/run-verification.mjs",
+			"coverage",
+			"--affected",
+			"--preserve-global-impact",
+		],
+		"resolvedExecutionMode": "affected",
+		"affectedContext": {"impact": {"classification": "global"}},
+	})
+	affected := object.union(original, {"input": affected_input})
+	tasks := object.union(valid_promotion_input.evidence.tasks, {"coverage": affected})
+	evidence := object.union(valid_promotion_input.evidence, {"tasks": tasks})
+	candidate := object.union(valid_promotion_input, {"evidence": evidence})
+	decision := promotion_admission with input as candidate
+	decision.allow
+	count(decision.denials) == 0
+}
+
 test_promotion_allows_fresh_repository_posture_from_an_earlier_commit if {
 	snapshot := object.union(openssf_evidence, {
 		"subject": object.union(subject, {"gitSha": "def456"}),

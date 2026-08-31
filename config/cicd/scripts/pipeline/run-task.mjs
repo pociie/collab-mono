@@ -8,6 +8,7 @@ import {
   taskAppliesToProfile,
   taskById,
   taskCommand,
+  taskUsesAffectedExecution,
 } from '../../pipeline/definition.mjs';
 import { resolveAffectedContext } from '../../pipeline/affected.mjs';
 import { taskEvidenceSchema, validateContract } from '../../pipeline/contracts.mjs';
@@ -26,7 +27,7 @@ if (!taskAppliesToProfile(task, profile.id)) {
   process.exit(2);
 }
 
-const useAffected = task.affected && affectedExecutionRequested(profile);
+const useAffected = taskUsesAffectedExecution(task, profile, process.env.CICD_EXECUTION_MODE);
 const preserveGlobalImpact = useAffected && task.globalImpactExecution === 'changed-packages';
 const affectedContext = useAffected
   ? resolveAffectedContext({ globalImpactMode: preserveGlobalImpact ? 'preserve' : 'expand' })
@@ -92,13 +93,6 @@ console.log(
   `[run-pipeline-task] task=${task.id} status=${report.result.status} exitCode=${exitCode}`,
 );
 process.exitCode = validatedReport.ok ? exitCode : 1;
-
-/** @param {ReturnType<typeof pipelineProfileForEnvironment>} profile */
-function affectedExecutionRequested(profile) {
-  if (process.env.CICD_EXECUTION_MODE === 'affected') return true;
-  if (process.env.CICD_EXECUTION_MODE === 'full') return false;
-  return profile.executionMode === 'affected';
-}
 
 function pipelineRunId() {
   return process.env.CI_PIPELINE_NUMBER || process.env.CICD_PIPELINE_RUN_ID || 'local';
