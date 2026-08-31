@@ -24,18 +24,18 @@ Those questions have separately admitted native owners.
 
 ## Responsibility Boundary
 
-| Concern | Native owner | Agency relation |
-| --- | --- | --- |
-| objective decomposition and plan graph | Workflow | consumes an assigned objective; does not own the graph |
-| iteration, retry, recovery, convergence, and settlement order | Loop | reports evidence, failure fingerprint, and terminal result |
-| capability and Tool binding candidate | Tool Capability Resolution Loop | may express a capability need and use an admitted binding |
-| static role and delegation boundary | Agent Architecture | operates as one responsibility-bearing role |
-| dynamic membership, dispatch, and capacity | Agent Swarm | may receive or produce typed assignments and handoffs |
-| pattern-specific delegation and packet operation | Workflow Pattern Execution Loop | authors its own Subject packets; does not define the pattern |
-| coordination plan and closure | Agent Architecture Coordination Component | participates in projected turns without surrendering its meaning |
-| material-change classification and successor structure | Adaptive Execution Control Component | signals observed change and consumes an accepted successor |
-| live claims, capability, effects, expiry, and worker identity | runtime assignment and admission owners | Agency grants none of them |
-| validation and acceptance | independent validator and acceptance owner | supplies evidence but cannot self-accept |
+| Concern                                                       | Native owner                               | Agency relation                                                  |
+| ------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------- |
+| objective decomposition and plan graph                        | Workflow                                   | consumes an assigned objective; does not own the graph           |
+| iteration, retry, recovery, convergence, and settlement order | Loop                                       | reports evidence, failure fingerprint, and terminal result       |
+| capability and Tool binding candidate                         | Tool Capability Resolution Loop            | may express a capability need and use an admitted binding        |
+| static role and delegation boundary                           | Agent Architecture                         | operates as one responsibility-bearing role                      |
+| dynamic membership, dispatch, and capacity                    | Agent Swarm                                | may receive or produce typed assignments and handoffs            |
+| pattern-specific delegation and packet operation              | Workflow Pattern Execution Loop            | authors its own Subject packets; does not define the pattern     |
+| coordination plan and closure                                 | Agent Architecture Coordination Component  | participates in projected turns without surrendering its meaning |
+| material-change classification and successor structure        | Adaptive Execution Control Component       | signals observed change and consumes an accepted successor       |
+| live claims, capability, effects, expiry, and worker identity | runtime assignment and admission owners    | Agency grants none of them                                       |
+| validation and acceptance                                     | independent validator and acceptance owner | supplies evidence but cannot self-accept                         |
 
 This split follows the framework responsibility governance in
 [`workflow-loop-agent-responsibility-governance.md`](../../../loop-architecture/spec/workflow-loop-agent-responsibility-governance.md)

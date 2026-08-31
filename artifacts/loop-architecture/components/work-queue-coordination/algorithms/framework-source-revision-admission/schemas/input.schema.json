@@ -4,10 +4,19 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "schemaVersion", "queueId", "queueRevision", "eventCursor",
-    "eventHeadSha256", "laneId", "itemId", "claimState",
-    "externalExecutionState", "claimFrameworkRevision",
-    "currentFrameworkRevision", "expectedSourceSetSha256",
+    "kind",
+    "schemaVersion",
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "laneId",
+    "itemId",
+    "claimState",
+    "externalExecutionState",
+    "claimFrameworkRevision",
+    "currentFrameworkRevision",
+    "expectedSourceSetSha256",
     "observedSourceSetSha256"
   ],
   "properties": {

@@ -7,21 +7,36 @@ domain: loop-architecture-requirement-realization
 purposeClass: meta
 purpose: Classify one bounded Loop Architecture requirement and select its native artifact owner and reusable composition boundary.
 governanceRef: artifacts/agent-loop/meta/loop-architecture-requirement-realization/governance.md
-requirementRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json]
-policyRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/policy/requirement-routing.policy.json]
-skillRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/skill/route-loop-architecture-requirement/SKILL.md]
+requirementRefs:
+  [
+    artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json,
+  ]
+policyRefs:
+  [
+    artifacts/agent-loop/meta/loop-architecture-requirement-realization/policy/requirement-routing.policy.json,
+  ]
+skillRefs:
+  [
+    artifacts/agent-loop/meta/loop-architecture-requirement-realization/skill/route-loop-architecture-requirement/SKILL.md,
+  ]
 agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
 agentBindings:
   - roleId: orchestrator
     profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
     responsibility: Coordinate the local stages and emit the exact loop-architecture-requirement-route/v1 output without semantic or acceptance authority.
     nonAuthority: [semantic_truth, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
     responsibility: Independently validate the frozen loop-architecture-requirement-route/v1 result without repairing or accepting it.
     nonAuthority: [candidate_repair, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+      ]
 ports:
   inputs:
     - id: context-projection
@@ -31,7 +46,8 @@ ports:
   outputs:
     - id: requirement-route
       payloadKind: loop-architecture-requirement-route/v1
-      requiredFields: [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
       privacy: repository
 localWorkflow:
   entryStageId: bind-subject
@@ -43,15 +59,24 @@ localWorkflow:
       failurePolicy: hold
     - id: produce-output
       responsibility: Produce the bounded loop-architecture-requirement-route/v1 candidate under the local policy.
-      outputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+        ]
       failurePolicy: bounded_recovery
     - id: validate-output
       responsibility: Validate the exact output independently and preserve typed failures and gaps.
-      outputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+        ]
       failurePolicy: hold
     - id: settle-output
       responsibility: Emit the output or one terminal held or report-only gap disposition.
-      outputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-subject, to: produce-output }
@@ -67,7 +92,10 @@ gateBindings:
     timing: after
     subjectRef: artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route,
+    ]
   settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
   unresolvedPolicy: emit_report_only_gap
 guardrails:

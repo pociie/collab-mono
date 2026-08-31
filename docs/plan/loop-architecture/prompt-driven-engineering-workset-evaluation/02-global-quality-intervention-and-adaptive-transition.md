@@ -302,15 +302,15 @@ remain outside tracked evidence.
 Add the following timely context criteria to Harbor execution and terminal
 evaluation:
 
-| Boundary            | Context criterion                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| requirement arrival | scope and objective relation are preserved without raw-history append                                     |
-| obligation inventory | every compound obligation is selected or explicitly held once, with dependency and lifetime preserved    |
-| pre-resume          | exact context invalidation, delta coverage, budget, conflict, unknown, and Projection validation evidence |
-| reasoning handoff   | changed Projection causes envelope supersession and exact new binding                                     |
-| execution           | Subject acknowledges the amendment and uses a changed fingerprint                                         |
-| post-execution      | protected/new requirement recall, context precision, rework, outcome, and limitation evidence             |
-| context stress arm  | example-set coverage/redundancy, instruction-priority conflict, order/position perturbation, and effective-context degradation |
+| Boundary             | Context criterion                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| requirement arrival  | scope and objective relation are preserved without raw-history append                                                          |
+| obligation inventory | every compound obligation is selected or explicitly held once, with dependency and lifetime preserved                          |
+| pre-resume           | exact context invalidation, delta coverage, budget, conflict, unknown, and Projection validation evidence                      |
+| reasoning handoff    | changed Projection causes envelope supersession and exact new binding                                                          |
+| execution            | Subject acknowledges the amendment and uses a changed fingerprint                                                              |
+| post-execution       | protected/new requirement recall, context precision, rework, outcome, and limitation evidence                                  |
+| context stress arm   | example-set coverage/redundancy, instruction-priority conflict, order/position perturbation, and effective-context degradation |
 
 Protected-claim loss, a stale Projection, unresolved material conflict,
 authority-incompatible examples, or a missing required context amendment is

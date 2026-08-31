@@ -4,7 +4,13 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
-const { EXAMPLES, PACKAGE, canonicalDigest, checkRecord, loadJson } = require('./check_adaptive_architecture_transition.cjs');
+const {
+  EXAMPLES,
+  PACKAGE,
+  canonicalDigest,
+  checkRecord,
+  loadJson,
+} = require('./check_adaptive_architecture_transition.cjs');
 
 function load(name) {
   return loadJson(path.join(PACKAGE, 'examples', name));
@@ -81,5 +87,9 @@ test('mandatory rubric failure cannot receive a structurally valid disposition',
 test('integrity detects changes when the record is not resigned', () => {
   const value = load('coordinator-bottleneck.example.json');
   value.disposition = 'suspected';
-  assert.ok(checkRecord(value).map(row => row.id).includes('integrity_digest_mismatch'));
+  assert.ok(
+    checkRecord(value)
+      .map(row => row.id)
+      .includes('integrity_digest_mismatch'),
+  );
 });

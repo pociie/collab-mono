@@ -15,24 +15,24 @@ existing contracts.
 
 ## Architecture
 
-| Surface                                                                                          | Responsibility                                                                                                                    |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| [governance](engineering-evaluation-governance.md)                                               | common boundaries, functional requirements, method selection, rubric use, six-mode operation, and RSI                             |
-| [research evidence](research-evidence.md)                                                        | primary sources, project inferences, limitations, and refresh triggers                                                            |
-| [method catalog](vocabularies/evaluation-method-policy.json)                                     | claim types, evidence levels, media, controls, claim ceilings, and report-only dispositions                                       |
-| [metric catalog](vocabularies/evaluation-metric-policy.json)                                     | reuse-specific metric semantics and imported RSI metric source                                                                    |
-| [work profile](profiles/work-evaluation.profile.json)                                            | stage-activated work questions across design, development, operation, optimization, and maintenance                               |
-| [reusable-artifact profile](profiles/reusable-artifact-evaluation.profile.json)                  | discovery, adoption, negative-transfer, outcome, and retained-benefit questions                                                   |
-| [Loop Architecture realizability profile](profiles/loop-architecture-realizability.profile.json) | prompt traceability, engineering context, discovery, runtime handshake, settlement, and migration questions                       |
-| [completion-feedback profile](profiles/work-completion-feedback.profile.json)                    | protected completion-context, provenance, route-fit, independent-review, and short-lived task-criterion questions                 |
-| [external simulation evidence](../engineering-workset-simulation/contract.md)                     | consumes settled provider-classified workset observations without owning Harbor, task packaging, model invocation, or cleanup      |
-| [Workset terminal reward](workset-terminal-reward/contract.md)                                    | joins settled simulation to final evaluation, Artifact lifecycle and dynamic-composition dimensions, protected gates, and findings |
-| [Artifact improvement reward](reward-evaluation/contract.md)                                      | candidate- and holdout-bound promotion-grade evaluation after a separate Workset-terminal decision                                 |
-| [schemas](schemas/)                                                                              | closed profile, plan, report, and calibration record shapes                                                                       |
-| [examples](examples/)                                                                            | digest-bound `require_context` fixtures that do not manufacture outcome evidence                                                  |
-| [checker](scripts/check_engineering_evaluation.cjs)                                              | schema, digest, exact coverage, method compatibility, evidence floor, role separation, arithmetic, and derived disposition checks |
-| [feedback checker](scripts/check_work_completion_feedback.cjs)                                   | exact completion binding, protected rubric union, privacy, route compatibility, expiry, role separation, and disposition checks   |
-| [tests](scripts/test_engineering_evaluation.cjs)                                                 | positive and adversarial conformance cases                                                                                        |
+| Surface                                                                                          | Responsibility                                                                                                                     |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [governance](engineering-evaluation-governance.md)                                               | common boundaries, functional requirements, method selection, rubric use, six-mode operation, and RSI                              |
+| [research evidence](research-evidence.md)                                                        | primary sources, project inferences, limitations, and refresh triggers                                                             |
+| [method catalog](vocabularies/evaluation-method-policy.json)                                     | claim types, evidence levels, media, controls, claim ceilings, and report-only dispositions                                        |
+| [metric catalog](vocabularies/evaluation-metric-policy.json)                                     | reuse-specific metric semantics and imported RSI metric source                                                                     |
+| [work profile](profiles/work-evaluation.profile.json)                                            | stage-activated work questions across design, development, operation, optimization, and maintenance                                |
+| [reusable-artifact profile](profiles/reusable-artifact-evaluation.profile.json)                  | discovery, adoption, negative-transfer, outcome, and retained-benefit questions                                                    |
+| [Loop Architecture realizability profile](profiles/loop-architecture-realizability.profile.json) | prompt traceability, engineering context, discovery, runtime handshake, settlement, and migration questions                        |
+| [completion-feedback profile](profiles/work-completion-feedback.profile.json)                    | protected completion-context, provenance, route-fit, independent-review, and short-lived task-criterion questions                  |
+| [external simulation evidence](../engineering-workset-simulation/contract.md)                    | consumes settled provider-classified workset observations without owning Harbor, task packaging, model invocation, or cleanup      |
+| [Workset terminal reward](workset-terminal-reward/contract.md)                                   | joins settled simulation to final evaluation, Artifact lifecycle and dynamic-composition dimensions, protected gates, and findings |
+| [Artifact improvement reward](reward-evaluation/contract.md)                                     | candidate- and holdout-bound promotion-grade evaluation after a separate Workset-terminal decision                                 |
+| [schemas](schemas/)                                                                              | closed profile, plan, report, and calibration record shapes                                                                        |
+| [examples](examples/)                                                                            | digest-bound `require_context` fixtures that do not manufacture outcome evidence                                                   |
+| [checker](scripts/check_engineering_evaluation.cjs)                                              | schema, digest, exact coverage, method compatibility, evidence floor, role separation, arithmetic, and derived disposition checks  |
+| [feedback checker](scripts/check_work_completion_feedback.cjs)                                   | exact completion binding, protected rubric union, privacy, route compatibility, expiry, role separation, and disposition checks    |
+| [tests](scripts/test_engineering_evaluation.cjs)                                                 | positive and adversarial conformance cases                                                                                         |
 
 The kernel uses profile/strategy and ports/adapters patterns:
 

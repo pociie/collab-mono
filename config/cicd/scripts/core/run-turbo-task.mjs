@@ -14,6 +14,7 @@ import { run } from './run-command.mjs';
 /**
  * @typedef {object} RunTurboTaskOptions
  * @property {boolean} [affected]
+ * @property {'expand' | 'preserve'} [globalImpactMode]
  * @property {readonly string[]} [packageNames]
  * @property {boolean} [continueOnError]
  * @property {boolean} [exitOnFailure]
@@ -25,9 +26,15 @@ import { run } from './run-command.mjs';
  */
 export function runTurboTasks(
   tasks,
-  { affected = false, packageNames = [], continueOnError = false, exitOnFailure = true } = {},
+  {
+    affected = false,
+    globalImpactMode = 'expand',
+    packageNames = [],
+    continueOnError = false,
+    exitOnFailure = true,
+  } = {},
 ) {
-  const context = affected ? resolveAffectedContext() : fullContext();
+  const context = affected ? resolveAffectedContext({ globalImpactMode }) : fullContext();
   const selection = selectPackages(packageNames, context);
   const affectedArgs = selectionArguments(selection, affected, context);
 

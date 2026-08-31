@@ -11,11 +11,22 @@
         "workflowRef": "workflow:item-a",
         "workflowRevision": "1",
         "terminalNodeId": "terminal_reward",
-        "terminalEvidenceKinds": ["provider_execution_result", "deterministic_verifier_result", "reward_vector", "item_settlement"],
+        "terminalEvidenceKinds": [
+          "provider_execution_result",
+          "deterministic_verifier_result",
+          "reward_vector",
+          "item_settlement"
+        ],
         "checkpointBoundary": "item_settlement",
         "sourceBindings": [
-          {"ref": "runtime:task", "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
-          {"ref": "runtime:reward", "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+          {
+            "ref": "runtime:task",
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "ref": "runtime:reward",
+            "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
         ],
         "authorityEffect": "none"
       },
@@ -29,11 +40,22 @@
         "workflowRef": "workflow:item-a",
         "workflowRevision": "1",
         "terminalNodeId": "terminal_reward",
-        "terminalEvidenceKinds": ["item_settlement", "reward_vector", "deterministic_verifier_result", "provider_execution_result"],
+        "terminalEvidenceKinds": [
+          "item_settlement",
+          "reward_vector",
+          "deterministic_verifier_result",
+          "provider_execution_result"
+        ],
         "checkpointBoundary": "item_settlement",
         "sourceBindings": [
-          {"ref": "runtime:reward", "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
-          {"ref": "runtime:task", "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+          {
+            "ref": "runtime:reward",
+            "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "ref": "runtime:task",
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
         ],
         "authorityEffect": "none"
       },
@@ -49,7 +71,10 @@
         "terminalEvidenceKinds": ["deterministic_verifier_result", "item_settlement"],
         "checkpointBoundary": "workflow_phase_settlement",
         "sourceBindings": [
-          {"ref": "runtime:workflow", "sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+          {
+            "ref": "runtime:workflow",
+            "sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          }
         ],
         "authorityEffect": "none"
       },
@@ -65,7 +90,10 @@
         "terminalEvidenceKinds": ["item_settlement"],
         "checkpointBoundary": "item_settlement",
         "sourceBindings": [
-          {"ref": "runtime:item", "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+          {
+            "ref": "runtime:item",
+            "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
         ],
         "authorityEffect": "none"
       },
@@ -81,7 +109,10 @@
         "terminalEvidenceKinds": ["reward_vector", "item_settlement"],
         "checkpointBoundary": "item_settlement",
         "sourceBindings": [
-          {"ref": "runtime:item-d", "sha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}
+          {
+            "ref": "runtime:item-d",
+            "sha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
         ],
         "authorityEffect": "none"
       },
@@ -97,7 +128,10 @@
         "terminalEvidenceKinds": ["reward_vector"],
         "checkpointBoundary": "item_settlement",
         "sourceBindings": [
-          {"ref": "runtime:item-e", "sha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}
+          {
+            "ref": "runtime:item-e",
+            "sha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
         ],
         "authorityEffect": "none"
       },

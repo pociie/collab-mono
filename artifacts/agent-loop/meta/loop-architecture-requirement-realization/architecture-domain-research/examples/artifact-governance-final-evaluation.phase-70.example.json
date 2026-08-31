@@ -4468,9 +4468,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-001:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-001:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-001:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4504,9 +4502,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-002:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-002:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-002:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4540,9 +4536,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-003:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-003:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-003:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4569,18 +4563,14 @@
           "dispositionDigest": "sha256:38557b63c972e5465e933928b417b599912277e069174fb4140436b3ea85959c",
           "qualificationScope": "artifacts_only",
           "primaryDomainId": "workflow_loop_and_dynamic_composition",
-          "secondaryDomainIds": [
-            "agent_responsibility_and_instruction_quality"
-          ],
+          "secondaryDomainIds": ["agent_responsibility_and_instruction_quality"],
           "providedContractRefs": [
             "contract-status:edge-candidate:catalog-004:providedContract:contract_pending"
           ],
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-004:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-004:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-004:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4614,9 +4604,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-005:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-005:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-005:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4650,9 +4638,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-006:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-006:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-006:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4686,9 +4672,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-007:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-007:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-007:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4722,9 +4706,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-008:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-008:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-008:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4758,9 +4740,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-009:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-009:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-009:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4794,9 +4774,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-010:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-010:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-010:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4830,9 +4808,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-011:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-011:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-011:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4866,9 +4842,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-012:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-012:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-012:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",
@@ -4902,9 +4876,7 @@
           "consumedContractRefs": [
             "contract-status:edge-candidate:catalog-013:consumedContract:contract_pending"
           ],
-          "translationEvidenceRefs": [
-            "translation-status:edge-candidate:catalog-013:pending"
-          ],
+          "translationEvidenceRefs": ["translation-status:edge-candidate:catalog-013:pending"],
           "consumerEvidenceRefs": [],
           "sourceEvidenceRefs": [
             "artifact-evidence:architecture-domain-catalog",

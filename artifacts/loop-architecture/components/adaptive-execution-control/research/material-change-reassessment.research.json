@@ -44,7 +44,9 @@
         "an accepted active-phase amendment changes the phase contract fingerprint and returns to readiness and six-mode reassessment",
         "phase-local plan-wide successor and separate-workstream document actions remain explicit"
       ],
-      "limitations": ["the readiness Artifact classifies document scope and does not own a Loop Architecture route"]
+      "limitations": [
+        "the readiness Artifact classifies document scope and does not own a Loop Architecture route"
+      ]
     },
     {
       "id": "source:context:inflight-reconciliation",
@@ -70,11 +72,21 @@
     {
       "id": "adaptation:detect-material-path-change",
       "statement": "Compare exact governed paths and distinguish material changes from unchanged snapshots.",
-      "sourceIds": ["source:adaptation:pre-route", "source:routing:native-policy", "source:plan:inflight-requirement-scope", "source:context:inflight-reconciliation"],
+      "sourceIds": [
+        "source:adaptation:pre-route",
+        "source:routing:native-policy",
+        "source:plan:inflight-requirement-scope",
+        "source:context:inflight-reconciliation"
+      ],
       "implementedBy": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["earliest-change-a", "earliest-change-b", "workflow-frontier-owner", "inflight-scope-and-phase-contract"]
+      "evaluationCaseIds": [
+        "earliest-change-a",
+        "earliest-change-b",
+        "workflow-frontier-owner",
+        "inflight-scope-and-phase-contract"
+      ]
     },
     {
       "id": "adaptation:reject-equivalent-retry",

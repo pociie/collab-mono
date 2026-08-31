@@ -94,6 +94,33 @@ test('affected selector changes cannot narrow their own verification scope', () 
   assert.match(context.reason, /global-impact change/);
 });
 
+test('preserves exact changed packages for task-local coverage without weakening global checks', () => {
+  const repo = createRepository();
+  const base = commit(repo, 'source.ts', 'export const value = 1;\n', 'base');
+  writeRepositoryFile(repo, 'config/cicd/pipeline/affected.mjs', 'changed\n');
+  git(repo, ['add', 'config/cicd/pipeline/affected.mjs']);
+  git(repo, [
+    '-c',
+    'user.name=CI Test',
+    '-c',
+    'user.email=ci-test@example.invalid',
+    'commit',
+    '-m',
+    'change selector',
+  ]);
+
+  const context = resolveAffectedContext({
+    cwd: repo,
+    env: { CICD_BASE_REF: base },
+    globalImpactMode: 'preserve',
+  });
+
+  assert.equal(context.mode, 'affected');
+  assert.equal(context.base, base);
+  assert.equal(context.impact.classification, 'global');
+  assert.deepEqual(context.changedFiles, ['config/cicd/pipeline/affected.mjs']);
+});
+
 function createRepository() {
   const repo = mkdtempSync(join(tmpdir(), 'collab-cicd-affected-'));
   git(repo, ['init', '-b', 'integration']);

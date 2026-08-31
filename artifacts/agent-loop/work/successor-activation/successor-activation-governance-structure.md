@@ -48,13 +48,13 @@ plans and effect owners.
 
 ## Successor Lanes
 
-| Successor                     | Reusable roles                                                          | Required human/effect boundary                                             |
-| ----------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| bounded component improvement | source implementer, validator, delivery owner                           | changed scope and accepted source candidate                                |
+| Successor                     | Reusable roles                                                          | Required human/effect boundary                                                 |
+| ----------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| bounded component improvement | source implementer, validator, delivery owner                           | changed scope and accepted source candidate                                    |
 | single-user self-pilot        | persona curator, collection curator, custody verifier, facilitator      | participant consent, authority, validity, allowlist, custody, actual responses |
-| independent review            | settlement owner, eligibility issuer, safety and architecture reviewers | distinct people/assignments, exact freeze, acceptance owner                |
-| Git delivery                  | worktree delivery owner, post-completion coordinator                    | separate stage, commit, push and PR-create authority                       |
-| runtime/provider/hard-gate    | separately planned effect owner and validators                          | explicit plan, capability, authority, shadow/recovery evidence             |
+| independent review            | settlement owner, eligibility issuer, safety and architecture reviewers | distinct people/assignments, exact freeze, acceptance owner                    |
+| Git delivery                  | worktree delivery owner, post-completion coordinator                    | separate stage, commit, push and PR-create authority                           |
+| runtime/provider/hard-gate    | separately planned effect owner and validators                          | explicit plan, capability, authority, shadow/recovery evidence                 |
 
 ## Persona Use
 

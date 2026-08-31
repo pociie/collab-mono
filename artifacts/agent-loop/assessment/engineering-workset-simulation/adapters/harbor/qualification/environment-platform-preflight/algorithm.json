@@ -8,6 +8,8 @@
   "purpose": "Qualify native or emulated host-to-task-image platform compatibility before a Harbor job begins.",
   "implementationRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-platform-preflight/implementation.py",
   "entrypoint": "resolve",
-  "validationRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-platform-preflight/tests/test_implementation.py"],
+  "validationRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-platform-preflight/tests/test_implementation.py"
+  ],
   "runtimeStateStored": false
 }

@@ -7,21 +7,36 @@ domain: loop-architecture-requirement-realization
 purposeClass: improvement
 purpose: Derive one bounded retain, reuse, improve, promote, supersede, or retire disposition from settled observations.
 governanceRef: artifacts/agent-loop/improvement/engineering-optimization/governance.md
-requirementRefs: [artifacts/agent-loop/improvement/engineering-optimization/requirements/disposition-functional-requirement-improvement.requirement.json]
-policyRefs: [artifacts/agent-loop/improvement/engineering-optimization/policy/improvement-disposition.policy.json]
-skillRefs: [artifacts/agent-loop/improvement/engineering-optimization/skill/disposition-requirement-improvement/SKILL.md]
+requirementRefs:
+  [
+    artifacts/agent-loop/improvement/engineering-optimization/requirements/disposition-functional-requirement-improvement.requirement.json,
+  ]
+policyRefs:
+  [
+    artifacts/agent-loop/improvement/engineering-optimization/policy/improvement-disposition.policy.json,
+  ]
+skillRefs:
+  [
+    artifacts/agent-loop/improvement/engineering-optimization/skill/disposition-requirement-improvement/SKILL.md,
+  ]
 agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
 agentBindings:
   - roleId: orchestrator
     profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
     responsibility: Coordinate the local stages and emit the exact functional-requirement-improvement-disposition/v1 output without semantic or acceptance authority.
     nonAuthority: [semantic_truth, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
     responsibility: Independently validate the frozen functional-requirement-improvement-disposition/v1 result without repairing or accepting it.
     nonAuthority: [candidate_repair, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+      ]
 ports:
   inputs:
     - id: settlement-observation
@@ -31,7 +46,8 @@ ports:
   outputs:
     - id: improvement-disposition
       payloadKind: functional-requirement-improvement-disposition/v1
-      requiredFields: [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
       privacy: repository
 localWorkflow:
   entryStageId: bind-subject
@@ -43,15 +59,24 @@ localWorkflow:
       failurePolicy: hold
     - id: produce-output
       responsibility: Produce the bounded functional-requirement-improvement-disposition/v1 candidate under the local policy.
-      outputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+        ]
       failurePolicy: bounded_recovery
     - id: validate-output
       responsibility: Validate the exact output independently and preserve typed failures and gaps.
-      outputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+        ]
       failurePolicy: hold
     - id: settle-output
       responsibility: Emit the output or one terminal held or report-only gap disposition.
-      outputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-subject, to: produce-output }
@@ -67,7 +92,10 @@ gateBindings:
     timing: after
     subjectRef: artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition,
+    ]
   settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
   unresolvedPolicy: emit_report_only_gap
 guardrails:

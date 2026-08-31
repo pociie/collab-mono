@@ -4,9 +4,18 @@
   "additionalProperties": false,
   "required": ["requestRevision", "selectedMode", "targetScope", "assessment"],
   "properties": {
-    "requestRevision": {"type": "string", "minLength": 1},
-    "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
     "assessment": {
       "type": "object",
       "additionalProperties": false,
@@ -29,14 +38,30 @@
         "authorityEffect"
       ],
       "properties": {
-        "kind": {"const": "workset-domain-work-pattern-assessment/v1"},
-        "requestRevision": {"type": "string", "minLength": 1},
-        "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-        "targetScope": {"enum": ["effective_primary", "segment"]},
-        "status": {"enum": ["assessed", "not_applicable", "require_context"]},
-        "rubricRef": {"type": "string", "minLength": 1},
-        "rubricSha256": {"type": "string", "minLength": 71},
-        "applicationStage": {"enum": ["semantic_facts", "pre_topology_requirement", "pre_subject_binding", "post_outcome_observation"]},
+        "kind": { "const": "workset-domain-work-pattern-assessment/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "selectedMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "targetScope": { "enum": ["effective_primary", "segment"] },
+        "status": { "enum": ["assessed", "not_applicable", "require_context"] },
+        "rubricRef": { "type": "string", "minLength": 1 },
+        "rubricSha256": { "type": "string", "minLength": 71 },
+        "applicationStage": {
+          "enum": [
+            "semantic_facts",
+            "pre_topology_requirement",
+            "pre_subject_binding",
+            "post_outcome_observation"
+          ]
+        },
         "criterionAssessments": {
           "type": "array",
           "minItems": 1,
@@ -46,25 +71,81 @@
             "additionalProperties": false,
             "required": ["criterionId", "applicationStage", "anchor", "evidenceRefs", "unknowns"],
             "properties": {
-              "criterionId": {"type": "string", "minLength": 1},
-              "applicationStage": {"enum": ["semantic_facts", "pre_topology_requirement", "pre_subject_binding", "post_outcome_observation"]},
-              "anchor": {"enum": ["not_applicable", "unavailable", "conflicting", "fails_mandatory", "partially_supported", "supported", "independently_verified"]},
-              "evidenceRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-              "unknowns": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+              "criterionId": { "type": "string", "minLength": 1 },
+              "applicationStage": {
+                "enum": [
+                  "semantic_facts",
+                  "pre_topology_requirement",
+                  "pre_subject_binding",
+                  "post_outcome_observation"
+                ]
+              },
+              "anchor": {
+                "enum": [
+                  "not_applicable",
+                  "unavailable",
+                  "conflicting",
+                  "fails_mandatory",
+                  "partially_supported",
+                  "supported",
+                  "independently_verified"
+                ]
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "unknowns": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
             }
           }
         },
         "domainContext": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["purposeRefs", "boundedContextRefs", "actorRefs", "businessOutcomeRefs", "invariantRefs", "eventRefs"],
+          "required": [
+            "purposeRefs",
+            "boundedContextRefs",
+            "actorRefs",
+            "businessOutcomeRefs",
+            "invariantRefs",
+            "eventRefs"
+          ],
           "properties": {
-            "purposeRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "boundedContextRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "actorRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "businessOutcomeRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "invariantRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "eventRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+            "purposeRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "boundedContextRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "actorRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "businessOutcomeRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "invariantRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "eventRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
           }
         },
         "workRequirements": {
@@ -85,18 +166,69 @@
             "coordinationSignals"
           ],
           "properties": {
-            "contributionShape": {"enum": ["one_owner", "multiple_independent", "multiple_dependent", "dynamic", "multi_level", "unavailable"]},
-            "dependencyShape": {"enum": ["none", "ordered", "independent", "iterative", "dynamic", "hierarchical", "unavailable"]},
-            "responsibilityClasses": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "independentValidationRequired": {"type": "boolean"},
-            "membershipShape": {"enum": ["none", "static", "dynamic", "unavailable"]},
-            "agreementRequirements": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "recoveryRequirements": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "handoffRequirements": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "settlementRequirements": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "workflowSignals": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "topologySignals": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "coordinationSignals": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+            "contributionShape": {
+              "enum": [
+                "one_owner",
+                "multiple_independent",
+                "multiple_dependent",
+                "dynamic",
+                "multi_level",
+                "unavailable"
+              ]
+            },
+            "dependencyShape": {
+              "enum": [
+                "none",
+                "ordered",
+                "independent",
+                "iterative",
+                "dynamic",
+                "hierarchical",
+                "unavailable"
+              ]
+            },
+            "responsibilityClasses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "independentValidationRequired": { "type": "boolean" },
+            "membershipShape": { "enum": ["none", "static", "dynamic", "unavailable"] },
+            "agreementRequirements": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "recoveryRequirements": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "handoffRequirements": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "settlementRequirements": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "workflowSignals": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "topologySignals": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "coordinationSignals": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
           }
         },
         "patternCoverage": {
@@ -104,15 +236,42 @@
           "additionalProperties": false,
           "required": ["disposition", "existingPatternRefs", "candidateHypothesisRef"],
           "properties": {
-            "disposition": {"enum": ["not_applicable", "candidate_evaluation_required", "existing_structure", "dynamic_composition", "task_local_hypothesis", "reusable_pattern_candidate", "require_context"]},
-            "existingPatternRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-            "candidateHypothesisRef": {"type": ["string", "null"]}
+            "disposition": {
+              "enum": [
+                "not_applicable",
+                "candidate_evaluation_required",
+                "existing_structure",
+                "dynamic_composition",
+                "task_local_hypothesis",
+                "reusable_pattern_candidate",
+                "require_context"
+              ]
+            },
+            "existingPatternRefs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "candidateHypothesisRef": { "type": ["string", "null"] }
           }
         },
-        "evidenceRefs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "unknowns": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "conflicts": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "authorityEffect": {"const": "none"}
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "unknowns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conflicts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "authorityEffect": { "const": "none" }
       }
     }
   }

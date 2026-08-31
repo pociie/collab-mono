@@ -27,19 +27,14 @@
     "toolRefs": [
       "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_reusable_artifact_pilot.py"
     ],
-    "memoryRefs": [
-      "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"
-    ]
+    "memoryRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"]
   },
   "budgets": {
     "attempts": 1,
     "toolCalls": 0,
     "externalEffects": 0
   },
-  "scenarios": [
-    "privacy_negative",
-    "recovery"
-  ],
+  "scenarios": ["privacy_negative", "recovery"],
   "operations": {
     "externalEffects": 0,
     "secretAccessed": false,
@@ -55,9 +50,7 @@
   "validationRefs": [
     "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/test_reusable_artifact_pilot.py"
   ],
-  "dispositions": [
-    "compose_existing"
-  ],
+  "dispositions": ["compose_existing"],
   "limitations": [
     "This is an identity-free contract simulation; no personal runtime selection or preference was loaded."
   ],

@@ -23,6 +23,19 @@
     "round, patience and unchanged-fingerprint limits prevent equivalent retries",
     "the decision grants no source mutation, acceptance, integration, promotion, or effect authority"
   ],
-  "failureDispositions": ["require_context", "blocked", "no_meaningful_descent", "shadow_candidate_proposed", "meaningful_holdout_gain_report_only"],
-  "invalidationTriggers": ["evaluation_or_reward_change", "intent_or_control_space_change", "candidate_or_population_change", "policy_or_round_change", "holdout_boundary_change", "settlement_change"]
+  "failureDispositions": [
+    "require_context",
+    "blocked",
+    "no_meaningful_descent",
+    "shadow_candidate_proposed",
+    "meaningful_holdout_gain_report_only"
+  ],
+  "invalidationTriggers": [
+    "evaluation_or_reward_change",
+    "intent_or_control_space_change",
+    "candidate_or_population_change",
+    "policy_or_round_change",
+    "holdout_boundary_change",
+    "settlement_change"
+  ]
 }

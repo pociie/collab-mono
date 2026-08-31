@@ -15,15 +15,15 @@ retirement, removal, or settlement effect.
 
 ## Surfaces
 
-| Surface                                                                 | Responsibility                                                                                                                  |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [governance](artifact-rsi-evaluation-governance.md)          | what improvement means, lifecycle perspectives, decision order, evidence ceilings, and recursive evaluator improvement          |
-| [research evidence](research-evidence.md)                               | primary-source constructs, inferences, limitations, and refresh risks                                                           |
+| Surface                                                                | Responsibility                                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [governance](artifact-rsi-evaluation-governance.md)                    | what improvement means, lifecycle perspectives, decision order, evidence ceilings, and recursive evaluator improvement          |
+| [research evidence](research-evidence.md)                              | primary-source constructs, inferences, limitations, and refresh risks                                                           |
 | [evaluation catalog](vocabularies/artifact-rsi-evaluation-policy.json) | five perspectives, metric roles, designs, operation activations, all 40 component metric meanings, and common lifecycle metrics |
-| [JSON Schema](schemas/artifact-rsi-evaluation.schema.json)              | closed portable `artifact-rsi-evaluation/v1` record                                                                             |
-| [current example](examples/artifact-rsi-evaluation.current.json)        | static contract-surface evaluation that preserves unavailable runtime evidence                                                  |
-| [checker](scripts/check_artifact_rsi_evaluation.cjs)                    | digest, catalog parity, arithmetic, evidence, non-compensatory decision, and authority-boundary validation                      |
-| [tests](scripts/test_artifact_rsi_evaluation.cjs)                       | positive, omission, spoofing, zero-denominator, low-evidence, guardrail, role, and integrity cases                              |
+| [JSON Schema](schemas/artifact-rsi-evaluation.schema.json)             | closed portable `artifact-rsi-evaluation/v1` record                                                                             |
+| [current example](examples/artifact-rsi-evaluation.current.json)       | static contract-surface evaluation that preserves unavailable runtime evidence                                                  |
+| [checker](scripts/check_artifact_rsi_evaluation.cjs)                   | digest, catalog parity, arithmetic, evidence, non-compensatory decision, and authority-boundary validation                      |
+| [tests](scripts/test_artifact_rsi_evaluation.cjs)                      | positive, omission, spoofing, zero-denominator, low-evidence, guardrail, role, and integrity cases                              |
 
 ## Relationship To Existing RSI
 

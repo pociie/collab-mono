@@ -37,11 +37,11 @@ activate product runtime concurrency or replace module ownership.
 
 ## Sources And Provenance
 
-| Source ID                            | Authority      | Locator                                                                                                                                        | Revision or observation | Supports                         | Limitations                           |
-| ------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------- | ------------------------------------- |
-| `source:reference:lane-contract`     | owner-document | [Bounded lane invariants](../../../artifacts/agent-loop/work/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md) | contract v1             | inventory, conflicts and budgets | Report-only.                          |
-| `source:reference:distributed-work`  | owner-document | [Distributed Work Coordination Governance](../../../artifacts/agent-loop/meta/agent-coordination-policy/distributed-work-coordination-governance.md)              | current baseline        | dependency and fan-in            | Runtime adapter owns effects.         |
-| `source:reference:curated-knowledge` | curated-source | [Artifact knowledge page](../../../artifacts/knowledge/operations/bounded-parallel-lane-planning.md)                                           | 2026-08-12              | observed completion preflight    | Refresh after an Orca runtime repair. |
+| Source ID                            | Authority      | Locator                                                                                                                                              | Revision or observation | Supports                         | Limitations                           |
+| ------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------- | ------------------------------------- |
+| `source:reference:lane-contract`     | owner-document | [Bounded lane invariants](../../../artifacts/agent-loop/work/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md)            | contract v1             | inventory, conflicts and budgets | Report-only.                          |
+| `source:reference:distributed-work`  | owner-document | [Distributed Work Coordination Governance](../../../artifacts/agent-loop/meta/agent-coordination-policy/distributed-work-coordination-governance.md) | current baseline        | dependency and fan-in            | Runtime adapter owns effects.         |
+| `source:reference:curated-knowledge` | curated-source | [Artifact knowledge page](../../../artifacts/knowledge/operations/bounded-parallel-lane-planning.md)                                                 | 2026-08-12              | observed completion preflight    | Refresh after an Orca runtime repair. |
 
 ## Required Pre-Route Record
 

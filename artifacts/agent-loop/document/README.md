@@ -11,8 +11,8 @@ evidence discovered at runtime and produce reusable review contracts.
 
 ## Packages
 
-| Package                                                                                                 | Use                                                                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package                                                                                                 | Use                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [plan-execution-readiness](./plan-execution-readiness/plan-execution-readiness-governance-structure.md) | Review plans before execution, derive bounded active slices, preflight tools and baselines, bind `.collab/memory` work sessions and assignment ownership, and select proportional validation and retry strategies. |
 
 ## Relationship To Common Loop Architecture

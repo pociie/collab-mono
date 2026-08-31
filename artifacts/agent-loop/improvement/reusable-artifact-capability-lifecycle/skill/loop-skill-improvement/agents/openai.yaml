@@ -1,4 +1,4 @@
 interface:
-  display_name: "Loop Skill Improvement"
+  display_name: 'Loop Skill Improvement'
   short_description: 'Improve and govern Skills from evidence'
   default_prompt: 'Use $loop-skill-improvement to improve an existing Skill from trigger, behavior, security, ownership, and lifecycle evidence.'

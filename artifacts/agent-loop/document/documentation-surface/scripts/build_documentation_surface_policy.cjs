@@ -250,7 +250,8 @@ function buildCatalog() {
     responsibilityBindings: overrides.responsibilityBindings,
     intentRoutes: overrides.intentRoutes,
     patternRepresentation: {
-      selectionOwnerRef: 'artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md',
+      selectionOwnerRef:
+        'artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md',
       executionOwnerRef:
         'artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md',
       profiles: kernels.kernels.map(kernel => ({

@@ -18,9 +18,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -28,18 +26,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author",
-            "validator"
-          ],
-          "terminalPacketStates": [
-            "completed",
-            "held"
-          ],
-          "settledStates": [
-            "settled",
-            "retained"
-          ],
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "all_required",
@@ -107,9 +96,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -117,18 +104,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "validator",
-            "author"
-          ],
-          "terminalPacketStates": [
-            "held",
-            "completed"
-          ],
-          "settledStates": [
-            "retained",
-            "settled"
-          ],
+          "requiredParticipantIds": ["validator", "author"],
+          "terminalPacketStates": ["held", "completed"],
+          "settledStates": ["retained", "settled"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "all_required",
@@ -195,9 +173,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -205,15 +181,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author"
-          ],
-          "terminalPacketStates": [
-            "completed"
-          ],
-          "settledStates": [
-            "settled"
-          ],
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
           "timeoutAction": "escalate",
           "agreement": {
             "mechanism": "not_required",
@@ -271,9 +241,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:other",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -281,15 +249,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author"
-          ],
-          "terminalPacketStates": [
-            "completed"
-          ],
-          "settledStates": [
-            "settled"
-          ],
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "not_required",
@@ -349,16 +311,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "builder",
-            "validator"
-          ],
-          "terminalPacketStates": [
-            "completed"
-          ],
-          "settledStates": [
-            "settled"
-          ],
+          "requiredParticipantIds": ["builder", "validator"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "all_required",
@@ -425,9 +380,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -435,15 +388,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author"
-          ],
-          "terminalPacketStates": [
-            "completed"
-          ],
-          "settledStates": [
-            "settled"
-          ],
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "not_required",
@@ -513,9 +460,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -523,18 +468,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author",
-            "validator"
-          ],
-          "terminalPacketStates": [
-            "completed",
-            "held"
-          ],
-          "settledStates": [
-            "settled",
-            "retained"
-          ],
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "all_required",
@@ -601,9 +537,7 @@
             {
               "patternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "loop"
-              ]
+              "compatibleModes": ["loop"]
             }
           ],
           "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -611,18 +545,9 @@
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "policy": {
-          "requiredParticipantIds": [
-            "author",
-            "validator"
-          ],
-          "terminalPacketStates": [
-            "completed",
-            "held"
-          ],
-          "settledStates": [
-            "settled",
-            "retained"
-          ],
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
           "timeoutAction": "hold",
           "agreement": {
             "mechanism": "all_required",

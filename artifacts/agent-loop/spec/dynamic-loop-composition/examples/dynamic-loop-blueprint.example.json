@@ -117,10 +117,7 @@
     "delegation": { "allowed": false, "maxDepth": 0, "maxChildren": 0 },
     "commitBoundary": "none",
     "integrationAllowed": false,
-    "authoritySourceRefs": [
-      "AGENTS.md",
-      "artifacts/agents/spec/agent-composition-governance.md"
-    ]
+    "authoritySourceRefs": ["AGENTS.md", "artifacts/agents/spec/agent-composition-governance.md"]
   },
   "worktreePolicy": {
     "defaultPlacement": "current_worktree",

@@ -45,8 +45,8 @@ Classify plan material before creating an operation:
 | ----------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------- |
 | objective, non-scope, invariant, rubric dimension, stop/replan rule                       | reusable plan binding                         | this roadmap and its plan-wide bindings                     |
 | routing, Artifact reuse, Workflow, topology, coordination, memory, simulation, evaluation | current native owner binding                  | current `artifacts/**` source discovered at extraction time |
-| Harbor Hub campaign lane count, Agent ceiling, requested model/effort, timeout ceiling    | selected-plan operation-envelope request       | plan-wide binding plus current capability resolution        |
-| Docker, credential, platform, dataset inventory, effective model/effort/timeout           | per-operation provider/capability fact         | qualified adapter and runtime evidence                      |
+| Harbor Hub campaign lane count, Agent ceiling, requested model/effort, timeout ceiling    | selected-plan operation-envelope request      | plan-wide binding plus current capability resolution        |
+| Docker, credential, platform, dataset inventory, effective model/effort/timeout           | per-operation provider/capability fact        | qualified adapter and runtime evidence                      |
 | phase topology, queue shape, lane labels, implementation sequence                         | historical or candidate supporting evidence   | the exact phase/evidence revision only                      |
 | active claims, cursors, prompts, transcripts, private reasoning, handles                  | runtime-private state                         | `.collab/memory/**` binding                                 |
 | sanitized settled observations                                                            | prior evidence with applicability disposition | generated evidence lifecycle                                |

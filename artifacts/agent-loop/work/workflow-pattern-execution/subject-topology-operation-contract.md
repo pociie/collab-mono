@@ -24,14 +24,14 @@ Default AI Execution Control Composition
 
 ## State Separation
 
-| State | Meaning |
-| --- | --- |
-| selected | Native algorithms selected a compatible Pattern and topology. |
-| activated | Subject-owned actors applied the selected reusable profiles. |
-| operated | Required Pattern packets were exchanged by those actors. |
-| completed | The Workflow record accounts for every declared output. |
-| accepted | Independent validation accepted the exact candidate. |
-| converged | Stop and settlement conditions were satisfied. |
+| State     | Meaning                                                       |
+| --------- | ------------------------------------------------------------- |
+| selected  | Native algorithms selected a compatible Pattern and topology. |
+| activated | Subject-owned actors applied the selected reusable profiles.  |
+| operated  | Required Pattern packets were exchanged by those actors.      |
+| completed | The Workflow record accounts for every declared output.       |
+| accepted  | Independent validation accepted the exact candidate.          |
+| converged | Stop and settlement conditions were satisfied.                |
 
 No later state is inferred from an earlier one. A successful benchmark result
 does not prove activation or operation. A Controller observation, benchmark

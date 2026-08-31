@@ -129,14 +129,7 @@
     "sourceBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id",
-        "ref",
-        "rawDigest",
-        "status",
-        "applicability",
-        "limitationRefs"
-      ],
+      "required": ["id", "ref", "rawDigest", "status", "applicability", "limitationRefs"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,80}$" },
         "ref": { "$ref": "#/$defs/ref" },
@@ -214,10 +207,7 @@
       }
     },
     "ownerDisposition": {
-      "oneOf": [
-        { "$ref": "#/$defs/deferment" },
-        { "$ref": "#/$defs/acceptedOwner" }
-      ]
+      "oneOf": [{ "$ref": "#/$defs/deferment" }, { "$ref": "#/$defs/acceptedOwner" }]
     },
     "populationRow": {
       "type": "object",
@@ -256,12 +246,7 @@
     "population": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "expectedCount",
-        "identityDigest",
-        "dispositionDigest",
-        "rows"
-      ],
+      "required": ["expectedCount", "identityDigest", "dispositionDigest", "rows"],
       "properties": {
         "expectedCount": { "type": "integer", "minimum": 1, "maximum": 256 },
         "identityDigest": { "$ref": "#/$defs/digest" },
@@ -277,13 +262,7 @@
     "fixtureResult": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "caseId",
-        "tier",
-        "expectedDisposition",
-        "actualDisposition",
-        "passed"
-      ],
+      "required": ["caseId", "tier", "expectedDisposition", "actualDisposition", "passed"],
       "properties": {
         "caseId": { "$ref": "#/$defs/ref" },
         "tier": { "enum": ["tier0", "targeted"] },
@@ -318,12 +297,7 @@
     "riskProof": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "subsetId",
-        "strength",
-        "requiredInteractions",
-        "coveredInteractions"
-      ],
+      "required": ["subsetId", "strength", "requiredInteractions", "coveredInteractions"],
       "properties": {
         "subsetId": { "$ref": "#/$defs/ref" },
         "strength": { "const": 3 },
@@ -409,13 +383,7 @@
     "route": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "dimension",
-        "entryRef",
-        "terminal",
-        "hopCount",
-        "defaultLoadsPrivateData"
-      ],
+      "required": ["dimension", "entryRef", "terminal", "hopCount", "defaultLoadsPrivateData"],
       "properties": {
         "dimension": {
           "enum": [
@@ -474,14 +442,7 @@
     "exactMeasurement": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id",
-        "condition",
-        "status",
-        "identity",
-        "baselineValue",
-        "candidateValue"
-      ],
+      "required": ["id", "condition", "status", "identity", "baselineValue", "candidateValue"],
       "properties": {
         "id": { "$ref": "#/$defs/ref" },
         "condition": { "enum": ["cold", "warm"] },
@@ -709,11 +670,7 @@
       "properties": {
         "itemId": { "$ref": "#/$defs/ref" },
         "surface": {
-          "enum": [
-            "artifact_only",
-            "runtime_affecting",
-            "destructive_retirement"
-          ]
+          "enum": ["artifact_only", "runtime_affecting", "destructive_retirement"]
         },
         "classification": {
           "enum": [
@@ -733,12 +690,7 @@
     "recommendations": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "recordKind",
-        "separateFromEvaluation",
-        "authorityEffect",
-        "items"
-      ],
+      "required": ["recordKind", "separateFromEvaluation", "authorityEffect", "items"],
       "properties": {
         "recordKind": {
           "const": "artifact-governance-final-recommendation-report/v1"

@@ -7,7 +7,12 @@
   "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
   "purpose": "Materialize and classify the complete six-mode by six-Architecture-pattern by all-injected-agreement-policy decision space, including Architecture-only and every injected reusable Swarm variant, before bounded execution selection.",
   "researchRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/research/execution-combination-space-materialization.research.json",
-  "requirementRefs": ["combination-space:complete-axes", "combination-space:exact-native-bindings", "combination-space:fail-closed-reduction", "combination-space:separate-review-selection-execution"],
+  "requirementRefs": [
+    "combination-space:complete-axes",
+    "combination-space:exact-native-bindings",
+    "combination-space:fail-closed-reduction",
+    "combination-space:separate-review-selection-execution"
+  ],
   "mechanismClass": "exact_constraint_filter",
   "determinism": "exact",
   "inputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/schemas/input.schema.json",
@@ -26,20 +31,40 @@
     "reduce rejected require-context not-applicable eligible and optional selected disposition",
     "emit complete counts and digest-bound combination identities"
   ],
-  "failureStates": ["missing or duplicated axis member", "unknown Swarm binding ref", "incomplete Cartesian population", "selected combination is not eligible", "non-portable ref or invalid digest"],
-  "stopConditions": ["the complete decision space is reportable", "one eligible combination is marked selected", "all combinations are rejected held or not applicable", "the input population is invalid"],
+  "failureStates": [
+    "missing or duplicated axis member",
+    "unknown Swarm binding ref",
+    "incomplete Cartesian population",
+    "selected combination is not eligible",
+    "non-portable ref or invalid digest"
+  ],
+  "stopConditions": [
+    "the complete decision space is reportable",
+    "one eligible combination is marked selected",
+    "all combinations are rejected held or not applicable",
+    "the input population is invalid"
+  ],
   "realization": {
     "kind": "python",
     "implementationRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py",
     "entrypoint": "resolve",
     "implementationRole": "decision_engine",
     "implementationStatus": "qualified",
-    "validationRefs": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/tests/test_implementation.py"]
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/tests/test_implementation.py"
+    ]
   },
   "evaluation": {
     "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
     "casesRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/evaluation/cases.json",
-    "requiredChecks": ["exact_expected_output", "repeatability", "input_immutability", "typed_negative_cases", "order_invariance", "schema_conformance"],
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
     "minimumCases": 8
   },
   "fallbackDisposition": "require_context",

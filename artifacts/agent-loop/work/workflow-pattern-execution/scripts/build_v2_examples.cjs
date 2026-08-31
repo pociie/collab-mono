@@ -13,7 +13,8 @@ const STRATEGY_REGISTRY_REF =
 const DELIVERY_REGISTRY_REF =
   'artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/delivery-adapters.json';
 function registries() {
-  const base = 'artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy';
+  const base =
+    'artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy';
   return {
     kernels: JSON.parse(
       fs.readFileSync(path.resolve(ROOT, base, 'workflow-pattern-kernels.json'), 'utf8'),

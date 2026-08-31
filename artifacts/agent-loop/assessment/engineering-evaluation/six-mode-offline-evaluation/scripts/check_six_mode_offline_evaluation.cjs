@@ -51,10 +51,7 @@ const RUBRIC_BINDING_PATHS = {
     PACKAGE,
     '../decision-rubric/vocabularies/engineering-rubric-definition.json',
   ),
-  profile: path.resolve(
-    PACKAGE,
-    '../decision-rubric/profiles/six-mode-follow-up.profile.json',
-  ),
+  profile: path.resolve(PACKAGE, '../decision-rubric/profiles/six-mode-follow-up.profile.json'),
   assessment: path.resolve(
     PACKAGE,
     '../decision-rubric/examples/engineering-rubric-assessment.example.json',

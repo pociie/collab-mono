@@ -27,9 +27,16 @@ if (!taskAppliesToProfile(task, profile.id)) {
 }
 
 const useAffected = task.affected && affectedExecutionRequested(profile);
-const affectedContext = useAffected ? resolveAffectedContext() : null;
+const preserveGlobalImpact = useAffected && task.globalImpactExecution === 'changed-packages';
+const affectedContext = useAffected
+  ? resolveAffectedContext({ globalImpactMode: preserveGlobalImpact ? 'preserve' : 'expand' })
+  : null;
 const resolvedCommand = taskCommand(task, profile);
-const commandArgs = [...resolvedCommand.slice(1), ...(useAffected ? ['--affected'] : [])];
+const commandArgs = [
+  ...resolvedCommand.slice(1),
+  ...(useAffected ? ['--affected'] : []),
+  ...(preserveGlobalImpact ? ['--preserve-global-impact'] : []),
+];
 const startedAt = new Date();
 const startedNs = process.hrtime.bigint();
 

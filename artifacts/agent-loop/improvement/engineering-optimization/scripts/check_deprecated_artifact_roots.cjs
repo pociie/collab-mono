@@ -357,7 +357,9 @@ function main() {
   const baselineIndex = args.indexOf('--baseline');
   const pretty = args.includes('--pretty');
   if (baselineIndex < 0 || !args[baselineIndex + 1]) {
-    process.stderr.write('--baseline is required; select an explicit example, record, or runtime evidence packet\n');
+    process.stderr.write(
+      '--baseline is required; select an explicit example, record, or runtime evidence packet\n',
+    );
     process.exitCode = 2;
     return;
   }

@@ -27,9 +27,7 @@
   },
   "diagnosticRef": "diagnostic:coordinator-fan-in:fixture",
   "redistributionRef": "redistribution:auction-consensus:fixture",
-  "runtimeCapabilityEvidenceRefs": [
-    "capability:orchestration-checkpoint-and-fence:fixture"
-  ],
+  "runtimeCapabilityEvidenceRefs": ["capability:orchestration-checkpoint-and-fence:fixture"],
   "safePoint": {
     "policy": "checkpoint_and_fence",
     "evidenceRef": "safe-point-plan:checkpoint-and-fence:fixture",
@@ -38,9 +36,7 @@
     "checkpointVerified": true
   },
   "ownership": {
-    "transferRecordRefs": [
-      "owner-transfer:lane-a:fixture"
-    ],
+    "transferRecordRefs": ["owner-transfer:lane-a:fixture"],
     "sourceEpoch": 7,
     "targetEpoch": 8,
     "sourceFenced": false,
@@ -65,11 +61,7 @@
   "verification": {
     "comparisonRef": "comparison:central-hierarchical:fixture",
     "verificationHorizonSeconds": 1800,
-    "mandatoryGateRefs": [
-      "gate:quality:fixture",
-      "gate:safety:fixture",
-      "gate:settlement:fixture"
-    ],
+    "mandatoryGateRefs": ["gate:quality:fixture", "gate:safety:fixture", "gate:settlement:fixture"],
     "settlementEvidenceRef": null
   },
   "rollback": {
@@ -88,9 +80,7 @@
   "userSupport": {
     "projectionRef": "mode-user-support:orchestration:fixture",
     "projectionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
-    "supportItemRefs": [
-      "support:lower-root-coordination-burden:fixture"
-    ],
+    "supportItemRefs": ["support:lower-root-coordination-burden:fixture"],
     "expiresAt": "2026-08-26T09:00:00+09:00",
     "appliedAfterMandatoryGates": true
   },
@@ -101,79 +91,57 @@
       {
         "criterionId": "mode_and_instruction_admission",
         "anchor": "partial",
-        "evidenceRefs": [
-          "mode-decision:orchestration:fixture"
-        ]
+        "evidenceRefs": ["mode-decision:orchestration:fixture"]
       },
       {
         "criterionId": "telemetry_quality_and_persistence",
         "anchor": "passes",
-        "evidenceRefs": [
-          "diagnostic:coordinator-fan-in:fixture"
-        ]
+        "evidenceRefs": ["diagnostic:coordinator-fan-in:fixture"]
       },
       {
         "criterionId": "cause_and_affected_closure",
         "anchor": "passes",
-        "evidenceRefs": [
-          "diagnostic:coordinator-fan-in:fixture"
-        ]
+        "evidenceRefs": ["diagnostic:coordinator-fan-in:fixture"]
       },
       {
         "criterionId": "objective_acceptance_and_effect_invariance",
         "anchor": "passes",
-        "evidenceRefs": [
-          "workload:adaptive-transition:fixture"
-        ]
+        "evidenceRefs": ["workload:adaptive-transition:fixture"]
       },
       {
         "criterionId": "runtime_capability_and_compatibility",
         "anchor": "partial",
-        "evidenceRefs": [
-          "capability:orchestration-checkpoint-and-fence:fixture"
-        ]
+        "evidenceRefs": ["capability:orchestration-checkpoint-and-fence:fixture"]
       },
       {
         "criterionId": "consistent_snapshot_and_task_partition",
         "anchor": "passes",
-        "evidenceRefs": [
-          "snapshot:auction-consensus:fixture"
-        ]
+        "evidenceRefs": ["snapshot:auction-consensus:fixture"]
       },
       {
         "criterionId": "safe_checkpoint_and_effect_state",
         "anchor": "passes",
-        "evidenceRefs": [
-          "checkpoint:pre-transition:fixture"
-        ]
+        "evidenceRefs": ["checkpoint:pre-transition:fixture"]
       },
       {
         "criterionId": "owner_epoch_fencing_and_output_accounting",
         "anchor": "partial",
-        "evidenceRefs": [
-          "owner-transfer:lane-a:fixture"
-        ]
+        "evidenceRefs": ["owner-transfer:lane-a:fixture"]
       },
       {
         "criterionId": "bounded_protocol_and_no_quorum",
         "anchor": "passes",
-        "evidenceRefs": [
-          "protocol-policy:cbba-partial-replan:fixture"
-        ]
+        "evidenceRefs": ["protocol-policy:cbba-partial-replan:fixture"]
       },
       {
         "criterionId": "hysteresis_cooldown_and_rollback",
         "anchor": "passes",
-        "evidenceRefs": [
-          "policy:adaptive-transition:fixture"
-        ]
+        "evidenceRefs": ["policy:adaptive-transition:fixture"]
       },
       {
         "criterionId": "privacy_minimization_and_user_support_boundary",
         "anchor": "passes",
-        "evidenceRefs": [
-          "mode-user-support:orchestration:fixture"
-        ]
+        "evidenceRefs": ["mode-user-support:orchestration:fixture"]
       },
       {
         "criterionId": "resource_settlement",

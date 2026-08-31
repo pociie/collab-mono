@@ -146,24 +146,52 @@
     }
   ],
   "workflowInputs": [
-    {"id":"context-projection","payloadKind":"context-projection/v2","privacy":"runtime_private"},
-    {"id":"simulation-request","payloadKind":"engineering-workset-simulation-request/v1","privacy":"runtime_private"},
-    {"id":"subject-topology-operation-receipt","payloadKind":"subject-topology-operation-receipt/v2","privacy":"metadata_only"},
-    {"id":"evaluation-subject","payloadKind":"engineering-evaluation-subject/v1","privacy":"metadata_only"},
-    {"id":"terminal-reward-assessment","payloadKind":"workset-terminal-reward-assessment/v1","privacy":"metadata_only"}
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "simulation-request",
+      "payloadKind": "engineering-workset-simulation-request/v1",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "subject-topology-operation-receipt",
+      "payloadKind": "subject-topology-operation-receipt/v2",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "evaluation-subject",
+      "payloadKind": "engineering-evaluation-subject/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "terminal-reward-assessment",
+      "payloadKind": "workset-terminal-reward-assessment/v1",
+      "privacy": "metadata_only"
+    }
   ],
   "loopNodes": [
     {
       "id": "working-memory",
       "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"],
-      "inputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"],
-      "outputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"]
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
     },
     {
       "id": "workset-simulation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request",
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
@@ -178,91 +206,179 @@
     {
       "id": "engineering-evaluation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject",
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+      ]
     },
     {
       "id": "terminal-reward",
       "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-workset-terminal-reward.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-workset-terminal-reward.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:simulation-evidence",
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:evaluation-report",
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-assessment"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision"
+      ]
     }
   ],
   "inputBindings": [
-    {"id":"context-to-working-memory","workflowInputId":"context-projection","toNodeId":"working-memory","toPortRef":"artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"},
-    {"id":"request-to-simulation","workflowInputId":"simulation-request","toNodeId":"workset-simulation","toPortRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request"},
-    {"id":"subject-operation-receipt-to-simulation","workflowInputId":"subject-topology-operation-receipt","toNodeId":"workset-simulation","toPortRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt"},
-    {"id":"subject-to-evaluation","workflowInputId":"evaluation-subject","toNodeId":"engineering-evaluation","toPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject"},
-    {"id":"assessment-to-terminal-reward","workflowInputId":"terminal-reward-assessment","toNodeId":"terminal-reward","toPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-assessment"}
+    {
+      "id": "context-to-working-memory",
+      "workflowInputId": "context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+    },
+    {
+      "id": "request-to-simulation",
+      "workflowInputId": "simulation-request",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request"
+    },
+    {
+      "id": "subject-operation-receipt-to-simulation",
+      "workflowInputId": "subject-topology-operation-receipt",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt"
+    },
+    {
+      "id": "subject-to-evaluation",
+      "workflowInputId": "evaluation-subject",
+      "toNodeId": "engineering-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject"
+    },
+    {
+      "id": "assessment-to-terminal-reward",
+      "workflowInputId": "terminal-reward-assessment",
+      "toNodeId": "terminal-reward",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-assessment"
+    }
   ],
   "entryNodeIds": ["working-memory"],
   "terminalNodeIds": ["terminal-reward"],
   "edges": [
     {
-      "id":"memory-binding-to-simulation",
-      "fromNodeId":"working-memory",
-      "fromPortRef":"artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
-      "toNodeId":"workset-simulation",
-      "toPortRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
-      "condition":"the exact Working Memory binding is current for the frozen Workset invocation",
-      "gateRefs":[],
-      "failurePolicy":"hold"
+      "id": "memory-binding-to-simulation",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
+      "condition": "the exact Working Memory binding is current for the frozen Workset invocation",
+      "gateRefs": [],
+      "failurePolicy": "hold"
     },
     {
-      "id":"simulation-to-evaluation",
-      "fromNodeId":"workset-simulation",
-      "fromPortRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
-      "toNodeId":"engineering-evaluation",
-      "toPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence",
-      "condition":"the Workset execution has provider-neutral evidence and terminal resource settlement",
-      "gateRefs":["artifacts/gates/requirement-realization/independent-review/gate.json"],
-      "failurePolicy":"hold"
+      "id": "simulation-to-evaluation",
+      "fromNodeId": "workset-simulation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
+      "toNodeId": "engineering-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence",
+      "condition": "the Workset execution has provider-neutral evidence and terminal resource settlement",
+      "gateRefs": ["artifacts/gates/requirement-realization/independent-review/gate.json"],
+      "failurePolicy": "hold"
     },
     {
-      "id":"simulation-to-terminal-reward",
-      "fromNodeId":"workset-simulation",
-      "fromPortRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
-      "toNodeId":"terminal-reward",
-      "toPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:simulation-evidence",
-      "condition":"the same settled simulation digest used by final evaluation is available to terminal reward",
-      "gateRefs":[],
-      "failurePolicy":"hold"
+      "id": "simulation-to-terminal-reward",
+      "fromNodeId": "workset-simulation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
+      "toNodeId": "terminal-reward",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:simulation-evidence",
+      "condition": "the same settled simulation digest used by final evaluation is available to terminal reward",
+      "gateRefs": [],
+      "failurePolicy": "hold"
     },
     {
-      "id":"final-evaluation-to-terminal-reward",
-      "fromNodeId":"engineering-evaluation",
-      "fromPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report",
-      "toNodeId":"terminal-reward",
-      "toPortRef":"artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:evaluation-report",
-      "condition":"the exact simulation has a final independent evaluation with typed owners findings limitations and disposition",
-      "gateRefs":["artifacts/gates/requirement-realization/independent-review/gate.json"],
-      "failurePolicy":"hold"
+      "id": "final-evaluation-to-terminal-reward",
+      "fromNodeId": "engineering-evaluation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report",
+      "toNodeId": "terminal-reward",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:evaluation-report",
+      "condition": "the exact simulation has a final independent evaluation with typed owners findings limitations and disposition",
+      "gateRefs": ["artifacts/gates/requirement-realization/independent-review/gate.json"],
+      "failurePolicy": "hold"
     }
   ],
   "joins": [
-    {"id":"memory-request-and-subject-operation","nodeId":"workset-simulation","requiredEdgeIds":["memory-binding-to-simulation"],"requiredInputBindingIds":["request-to-simulation","subject-operation-receipt-to-simulation"],"policy":"all_required","unresolvedPolicy":"emit_report_only_gap"},
-    {"id":"subject-and-settled-simulation","nodeId":"engineering-evaluation","requiredEdgeIds":["simulation-to-evaluation"],"requiredInputBindingIds":["subject-to-evaluation"],"policy":"all_required","unresolvedPolicy":"emit_report_only_gap"},
-    {"id":"simulation-final-evaluation-and-terminal-assessment","nodeId":"terminal-reward","requiredEdgeIds":["simulation-to-terminal-reward","final-evaluation-to-terminal-reward"],"requiredInputBindingIds":["assessment-to-terminal-reward"],"policy":"all_required","unresolvedPolicy":"emit_report_only_gap"}
+    {
+      "id": "memory-request-and-subject-operation",
+      "nodeId": "workset-simulation",
+      "requiredEdgeIds": ["memory-binding-to-simulation"],
+      "requiredInputBindingIds": [
+        "request-to-simulation",
+        "subject-operation-receipt-to-simulation"
+      ],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    },
+    {
+      "id": "subject-and-settled-simulation",
+      "nodeId": "engineering-evaluation",
+      "requiredEdgeIds": ["simulation-to-evaluation"],
+      "requiredInputBindingIds": ["subject-to-evaluation"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    },
+    {
+      "id": "simulation-final-evaluation-and-terminal-assessment",
+      "nodeId": "terminal-reward",
+      "requiredEdgeIds": ["simulation-to-terminal-reward", "final-evaluation-to-terminal-reward"],
+      "requiredInputBindingIds": ["assessment-to-terminal-reward"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
   ],
   "outputs": [
-    {"id":"quality-intervention-decision","producerNodeId":"workset-simulation","portRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision"},
-    {"id":"subject-topology-operation-observation","producerNodeId":"workset-simulation","portRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation"},
-    {"id":"simulation-evidence","producerNodeId":"workset-simulation","portRef":"artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence"},
-    {"id":"evaluation-report","producerNodeId":"engineering-evaluation","portRef":"artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"},
-    {"id":"terminal-reward-decision","producerNodeId":"terminal-reward","portRef":"artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision"}
+    {
+      "id": "quality-intervention-decision",
+      "producerNodeId": "workset-simulation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision"
+    },
+    {
+      "id": "subject-topology-operation-observation",
+      "producerNodeId": "workset-simulation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation"
+    },
+    {
+      "id": "simulation-evidence",
+      "producerNodeId": "workset-simulation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence"
+    },
+    {
+      "id": "evaluation-report",
+      "producerNodeId": "engineering-evaluation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+    },
+    {
+      "id": "terminal-reward-decision",
+      "producerNodeId": "terminal-reward",
+      "portRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision"
+    }
   ],
   "convergence": {
-    "requiredNodeIds": ["working-memory", "workset-simulation", "engineering-evaluation", "terminal-reward"],
-    "requiredOutputIds": ["quality-intervention-decision", "subject-topology-operation-observation", "simulation-evidence", "evaluation-report", "terminal-reward-decision"],
+    "requiredNodeIds": [
+      "working-memory",
+      "workset-simulation",
+      "engineering-evaluation",
+      "terminal-reward"
+    ],
+    "requiredOutputIds": [
+      "quality-intervention-decision",
+      "subject-topology-operation-observation",
+      "simulation-evidence",
+      "evaluation-report",
+      "terminal-reward-decision"
+    ],
     "terminalPolicy": "one invocation converges after Workset settlement final independent evaluation and exactly one terminal reward; findings may seed a separate changed-fingerprint improvement invocation",
     "unresolvedPolicy": "emit_report_only_gap"
   },

@@ -18,15 +18,15 @@ independent Engineering Evaluation Loop can consume.
 
 ## Responsibility Split
 
-| Responsibility | Owner |
-| --- | --- |
-| namespace, cursor, checkpoint, retention and invalidation binding | Working Memory Loop |
-| provider/platform qualification, Oracle-first admission, trials, privacy and exact resource settlement | Engineering Workset Simulation Loop |
-| Harbor task, CLI, RewardKit, trajectory and Docker mechanics | Simulation Loop `adapters/harbor/**` |
-| inter-Loop execution order and evidence handoff | `artifacts/workflows/**` |
-| benchmark, Artifact and architecture rubric interpretation | Engineering Evaluation Loop |
-| routing, Workflow-pattern, architecture and coordination algorithms | `artifacts/loop-architecture/components/**` |
-| Artifact meaning and bounded improvement | each native Artifact/Improvement Loop owner |
+| Responsibility                                                                                         | Owner                                       |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| namespace, cursor, checkpoint, retention and invalidation binding                                      | Working Memory Loop                         |
+| provider/platform qualification, Oracle-first admission, trials, privacy and exact resource settlement | Engineering Workset Simulation Loop         |
+| Harbor task, CLI, RewardKit, trajectory and Docker mechanics                                           | Simulation Loop `adapters/harbor/**`        |
+| inter-Loop execution order and evidence handoff                                                        | `artifacts/workflows/**`                    |
+| benchmark, Artifact and architecture rubric interpretation                                             | Engineering Evaluation Loop                 |
+| routing, Workflow-pattern, architecture and coordination algorithms                                    | `artifacts/loop-architecture/components/**` |
+| Artifact meaning and bounded improvement                                                               | each native Artifact/Improvement Loop owner |
 
 No provider result, benchmark reward, file presence or model confidence grants
 acceptance, source mutation, Artifact adoption or improvement authority.

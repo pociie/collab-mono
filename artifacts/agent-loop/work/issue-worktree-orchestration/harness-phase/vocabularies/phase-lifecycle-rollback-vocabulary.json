@@ -18,12 +18,7 @@
     "record_observation",
     "revise_model_change_proposal"
   ],
-  "ownerValues": [
-    "project_harness",
-    "chat_gateway",
-    "agent_runtime",
-    "conversation"
-  ],
+  "ownerValues": ["project_harness", "chat_gateway", "agent_runtime", "conversation"],
   "policyShape": {
     "requiredFields": [
       "policyId",

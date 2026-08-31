@@ -55,7 +55,10 @@
   },
   "$defs": {
     "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
-    "targetRevisionRef": { "type": "string", "pattern": "^git-object:[0-9a-f]{40}([0-9a-f]{24})?$" },
+    "targetRevisionRef": {
+      "type": "string",
+      "pattern": "^git-object:[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "state": {
       "enum": [
@@ -86,7 +89,12 @@
         "limits": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["maxDocuments", "maxDocumentBytes", "maxAggregateBytes", "maxPhaseRequestBytes"],
+          "required": [
+            "maxDocuments",
+            "maxDocumentBytes",
+            "maxAggregateBytes",
+            "maxPhaseRequestBytes"
+          ],
           "properties": {
             "maxDocuments": { "const": 64 },
             "maxDocumentBytes": { "const": 262144 },
@@ -146,13 +154,23 @@
     "graph": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["projectionCompleteness", "documents", "references", "diagnostics", "affectedDocumentIds"],
+      "required": [
+        "projectionCompleteness",
+        "documents",
+        "references",
+        "diagnostics",
+        "affectedDocumentIds"
+      ],
       "properties": {
         "projectionCompleteness": { "enum": ["complete", "partial"] },
         "documents": { "type": "array", "items": { "$ref": "#/$defs/document" } },
         "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
         "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
-        "affectedDocumentIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } }
+        "affectedDocumentIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
       }
     },
     "gateDecision": {
@@ -191,7 +209,12 @@
         },
         "admissionAllowed": { "type": "boolean" },
         "failures": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
-        "gateDecisions": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/gateDecision" } },
+        "gateDecisions": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/gateDecision" }
+        },
         "topologicallyAllowed": { "type": "boolean" },
         "wouldTransition": { "type": "boolean" },
         "resultingState": { "$ref": "#/$defs/state" },
@@ -201,7 +224,9 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "operation": { "enum": ["graph_inspect", "phase_candidate_evaluate"] } } },
+      "if": {
+        "properties": { "operation": { "enum": ["graph_inspect", "phase_candidate_evaluate"] } }
+      },
       "then": { "required": ["targetRevisionRef", "candidateFingerprint"] }
     },
     {
@@ -212,10 +237,7 @@
           "result": { "$ref": "#/$defs/capabilities" }
         },
         "not": {
-          "anyOf": [
-            { "required": ["targetRevisionRef"] },
-            { "required": ["candidateFingerprint"] }
-          ]
+          "anyOf": [{ "required": ["targetRevisionRef"] }, { "required": ["candidateFingerprint"] }]
         }
       }
     },

@@ -14,7 +14,14 @@
     "longDescription": "Routes Harbor workset simulation, staged rubric operation, artifact-domain research, evidence assessment, reward evaluation, native-owner improvement, and reusable coverage through their existing contracts.",
     "developerName": "collab-mono maintainers",
     "category": "Developer Tools",
-    "capabilities": ["Simulation", "Timely rubric", "Artifact-domain research", "Evaluation", "Improvement", "Read-only tool references"],
+    "capabilities": [
+      "Simulation",
+      "Timely rubric",
+      "Artifact-domain research",
+      "Evaluation",
+      "Improvement",
+      "Read-only tool references"
+    ],
     "defaultPrompt": [
       "Evaluate this artifact with the qualified Harbor workset flow.",
       "Assess this Workset's domain and work-pattern requirements before selecting an execution topology.",

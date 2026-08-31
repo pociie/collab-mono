@@ -111,9 +111,7 @@ function validateSwarm(record, ref) {
         ? architecture.subjectPolicy || {}
         : architecture.agencyPolicy || {};
     const subjectRoleIds = [...(agency.subjectRoleIds || [])].sort();
-    const architectureSubjectRoleIds = [
-      ...(architectureSubjectPolicy.subjectRoleIds || []),
-    ].sort();
+    const architectureSubjectRoleIds = [...(architectureSubjectPolicy.subjectRoleIds || [])].sort();
     if (JSON.stringify(subjectRoleIds) !== JSON.stringify(architectureSubjectRoleIds))
       issues.push(`${ref}:member_subjects_must_match_architecture`);
     for (const roleId of subjectRoleIds) {
@@ -122,9 +120,7 @@ function validateSwarm(record, ref) {
       if (roleId === record.coordinator?.roleId)
         issues.push(`${ref}:coordinator_cannot_replace_objective_owning_subject:${roleId}`);
     }
-    const architectureAgencyRefs = [
-      ...(architectureSubjectPolicy.agencyContractRefs || []),
-    ].sort();
+    const architectureAgencyRefs = [...(architectureSubjectPolicy.agencyContractRefs || [])].sort();
     if (
       JSON.stringify([...(agency.agencyContractRefs || [])].sort()) !==
       JSON.stringify(architectureAgencyRefs)

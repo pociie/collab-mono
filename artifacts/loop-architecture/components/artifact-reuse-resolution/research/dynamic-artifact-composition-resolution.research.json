@@ -11,32 +11,83 @@
       "id": "source:dynamic:runtime-governance",
       "ref": "artifacts/loop-architecture/spec/runtime-artifact-governance.md",
       "role": "owner_policy",
-      "extractedFacts": ["task-specific dynamic blueprints remain under .collab/artifacts", "dynamic material has no authority effect and must retain an exact digest and be validated expired revised or quarantined"],
+      "extractedFacts": [
+        "task-specific dynamic blueprints remain under .collab/artifacts",
+        "dynamic material has no authority effect and must retain an exact digest and be validated expired revised or quarantined"
+      ],
       "limitations": ["governance does not select a task-specific composition"]
     },
     {
       "id": "source:dynamic:terminal-reward",
       "ref": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/contract.md",
       "role": "evaluation_method",
-      "extractedFacts": ["dynamic composition requires reusable and dynamic bindings residual gap Components evidence validity expiry and fallback", "dynamic operation does not prove promotion or reusable ownership"],
+      "extractedFacts": [
+        "dynamic composition requires reusable and dynamic bindings residual gap Components evidence validity expiry and fallback",
+        "dynamic operation does not prove promotion or reusable ownership"
+      ],
       "limitations": ["terminal evaluation occurs after operation"]
     },
     {
       "id": "source:dynamic:loop-blueprint",
       "ref": "artifacts/agent-loop/spec/dynamic-loop-composition/contract.md",
       "role": "injected_artifact_contract",
-      "extractedFacts": ["a dynamic Loop blueprint is finite residual-gap composition", "validation does not prove runtime operation"],
+      "extractedFacts": [
+        "a dynamic Loop blueprint is finite residual-gap composition",
+        "validation does not prove runtime operation"
+      ],
       "limitations": ["only topology-bearing loop blueprints are covered"]
     }
   ],
   "requirements": [
-    {"id": "dynamic:reuse-first", "statement": "Subtract qualified reusable coverage before selecting any dynamic candidate.", "sourceIds": ["source:dynamic:terminal-reward"], "implementedBy": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"], "evaluationCaseIds": ["reusable-complete"]},
-    {"id": "dynamic:residual-gap-only", "statement": "Select only candidates that cover declared compatible residual gaps and required capabilities.", "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"], "implementedBy": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"], "evaluationCaseIds": ["non-topology-dynamic", "non-topology-dynamic-reordered"]},
-    {"id": "dynamic:bounded-lifecycle", "statement": "Every selected dynamic Artifact stays below .collab/artifacts and binds its digest validation Component operation evidence validity expiry invalidation and fallback refs.", "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"], "implementedBy": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"], "evaluationCaseIds": ["non-topology-dynamic", "duplicate-dynamic-candidate"]},
-    {"id": "dynamic:separate-topology-evidence", "statement": "During candidate admission, permit a validated topology-bearing run-private candidate to enter Subject operation without pretending that operation already occurred; only post-operation evaluation and promotion require the exact native receipt ref and digest.", "sourceIds": ["source:dynamic:loop-blueprint", "source:dynamic:terminal-reward"], "implementedBy": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"], "evaluationCaseIds": ["non-topology-dynamic", "topology-without-receipt"]},
-    {"id": "dynamic:no-promotion", "statement": "The composition remains report-only and cannot automatically promote itself or grant native topology reward.", "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"], "implementedBy": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"], "evaluationCaseIds": ["non-topology-dynamic"]}
+    {
+      "id": "dynamic:reuse-first",
+      "statement": "Subtract qualified reusable coverage before selecting any dynamic candidate.",
+      "sourceIds": ["source:dynamic:terminal-reward"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["reusable-complete"]
+    },
+    {
+      "id": "dynamic:residual-gap-only",
+      "statement": "Select only candidates that cover declared compatible residual gaps and required capabilities.",
+      "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["non-topology-dynamic", "non-topology-dynamic-reordered"]
+    },
+    {
+      "id": "dynamic:bounded-lifecycle",
+      "statement": "Every selected dynamic Artifact stays below .collab/artifacts and binds its digest validation Component operation evidence validity expiry invalidation and fallback refs.",
+      "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["non-topology-dynamic", "duplicate-dynamic-candidate"]
+    },
+    {
+      "id": "dynamic:separate-topology-evidence",
+      "statement": "During candidate admission, permit a validated topology-bearing run-private candidate to enter Subject operation without pretending that operation already occurred; only post-operation evaluation and promotion require the exact native receipt ref and digest.",
+      "sourceIds": ["source:dynamic:loop-blueprint", "source:dynamic:terminal-reward"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["non-topology-dynamic", "topology-without-receipt"]
+    },
+    {
+      "id": "dynamic:no-promotion",
+      "statement": "The composition remains report-only and cannot automatically promote itself or grant native topology reward.",
+      "sourceIds": ["source:dynamic:runtime-governance", "source:dynamic:terminal-reward"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["non-topology-dynamic"]
+    }
   ],
-  "unresolvedQuestions": ["A lane runtime still chooses the concrete provider projection and must produce operation and outcome evidence."],
+  "unresolvedQuestions": [
+    "A lane runtime still chooses the concrete provider projection and must produce operation and outcome evidence."
+  ],
   "packageSourcesUsed": false,
   "runtimeStateStored": false
 }

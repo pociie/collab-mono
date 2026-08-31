@@ -2,68 +2,100 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "required": ["kind", "schemaVersion", "requestRevision", "consumerRef", "currentBinding", "successorBinding", "contextDelta", "exampleCandidates", "budget"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "consumerRef",
+    "currentBinding",
+    "successorBinding",
+    "contextDelta",
+    "exampleCandidates",
+    "budget"
+  ],
   "properties": {
-    "kind": {"const": "inflight-context-reconciliation-request/v1"},
-    "schemaVersion": {"const": 1},
-    "requestRevision": {"$ref": "#/$defs/ref"},
-    "consumerRef": {"$ref": "#/$defs/ref"},
-    "currentBinding": {"$ref": "#/$defs/binding"},
-    "successorBinding": {"$ref": "#/$defs/binding"},
-    "contextDelta": {"$ref": "#/$defs/contextDelta"},
-    "exampleCandidates": {"type": "array", "items": {"$ref": "#/$defs/example"}},
+    "kind": { "const": "inflight-context-reconciliation-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "$ref": "#/$defs/ref" },
+    "consumerRef": { "$ref": "#/$defs/ref" },
+    "currentBinding": { "$ref": "#/$defs/binding" },
+    "successorBinding": { "$ref": "#/$defs/binding" },
+    "contextDelta": { "$ref": "#/$defs/contextDelta" },
+    "exampleCandidates": { "type": "array", "items": { "$ref": "#/$defs/example" } },
     "budget": {
       "type": "object",
       "additionalProperties": false,
       "required": ["maxClaims", "maxExamples"],
       "properties": {
-        "maxClaims": {"type": "integer", "minimum": 1},
-        "maxExamples": {"type": "integer", "minimum": 0}
+        "maxClaims": { "type": "integer", "minimum": 1 },
+        "maxExamples": { "type": "integer", "minimum": 0 }
       }
     }
   },
   "$defs": {
-    "ref": {"type": "string", "minLength": 1},
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
     "binding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["objectiveRevision", "requirementScopeDigest", "activePhaseContractDigest", "modeStateRevision", "projectionRef", "projectionDigest"],
+      "required": [
+        "objectiveRevision",
+        "requirementScopeDigest",
+        "activePhaseContractDigest",
+        "modeStateRevision",
+        "projectionRef",
+        "projectionDigest"
+      ],
       "properties": {
-        "objectiveRevision": {"$ref": "#/$defs/ref"},
-        "requirementScopeDigest": {"$ref": "#/$defs/digest"},
-        "activePhaseContractDigest": {"$ref": "#/$defs/digest"},
-        "modeStateRevision": {"$ref": "#/$defs/ref"},
-        "projectionRef": {"$ref": "#/$defs/ref"},
-        "projectionDigest": {"$ref": "#/$defs/digest"}
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "requirementScopeDigest": { "$ref": "#/$defs/digest" },
+        "activePhaseContractDigest": { "$ref": "#/$defs/digest" },
+        "modeStateRevision": { "$ref": "#/$defs/ref" },
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" }
       }
     },
     "contextDelta": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["retainedClaimRefs", "newRequirementClaimRefs", "protectedClaimRefs", "conflictRefs", "unknownRefs", "omissionRefs", "stopRuleRefs"],
+      "required": [
+        "retainedClaimRefs",
+        "newRequirementClaimRefs",
+        "protectedClaimRefs",
+        "conflictRefs",
+        "unknownRefs",
+        "omissionRefs",
+        "stopRuleRefs"
+      ],
       "properties": {
-        "retainedClaimRefs": {"$ref": "#/$defs/refs"},
-        "newRequirementClaimRefs": {"$ref": "#/$defs/refs"},
-        "protectedClaimRefs": {"$ref": "#/$defs/refs"},
-        "conflictRefs": {"$ref": "#/$defs/refs"},
-        "unknownRefs": {"$ref": "#/$defs/refs"},
-        "omissionRefs": {"$ref": "#/$defs/refs"},
-        "stopRuleRefs": {"$ref": "#/$defs/refs"}
+        "retainedClaimRefs": { "$ref": "#/$defs/refs" },
+        "newRequirementClaimRefs": { "$ref": "#/$defs/refs" },
+        "protectedClaimRefs": { "$ref": "#/$defs/refs" },
+        "conflictRefs": { "$ref": "#/$defs/refs" },
+        "unknownRefs": { "$ref": "#/$defs/refs" },
+        "omissionRefs": { "$ref": "#/$defs/refs" },
+        "stopRuleRefs": { "$ref": "#/$defs/refs" }
       }
     },
     "example": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["exampleRef", "relevantClaimRefs", "semanticallyMatched", "contractCompatible", "validated", "authorityEffect"],
+      "required": [
+        "exampleRef",
+        "relevantClaimRefs",
+        "semanticallyMatched",
+        "contractCompatible",
+        "validated",
+        "authorityEffect"
+      ],
       "properties": {
-        "exampleRef": {"$ref": "#/$defs/ref"},
-        "relevantClaimRefs": {"$ref": "#/$defs/refs"},
-        "semanticallyMatched": {"type": "boolean"},
-        "contractCompatible": {"type": "boolean"},
-        "validated": {"type": "boolean"},
-        "authorityEffect": {"enum": ["none", "claimed", "unknown"]}
+        "exampleRef": { "$ref": "#/$defs/ref" },
+        "relevantClaimRefs": { "$ref": "#/$defs/refs" },
+        "semanticallyMatched": { "type": "boolean" },
+        "contractCompatible": { "type": "boolean" },
+        "validated": { "type": "boolean" },
+        "authorityEffect": { "enum": ["none", "claimed", "unknown"] }
       }
     }
   }

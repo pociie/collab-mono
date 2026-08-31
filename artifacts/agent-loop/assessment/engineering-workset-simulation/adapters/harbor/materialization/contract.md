@@ -142,7 +142,7 @@ the adapter may materialize:
    task-specific criteria;
 2. the engineering execution step, admitted only after readiness passes; and
 3. a final verification/observation step using `multi_step_reward_strategy =
-   "final"` when the last verifier already represents the whole task.
+"final"` when the last verifier already represents the whole task.
 
 The shared environment, step order, verifier environment mode, reward keys,
 thresholds, and per-step artifact paths are Harbor mechanics. Criterion
@@ -173,15 +173,15 @@ reward or select an Artifact improvement.
 
 Map Reward Kit as follows:
 
-| Local surface | Reward Kit / Harbor surface | Constraint |
-| --- | --- | --- |
-| protected gates | isolated programmatic groups with `all-pass` or `required-pass` | no model-only protected evidence and no scalar compensation |
-| named dimensions | one directory per active dimension | retain discover, reuse, create, update, split, merge, and dynamic composition separately |
-| semantic observations | calibrated judge criteria | preserve disagreement, limitations, evaluator revision, and abstention |
-| primary reward | root `reward` with all-required active aggregation | task feedback only; never promotion |
-| diagnostic reward | separate weighted aggregation | only after protected eligibility |
-| final task result | last multi-step verifier plus `multi_step_reward_strategy = "final"` | use only when the last verifier represents the entire Workset |
-| detailed evidence | `reward-details.json` and collected step artifacts | raw material remains run-private; project sanitized refs and digests |
+| Local surface         | Reward Kit / Harbor surface                                          | Constraint                                                                               |
+| --------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| protected gates       | isolated programmatic groups with `all-pass` or `required-pass`      | no model-only protected evidence and no scalar compensation                              |
+| named dimensions      | one directory per active dimension                                   | retain discover, reuse, create, update, split, merge, and dynamic composition separately |
+| semantic observations | calibrated judge criteria                                            | preserve disagreement, limitations, evaluator revision, and abstention                   |
+| primary reward        | root `reward` with all-required active aggregation                   | task feedback only; never promotion                                                      |
+| diagnostic reward     | separate weighted aggregation                                        | only after protected eligibility                                                         |
+| final task result     | last multi-step verifier plus `multi_step_reward_strategy = "final"` | use only when the last verifier represents the entire Workset                            |
+| detailed evidence     | `reward-details.json` and collected step artifacts                   | raw material remains run-private; project sanitized refs and digests                     |
 
 Under Harbor's `final` strategy, an early `min_reward` stop exports the
 aborted step's verifier result at trial level. The adapter must mark that

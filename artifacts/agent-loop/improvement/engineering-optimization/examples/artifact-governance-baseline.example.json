@@ -3277,18 +3277,10 @@
     "capturedAt": "2026-08-21T00:00:00.000Z",
     "condition": "cold",
     "environmentRef": "environment:local-repository-snapshot",
-    "commandRefs": [
-      "command:collect-artifact-governance-baseline"
-    ],
+    "commandRefs": ["command:collect-artifact-governance-baseline"],
     "comparisonStatus": "pending",
-    "requiredConditions": [
-      "cold",
-      "warm"
-    ],
-    "requiredTargets": [
-      "committed",
-      "overlay"
-    ],
+    "requiredConditions": ["cold", "warm"],
+    "requiredTargets": ["committed", "overlay"],
     "toolRevisions": [
       {
         "id": "node",
@@ -3477,17 +3469,13 @@
         "sourceSetDigest": "sha256:ff014fb0bf258aca4859ce5bb122592eedf46b169e1fd947ce3423c77dec2f84"
       },
       "status": "complete",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-report-topic",
           "subjectRef": "artifact:example-report-topic",
           "status": "observed",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/example-governance.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
           "digest": "sha256:e01dfc595a9bd1dda53567c98f7fa12a55b39c1cdbbdc3282f75781947f1c74a",
           "limitation": null
         }
@@ -3502,17 +3490,13 @@
         "sourceSetDigest": "sha256:849c4e94c91aa9ce99572f618c8a66edb2e4a57c114e2bc3a6bb05bc06c05d9b"
       },
       "status": "complete",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-standalone-exclusion",
           "subjectRef": "artifact:example-standalone-exclusion",
           "status": "excluded",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/example-governance.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
           "digest": "sha256:e01dfc595a9bd1dda53567c98f7fa12a55b39c1cdbbdc3282f75781947f1c74a",
           "limitation": "compact example preserves a typed exclusion without claiming live report coverage"
         }
@@ -3527,17 +3511,13 @@
         "sourceSetDigest": "sha256:d7a6d9ebe3e5c798b6bf3c8ec309d2d2b08598a13927e1a28f4cc54e2fe06ac6"
       },
       "status": "partial",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-review-gap",
           "subjectRef": "artifact:example-review-gap",
           "status": "gap",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/example-governance.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
           "digest": "sha256:e01dfc595a9bd1dda53567c98f7fa12a55b39c1cdbbdc3282f75781947f1c74a",
           "limitation": "compact example preserves a typed review subject/result gap"
         }
@@ -3552,9 +3532,7 @@
         "sourceSetDigest": "sha256:0f6ad8a009037c1bf28d7c2baec045231006a569ec22f6c89963a0f4d3ef0e3f"
       },
       "status": "unavailable",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-provider-unavailable",
@@ -3575,9 +3553,7 @@
         "sourceSetDigest": "sha256:5d3e6792338ca7c421e8433ebca58f5c2b3de9c56425ce2595208225e2f278a2"
       },
       "status": "unavailable",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-join-unavailable",
@@ -3598,17 +3574,13 @@
         "sourceSetDigest": "sha256:bc3da58e0a7dab349817d36c1bfa8cd9eb7d6989f9c1a8a5f9d7d707cb3b37f7"
       },
       "status": "partial",
-      "sourceRefs": [
-        "artifacts/loop-architecture/spec/example-governance.md"
-      ],
+      "sourceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
       "entries": [
         {
           "id": "example-pre-contract-history",
           "subjectRef": "artifact:example-pre-contract-history",
           "status": "limited",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/example-governance.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/example-governance.md"],
           "digest": "sha256:e01dfc595a9bd1dda53567c98f7fa12a55b39c1cdbbdc3282f75781947f1c74a",
           "limitation": "compact example preserves a history limitation without retrofitting events"
         }
@@ -3674,25 +3646,19 @@
       {
         "id": "platform",
         "status": "observed",
-        "evidenceRefs": [
-          "environment:local-repository-snapshot"
-        ],
+        "evidenceRefs": ["environment:local-repository-snapshot"],
         "limitation": null
       },
       {
         "id": "tool_revision",
         "status": "observed",
-        "evidenceRefs": [
-          "command:collect-artifact-governance-baseline"
-        ],
+        "evidenceRefs": ["command:collect-artifact-governance-baseline"],
         "limitation": null
       },
       {
         "id": "input",
         "status": "observed",
-        "evidenceRefs": [
-          "artifact:phase-00-loop-architecture-inventory-example"
-        ],
+        "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory-example"],
         "limitation": null
       },
       {
@@ -3734,17 +3700,13 @@
       {
         "id": "property",
         "status": "observed",
-        "evidenceRefs": [
-          "artifact:phase-00-loop-architecture-inventory"
-        ],
+        "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory"],
         "limitation": null
       },
       {
         "id": "payload",
         "status": "observed",
-        "evidenceRefs": [
-          "artifact:phase-00-loop-architecture-inventory"
-        ],
+        "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory"],
         "limitation": null
       },
       {
@@ -3785,9 +3747,7 @@
     "intentRouteCount": 11,
     "catalogBytes": 2535347,
     "defaultContext": {
-      "surfaceRefs": [
-        "artifacts/loop-architecture/README.md"
-      ],
+      "surfaceRefs": ["artifacts/loop-architecture/README.md"],
       "bytes": 7883,
       "tokenEstimate": 1971,
       "hopCount": null
@@ -3880,9 +3840,7 @@
         "semanticOwner": "repository-governance-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "AGENTS.md"
-          ],
+          "evidenceRefs": ["AGENTS.md"],
           "limitation": null
         },
         "selection": {
@@ -3912,9 +3870,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "AGENTS.md"
-          ],
+          "evidenceRefs": ["AGENTS.md"],
           "limitation": null
         }
       },
@@ -3927,9 +3883,7 @@
         "semanticOwner": "architecture-documentation-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "docs/architecture/project-structure.md"
-          ],
+          "evidenceRefs": ["docs/architecture/project-structure.md"],
           "limitation": null
         },
         "selection": {
@@ -3959,9 +3913,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "docs/architecture/project-structure.md"
-          ],
+          "evidenceRefs": ["docs/architecture/project-structure.md"],
           "limitation": null
         }
       },
@@ -3974,9 +3926,7 @@
         "semanticOwner": "operations-documentation-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "docs/operations/agent-workflow.md"
-          ],
+          "evidenceRefs": ["docs/operations/agent-workflow.md"],
           "limitation": null
         },
         "selection": {
@@ -4006,9 +3956,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "docs/operations/agent-workflow.md"
-          ],
+          "evidenceRefs": ["docs/operations/agent-workflow.md"],
           "limitation": null
         }
       },
@@ -4021,9 +3969,7 @@
         "semanticOwner": "project-structure-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "config/project-structure/module-boundary-map.mjs"
-          ],
+          "evidenceRefs": ["config/project-structure/module-boundary-map.mjs"],
           "limitation": null
         },
         "selection": {
@@ -4053,9 +3999,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "config/project-structure/module-boundary-map.mjs"
-          ],
+          "evidenceRefs": ["config/project-structure/module-boundary-map.mjs"],
           "limitation": null
         }
       },
@@ -4068,9 +4012,7 @@
         "semanticOwner": "governance-fitness-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "governance/governance-fitness.mjs"
-          ],
+          "evidenceRefs": ["governance/governance-fitness.mjs"],
           "limitation": null
         },
         "selection": {
@@ -4100,9 +4042,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "governance/governance-fitness.mjs"
-          ],
+          "evidenceRefs": ["governance/governance-fitness.mjs"],
           "limitation": null
         }
       },
@@ -4115,9 +4055,7 @@
         "semanticOwner": "loop-architecture-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/README.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/README.md"],
           "limitation": null
         },
         "selection": {
@@ -4147,9 +4085,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec/README.md"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec/README.md"],
           "limitation": null
         }
       },
@@ -4162,9 +4098,7 @@
         "semanticOwner": "loop-package-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         },
         "selection": {
@@ -4194,9 +4128,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         }
       },
@@ -4209,9 +4141,7 @@
         "semanticOwner": "loop-registry-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/registry/reusable-artifact-inventory.json"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"],
           "limitation": null
         },
         "selection": {
@@ -4241,9 +4171,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/registry/reusable-artifact-inventory.json"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"],
           "limitation": null
         }
       },
@@ -4256,9 +4184,7 @@
         "semanticOwner": "loop-hook-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/gates/hooks/README.md"
-          ],
+          "evidenceRefs": ["artifacts/gates/hooks/README.md"],
           "limitation": null
         },
         "selection": {
@@ -4288,9 +4214,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/gates/hooks/README.md"
-          ],
+          "evidenceRefs": ["artifacts/gates/hooks/README.md"],
           "limitation": null
         }
       },
@@ -4303,9 +4227,7 @@
         "semanticOwner": "workflow-composition-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/workflows/README.md"
-          ],
+          "evidenceRefs": ["artifacts/workflows/README.md"],
           "limitation": null
         },
         "selection": {
@@ -4335,9 +4257,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/workflows/README.md"
-          ],
+          "evidenceRefs": ["artifacts/workflows/README.md"],
           "limitation": null
         }
       },
@@ -4350,9 +4270,7 @@
         "semanticOwner": "agent-loop-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop"],
           "limitation": null
         },
         "selection": {
@@ -4382,9 +4300,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop"],
           "limitation": null
         }
       },
@@ -4397,9 +4313,7 @@
         "semanticOwner": "agent-profile-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents"
-          ],
+          "evidenceRefs": ["artifacts/agents"],
           "limitation": null
         },
         "selection": {
@@ -4429,9 +4343,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents"
-          ],
+          "evidenceRefs": ["artifacts/agents"],
           "limitation": null
         }
       },
@@ -4444,9 +4356,7 @@
         "semanticOwner": "skill-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         },
         "selection": {
@@ -4476,9 +4386,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         }
       },
@@ -4491,9 +4399,7 @@
         "semanticOwner": "knowledge-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/knowledge"
-          ],
+          "evidenceRefs": ["artifacts/knowledge"],
           "limitation": null
         },
         "selection": {
@@ -4523,9 +4429,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/knowledge"
-          ],
+          "evidenceRefs": ["artifacts/knowledge"],
           "limitation": null
         }
       },
@@ -4538,9 +4442,7 @@
         "semanticOwner": "agent-runtime-domain-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "apps/components/core-domain/agent-runtime"
-          ],
+          "evidenceRefs": ["apps/components/core-domain/agent-runtime"],
           "limitation": null
         },
         "selection": {
@@ -4570,9 +4472,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "apps/components/core-domain/agent-runtime"
-          ],
+          "evidenceRefs": ["apps/components/core-domain/agent-runtime"],
           "limitation": null
         }
       }
@@ -4587,9 +4487,7 @@
         "semanticOwner": "loop-registry-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/registry/reusable-artifact-inventory.json"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"],
           "limitation": null
         },
         "selection": {
@@ -4619,9 +4517,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/registry/reusable-artifact-inventory.json"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"],
           "limitation": null
         }
       },
@@ -4634,9 +4530,7 @@
         "semanticOwner": "governance-fitness-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "governance/governance-fitness.mjs"
-          ],
+          "evidenceRefs": ["governance/governance-fitness.mjs"],
           "limitation": null
         },
         "selection": {
@@ -4666,9 +4560,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "governance/governance-fitness.mjs"
-          ],
+          "evidenceRefs": ["governance/governance-fitness.mjs"],
           "limitation": null
         }
       },
@@ -4824,9 +4716,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "provider:local-filesystem"
-          ],
+          "evidenceRefs": ["provider:local-filesystem"],
           "limitation": null
         },
         "selection": {
@@ -4856,9 +4746,7 @@
         },
         "runtimeConsumer": {
           "status": "observed",
-          "evidenceRefs": [
-            "provider:local-filesystem"
-          ],
+          "evidenceRefs": ["provider:local-filesystem"],
           "limitation": null
         }
       },
@@ -4871,9 +4759,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "provider:git"
-          ],
+          "evidenceRefs": ["provider:git"],
           "limitation": null
         },
         "selection": {
@@ -4903,9 +4789,7 @@
         },
         "runtimeConsumer": {
           "status": "observed",
-          "evidenceRefs": [
-            "provider:git"
-          ],
+          "evidenceRefs": ["provider:git"],
           "limitation": null
         }
       },
@@ -4918,9 +4802,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "provider:github"
-          ],
+          "evidenceRefs": ["provider:github"],
           "limitation": null
         },
         "selection": {
@@ -4963,9 +4845,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "provider:orca"
-          ],
+          "evidenceRefs": ["provider:orca"],
           "limitation": null
         },
         "selection": {
@@ -5008,9 +4888,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "provider:model"
-          ],
+          "evidenceRefs": ["provider:model"],
           "limitation": null
         },
         "selection": {
@@ -5053,9 +4931,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "tool:node"
-          ],
+          "evidenceRefs": ["tool:node"],
           "limitation": null
         },
         "selection": {
@@ -5085,9 +4961,7 @@
         },
         "runtimeConsumer": {
           "status": "observed",
-          "evidenceRefs": [
-            "tool:node"
-          ],
+          "evidenceRefs": ["tool:node"],
           "limitation": null
         }
       },
@@ -5100,9 +4974,7 @@
         "semanticOwner": "provider-owner-pending",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "tool:python"
-          ],
+          "evidenceRefs": ["tool:python"],
           "limitation": null
         },
         "selection": {
@@ -5858,9 +5730,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -5890,9 +5760,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -5905,9 +5773,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -5937,9 +5803,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -5952,9 +5816,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -5984,9 +5846,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -5999,9 +5859,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -6031,9 +5889,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -6046,9 +5902,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -6078,9 +5932,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -6093,9 +5945,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -6125,9 +5975,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -6140,9 +5988,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -6172,9 +6018,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       },
@@ -6187,9 +6031,7 @@
         "semanticOwner": "agent-responsibility-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         },
         "selection": {
@@ -6219,9 +6061,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents/spec/policy/agent-responsibility.policy.json"
-          ],
+          "evidenceRefs": ["artifacts/agents/spec/policy/agent-responsibility.policy.json"],
           "limitation": null
         }
       }
@@ -6373,9 +6213,7 @@
         "semanticOwner": "loop-architecture-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec"],
           "limitation": null
         },
         "selection": {
@@ -6405,9 +6243,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/loop-architecture/spec"
-          ],
+          "evidenceRefs": ["artifacts/loop-architecture/spec"],
           "limitation": null
         }
       },
@@ -6420,9 +6256,7 @@
         "semanticOwner": "loop-package-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         },
         "selection": {
@@ -6452,9 +6286,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         }
       },
@@ -6467,9 +6299,7 @@
         "semanticOwner": "agent-loop-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         },
         "selection": {
@@ -6499,9 +6329,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         }
       },
@@ -6514,9 +6342,7 @@
         "semanticOwner": "agent-profile-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agents"
-          ],
+          "evidenceRefs": ["artifacts/agents"],
           "limitation": null
         },
         "selection": {
@@ -6546,9 +6372,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agents"
-          ],
+          "evidenceRefs": ["artifacts/agents"],
           "limitation": null
         }
       },
@@ -6561,9 +6385,7 @@
         "semanticOwner": "skill-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         },
         "selection": {
@@ -6593,9 +6415,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/agent-loop/README.md"
-          ],
+          "evidenceRefs": ["artifacts/agent-loop/README.md"],
           "limitation": null
         }
       },
@@ -6608,9 +6428,7 @@
         "semanticOwner": "knowledge-owner",
         "compatibility": {
           "status": "declared",
-          "evidenceRefs": [
-            "artifacts/knowledge"
-          ],
+          "evidenceRefs": ["artifacts/knowledge"],
           "limitation": null
         },
         "selection": {
@@ -6640,9 +6458,7 @@
         },
         "runtimeConsumer": {
           "status": "declared_without_consumer",
-          "evidenceRefs": [
-            "artifacts/knowledge"
-          ],
+          "evidenceRefs": ["artifacts/knowledge"],
           "limitation": null
         }
       }
@@ -6660,22 +6476,9 @@
         "session_control",
         "single_task"
       ],
-      "roleIds": [
-        "builder",
-        "validator",
-        "integration_owner"
-      ],
-      "surfaceIds": [
-        "local_coordinator_only",
-        "codex_subagent",
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "git",
-        "node",
-        "python"
-      ],
+      "roleIds": ["builder", "validator", "integration_owner"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "node", "python"],
       "reusableFamilyIds": [
         "loop-framework-spec",
         "loop-package",
@@ -6703,25 +6506,10 @@
     {
       "id": "compatibility:fan_out_fan_in",
       "patternId": "fan_out_fan_in",
-      "modeIds": [
-        "investigation",
-        "orchestration"
-      ],
-      "roleIds": [
-        "orchestrator",
-        "specialist",
-        "validator",
-        "integration_owner"
-      ],
-      "surfaceIds": [
-        "codex_subagent",
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "orca",
-        "model-provider"
-      ],
+      "modeIds": ["investigation", "orchestration"],
+      "roleIds": ["orchestrator", "specialist", "validator", "integration_owner"],
+      "surfaceIds": ["codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "orca", "model-provider"],
       "reusableFamilyIds": [
         "loop-framework-spec",
         "agent-loop-operation",
@@ -6747,28 +6535,10 @@
     {
       "id": "compatibility:expert_pool",
       "patternId": "expert_pool",
-      "modeIds": [
-        "investigation",
-        "loop",
-        "orchestration",
-        "session_control",
-        "single_task"
-      ],
-      "roleIds": [
-        "orchestrator",
-        "specialist",
-        "qualification_issuer"
-      ],
-      "surfaceIds": [
-        "local_coordinator_only",
-        "codex_subagent",
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "orca",
-        "model-provider"
-      ],
+      "modeIds": ["investigation", "loop", "orchestration", "session_control", "single_task"],
+      "roleIds": ["orchestrator", "specialist", "qualification_issuer"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "orca", "model-provider"],
       "reusableFamilyIds": [
         "loop-package",
         "agent-loop-operation",
@@ -6794,29 +6564,10 @@
     {
       "id": "compatibility:generator_validator",
       "patternId": "generator_validator",
-      "modeIds": [
-        "loop",
-        "orchestration",
-        "session_control",
-        "single_task"
-      ],
-      "roleIds": [
-        "builder",
-        "validator",
-        "governance_steward"
-      ],
-      "surfaceIds": [
-        "local_coordinator_only",
-        "codex_subagent",
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "git",
-        "node",
-        "python",
-        "model-provider"
-      ],
+      "modeIds": ["loop", "orchestration", "session_control", "single_task"],
+      "roleIds": ["builder", "validator", "governance_steward"],
+      "surfaceIds": ["local_coordinator_only", "codex_subagent", "orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "node", "python", "model-provider"],
       "reusableFamilyIds": [
         "loop-framework-spec",
         "loop-package",
@@ -6844,25 +6595,10 @@
     {
       "id": "compatibility:supervisor",
       "patternId": "supervisor",
-      "modeIds": [
-        "orchestration"
-      ],
-      "roleIds": [
-        "orchestrator",
-        "builder",
-        "validator",
-        "integration_owner"
-      ],
-      "surfaceIds": [
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "git",
-        "github",
-        "orca",
-        "model-provider"
-      ],
+      "modeIds": ["orchestration"],
+      "roleIds": ["orchestrator", "builder", "validator", "integration_owner"],
+      "surfaceIds": ["orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "github", "orca", "model-provider"],
       "reusableFamilyIds": [
         "loop-framework-spec",
         "loop-package",
@@ -6889,9 +6625,7 @@
     {
       "id": "compatibility:hierarchical_delegation",
       "patternId": "hierarchical_delegation",
-      "modeIds": [
-        "orchestration"
-      ],
+      "modeIds": ["orchestration"],
       "roleIds": [
         "orchestrator",
         "domain_lead",
@@ -6900,16 +6634,8 @@
         "integration_owner",
         "governance_steward"
       ],
-      "surfaceIds": [
-        "orca_orchestration"
-      ],
-      "providerIds": [
-        "local-filesystem",
-        "git",
-        "github",
-        "orca",
-        "model-provider"
-      ],
+      "surfaceIds": ["orca_orchestration"],
+      "providerIds": ["local-filesystem", "git", "github", "orca", "model-provider"],
       "reusableFamilyIds": [
         "loop-framework-spec",
         "loop-package",
@@ -6940,9 +6666,7 @@
       "status": "observed",
       "value": "darwin-arm64",
       "unit": "platform",
-      "evidenceRefs": [
-        "environment:local-repository-snapshot"
-      ],
+      "evidenceRefs": ["environment:local-repository-snapshot"],
       "limitation": null
     },
     {
@@ -6950,9 +6674,7 @@
       "status": "observed",
       "value": "node=v24.16.0; git=git version 2.39.3 (Apple Git-146)",
       "unit": "revision-set",
-      "evidenceRefs": [
-        "command:collect-artifact-governance-baseline"
-      ],
+      "evidenceRefs": ["command:collect-artifact-governance-baseline"],
       "limitation": null
     },
     {
@@ -6960,9 +6682,7 @@
       "status": "observed",
       "value": "sha256:80940840d3e3c163f106c8a70da526416b1fbef6842dea7b6cc139ab5753cc45",
       "unit": "sha256",
-      "evidenceRefs": [
-        "artifact:phase-00-loop-architecture-inventory-example"
-      ],
+      "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory-example"],
       "limitation": null
     },
     {
@@ -7018,9 +6738,7 @@
       "status": "observed",
       "value": 635,
       "unit": "schema-property",
-      "evidenceRefs": [
-        "artifact:phase-00-loop-architecture-inventory"
-      ],
+      "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory"],
       "limitation": null
     },
     {
@@ -7028,9 +6746,7 @@
       "status": "observed",
       "value": 0,
       "unit": "byte",
-      "evidenceRefs": [
-        "artifact:phase-00-loop-architecture-inventory"
-      ],
+      "evidenceRefs": ["artifact:phase-00-loop-architecture-inventory"],
       "limitation": null
     },
     {

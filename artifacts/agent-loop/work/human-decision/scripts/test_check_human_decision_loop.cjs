@@ -273,8 +273,7 @@ staleUserSupport.request.userSupportDelivery.expiresAt = '2026-08-19T10:30:00Z';
 assert.equal(validate(staleUserSupport).valid, false, 'stale user support cannot back a decision');
 
 const requestMeaningMismatch = copy();
-requestMeaningMismatch.request.requestSemanticHandoff.acknowledgedContextDigest =
-  `sha256:${'0'.repeat(64)}`;
+requestMeaningMismatch.request.requestSemanticHandoff.acknowledgedContextDigest = `sha256:${'0'.repeat(64)}`;
 assert.equal(
   validate(requestMeaningMismatch).valid,
   false,
@@ -285,7 +284,11 @@ const teamContextConflict = copy();
 teamContextConflict.decision.understandingFeedback.teamContextConflictRefs = [
   'conflict:individual-team-release-intent',
 ];
-assert.equal(validate(teamContextConflict).valid, false, 'team context conflict blocks affirmation');
+assert.equal(
+  validate(teamContextConflict).valid,
+  false,
+  'team context conflict blocks affirmation',
+);
 
 const missingOutcomeJoin = copy();
 missingOutcomeJoin.resume.outcomeJoin.decisionRef = 'human-decision:other';

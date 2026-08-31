@@ -156,10 +156,7 @@ function assessmentMap(assessments, label, findings) {
   for (const assessment of assessments) {
     if (byCheckpoint.has(assessment.checkpointId)) {
       findings.push(
-        issue(
-          'HITL-UNDERSTANDING-001',
-          `${label} repeats checkpoint ${assessment.checkpointId}`,
-        ),
+        issue('HITL-UNDERSTANDING-001', `${label} repeats checkpoint ${assessment.checkpointId}`),
       );
     }
     byCheckpoint.set(assessment.checkpointId, assessment);
@@ -261,20 +258,14 @@ function validate(record, options = {}) {
     'request understanding rubric',
     findings,
   );
-  const requiredRequestCheckpoints = new Set([
-    'projection_admission',
-    'pre_consumer_delivery',
-  ]);
+  const requiredRequestCheckpoints = new Set(['projection_admission', 'pre_consumer_delivery']);
   if (['presented', 'decision_recorded'].includes(request.state)) {
     requiredRequestCheckpoints.add('semantic_acknowledgement');
   }
   for (const checkpoint of requiredRequestCheckpoints) {
     if (!requestAssessments.has(checkpoint)) {
       findings.push(
-        issue(
-          'HITL-UNDERSTANDING-005',
-          `request state ${request.state} requires ${checkpoint}`,
-        ),
+        issue('HITL-UNDERSTANDING-005', `request state ${request.state} requires ${checkpoint}`),
       );
     }
   }
@@ -529,11 +520,13 @@ function validate(record, options = {}) {
     findings.push(issue('HITL-RESUME-004', 'resume target differs from request'));
   }
   const outcomeJoin = resume.outcomeJoin;
-  assessmentMap([outcomeJoin.understandingAssessment], 'post-outcome understanding rubric', findings);
+  assessmentMap(
+    [outcomeJoin.understandingAssessment],
+    'post-outcome understanding rubric',
+    findings,
+  );
   if (outcomeJoin.understandingAssessment.checkpointId !== 'post_outcome_join') {
-    findings.push(
-      issue('HITL-OUTCOME-001', 'outcome join requires post_outcome_join assessment'),
-    );
+    findings.push(issue('HITL-OUTCOME-001', 'outcome join requires post_outcome_join assessment'));
   }
   if (outcomeJoin.supportBindingDigest !== request.userSupportDelivery.bindingDigest) {
     findings.push(
@@ -553,9 +546,7 @@ function validate(record, options = {}) {
       );
     }
   } else if (outcomeJoin.receipt !== null) {
-    findings.push(
-      issue('HITL-OUTCOME-006', 'non-joined outcome may not carry a joined receipt'),
-    );
+    findings.push(issue('HITL-OUTCOME-006', 'non-joined outcome may not carry a joined receipt'));
   }
   if (record.status === 'corrected' && (!decision || !decision.correctionOf)) {
     findings.push(

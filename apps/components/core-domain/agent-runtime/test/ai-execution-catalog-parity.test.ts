@@ -30,9 +30,7 @@ interface CapabilityCatalog {
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 
 function readCatalog<T>(path: string): T {
-  return JSON.parse(
-    readFileSync(resolve(repositoryRoot, path), 'utf8'),
-  ) as T;
+  return JSON.parse(readFileSync(resolve(repositoryRoot, path), 'utf8')) as T;
 }
 
 describe('AI execution catalog/runtime parity', () => {

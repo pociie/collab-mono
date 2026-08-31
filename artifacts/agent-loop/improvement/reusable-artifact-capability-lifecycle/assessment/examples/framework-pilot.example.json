@@ -27,19 +27,14 @@
     "toolRefs": [
       "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_reusable_artifact_inventory.py"
     ],
-    "memoryRefs": [
-      "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"
-    ]
+    "memoryRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"]
   },
   "budgets": {
     "attempts": 1,
     "toolCalls": 0,
     "externalEffects": 0
   },
-  "scenarios": [
-    "capability_available",
-    "recovery"
-  ],
+  "scenarios": ["capability_available", "recovery"],
   "operations": {
     "externalEffects": 0,
     "secretAccessed": false,
@@ -55,10 +50,7 @@
   "validationRefs": [
     ".collab/artifacts/reusable-artifact-improvement-program/phase-20/validation.md"
   ],
-  "dispositions": [
-    "improve_existing",
-    "reuse_as_is"
-  ],
+  "dispositions": ["improve_existing", "reuse_as_is"],
   "limitations": [
     "The pilot validates deterministic local invariants only and has no independent acceptance."
   ],

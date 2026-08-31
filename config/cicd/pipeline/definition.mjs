@@ -4,6 +4,7 @@ import { verificationCommand } from '../scripts/core/verification-operation.mjs'
 /** @typedef {'pr' | 'promotion' | 'local'} ProfileId */
 /** @typedef {'merge_admission' | 'promotion_admission' | 'verification'} DecisionKind */
 /** @typedef {'affected' | 'full'} ExecutionMode */
+/** @typedef {'full' | 'changed-packages'} GlobalImpactExecution */
 /** @typedef {'pull_request' | 'push' | 'manual'} WoodpeckerEvent */
 /** @typedef {readonly [executable: string, ...args: string[]]} Command */
 /**
@@ -26,6 +27,7 @@ import { verificationCommand } from '../scripts/core/verification-operation.mjs'
  * @property {readonly ProfileId[]} [profiles]
  * @property {Partial<Record<ProfileId, readonly string[]>>} [profileArgs]
  * @property {boolean} [githubToken]
+ * @property {GlobalImpactExecution} [globalImpactExecution]
  */
 /**
  * @typedef {object} PipelineTask
@@ -36,6 +38,7 @@ import { verificationCommand } from '../scripts/core/verification-operation.mjs'
  * @property {readonly ProfileId[]} profiles
  * @property {Readonly<Partial<Record<ProfileId, readonly string[]>>>} profileArgs
  * @property {boolean} githubToken
+ * @property {GlobalImpactExecution} globalImpactExecution
  * @property {true} required
  */
 /**
@@ -119,6 +122,7 @@ export const ciPipeline = Object.freeze({
     task('coverage', verificationCommand('coverage'), {
       affected: true,
       dependsOn: ['build'],
+      globalImpactExecution: 'changed-packages',
     }),
     task('governance', ['node', 'governance/ci/run-governance-policy-tooling.mjs'], {
       githubToken: true,
@@ -187,6 +191,7 @@ function task(id, command, options = {}) {
     profiles: Object.freeze(options.profiles ?? PROFILE_IDS),
     profileArgs: Object.freeze(profileArgs),
     githubToken: options.githubToken ?? false,
+    globalImpactExecution: options.globalImpactExecution ?? 'full',
     required: true,
   });
 }
@@ -322,6 +327,14 @@ export function validatePipelineDefinition(pipeline = ciPipeline) {
     }
     if (!Array.isArray(task.profiles) || task.profiles.length === 0) {
       failures.push(`task ${task.id} must declare at least one profile`);
+    }
+    if (!['full', 'changed-packages'].includes(task.globalImpactExecution)) {
+      failures.push(
+        `task ${task.id} has invalid global-impact execution: ${task.globalImpactExecution}`,
+      );
+    }
+    if (task.globalImpactExecution === 'changed-packages' && !task.affected) {
+      failures.push(`task ${task.id} cannot preserve global impact without affected execution`);
     }
     for (const profileId of task.profiles ?? []) {
       if (!profileIds.includes(profileId)) {

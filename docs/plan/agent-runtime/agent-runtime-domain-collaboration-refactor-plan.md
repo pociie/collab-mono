@@ -79,17 +79,17 @@ It is a behavior-preserving migration plan from procedural application helpers i
 The twelve collaboration domains from the responsibility boundary document are organized into these
 bounded context targets.
 
-| Bounded context | Root aggregate | Participating aggregates | Collaboration it should expose |
-|---|---|---|---|
-| Runtime Preparation | `RuntimePreparation` | `Plan`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance` | Admit work, gather execution material, and decide whether a runtime package can be prepared. |
-| Runtime Material | `ContextPackage` | `ContextPackage`, `HandoffPackage` | Load, reuse, inspect, reload, and request revision for context and continuation material. |
-| Runtime Capability | `Configuration` | `CapabilityManifest`, `Configuration` | Establish safe tool, skill, MCP, hook, sandbox, output contract, approval, and provider projection configuration. |
-| Runtime Collaboration | `Collaboration` | `Collaboration`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Gate` | Decide and describe single-agent, companion, or multi-agent cooperation. |
-| Runtime Governance | `Gate` | `Gate`, `Clearance`, `Assessment` | Decide proceed, pause, approve, review, revise, negotiate, or block. |
-| Runtime Execution | `Run` | `Run`, `Configuration`, `Gate`, `Timeline` | Execute a prepared runtime request and represent provider-neutral lifecycle, result, failure, and retry state. |
-| Runtime Observation | `Timeline` | `Timeline`, `Run`, `Gate`, `ContextPackage`, `HandoffPackage` | Record normalized runtime events, explanations, evidence trails, and trace history. |
-| Runtime Quality | `Assessment` | `Assessment`, `Timeline`, `Gate` | Evaluate runtime engineering quality, regression, harness metrics, heatmap, and actionable findings. |
-| Runtime Improvement | `Proposal` | `Proposal`, `Assessment`, `Timeline`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Collaboration` | Propose, review, apply, observe, reject, or roll back runtime engineering improvements. |
+| Bounded context       | Root aggregate       | Participating aggregates                                                                                                         | Collaboration it should expose                                                                                    |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Runtime Preparation   | `RuntimePreparation` | `Plan`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance`                           | Admit work, gather execution material, and decide whether a runtime package can be prepared.                      |
+| Runtime Material      | `ContextPackage`     | `ContextPackage`, `HandoffPackage`                                                                                               | Load, reuse, inspect, reload, and request revision for context and continuation material.                         |
+| Runtime Capability    | `Configuration`      | `CapabilityManifest`, `Configuration`                                                                                            | Establish safe tool, skill, MCP, hook, sandbox, output contract, approval, and provider projection configuration. |
+| Runtime Collaboration | `Collaboration`      | `Collaboration`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Gate`                                                | Decide and describe single-agent, companion, or multi-agent cooperation.                                          |
+| Runtime Governance    | `Gate`               | `Gate`, `Clearance`, `Assessment`                                                                                                | Decide proceed, pause, approve, review, revise, negotiate, or block.                                              |
+| Runtime Execution     | `Run`                | `Run`, `Configuration`, `Gate`, `Timeline`                                                                                       | Execute a prepared runtime request and represent provider-neutral lifecycle, result, failure, and retry state.    |
+| Runtime Observation   | `Timeline`           | `Timeline`, `Run`, `Gate`, `ContextPackage`, `HandoffPackage`                                                                    | Record normalized runtime events, explanations, evidence trails, and trace history.                               |
+| Runtime Quality       | `Assessment`         | `Assessment`, `Timeline`, `Gate`                                                                                                 | Evaluate runtime engineering quality, regression, harness metrics, heatmap, and actionable findings.              |
+| Runtime Improvement   | `Proposal`           | `Proposal`, `Assessment`, `Timeline`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Collaboration` | Propose, review, apply, observe, reject, or roll back runtime engineering improvements.                           |
 
 ## Aggregate Collaboration Rules
 
@@ -172,14 +172,14 @@ They should not instantiate replaceable policy or service implementations direct
 
 Before moving code, classify each helper.
 
-| Question | Target |
-|---|---|
-| Does it mutate domain state? | Aggregate root method |
-| Does it decide permission, sufficiency, compatibility, risk, trust, quality, or approval? | Policy |
-| Does it combine multiple aggregate snapshots or policy results? | Domain service |
-| Does it create or rehydrate an aggregate root? | Factory |
-| Does it convert domain state into an external output shape? | Application projector/read model |
-| Does it touch SDK, CLI, MCP, filesystem, provider, storage, or framework details? | Adapter, application projector, or composition |
+| Question                                                                                  | Target                                         |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Does it mutate domain state?                                                              | Aggregate root method                          |
+| Does it decide permission, sufficiency, compatibility, risk, trust, quality, or approval? | Policy                                         |
+| Does it combine multiple aggregate snapshots or policy results?                           | Domain service                                 |
+| Does it create or rehydrate an aggregate root?                                            | Factory                                        |
+| Does it convert domain state into an external output shape?                               | Application projector/read model               |
+| Does it touch SDK, CLI, MCP, filesystem, provider, storage, or framework details?         | Adapter, application projector, or composition |
 
 Do not move an ambiguous helper before writing its classification.
 If the classification requires changing the model, pause and describe the model change first.
@@ -188,18 +188,18 @@ If the classification requires changing the model, pause and describe the model 
 
 The currently visible application helpers should be treated as classification targets before code changes.
 
-| File | Current pressure | Likely target | Notes |
-|---|---|---|---|
-| `application/dynamic-workflow-planning.ts` | Creates collaboration, compiles role needs, connects handoffs, decides trigger/choice, then projects an inbound output. | Runtime Collaboration domain service plus application projector. | Keep output shape from `PlanDynamicWorkflowInput` ports stable. `DynamicWorkflowPlanningSession` should become a thin coordinator. |
-| `application/dynamic-workflow-evidence-compiler.ts` | Applies role-need rules from route, confidence, context inspection, output contract, and task profile. | Decision Gate and Runtime Collaboration policies/domain service. | Preserve evidence-based behavior. Move only one rule family at a time if implementation proceeds. |
-| `application/dynamic-workflow-expected-output.ts` | Translates runtime route/output expectations into workflow expected output terms. | Plan or Runtime Collaboration value object/projector. | If it only maps public output, it may stay application-side. If it judges expected work, move to domain. |
-| `application/context-load-planning.ts` | Decides context load plan from route requirement, workspace path, agent source, continuation, and context refs. | Runtime Material domain service or `ContextPackage` read decision. | Must not pull route/application DTOs directly into context aggregate. Use value objects or create input. |
-| `application/chat-runtime-policy.ts` | Exposes chat runtime route policy from runtime-session domain. | Compatibility/application facade. | Avoid expanding this into a domain dumping ground. Route-specific policy should stay provider-neutral. |
-| `application/runtime-tool-projection.ts` | Projects skill/MCP/tool/hook/sandbox capability into runtime surface. | Runtime Capability domain service plus adapter projection. | Domain may express capability meaning, but SDK/CLI-specific projection remains outside domain. |
-| `application/runtime-capability-load-planning.ts` | Likely decides capability material loading and capability readiness. | Runtime Capability policy/domain service. | Stop if implementation requires provider-specific capability details in domain. |
-| `application/runtime-preparation-lifecycle.ts` | Tracks preparation phases, blockers, transitions, and trace events. | Runtime Preparation aggregate root and Runtime Observation projector. | Root owns lifecycle; trace projector only exposes read model. |
-| `application/chat-runtime-assembly.ts` | Combines plan, context, manifest, tools, policy, and output package. | Runtime Preparation application coordinator. | Do not turn `RuntimePreparation` into a god object. Store refs/snapshots/material decisions only. |
-| `application/chat-runtime-context.ts` | Handles context package/context inspection compatibility. | Runtime Material value objects and application projector. | Reusable context decisions should become domain value objects; public DTO shape remains stable. |
+| File                                                | Current pressure                                                                                                        | Likely target                                                         | Notes                                                                                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `application/dynamic-workflow-planning.ts`          | Creates collaboration, compiles role needs, connects handoffs, decides trigger/choice, then projects an inbound output. | Runtime Collaboration domain service plus application projector.      | Keep output shape from `PlanDynamicWorkflowInput` ports stable. `DynamicWorkflowPlanningSession` should become a thin coordinator. |
+| `application/dynamic-workflow-evidence-compiler.ts` | Applies role-need rules from route, confidence, context inspection, output contract, and task profile.                  | Decision Gate and Runtime Collaboration policies/domain service.      | Preserve evidence-based behavior. Move only one rule family at a time if implementation proceeds.                                  |
+| `application/dynamic-workflow-expected-output.ts`   | Translates runtime route/output expectations into workflow expected output terms.                                       | Plan or Runtime Collaboration value object/projector.                 | If it only maps public output, it may stay application-side. If it judges expected work, move to domain.                           |
+| `application/context-load-planning.ts`              | Decides context load plan from route requirement, workspace path, agent source, continuation, and context refs.         | Runtime Material domain service or `ContextPackage` read decision.    | Must not pull route/application DTOs directly into context aggregate. Use value objects or create input.                           |
+| `application/chat-runtime-policy.ts`                | Exposes chat runtime route policy from runtime-session domain.                                                          | Compatibility/application facade.                                     | Avoid expanding this into a domain dumping ground. Route-specific policy should stay provider-neutral.                             |
+| `application/runtime-tool-projection.ts`            | Projects skill/MCP/tool/hook/sandbox capability into runtime surface.                                                   | Runtime Capability domain service plus adapter projection.            | Domain may express capability meaning, but SDK/CLI-specific projection remains outside domain.                                     |
+| `application/runtime-capability-load-planning.ts`   | Likely decides capability material loading and capability readiness.                                                    | Runtime Capability policy/domain service.                             | Stop if implementation requires provider-specific capability details in domain.                                                    |
+| `application/runtime-preparation-lifecycle.ts`      | Tracks preparation phases, blockers, transitions, and trace events.                                                     | Runtime Preparation aggregate root and Runtime Observation projector. | Root owns lifecycle; trace projector only exposes read model.                                                                      |
+| `application/chat-runtime-assembly.ts`              | Combines plan, context, manifest, tools, policy, and output package.                                                    | Runtime Preparation application coordinator.                          | Do not turn `RuntimePreparation` into a god object. Store refs/snapshots/material decisions only.                                  |
+| `application/chat-runtime-context.ts`               | Handles context package/context inspection compatibility.                                                               | Runtime Material value objects and application projector.             | Reusable context decisions should become domain value objects; public DTO shape remains stable.                                    |
 
 This table is a starting point.
 Each row still needs a small slice-level confirmation before editing code.

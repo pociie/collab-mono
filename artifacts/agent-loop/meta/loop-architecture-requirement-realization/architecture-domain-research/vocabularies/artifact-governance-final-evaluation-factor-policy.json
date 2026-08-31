@@ -66,11 +66,7 @@
   "riskSubsets": [
     {
       "id": "risk:authority-owner-semantic",
-      "factorIds": [
-        "authority_evidence",
-        "owner_disposition",
-        "semantic_closure"
-      ],
+      "factorIds": ["authority_evidence", "owner_disposition", "semantic_closure"],
       "strength": 3
     },
     {
@@ -85,11 +81,7 @@
     },
     {
       "id": "risk:retirement-runtime-recovery",
-      "factorIds": [
-        "recoverability",
-        "retirement_consumers",
-        "runtime_evidence"
-      ],
+      "factorIds": ["recoverability", "retirement_consumers", "runtime_evidence"],
       "strength": 3
     }
   ],

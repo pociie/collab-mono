@@ -30,10 +30,10 @@ This reference does not define:
 
 Phase communication has two modes.
 
-| Mode | Meaning | Default |
-|---|---|---|
-| `local_phase_execution` | One agent or one local execution context performs the Phase and records evidence. | Yes |
-| `a2a_policy_controlled` | Multiple agent roles exchange structured messages under a Phase communication policy. | No |
+| Mode                    | Meaning                                                                               | Default |
+| ----------------------- | ------------------------------------------------------------------------------------- | ------- |
+| `local_phase_execution` | One agent or one local execution context performs the Phase and records evidence.     | Yes     |
+| `a2a_policy_controlled` | Multiple agent roles exchange structured messages under a Phase communication policy. | No      |
 
 Use `local_phase_execution` unless the Phase evidence proves A2A is necessary.
 
@@ -96,26 +96,26 @@ In these cases, prefer:
 
 ## Trade-Offs
 
-| Trade-off | Risk | Control |
-|---|---|---|
-| Consistency | Agents may interpret the same Phase differently. | Require shared evidence refs, explicit output contracts, and final synthesis. |
-| Cost | Multiple agents increase model, tool, and review cost. | Require budget, worker cap, and A2A justification before delegation. |
-| Latency | Parallel or delegated work may still need synthesis and review. | Use A2A only when parallel evidence reduces risk more than it adds delay. |
-| Complexity | Communication policy can become harder than the Phase itself. | Keep the simpler local mode unless role separation is materially useful. |
-| Ownership drift | Agents may cross module or policy boundaries. | Bind governance refs and non-responsibilities to every communication contract. |
-| Evidence loss | Synthesis can hide lower-level findings. | Preserve evidence refs and require synthesis to list accepted, rejected, and unresolved findings. |
-| Loop instability | Unbounded feedback can continue indefinitely. | Require maximum revision count, disagreement policy, or stop condition. |
+| Trade-off        | Risk                                                            | Control                                                                                           |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Consistency      | Agents may interpret the same Phase differently.                | Require shared evidence refs, explicit output contracts, and final synthesis.                     |
+| Cost             | Multiple agents increase model, tool, and review cost.          | Require budget, worker cap, and A2A justification before delegation.                              |
+| Latency          | Parallel or delegated work may still need synthesis and review. | Use A2A only when parallel evidence reduces risk more than it adds delay.                         |
+| Complexity       | Communication policy can become harder than the Phase itself.   | Keep the simpler local mode unless role separation is materially useful.                          |
+| Ownership drift  | Agents may cross module or policy boundaries.                   | Bind governance refs and non-responsibilities to every communication contract.                    |
+| Evidence loss    | Synthesis can hide lower-level findings.                        | Preserve evidence refs and require synthesis to list accepted, rejected, and unresolved findings. |
+| Loop instability | Unbounded feedback can continue indefinitely.                   | Require maximum revision count, disagreement policy, or stop condition.                           |
 
 ## Pattern Decision Matrix
 
-| Pattern | A2A default | Use A2A when | Avoid A2A when | Required controls |
-|---|---|---|---|---|
-| `pipeline` | No | handoff crosses ownership boundary or each stage has a different accountable role | ordered work can be done in one context | `direct_handoff`, gate condition, evidence refs |
-| `fan_out_fan_in` | Conditional | independent reviewers inspect the same evidence and synthesis changes confidence | criteria can be checked by one reviewer or script | `parallel_report_aggregation`, aggregation rule, final synthesis |
-| `expert_pool` | Conditional | specialist selection materially changes output contract or validation path | categories are labels without different responsibilities | `route_mediation`, specialist contract, fallback route |
-| `generator_validator` | Conditional | validation must be independent and revision must be bounded | generator can self-check with deterministic tests | `evaluator_feedback`, rubric, maximum revision count |
-| `supervisor` | Often | coordinator must delegate bounded work to distinct workers | coordinator would simply restate one agent's work | `orchestrator_delegation`, worker cap, budget, synthesis rule |
-| `hierarchical_delegation` | Rare | area leads are needed to preserve multiple ownership boundaries | one coordinator can manage all evidence safely | lead boundary, quorum or escalation rule, evidence-preserving summaries |
+| Pattern                   | A2A default | Use A2A when                                                                      | Avoid A2A when                                           | Required controls                                                       |
+| ------------------------- | ----------- | --------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `pipeline`                | No          | handoff crosses ownership boundary or each stage has a different accountable role | ordered work can be done in one context                  | `direct_handoff`, gate condition, evidence refs                         |
+| `fan_out_fan_in`          | Conditional | independent reviewers inspect the same evidence and synthesis changes confidence  | criteria can be checked by one reviewer or script        | `parallel_report_aggregation`, aggregation rule, final synthesis        |
+| `expert_pool`             | Conditional | specialist selection materially changes output contract or validation path        | categories are labels without different responsibilities | `route_mediation`, specialist contract, fallback route                  |
+| `generator_validator`     | Conditional | validation must be independent and revision must be bounded                       | generator can self-check with deterministic tests        | `evaluator_feedback`, rubric, maximum revision count                    |
+| `supervisor`              | Often       | coordinator must delegate bounded work to distinct workers                        | coordinator would simply restate one agent's work        | `orchestrator_delegation`, worker cap, budget, synthesis rule           |
+| `hierarchical_delegation` | Rare        | area leads are needed to preserve multiple ownership boundaries                   | one coordinator can manage all evidence safely           | lead boundary, quorum or escalation rule, evidence-preserving summaries |
 
 ## Communication Contract Shape
 
@@ -174,12 +174,12 @@ Every A2A communication policy must satisfy these rules:
 
 ## Owner Boundary
 
-| Concern | Owner | Boundary |
-|---|---|---|
-| Route or coordination meaning | `conversation` | May expose route evidence and user decision settlement. |
-| Client-visible waiting or publication | `chat-gateway` | May project status but must not interpret runtime collaboration semantics. |
-| Agent role binding and A2A runtime policy | `agent-runtime` | Owns runtime collaboration policy and interruption cause. |
-| Loop artifact vocabulary | `resources/artifacts` and `harness-phase-contract / harness-engineering` | Provides reusable vocabulary and report-only checks. |
+| Concern                                   | Owner                                                                    | Boundary                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Route or coordination meaning             | `conversation`                                                           | May expose route evidence and user decision settlement.                    |
+| Client-visible waiting or publication     | `chat-gateway`                                                           | May project status but must not interpret runtime collaboration semantics. |
+| Agent role binding and A2A runtime policy | `agent-runtime`                                                          | Owns runtime collaboration policy and interruption cause.                  |
+| Loop artifact vocabulary                  | `resources/artifacts` and `harness-phase-contract / harness-engineering` | Provides reusable vocabulary and report-only checks.                       |
 
 ## Observation
 
@@ -201,15 +201,15 @@ If repeated evidence shows A2A did not improve quality, prefer local execution i
 
 Use these findings when A2A is considered.
 
-| Finding | Meaning |
-|---|---|
-| `a2a_not_justified` | A2A was requested but Phase evidence does not require role-separated communication. |
-| `a2a_overuse_risk` | A2A adds cost or complexity without clear quality gain. |
-| `a2a_missing_contract` | Source role, target role, evidence refs, or expected response contract is missing. |
-| `a2a_missing_budget` | Delegation or revision can repeat without a cap. |
-| `a2a_missing_aggregation_rule` | Multiple outputs exist without synthesis or disagreement policy. |
-| `a2a_consistency_risk` | Agents may interpret Phase purpose or evidence differently. |
-| `a2a_boundary_risk` | Communication may cross module or ownership boundaries without governance refs. |
+| Finding                        | Meaning                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| `a2a_not_justified`            | A2A was requested but Phase evidence does not require role-separated communication. |
+| `a2a_overuse_risk`             | A2A adds cost or complexity without clear quality gain.                             |
+| `a2a_missing_contract`         | Source role, target role, evidence refs, or expected response contract is missing.  |
+| `a2a_missing_budget`           | Delegation or revision can repeat without a cap.                                    |
+| `a2a_missing_aggregation_rule` | Multiple outputs exist without synthesis or disagreement policy.                    |
+| `a2a_consistency_risk`         | Agents may interpret Phase purpose or evidence differently.                         |
+| `a2a_boundary_risk`            | Communication may cross module or ownership boundaries without governance refs.     |
 
 ## Example
 
@@ -232,11 +232,7 @@ const policy = {
       sourceRole: 'coordinator',
       targetRoleOrGroup: 'collaboration-specialists',
       purpose: 'Inspect collaboration responsibilities from bounded perspectives.',
-      evidenceRefs: [
-        'plan phase section',
-        'current collaboration model',
-        'public contract refs',
-      ],
+      evidenceRefs: ['plan phase section', 'current collaboration model', 'public contract refs'],
       expectedResponseContract: 'finding report with recommendation and stop condition',
       budget: 'bounded to Phase evidence',
       workerCap: 3,
@@ -246,10 +242,7 @@ const policy = {
       sourceRole: 'synthesizer',
       targetRoleOrGroup: 'phase-output',
       purpose: 'Combine accepted findings without losing lower-level evidence.',
-      evidenceRefs: [
-        'specialist reports',
-        'validation refs',
-      ],
+      evidenceRefs: ['specialist reports', 'validation refs'],
       expectedResponseContract: 'accepted, rejected, and unresolved findings summary',
       disagreementPolicy: 'unresolved model-change concern becomes proposal evidence',
     },
@@ -285,13 +278,8 @@ const policy = {
     'A2A would increase cost without improving confidence',
   ],
   contracts: [],
-  riskControls: [
-    'record command evidence',
-    'stop on validation failure',
-  ],
-  observationKinds: [
-    'validation_outcome',
-  ],
+  riskControls: ['record command evidence', 'stop on validation failure'],
+  observationKinds: ['validation_outcome'],
   findings: [],
 };
 ```

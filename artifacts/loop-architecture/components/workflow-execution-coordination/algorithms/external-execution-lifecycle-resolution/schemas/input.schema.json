@@ -22,22 +22,36 @@
     "authorityEffect"
   ],
   "properties": {
-    "kind": {"const": "external-execution-lifecycle-request/v1"},
-    "schemaVersion": {"const": 1},
-    "executionRef": {"type": "string", "minLength": 1},
-    "executionRevision": {"type": "string", "minLength": 1},
-    "attemptDigest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
-    "launcherState": {"enum": ["not_started", "running", "exited_zero", "exited_nonzero"]},
-    "commandStarted": {"type": "boolean"},
-    "providerChildState": {"enum": ["not_observed", "submitted", "running", "terminal_success", "terminal_failure"]},
-    "providerChildIdentityDigest": {"type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$"},
-    "providerResultDigest": {"type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$"},
-    "adoptionState": {"enum": ["not_required", "pending", "acknowledged", "rejected"]},
-    "adoptionEvidenceDigest": {"type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$"},
-    "settlementState": {"enum": ["not_observed", "pending", "settled"]},
-    "settlementEvidenceDigest": {"type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$"},
-    "deadlineState": {"enum": ["within_budget", "exhausted"]},
-    "failureClass": {"enum": [null, "provider_capability_missing", "launch_transport_failed", "execution_timeout", "execution_failed", "result_invalid"]},
-    "authorityEffect": {"const": "none"}
+    "kind": { "const": "external-execution-lifecycle-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "executionRef": { "type": "string", "minLength": 1 },
+    "executionRevision": { "type": "string", "minLength": 1 },
+    "attemptDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "launcherState": { "enum": ["not_started", "running", "exited_zero", "exited_nonzero"] },
+    "commandStarted": { "type": "boolean" },
+    "providerChildState": {
+      "enum": ["not_observed", "submitted", "running", "terminal_success", "terminal_failure"]
+    },
+    "providerChildIdentityDigest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "providerResultDigest": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+    "adoptionState": { "enum": ["not_required", "pending", "acknowledged", "rejected"] },
+    "adoptionEvidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+    "settlementState": { "enum": ["not_observed", "pending", "settled"] },
+    "settlementEvidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+    "deadlineState": { "enum": ["within_budget", "exhausted"] },
+    "failureClass": {
+      "enum": [
+        null,
+        "provider_capability_missing",
+        "launch_transport_failed",
+        "execution_timeout",
+        "execution_failed",
+        "result_invalid"
+      ]
+    },
+    "authorityEffect": { "const": "none" }
   }
 }

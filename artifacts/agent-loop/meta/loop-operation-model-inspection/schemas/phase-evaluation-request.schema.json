@@ -32,7 +32,10 @@
   },
   "$defs": {
     "ref": { "type": "string", "minLength": 1, "maxLength": 512 },
-    "targetRevisionRef": { "type": "string", "pattern": "^git-object:[0-9a-f]{40}([0-9a-f]{24})?$" },
+    "targetRevisionRef": {
+      "type": "string",
+      "pattern": "^git-object:[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "state": {
       "enum": [

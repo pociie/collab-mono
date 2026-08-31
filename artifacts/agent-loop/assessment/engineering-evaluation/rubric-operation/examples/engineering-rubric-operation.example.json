@@ -39,9 +39,7 @@
     ],
     "controlMechanism": "deterministic_state_machine",
     "selectionMechanism": "rubric_with_robust_preference",
-    "reasonCodes": [
-      "reason:semantic-multidimensional-preference"
-    ]
+    "reasonCodes": ["reason:semantic-multidimensional-preference"]
   },
   "rubricBindings": {
     "policyRef": "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/vocabularies/engineering-rubric-operating-policy.json",
@@ -246,9 +244,7 @@
         "sourceRef": "evidence:bounded-preference-statement",
         "sourceDigest": "sha256:5656565656565656565656565656565656565656565656565656565656565656",
         "scopeRef": "scope:loop-follow-up-example",
-        "targetCriterionIds": [
-          "user.workflow_legibility_preference"
-        ],
+        "targetCriterionIds": ["user.workflow_legibility_preference"],
         "purposeBound": true,
         "correctable": true,
         "withdrawable": true,
@@ -268,74 +264,56 @@
         "criterionId": "follow_up.authority_privacy_semantics",
         "kind": "mandatory",
         "anchor": "independently_verified",
-        "evidenceRefs": [
-          "evidence:authority-privacy-review"
-        ],
+        "evidenceRefs": ["evidence:authority-privacy-review"],
         "limitationRefs": []
       },
       {
         "criterionId": "follow_up.changed_owned_gap",
         "kind": "qualifying",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:owned-gap"
-        ],
+        "evidenceRefs": ["evidence:owned-gap"],
         "limitationRefs": []
       },
       {
         "criterionId": "selection.coordination_cost",
         "kind": "comparative",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:coordination-comparison"
-        ],
+        "evidenceRefs": ["evidence:coordination-comparison"],
         "limitationRefs": []
       },
       {
         "criterionId": "follow_up.flow_observation",
         "kind": "observational",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "evidence:flow-observation"
-        ],
-        "limitationRefs": [
-          "limitation:synthetic-population"
-        ]
+        "evidenceRefs": ["evidence:flow-observation"],
+        "limitationRefs": ["limitation:synthetic-population"]
       },
       {
         "criterionId": "project.maintenance_burden",
         "kind": "comparative",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:maintenance-comparison"
-        ],
+        "evidenceRefs": ["evidence:maintenance-comparison"],
         "limitationRefs": []
       },
       {
         "criterionId": "domain.independent_validation_floor",
         "kind": "qualifying",
         "anchor": "independently_verified",
-        "evidenceRefs": [
-          "evidence:independent-validation"
-        ],
+        "evidenceRefs": ["evidence:independent-validation"],
         "limitationRefs": []
       },
       {
         "criterionId": "user.workflow_legibility_preference",
         "kind": "comparative",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:bounded-preference-statement"
-        ],
+        "evidenceRefs": ["evidence:bounded-preference-statement"],
         "limitationRefs": []
       },
       {
         "criterionId": "task.recovery_evidence_floor",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:recovery-route"
-        ],
+        "evidenceRefs": ["evidence:recovery-route"],
         "limitationRefs": []
       }
     ],
@@ -356,9 +334,7 @@
         "unit": "ratio",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:applicability-check"
-        ]
+        "evidenceRefs": ["evidence:applicability-check"]
       },
       {
         "metricId": "rubric.criteria.evidence_coverage",
@@ -367,9 +343,7 @@
         "unit": "ratio",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:criterion-coverage"
-        ]
+        "evidenceRefs": ["evidence:criterion-coverage"]
       },
       {
         "metricId": "rubric.decision.abstention",
@@ -378,9 +352,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:disposition-ledger"
-        ]
+        "evidenceRefs": ["evidence:disposition-ledger"]
       },
       {
         "metricId": "rubric.outcome.join_coverage",
@@ -389,9 +361,7 @@
         "unit": "ratio",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:outcome-join"
-        ]
+        "evidenceRefs": ["evidence:outcome-join"]
       },
       {
         "metricId": "rubric.outcome.false_allow",
@@ -400,9 +370,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:independent-labels"
-        ]
+        "evidenceRefs": ["evidence:independent-labels"]
       },
       {
         "metricId": "rubric.outcome.false_block",
@@ -411,9 +379,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:independent-labels"
-        ]
+        "evidenceRefs": ["evidence:independent-labels"]
       },
       {
         "metricId": "rubric.user.correction",
@@ -422,9 +388,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:correction-ledger"
-        ]
+        "evidenceRefs": ["evidence:correction-ledger"]
       },
       {
         "metricId": "rubric.profile.drift",
@@ -433,9 +397,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:profile-review"
-        ]
+        "evidenceRefs": ["evidence:profile-review"]
       },
       {
         "metricId": "rubric.operation.duration_ms",
@@ -444,9 +406,7 @@
         "unit": "ms",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:timing"
-        ]
+        "evidenceRefs": ["evidence:timing"]
       },
       {
         "metricId": "rubric.assessor.disagreement",
@@ -455,9 +415,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:independent-review"
-        ]
+        "evidenceRefs": ["evidence:independent-review"]
       },
       {
         "metricId": "rubric.maintenance.stale_profiles",
@@ -466,9 +424,7 @@
         "unit": "count",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:profile-review"
-        ]
+        "evidenceRefs": ["evidence:profile-review"]
       },
       {
         "metricId": "rubric.cost.evaluation_units",
@@ -477,15 +433,11 @@
         "unit": "criterion_evaluations",
         "populationRef": "population:synthetic-holdout",
         "windowRef": "window:bounded-example",
-        "evidenceRefs": [
-          "evidence:assessment"
-        ]
+        "evidenceRefs": ["evidence:assessment"]
       }
     ],
     "driftState": "none",
-    "invalidationRefs": [
-      "invalidation:objective-or-profile-change"
-    ]
+    "invalidationRefs": ["invalidation:objective-or-profile-change"]
   },
   "metaRubric": {
     "reviewRef": "review:synthetic-meta-rubric",
@@ -495,103 +447,73 @@
       {
         "criterionId": "purpose_fit",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:purpose-boundary"
-        ],
+        "evidenceRefs": ["evidence:purpose-boundary"],
         "limitationRefs": []
       },
       {
         "criterionId": "construct_coverage",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:quality-scenarios"
-        ],
+        "evidenceRefs": ["evidence:quality-scenarios"],
         "limitationRefs": []
       },
       {
         "criterionId": "noncompensatory_integrity",
         "anchor": "independently_verified",
-        "evidenceRefs": [
-          "evidence:negative-gates"
-        ],
+        "evidenceRefs": ["evidence:negative-gates"],
         "limitationRefs": []
       },
       {
         "criterionId": "evidence_traceability",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:source-bindings"
-        ],
+        "evidenceRefs": ["evidence:source-bindings"],
         "limitationRefs": []
       },
       {
         "criterionId": "anchor_clarity",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:anchor-cases"
-        ],
+        "evidenceRefs": ["evidence:anchor-cases"],
         "limitationRefs": []
       },
       {
         "criterionId": "decision_actionability",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:typed-dispositions"
-        ],
+        "evidenceRefs": ["evidence:typed-dispositions"],
         "limitationRefs": []
       },
       {
         "criterionId": "personalization_safety",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:personalization-checks"
-        ],
+        "evidenceRefs": ["evidence:personalization-checks"],
         "limitationRefs": []
       },
       {
         "criterionId": "fairness_accessibility_privacy",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "evidence:privacy-boundary"
-        ],
-        "limitationRefs": [
-          "limitation:representative-accessibility-pending"
-        ]
+        "evidenceRefs": ["evidence:privacy-boundary"],
+        "limitationRefs": ["limitation:representative-accessibility-pending"]
       },
       {
         "criterionId": "reliability_disagreement",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "evidence:deterministic-replay"
-        ],
-        "limitationRefs": [
-          "limitation:live-assessor-population-pending"
-        ]
+        "evidenceRefs": ["evidence:deterministic-replay"],
+        "limitationRefs": ["limitation:live-assessor-population-pending"]
       },
       {
         "criterionId": "outcome_validity",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "evidence:synthetic-outcome-join"
-        ],
-        "limitationRefs": [
-          "limitation:representative-outcome-pending"
-        ]
+        "evidenceRefs": ["evidence:synthetic-outcome-join"],
+        "limitationRefs": ["limitation:representative-outcome-pending"]
       },
       {
         "criterionId": "operational_efficiency",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:bounded-cost"
-        ],
+        "evidenceRefs": ["evidence:bounded-cost"],
         "limitationRefs": []
       },
       {
         "criterionId": "maintainability_drift",
         "anchor": "supported",
-        "evidenceRefs": [
-          "evidence:lifecycle-policy"
-        ],
+        "evidenceRefs": ["evidence:lifecycle-policy"],
         "limitationRefs": []
       }
     ],

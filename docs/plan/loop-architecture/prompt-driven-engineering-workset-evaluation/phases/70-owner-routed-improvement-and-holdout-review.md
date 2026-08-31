@@ -18,18 +18,18 @@ allowing the evaluation program to activate them.
 
 ## Owner Routing
 
-| Gap                                                               | Route                                                      |
-| ----------------------------------------------------------------- | ---------------------------------------------------------- |
-| route facts, eligibility or transition                            | Execution Routing or Adaptive Execution Control Component  |
-| Workflow order, join or convergence                               | owning reusable Workflow                                   |
-| deterministic Workflow frontier/recovery decision                 | owning Loop Architecture Component algorithm               |
-| static role, ownership, independence or handoff                   | `artifacts/agents/**`                                      |
-| reusable bounded membership, dispatch, aggregation, stop, settlement, or pattern-local agreement input | `artifacts/agent-swarms/**` |
-| provider-neutral communication planning, agreement resolution, closure, topology transition, or reallocation decision | owning Loop Architecture Component algorithm |
-| Artifact discovery/composition event semantic loss                | evaluation-harness adapter                                 |
-| oracle, rubric or scorer error                                    | Engineering Evaluation owner                               |
-| tool, sandbox, provider or dataset problem                        | qualified external evaluation owner                        |
-| Luna capability failure with valid architecture                   | model/workset applicability record, not Artifact expansion |
+| Gap                                                                                                                   | Route                                                      |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| route facts, eligibility or transition                                                                                | Execution Routing or Adaptive Execution Control Component  |
+| Workflow order, join or convergence                                                                                   | owning reusable Workflow                                   |
+| deterministic Workflow frontier/recovery decision                                                                     | owning Loop Architecture Component algorithm               |
+| static role, ownership, independence or handoff                                                                       | `artifacts/agents/**`                                      |
+| reusable bounded membership, dispatch, aggregation, stop, settlement, or pattern-local agreement input                | `artifacts/agent-swarms/**`                                |
+| provider-neutral communication planning, agreement resolution, closure, topology transition, or reallocation decision | owning Loop Architecture Component algorithm               |
+| Artifact discovery/composition event semantic loss                                                                    | evaluation-harness adapter                                 |
+| oracle, rubric or scorer error                                                                                        | Engineering Evaluation owner                               |
+| tool, sandbox, provider or dataset problem                                                                            | qualified external evaluation owner                        |
+| Luna capability failure with valid architecture                                                                       | model/workset applicability record, not Artifact expansion |
 
 ## Allowed Change
 

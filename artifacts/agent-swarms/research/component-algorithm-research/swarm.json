@@ -74,7 +74,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "not_required",
-          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "participantRoleIds": [
+            "coordinator",
+            "demand-planner",
+            "context-curator",
+            "external-scout",
+            "synthesizer",
+            "validator"
+          ],
           "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
           "decisionOwnerRoleId": "coordinator",
           "minimumApprovals": 0,
@@ -91,7 +98,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/capability-route-selection/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "owner_decides_after_advice",
-          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "participantRoleIds": [
+            "coordinator",
+            "demand-planner",
+            "context-curator",
+            "external-scout",
+            "synthesizer",
+            "validator"
+          ],
           "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
           "decisionOwnerRoleId": "coordinator",
           "minimumApprovals": 0,
@@ -108,7 +122,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "evidence_adjudication",
-          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "participantRoleIds": [
+            "coordinator",
+            "demand-planner",
+            "context-curator",
+            "external-scout",
+            "synthesizer",
+            "validator"
+          ],
           "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
           "decisionOwnerRoleId": "coordinator",
           "minimumApprovals": 0,
@@ -125,7 +146,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "negotiated_revision",
-          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "participantRoleIds": [
+            "coordinator",
+            "demand-planner",
+            "context-curator",
+            "external-scout",
+            "synthesizer",
+            "validator"
+          ],
           "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
           "decisionOwnerRoleId": "coordinator",
           "minimumApprovals": 0,

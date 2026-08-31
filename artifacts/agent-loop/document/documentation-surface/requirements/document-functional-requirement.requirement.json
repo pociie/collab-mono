@@ -6,13 +6,22 @@
   "authorityEffect": "none",
   "ownerLoopRef": "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml",
   "statement": "Project the realized requirement, evidence boundaries, settlement, and improvement disposition into a durable documentation handoff.",
-  "inputPortRefs": ["artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:improvement-disposition"],
-  "outputPortRefs": ["artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff"],
+  "inputPortRefs": [
+    "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:improvement-disposition"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff"
+  ],
   "acceptanceCriteria": [
     "the exact subject identity revision and digest are preserved",
     "the output contains evidence references and explicit unresolved facts",
     "the result grants no runtime acceptance integration or effect authority"
   ],
   "failureDispositions": ["hold", "emit_report_only_gap", "route_to_named_owner"],
-  "invalidationTriggers": ["subject_revision_change", "evidence_change", "owner_change", "policy_change"]
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "evidence_change",
+    "owner_change",
+    "policy_change"
+  ]
 }

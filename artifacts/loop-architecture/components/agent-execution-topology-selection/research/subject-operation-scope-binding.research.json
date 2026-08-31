@@ -15,9 +15,7 @@
         "an active outer mode may contain a lower-mode segment",
         "topology selection remains downstream from six-mode routing"
       ],
-      "limitations": [
-        "routing does not prove that a selected topology operated"
-      ]
+      "limitations": ["routing does not prove that a selected topology operated"]
     },
     {
       "id": "source:subject-scope:topology-requirement",
@@ -39,9 +37,7 @@
         "complete combination review is pre-token coverage evidence",
         "Controller topology remains outside the Subject population"
       ],
-      "limitations": [
-        "an eligible coverage arm is not a selected or operated topology"
-      ]
+      "limitations": ["an eligible coverage arm is not a selected or operated topology"]
     },
     {
       "id": "source:subject-scope:operation",
@@ -63,9 +59,7 @@
         "complete combination review remains distinct from selection and operation",
         "repeated independently keyed observations may open one smallest-owner improvement"
       ],
-      "limitations": [
-        "the evaluation plan grants no runtime or source authority"
-      ]
+      "limitations": ["the evaluation plan grants no runtime or source authority"]
     }
   ],
   "requirements": [
@@ -73,36 +67,68 @@
       "id": "subject-scope:exact-routed-scope",
       "statement": "Bind topology operation to the exact effective-primary or segment mode selected by the route and topology-requirement decisions.",
       "sourceIds": ["source:subject-scope:routing", "source:subject-scope:topology-requirement"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"],
-      "evaluationCaseIds": ["architecture-only-primary", "segment-single-task", "route-scope-mismatch-rejected"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-only-primary",
+        "segment-single-task",
+        "route-scope-mismatch-rejected"
+      ]
     },
     {
       "id": "subject-scope:non-subject-exclusion",
       "statement": "Give coverage ambient and Controller scopes explicit non-Subject dispositions and prevent identity collapse with the Subject scope.",
       "sourceIds": ["source:subject-scope:combination-space", "source:subject-scope:operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"],
-      "evaluationCaseIds": ["architecture-only-primary", "non-subject-order-a", "non-subject-order-b", "subject-controller-collision-rejected"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-only-primary",
+        "non-subject-order-a",
+        "non-subject-order-b",
+        "subject-controller-collision-rejected"
+      ]
     },
     {
       "id": "subject-scope:content-bound-selection",
       "statement": "Require exact Pattern Architecture optional Swarm and coordination-policy content before admitting a Subject operation candidate.",
       "sourceIds": ["source:subject-scope:topology-requirement", "source:subject-scope:operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-primary", "architecture-and-swarm", "selection-held"]
     },
     {
       "id": "subject-scope:fail-closed-context",
       "statement": "Return require-context for missing required coverage ambient or Controller identity and preserve an upstream hold without compensating evidence, including a held no-topology requirement.",
       "sourceIds": ["source:subject-scope:routing", "source:subject-scope:workset-evidence"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"],
-      "evaluationCaseIds": ["coverage-required-missing", "ambient-unknown", "controller-missing", "selection-held", "held-no-topology-requirement"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "coverage-required-missing",
+        "ambient-unknown",
+        "controller-missing",
+        "selection-held",
+        "held-no-topology-requirement"
+      ]
     },
     {
       "id": "subject-scope:separate-coverage-operation",
       "statement": "Permit complete coverage evidence to inform selection while ensuring it never becomes Subject operation evidence.",
-      "sourceIds": ["source:subject-scope:combination-space", "source:subject-scope:workset-evidence"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"],
-      "evaluationCaseIds": ["architecture-and-swarm", "no-topology-communication", "coverage-required-missing"]
+      "sourceIds": [
+        "source:subject-scope:combination-space",
+        "source:subject-scope:workset-evidence"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-and-swarm",
+        "no-topology-communication",
+        "coverage-required-missing"
+      ]
     }
   ],
   "unresolvedQuestions": [

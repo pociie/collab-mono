@@ -10,9 +10,7 @@ const {
   PROFILE_IDS,
 } = require('../../knowledge-context/scripts/knowledge_context_adoption_model.cjs');
 const { buildAssessment } = require('./knowledge_context_adoption_assessment_model.cjs');
-const {
-  validateJsonSchema,
-} = require('../../knowledge-context/scripts/schema_validate.cjs');
+const { validateJsonSchema } = require('../../knowledge-context/scripts/schema_validate.cjs');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PATH = path.join(

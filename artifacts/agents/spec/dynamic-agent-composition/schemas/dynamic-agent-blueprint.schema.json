@@ -412,12 +412,7 @@
             "kind": { "const": "dynamic-agent-blueprint/v3" },
             "schemaVersion": { "const": 3 },
             "persona": {
-              "required": [
-                "contractRef",
-                "sourcePersonaId",
-                "goalAlignment",
-                "taskNarrowing"
-              ]
+              "required": ["contractRef", "sourcePersonaId", "goalAlignment", "taskNarrowing"]
             }
           },
           "not": { "required": ["agency"] }

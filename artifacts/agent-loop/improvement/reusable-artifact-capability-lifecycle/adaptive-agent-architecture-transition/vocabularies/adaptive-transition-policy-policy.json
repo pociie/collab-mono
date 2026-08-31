@@ -40,5 +40,10 @@
     "expired"
   ],
   "runtimeSupportStates": ["unsupported", "report_only_candidate", "qualified"],
-  "safePointPolicies": ["before_activation_only", "drain_affected_closure", "checkpoint_and_fence", "provider_atomic_snapshot"]
+  "safePointPolicies": [
+    "before_activation_only",
+    "drain_affected_closure",
+    "checkpoint_and_fence",
+    "provider_atomic_snapshot"
+  ]
 }

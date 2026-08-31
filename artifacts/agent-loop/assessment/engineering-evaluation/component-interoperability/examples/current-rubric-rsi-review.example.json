@@ -90,57 +90,43 @@
     {
       "criterionId": "purpose_fit",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:purpose_fit"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:purpose_fit"],
       "limitations": []
     },
     {
       "criterionId": "responsibility_boundary",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:responsibility_boundary"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:responsibility_boundary"],
       "limitations": []
     },
     {
       "criterionId": "construct_coverage",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:construct_coverage"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:construct_coverage"],
       "limitations": []
     },
     {
       "criterionId": "interoperability_coverage",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:interoperability_coverage"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:interoperability_coverage"],
       "limitations": []
     },
     {
       "criterionId": "noncompensatory_integrity",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:noncompensatory_integrity"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:noncompensatory_integrity"],
       "limitations": []
     },
     {
       "criterionId": "evidence_traceability",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:evidence_traceability"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:evidence_traceability"],
       "limitations": []
     },
     {
       "criterionId": "anchor_clarity",
       "anchor": "supported",
-      "evidenceRefs": [
-        "evidence:rubric-meta:anchor_clarity"
-      ],
+      "evidenceRefs": ["evidence:rubric-meta:anchor_clarity"],
       "limitations": []
     },
     {
@@ -155,25 +141,19 @@
       "criterionId": "outcome_validity",
       "anchor": "partially_supported",
       "evidenceRefs": [],
-      "limitations": [
-        "limitation:rubric-meta:outcome_validity:holdout-or-outcome-unavailable"
-      ]
+      "limitations": ["limitation:rubric-meta:outcome_validity:holdout-or-outcome-unavailable"]
     },
     {
       "criterionId": "drift_sensitivity",
       "anchor": "partially_supported",
       "evidenceRefs": [],
-      "limitations": [
-        "limitation:rubric-meta:drift_sensitivity:holdout-or-outcome-unavailable"
-      ]
+      "limitations": ["limitation:rubric-meta:drift_sensitivity:holdout-or-outcome-unavailable"]
     },
     {
       "criterionId": "operational_value",
       "anchor": "partially_supported",
       "evidenceRefs": [],
-      "limitations": [
-        "limitation:rubric-meta:operational_value:holdout-or-outcome-unavailable"
-      ]
+      "limitations": ["limitation:rubric-meta:operational_value:holdout-or-outcome-unavailable"]
     },
     {
       "criterionId": "privacy_accessibility_fairness",
@@ -197,9 +177,7 @@
     "targetRefs": [
       "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/vocabularies/component-interoperability-rubric-policy.json"
     ],
-    "proposedRefs": [
-      "candidate:component-interoperability-rubric-runtime-calibration"
-    ],
+    "proposedRefs": ["candidate:component-interoperability-rubric-runtime-calibration"],
     "evidenceRefs": [
       "evidence:static-contract-coverage",
       "evidence:missing-runtime-outcome-baseline"

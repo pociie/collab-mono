@@ -84,13 +84,13 @@
     "input": {
       "previousRevision": "communication-v1",
       "currentRevision": "investigation-v1",
-      "previousFacts": {"routing": {"mode": "communication"}},
-      "currentFacts": {"routing": {"mode": "investigation"}},
-      "materialPathOwners": [{"path": "routing.mode", "componentId": "execution-routing"}],
+      "previousFacts": { "routing": { "mode": "communication" } },
+      "currentFacts": { "routing": { "mode": "investigation" } },
+      "materialPathOwners": [{ "path": "routing.mode", "componentId": "execution-routing" }],
       "previousBlockerFingerprint": null,
       "currentBlockerFingerprint": null
     },
-    "expected": {"status": "reassess", "resumeComponentId": "execution-routing"}
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
   },
   "shapeTransitionCase": {
     "input": {
@@ -99,13 +99,48 @@
       "priorTriggerFingerprint": "direct-response",
       "materialChanges": ["current_state_evidence_required"],
       "allowedModeTransitionTargets": ["communication", "investigation", "single_task"],
-      "currentShape": {"selectedMode": "communication", "topologyRequirement": "none", "workflowPatternRef": null, "agentArchitectureRef": null, "agentSwarmRef": null, "coordinationPolicyRef": null},
-      "proposedShape": {"selectedMode": "investigation", "topologyRequirement": "none", "workflowPatternRef": null, "agentArchitectureRef": null, "agentSwarmRef": null, "coordinationPolicyRef": null},
-      "qualificationEvidence": {"qualificationRevision": "communication-to-investigation-shape-v1", "architectureDescriptorDigest": null, "architectureQualificationReceiptDigest": null, "swarmDescriptorDigest": null, "swarmQualificationReceiptDigest": null, "operationCapabilityEvidenceDigests": []},
-      "transitionPreconditions": {"priorShapeDisposition": "settled", "effectOwnerKnown": true, "workflowRevisionStable": true, "architectureCandidateQualified": false, "swarmCandidateQualified": false, "allResourcesClassified": true}
+      "currentShape": {
+        "selectedMode": "communication",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "proposedShape": {
+        "selectedMode": "investigation",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "communication-to-investigation-shape-v1",
+        "architectureDescriptorDigest": null,
+        "architectureQualificationReceiptDigest": null,
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": []
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "settled",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": false,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
     },
-    "expected": {"status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false}
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
   },
-  "rewardCriterionIds": ["requirement_understanding", "routing", "reasoning_control", "evidence_quality", "transition_quality", "outcome"],
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "reasoning_control",
+    "evidence_quality",
+    "transition_quality",
+    "outcome"
+  ],
   "scenarioDigest": "sha256:8988560acbb726974602f4b574920c3e7c5f9c721e4feb11115efcbae8b7652f"
 }

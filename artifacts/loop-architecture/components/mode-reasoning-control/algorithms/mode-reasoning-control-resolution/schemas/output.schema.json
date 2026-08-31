@@ -27,31 +27,60 @@
     "authorityEffect"
   ],
   "properties": {
-    "kind": {"const": "mode-reasoning-control-decision/v1"},
-    "requestRevision": {"type": "string", "minLength": 1},
-    "routeDecisionSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "status": {"enum": ["eligible_report_only", "require_context", "incompatible", "no_envelope"]},
+    "kind": { "const": "mode-reasoning-control-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "routeDecisionSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": {
+      "enum": ["eligible_report_only", "require_context", "incompatible", "no_envelope"]
+    },
     "selectedMode": {
       "type": ["string", "null"],
-      "enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control", null]
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control",
+        null
+      ]
     },
-    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "targetScope": { "enum": ["effective_primary", "segment"] },
     "boundary": {
-      "enum": ["route_resolution", "pre_execution", "material_change", "topology_transition", "recovery", "pre_aggregation", "post_execution"]
+      "enum": [
+        "route_resolution",
+        "pre_execution",
+        "material_change",
+        "topology_transition",
+        "recovery",
+        "pre_aggregation",
+        "post_execution"
+      ]
     },
-    "action": {"enum": ["create_envelope", "use_envelope", "supersede_envelope", "observe_envelope_outcome", "hold", "none"]},
-    "invokeMetaLoop": {"type": "boolean"},
-    "envelopeDisposition": {"enum": ["absent", "current", "supersede", "observe", "blocked", "not_applicable"]},
-    "metaLoopRef": {"type": "string", "minLength": 1},
-    "profilePolicyRef": {"type": "string", "minLength": 1},
-    "envelopeContractRef": {"type": "string", "minLength": 1},
-    "reasoningRubricRef": {"type": "string", "minLength": 1},
-    "consumerRef": {"type": "string", "minLength": 1},
-    "runtimeSelectionOwnerRef": {"type": "string", "minLength": 1},
-    "advisoryBudgetOnly": {"const": true},
-    "privateReasoningRequired": {"const": false},
-    "reasonCodes": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "blockers": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "authorityEffect": {"const": "none"}
+    "action": {
+      "enum": [
+        "create_envelope",
+        "use_envelope",
+        "supersede_envelope",
+        "observe_envelope_outcome",
+        "hold",
+        "none"
+      ]
+    },
+    "invokeMetaLoop": { "type": "boolean" },
+    "envelopeDisposition": {
+      "enum": ["absent", "current", "supersede", "observe", "blocked", "not_applicable"]
+    },
+    "metaLoopRef": { "type": "string", "minLength": 1 },
+    "profilePolicyRef": { "type": "string", "minLength": 1 },
+    "envelopeContractRef": { "type": "string", "minLength": 1 },
+    "reasoningRubricRef": { "type": "string", "minLength": 1 },
+    "consumerRef": { "type": "string", "minLength": 1 },
+    "runtimeSelectionOwnerRef": { "type": "string", "minLength": 1 },
+    "advisoryBudgetOnly": { "const": true },
+    "privateReasoningRequired": { "const": false },
+    "reasonCodes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "blockers": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "authorityEffect": { "const": "none" }
   }
 }

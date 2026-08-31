@@ -180,10 +180,7 @@
   "$defs": {
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "nullableDigest": {
-      "anyOf": [
-        { "$ref": "#/$defs/digest" },
-        { "type": "null" }
-      ]
+      "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
     },
     "ref": {
       "type": "string",
@@ -192,10 +189,7 @@
       "pattern": "^(?!.*(^|/)\\.\\.(/|$)).+$"
     },
     "nullableRef": {
-      "anyOf": [
-        { "$ref": "#/$defs/ref" },
-        { "type": "null" }
-      ]
+      "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
     },
     "refs": {
       "type": "array",

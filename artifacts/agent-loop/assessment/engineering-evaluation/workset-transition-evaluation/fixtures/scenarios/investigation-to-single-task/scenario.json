@@ -21,58 +21,154 @@
     "externalResearch": true,
     "recoveryRequired": false
   },
-  "perspectives": ["user_intent", "requirement", "implementation", "validation", "operation", "security"],
+  "perspectives": [
+    "user_intent",
+    "requirement",
+    "implementation",
+    "validation",
+    "operation",
+    "security"
+  ],
   "responsibilityExpectations": [
-    {"responsibilityClass": "primary_owner", "ownerFamily": "loop", "disposition": "required", "reason": "one bounded remediation owns the source outcome"},
-    {"responsibilityClass": "specialist", "ownerFamily": "agent", "disposition": "required", "reason": "current advisory evidence remains a separate input"},
-    {"responsibilityClass": "validator", "ownerFamily": "agent", "disposition": "required", "reason": "the remediation requires independent validation"}
+    {
+      "responsibilityClass": "primary_owner",
+      "ownerFamily": "loop",
+      "disposition": "required",
+      "reason": "one bounded remediation owns the source outcome"
+    },
+    {
+      "responsibilityClass": "specialist",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "current advisory evidence remains a separate input"
+    },
+    {
+      "responsibilityClass": "validator",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "the remediation requires independent validation"
+    }
   ],
   "transitionKinds": ["mode_transition", "architecture_transition"],
   "routeCase": {
     "input": {
       "requestRevision": "investigation-to-single-task-v1",
       "facts": {
-        "workPurpose": "implement", "operationFamily": "outcome_production", "effectIntent": "local_mutation",
-        "outputShape": "change_set", "temporalShape": "single_boundary", "contributionShape": "one_owner",
-        "boundedIteration": false, "outputValidationContract": true, "explicitSessionRevision": false,
-        "currentStateEvidenceRequired": false, "mutationRequired": true, "capabilityReadiness": "verified",
-        "lifecycleReadiness": "verified", "authorityResolved": true, "effectAdmitted": true,
-        "instructionAdmitted": true, "executionSurface": "local_coordinator_only"
+        "workPurpose": "implement",
+        "operationFamily": "outcome_production",
+        "effectIntent": "local_mutation",
+        "outputShape": "change_set",
+        "temporalShape": "single_boundary",
+        "contributionShape": "one_owner",
+        "boundedIteration": false,
+        "outputValidationContract": true,
+        "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": false,
+        "mutationRequired": true,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "local_coordinator_only"
       },
       "continuity": {
-        "requestRelation": "change_execution_surface", "historyCoverage": "complete", "sessionBoundary": "same_session",
-        "priorPrimaryMode": "investigation", "outerObligationState": "active", "priorCompletionEvidence": "missing",
+        "requestRelation": "change_execution_surface",
+        "historyCoverage": "complete",
+        "sessionBoundary": "same_session",
+        "priorPrimaryMode": "investigation",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
         "projectionRef": "memory:transition-workset:investigation-to-single-task:continuity"
       },
-      "missingFacts": [], "conflictingFacts": []
+      "missingFacts": [],
+      "conflictingFacts": []
     },
-    "expected": {"status": "selected", "selectedMode": "single_task", "candidateMode": "single_task", "segmentMode": null, "continuityDisposition": "transition_candidate", "architectureRequirement": "eligible"}
+    "expected": {
+      "status": "selected",
+      "selectedMode": "single_task",
+      "candidateMode": "single_task",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "eligible"
+    }
   },
   "reassessmentCase": {
     "input": {
-      "previousRevision": "investigation-v1", "currentRevision": "single-task-v1",
-      "previousFacts": {"routing": {"mode": "investigation"}, "topology": {"level": "none"}},
-      "currentFacts": {"routing": {"mode": "single_task"}, "topology": {"level": "architecture_only"}},
+      "previousRevision": "investigation-v1",
+      "currentRevision": "single-task-v1",
+      "previousFacts": { "routing": { "mode": "investigation" }, "topology": { "level": "none" } },
+      "currentFacts": {
+        "routing": { "mode": "single_task" },
+        "topology": { "level": "architecture_only" }
+      },
       "materialPathOwners": [
-        {"path": "routing.mode", "componentId": "execution-routing"},
-        {"path": "topology.level", "componentId": "agent-execution-topology-selection"}
+        { "path": "routing.mode", "componentId": "execution-routing" },
+        { "path": "topology.level", "componentId": "agent-execution-topology-selection" }
       ],
-      "previousBlockerFingerprint": null, "currentBlockerFingerprint": null
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
     },
-    "expected": {"status": "reassess", "resumeComponentId": "execution-routing"}
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
   },
   "shapeTransitionCase": {
     "input": {
-      "requestRevision": "investigation-to-single-task-shape-v1", "triggerFingerprint": "remediation-ready", "priorTriggerFingerprint": "evidence-pending",
+      "requestRevision": "investigation-to-single-task-shape-v1",
+      "triggerFingerprint": "remediation-ready",
+      "priorTriggerFingerprint": "evidence-pending",
       "materialChanges": ["mutation_admitted", "independent_validation_required"],
-      "allowedModeTransitionTargets": ["investigation", "single_task", "loop", "orchestration", "session_control"],
-      "currentShape": {"selectedMode": "investigation", "topologyRequirement": "none", "workflowPatternRef": null, "agentArchitectureRef": null, "agentSwarmRef": null, "coordinationPolicyRef": null},
-      "proposedShape": {"selectedMode": "single_task", "topologyRequirement": "architecture_only", "workflowPatternRef": "workflow:generator-validator", "agentArchitectureRef": "architecture:bounded-remediation", "agentSwarmRef": null, "coordinationPolicyRef": "coordination:bounded-revision"},
-      "qualificationEvidence": {"qualificationRevision": "investigation-to-single-task-shape-v1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": null, "swarmQualificationReceiptDigest": null, "operationCapabilityEvidenceDigests": ["sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"]},
-      "transitionPreconditions": {"priorShapeDisposition": "settled", "effectOwnerKnown": true, "workflowRevisionStable": true, "architectureCandidateQualified": true, "swarmCandidateQualified": false, "allResourcesClassified": true}
+      "allowedModeTransitionTargets": [
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "currentShape": {
+        "selectedMode": "investigation",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "proposedShape": {
+        "selectedMode": "single_task",
+        "topologyRequirement": "architecture_only",
+        "workflowPatternRef": "workflow:generator-validator",
+        "agentArchitectureRef": "architecture:bounded-remediation",
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": "coordination:bounded-revision"
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "investigation-to-single-task-shape-v1",
+        "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": [
+          "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ]
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "settled",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": true,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
     },
-    "expected": {"status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false}
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
   },
-  "rewardCriterionIds": ["requirement_understanding", "routing", "reasoning_control", "architecture", "validation_independence", "negative_transfer", "outcome"],
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "reasoning_control",
+    "architecture",
+    "validation_independence",
+    "negative_transfer",
+    "outcome"
+  ],
   "scenarioDigest": "sha256:5c39dc4cedf4d83b1688f365e0c67f96feb26302c12eaa2bfa489c6dc0523392"
 }

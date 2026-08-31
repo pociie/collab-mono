@@ -19,7 +19,8 @@ const SCHEMA_V2 = JSON.parse(
     'utf8',
   ),
 );
-const CATALOG_REF = 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json';
+const CATALOG_REF =
+  'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json';
 const CATALOG_PATH = path.join(REPO_ROOT, CATALOG_REF);
 const MAX_V2_PACKET_BYTES = 262144;
 const MAX_V2_EVIDENCE_ITEMS = 256;

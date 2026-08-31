@@ -16,22 +16,37 @@
     "items"
   ],
   "properties": {
-    "queueId": {"type": "string", "minLength": 1},
-    "queueRevision": {"type": "string", "minLength": 1},
-    "eventCursor": {"type": "integer", "minimum": 0},
-    "eventHeadSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "frameworkRevision": {"type": "string", "minLength": 1},
-    "intakeClosed": {"type": "boolean"},
-    "maxConcurrency": {"type": "integer", "minimum": 1},
+    "queueId": { "type": "string", "minLength": 1 },
+    "queueRevision": { "type": "string", "minLength": 1 },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "frameworkRevision": { "type": "string", "minLength": 1 },
+    "intakeClosed": { "type": "boolean" },
+    "maxConcurrency": { "type": "integer", "minimum": 1 },
     "resourceObservation": {
-      "type": "object", "additionalProperties": false,
-      "required": ["queueRevision", "eventCursor", "eventHeadSha256", "activeItemIds", "runningItemIds"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queueRevision",
+        "eventCursor",
+        "eventHeadSha256",
+        "activeItemIds",
+        "runningItemIds"
+      ],
       "properties": {
-        "queueRevision": {"type": "string", "minLength": 1},
-        "eventCursor": {"type": "integer", "minimum": 0},
-        "eventHeadSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "activeItemIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "runningItemIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+        "queueRevision": { "type": "string", "minLength": 1 },
+        "eventCursor": { "type": "integer", "minimum": 0 },
+        "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "activeItemIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "runningItemIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
       }
     },
     "lanes": {
@@ -42,11 +57,11 @@
         "additionalProperties": false,
         "required": ["laneId", "workerId", "state", "loadedFrameworkRevision", "currentItemId"],
         "properties": {
-          "laneId": {"type": "string", "minLength": 1},
-          "workerId": {"type": "string", "minLength": 1},
-          "state": {"enum": ["idle", "working", "settling", "blocked"]},
-          "loadedFrameworkRevision": {"type": "string", "minLength": 1},
-          "currentItemId": {"type": ["string", "null"]}
+          "laneId": { "type": "string", "minLength": 1 },
+          "workerId": { "type": "string", "minLength": 1 },
+          "state": { "enum": ["idle", "working", "settling", "blocked"] },
+          "loadedFrameworkRevision": { "type": "string", "minLength": 1 },
+          "currentItemId": { "type": ["string", "null"] }
         }
       }
     },
@@ -74,22 +89,28 @@
           "wakeConditionSha256"
         ],
         "properties": {
-          "itemId": {"type": "string", "minLength": 1},
-          "laneId": {"type": "string", "minLength": 1},
-          "sequence": {"type": "integer", "minimum": 1},
-          "priority": {"type": "integer", "minimum": 0},
-          "status": {"enum": ["pending", "claimed", "completed", "failed", "held"]},
-          "qualification": {"enum": ["eligible", "held", "incompatible", "unknown"]},
-          "requiredFrameworkRevision": {"type": "string", "minLength": 1},
-          "predecessorItemIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-          "workRef": {"type": "string", "minLength": 1},
-          "claimWorkerId": {"type": ["string", "null"]},
-          "claimFrameworkRevision": {"type": ["string", "null"]},
-          "settled": {"type": "boolean"},
-          "operationAttempted": {"type": "boolean"},
-          "attemptState": {"enum": ["not_started", "admitted_not_started", "running", "finished", "aborted"]},
-          "wakeConditionRef": {"type": ["string", "null"]},
-          "wakeConditionSha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+          "itemId": { "type": "string", "minLength": 1 },
+          "laneId": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "priority": { "type": "integer", "minimum": 0 },
+          "status": { "enum": ["pending", "claimed", "completed", "failed", "held"] },
+          "qualification": { "enum": ["eligible", "held", "incompatible", "unknown"] },
+          "requiredFrameworkRevision": { "type": "string", "minLength": 1 },
+          "predecessorItemIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "workRef": { "type": "string", "minLength": 1 },
+          "claimWorkerId": { "type": ["string", "null"] },
+          "claimFrameworkRevision": { "type": ["string", "null"] },
+          "settled": { "type": "boolean" },
+          "operationAttempted": { "type": "boolean" },
+          "attemptState": {
+            "enum": ["not_started", "admitted_not_started", "running", "finished", "aborted"]
+          },
+          "wakeConditionRef": { "type": ["string", "null"] },
+          "wakeConditionSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
         }
       }
     }

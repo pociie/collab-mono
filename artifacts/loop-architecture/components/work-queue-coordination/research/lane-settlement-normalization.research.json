@@ -33,36 +33,59 @@
       "id": "settlement:exact-claim-binding",
       "statement": "Reject a return whose lane item worker or frozen revision differs from the active claim.",
       "sourceIds": ["source:settlement:queue"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["complete-receipt-a", "claim-identity-mismatch-rejected"]
     },
     {
       "id": "settlement:opaque-terminal-receipt",
       "statement": "Bind the lane-owned terminal round by portable ref and digest without copying or interpreting its internal rubric reward or provider fields.",
       "sourceIds": ["source:settlement:terminal-workflow"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
-      "evaluationCaseIds": ["complete-receipt-a", "complete-receipt-b", "invalid-terminal-digest-rejected"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "complete-receipt-a",
+        "complete-receipt-b",
+        "invalid-terminal-digest-rejected"
+      ]
     },
     {
       "id": "settlement:resource-closure",
       "statement": "Withhold successor eligibility until resource settlement evidence is present.",
       "sourceIds": ["source:settlement:terminal-workflow"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["complete-receipt-a", "resource-settlement-hold"]
     },
     {
       "id": "settlement:safe-successor",
       "statement": "Require a stale lane to refresh before a successor claim and normalize require-context as a terminal queue hold.",
       "sourceIds": ["source:settlement:queue"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
-      "evaluationCaseIds": ["stale-framework-refresh", "require-context-terminal-hold", "cancelled-terminal"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "stale-framework-refresh",
+        "require-context-terminal-hold",
+        "cancelled-terminal"
+      ]
     },
     {
       "id": "settlement:operation-attempt-boundary",
       "statement": "Keep item disposition separate from operation-attempt completion; require a finished attempt for completed work and an exact wake condition for held work that has not run.",
       "sourceIds": ["source:settlement:terminal-workflow", "source:settlement:queue"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
-      "evaluationCaseIds": ["complete-receipt-a", "require-context-terminal-hold", "held-without-attempt", "failed-without-attempt-rejected"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "complete-receipt-a",
+        "require-context-terminal-hold",
+        "held-without-attempt",
+        "failed-without-attempt-rejected"
+      ]
     }
   ],
   "unresolvedQuestions": [

@@ -190,7 +190,10 @@
       "tool-capability-resolution",
       "prompt-assistance"
     ],
-    "requiredOutputIds": ["requirement-scoped-context-adaptation-decision", "prepared-instruction-envelope"],
+    "requiredOutputIds": [
+      "requirement-scoped-context-adaptation-decision",
+      "prepared-instruction-envelope"
+    ],
     "terminalPolicy": "every_loop_output_is_present_or_terminally_classified_and_no_capability_effect_or_private_material_is_retained_by_the_workflow",
     "unresolvedPolicy": "emit_report_only_gap"
   },

@@ -62,6 +62,8 @@ test('pipeline profiles keep PR and promotion evidence requirements distinct', (
     '--woodpecker',
     '--require-live-openssf',
   ]);
+  assert.equal(taskById('coverage')?.globalImpactExecution, 'changed-packages');
+  assert.equal(taskById('test')?.globalImpactExecution, 'full');
 });
 
 test('pipeline definition rejects duplicate ids and unknown dependencies', () => {

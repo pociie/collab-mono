@@ -5,11 +5,7 @@
   "status": "active",
   "authorityEffect": "none",
   "runtimeEffect": "none",
-  "requiredInputPortIds": [
-    "route-decision",
-    "work-pattern-assessment",
-    "artifact-reuse-plan"
-  ],
+  "requiredInputPortIds": ["route-decision", "work-pattern-assessment", "artifact-reuse-plan"],
   "requiredOutputPortIds": [
     "work-pattern-context-decision",
     "in-execution-pattern-observation",

@@ -44,10 +44,12 @@ FTS는 서버 세션 저장소(per-workspace SQLite)에 있으므로, 워크스�
 ```
 
 선택 시 첨부 매핑:
+
 - `run_output` hit → `sub_agent_run` ref (durable recall hydration 활용).
 - `message` hit → `chat_message` ref (excerpt를 content로).
 
 변경 파일:
+
 - 계약: `search_session` inbound, `session_search_results` outbound, `SessionSearchHitDto`.
 - `chat-service-client.ts`: 커맨드 emit + 결과 리스닝.
 - `chat.gateway.ts`: `@SubscribeMessage('search_session')` 핸들러(서버 FTS 호출).

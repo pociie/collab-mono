@@ -12,10 +12,7 @@
       "reason": "none",
       "requestedValue": "conversation_owns_route_and_coordination_meaning",
       "resolvedValue": "conversation_owns_route_and_coordination_meaning",
-      "evidenceRefs": [
-        "module_ownership_map",
-        "conversation_coordination_evidence_projection"
-      ],
+      "evidenceRefs": ["module_ownership_map", "conversation_coordination_evidence_projection"],
       "requiredNextAction": "Keep route and coordination meaning in conversation-owned read models."
     },
     {

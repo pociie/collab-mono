@@ -8,19 +8,11 @@
       "observations": [
         {
           "category": "result_quality",
-          "signals": [
-            "runtime_preparation_review",
-            "material_presence",
-            "blocking_issue_count"
-          ]
+          "signals": ["runtime_preparation_review", "material_presence", "blocking_issue_count"]
         },
         {
           "category": "validation_outcome",
-          "signals": [
-            "readiness",
-            "clearance_result",
-            "policy_result"
-          ]
+          "signals": ["readiness", "clearance_result", "policy_result"]
         },
         {
           "category": "interruption_frequency",
@@ -32,18 +24,11 @@
         },
         {
           "category": "resume_success",
-          "signals": [
-            "resume_material_present",
-            "context_package_ref",
-            "handoff_package_ref"
-          ]
+          "signals": ["resume_material_present", "context_package_ref", "handoff_package_ref"]
         }
       ],
       "overallAssessment": "accepted_with_observations",
-      "improvementRouting": [
-        "module_projection_improvement",
-        "loop_package_improvement_phase"
-      ]
+      "improvementRouting": ["module_projection_improvement", "loop_package_improvement_phase"]
     },
     {
       "phaseId": "conversation-route-contract",
@@ -59,32 +44,19 @@
         },
         {
           "category": "communication_quality",
-          "signals": [
-            "route_mediation_report",
-            "coordination_negotiation_report",
-            "message_count"
-          ]
+          "signals": ["route_mediation_report", "coordination_negotiation_report", "message_count"]
         },
         {
           "category": "interruption_frequency",
-          "signals": [
-            "coordination_required_count",
-            "missing_evidence_count"
-          ]
+          "signals": ["coordination_required_count", "missing_evidence_count"]
         },
         {
           "category": "governance_violation",
-          "signals": [
-            "runtime_context_construction_attempt_count",
-            "route_owner_bypass_count"
-          ]
+          "signals": ["runtime_context_construction_attempt_count", "route_owner_bypass_count"]
         }
       ],
       "overallAssessment": "accepted_with_observations",
-      "improvementRouting": [
-        "module_projection_improvement",
-        "loop_package_improvement_phase"
-      ]
+      "improvementRouting": ["module_projection_improvement", "loop_package_improvement_phase"]
     },
     {
       "phaseId": "chat-gateway-prompt-run-phase-projection",
@@ -123,9 +95,7 @@
         }
       ],
       "overallAssessment": "accepted_with_observations",
-      "improvementRouting": [
-        "module_projection_improvement"
-      ]
+      "improvementRouting": ["module_projection_improvement"]
     }
   ]
 }

@@ -68,52 +68,38 @@
       {
         "id": "criterion:responsibility-cohesion",
         "status": "supported",
-        "evidenceFactIds": [
-          "fact:card-boundary"
-        ]
+        "evidenceFactIds": ["fact:card-boundary"]
       },
       {
         "id": "criterion:authority-privacy",
         "status": "supported",
-        "evidenceFactIds": [
-          "fact:card-boundary",
-          "fact:deterministic-validation"
-        ]
+        "evidenceFactIds": ["fact:card-boundary", "fact:deterministic-validation"]
       },
       {
         "id": "criterion:failure-recovery",
         "status": "supported",
-        "evidenceFactIds": [
-          "fact:deterministic-validation"
-        ]
+        "evidenceFactIds": ["fact:deterministic-validation"]
       }
     ],
     "qualifying": [
       {
         "id": "criterion:independent-validation",
         "status": "unavailable",
-        "evidenceFactIds": [
-          "fact:independent-review"
-        ]
+        "evidenceFactIds": ["fact:independent-review"]
       }
     ],
     "comparative": [
       {
         "id": "criterion:improve-existing-before-new",
         "status": "supported",
-        "evidenceFactIds": [
-          "fact:card-boundary",
-          "fact:inventory-unresolved-scope"
-        ]
+        "evidenceFactIds": ["fact:card-boundary", "fact:inventory-unresolved-scope"]
       }
     ],
     "observational": [
       {
         "id": "criterion:scope-coverage",
         "status": "partially_supported",
-        "evidenceFactIds": [
-          "fact:inventory-unresolved-scope"
-        ]
+        "evidenceFactIds": ["fact:inventory-unresolved-scope"]
       }
     ]
   },
@@ -123,26 +109,19 @@
       "targetRefs": [
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md"
       ],
-      "evidenceFactIds": [
-        "fact:card-boundary",
-        "fact:inventory-unresolved-scope"
-      ]
+      "evidenceFactIds": ["fact:card-boundary", "fact:inventory-unresolved-scope"]
     },
     {
       "disposition": "report_only_candidate",
       "targetRefs": [
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md"
       ],
-      "evidenceFactIds": [
-        "fact:independent-review"
-      ]
+      "evidenceFactIds": ["fact:independent-review"]
     }
   ],
   "disposition": "improve_existing",
   "mandatoryFailures": [],
-  "unavailableFacts": [
-    "fact:independent-review"
-  ],
+  "unavailableFacts": ["fact:independent-review"],
   "conflictingFacts": [],
   "counterevidenceRefs": [
     ".collab/artifacts/reusable-artifact-improvement-program/phase-10/candidate-freeze.json"

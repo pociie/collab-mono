@@ -151,7 +151,14 @@
     "acceptanceReceipt": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ref", "propagationId", "objectiveRevision", "status", "semanticDecisionDigest", "alignmentDecisionDigest"],
+      "required": [
+        "ref",
+        "propagationId",
+        "objectiveRevision",
+        "status",
+        "semanticDecisionDigest",
+        "alignmentDecisionDigest"
+      ],
       "properties": {
         "ref": { "$ref": "#/$defs/ref" },
         "propagationId": { "$ref": "#/$defs/digest" },

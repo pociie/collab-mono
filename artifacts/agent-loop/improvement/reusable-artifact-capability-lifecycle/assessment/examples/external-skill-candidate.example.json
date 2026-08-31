@@ -313,10 +313,7 @@
       ]
     }
   },
-  "existingAlternatives": [
-    "artifacts/loop-architecture/skill",
-    "artifacts/agents"
-  ],
+  "existingAlternatives": ["artifacts/loop-architecture/skill", "artifacts/agents"],
   "evidenceRefs": [
     "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
   ],

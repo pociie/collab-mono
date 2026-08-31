@@ -3,21 +3,48 @@
   "$id": "subject-topology-operation-observation.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["kind", "schemaVersion", "receiptRef", "receiptDigest", "receiptValidation", "activationStatus", "operationStatus", "observedEventFamilies", "controllerExcluded", "benchmarkVerifierExcluded", "contentBound", "limitationRefs", "status", "authorityEffect"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "receiptRef",
+    "receiptDigest",
+    "receiptValidation",
+    "activationStatus",
+    "operationStatus",
+    "observedEventFamilies",
+    "controllerExcluded",
+    "benchmarkVerifierExcluded",
+    "contentBound",
+    "limitationRefs",
+    "status",
+    "authorityEffect"
+  ],
   "properties": {
-    "kind": {"const": "subject-topology-operation-observation/v1"},
-    "schemaVersion": {"const": 1},
-    "receiptRef": {"type": "string", "minLength": 1},
-    "receiptDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "receiptValidation": {"enum": ["passed", "failed", "unavailable"]},
-    "activationStatus": {"enum": ["not_required", "not_activated", "partially_activated", "activated", "unknown"]},
-    "operationStatus": {"enum": ["not_required", "not_operated", "partially_operated", "operated", "unknown"]},
-    "observedEventFamilies": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "controllerExcluded": {"const": true},
-    "benchmarkVerifierExcluded": {"const": true},
-    "contentBound": {"type": "boolean"},
-    "limitationRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "status": {"const": "report_only"},
-    "authorityEffect": {"const": "none"}
+    "kind": { "const": "subject-topology-operation-observation/v1" },
+    "schemaVersion": { "const": 1 },
+    "receiptRef": { "type": "string", "minLength": 1 },
+    "receiptDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "receiptValidation": { "enum": ["passed", "failed", "unavailable"] },
+    "activationStatus": {
+      "enum": ["not_required", "not_activated", "partially_activated", "activated", "unknown"]
+    },
+    "operationStatus": {
+      "enum": ["not_required", "not_operated", "partially_operated", "operated", "unknown"]
+    },
+    "observedEventFamilies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "controllerExcluded": { "const": true },
+    "benchmarkVerifierExcluded": { "const": true },
+    "contentBound": { "type": "boolean" },
+    "limitationRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" }
   }
 }

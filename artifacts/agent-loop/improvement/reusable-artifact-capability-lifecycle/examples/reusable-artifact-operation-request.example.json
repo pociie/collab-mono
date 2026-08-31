@@ -9,7 +9,13 @@
   "capabilities": ["reusable artifact", "lifecycle", "skill", "tool", "agent"],
   "inventoryRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
   "inventoryDigest": "0000000000000000000000000000000000000000000000000000000000000000",
-  "allowedBaseClasses": ["agent_profile", "skill", "contract_checker", "knowledge_reference", "loop"],
+  "allowedBaseClasses": [
+    "agent_profile",
+    "skill",
+    "contract_checker",
+    "knowledge_reference",
+    "loop"
+  ],
   "allowedScopes": ["framework", "team", "personal", "unresolved"],
   "requiredFacts": [],
   "exactArtifactIds": ["contract:reusable-artifact-assessment-contract"],

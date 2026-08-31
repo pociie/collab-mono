@@ -40,17 +40,13 @@
       }
     ],
     "pathBindingSetDigest": "681e1b2a0a5833dc9ce7e837f1175e590093f1a5d7c6bf0dcc33cc8ee1b23b74",
-    "readSet": [
-      "artifacts/loop-architecture/package/shared-worktree-coordination-contract.md"
-    ],
+    "readSet": ["artifacts/loop-architecture/package/shared-worktree-coordination-contract.md"],
     "readSetDigest": "eeb2a3dfde5dd2b8892d7b82ee0aecebcfdc6dc0c09bfd88f07fb7cc6314e5b5",
     "writeSet": [
       "artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json"
     ],
     "writeSetDigest": "3c53a10b548325f70136d6642ffcfe87d5daf200addbbf61e5f52aa1392a1df0",
-    "semanticDomains": [
-      "coordination:private-overlay"
-    ],
+    "semanticDomains": ["coordination:private-overlay"],
     "semanticDomainDigest": "1db8c432d2c342f90857a27a1677fe39dad0270110726a3ebd9b3fe438c5cd43",
     "governingContracts": [
       {
@@ -206,7 +202,5 @@
     "containsRuntimeHandle": false,
     "containsAbsoluteLocalPath": false
   },
-  "evidenceRefs": [
-    "receipt:example-effect-boundary-v1"
-  ]
+  "evidenceRefs": ["receipt:example-effect-boundary-v1"]
 }

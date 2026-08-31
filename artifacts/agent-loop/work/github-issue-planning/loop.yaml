@@ -5,8 +5,7 @@ version: 5
 status: report_only
 
 planMatching:
-  pathHints:
-    [.github/ISSUE_TEMPLATE, docs/reference, docs/operations, artifacts/agent-loop/work]
+  pathHints: [.github/ISSUE_TEMPLATE, docs/reference, docs/operations, artifacts/agent-loop/work]
   titleHints: [GitHub Issue Planning, Follow-up Work, Backlog Reclassification, Issue Handoff]
   sourceSectionHints: [Follow-up, References, Fields, Dependencies, Handoff]
 

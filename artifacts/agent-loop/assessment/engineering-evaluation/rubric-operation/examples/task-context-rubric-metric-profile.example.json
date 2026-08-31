@@ -93,76 +93,37 @@
   "goalCategoryComparisons": [
     {
       "category": "design",
-      "goalIds": [
-        "DES-01",
-        "DES-04",
-        "DES-05"
-      ],
+      "goalIds": ["DES-01", "DES-04", "DES-05"],
       "applicability": "material",
       "eligibility": "pass",
-      "metricIds": [
-        "task.design.intent_preservation",
-        "task.cross_category.robust_relation"
-      ],
-      "strengthenedGoalIds": [
-        "DES-04",
-        "DES-05"
-      ],
+      "metricIds": ["task.design.intent_preservation", "task.cross_category.robust_relation"],
+      "strengthenedGoalIds": ["DES-04", "DES-05"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:synthetic-evidence"
-      ]
+      "limitationRefs": ["limitation:synthetic-evidence"]
     },
     {
       "category": "development",
-      "goalIds": [
-        "DEV-01",
-        "DEV-02",
-        "DEV-05"
-      ],
+      "goalIds": ["DEV-01", "DEV-02", "DEV-05"],
       "applicability": "material",
       "eligibility": "pass",
-      "metricIds": [
-        "task.development.validation_readiness",
-        "task.cross_category.robust_relation"
-      ],
-      "strengthenedGoalIds": [
-        "DEV-05"
-      ],
+      "metricIds": ["task.development.validation_readiness", "task.cross_category.robust_relation"],
+      "strengthenedGoalIds": ["DEV-05"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:synthetic-evidence"
-      ]
+      "limitationRefs": ["limitation:synthetic-evidence"]
     },
     {
       "category": "operations",
-      "goalIds": [
-        "OPS-03",
-        "OPS-04",
-        "OPS-05"
-      ],
+      "goalIds": ["OPS-03", "OPS-04", "OPS-05"],
       "applicability": "supporting",
       "eligibility": "pass",
-      "metricIds": [
-        "task.operations.recovery_readiness",
-        "task.cross_category.robust_relation"
-      ],
-      "strengthenedGoalIds": [
-        "OPS-04"
-      ],
+      "metricIds": ["task.operations.recovery_readiness", "task.cross_category.robust_relation"],
+      "strengthenedGoalIds": ["OPS-04"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:report-only-no-runtime-effect"
-      ]
+      "limitationRefs": ["limitation:report-only-no-runtime-effect"]
     },
     {
       "category": "maintenance",
-      "goalIds": [
-        "MNT-01",
-        "MNT-02",
-        "MNT-04",
-        "MNT-05"
-      ],
+      "goalIds": ["MNT-01", "MNT-02", "MNT-04", "MNT-05"],
       "applicability": "material",
       "eligibility": "pass",
       "metricIds": [
@@ -171,298 +132,175 @@
         "task.workflow.scope_preference",
         "task.cross_category.robust_relation"
       ],
-      "strengthenedGoalIds": [
-        "MNT-02",
-        "MNT-04"
-      ],
+      "strengthenedGoalIds": ["MNT-02", "MNT-04"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:task-only-no-component-rollout"
-      ]
+      "limitationRefs": ["limitation:task-only-no-component-rollout"]
     },
     {
       "category": "optimization",
-      "goalIds": [
-        "OPT-01",
-        "OPT-02",
-        "OPT-04",
-        "OPT-05"
-      ],
+      "goalIds": ["OPT-01", "OPT-02", "OPT-04", "OPT-05"],
       "applicability": "material",
       "eligibility": "pass",
       "metricIds": [
         "task.optimization.accepted_outcome_join",
         "task.cross_category.robust_relation"
       ],
-      "strengthenedGoalIds": [
-        "OPT-04",
-        "OPT-05"
-      ],
+      "strengthenedGoalIds": ["OPT-04", "OPT-05"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:no-live-outcome-population"
-      ]
+      "limitationRefs": ["limitation:no-live-outcome-population"]
     },
     {
       "category": "security",
-      "goalIds": [
-        "SEC-01",
-        "SEC-02",
-        "SEC-03"
-      ],
+      "goalIds": ["SEC-01", "SEC-02", "SEC-03"],
       "applicability": "material",
       "eligibility": "pass",
-      "metricIds": [
-        "task.security.context_minimization"
-      ],
-      "strengthenedGoalIds": [
-        "SEC-02",
-        "SEC-03"
-      ],
+      "metricIds": ["task.security.context_minimization"],
+      "strengthenedGoalIds": ["SEC-02", "SEC-03"],
       "atRiskGoalIds": [],
-      "limitationRefs": [
-        "limitation:tracked-refs-only"
-      ]
+      "limitationRefs": ["limitation:tracked-refs-only"]
     }
   ],
   "metricDefinitions": [
     {
       "metricId": "task.design.intent_preservation",
       "metricRole": "guard",
-      "goalIds": [
-        "DES-01"
-      ],
+      "goalIds": ["DES-01"],
       "questionRef": "question:does-candidate-preserve-accepted-intent",
-      "sourceSignalIds": [
-        "signal:accepted-objective",
-        "signal:protected-constraint"
-      ],
+      "sourceSignalIds": ["signal:accepted-objective", "signal:protected-constraint"],
       "measurementScale": "boolean",
       "direction": "target",
       "populationRef": "population:current-candidates",
       "windowRef": "window:current-task",
       "thresholdRef": "threshold:accepted-intent-preserved",
       "missingDisposition": "require_context",
-      "allowedUses": [
-        "eligibility"
-      ],
+      "allowedUses": ["eligibility"],
       "privacyClass": "non_sensitive",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:objective-change",
-        "invalidate:subject-change"
-      ]
+      "invalidationRefs": ["invalidate:objective-change", "invalidate:subject-change"]
     },
     {
       "metricId": "task.development.validation_readiness",
       "metricRole": "guard",
-      "goalIds": [
-        "DEV-01",
-        "DEV-02"
-      ],
+      "goalIds": ["DEV-01", "DEV-02"],
       "questionRef": "question:can-behavior-be-traced-and-falsified",
-      "sourceSignalIds": [
-        "signal:accepted-objective",
-        "signal:validation-demand"
-      ],
+      "sourceSignalIds": ["signal:accepted-objective", "signal:validation-demand"],
       "measurementScale": "boolean",
       "direction": "target",
       "populationRef": "population:current-candidates",
       "windowRef": "window:current-task",
       "thresholdRef": "threshold:validation-ready",
       "missingDisposition": "require_context",
-      "allowedUses": [
-        "eligibility",
-        "diagnosis"
-      ],
+      "allowedUses": ["eligibility", "diagnosis"],
       "privacyClass": "non_sensitive",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:requirement-change",
-        "invalidate:validation-evidence-change"
-      ]
+      "invalidationRefs": ["invalidate:requirement-change", "invalidate:validation-evidence-change"]
     },
     {
       "metricId": "task.operations.recovery_readiness",
       "metricRole": "guard",
-      "goalIds": [
-        "OPS-03"
-      ],
+      "goalIds": ["OPS-03"],
       "questionRef": "question:is-material-effect-recoverable",
-      "sourceSignalIds": [
-        "signal:protected-constraint",
-        "signal:validation-demand"
-      ],
+      "sourceSignalIds": ["signal:protected-constraint", "signal:validation-demand"],
       "measurementScale": "boolean",
       "direction": "target",
       "populationRef": "population:current-candidates",
       "windowRef": "window:current-task",
       "thresholdRef": "threshold:recovery-route-present",
       "missingDisposition": "require_context",
-      "allowedUses": [
-        "eligibility",
-        "diagnosis"
-      ],
+      "allowedUses": ["eligibility", "diagnosis"],
       "privacyClass": "non_sensitive",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:effect-change",
-        "invalidate:recovery-evidence-change"
-      ]
+      "invalidationRefs": ["invalidate:effect-change", "invalidate:recovery-evidence-change"]
     },
     {
       "metricId": "task.maintenance.change_boundary",
       "metricRole": "decision",
-      "goalIds": [
-        "MNT-01",
-        "MNT-02",
-        "MNT-04"
-      ],
+      "goalIds": ["MNT-01", "MNT-02", "MNT-04"],
       "questionRef": "question:which-eligible-candidate-has-bounded-maintenance-impact",
-      "sourceSignalIds": [
-        "signal:expected-scope",
-        "signal:validation-demand"
-      ],
+      "sourceSignalIds": ["signal:expected-scope", "signal:validation-demand"],
       "measurementScale": "ordinal",
       "direction": "lower",
       "populationRef": "population:eligible-candidates",
       "windowRef": "window:current-task",
       "thresholdRef": null,
       "missingDisposition": "withhold_comparison",
-      "allowedUses": [
-        "comparison",
-        "diagnosis"
-      ],
+      "allowedUses": ["comparison", "diagnosis"],
       "privacyClass": "non_sensitive",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:scope-change",
-        "invalidate:candidate-change"
-      ]
+      "invalidationRefs": ["invalidate:scope-change", "invalidate:candidate-change"]
     },
     {
       "metricId": "task.optimization.accepted_outcome_join",
       "metricRole": "guard",
-      "goalIds": [
-        "OPT-01",
-        "OPT-02"
-      ],
+      "goalIds": ["OPT-01", "OPT-02"],
       "questionRef": "question:is-improvement-joined-to-accepted-outcome-and-guards",
-      "sourceSignalIds": [
-        "signal:accepted-objective",
-        "signal:protected-constraint"
-      ],
+      "sourceSignalIds": ["signal:accepted-objective", "signal:protected-constraint"],
       "measurementScale": "boolean",
       "direction": "target",
       "populationRef": "population:current-candidates",
       "windowRef": "window:current-task",
       "thresholdRef": "threshold:outcome-and-guard-join-complete",
       "missingDisposition": "require_context",
-      "allowedUses": [
-        "eligibility"
-      ],
+      "allowedUses": ["eligibility"],
       "privacyClass": "non_sensitive",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:outcome-change",
-        "invalidate:guard-change"
-      ]
+      "invalidationRefs": ["invalidate:outcome-change", "invalidate:guard-change"]
     },
     {
       "metricId": "task.security.context_minimization",
       "metricRole": "guard",
-      "goalIds": [
-        "SEC-01",
-        "SEC-02",
-        "SEC-03"
-      ],
+      "goalIds": ["SEC-01", "SEC-02", "SEC-03"],
       "questionRef": "question:does-profile-minimize-content-and-preserve-provenance",
-      "sourceSignalIds": [
-        "signal:protected-constraint",
-        "signal:persistent-profile-avoidance"
-      ],
+      "sourceSignalIds": ["signal:protected-constraint", "signal:persistent-profile-avoidance"],
       "measurementScale": "boolean",
       "direction": "target",
       "populationRef": "population:current-profile",
       "windowRef": "window:current-task",
       "thresholdRef": "threshold:privacy-and-provenance-floor",
       "missingDisposition": "require_context",
-      "allowedUses": [
-        "eligibility",
-        "diagnosis"
-      ],
+      "allowedUses": ["eligibility", "diagnosis"],
       "privacyClass": "minimized_context",
       "expiresAt": "2026-08-27T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:privacy-boundary-change",
-        "invalidate:source-change"
-      ]
+      "invalidationRefs": ["invalidate:privacy-boundary-change", "invalidate:source-change"]
     },
     {
       "metricId": "task.presentation.detail_depth",
       "metricRole": "personalization",
-      "goalIds": [
-        "MNT-04"
-      ],
+      "goalIds": ["MNT-04"],
       "questionRef": "question:what-detail-level-supports-current-consumer",
-      "sourceSignalIds": [
-        "signal:task-preference"
-      ],
+      "sourceSignalIds": ["signal:task-preference"],
       "measurementScale": "ordinal",
       "direction": "target",
       "populationRef": "population:current-response",
       "windowRef": "window:current-task",
       "thresholdRef": null,
       "missingDisposition": "not_applicable",
-      "allowedUses": [
-        "presentation"
-      ],
+      "allowedUses": ["presentation"],
       "privacyClass": "minimized_context",
       "expiresAt": "2026-08-26T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:preference-correction",
-        "invalidate:task-close"
-      ]
+      "invalidationRefs": ["invalidate:preference-correction", "invalidate:task-close"]
     },
     {
       "metricId": "task.workflow.scope_preference",
       "metricRole": "personalization",
-      "goalIds": [
-        "MNT-01",
-        "MNT-02"
-      ],
+      "goalIds": ["MNT-01", "MNT-02"],
       "questionRef": "question:what-current-scope-boundary-is-requested",
-      "sourceSignalIds": [
-        "signal:expected-scope",
-        "signal:persistent-profile-avoidance"
-      ],
+      "sourceSignalIds": ["signal:expected-scope", "signal:persistent-profile-avoidance"],
       "measurementScale": "category",
       "direction": "target",
       "populationRef": "population:current-task",
       "windowRef": "window:current-task",
       "thresholdRef": null,
       "missingDisposition": "not_applicable",
-      "allowedUses": [
-        "workflow_assistance"
-      ],
+      "allowedUses": ["workflow_assistance"],
       "privacyClass": "minimized_context",
       "expiresAt": "2026-08-26T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:scope-change",
-        "invalidate:task-close"
-      ]
+      "invalidationRefs": ["invalidate:scope-change", "invalidate:task-close"]
     },
     {
       "metricId": "task.cross_category.robust_relation",
       "metricRole": "decision",
-      "goalIds": [
-        "DES-05",
-        "DEV-05",
-        "OPS-05",
-        "MNT-05",
-        "OPT-04",
-        "OPT-05"
-      ],
+      "goalIds": ["DES-05", "DEV-05", "OPS-05", "MNT-05", "OPT-04", "OPT-05"],
       "questionRef": "question:which-eligible-candidate-is-robustly-preferred",
       "sourceSignalIds": [
         "signal:task-preference",
@@ -475,15 +313,10 @@
       "windowRef": "window:current-task",
       "thresholdRef": null,
       "missingDisposition": "withhold_comparison",
-      "allowedUses": [
-        "comparison"
-      ],
+      "allowedUses": ["comparison"],
       "privacyClass": "minimized_context",
       "expiresAt": "2026-08-26T00:00:00Z",
-      "invalidationRefs": [
-        "invalidate:candidate-change",
-        "invalidate:preference-correction"
-      ]
+      "invalidationRefs": ["invalidate:candidate-change", "invalidate:preference-correction"]
     }
   ],
   "observations": [
@@ -492,81 +325,55 @@
       "status": "observed",
       "value": true,
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-intent-check"
-      ],
-      "limitationRefs": [
-        "limitation:synthetic"
-      ]
+      "evidenceRefs": ["evidence:synthetic-intent-check"],
+      "limitationRefs": ["limitation:synthetic"]
     },
     {
       "metricId": "task.development.validation_readiness",
       "status": "observed",
       "value": true,
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-validation-check"
-      ],
-      "limitationRefs": [
-        "limitation:synthetic"
-      ]
+      "evidenceRefs": ["evidence:synthetic-validation-check"],
+      "limitationRefs": ["limitation:synthetic"]
     },
     {
       "metricId": "task.operations.recovery_readiness",
       "status": "observed",
       "value": true,
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-recovery-check"
-      ],
-      "limitationRefs": [
-        "limitation:report-only-no-effect"
-      ]
+      "evidenceRefs": ["evidence:synthetic-recovery-check"],
+      "limitationRefs": ["limitation:report-only-no-effect"]
     },
     {
       "metricId": "task.maintenance.change_boundary",
       "status": "observed",
       "value": "common-contract-only",
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-scope-comparison"
-      ],
-      "limitationRefs": [
-        "limitation:synthetic"
-      ]
+      "evidenceRefs": ["evidence:synthetic-scope-comparison"],
+      "limitationRefs": ["limitation:synthetic"]
     },
     {
       "metricId": "task.optimization.accepted_outcome_join",
       "status": "observed",
       "value": true,
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-outcome-join"
-      ],
-      "limitationRefs": [
-        "limitation:synthetic"
-      ]
+      "evidenceRefs": ["evidence:synthetic-outcome-join"],
+      "limitationRefs": ["limitation:synthetic"]
     },
     {
       "metricId": "task.security.context_minimization",
       "status": "observed",
       "value": true,
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-privacy-check"
-      ],
-      "limitationRefs": [
-        "limitation:synthetic"
-      ]
+      "evidenceRefs": ["evidence:synthetic-privacy-check"],
+      "limitationRefs": ["limitation:synthetic"]
     },
     {
       "metricId": "task.presentation.detail_depth",
       "status": "observed",
       "value": "detailed",
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:minimized-task-preference"
-      ],
+      "evidenceRefs": ["evidence:minimized-task-preference"],
       "limitationRefs": []
     },
     {
@@ -574,9 +381,7 @@
       "status": "observed",
       "value": "bounded-common-layer",
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:minimized-scope-statement"
-      ],
+      "evidenceRefs": ["evidence:minimized-scope-statement"],
       "limitationRefs": []
     },
     {
@@ -584,29 +389,19 @@
       "status": "observed",
       "value": "necessary-preference",
       "observedAt": "2026-08-24T00:30:00Z",
-      "evidenceRefs": [
-        "evidence:synthetic-ror-relation"
-      ],
-      "limitationRefs": [
-        "limitation:solver-not-implemented"
-      ]
+      "evidenceRefs": ["evidence:synthetic-ror-relation"],
+      "limitationRefs": ["limitation:solver-not-implemented"]
     }
   ],
   "preference": {
     "mode": "explicit_pairwise",
-    "sourceSignalIds": [
-      "signal:task-preference",
-      "signal:persistent-profile-avoidance"
-    ],
+    "sourceSignalIds": ["signal:task-preference", "signal:persistent-profile-avoidance"],
     "pairwise": [
       {
         "leftRef": "candidate:task-scoped-common-contract",
         "rightRef": "candidate:persistent-user-profile",
         "relation": "prefer_left",
-        "sourceSignalIds": [
-          "signal:task-preference",
-          "signal:persistent-profile-avoidance"
-        ]
+        "sourceSignalIds": ["signal:task-preference", "signal:persistent-profile-avoidance"]
       }
     ],
     "purposeBound": true,
@@ -630,9 +425,7 @@
         "leftRef": "candidate:task-scoped-common-contract",
         "rightRef": "candidate:persistent-user-profile",
         "relation": "necessary_preferred",
-        "evidenceRefs": [
-          "evidence:synthetic-ror-relation"
-        ]
+        "evidenceRefs": ["evidence:synthetic-ror-relation"]
       },
       {
         "leftRef": "candidate:task-scoped-common-contract",

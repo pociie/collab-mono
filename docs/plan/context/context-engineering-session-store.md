@@ -45,14 +45,14 @@
 
 ## 2. 현재 상태 (점검 요약)
 
-| 항목 | 위치 | 상태 |
-|---|---|---|
-| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L698-L706) | in-memory `Map`. 서버 재시작 시 소실 |
-| `@` 컨텍스트 hydration | [chat.gateway.ts:270-295](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L270-L295) | 동작하나 캐시/디렉터리 context-file discovery 없음 |
-| manifest snapshot | [chat.gateway.ts:992-1070](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음 |
-| 세션 저장소 | — | **없음** (`apps/services/chat-gateway/store/` 부재) |
-| `SessionRecallPort` | — | **없음** |
-| 컨텍스트 검사 use-case | — | **없음** |
+| 항목                    | 위치                                                                                                                                       | 상태                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L698-L706)   | in-memory `Map`. 서버 재시작 시 소실                |
+| `@` 컨텍스트 hydration  | [chat.gateway.ts:270-295](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L270-L295)   | 동작하나 캐시/디렉터리 context-file discovery 없음  |
+| manifest snapshot       | [chat.gateway.ts:992-1070](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음                         |
+| 세션 저장소             | —                                                                                                                                          | **없음** (`apps/services/chat-gateway/store/` 부재) |
+| `SessionRecallPort`     | —                                                                                                                                          | **없음**                                            |
+| 컨텍스트 검사 use-case  | —                                                                                                                                          | **없음**                                            |
 
 결론: Phase 3은 "in-memory Map → 로컬 agent 모듈의 append-only SQLite"로 옮기는 작업이며,
 이것이 Phase 8 (recall/inspection)의 전제 포트를 제공한다.
@@ -177,8 +177,8 @@ export interface SessionRecallHit {
   refId: string;
   sessionId: string;
   runId?: string;
-  excerpt: string;       // 매칭 본문
-  source: string;        // Context Stack 출처 표기용 label
+  excerpt: string; // 매칭 본문
+  source: string; // Context Stack 출처 표기용 label
   createdAt: number;
 }
 

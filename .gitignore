@@ -19,6 +19,10 @@ out/
 *.tsbuildinfo
 tsconfig.tsbuildinfo
 
+# Python bytecode and interpreter caches are runtime outputs.
+__pycache__/
+*.py[cod]
+
 # ── Turborepo ─────────────────────────────────────────────────────────────────
 .turbo/
 turbo-build-summary.json

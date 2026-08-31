@@ -14,23 +14,10 @@
       "hardGatePolicy"
     ]
   },
-  "refPolicyValues": [
-    "ref_only",
-    "not_applicable"
-  ],
-  "persistencePolicyValues": [
-    "deferred",
-    "transient_only",
-    "not_persisted"
-  ],
-  "socketPayloadPolicyValues": [
-    "unchanged",
-    "internal_diagnostic_only"
-  ],
-  "hardGatePolicyValues": [
-    "report_only",
-    "none"
-  ],
+  "refPolicyValues": ["ref_only", "not_applicable"],
+  "persistencePolicyValues": ["deferred", "transient_only", "not_persisted"],
+  "socketPayloadPolicyValues": ["unchanged", "internal_diagnostic_only"],
+  "hardGatePolicyValues": ["report_only", "none"],
   "forbiddenEnvelopeKeys": [
     "conversationState",
     "runtimeAgentImplementation",
@@ -40,13 +27,7 @@
     "persistedPhaseRun",
     "personalPolicyOverride"
   ],
-  "hiddenStateMarkers": [
-    "hidden",
-    "memory only",
-    "remembered",
-    "implicit",
-    "informal"
-  ],
+  "hiddenStateMarkers": ["hidden", "memory only", "remembered", "implicit", "informal"],
   "findingVocabulary": [
     {
       "id": "missing_envelope",

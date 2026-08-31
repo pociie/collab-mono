@@ -18,14 +18,8 @@
     "resume_available",
     "terminal_observed"
   ],
-  "ownerValues": [
-    "chat_gateway",
-    "project_harness"
-  ],
-  "socketImpactValues": [
-    "unchanged",
-    "requires_model_change"
-  ],
+  "ownerValues": ["chat_gateway", "project_harness"],
+  "socketImpactValues": ["unchanged", "requires_model_change"],
   "mappingShape": {
     "requiredFields": [
       "phaseLifecycleStatus",
@@ -40,46 +34,31 @@
   "allowedDiagnosticMappings": [
     {
       "phaseLifecycleStatus": "candidate",
-      "diagnosticStatusValues": [
-        "not_projected",
-        "observed"
-      ]
+      "diagnosticStatusValues": ["not_projected", "observed"]
     },
     {
       "phaseLifecycleStatus": "selected",
-      "diagnosticStatusValues": [
-        "observed"
-      ]
+      "diagnosticStatusValues": ["observed"]
     },
     {
       "phaseLifecycleStatus": "active",
-      "diagnosticStatusValues": [
-        "observed"
-      ]
+      "diagnosticStatusValues": ["observed"]
     },
     {
       "phaseLifecycleStatus": "interrupted",
-      "diagnosticStatusValues": [
-        "waiting_interruption"
-      ]
+      "diagnosticStatusValues": ["waiting_interruption"]
     },
     {
       "phaseLifecycleStatus": "resumable",
-      "diagnosticStatusValues": [
-        "resume_available"
-      ]
+      "diagnosticStatusValues": ["resume_available"]
     },
     {
       "phaseLifecycleStatus": "completed",
-      "diagnosticStatusValues": [
-        "terminal_observed"
-      ]
+      "diagnosticStatusValues": ["terminal_observed"]
     },
     {
       "phaseLifecycleStatus": "abandoned",
-      "diagnosticStatusValues": [
-        "terminal_observed"
-      ]
+      "diagnosticStatusValues": ["terminal_observed"]
     }
   ],
   "findingVocabulary": [

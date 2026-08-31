@@ -9,7 +9,8 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const failures = [];
 
 const harnessEngineeringPackage = 'artifacts/loop-architecture/components/harness-engineering';
-const harnessPhaseContractPackage = 'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase';
+const harnessPhaseContractPackage =
+  'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase';
 const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
 const githubHookSet =
   'artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json';

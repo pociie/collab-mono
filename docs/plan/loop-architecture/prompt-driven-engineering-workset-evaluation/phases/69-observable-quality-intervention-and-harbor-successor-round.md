@@ -76,16 +76,16 @@ executing every invalid topology: each cell is first classified as
 `incompatible`. The latter four become negative or transition Workset units;
 only admitted `eligible` cells may spend model tokens.
 
-| Axis | Required distinction |
-| --- | --- |
-| route | communication, investigation, single_task, loop, orchestration, session_control |
-| continuity | new, reaffirmed, nested segment, transition candidate, context hold |
-| reasoning | fixed effort, mode-compatible effort, obligation gap, over-spend |
-| topology | none, Architecture-only, Architecture-plus-Swarm |
+| Axis         | Required distinction                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| route        | communication, investigation, single_task, loop, orchestration, session_control                 |
+| continuity   | new, reaffirmed, nested segment, transition candidate, context hold                             |
+| reasoning    | fixed effort, mode-compatible effort, obligation gap, over-spend                                |
+| topology     | none, Architecture-only, Architecture-plus-Swarm                                                |
 | Architecture | pipeline, generator-validator, fan-out/fan-in, expert pool, supervisor, hierarchical delegation |
-| Swarm | no Swarm, static Architecture roles, dynamic membership, aggregation, reassignment, settlement |
-| evidence | selected only, operable, operated with digest, unavailable, conflicting |
-| task source | deterministic fixture, synthetic variant, public Harbor task |
+| Swarm        | no Swarm, static Architecture roles, dynamic membership, aggregation, reassignment, settlement  |
+| evidence     | selected only, operable, operated with digest, unavailable, conflicting                         |
+| task source  | deterministic fixture, synthetic variant, public Harbor task                                    |
 
 A new unit must add semantic coverage, not wording volume. `orchestration`
 must use Architecture plus Swarm; `single_task` and `loop` use the least

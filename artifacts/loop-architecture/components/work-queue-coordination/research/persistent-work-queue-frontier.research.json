@@ -25,7 +25,9 @@
         "Harbor datasets are collections of tasks and may be composed into targeted evaluation groups",
         "Harbor exposes bounded concurrent trials while provider inventory limits and availability remain mutable facts"
       ],
-      "limitations": ["Harbor does not own local routing reward Artifact Architecture or Swarm semantics"]
+      "limitations": [
+        "Harbor does not own local routing reward Artifact Architecture or Swarm semantics"
+      ]
     },
     {
       "id": "source:queue:improvement-owner",
@@ -46,7 +48,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["five-lane-frontier-a", "five-lane-frontier-b", "settled-lane-continues"]
+      "evaluationCaseIds": [
+        "five-lane-frontier-a",
+        "five-lane-frontier-b",
+        "settled-lane-continues"
+      ]
     },
     {
       "id": "queue:bounded-concurrency",
@@ -55,7 +61,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["five-lane-frontier-a", "settled-lane-continues", "active-claims-over-capacity-rejected"]
+      "evaluationCaseIds": [
+        "five-lane-frontier-a",
+        "settled-lane-continues",
+        "active-claims-over-capacity-rejected"
+      ]
     },
     {
       "id": "queue:revision-safe-continuation",
@@ -95,14 +105,18 @@
       "id": "queue:current-resource-observation",
       "statement": "Reject frontier and convergence decisions unless the runtime resource observation binds the same queue revision cursor event head active items and running items.",
       "sourceIds": ["source:queue:workset-frameworks", "source:queue:workflow-owner"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["closed-queue-converged", "settled-lane-continues"]
     },
     {
       "id": "queue:disposition-execution-separation",
       "statement": "Report population disposition closure separately and withhold convergence while any held item lacks a terminal operation attempt.",
       "sourceIds": ["source:queue:workflow-owner", "source:queue:improvement-owner"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["closed-queue-converged", "qualification-and-dependency-hold"]
     }
   ],

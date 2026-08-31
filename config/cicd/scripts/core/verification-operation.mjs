@@ -16,6 +16,7 @@ import {
 /**
  * @typedef {Readonly<{
  *   affected?: boolean,
+ *   globalImpactMode?: 'expand' | 'preserve',
  *   args?: readonly string[],
  * }>} VerificationRunOptions
  */
@@ -23,7 +24,7 @@ import {
 /**
  * @typedef {Readonly<{
  *   runCommand: (command: string, args: readonly string[], options?: { exitOnFailure?: boolean }) => unknown,
- *   runWorkspaceTasks: (tasks: readonly string[], options?: { affected?: boolean, packageNames?: readonly string[], continueOnError?: boolean, exitOnFailure?: boolean }) => unknown,
+ *   runWorkspaceTasks: (tasks: readonly string[], options?: { affected?: boolean, globalImpactMode?: 'expand' | 'preserve', packageNames?: readonly string[], continueOnError?: boolean, exitOnFailure?: boolean }) => unknown,
  *   selectWorkspacePackages: (scope: string) => readonly string[] | null,
  *   materializeProgram: (program: string, options: VerificationRunOptions) => readonly import('../../pipeline/execution-program.mjs').ExecutionStep<VerificationEnvironment>[],
  * }>} VerificationEnvironment
@@ -177,6 +178,7 @@ function defineWorkspaceStep(tasks, scope, continueOnError) {
         const packageNames = environment.selectWorkspacePackages(scope);
         return environment.runWorkspaceTasks(declaredTasks, {
           affected: options.affected ?? false,
+          globalImpactMode: options.globalImpactMode ?? 'expand',
           ...(packageNames ? { packageNames } : {}),
           continueOnError,
         });

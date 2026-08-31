@@ -9,6 +9,7 @@ import {
   evaluateCicdStepResult,
   isCicdUnitTestPath,
   isFailedCicdCheck,
+  selectFormatCandidatePaths,
 } from './quality-suite.mjs';
 
 test('discovers all CI/CD unit tests in deterministic order', () => {
@@ -79,4 +80,33 @@ test('evaluates execution values with a pure discriminated result function', () 
   assert.equal(isFailedCicdCheck(failed), true);
   assert.equal(isFailedCicdCheck(malformed), true);
   assert.equal(Object.isFrozen(failed), true);
+});
+
+test('keeps formatting bound to the exact changed subject during full-impact verification', () => {
+  const changedFiles = ['config/cicd/pipeline/quality-suite.mjs', 'artifacts/example.json'];
+  const globallyExpandedContext = {
+    mode: 'full',
+    base: null,
+    head: 'head-sha',
+    filter: null,
+    reason: 'global-impact change requires full verification',
+    changedFiles,
+    impact: { classification: 'global', reasons: ['config/cicd/'] },
+  };
+
+  assert.deepEqual(
+    selectFormatCandidatePaths({ affected: true, affectedContext: globallyExpandedContext }),
+    changedFiles,
+  );
+  assert.equal(
+    selectFormatCandidatePaths({
+      affected: true,
+      affectedContext: { ...globallyExpandedContext, changedFiles: [] },
+    }),
+    null,
+  );
+  assert.equal(
+    selectFormatCandidatePaths({ affected: false, affectedContext: globallyExpandedContext }),
+    null,
+  );
 });

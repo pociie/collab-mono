@@ -30,13 +30,13 @@ label or copying semantic ownership into a Plugin.
 Every Harbor Hub full-inventory operation selected by this plan starts from
 the following campaign envelope:
 
-| Concern | Plan-selected value |
-| --- | --- |
-| logical population lanes | `5` neutral shards |
-| admitted Agent capacity | maximum `12` across lane controllers and bounded nested actors |
-| Harbor Subject model | `gpt-5.6-luna` |
-| requested reasoning effort | `max` |
-| effective per-task timeout ceiling | `3600` seconds |
+| Concern                            | Plan-selected value                                            |
+| ---------------------------------- | -------------------------------------------------------------- |
+| logical population lanes           | `5` neutral shards                                             |
+| admitted Agent capacity            | maximum `12` across lane controllers and bounded nested actors |
+| Harbor Subject model               | `gpt-5.6-luna`                                                 |
+| requested reasoning effort         | `max`                                                          |
+| effective per-task timeout ceiling | `3600` seconds                                                 |
 
 The [current Harbor Hub five-shard operation](04-current-harbor-hub-five-shard-operation.md)
 must bind this envelope through a fresh current operation resolution. A missing

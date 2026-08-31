@@ -64,12 +64,16 @@
     },
     {
       "kind": "skill",
-      "refs": ["artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"],
+      "refs": [
+        "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"
+      ],
       "reuseDisposition": "reuse_as_is"
     },
     {
       "kind": "context_projection",
-      "refs": ["artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"],
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"
+      ],
       "reuseDisposition": "compose_existing"
     }
   ],
@@ -78,7 +82,9 @@
       "artifacts/agent-loop/design/visual-parity-remediation/visual-parity-remediation-governance-structure.md",
       "docs/human-resources/teams/product-experience.md"
     ],
-    "validationRefs": ["artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"],
+    "validationRefs": [
+      "artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md"
+    ],
     "unresolvedFacts": []
   }
 }

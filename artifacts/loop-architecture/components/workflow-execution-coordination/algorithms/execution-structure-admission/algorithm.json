@@ -7,7 +7,11 @@
   "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
   "purpose": "Admit one Workflow node only when the complete reusable execution-structure bundle, native Subject-operation request, and any Controller amendment evidence are exact and ready.",
   "researchRef": "artifacts/loop-architecture/components/workflow-execution-coordination/research/execution-structure-admission.research.json",
-  "requirementRefs": ["workflow:require-complete-execution-structure", "workflow:require-native-subject-boundary", "workflow:require-validated-controller-resume"],
+  "requirementRefs": [
+    "workflow:require-complete-execution-structure",
+    "workflow:require-native-subject-boundary",
+    "workflow:require-validated-controller-resume"
+  ],
   "mechanismClass": "exact_constraint_filter",
   "determinism": "exact",
   "inputSchemaRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/schemas/input.schema.json",
@@ -25,20 +29,38 @@
     "validate any Controller amendment validation acknowledgement and changed fingerprint",
     "emit a deterministic ready or attributable hold decision"
   ],
-  "failureStates": ["missing or held structural decision", "topology-specific status mismatch", "native Subject-operation request absent", "Controller amendment validation acknowledgement or changed fingerprint absent"],
-  "stopConditions": ["the node is structurally ready", "one or more exact hold reasons are emitted", "the input contract is invalid"],
+  "failureStates": [
+    "missing or held structural decision",
+    "topology-specific status mismatch",
+    "native Subject-operation request absent",
+    "Controller amendment validation acknowledgement or changed fingerprint absent"
+  ],
+  "stopConditions": [
+    "the node is structurally ready",
+    "one or more exact hold reasons are emitted",
+    "the input contract is invalid"
+  ],
   "realization": {
     "kind": "python",
     "implementationRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/implementation.py",
     "entrypoint": "resolve",
     "implementationRole": "decision_engine",
     "implementationStatus": "qualified",
-    "validationRefs": ["artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/tests/test_implementation.py"]
+    "validationRefs": [
+      "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/tests/test_implementation.py"
+    ]
   },
   "evaluation": {
     "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
     "casesRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/evaluation/cases.json",
-    "requiredChecks": ["exact_expected_output", "repeatability", "input_immutability", "typed_negative_cases", "order_invariance", "schema_conformance"],
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
     "minimumCases": 5
   },
   "fallbackDisposition": "hold",

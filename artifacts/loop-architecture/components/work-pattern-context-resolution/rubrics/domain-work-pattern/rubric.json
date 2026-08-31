@@ -24,10 +24,7 @@
     },
     {
       "id": "pre_subject_binding",
-      "criterionIds": [
-        "projection.role_context_fidelity",
-        "projection.dynamic_artifact_boundary"
-      ]
+      "criterionIds": ["projection.role_context_fidelity", "projection.dynamic_artifact_boundary"]
     },
     {
       "id": "in_execution_adaptation",

@@ -22,7 +22,11 @@ test('accepts portable examples through the adjacent JSON Schemas', () => {
   for (const example of [capabilities(), graph(), phase()]) {
     assert.equal(validateReportSchema(example), true, JSON.stringify(validateReportSchema.errors));
   }
-  assert.equal(validateRequestSchema(request()), true, JSON.stringify(validateRequestSchema.errors));
+  assert.equal(
+    validateRequestSchema(request()),
+    true,
+    JSON.stringify(validateRequestSchema.errors),
+  );
 });
 
 test('accepts all portable examples', () => {
@@ -51,7 +55,11 @@ test('rejects absolute local paths and raw source URIs', () => {
 });
 
 test('rejects portable values with POSIX, drive, and UNC local locators', () => {
-  for (const locator of ['/home/example/private', 'C:/private/state', '\\\\server\\share\\private']) {
+  for (const locator of [
+    '/home/example/private',
+    'C:/private/state',
+    '\\\\server\\share\\private',
+  ]) {
     const candidate = graph();
     candidate.result.diagnostics.push({
       code: 'syntax_error',

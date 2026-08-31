@@ -12,14 +12,14 @@
 
 ## Common Patterns
 
-| Pattern | Delivery gate |
-| ------- | ------------- |
-| pipeline | dependency order and terminal output retain upstream refs |
-| fan-out/fan-in | required inputs plus aggregation, quorum, veto, or owner rule |
-| expert pool | route evidence plus selected specialist output and fallback |
-| generator-validator | accepted revision inside the revision budget |
-| supervisor | frozen dynamic task set plus truthful supervisor synthesis |
-| hierarchical delegation | leaf to subtree to parent synthesis with authority chain |
+| Pattern                 | Delivery gate                                                 |
+| ----------------------- | ------------------------------------------------------------- |
+| pipeline                | dependency order and terminal output retain upstream refs     |
+| fan-out/fan-in          | required inputs plus aggregation, quorum, veto, or owner rule |
+| expert pool             | route evidence plus selected specialist output and fallback   |
+| generator-validator     | accepted revision inside the revision budget                  |
+| supervisor              | frozen dynamic task set plus truthful supervisor synthesis    |
+| hierarchical delegation | leaf to subtree to parent synthesis with authority chain      |
 
 Coordinator-only execution uses one assignment and owner decision. It must not
 create decorative parallel evidence.

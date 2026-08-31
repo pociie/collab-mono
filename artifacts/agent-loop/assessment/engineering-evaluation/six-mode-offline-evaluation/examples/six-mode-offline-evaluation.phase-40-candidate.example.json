@@ -93,13 +93,13 @@
     "sevenFamilyEvidenceDigest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c",
     "rubricBindings": {
       "definitionRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
-      "definitionDigest": "sha256:3b0676758055bad1205809a7587e4d3874e44538786f109a4f40b6d44e070c75",
+      "definitionDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
       "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
-      "profileDigest": "sha256:7390b8cc15e5e0ef121689cd0f7b56f1db9cb0bd7cd5207d378779e2cff6e3fb",
+      "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
       "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
-      "assessmentDigest": "sha256:0ef3d8e72d50fe0dd5fba454cbf03ead1b4571a4ba1f7ec527ac96a9a7671088",
+      "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
       "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
-      "promptContractDigest": "sha256:57b449209651a2c8b893cbdf8a903ebf556434334333813248a86801801557f6"
+      "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2"
     },
     "candidateAcceptance": "separate_phase_50_decision_required",
     "componentPromotion": "not_authorized_or_implied"
@@ -137,6 +137,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:1f1621586d74efe3b8547331014b3b6b110cffe00767c4f4dd378df1912e2ad1"
+    "digest": "sha256:02290149bb1e737f4e2f1bc74e407f8686a81eeb648b2b3af9ef455b64088869"
   }
 }

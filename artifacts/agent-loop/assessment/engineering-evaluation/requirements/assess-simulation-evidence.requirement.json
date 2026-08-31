@@ -21,6 +21,16 @@
     "the report preserves limitations counterevidence disagreement privacy and settlement state",
     "the disposition grants no acceptance adoption improvement promotion or effect authority"
   ],
-  "failureDispositions": ["blocked", "require_context", "emit_report_only_gap", "route_to_named_owner"],
-  "invalidationTriggers": ["subject_revision_change", "simulation_evidence_change", "rubric_or_evaluator_change", "settlement_change"]
+  "failureDispositions": [
+    "blocked",
+    "require_context",
+    "emit_report_only_gap",
+    "route_to_named_owner"
+  ],
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "simulation_evidence_change",
+    "rubric_or_evaluator_change",
+    "settlement_change"
+  ]
 }

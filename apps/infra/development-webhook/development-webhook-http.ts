@@ -317,7 +317,7 @@ async function fetchWithTimeout(
       body: input.body,
       signal: controller.signal,
     });
-  } catch (error) {
+  } catch {
     if (controller.signal.aborted) {
       throw new DevelopmentWebhookHttpError(
         'timeout',

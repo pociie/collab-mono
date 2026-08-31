@@ -53,7 +53,20 @@
   },
   "selection": {
     "requiredSignals": ["one_bounded_material_source_change", "independent_validation_required"],
-    "disqualifiers": ["multiple_independent_contributions_require_dynamic_dispatch", "unbounded_iteration", "validator_must_author_the_candidate", "runtime_effect_authority_required"]
+    "disqualifiers": [
+      "multiple_independent_contributions_require_dynamic_dispatch",
+      "unbounded_iteration",
+      "validator_must_author_the_candidate",
+      "runtime_effect_authority_required"
+    ]
   },
-  "nonAuthority": ["runtime_assignment", "tool_grant", "prompt_materialization", "acceptance", "source_integration", "activation", "settlement_authority"]
+  "nonAuthority": [
+    "runtime_assignment",
+    "tool_grant",
+    "prompt_materialization",
+    "acceptance",
+    "source_integration",
+    "activation",
+    "settlement_authority"
+  ]
 }

@@ -134,7 +134,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["timed-out-escalation", "terminal-timeout-hold", "duplicate-participant"]
+      "evaluationCaseIds": [
+        "timed-out-escalation",
+        "terminal-timeout-hold",
+        "duplicate-participant"
+      ]
     }
   ],
   "unresolvedQuestions": [],

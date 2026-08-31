@@ -14,23 +14,47 @@
     "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"
   ],
   "workflowInputs": [
-    {"id": "context-projection", "payloadKind": "context-projection/v2", "privacy": "runtime_private"},
-    {"id": "simulation-request", "payloadKind": "engineering-workset-simulation-request/v1", "privacy": "runtime_private"},
-    {"id": "subject-topology-operation-receipt", "payloadKind": "subject-topology-operation-receipt/v2", "privacy": "metadata_only"},
-    {"id": "evaluation-subject", "payloadKind": "engineering-evaluation-subject/v1", "privacy": "metadata_only"}
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "simulation-request",
+      "payloadKind": "engineering-workset-simulation-request/v1",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "subject-topology-operation-receipt",
+      "payloadKind": "subject-topology-operation-receipt/v2",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "evaluation-subject",
+      "payloadKind": "engineering-evaluation-subject/v1",
+      "privacy": "metadata_only"
+    }
   ],
   "loopNodes": [
     {
       "id": "working-memory",
       "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"],
-      "inputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"],
-      "outputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"]
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
     },
     {
       "id": "workset-simulation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request",
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
@@ -44,12 +68,16 @@
     {
       "id": "engineering-evaluation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject",
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+      ]
     }
   ],
   "inputBindings": [
@@ -107,7 +135,10 @@
       "id": "memory-and-simulation-request",
       "nodeId": "workset-simulation",
       "requiredEdgeIds": ["memory-binding-to-simulation"],
-      "requiredInputBindingIds": ["request-to-simulation", "subject-operation-receipt-to-simulation"],
+      "requiredInputBindingIds": [
+        "request-to-simulation",
+        "subject-operation-receipt-to-simulation"
+      ],
       "policy": "all_required",
       "unresolvedPolicy": "emit_report_only_gap"
     },

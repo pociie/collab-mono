@@ -79,23 +79,23 @@ The overlay ownership inventory is:
 Relevant parent-overlay inputs were read without mutation at these SHA-256
 digests:
 
-| Path, relative to dirty integration checkout                                                             | SHA-256                                                            |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop-plan.md`                                | `7c58d6cd060f84260cef6aa9946283736b9ff1abffdc93e4891921fe82d09108` |
-| `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/README.md`                              | `b7f05a3e2a98d48c28a9e3e4bf27509c518af0368152ee74a430728cb54f9a32` |
-| `contracts/memory-ledger-v4-design.md` under the loop workspace                                          | `afeecb6167559049a92cd0464906441672d8072f1e458313c7aad384f70ef835` |
-| `decisions/six-mode-consistent-escalation-restart.md`                                                    | `73fe380e25b872947e86a4d95079c300bfdf957f18a596e0edf16700ac4b3750` |
-| `readiness/phase-1f-readiness.md`                                                                        | `80d6a8bb1f3996b19c1a57b01381ac10cbaa15718e215629bfc32bea05480708` |
-| `readiness/phase-1g-readiness.md`                                                                        | `cf0f79ee061b7bf675bd761a7ad54d1a2770765f724adb7cb800cd589679cfa4` |
-| `work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md`                                   | `8a4c7512938cf9805df9054cd667bfc2e682ae0fb5d42b7c969ecdce0f80355d` |
-| `work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md`                                   | `64c736fa49a20d8e17c80a2afe941c6ec1544af56d1baf0951564c9a0575531f` |
-| `work-orders/phase-1g-execution-mode-reassessment-policy.md`                                             | `25172c82a661ac4446788b8dc3fa1d603b595941c0e0277b5ea34668344cd45f` |
-| `artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md`                        | `48dfc119387a1bace1fbb7ccbc15fbf4408e4882692fe115bdc3c3bd4eccd54f` |
-| `artifacts/loop-architecture/hooks/lifecycle-ledger-reconciliation.md`                                   | `caad1715598c95451ba0ec77f25e63c4d2ec5c6077287bb317b548b2b2401253` |
+| Path, relative to dirty integration checkout                                                        | SHA-256                                                            |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop-plan.md`                           | `7c58d6cd060f84260cef6aa9946283736b9ff1abffdc93e4891921fe82d09108` |
+| `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/README.md`                         | `b7f05a3e2a98d48c28a9e3e4bf27509c518af0368152ee74a430728cb54f9a32` |
+| `contracts/memory-ledger-v4-design.md` under the loop workspace                                     | `afeecb6167559049a92cd0464906441672d8072f1e458313c7aad384f70ef835` |
+| `decisions/six-mode-consistent-escalation-restart.md`                                               | `73fe380e25b872947e86a4d95079c300bfdf957f18a596e0edf16700ac4b3750` |
+| `readiness/phase-1f-readiness.md`                                                                   | `80d6a8bb1f3996b19c1a57b01381ac10cbaa15718e215629bfc32bea05480708` |
+| `readiness/phase-1g-readiness.md`                                                                   | `cf0f79ee061b7bf675bd761a7ad54d1a2770765f724adb7cb800cd589679cfa4` |
+| `work-orders/phase-1f-capability-owner-hard-safety-decision-policy.md`                              | `8a4c7512938cf9805df9054cd667bfc2e682ae0fb5d42b7c969ecdce0f80355d` |
+| `work-orders/phase-1f-lifecycle-ledger-reconciliation-and-delivery.md`                              | `64c736fa49a20d8e17c80a2afe941c6ec1544af56d1baf0951564c9a0575531f` |
+| `work-orders/phase-1g-execution-mode-reassessment-policy.md`                                        | `25172c82a661ac4446788b8dc3fa1d603b595941c0e0277b5ea34668344cd45f` |
+| `artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md`                   | `48dfc119387a1bace1fbb7ccbc15fbf4408e4882692fe115bdc3c3bd4eccd54f` |
+| `artifacts/loop-architecture/hooks/lifecycle-ledger-reconciliation.md`                              | `caad1715598c95451ba0ec77f25e63c4d2ec5c6077287bb317b548b2b2401253` |
 | `artifacts/agent-loop/work/session-slice-delivery/schemas/canonical-lifecycle-evidence.schema.json` | `99ac33932fa1f48fd95d962705b54aea2d74f355d8057744027aae31c16e5b9e` |
 | `artifacts/agent-loop/work/session-slice-delivery/schemas/session-final-report.schema.json`         | `39e093d29cb0641ffe979ec9b6c0b1af754e50571fb99ffc4bf452c18027de03` |
 | `artifacts/agent-loop/work/session-slice-delivery/schemas/slice-delivery-record.schema.json`        | `74a9907acd8784980f60cb885251ba54f7626ecf7359cb72899a3fc5289fd1fd` |
-| `artifacts/loop-architecture/package/session-handoff-resume-contract.md`                                 | `05ede81bb6719e18c25c7bab8f00c98c06134f98a609fbcc30c1261c8b9e3e69` |
+| `artifacts/loop-architecture/package/session-handoff-resume-contract.md`                            | `05ede81bb6719e18c25c7bab8f00c98c06134f98a609fbcc30c1261c8b9e3e69` |
 | `artifacts/agent-loop/work/session-handoff-resume/session-handoff-resume-governance-structure.md`   | `f630ebd9f5024b320f4e64ce6743b1872049321f09924ffd94f8331d269eaca9` |
 | `artifacts/agent-loop/work/session-handoff-resume/schemas/session-handoff-capsule.schema.json`      | `26f6197a99b60e39fa1fef6b14900db22008cc9a6e5b348b64f43404ef7de6c7` |
 

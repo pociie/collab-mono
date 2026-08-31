@@ -32,9 +32,7 @@ test('controller Loop may bind a distinct receipt-evidenced Subject topology', (
 test('subject execution scope requires an explicit Controller Subject boundary', () => {
   const record = JSON.parse(fs.readFileSync(requirementSource, 'utf8'));
   record.executionTopologyBindings[0].bindingScope = 'subject_execution';
-  assert.ok(
-    check(record).some(item => item.startsWith('execution_topology_subject_boundary:')),
-  );
+  assert.ok(check(record).some(item => item.startsWith('execution_topology_subject_boundary:')));
 });
 
 test('governance management and exact Loop inspection compose by typed ports', () => {
@@ -57,7 +55,9 @@ test('a Loop port mismatch is rejected', () => {
 
 test('Component Composition refs must resolve to report-only v2 compositions', () => {
   const record = JSON.parse(fs.readFileSync(source, 'utf8'));
-  record.componentCompositionRefs = ['artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md'];
+  record.componentCompositionRefs = [
+    'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md',
+  ];
   assert.ok(check(record).some(item => item.startsWith('component_composition_ref:')));
 });
 
@@ -79,9 +79,7 @@ test('an Architecture-only Workflow topology rejects an unexpected Swarm ref', (
   const record = JSON.parse(fs.readFileSync(requirementSource, 'utf8'));
   const topology = record.executionTopologyBindings[0].eligibleTopologies[0];
   topology.topologyRequirement = 'architecture_only';
-  assert.ok(
-    check(record).some(item => item.startsWith('execution_topology_unexpected_swarm:')),
-  );
+  assert.ok(check(record).some(item => item.startsWith('execution_topology_unexpected_swarm:')));
 });
 
 test('a no-topology Workflow binding is valid without Pattern Architecture or Swarm refs', () => {
@@ -97,8 +95,7 @@ test('a no-topology Workflow binding is valid without Pattern Architecture or Sw
       agentSwarmRef: null,
     },
   ];
-  binding.closureRequirement =
-    'topology_requirement_satisfied_and_required_coordination_closed';
+  binding.closureRequirement = 'topology_requirement_satisfied_and_required_coordination_closed';
   assert.deepEqual(check(record), []);
 });
 
@@ -108,11 +105,8 @@ test('a no-topology Workflow binding rejects reusable topology refs', () => {
   const topology = binding.eligibleTopologies[0];
   topology.topologyRequirement = 'none';
   topology.agentSwarmRef = null;
-  binding.closureRequirement =
-    'topology_requirement_satisfied_and_required_coordination_closed';
-  assert.ok(
-    check(record).some(item => item.startsWith('execution_topology_unexpected_binding:')),
-  );
+  binding.closureRequirement = 'topology_requirement_satisfied_and_required_coordination_closed';
+  assert.ok(check(record).some(item => item.startsWith('execution_topology_unexpected_binding:')));
 });
 
 test('a Workflow topology binding rejects a Swarm paired to another Loop architecture', () => {

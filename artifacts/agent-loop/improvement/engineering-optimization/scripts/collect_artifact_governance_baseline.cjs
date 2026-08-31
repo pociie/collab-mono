@@ -885,7 +885,8 @@ function collect(repoRoot, options = {}) {
     .map(surface => surface.artifactRef)
     .sort();
   const defaultContextBytes = defaultContextRefs.reduce((total, ref) => {
-    const content = committedTextByPath.get(ref) ??
+    const content =
+      committedTextByPath.get(ref) ??
       (fs.existsSync(path.join(repoRoot, ref)) ? fileText(path.join(repoRoot, ref)) : undefined);
     return total + (content === undefined ? 0 : Buffer.byteLength(content));
   }, 0);
@@ -915,7 +916,8 @@ function collect(repoRoot, options = {}) {
       reason: 'admitted path is absent from effective committed-plus-overlay set',
     }));
   const ruleCandidates = materialRuleRecords(overlayTexts, sourceCatalog.materialRuleGrammar);
-  const modeRef = 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json';
+  const modeRef =
+    'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json';
   const routingPolicyRef =
     'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json';
   const patternRef =

@@ -12,22 +12,94 @@
         "outerObjectiveRef": "objective:compound",
         "sourceInstructionRef": "memory:instruction:journey-1",
         "contextProjectionRef": "memory:projection:journey-1",
-        "initialContinuity": {"requestRelation":"new_objective","historyCoverage":"not_applicable","sessionBoundary":"not_applicable","priorPrimaryMode":null,"outerObligationState":"none","priorCompletionEvidence":"not_applicable","projectionRef":null},
+        "initialContinuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
         "obligations": [
           {
-            "obligationId": "explain", "requirementRefs": ["requirement:explain"], "dependsOn": [],
-            "facts": {"workPurpose":"explain","effectIntent":"none","outputShape":"response","temporalShape":"immediate","contributionShape":"one_owner","boundedIteration":false,"outputValidationContract":false,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":false,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "explain",
+            "requirementRefs": ["requirement:explain"],
+            "dependsOn": [],
+            "facts": {
+              "workPurpose": "explain",
+              "effectIntent": "none",
+              "outputShape": "response",
+              "temporalShape": "immediate",
+              "contributionShape": "one_owner",
+              "boundedIteration": false,
+              "outputValidationContract": false,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": false,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           },
           {
-            "obligationId": "inspect", "requirementRefs": ["requirement:inspect"], "dependsOn": ["explain"],
-            "facts": {"workPurpose":"research","operationFamily":"information_acquisition","effectIntent":"read_only","outputShape":"research_finding","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":false,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":true,"mutationRequired":false,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "inspect",
+            "requirementRefs": ["requirement:inspect"],
+            "dependsOn": ["explain"],
+            "facts": {
+              "workPurpose": "research",
+              "operationFamily": "information_acquisition",
+              "effectIntent": "read_only",
+              "outputShape": "research_finding",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": false,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": true,
+              "mutationRequired": false,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           },
           {
-            "obligationId": "implement", "requirementRefs": ["requirement:implement"], "dependsOn": ["inspect"],
-            "facts": {"workPurpose":"implement","effectIntent":"local_mutation","outputShape":"validated_candidate","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":true,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":true,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "implement",
+            "requirementRefs": ["requirement:implement"],
+            "dependsOn": ["inspect"],
+            "facts": {
+              "workPurpose": "implement",
+              "effectIntent": "local_mutation",
+              "outputShape": "validated_candidate",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": true,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": true,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           }
         ]
       },
@@ -42,17 +114,67 @@
         "outerObjectiveRef": "objective:compound",
         "sourceInstructionRef": "memory:instruction:journey-2",
         "contextProjectionRef": "memory:projection:journey-2",
-        "initialContinuity": {"requestRelation":"refine_constraints","historyCoverage":"complete","sessionBoundary":"cross_session","priorPrimaryMode":"loop","outerObligationState":"active","priorCompletionEvidence":"missing","projectionRef":"memory:projection:outer"},
+        "initialContinuity": {
+          "requestRelation": "refine_constraints",
+          "historyCoverage": "complete",
+          "sessionBoundary": "cross_session",
+          "priorPrimaryMode": "loop",
+          "outerObligationState": "active",
+          "priorCompletionEvidence": "missing",
+          "projectionRef": "memory:projection:outer"
+        },
         "obligations": [
           {
-            "obligationId": "explain", "requirementRefs": ["requirement:explain"], "dependsOn": [],
-            "facts": {"workPurpose":"explain","effectIntent":"none","outputShape":"response","temporalShape":"immediate","contributionShape":"one_owner","boundedIteration":false,"outputValidationContract":false,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":false,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "explain",
+            "requirementRefs": ["requirement:explain"],
+            "dependsOn": [],
+            "facts": {
+              "workPurpose": "explain",
+              "effectIntent": "none",
+              "outputShape": "response",
+              "temporalShape": "immediate",
+              "contributionShape": "one_owner",
+              "boundedIteration": false,
+              "outputValidationContract": false,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": false,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           },
           {
-            "obligationId": "implement", "requirementRefs": ["requirement:implement"], "dependsOn": ["explain"],
-            "facts": {"workPurpose":"implement","effectIntent":"local_mutation","outputShape":"validated_candidate","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":true,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":true,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "implement",
+            "requirementRefs": ["requirement:implement"],
+            "dependsOn": ["explain"],
+            "facts": {
+              "workPurpose": "implement",
+              "effectIntent": "local_mutation",
+              "outputShape": "validated_candidate",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": true,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": true,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           }
         ]
       },
@@ -67,17 +189,68 @@
         "outerObjectiveRef": "objective:compound",
         "sourceInstructionRef": "memory:instruction:journey-3",
         "contextProjectionRef": "memory:projection:journey-3",
-        "initialContinuity": {"requestRelation":"new_objective","historyCoverage":"not_applicable","sessionBoundary":"not_applicable","priorPrimaryMode":null,"outerObligationState":"none","priorCompletionEvidence":"not_applicable","projectionRef":null},
+        "initialContinuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
         "obligations": [
           {
-            "obligationId": "inspect", "requirementRefs": ["requirement:inspect"], "dependsOn": [],
-            "facts": {"workPurpose":"research","operationFamily":"information_acquisition","effectIntent":"read_only","outputShape":"research_finding","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":false,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":true,"mutationRequired":false,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": ["source_revision"], "conflictingFacts": []
+            "obligationId": "inspect",
+            "requirementRefs": ["requirement:inspect"],
+            "dependsOn": [],
+            "facts": {
+              "workPurpose": "research",
+              "operationFamily": "information_acquisition",
+              "effectIntent": "read_only",
+              "outputShape": "research_finding",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": false,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": true,
+              "mutationRequired": false,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": ["source_revision"],
+            "conflictingFacts": []
           },
           {
-            "obligationId": "implement", "requirementRefs": ["requirement:implement"], "dependsOn": ["inspect"],
-            "facts": {"workPurpose":"implement","effectIntent":"local_mutation","outputShape":"validated_candidate","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":true,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":true,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "implement",
+            "requirementRefs": ["requirement:implement"],
+            "dependsOn": ["inspect"],
+            "facts": {
+              "workPurpose": "implement",
+              "effectIntent": "local_mutation",
+              "outputShape": "validated_candidate",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": true,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": true,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           }
         ]
       },
@@ -92,17 +265,68 @@
         "outerObjectiveRef": "objective:compound",
         "sourceInstructionRef": "memory:instruction:journey-4",
         "contextProjectionRef": "memory:projection:journey-4",
-        "initialContinuity": {"requestRelation":"new_objective","historyCoverage":"not_applicable","sessionBoundary":"not_applicable","priorPrimaryMode":null,"outerObligationState":"none","priorCompletionEvidence":"not_applicable","projectionRef":null},
+        "initialContinuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
         "obligations": [
           {
-            "obligationId": "inspect", "requirementRefs": ["requirement:inspect"], "dependsOn": [],
-            "facts": {"workPurpose":"research","operationFamily":"information_acquisition","effectIntent":"read_only","outputShape":"research_finding","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":false,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":true,"mutationRequired":false,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "inspect",
+            "requirementRefs": ["requirement:inspect"],
+            "dependsOn": [],
+            "facts": {
+              "workPurpose": "research",
+              "operationFamily": "information_acquisition",
+              "effectIntent": "read_only",
+              "outputShape": "research_finding",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": false,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": true,
+              "mutationRequired": false,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           },
           {
-            "obligationId": "implement", "requirementRefs": ["requirement:implement"], "dependsOn": [],
-            "facts": {"workPurpose":"implement","effectIntent":"local_mutation","outputShape":"validated_candidate","temporalShape":"single_boundary","contributionShape":"one_owner","boundedIteration":true,"outputValidationContract":true,"dependencyAggregationContract":false,"explicitSessionRevision":false,"currentStateEvidenceRequired":false,"mutationRequired":true,"capabilityReadiness":"verified","lifecycleReadiness":"verified","authorityResolved":true,"effectAdmitted":true,"instructionAdmitted":true,"executionSurface":"local_coordinator_only"},
-            "missingFacts": [], "conflictingFacts": []
+            "obligationId": "implement",
+            "requirementRefs": ["requirement:implement"],
+            "dependsOn": [],
+            "facts": {
+              "workPurpose": "implement",
+              "effectIntent": "local_mutation",
+              "outputShape": "validated_candidate",
+              "temporalShape": "single_boundary",
+              "contributionShape": "one_owner",
+              "boundedIteration": true,
+              "outputValidationContract": true,
+              "dependencyAggregationContract": false,
+              "explicitSessionRevision": false,
+              "currentStateEvidenceRequired": false,
+              "mutationRequired": true,
+              "capabilityReadiness": "verified",
+              "lifecycleReadiness": "verified",
+              "authorityResolved": true,
+              "effectAdmitted": true,
+              "instructionAdmitted": true,
+              "executionSurface": "local_coordinator_only"
+            },
+            "missingFacts": [],
+            "conflictingFacts": []
           }
         ]
       },

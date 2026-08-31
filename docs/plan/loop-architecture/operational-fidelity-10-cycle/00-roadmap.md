@@ -44,18 +44,18 @@ The program is complete only when:
 
 ## Ten Cycles
 
-| Cycle | Executable phase | Primary evidence |
-| --- | --- | --- |
-| 01 | remote parity baseline | requirement parity ledger |
-| 02 | responsibility and UX rubric | rubric profiles and checker fixtures |
-| 03 | same-worktree session continuity | typed Loop ports and scenarios |
-| 04 | child-worktree coordination | ownership/settlement ports and scenarios |
-| 05 | memory and Artifact reuse | namespace/reuse handoff scenarios |
-| 06 | progress, hold, cancel, resume UX | interaction obligation scenarios |
-| 07 | operational-continuity routing Component | Python algorithm and tests |
-| 08 | engineering-continuity Workflow | Workflow composition and checker evidence |
-| 09 | end-to-end representative prompts | deterministic journey evaluations |
-| 10 | final parity and architecture closure | final audit and remaining-risk ledger |
+| Cycle | Executable phase                         | Primary evidence                          |
+| ----- | ---------------------------------------- | ----------------------------------------- |
+| 01    | remote parity baseline                   | requirement parity ledger                 |
+| 02    | responsibility and UX rubric             | rubric profiles and checker fixtures      |
+| 03    | same-worktree session continuity         | typed Loop ports and scenarios            |
+| 04    | child-worktree coordination              | ownership/settlement ports and scenarios  |
+| 05    | memory and Artifact reuse                | namespace/reuse handoff scenarios         |
+| 06    | progress, hold, cancel, resume UX        | interaction obligation scenarios          |
+| 07    | operational-continuity routing Component | Python algorithm and tests                |
+| 08    | engineering-continuity Workflow          | Workflow composition and checker evidence |
+| 09    | end-to-end representative prompts        | deterministic journey evaluations         |
+| 10    | final parity and architecture closure    | final audit and remaining-risk ledger     |
 
 Execution order is represented here only as plan history. Runtime Loop order is
 owned exclusively by the Workflow created in cycle 08.

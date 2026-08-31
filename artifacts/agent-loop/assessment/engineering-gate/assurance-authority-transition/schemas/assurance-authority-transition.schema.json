@@ -250,7 +250,9 @@
         "reviewerRef": { "$ref": "#/$defs/id" },
         "eligibilityReceiptDigest": { "$ref": "#/$defs/digest" },
         "binding": { "$ref": "#/$defs/binding" },
-        "decision": { "enum": ["accepted", "accepted_with_limitations", "revise", "rejected", "pending"] },
+        "decision": {
+          "enum": ["accepted", "accepted_with_limitations", "revise", "rejected", "pending"]
+        },
         "methodIds": { "$ref": "#/$defs/nonemptyIdArray" },
         "scenarioIds": { "$ref": "#/$defs/nonemptyIdArray" },
         "findingIds": { "$ref": "#/$defs/idArray" },

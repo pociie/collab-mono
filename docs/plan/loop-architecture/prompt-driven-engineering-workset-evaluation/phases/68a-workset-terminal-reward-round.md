@@ -100,15 +100,15 @@ actually supported a high-quality outcome; do not reward its mere creation.
 Use rubric criteria at the observable boundary where they can still improve
 the current task:
 
-| Boundary | Rubric purpose | Terminal effect |
-| --- | --- | --- |
-| route resolution | correct mode and preserve missing/conflicting facts | observation only |
-| pre-execution | confirm environment, verifier, effort, and Artifact applicability | protected readiness only |
-| topology transition | reassess Workflow/Architecture/Swarm and responsibility change | observation/intervention only |
-| Artifact operation | validate discover/reuse/create/update/split/merge or dynamic composition | operation evidence only |
-| pre-aggregation/recovery | preserve dissent, handoff, reallocation, fallback, and settlement | observation/intervention only |
-| post-execution | bind final outputs, validation, operation, limitations, and resources | feeds final evaluation |
-| terminal reward | reduce final evaluation and settled simulation exactly once | terminal report |
+| Boundary                 | Rubric purpose                                                           | Terminal effect               |
+| ------------------------ | ------------------------------------------------------------------------ | ----------------------------- |
+| route resolution         | correct mode and preserve missing/conflicting facts                      | observation only              |
+| pre-execution            | confirm environment, verifier, effort, and Artifact applicability        | protected readiness only      |
+| topology transition      | reassess Workflow/Architecture/Swarm and responsibility change           | observation/intervention only |
+| Artifact operation       | validate discover/reuse/create/update/split/merge or dynamic composition | operation evidence only       |
+| pre-aggregation/recovery | preserve dissent, handoff, reallocation, fallback, and settlement        | observation/intervention only |
+| post-execution           | bind final outputs, validation, operation, limitations, and resources    | feeds final evaluation        |
+| terminal reward          | reduce final evaluation and settled simulation exactly once              | terminal report               |
 
 No intermediate diagnostic score becomes a terminal reward. A protective
 readiness check may stop unsafe execution, but it cannot rank improvements or

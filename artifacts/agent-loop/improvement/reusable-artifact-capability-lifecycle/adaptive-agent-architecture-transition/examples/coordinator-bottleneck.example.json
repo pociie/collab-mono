@@ -66,36 +66,20 @@
     "causeId": "coordinator_fan_in",
     "coverage": "supported",
     "confidence": "medium",
-    "supportingEvidenceRefs": [
-      "trace:root-fan-in:fixture",
-      "observation:queue-growth:fixture"
-    ],
-    "counterEvidenceRefs": [
-      "observation:worker-idle-distribution:fixture"
-    ]
+    "supportingEvidenceRefs": ["trace:root-fan-in:fixture", "observation:queue-growth:fixture"],
+    "counterEvidenceRefs": ["observation:worker-idle-distribution:fixture"]
   },
   "affectedClosure": {
-    "rootRefs": [
-      "task:root-synthesis:fixture"
-    ],
-    "consumerRefs": [
-      "consumer:root-coordinator:fixture"
-    ],
-    "dependencyRefs": [
-      "task:lane-a:fixture",
-      "task:lane-b:fixture"
-    ],
+    "rootRefs": ["task:root-synthesis:fixture"],
+    "consumerRefs": ["consumer:root-coordinator:fixture"],
+    "dependencyRefs": ["task:lane-a:fixture", "task:lane-b:fixture"],
     "closureDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "complete": true
   },
   "transitionability": {
     "state": "ready",
-    "targetCandidateRefs": [
-      "architecture:hierarchical-local-synthesis:fixture"
-    ],
-    "runtimeCapabilityEvidenceRefs": [
-      "capability:orchestration-checkpoint-and-fence:fixture"
-    ],
+    "targetCandidateRefs": ["architecture:hierarchical-local-synthesis:fixture"],
+    "runtimeCapabilityEvidenceRefs": ["capability:orchestration-checkpoint-and-fence:fixture"],
     "safePointEvidenceRef": "safe-point:checkpoint-and-fence:fixture",
     "rollbackEvidenceRef": "rollback:central-fan-in:fixture",
     "blockingReasonRefs": []
@@ -108,37 +92,27 @@
       {
         "criterionId": "mode_and_instruction_admission",
         "anchor": "passes",
-        "evidenceRefs": [
-          "mode:orchestration:fixture"
-        ]
+        "evidenceRefs": ["mode:orchestration:fixture"]
       },
       {
         "criterionId": "telemetry_quality_and_persistence",
         "anchor": "passes",
-        "evidenceRefs": [
-          "observation-window:fixture"
-        ]
+        "evidenceRefs": ["observation-window:fixture"]
       },
       {
         "criterionId": "cause_and_affected_closure",
         "anchor": "passes",
-        "evidenceRefs": [
-          "trace:root-fan-in:fixture"
-        ]
+        "evidenceRefs": ["trace:root-fan-in:fixture"]
       },
       {
         "criterionId": "objective_acceptance_and_effect_invariance",
         "anchor": "passes",
-        "evidenceRefs": [
-          "workload:adaptive-transition:fixture"
-        ]
+        "evidenceRefs": ["workload:adaptive-transition:fixture"]
       },
       {
         "criterionId": "runtime_capability_and_compatibility",
         "anchor": "passes",
-        "evidenceRefs": [
-          "capability:orchestration-checkpoint-and-fence:fixture"
-        ]
+        "evidenceRefs": ["capability:orchestration-checkpoint-and-fence:fixture"]
       }
     ],
     "disposition": "structurally_valid_only"

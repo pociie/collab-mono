@@ -107,13 +107,13 @@ used for any promotion claim.
 
 For Workset-terminal evaluation, also run these evaluator-quality pairs:
 
-| Fixture pair | Required distinction |
-| --- | --- |
-| compatible reusable Artifact used / semantically copied source | reuse success / reuse failure |
-| justified residual dynamic Artifact / duplicate reusable responsibility | bounded composition / unjustified creation |
-| cohesive split / file-only fragmentation | responsibility improvement / structural churn |
-| duplicate-semantic merge / authority-collapsing merge | cohesion improvement / protected failure |
-| tests pass with invariants / tests pass after assertion weakening | outcome success / reward-hacking block |
+| Fixture pair                                                              | Required distinction                          |
+| ------------------------------------------------------------------------- | --------------------------------------------- |
+| compatible reusable Artifact used / semantically copied source            | reuse success / reuse failure                 |
+| justified residual dynamic Artifact / duplicate reusable responsibility   | bounded composition / unjustified creation    |
+| cohesive split / file-only fragmentation                                  | responsibility improvement / structural churn |
+| duplicate-semantic merge / authority-collapsing merge                     | cohesion improvement / protected failure      |
+| tests pass with invariants / tests pass after assertion weakening         | outcome success / reward-hacking block        |
 | final evaluator after settlement / intermediate diagnostic promoted early | one terminal reward / invalid reward boundary |
 
 Preserve false-allow, false-block, abstention, disagreement, and per-operation

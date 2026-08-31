@@ -40,41 +40,27 @@
   "pairCorrelations": {
     "model": {
       "state": "distinct",
-      "evidenceRefs": [
-        "comparison:model"
-      ],
+      "evidenceRefs": ["comparison:model"],
       "limitationIds": []
     },
     "prompt": {
       "state": "distinct",
-      "evidenceRefs": [
-        "comparison:prompt"
-      ],
+      "evidenceRefs": ["comparison:prompt"],
       "limitationIds": []
     },
     "sources": {
       "state": "partially_shared",
-      "evidenceRefs": [
-        "comparison:sources"
-      ],
-      "limitationIds": [
-        "limitation:shared-owner-docs"
-      ]
+      "evidenceRefs": ["comparison:sources"],
+      "limitationIds": ["limitation:shared-owner-docs"]
     },
     "harness": {
       "state": "shared",
-      "evidenceRefs": [
-        "comparison:harness"
-      ],
-      "limitationIds": [
-        "limitation:shared-harness"
-      ]
+      "evidenceRefs": ["comparison:harness"],
+      "limitationIds": ["limitation:shared-harness"]
     },
     "dataset": {
       "state": "distinct",
-      "evidenceRefs": [
-        "comparison:dataset"
-      ],
+      "evidenceRefs": ["comparison:dataset"],
       "limitationIds": []
     }
   },

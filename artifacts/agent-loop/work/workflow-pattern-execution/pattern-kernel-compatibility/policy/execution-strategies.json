@@ -153,7 +153,10 @@
         "candidateKernelTransitions": [
           { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "fan_out_fan_in" },
           { "sourceKernelId": "supervisor", "targetKernelId": "supervisor" },
-          { "sourceKernelId": "hierarchical_delegation", "targetKernelId": "hierarchical_delegation" }
+          {
+            "sourceKernelId": "hierarchical_delegation",
+            "targetKernelId": "hierarchical_delegation"
+          }
         ],
         "qualificationEvidenceRef": null
       },

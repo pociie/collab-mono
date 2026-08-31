@@ -5,10 +5,23 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "schemaVersion", "status", "authorityEffect", "acceptedAsEvidence",
-    "requestId", "requestDigest", "inventoryDigest", "algorithm", "candidates",
-    "rejected", "unresolvedFacts", "residualGap", "disposition", "rubric",
-    "protectedConstraints", "reportDigest"
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "requestId",
+    "requestDigest",
+    "inventoryDigest",
+    "algorithm",
+    "candidates",
+    "rejected",
+    "unresolvedFacts",
+    "residualGap",
+    "disposition",
+    "rubric",
+    "protectedConstraints",
+    "reportDigest"
   ],
   "properties": {
     "kind": { "const": "reusable-artifact-selection-report/v1" },
@@ -20,7 +33,8 @@
     "requestDigest": { "$ref": "#/$defs/digest" },
     "inventoryDigest": { "$ref": "#/$defs/digest" },
     "algorithm": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["id", "relationshipDepth", "maxCandidates"],
       "properties": {
         "id": { "const": "deterministic-evidence-tier-selection/v1" },
@@ -32,9 +46,22 @@
     "rejected": { "type": "array", "items": { "$ref": "#/$defs/rejection" } },
     "unresolvedFacts": { "$ref": "#/$defs/strings" },
     "residualGap": { "type": "string", "minLength": 1 },
-    "disposition": { "enum": ["reuse_as_is", "compose_existing", "improve_existing", "qualify_external", "wrap_external", "build_internal", "retain_task_specific", "reject", "require_context"] },
+    "disposition": {
+      "enum": [
+        "reuse_as_is",
+        "compose_existing",
+        "improve_existing",
+        "qualify_external",
+        "wrap_external",
+        "build_internal",
+        "retain_task_specific",
+        "reject",
+        "require_context"
+      ]
+    },
     "rubric": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["mandatory", "qualifying", "comparative", "observational"],
       "properties": {
         "mandatory": { "$ref": "#/$defs/findings" },
@@ -49,10 +76,28 @@
   "$defs": {
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
-    "strings": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
     "candidate": {
-      "type": "object", "additionalProperties": false,
-      "required": ["artifactId", "baseResponsibilityClass", "specialization", "scope", "sourceDigest", "evidenceTier", "graphDistance", "matchedTerms", "sourceMembers", "consumerRefs", "validationRefs", "unresolvedFacts"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactId",
+        "baseResponsibilityClass",
+        "specialization",
+        "scope",
+        "sourceDigest",
+        "evidenceTier",
+        "graphDistance",
+        "matchedTerms",
+        "sourceMembers",
+        "consumerRefs",
+        "validationRefs",
+        "unresolvedFacts"
+      ],
       "properties": {
         "artifactId": { "$ref": "#/$defs/id" },
         "baseResponsibilityClass": { "type": "string", "minLength": 1 },
@@ -69,12 +114,17 @@
       }
     },
     "rejection": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["artifactId", "reason"],
-      "properties": { "artifactId": { "$ref": "#/$defs/id" }, "reason": { "type": "string", "minLength": 1 } }
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/id" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
     },
     "finding": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["criterion", "result", "evidenceRefs"],
       "properties": {
         "criterion": { "type": "string", "minLength": 1 },

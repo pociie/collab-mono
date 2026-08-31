@@ -52,8 +52,22 @@
     "incompletePolicy": "preserve the unverified receipt and limitation without operated claim"
   },
   "selection": {
-    "requiredSignals": ["subject_operation_receipt_available", "independent_content_validation_required"],
-    "disqualifiers": ["observer_must_create_subject_evidence", "receipt_content_unavailable", "validator_not_independent"]
+    "requiredSignals": [
+      "subject_operation_receipt_available",
+      "independent_content_validation_required"
+    ],
+    "disqualifiers": [
+      "observer_must_create_subject_evidence",
+      "receipt_content_unavailable",
+      "validator_not_independent"
+    ]
   },
-  "nonAuthority": ["subject_activation", "packet_authorship", "provider_effect", "benchmark_interpretation", "acceptance", "source_change"]
+  "nonAuthority": [
+    "subject_activation",
+    "packet_authorship",
+    "provider_effect",
+    "benchmark_interpretation",
+    "acceptance",
+    "source_change"
+  ]
 }

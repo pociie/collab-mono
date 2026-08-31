@@ -150,7 +150,9 @@
           "dispatchRef": { "$ref": "#/$defs/ref" },
           "roleId": { "$ref": "#/$defs/id" },
           "profileRef": { "$ref": "#/$defs/ref" },
-          "packetState": { "enum": ["accepted", "rejected", "deferred", "dissenting", "unresolved"] },
+          "packetState": {
+            "enum": ["accepted", "rejected", "deferred", "dissenting", "unresolved"]
+          },
           "settlementState": { "enum": ["settled", "held"] },
           "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
           "digest": { "$ref": "#/$defs/digest" }

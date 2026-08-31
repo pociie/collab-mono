@@ -66,7 +66,10 @@
     {
       "id": "adaptation:bind-qualified-topology-evidence",
       "statement": "Require same-revision Architecture and Swarm descriptor digests, qualification-receipt digests, and operation-capability evidence before computing a successor allocation.",
-      "sourceIds": ["source:adaptation:transition-governance", "source:adaptation:orchestration-research"],
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:orchestration-research"
+      ],
       "implementedBy": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
       ],
@@ -111,9 +114,7 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
       ],
-      "evaluationCaseIds": [
-        "quality-obligation-reallocation"
-      ]
+      "evaluationCaseIds": ["quality-obligation-reallocation"]
     }
   ],
   "unresolvedQuestions": [

@@ -7,21 +7,36 @@ domain: loop-architecture-requirement-realization
 purposeClass: observation
 purpose: Observe delivery, postcondition, resource, and settlement state for one assessed requirement candidate.
 governanceRef: artifacts/agent-loop/observation/post-completion-reconciliation/governance.md
-requirementRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/requirements/observe-functional-requirement-settlement.requirement.json]
-policyRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/policy/settlement-observation.policy.json]
-skillRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/skill/observe-requirement-settlement/SKILL.md]
+requirementRefs:
+  [
+    artifacts/agent-loop/observation/post-completion-reconciliation/requirements/observe-functional-requirement-settlement.requirement.json,
+  ]
+policyRefs:
+  [
+    artifacts/agent-loop/observation/post-completion-reconciliation/policy/settlement-observation.policy.json,
+  ]
+skillRefs:
+  [
+    artifacts/agent-loop/observation/post-completion-reconciliation/skill/observe-requirement-settlement/SKILL.md,
+  ]
 agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
 agentBindings:
   - roleId: orchestrator
     profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
     responsibility: Coordinate the local stages and emit the exact functional-requirement-settlement-observation/v1 output without semantic or acceptance authority.
     nonAuthority: [semantic_truth, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
     responsibility: Independently validate the frozen functional-requirement-settlement-observation/v1 result without repairing or accepting it.
     nonAuthority: [candidate_repair, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+      ]
 ports:
   inputs:
     - id: assessment-report
@@ -31,7 +46,8 @@ ports:
   outputs:
     - id: settlement-observation
       payloadKind: functional-requirement-settlement-observation/v1
-      requiredFields: [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
       privacy: repository
 localWorkflow:
   entryStageId: bind-subject
@@ -43,15 +59,24 @@ localWorkflow:
       failurePolicy: hold
     - id: produce-output
       responsibility: Produce the bounded functional-requirement-settlement-observation/v1 candidate under the local policy.
-      outputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+        ]
       failurePolicy: bounded_recovery
     - id: validate-output
       responsibility: Validate the exact output independently and preserve typed failures and gaps.
-      outputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+        ]
       failurePolicy: hold
     - id: settle-output
       responsibility: Emit the output or one terminal held or report-only gap disposition.
-      outputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-subject, to: produce-output }
@@ -67,7 +92,10 @@ gateBindings:
     timing: after
     subjectRef: artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation,
+    ]
   settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
   unresolvedPolicy: emit_report_only_gap
 guardrails:

@@ -34,16 +34,16 @@
       "classificationState": "requires_owner_selection",
       "reasonCode": "owner_or_parent_unresolved"
     },
-        {
-            "loopRef": "artifacts/agent-loop/assessment/agent-review/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/meta/agent-coordination-policy/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/agent-review/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/agent-coordination-policy/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
     {
       "loopRef": "artifacts/agent-loop/assessment/engineering-calibration/loop.yaml",
       "classificationState": "requires_owner_selection",
@@ -54,16 +54,16 @@
       "classificationState": "requires_owner_selection",
       "reasonCode": "owner_or_parent_unresolved"
     },
-        {
-            "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
+    {
+      "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
     {
       "loopRef": "artifacts/agent-loop/observation/execution-supervision/loop.yaml",
       "classificationState": "requires_owner_selection",
@@ -89,31 +89,31 @@
       "classificationState": "bound",
       "bindingRef": "artifacts/agent-loop/spec/loop-scope-hierarchy/examples/framework-loop-architecture-requirement-realization.example.json"
     },
-        {
-            "loopRef": "artifacts/agent-loop/meta/loop-operation-model-inspection/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/meta/prompt-how-context-enrichment/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
-        {
-            "loopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
-            "classificationState": "requires_owner_selection",
-            "reasonCode": "owner_or_parent_unresolved"
-        },
+    {
+      "loopRef": "artifacts/agent-loop/meta/loop-operation-model-inspection/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/prompt-how-context-enrichment/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
     {
       "loopRef": "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml",
       "classificationState": "requires_owner_selection",

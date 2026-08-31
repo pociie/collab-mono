@@ -95,7 +95,8 @@ agentComposition:
       validatorAgentId: validation-synthesizer
       decisionScopes: [component_drift_classification, remediation_lane_decomposition]
       nonAuthority: [shared_registry_change, product_behavior_change, global_threshold_change]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
       commitBoundary: subtree
       escalationTriggers: [cross_component_write_overlap, design_contract_gap]
     - agentId: remediation-worker
@@ -110,7 +111,8 @@ agentComposition:
       validatorAgentId: validation-synthesizer
       decisionScopes: [local_implementation, focused_validation]
       nonAuthority: [cross_lane_edit, product_behavior_change, validation_threshold_change]
-      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: ready_unclaimed_only }
       commitBoundary: assignment
       escalationTriggers: [claim_overlap, selector_change_required, contract_boundary_change]
     - agentId: validation-synthesizer

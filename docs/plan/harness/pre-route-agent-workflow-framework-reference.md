@@ -131,7 +131,12 @@ Recommended shape:
 interface LoopPhaseWorkflowCandidate {
   readonly loopRef: string;
   readonly phaseRef: string;
-  readonly owner: 'framework_harness' | 'project_harness' | 'conversation' | 'chat_gateway' | 'agent_runtime';
+  readonly owner:
+    | 'framework_harness'
+    | 'project_harness'
+    | 'conversation'
+    | 'chat_gateway'
+    | 'agent_runtime';
   readonly purpose: string;
   readonly primaryPattern:
     | 'pipeline'
@@ -299,38 +304,38 @@ Use this order before constructing a pre-route workflow candidate.
 
 Use evidence signals instead of fixed Phase names.
 
-| Phase evidence signal | Primary pattern candidate | Nested pattern candidate | Workflow construction rule |
-|---|---|---|---|
-| Ordered evidence handoff | `pipeline` | `generator_validator` | Build an ordered workflow where each output becomes the next input, then validate completion evidence. |
-| Independent review across criteria | `fan_out_fan_in` | `expert_pool` | Fan out the same evidence to bounded reviewers or capability categories, then synthesize accepted, rejected, and unresolved findings. |
-| Capability-specific branching | `expert_pool` | `pipeline` | Select the specialist capability, policy, or route first, then execute the selected path in order. |
-| Produce, validate, revise | `generator_validator` | `pipeline` | Produce a bounded output, validate it against explicit criteria, then revise or stop. |
-| Dynamic worker assignment | `supervisor` | `fan_out_fan_in` | Let a coordinator assign bounded work, collect worker evidence, then synthesize the result. |
-| Multi-level ownership | `hierarchical_delegation` | `supervisor` | Delegate to area leads when one coordinator cannot preserve ownership and evidence boundaries alone. |
+| Phase evidence signal              | Primary pattern candidate | Nested pattern candidate | Workflow construction rule                                                                                                            |
+| ---------------------------------- | ------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Ordered evidence handoff           | `pipeline`                | `generator_validator`    | Build an ordered workflow where each output becomes the next input, then validate completion evidence.                                |
+| Independent review across criteria | `fan_out_fan_in`          | `expert_pool`            | Fan out the same evidence to bounded reviewers or capability categories, then synthesize accepted, rejected, and unresolved findings. |
+| Capability-specific branching      | `expert_pool`             | `pipeline`               | Select the specialist capability, policy, or route first, then execute the selected path in order.                                    |
+| Produce, validate, revise          | `generator_validator`     | `pipeline`               | Produce a bounded output, validate it against explicit criteria, then revise or stop.                                                 |
+| Dynamic worker assignment          | `supervisor`              | `fan_out_fan_in`         | Let a coordinator assign bounded work, collect worker evidence, then synthesize the result.                                           |
+| Multi-level ownership              | `hierarchical_delegation` | `supervisor`             | Delegate to area leads when one coordinator cannot preserve ownership and evidence boundaries alone.                                  |
 
 ### Workflow Binding Rules
 
 After pattern selection, construct the workflow candidate from roles and evidence contracts.
 
-| Selected pattern | Agent workflow tendency | Required binding evidence |
-|---|---|---|
-| `pipeline` | ordered handoff between roles or checkpoints | input evidence, output contract, validation ref, stop condition |
-| `fan_out_fan_in` | independent review and synthesis | reviewer roles, shared evidence refs, aggregation rule, synthesis contract |
-| `expert_pool` | capability or policy route selection | capability refs, specialist role requirements, selected route reason |
-| `generator_validator` | bounded output and validation cycle | generator role, validator role, validation criteria, revision or stop policy |
-| `supervisor` | coordinator delegates bounded worker tasks | worker cap, task contracts, aggregation rule, interruption policy |
-| `hierarchical_delegation` | area leads own nested synthesis | lead roles, subarea boundaries, escalation rule, final synthesis contract |
+| Selected pattern          | Agent workflow tendency                      | Required binding evidence                                                    |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| `pipeline`                | ordered handoff between roles or checkpoints | input evidence, output contract, validation ref, stop condition              |
+| `fan_out_fan_in`          | independent review and synthesis             | reviewer roles, shared evidence refs, aggregation rule, synthesis contract   |
+| `expert_pool`             | capability or policy route selection         | capability refs, specialist role requirements, selected route reason         |
+| `generator_validator`     | bounded output and validation cycle          | generator role, validator role, validation criteria, revision or stop policy |
+| `supervisor`              | coordinator delegates bounded worker tasks   | worker cap, task contracts, aggregation rule, interruption policy            |
+| `hierarchical_delegation` | area leads own nested synthesis              | lead roles, subarea boundaries, escalation rule, final synthesis contract    |
 
 ### Module Projection Rules
 
 The same extracted Phase can be projected differently by each module.
 
-| Module | May project | Must not do |
-|---|---|---|
-| `conversation` | route-level workflow expectation, coordination requirement, route evidence refs | construct runtime packages or choose concrete runtime agents |
-| `chat-gateway` | pre-route workflow resolution evidence, prompt-run diagnostic projection, waiting/resume projection | recalculate route meaning, own runtime readiness, change socket payloads in the first slice |
-| `agent-runtime` | runtime workflow requirement, capability and policy interpretation, A2A eligibility, interruption and observation evidence | classify conversation intent or publish websocket payloads |
-| `harness-phase-contract / harness-engineering` | vocabulary, examples, report scripts, report-only findings | own module runtime behavior |
+| Module                                         | May project                                                                                                                | Must not do                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `conversation`                                 | route-level workflow expectation, coordination requirement, route evidence refs                                            | construct runtime packages or choose concrete runtime agents                                |
+| `chat-gateway`                                 | pre-route workflow resolution evidence, prompt-run diagnostic projection, waiting/resume projection                        | recalculate route meaning, own runtime readiness, change socket payloads in the first slice |
+| `agent-runtime`                                | runtime workflow requirement, capability and policy interpretation, A2A eligibility, interruption and observation evidence | classify conversation intent or publish websocket payloads                                  |
+| `harness-phase-contract / harness-engineering` | vocabulary, examples, report scripts, report-only findings                                                                 | own module runtime behavior                                                                 |
 
 ### Report-Only Example Notes
 
@@ -501,20 +506,20 @@ When operating a Loop/Phase workflow for an incoming prompt:
 
 ## Anti-Pattern Responses
 
-| Finding | Response |
-|---|---|
-| `agent_inflation` | Merge roles or require distinct output contracts before adding agents. |
-| `fake_specialization` | Define capability boundaries or remove specialist role. |
-| `unbounded_orchestration` | Add budget, worker cap, maximum revision count, or interruption policy. |
-| `pattern_mismatch` | Change primary pattern or split the extracted Phase. |
-| `missing_aggregation_policy` | Add synthesis, quorum, voting, or veto rule. |
-| `missing_interruption_policy` | Add structured interruption and resume material. |
-| `missing_observation_policy` | Add observation category or keep Phase non-reusable. |
-| `boundary_owner_unclear` | Write owner/non-owner note before implementation. |
-| `public_contract_risk` | Stop and write model-change proposal. |
-| `hard_gate_too_early` | Keep report-only until lifecycle hardening. |
-| `hidden_memory_dependency` | Add evidence refs or resume material. |
-| `technology_leak` | Move SDK, socket, storage, filesystem detail to adapter/composition or use snapshot/ref. |
+| Finding                       | Response                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------- |
+| `agent_inflation`             | Merge roles or require distinct output contracts before adding agents.                   |
+| `fake_specialization`         | Define capability boundaries or remove specialist role.                                  |
+| `unbounded_orchestration`     | Add budget, worker cap, maximum revision count, or interruption policy.                  |
+| `pattern_mismatch`            | Change primary pattern or split the extracted Phase.                                     |
+| `missing_aggregation_policy`  | Add synthesis, quorum, voting, or veto rule.                                             |
+| `missing_interruption_policy` | Add structured interruption and resume material.                                         |
+| `missing_observation_policy`  | Add observation category or keep Phase non-reusable.                                     |
+| `boundary_owner_unclear`      | Write owner/non-owner note before implementation.                                        |
+| `public_contract_risk`        | Stop and write model-change proposal.                                                    |
+| `hard_gate_too_early`         | Keep report-only until lifecycle hardening.                                              |
+| `hidden_memory_dependency`    | Add evidence refs or resume material.                                                    |
+| `technology_leak`             | Move SDK, socket, storage, filesystem detail to adapter/composition or use snapshot/ref. |
 
 ## Stop Conditions
 

@@ -76,10 +76,7 @@
           }
         },
         "instruction_bundle_schema": {
-          "enum": [
-            "reusable-agent-instruction-bundle/v1",
-            "reusable-agent-instruction-bundle/v2"
-          ]
+          "enum": ["reusable-agent-instruction-bundle/v1", "reusable-agent-instruction-bundle/v2"]
         },
         "persona": { "$ref": "#/$defs/persona" },
         "instruction_contract": { "$ref": "#/$defs/instructionContract" },
@@ -213,11 +210,7 @@
       "then": {
         "properties": {
           "role": {
-            "required": [
-              "responsibility",
-              "agency_contract_ref",
-              "persona_contract_ref"
-            ]
+            "required": ["responsibility", "agency_contract_ref", "persona_contract_ref"]
           }
         }
       }

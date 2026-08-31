@@ -110,19 +110,19 @@ application/
 application capability는 domain 디렉터리 복사본이 아니다.
 외부 소비자가 `agent-runtime`에 요청하는 runtime lifecycle 능력을 기준으로 나눈다.
 
-| Application capability | 외부 use case | 조합하는 domain collaboration |
-|---|---|---|
-| Agent Definition | agent를 정의하고 runtime-facing 설정을 동기화한다. | `agent-definition`, `runtime-session` |
-| Workflow Declaration | agent workflow 선언, 조정, artifact refresh, plan generation을 수행한다. | `workflow-declaration`, `agent-definition`, `quality` |
-| Runtime Preparation | 요청 실행 전 context, handoff, capability, manifest, confidence, trace 준비를 수행한다. | `runtime-preparation`, `context-package`, `handoff`, `tooling`, `execution-configuration`, `decision-gate`, `confidence`, `trace` |
-| Runtime Execution | 준비된 runtime package를 provider-neutral execution으로 실행하고 결과를 projection한다. | `runtime-session`, `execution-configuration`, `trace`, `tooling` |
-| Dynamic Workflow | 단일 agent로 충분한지, multi-agent workflow가 필요한지, 어떤 agent 후보와 handoff가 필요한지 계획한다. | `runtime-collaboration`, `workflow-declaration`, `confidence`, `context-package`, `handoff`, `decision-gate` |
-| Handoff | 이전 context/session을 이어받고 handoff package/evidence gate/reload request를 구성한다. | `handoff`, `context-package`, `trace`, `decision-gate` |
-| Tooling | tool/skill/MCP/hook/sandbox capability를 runtime execution surface로 투영한다. | `tooling`, `execution-configuration`, `decision-gate` |
-| Confidence | execution confidence, context sufficiency, consensus를 평가한다. | `confidence`, `context-package`, `decision-gate` |
-| Quality | observation, trace retrieval, heatmap, harness metric dashboard를 다룬다. | `quality`, `trace`, `preset` |
-| Improvement | improvement proposal, auto apply, apply, rollback을 다룬다. | `quality`, `workflow-declaration`, `agent-definition`, `tooling` |
-| Negotiation | runtime negotiation session을 연다. | `runtime-session`, `decision-gate`, `handoff` |
+| Application capability | 외부 use case                                                                                          | 조합하는 domain collaboration                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Agent Definition       | agent를 정의하고 runtime-facing 설정을 동기화한다.                                                     | `agent-definition`, `runtime-session`                                                                                             |
+| Workflow Declaration   | agent workflow 선언, 조정, artifact refresh, plan generation을 수행한다.                               | `workflow-declaration`, `agent-definition`, `quality`                                                                             |
+| Runtime Preparation    | 요청 실행 전 context, handoff, capability, manifest, confidence, trace 준비를 수행한다.                | `runtime-preparation`, `context-package`, `handoff`, `tooling`, `execution-configuration`, `decision-gate`, `confidence`, `trace` |
+| Runtime Execution      | 준비된 runtime package를 provider-neutral execution으로 실행하고 결과를 projection한다.                | `runtime-session`, `execution-configuration`, `trace`, `tooling`                                                                  |
+| Dynamic Workflow       | 단일 agent로 충분한지, multi-agent workflow가 필요한지, 어떤 agent 후보와 handoff가 필요한지 계획한다. | `runtime-collaboration`, `workflow-declaration`, `confidence`, `context-package`, `handoff`, `decision-gate`                      |
+| Handoff                | 이전 context/session을 이어받고 handoff package/evidence gate/reload request를 구성한다.               | `handoff`, `context-package`, `trace`, `decision-gate`                                                                            |
+| Tooling                | tool/skill/MCP/hook/sandbox capability를 runtime execution surface로 투영한다.                         | `tooling`, `execution-configuration`, `decision-gate`                                                                             |
+| Confidence             | execution confidence, context sufficiency, consensus를 평가한다.                                       | `confidence`, `context-package`, `decision-gate`                                                                                  |
+| Quality                | observation, trace retrieval, heatmap, harness metric dashboard를 다룬다.                              | `quality`, `trace`, `preset`                                                                                                      |
+| Improvement            | improvement proposal, auto apply, apply, rollback을 다룬다.                                            | `quality`, `workflow-declaration`, `agent-definition`, `tooling`                                                                  |
+| Negotiation            | runtime negotiation session을 연다.                                                                    | `runtime-session`, `decision-gate`, `handoff`                                                                                     |
 
 ## 목표 프로젝트 구조
 
@@ -634,4 +634,3 @@ npm run fitness
 - `npm --prefix features/agent-runtime run typecheck`가 통과한다.
 - `npm --prefix features/agent-runtime test`가 통과한다.
 - `npm run fitness`가 통과한다.
-

@@ -11,13 +11,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:pipeline",
           "patternId": "pipeline",
-          "closureConditions": [
-            "terminal handoff",
-            "all acknowledgements"
-          ],
-          "settlementRequirements": [
-            "per-role disposition"
-          ]
+          "closureConditions": ["terminal handoff", "all acknowledgements"],
+          "settlementRequirements": ["per-role disposition"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -32,9 +27,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "researcher",
@@ -42,9 +35,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           }
         ],
         "workShape": {
@@ -55,9 +46,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "ordered_dependency"
-        ],
+        "signals": ["ordered_dependency"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-1",
@@ -69,9 +58,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -89,12 +76,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:fan-in",
           "patternId": "fan_out_fan_in",
-          "closureConditions": [
-            "all lanes terminal"
-          ],
-          "settlementRequirements": [
-            "fan-in reconciled"
-          ]
+          "closureConditions": ["all lanes terminal"],
+          "settlementRequirements": ["fan-in reconciled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -109,9 +92,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "lane-b",
@@ -119,9 +100,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           },
           {
             "roleId": "lane-a",
@@ -129,9 +108,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           }
         ],
         "workShape": {
@@ -143,9 +120,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "independent_partitions"
-        ],
+        "signals": ["independent_partitions"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-2",
@@ -157,9 +132,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -177,12 +150,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:fan-in",
           "patternId": "fan_out_fan_in",
-          "closureConditions": [
-            "all lanes terminal"
-          ],
-          "settlementRequirements": [
-            "fan-in reconciled"
-          ]
+          "closureConditions": ["all lanes terminal"],
+          "settlementRequirements": ["fan-in reconciled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -197,9 +166,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           },
           {
             "roleId": "owner",
@@ -207,9 +174,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "lane-b",
@@ -217,9 +182,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           }
         ],
         "workShape": {
@@ -231,9 +194,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "independent_partitions"
-        ],
+        "signals": ["independent_partitions"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-2",
@@ -245,9 +206,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -264,12 +223,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:expert",
           "patternId": "expert_pool",
-          "closureConditions": [
-            "advice terminal"
-          ],
-          "settlementRequirements": [
-            "candidate disposition"
-          ]
+          "closureConditions": ["advice terminal"],
+          "settlementRequirements": ["candidate disposition"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -284,9 +239,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "expert",
@@ -294,9 +247,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           }
         ],
         "workShape": {
@@ -307,9 +258,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "capability_candidates"
-        ],
+        "signals": ["capability_candidates"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-3",
@@ -321,9 +270,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -340,12 +287,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:revision",
           "patternId": "generator_validator",
-          "closureConditions": [
-            "candidate terminal"
-          ],
-          "settlementRequirements": [
-            "revision reconciled"
-          ]
+          "closureConditions": ["candidate terminal"],
+          "settlementRequirements": ["revision reconciled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -360,9 +303,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "author",
@@ -370,9 +311,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "synthesizer"
-            ]
+            "responsibilityClasses": ["synthesizer"]
           },
           {
             "roleId": "validator",
@@ -380,9 +319,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "validator"
-            ]
+            "responsibilityClasses": ["validator"]
           }
         ],
         "workShape": {
@@ -394,9 +331,7 @@
           "maxRounds": 2,
           "maxDepth": 2
         },
-        "signals": [
-          "separate_generator_validator"
-        ],
+        "signals": ["separate_generator_validator"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-4",
@@ -408,9 +343,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -427,12 +360,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:supervisor",
           "patternId": "supervisor",
-          "closureConditions": [
-            "all tasks terminal"
-          ],
-          "settlementRequirements": [
-            "worker settlement"
-          ]
+          "closureConditions": ["all tasks terminal"],
+          "settlementRequirements": ["worker settlement"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:dynamic",
@@ -447,9 +376,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "worker",
@@ -457,9 +384,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "supervisor",
-            "responsibilityClasses": [
-              "builder"
-            ]
+            "responsibilityClasses": ["builder"]
           }
         ],
         "workShape": {
@@ -471,9 +396,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "dynamic_bounded_tasks"
-        ],
+        "signals": ["dynamic_bounded_tasks"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-5",
@@ -485,9 +408,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:dynamic",
           "selectedAgentSwarmRef": "swarm:dynamic",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -504,12 +425,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:hierarchy",
           "patternId": "hierarchical_delegation",
-          "closureConditions": [
-            "local synthesis terminal"
-          ],
-          "settlementRequirements": [
-            "each level settled"
-          ]
+          "closureConditions": ["local synthesis terminal"],
+          "settlementRequirements": ["each level settled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:hierarchy",
@@ -524,9 +441,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "domain",
@@ -534,9 +449,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "root",
-            "responsibilityClasses": [
-              "coordinator"
-            ]
+            "responsibilityClasses": ["coordinator"]
           },
           {
             "roleId": "worker",
@@ -544,9 +457,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "domain",
-            "responsibilityClasses": [
-              "builder"
-            ]
+            "responsibilityClasses": ["builder"]
           }
         ],
         "workShape": {
@@ -557,9 +468,7 @@
           "maxRounds": 1,
           "maxDepth": 3
         },
-        "signals": [
-          "hierarchical_ownership"
-        ],
+        "signals": ["hierarchical_ownership"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-6",
@@ -571,9 +480,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:hierarchy",
           "selectedAgentSwarmRef": "swarm:hierarchy",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -590,12 +497,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:wrong",
           "patternId": "fan_out_fan_in",
-          "closureConditions": [
-            "terminal"
-          ],
-          "settlementRequirements": [
-            "settled"
-          ]
+          "closureConditions": ["terminal"],
+          "settlementRequirements": ["settled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:a",
@@ -610,9 +513,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "worker",
@@ -620,9 +521,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "builder"
-            ]
+            "responsibilityClasses": ["builder"]
           }
         ],
         "workShape": {
@@ -633,9 +532,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "ordered_dependency"
-        ],
+        "signals": ["ordered_dependency"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-7",
@@ -647,9 +544,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:a",
           "selectedAgentSwarmRef": "swarm:a",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -666,12 +561,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:generator-validator",
           "patternId": "generator_validator",
-          "closureConditions": [
-            "validation terminal"
-          ],
-          "settlementRequirements": [
-            "both roles settled"
-          ]
+          "closureConditions": ["validation terminal"],
+          "settlementRequirements": ["both roles settled"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:bounded-change",
@@ -686,9 +577,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "builder"
-            ]
+            "responsibilityClasses": ["builder"]
           },
           {
             "roleId": "validator",
@@ -696,9 +585,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "builder",
-            "responsibilityClasses": [
-              "validator"
-            ]
+            "responsibilityClasses": ["validator"]
           }
         ],
         "workShape": {
@@ -710,9 +597,7 @@
           "maxRounds": 2,
           "maxDepth": 1
         },
-        "signals": [
-          "separate_generator_validator"
-        ],
+        "signals": ["separate_generator_validator"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "coordination-architecture-only-1",
@@ -724,9 +609,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:bounded-change",
           "selectedAgentSwarmRef": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -757,9 +640,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:invalid",
           "selectedAgentSwarmRef": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -779,13 +660,8 @@
         "coordinationPolicy": {
           "artifactRef": "policy:pipeline",
           "patternId": "pipeline",
-          "closureConditions": [
-            "terminal handoff",
-            "all acknowledgements"
-          ],
-          "settlementRequirements": [
-            "per-role disposition"
-          ]
+          "closureConditions": ["terminal handoff", "all acknowledgements"],
+          "settlementRequirements": ["per-role disposition"]
         },
         "topologyBinding": {
           "agentArchitectureRef": "architecture:research",
@@ -800,9 +676,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": null,
-            "responsibilityClasses": [
-              "orchestrator"
-            ]
+            "responsibilityClasses": ["orchestrator"]
           },
           {
             "roleId": "researcher",
@@ -810,9 +684,7 @@
             "qualified": true,
             "available": true,
             "parentRoleId": "owner",
-            "responsibilityClasses": [
-              "specialist"
-            ]
+            "responsibilityClasses": ["specialist"]
           }
         ],
         "workShape": {
@@ -823,9 +695,7 @@
           "maxRounds": 1,
           "maxDepth": 2
         },
-        "signals": [
-          "ordered_dependency"
-        ],
+        "signals": ["ordered_dependency"],
         "topologySelectionDecision": {
           "kind": "agent-execution-topology-selection-decision/v1",
           "requestRevision": "stale",
@@ -837,9 +707,7 @@
           "status": "selected",
           "selectedAgentArchitectureRef": "architecture:research",
           "selectedAgentSwarmRef": "swarm:research",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",

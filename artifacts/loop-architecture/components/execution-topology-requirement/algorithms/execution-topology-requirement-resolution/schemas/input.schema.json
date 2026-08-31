@@ -17,56 +17,122 @@
     "constraints"
   ],
   "properties": {
-    "requestRevision": {"type": "string", "minLength": 1},
-    "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
     "routeDecision": {
       "type": "object",
-      "required": ["kind", "requestRevision", "status", "selectedMode", "continuityDecision", "architectureSelection", "blockers", "missingFacts", "conflictingFacts", "authorityEffect"],
+      "required": [
+        "kind",
+        "requestRevision",
+        "status",
+        "selectedMode",
+        "continuityDecision",
+        "architectureSelection",
+        "blockers",
+        "missingFacts",
+        "conflictingFacts",
+        "authorityEffect"
+      ],
       "properties": {
-        "kind": {"const": "six-mode-route-decision/v1"},
-        "requestRevision": {"type": "string", "minLength": 1},
-        "status": {"const": "selected"},
-        "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
+        "kind": { "const": "six-mode-route-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "status": { "const": "selected" },
+        "selectedMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
         "continuityDecision": {
           "type": "object",
           "required": ["effectivePrimaryMode", "segmentMode", "disposition"],
           "properties": {
-            "effectivePrimaryMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-            "segmentMode": {"type": ["string", "null"]},
-            "disposition": {"enum": ["standalone", "reaffirm", "nested_segment", "transition_candidate"]}
+            "effectivePrimaryMode": {
+              "enum": [
+                "communication",
+                "investigation",
+                "single_task",
+                "loop",
+                "orchestration",
+                "session_control"
+              ]
+            },
+            "segmentMode": { "type": ["string", "null"] },
+            "disposition": {
+              "enum": ["standalone", "reaffirm", "nested_segment", "transition_candidate"]
+            }
           }
         },
         "architectureSelection": {
           "type": "object",
           "required": ["targetScope", "effectivePrimaryMode", "segmentMode"],
           "properties": {
-            "targetScope": {"const": "effective_primary"},
-            "effectivePrimaryMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-            "segmentMode": {"type": ["string", "null"]}
+            "targetScope": { "const": "effective_primary" },
+            "effectivePrimaryMode": {
+              "enum": [
+                "communication",
+                "investigation",
+                "single_task",
+                "loop",
+                "orchestration",
+                "session_control"
+              ]
+            },
+            "segmentMode": { "type": ["string", "null"] }
           }
         },
-        "blockers": {"type": "array", "maxItems": 0},
-        "missingFacts": {"type": "array", "maxItems": 0},
-        "conflictingFacts": {"type": "array", "maxItems": 0},
-        "authorityEffect": {"const": "none"}
+        "blockers": { "type": "array", "maxItems": 0 },
+        "missingFacts": { "type": "array", "maxItems": 0 },
+        "conflictingFacts": { "type": "array", "maxItems": 0 },
+        "authorityEffect": { "const": "none" }
       }
     },
-    "contributionShape": {"enum": ["one_owner", "multiple_independent", "multiple_dependent", "dynamic", "multi_level"]},
-    "executionSurface": {"enum": ["local_coordinator_only", "delegated_single_writer", "multiple_workers", "session_operator"]},
-    "requiredResponsibilityClasses": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "separableRoleCount": {"type": "integer", "minimum": 1},
-    "independentValidationRequired": {"type": "boolean"},
-    "dynamicMembershipRequired": {"type": "boolean"},
+    "contributionShape": {
+      "enum": ["one_owner", "multiple_independent", "multiple_dependent", "dynamic", "multi_level"]
+    },
+    "executionSurface": {
+      "enum": [
+        "local_coordinator_only",
+        "delegated_single_writer",
+        "multiple_workers",
+        "session_operator"
+      ]
+    },
+    "requiredResponsibilityClasses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "separableRoleCount": { "type": "integer", "minimum": 1 },
+    "independentValidationRequired": { "type": "boolean" },
+    "dynamicMembershipRequired": { "type": "boolean" },
     "operationCapabilities": {
       "type": "object",
       "additionalProperties": false,
       "required": ["agentArchitecture", "agentSwarm"],
       "properties": {
-        "agentArchitecture": {"type": "boolean"},
-        "agentSwarm": {"type": "boolean"}
+        "agentArchitecture": { "type": "boolean" },
+        "agentSwarm": { "type": "boolean" }
       }
     },
-    "constraints": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    "constraints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
   }
 }

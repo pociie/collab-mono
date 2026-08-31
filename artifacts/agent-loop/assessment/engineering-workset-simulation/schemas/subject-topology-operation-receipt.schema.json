@@ -3,39 +3,93 @@
   "$id": "subject-topology-operation-receipt.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["kind", "schemaVersion", "receiptId", "subject", "controller", "events", "operation", "settlement", "authorityEffect"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "receiptId",
+    "subject",
+    "controller",
+    "events",
+    "operation",
+    "settlement",
+    "authorityEffect"
+  ],
   "properties": {
-    "kind": {"const": "subject-topology-operation-receipt/v1"},
-    "schemaVersion": {"const": 1},
-    "receiptId": {"type": "string", "minLength": 1},
+    "kind": { "const": "subject-topology-operation-receipt/v1" },
+    "schemaVersion": { "const": 1 },
+    "receiptId": { "type": "string", "minLength": 1 },
     "subject": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["matrixUnitId", "mode", "workflowPatternId", "agentArchitectureRef", "agentArchitectureDigest", "agentSwarmRef", "agentSwarmDigest", "coordinationPolicyRef", "coordinationPolicyDigest"],
+      "required": [
+        "matrixUnitId",
+        "mode",
+        "workflowPatternId",
+        "agentArchitectureRef",
+        "agentArchitectureDigest",
+        "agentSwarmRef",
+        "agentSwarmDigest",
+        "coordinationPolicyRef",
+        "coordinationPolicyDigest"
+      ],
       "properties": {
-        "matrixUnitId": {"type": "string", "minLength": 1},
-        "mode": {"enum": ["single_task", "loop", "orchestration"]},
-        "workflowPatternId": {"enum": ["pipeline", "generator_validator", "fan_out_fan_in", "expert_pool", "supervisor", "hierarchical_delegation"]},
-        "agentArchitectureRef": {"type": "string", "pattern": "^artifacts/agents/"},
-        "agentArchitectureDigest": {"$ref": "#/$defs/digest"},
-        "agentSwarmRef": {"oneOf": [{"type": "string", "pattern": "^artifacts/agent-swarms/"}, {"type": "null"}]},
-        "agentSwarmDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
-        "coordinationPolicyRef": {"type": "string", "pattern": "^artifacts/loop-architecture/"},
-        "coordinationPolicyDigest": {"$ref": "#/$defs/digest"},
+        "matrixUnitId": { "type": "string", "minLength": 1 },
+        "mode": { "enum": ["single_task", "loop", "orchestration"] },
+        "workflowPatternId": {
+          "enum": [
+            "pipeline",
+            "generator_validator",
+            "fan_out_fan_in",
+            "expert_pool",
+            "supervisor",
+            "hierarchical_delegation"
+          ]
+        },
+        "agentArchitectureRef": { "type": "string", "pattern": "^artifacts/agents/" },
+        "agentArchitectureDigest": { "$ref": "#/$defs/digest" },
+        "agentSwarmRef": {
+          "oneOf": [{ "type": "string", "pattern": "^artifacts/agent-swarms/" }, { "type": "null" }]
+        },
+        "agentSwarmDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "coordinationPolicyRef": { "type": "string", "pattern": "^artifacts/loop-architecture/" },
+        "coordinationPolicyDigest": { "$ref": "#/$defs/digest" },
         "roleBindings": {
           "type": "array",
           "uniqueItems": true,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["roleId", "actorRef", "profileRef", "profileApplicationEvidenceRef", "profileApplicationEvidenceDigest", "responsibilityClass"],
+            "required": [
+              "roleId",
+              "actorRef",
+              "profileRef",
+              "profileApplicationEvidenceRef",
+              "profileApplicationEvidenceDigest",
+              "responsibilityClass"
+            ],
             "properties": {
-              "roleId": {"type": "string", "minLength": 1},
-              "actorRef": {"type": "string", "pattern": "^subject-agent:"},
-              "profileRef": {"type": "string", "pattern": "^artifacts/agents/"},
-              "profileApplicationEvidenceRef": {"type": "string", "pattern": "^(\\.collab/memory/|artifacts/)"},
-              "profileApplicationEvidenceDigest": {"$ref": "#/$defs/digest"},
-              "responsibilityClass": {"enum": ["primary_owner", "domain_lead", "builder", "specialist", "validator", "orchestrator", "integration_owner", "governance_steward", "qualification_issuer", "session_operator"]}
+              "roleId": { "type": "string", "minLength": 1 },
+              "actorRef": { "type": "string", "pattern": "^subject-agent:" },
+              "profileRef": { "type": "string", "pattern": "^artifacts/agents/" },
+              "profileApplicationEvidenceRef": {
+                "type": "string",
+                "pattern": "^(\\.collab/memory/|artifacts/)"
+              },
+              "profileApplicationEvidenceDigest": { "$ref": "#/$defs/digest" },
+              "responsibilityClass": {
+                "enum": [
+                  "primary_owner",
+                  "domain_lead",
+                  "builder",
+                  "specialist",
+                  "validator",
+                  "orchestrator",
+                  "integration_owner",
+                  "governance_steward",
+                  "qualification_issuer",
+                  "session_operator"
+                ]
+              }
             }
           }
         }
@@ -46,9 +100,9 @@
       "additionalProperties": false,
       "required": ["agentArchitectureRef", "identityDigest", "countedAsSubjectOperation"],
       "properties": {
-        "agentArchitectureRef": {"type": "string", "pattern": "^artifacts/agents/"},
-        "identityDigest": {"$ref": "#/$defs/digest"},
-        "countedAsSubjectOperation": {"const": false}
+        "agentArchitectureRef": { "type": "string", "pattern": "^artifacts/agents/" },
+        "identityDigest": { "$ref": "#/$defs/digest" },
+        "countedAsSubjectOperation": { "const": false }
       }
     },
     "events": {
@@ -56,15 +110,29 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["eventFamily", "eventDigest", "actorRef", "roleId", "resourceRef", "packetDigests", "state"],
+        "required": [
+          "eventFamily",
+          "eventDigest",
+          "actorRef",
+          "roleId",
+          "resourceRef",
+          "packetDigests",
+          "state"
+        ],
         "properties": {
-          "eventFamily": {"$ref": "#/$defs/eventFamily"},
-          "eventDigest": {"$ref": "#/$defs/digest"},
-          "actorRef": {"type": "string", "minLength": 1},
-          "roleId": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
-          "resourceRef": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
-          "packetDigests": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
-          "state": {"enum": ["acknowledged", "completed", "dissenting", "reassigned", "held", "settled"]}
+          "eventFamily": { "$ref": "#/$defs/eventFamily" },
+          "eventDigest": { "$ref": "#/$defs/digest" },
+          "actorRef": { "type": "string", "minLength": 1 },
+          "roleId": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+          "resourceRef": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+          "packetDigests": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/digest" }
+          },
+          "state": {
+            "enum": ["acknowledged", "completed", "dissenting", "reassigned", "held", "settled"]
+          }
         }
       }
     },
@@ -73,10 +141,23 @@
       "additionalProperties": false,
       "required": ["status", "requiredEventFamilies", "observedEventFamilies", "eventDigests"],
       "properties": {
-        "status": {"enum": ["not_operated", "partially_operated", "operated"]},
-        "requiredEventFamilies": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/eventFamily"}},
-        "observedEventFamilies": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/eventFamily"}},
-        "eventDigests": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}}
+        "status": { "enum": ["not_operated", "partially_operated", "operated"] },
+        "requiredEventFamilies": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/eventFamily" }
+        },
+        "observedEventFamilies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/eventFamily" }
+        },
+        "eventDigests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        }
       }
     },
     "settlement": {
@@ -84,14 +165,18 @@
       "additionalProperties": false,
       "required": ["state", "unsettledResourceRefs"],
       "properties": {
-        "state": {"enum": ["not_started", "partial", "settled", "held"]},
-        "unsettledResourceRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+        "state": { "enum": ["not_started", "partial", "settled", "held"] },
+        "unsettledResourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
       }
     },
-    "authorityEffect": {"const": "none"}
+    "authorityEffect": { "const": "none" }
   },
   "$defs": {
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "eventFamily": {
       "enum": [
         "member_qualification",

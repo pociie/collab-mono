@@ -2,21 +2,48 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "required": ["kind", "workflowRef", "workflowRevision", "nodeId", "bindingScope", "topologyRequirement", "status", "decisionBundleSha256", "admittedDecisionIds", "missingDecisionIds", "subjectOperationRequestStatus", "controllerInterventionStatus", "holdReasonCodes", "authorityEffect"],
+  "required": [
+    "kind",
+    "workflowRef",
+    "workflowRevision",
+    "nodeId",
+    "bindingScope",
+    "topologyRequirement",
+    "status",
+    "decisionBundleSha256",
+    "admittedDecisionIds",
+    "missingDecisionIds",
+    "subjectOperationRequestStatus",
+    "controllerInterventionStatus",
+    "holdReasonCodes",
+    "authorityEffect"
+  ],
   "properties": {
-    "kind": {"const": "execution-structure-admission-decision/v1"},
-    "workflowRef": {"type": "string", "minLength": 1},
-    "workflowRevision": {"type": "string", "minLength": 1},
-    "nodeId": {"type": "string", "minLength": 1},
-    "bindingScope": {"enum": ["loop_operation", "subject_execution"]},
-    "topologyRequirement": {"enum": ["none", "architecture_only", "architecture_and_swarm"]},
-    "status": {"enum": ["ready", "hold"]},
-    "decisionBundleSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "admittedDecisionIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "missingDecisionIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "subjectOperationRequestStatus": {"enum": ["ready", "not_required", "hold"]},
-    "controllerInterventionStatus": {"enum": ["none", "admitted"]},
-    "holdReasonCodes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "authorityEffect": {"const": "none"}
+    "kind": { "const": "execution-structure-admission-decision/v1" },
+    "workflowRef": { "type": "string", "minLength": 1 },
+    "workflowRevision": { "type": "string", "minLength": 1 },
+    "nodeId": { "type": "string", "minLength": 1 },
+    "bindingScope": { "enum": ["loop_operation", "subject_execution"] },
+    "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+    "status": { "enum": ["ready", "hold"] },
+    "decisionBundleSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "admittedDecisionIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "missingDecisionIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "subjectOperationRequestStatus": { "enum": ["ready", "not_required", "hold"] },
+    "controllerInterventionStatus": { "enum": ["none", "admitted"] },
+    "holdReasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
   }
 }

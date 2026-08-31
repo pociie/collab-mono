@@ -3,3 +3,19 @@
 **/.turbo/**
 **/*.lock
 package-lock.json
+.collab/runtime/
+.collab/cache/
+.collab/session/
+.collab/archive/
+.collab/worktrees/
+.collab/artifacts/prompt-driven-engineering-workset-evaluation/
+**/__pycache__/**
+**/*.py[cod]
+**/*.rego
+
+# Exact generator outputs are compared byte-for-byte by governance fitness.
+artifacts/loop-architecture/registry/reusable-artifact-inventory.json
+artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-corpus.current.json
+artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-shadow-report.example.json
+artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json
+artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-semantic-consumer-graph.current.json

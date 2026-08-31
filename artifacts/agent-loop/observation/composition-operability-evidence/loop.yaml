@@ -22,37 +22,59 @@ agentBindings:
     responsibility: Freeze the exact operation scope, dispatch selected topology roles, and preserve attributed contributions and resource disposition.
     nonAuthority: [source_fact_authorship, candidate_mutation, acceptance, settlement]
     outputPortRefs:
-      [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+      [
+        artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+      ]
   - roleId: context-curator
     profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
     responsibility: Bind metadata-only memory namespace, cursor, checkpoint, retention, and invalidation evidence.
     nonAuthority: [memory_content_read, peer_namespace_merge, completion_inference, publication]
     outputPortRefs:
-      [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+      [
+        artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+      ]
   - roleId: demand-planner
     profileRef: artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml
     responsibility: Partition the exact memory, topology, evaluation, and settlement evidence questions before parallel collection.
     nonAuthority: [source_fact_authorship, provider_dispatch, candidate_mutation, acceptance]
     outputPortRefs:
-      [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+      [
+        artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+      ]
   - roleId: synthesizer
     profileRef: artifacts/agents/research/agents/component-research-synthesizer.yaml
     responsibility: Join Workflow, topology, contributor, validation, and settlement observations without losing source identity, dissent, or gaps.
-    nonAuthority: [source_retrieval_identity, independent_validation, candidate_mutation, acceptance]
+    nonAuthority:
+      [source_retrieval_identity, independent_validation, candidate_mutation, acceptance]
     outputPortRefs:
-      [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+      [
+        artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
     responsibility: Independently validate scope joins, end-to-end topology closure, root-reward reduction, privacy, and per-resource settlement.
     nonAuthority: [evidence_authorship, candidate_repair, acceptance, promotion]
     outputPortRefs:
-      [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+      [
+        artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+      ]
 
 ports:
   inputs:
     - id: working-memory-binding
       payloadKind: working-memory-binding/v1
-      requiredFields: [objective_revision, namespace_ref, session_cursor, memory_class_refs, checkpoint_refs, retention, expiry, invalidation, digest]
+      requiredFields:
+        [
+          objective_revision,
+          namespace_ref,
+          session_cursor,
+          memory_class_refs,
+          checkpoint_refs,
+          retention,
+          expiry,
+          invalidation,
+          digest,
+        ]
       privacy: metadata_only
     - id: composition-operation-observation
       payloadKind: composition-operation-observation/v1
@@ -61,7 +83,18 @@ ports:
   outputs:
     - id: composition-operability-evidence
       payloadKind: composition-operability-evidence/v1
-      requiredFields: [scope, workingMemory, artifactSelection, topology, contributors, evaluation, settlement, privacy, digest]
+      requiredFields:
+        [
+          scope,
+          workingMemory,
+          artifactSelection,
+          topology,
+          contributors,
+          evaluation,
+          settlement,
+          privacy,
+          digest,
+        ]
       privacy: metadata_only
 
 localWorkflow:
@@ -79,24 +112,31 @@ localWorkflow:
     - id: reconcile-parallel-evidence
       responsibility: Reconcile terminal contributor packets according to the exact selected topology while preserving missing, rejected, deferred, dissenting, and unresolved states.
       outputPortRefs:
-        [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+        [
+          artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+        ]
       failurePolicy: hold
     - id: validate-noncompensatory-proof
       responsibility: Validate end-to-end topology closure, deterministic evidence, metadata privacy, and the all-pass root-reward invariant.
       outputPortRefs:
-        [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+        [
+          artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+        ]
       failurePolicy: hold
     - id: settle-evidence-disposition
       responsibility: Report a passing proof or typed gaps and reconcile every exact resource without inferring authority or acceptance.
       outputPortRefs:
-        [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+        [
+          artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+        ]
       failurePolicy: hold
   edges:
     - { from: freeze-scope-and-memory, to: collect-attributed-observations }
     - { from: collect-attributed-observations, to: reconcile-parallel-evidence }
     - { from: reconcile-parallel-evidence, to: validate-noncompensatory-proof }
     - { from: validate-noncompensatory-proof, to: settle-evidence-disposition }
-  checkpointStageIds: [collect-attributed-observations, reconcile-parallel-evidence, validate-noncompensatory-proof]
+  checkpointStageIds:
+    [collect-attributed-observations, reconcile-parallel-evidence, validate-noncompensatory-proof]
   maxIterations: 2
   recoveryPolicy: reobserve_only_after_scope_digest_topology_participant_or_settlement_change
 
@@ -123,7 +163,9 @@ checkerBindings:
 
 completion:
   requiredOutputPortRefs:
-    [artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence]
+    [
+      artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence,
+    ]
   settlementPolicy: preserve_exact_scope_sources_contributors_dimensions_gaps_and_per_resource_dispositions
   unresolvedPolicy: emit_report_only_gap
 

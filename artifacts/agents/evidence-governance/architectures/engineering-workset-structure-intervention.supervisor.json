@@ -65,13 +65,41 @@
     }
   ],
   "edges": [
-    {"from": "controller", "to": "structure-observer", "handoffContract": "subject-operation-observation-handoff/v1"},
-    {"from": "structure-observer", "to": "gap-diagnostician", "handoffContract": "observable-structure-gap-handoff/v1"},
-    {"from": "gap-diagnostician", "to": "context-researcher", "handoffContract": "bounded-structure-research-request/v1"},
-    {"from": "context-researcher", "to": "representation-curator", "handoffContract": "evidence-bound-structure-candidate-request/v1"},
-    {"from": "representation-curator", "to": "intervention-validator", "handoffContract": "run-private-candidate-validation-handoff/v1"},
-    {"from": "intervention-validator", "to": "controller", "handoffContract": "validated-resume-or-stop-disposition/v1"},
-    {"from": "intervention-validator", "to": "structure-observer", "handoffContract": "changed-fingerprint-resume-observation-handoff/v1"}
+    {
+      "from": "controller",
+      "to": "structure-observer",
+      "handoffContract": "subject-operation-observation-handoff/v1"
+    },
+    {
+      "from": "structure-observer",
+      "to": "gap-diagnostician",
+      "handoffContract": "observable-structure-gap-handoff/v1"
+    },
+    {
+      "from": "gap-diagnostician",
+      "to": "context-researcher",
+      "handoffContract": "bounded-structure-research-request/v1"
+    },
+    {
+      "from": "context-researcher",
+      "to": "representation-curator",
+      "handoffContract": "evidence-bound-structure-candidate-request/v1"
+    },
+    {
+      "from": "representation-curator",
+      "to": "intervention-validator",
+      "handoffContract": "run-private-candidate-validation-handoff/v1"
+    },
+    {
+      "from": "intervention-validator",
+      "to": "controller",
+      "handoffContract": "validated-resume-or-stop-disposition/v1"
+    },
+    {
+      "from": "intervention-validator",
+      "to": "structure-observer",
+      "handoffContract": "changed-fingerprint-resume-observation-handoff/v1"
+    }
   ],
   "aggregation": {
     "ownerRoleId": "controller",
@@ -90,8 +118,19 @@
     "incompletePolicy": "retain the exact matrix unit subject resource candidate and changed-fingerprint wake condition"
   },
   "selection": {
-    "requiredSignals": ["subject_topology_identity", "observable_operability_gap", "bounded_run_private_candidate", "changed_fingerprint_budget"],
-    "disqualifiers": ["private_reasoning_required", "tracked_source_mutation_required", "controller_subject_identity_collapse", "unchanged_rejected_fingerprint", "missing_independent_validator"]
+    "requiredSignals": [
+      "subject_topology_identity",
+      "observable_operability_gap",
+      "bounded_run_private_candidate",
+      "changed_fingerprint_budget"
+    ],
+    "disqualifiers": [
+      "private_reasoning_required",
+      "tracked_source_mutation_required",
+      "controller_subject_identity_collapse",
+      "unchanged_rejected_fingerprint",
+      "missing_independent_validator"
+    ]
   },
   "nonAuthority": [
     "the controller does not own the subject task or prescribe a private reasoning trace",

@@ -10,7 +10,9 @@
   "protocolClass": "checkpoint_capture",
   "protocolRef": "artifacts/gates/hooks/session-checkpoint/protocol.md",
   "allowedAttachmentPoints": ["on_checkpoint", "after_evaluation"],
-  "semanticOwnerRefs": ["artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md"],
+  "semanticOwnerRefs": [
+    "artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md"
+  ],
   "receiptKind": "session-checkpoint-receipt/v1",
   "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
   "sideEffectPolicy": "none",

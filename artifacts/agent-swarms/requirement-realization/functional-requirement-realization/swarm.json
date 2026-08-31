@@ -70,7 +70,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "not_required",
-          "participantRoleIds": ["orchestrator", "domain-lead", "builder", "capability-specialist", "validator", "integration-owner"],
+          "participantRoleIds": [
+            "orchestrator",
+            "domain-lead",
+            "builder",
+            "capability-specialist",
+            "validator",
+            "integration-owner"
+          ],
           "requiredRoleIds": ["orchestrator", "validator"],
           "decisionOwnerRoleId": "orchestrator",
           "minimumApprovals": 0,
@@ -87,7 +94,14 @@
         "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
         "agreementPolicy": {
           "mechanism": "negotiated_revision",
-          "participantRoleIds": ["orchestrator", "domain-lead", "builder", "capability-specialist", "validator", "integration-owner"],
+          "participantRoleIds": [
+            "orchestrator",
+            "domain-lead",
+            "builder",
+            "capability-specialist",
+            "validator",
+            "integration-owner"
+          ],
           "requiredRoleIds": ["orchestrator", "validator"],
           "decisionOwnerRoleId": "orchestrator",
           "minimumApprovals": 0,

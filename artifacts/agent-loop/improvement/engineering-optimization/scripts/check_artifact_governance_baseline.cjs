@@ -28,7 +28,8 @@ const validateSchema = ajv.compile(SCHEMA);
 const REPO_ROOT = path.resolve(PACKAGE_ROOT, '../../../..');
 const SOURCE_CATALOG_REF =
   'artifacts/agent-loop/improvement/engineering-optimization/vocabularies/artifact-governance-baseline-source.json';
-const MODE_CATALOG_REF = 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json';
+const MODE_CATALOG_REF =
+  'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json';
 const ROUTING_POLICY_REF =
   'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json';
 const PATTERN_CATALOG_REF =

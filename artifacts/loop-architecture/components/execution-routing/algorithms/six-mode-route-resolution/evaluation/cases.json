@@ -109,9 +109,7 @@
           "priorCompletionEvidence": "not_applicable",
           "projectionRef": null
         },
-        "missingFacts": [
-          "effect_owner"
-        ],
+        "missingFacts": ["effect_owner"],
         "conflictingFacts": []
       },
       "expectedSha256": "91670030d403e1c88105ebd8965e9057821c9b2cc59ec4f65004acdebfd669a1"

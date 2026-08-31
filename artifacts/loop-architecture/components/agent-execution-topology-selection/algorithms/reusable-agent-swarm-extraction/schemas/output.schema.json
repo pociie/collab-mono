@@ -84,7 +84,12 @@
     "workflowPatternBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["patternId", "compatibleModes", "coordinationPolicyRef", "agreementPolicySha256"],
+      "required": [
+        "patternId",
+        "compatibleModes",
+        "coordinationPolicyRef",
+        "agreementPolicySha256"
+      ],
       "properties": {
         "patternId": { "type": "string", "minLength": 1 },
         "compatibleModes": { "$ref": "#/$defs/requiredStrings" },

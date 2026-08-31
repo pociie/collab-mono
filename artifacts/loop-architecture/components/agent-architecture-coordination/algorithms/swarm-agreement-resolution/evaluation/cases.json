@@ -8,15 +8,50 @@
       "equivalenceGroup": "quorum-agreed",
       "input": {
         "requestRevision": "r-quorum",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:fan-in", "patternAgreementMechanism": "quorum_with_veto", "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:fan-in",
+          "patternAgreementMechanism": "quorum_with_veto",
+          "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:3"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:3"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "dc214f61f2d59ac5fde20346ca200492a875dd49b901de93ea9b33040b27fe33"
     },
@@ -25,15 +60,50 @@
       "equivalenceGroup": "quorum-agreed",
       "input": {
         "requestRevision": "r-quorum",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:fan-in", "patternAgreementMechanism": "quorum_with_veto", "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["validator", "author", "coordinator"], "requiredRoleIds": ["validator", "coordinator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:fan-in",
+          "patternAgreementMechanism": "quorum_with_veto",
+          "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["validator", "author", "coordinator"],
+          "requiredRoleIds": ["validator", "coordinator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["validator", "coordinator", "author"],
         "participants": [
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:3"], "timedOut": false, "dissent": null},
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:3"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "dc214f61f2d59ac5fde20346ca200492a875dd49b901de93ea9b33040b27fe33"
     },
@@ -41,15 +111,50 @@
       "id": "authorized-veto-hold",
       "input": {
         "requestRevision": "r-veto",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:fan-in", "patternAgreementMechanism": "quorum_with_veto", "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:fan-in",
+          "patternAgreementMechanism": "quorum_with_veto",
+          "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "veto", "evidenceRefs": ["e:veto"], "timedOut": false, "dissent": "unsafe evidence"}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "veto",
+            "evidenceRefs": ["e:veto"],
+            "timedOut": false,
+            "dissent": "unsafe evidence"
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "2a01532f6cfc7c7b0fbc95bb260378823d101f04555a06890b75c7fc278bbb7d"
     },
@@ -57,15 +162,50 @@
       "id": "owner-evidence-missing",
       "input": {
         "requestRevision": "r-owner",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:fan-in", "patternAgreementMechanism": "evidence_adjudication", "agreementPolicySha256": "d04400fbb6809ddf4850a19996949b2be81589e23f555078bace7efe2037c1b5"},
-        "agreementPolicy": {"mechanism": "evidence_adjudication", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:fan-in",
+          "patternAgreementMechanism": "evidence_adjudication",
+          "agreementPolicySha256": "d04400fbb6809ddf4850a19996949b2be81589e23f555078bace7efe2037c1b5"
+        },
+        "agreementPolicy": {
+          "mechanism": "evidence_adjudication",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": [], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:3"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:3"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "7b8fd1a87446584a9a3cf79836120a1c7955a3e460c7e20cb5992aaf0131e3df"
     },
@@ -73,15 +213,50 @@
       "id": "negotiated-revision",
       "input": {
         "requestRevision": "r-revision",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "generator_validator", "coordinationPolicyRef": "policy:revision", "patternAgreementMechanism": "negotiated_revision", "agreementPolicySha256": "1ab993986655da5fea4e1eb298e72958af6d163a875762db25f554d781edea10"},
-        "agreementPolicy": {"mechanism": "negotiated_revision", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "policy:revision",
+          "patternAgreementMechanism": "negotiated_revision",
+          "agreementPolicySha256": "1ab993986655da5fea4e1eb298e72958af6d163a875762db25f554d781edea10"
+        },
+        "agreementPolicy": {
+          "mechanism": "negotiated_revision",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "object", "evidenceRefs": ["e:3"], "timedOut": false, "dissent": "revise boundary"}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "object",
+            "evidenceRefs": ["e:3"],
+            "timedOut": false,
+            "dissent": "revise boundary"
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "1ccb25fe710bbe2f3689b14b551eb843b9e9c4975e54b9948509b7f059d9f3c5"
     },
@@ -89,15 +264,50 @@
       "id": "timeout-escalation",
       "input": {
         "requestRevision": "r-timeout",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:fan-in", "patternAgreementMechanism": "quorum_with_veto", "agreementPolicySha256": "e7d20e5e1ab012ca6eb02910ef4396cb01ebe33c6664c3fc0fde91f317832822"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "route_to_hitl"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:fan-in",
+          "patternAgreementMechanism": "quorum_with_veto",
+          "agreementPolicySha256": "e7d20e5e1ab012ca6eb02910ef4396cb01ebe33c6664c3fc0fde91f317832822"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "route_to_hitl"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "pending", "evidenceRefs": [], "timedOut": true, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "pending",
+            "evidenceRefs": [],
+            "timedOut": true,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 2, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 2, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "7e522890a1a35b3f006c307d98afad23bf023811df6a4b1d893e4bdfe2190f2e"
     },
@@ -105,14 +315,43 @@
       "id": "pattern-mismatch-hold",
       "input": {
         "requestRevision": "r-mismatch",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "pipeline", "coordinationPolicyRef": "policy:pipeline", "patternAgreementMechanism": "not_required", "agreementPolicySha256": "52345c99cccc1bba07f37a86d3937bb213184d1eeebc6ec3c726e092e5837263"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["coordinator", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "patternAgreementMechanism": "not_required",
+          "agreementPolicySha256": "52345c99cccc1bba07f37a86d3937bb213184d1eeebc6ec3c726e092e5837263"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["coordinator", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:1"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:2"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:1"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:2"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "438314ae59eed166c578979264c7147c7ed23fddd1ee5b91f8eda1f0279b66e7"
     },
@@ -120,14 +359,43 @@
       "id": "not-required-agreed",
       "input": {
         "requestRevision": "r-not-required",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "pipeline", "coordinationPolicyRef": "policy:pipeline", "patternAgreementMechanism": "not_required", "agreementPolicySha256": "fca6e2d63621f7fef64402875c28f05b3734c37f9d2b9afc7918d69810f21d57"},
-        "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "patternAgreementMechanism": "not_required",
+          "agreementPolicySha256": "fca6e2d63621f7fef64402875c28f05b3734c37f9d2b9afc7918d69810f21d57"
+        },
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": ["coordinator", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": false,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "not_required", "evidenceRefs": [], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "not_required", "evidenceRefs": [], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "not_required",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "not_required",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false }
       },
       "expectedSha256": "6e1a0c3d09b177e09f3a52d3d9dc224baf22f9801fad004826908bad4a0e5c9f"
     },
@@ -135,14 +403,43 @@
       "id": "all-required-rejected",
       "input": {
         "requestRevision": "r-all-required",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "generator_validator", "coordinationPolicyRef": "policy:all", "patternAgreementMechanism": "all_required", "agreementPolicySha256": "f205b951db7e5cd6ba9019420e93390e7fd70b65c5021232b0f205ca7495d233"},
-        "agreementPolicy": {"mechanism": "all_required", "participantRoleIds": ["author", "validator"], "requiredRoleIds": ["author", "validator"], "decisionOwnerRoleId": null, "minimumApprovals": 2, "vetoRoleIds": [], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "policy:all",
+          "patternAgreementMechanism": "all_required",
+          "agreementPolicySha256": "f205b951db7e5cd6ba9019420e93390e7fd70b65c5021232b0f205ca7495d233"
+        },
+        "agreementPolicy": {
+          "mechanism": "all_required",
+          "participantRoleIds": ["author", "validator"],
+          "requiredRoleIds": ["author", "validator"],
+          "decisionOwnerRoleId": null,
+          "minimumApprovals": 2,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["author", "validator"],
         "participants": [
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:author"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "reject", "evidenceRefs": ["e:reject"], "timedOut": false, "dissent": "contract mismatch"}
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:author"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "reject",
+            "evidenceRefs": ["e:reject"],
+            "timedOut": false,
+            "dissent": "contract mismatch"
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "89cae637b39cf962229cebd0e7356c66ae755aae801d0bd434c32f0522ef928c"
     },
@@ -150,15 +447,50 @@
       "id": "consent-objection-hold",
       "input": {
         "requestRevision": "r-consent",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "expert_pool", "coordinationPolicyRef": "policy:consent", "patternAgreementMechanism": "consent_no_material_objection", "agreementPolicySha256": "6d40fd15cf4df59045f1009bf9c5ebbc7ec998fecdc8be5ae8c47e6e644af72b"},
-        "agreementPolicy": {"mechanism": "consent_no_material_objection", "participantRoleIds": ["coordinator", "expert", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "expert_pool",
+          "coordinationPolicyRef": "policy:consent",
+          "patternAgreementMechanism": "consent_no_material_objection",
+          "agreementPolicySha256": "6d40fd15cf4df59045f1009bf9c5ebbc7ec998fecdc8be5ae8c47e6e644af72b"
+        },
+        "agreementPolicy": {
+          "mechanism": "consent_no_material_objection",
+          "participantRoleIds": ["coordinator", "expert", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "expert", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:owner"], "timedOut": false, "dissent": null},
-          {"roleId": "expert", "decision": "object", "evidenceRefs": ["e:object"], "timedOut": false, "dissent": "minority risk"},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:validator"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:owner"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "expert",
+            "decision": "object",
+            "evidenceRefs": ["e:object"],
+            "timedOut": false,
+            "dissent": "minority risk"
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:validator"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "771dc9651f9a66beda3ad189bf836bbab2715b27271ee34a95447356aaca530e"
     },
@@ -166,15 +498,50 @@
       "id": "owner-decides-after-advice",
       "input": {
         "requestRevision": "r-owner-advice",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "expert_pool", "coordinationPolicyRef": "policy:owner", "patternAgreementMechanism": "owner_decides_after_advice", "agreementPolicySha256": "e28e2a78632a41e41c3624781acb30757f437ac6c68c5004e4abd43692d139df"},
-        "agreementPolicy": {"mechanism": "owner_decides_after_advice", "participantRoleIds": ["coordinator", "expert", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "expert_pool",
+          "coordinationPolicyRef": "policy:owner",
+          "patternAgreementMechanism": "owner_decides_after_advice",
+          "agreementPolicySha256": "e28e2a78632a41e41c3624781acb30757f437ac6c68c5004e4abd43692d139df"
+        },
+        "agreementPolicy": {
+          "mechanism": "owner_decides_after_advice",
+          "participantRoleIds": ["coordinator", "expert", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "expert", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:owner"], "timedOut": false, "dissent": null},
-          {"roleId": "expert", "decision": "reject", "evidenceRefs": ["e:advice"], "timedOut": false, "dissent": "alternative preferred"},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:validator"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:owner"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "expert",
+            "decision": "reject",
+            "evidenceRefs": ["e:advice"],
+            "timedOut": false,
+            "dissent": "alternative preferred"
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:validator"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "e3bb1cd13b51a59759be23515b471b2b18f91cebbfaeaa425c9f46df064f283c"
     },
@@ -182,14 +549,43 @@
       "id": "human-mediation-escalation",
       "input": {
         "requestRevision": "r-human",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "hierarchical_delegation", "coordinationPolicyRef": "policy:human", "patternAgreementMechanism": "human_mediation", "agreementPolicySha256": "a56147d53433dac7850579a84975864ab0f6bdf8be9a2ea3a07ca158712fc291"},
-        "agreementPolicy": {"mechanism": "human_mediation", "participantRoleIds": ["coordinator", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": null, "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "route_to_independent_review", "timeoutDisposition": "route_to_hitl"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "hierarchical_delegation",
+          "coordinationPolicyRef": "policy:human",
+          "patternAgreementMechanism": "human_mediation",
+          "agreementPolicySha256": "a56147d53433dac7850579a84975864ab0f6bdf8be9a2ea3a07ca158712fc291"
+        },
+        "agreementPolicy": {
+          "mechanism": "human_mediation",
+          "participantRoleIds": ["coordinator", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": null,
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "route_to_independent_review",
+          "timeoutDisposition": "route_to_hitl"
+        },
         "activeRoleIds": ["coordinator", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "object", "evidenceRefs": ["e:owner"], "timedOut": false, "dissent": "ownership conflict"},
-          {"roleId": "validator", "decision": "object", "evidenceRefs": ["e:validator"], "timedOut": false, "dissent": "independent review required"}
+          {
+            "roleId": "coordinator",
+            "decision": "object",
+            "evidenceRefs": ["e:owner"],
+            "timedOut": false,
+            "dissent": "ownership conflict"
+          },
+          {
+            "roleId": "validator",
+            "decision": "object",
+            "evidenceRefs": ["e:validator"],
+            "timedOut": false,
+            "dissent": "independent review required"
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false }
       },
       "expectedSha256": "4a3adb044ae9cbddf33ea74187b7666b20a11c954e94c74588071b5051fcb29b"
     },
@@ -197,15 +593,50 @@
       "id": "required-abstention-hold",
       "input": {
         "requestRevision": "r-abstain",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "fan_out_fan_in", "coordinationPolicyRef": "policy:quorum", "patternAgreementMechanism": "quorum_with_veto", "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"},
-        "agreementPolicy": {"mechanism": "quorum_with_veto", "participantRoleIds": ["coordinator", "author", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 2, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "policy:quorum",
+          "patternAgreementMechanism": "quorum_with_veto",
+          "agreementPolicySha256": "15e98087aec5fafcb50c6461c2b874097d7c68215b9ed534161722db69837047"
+        },
+        "agreementPolicy": {
+          "mechanism": "quorum_with_veto",
+          "participantRoleIds": ["coordinator", "author", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 2,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "author", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:owner"], "timedOut": false, "dissent": null},
-          {"roleId": "author", "decision": "approve", "evidenceRefs": ["e:author"], "timedOut": false, "dissent": null},
-          {"roleId": "validator", "decision": "abstain", "evidenceRefs": [], "timedOut": false, "dissent": "insufficient evidence"}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:owner"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "author",
+            "decision": "approve",
+            "evidenceRefs": ["e:author"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "validator",
+            "decision": "abstain",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": "insufficient evidence"
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "a3ba40a74b87f6edfa5c028434400e9840bb5e5541b01d9b01fbcdbdc908b5df"
     },
@@ -213,15 +644,50 @@
       "id": "dissent-independent-review",
       "input": {
         "requestRevision": "r-dissent-review",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "expert_pool", "coordinationPolicyRef": "policy:owner", "patternAgreementMechanism": "owner_decides_after_advice", "agreementPolicySha256": "305f31649e03cdff74fea949b005aa752f532a41370ad724a75ca9ccb7f3cae3"},
-        "agreementPolicy": {"mechanism": "owner_decides_after_advice", "participantRoleIds": ["coordinator", "expert", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": ["validator"], "abstentionPolicy": "hold_required", "evidenceRequired": true, "dissentDisposition": "route_to_independent_review", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "expert_pool",
+          "coordinationPolicyRef": "policy:owner",
+          "patternAgreementMechanism": "owner_decides_after_advice",
+          "agreementPolicySha256": "305f31649e03cdff74fea949b005aa752f532a41370ad724a75ca9ccb7f3cae3"
+        },
+        "agreementPolicy": {
+          "mechanism": "owner_decides_after_advice",
+          "participantRoleIds": ["coordinator", "expert", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "route_to_independent_review",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "expert", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "approve", "evidenceRefs": ["e:owner"], "timedOut": false, "dissent": null},
-          {"roleId": "expert", "decision": "approve", "evidenceRefs": ["e:expert"], "timedOut": false, "dissent": "independent view required"},
-          {"roleId": "validator", "decision": "approve", "evidenceRefs": ["e:validator"], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "approve",
+            "evidenceRefs": ["e:owner"],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "expert",
+            "decision": "approve",
+            "evidenceRefs": ["e:expert"],
+            "timedOut": false,
+            "dissent": "independent view required"
+          },
+          {
+            "roleId": "validator",
+            "decision": "approve",
+            "evidenceRefs": ["e:validator"],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 2, "repeatedFingerprint": false }
       },
       "expectedSha256": "e8cc1e66996b043ff2cc94c56014d10d6c01c1913ceac8f39510a418f6e285ed"
     },
@@ -229,16 +695,45 @@
       "id": "duplicate-participant",
       "input": {
         "requestRevision": "r-duplicate",
-        "binding": {"agentSwarmRef": "swarm:a", "workflowPatternId": "pipeline", "coordinationPolicyRef": "policy:pipeline", "patternAgreementMechanism": "not_required", "agreementPolicySha256": "fca6e2d63621f7fef64402875c28f05b3734c37f9d2b9afc7918d69810f21d57"},
-        "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"},
+        "binding": {
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "patternAgreementMechanism": "not_required",
+          "agreementPolicySha256": "fca6e2d63621f7fef64402875c28f05b3734c37f9d2b9afc7918d69810f21d57"
+        },
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": ["coordinator", "validator"],
+          "requiredRoleIds": ["coordinator", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": false,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        },
         "activeRoleIds": ["coordinator", "validator"],
         "participants": [
-          {"roleId": "coordinator", "decision": "not_required", "evidenceRefs": [], "timedOut": false, "dissent": null},
-          {"roleId": "coordinator", "decision": "not_required", "evidenceRefs": [], "timedOut": false, "dissent": null}
+          {
+            "roleId": "coordinator",
+            "decision": "not_required",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "roleId": "coordinator",
+            "decision": "not_required",
+            "evidenceRefs": [],
+            "timedOut": false,
+            "dissent": null
+          }
         ],
-        "round": {"ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false}
+        "round": { "ordinal": 1, "maximumRounds": 1, "repeatedFingerprint": false }
       },
-      "expectedError": {"type": "ValueError", "message": "participant role ids must be unique"}
+      "expectedError": { "type": "ValueError", "message": "participant role ids must be unique" }
     }
   ]
 }

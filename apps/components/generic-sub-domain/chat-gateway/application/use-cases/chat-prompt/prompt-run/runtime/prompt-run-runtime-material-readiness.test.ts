@@ -77,7 +77,8 @@ const artifactBundle: RuntimeArtifactBundle = {
     {
       name: 'loop-operation',
       packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
-      descriptorPath: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/SKILL.md',
+      descriptorPath:
+        'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/SKILL.md',
     },
   ],
   mcpServers: [

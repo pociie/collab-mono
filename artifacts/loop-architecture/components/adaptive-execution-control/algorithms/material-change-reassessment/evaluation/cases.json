@@ -73,10 +73,10 @@
       "input": {
         "previousRevision": "adapt-eval-workflow-1",
         "currentRevision": "adapt-eval-workflow-2",
-        "previousFacts": {"workflow": {"frontier": ["node-a"]}},
-        "currentFacts": {"workflow": {"frontier": ["node-b"]}},
+        "previousFacts": { "workflow": { "frontier": ["node-a"] } },
+        "currentFacts": { "workflow": { "frontier": ["node-b"] } },
         "materialPathOwners": [
-          {"path": "workflow.frontier", "componentId": "workflow-execution-coordination"}
+          { "path": "workflow.frontier", "componentId": "workflow-execution-coordination" }
         ],
         "previousBlockerFingerprint": null,
         "currentBlockerFingerprint": null
@@ -89,18 +89,16 @@
         "previousRevision": "phase-eval-1",
         "currentRevision": "phase-eval-2",
         "previousFacts": {
-          "requirements": {"scopeDecisionDigest": "scope-a"},
-          "plan": {"activePhaseContractDigest": "phase-a"},
-          "reasoning": {"envelopeDigest": "envelope-a"}
+          "requirements": { "scopeDecisionDigest": "scope-a" },
+          "plan": { "activePhaseContractDigest": "phase-a" },
+          "reasoning": { "envelopeDigest": "envelope-a" }
         },
         "currentFacts": {
-          "requirements": {"scopeDecisionDigest": "scope-b"},
-          "plan": {"activePhaseContractDigest": "phase-b"},
-          "reasoning": {"envelopeDigest": "envelope-a"}
+          "requirements": { "scopeDecisionDigest": "scope-b" },
+          "plan": { "activePhaseContractDigest": "phase-b" },
+          "reasoning": { "envelopeDigest": "envelope-a" }
         },
-        "materialPathOwners": [
-          {"path": "routing.effect", "componentId": "execution-routing"}
-        ],
+        "materialPathOwners": [{ "path": "routing.effect", "componentId": "execution-routing" }],
         "previousBlockerFingerprint": null,
         "currentBlockerFingerprint": null
       },

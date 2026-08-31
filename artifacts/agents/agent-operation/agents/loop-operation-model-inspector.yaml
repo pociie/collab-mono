@@ -3,7 +3,12 @@ profile:
   lifecycle_status: report_only_candidate
   owner_ref: owner:agent-operation
   review_triggers:
-    [output_contract_change, cli_capability_change, phase_topology_change, recurring_diagnostic_escape]
+    [
+      output_contract_change,
+      cli_capability_change,
+      phase_topology_change,
+      recurring_diagnostic_escape,
+    ]
   retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: loop-operation-model-inspector

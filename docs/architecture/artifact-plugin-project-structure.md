@@ -139,12 +139,12 @@ pattern.
 
 The four forms preserve one execution subject across different scopes:
 
-| Form                       | Reusable expression                                                                                                             | Runtime boundary                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Agent Profile v4           | stable responsibility/output, bounded objective subject, and goal-conditioned Persona                                           | no live task, domain lock, or worker                                                                     |
+| Form                       | Reusable expression                                                                                                             | Runtime boundary                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Agent Profile v4           | stable responsibility/output, bounded objective subject, and goal-conditioned Persona                                           | no live task, domain lock, or worker                                                                    |
 | Dynamic Agent Blueprint v3 | task objective subject, Persona, exact requirement-context decision ref, bounded authority/capability envelope, and Plugin refs | sanitized immutable runtime-artifact bundle; mutable assignment stays in workspace-local runtime memory |
-| Agent Architecture v3      | static responsibility topology and objective-subject role IDs without semantic-context policy                                   | provider-neutral role topology                                                                           |
-| Agent Swarm v3             | bounded role eligibility, dispatch, concurrency, agreement, stop, settlement, and subject-role preservation                     | dynamic membership/capacity policy; no live worker identity                                              |
+| Agent Architecture v3      | static responsibility topology and objective-subject role IDs without semantic-context policy                                   | provider-neutral role topology                                                                          |
+| Agent Swarm v3             | bounded role eligibility, dispatch, concurrency, agreement, stop, settlement, and subject-role preservation                     | dynamic membership/capacity policy; no live worker identity                                             |
 
 Planning, iteration, capability resolution, delegation topology, dispatch,
 semantic context, transport, validation, acceptance, and effects remain

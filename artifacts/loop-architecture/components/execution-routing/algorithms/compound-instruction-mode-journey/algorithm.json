@@ -50,12 +50,20 @@
     "entrypoint": "resolve",
     "implementationRole": "decision_engine",
     "implementationStatus": "qualified",
-    "validationRefs": ["artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/tests/test_implementation.py"]
+    "validationRefs": [
+      "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/tests/test_implementation.py"
+    ]
   },
   "evaluation": {
     "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
     "casesRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/evaluation/cases.json",
-    "requiredChecks": ["exact_expected_output", "repeatability", "input_immutability", "typed_negative_cases", "schema_conformance"],
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "schema_conformance"
+    ],
     "minimumCases": 4
   },
   "fallbackDisposition": "require_context",

@@ -60,9 +60,7 @@
       "evidence classifications",
       "scope and lifecycle facts"
     ],
-    "outputs": [
-      "reusable-artifact-responsibility-card/v1"
-    ],
+    "outputs": ["reusable-artifact-responsibility-card/v1"],
     "publicRefs": [
       "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md",
       "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/schemas/reusable-artifact-responsibility-card.schema.json"

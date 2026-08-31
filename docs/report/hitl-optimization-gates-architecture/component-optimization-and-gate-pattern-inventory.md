@@ -235,11 +235,11 @@ The current architecture analysis also identified four responsibilities that
 must be reusable but must not be absorbed by a core governance document or the
 canonical calibration run:
 
-| Component                                                 | Added responsibility                                                                           | Preserved owner boundary                                                                    |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `artifacts/agents/evidence-governance/`                   | exact-plan collection-readiness curation and content-free custody verification                 | owner authorization, data stewardship, reviewer eligibility, and acceptance remain separate |
+| Component                                            | Added responsibility                                                                           | Preserved owner boundary                                                                    |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `artifacts/agents/evidence-governance/`              | exact-plan collection-readiness curation and content-free custody verification                 | owner authorization, data stewardship, reviewer eligibility, and acceptance remain separate |
 | `artifacts/agent-loop/meta/engineering-calibration/` | ordered readiness → custody → HITL owner decision → canonical run → freeze → assurance handoff | coordination has no collection, review, runtime, or successor effect                        |
-| `artifacts/agents/successor-governance/`                  | explicit successor classification, persona projection and actual-response facilitation         | identity, consent, effect authority, review and acceptance remain separate                  |
+| `artifacts/agents/successor-governance/`             | explicit successor classification, persona projection and actual-response facilitation         | identity, consent, effect authority, review and acceptance remain separate                  |
 | `artifacts/agent-loop/work/successor-activation/`    | deterministic intent router and bounded collection/review/delivery/later-effect handoffs       | coordinator has no participant, effect or acceptance authority                              |
 
 These components reuse the existing

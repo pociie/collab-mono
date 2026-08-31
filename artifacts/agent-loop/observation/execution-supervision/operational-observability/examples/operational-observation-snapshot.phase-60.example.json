@@ -4,12 +4,8 @@
   "observedAt": "2026-08-23T08:10:00Z",
   "scope": {
     "repositoryRef": "repo:collab-mono",
-    "objectiveRefs": [
-      "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-    ],
-    "planRevisionRefs": [
-      "sha256:431a14b00260fec5547eed9d9892fbfd664326a6073c9910e2c14abdf02ab58b"
-    ],
+    "objectiveRefs": ["sha256:1111111111111111111111111111111111111111111111111111111111111111"],
+    "planRevisionRefs": ["sha256:431a14b00260fec5547eed9d9892fbfd664326a6073c9910e2c14abdf02ab58b"],
     "window": {
       "startedAt": "2026-08-23T08:00:00Z",
       "endedAt": "2026-08-23T08:05:00Z"
@@ -29,9 +25,7 @@
       "sourceKind": "validation",
       "collectionMode": "derived",
       "capturedAt": "2026-08-23T08:05:00Z",
-      "sourceRefs": [
-        "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-      ]
+      "sourceRefs": ["sha256:2222222222222222222222222222222222222222222222222222222222222222"]
     }
   ],
   "dataQuality": {
@@ -54,9 +48,7 @@
       "value": 0.25,
       "unit": "ratio",
       "quality": "derived",
-      "sourceRefs": [
-        "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-      ],
+      "sourceRefs": ["sha256:3333333333333333333333333333333333333333333333333333333333333333"],
       "limitationCodes": ["critical_live_joins_unavailable"],
       "numerator": 3,
       "denominator": 12

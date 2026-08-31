@@ -5,7 +5,12 @@
   "status": "active",
   "authorityEffect": "none",
   "runtimeEffect": "none",
-  "requiredInputPortIds": ["work-request", "route-decision", "artifact-candidates", "dynamic-artifact-composition-request"],
+  "requiredInputPortIds": [
+    "work-request",
+    "route-decision",
+    "artifact-candidates",
+    "dynamic-artifact-composition-request"
+  ],
   "requiredOutputPortIds": ["artifact-reuse-plan", "dynamic-artifact-composition-plan"],
   "requiredArtifactPortIds": ["artifact-reuse-algorithm", "artifact-reuse-validator"],
   "localAlgorithmRefs": [

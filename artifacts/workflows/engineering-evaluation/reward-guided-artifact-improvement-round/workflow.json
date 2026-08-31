@@ -189,25 +189,57 @@
     }
   ],
   "workflowInputs": [
-    {"id": "context-projection", "payloadKind": "context-projection/v2", "privacy": "runtime_private"},
-    {"id": "simulation-request", "payloadKind": "engineering-workset-simulation-request/v1", "privacy": "runtime_private"},
-    {"id": "subject-topology-operation-receipt", "payloadKind": "subject-topology-operation-receipt/v2", "privacy": "metadata_only"},
-    {"id": "evaluation-subject", "payloadKind": "engineering-evaluation-subject/v1", "privacy": "metadata_only"},
-    {"id": "reward-assessment", "payloadKind": "artifact-improvement-reward-assessment/v1", "privacy": "metadata_only"},
-    {"id": "improvement-round", "payloadKind": "evaluation-guided-improvement-round/v1", "privacy": "metadata_only"}
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "simulation-request",
+      "payloadKind": "engineering-workset-simulation-request/v1",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "subject-topology-operation-receipt",
+      "payloadKind": "subject-topology-operation-receipt/v2",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "evaluation-subject",
+      "payloadKind": "engineering-evaluation-subject/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "reward-assessment",
+      "payloadKind": "artifact-improvement-reward-assessment/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "improvement-round",
+      "payloadKind": "evaluation-guided-improvement-round/v1",
+      "privacy": "metadata_only"
+    }
   ],
   "loopNodes": [
     {
       "id": "working-memory",
       "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"],
-      "inputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"],
-      "outputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"]
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
     },
     {
       "id": "workset-simulation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request",
         "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
@@ -222,33 +254,45 @@
     {
       "id": "engineering-evaluation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject",
         "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+      ]
     },
     {
       "id": "reward-evaluation",
       "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-artifact-improvement-reward.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-artifact-improvement-reward.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:simulation-evidence",
         "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-assessment"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision"
+      ]
     },
     {
       "id": "evaluation-guided-improvement",
       "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
-      "requirementRefs": ["artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json"],
+      "requirementRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json"
+      ],
       "inputPortRefs": [
         "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:evaluation-report",
         "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:reward-decision",
         "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-round"
       ],
-      "outputPortRefs": ["artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision"]
+      "outputPortRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision"
+      ]
     }
   ],
   "inputBindings": [
@@ -348,7 +392,10 @@
       "id": "memory-and-simulation-request",
       "nodeId": "workset-simulation",
       "requiredEdgeIds": ["memory-binding-to-simulation"],
-      "requiredInputBindingIds": ["request-to-simulation", "subject-operation-receipt-to-simulation"],
+      "requiredInputBindingIds": [
+        "request-to-simulation",
+        "subject-operation-receipt-to-simulation"
+      ],
       "policy": "all_required",
       "unresolvedPolicy": "emit_report_only_gap"
     },
@@ -405,8 +452,20 @@
     }
   ],
   "convergence": {
-    "requiredNodeIds": ["working-memory", "workset-simulation", "engineering-evaluation", "reward-evaluation", "evaluation-guided-improvement"],
-    "requiredOutputIds": ["quality-intervention-decision", "subject-topology-operation-observation", "evaluation-report", "reward-decision", "improvement-decision"],
+    "requiredNodeIds": [
+      "working-memory",
+      "workset-simulation",
+      "engineering-evaluation",
+      "reward-evaluation",
+      "evaluation-guided-improvement"
+    ],
+    "requiredOutputIds": [
+      "quality-intervention-decision",
+      "subject-topology-operation-observation",
+      "evaluation-report",
+      "reward-decision",
+      "improvement-decision"
+    ],
     "terminalPolicy": "one round converges only after memory binding simulation settlement provider-neutral assessment protected reward reduction and bounded native-owner improvement decision; another round is a new invocation after material change",
     "unresolvedPolicy": "emit_report_only_gap"
   },

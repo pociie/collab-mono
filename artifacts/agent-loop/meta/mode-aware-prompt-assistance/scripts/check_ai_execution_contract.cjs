@@ -19,9 +19,33 @@ const CATALOG_PATHS = {
   modes: path.join(EXECUTION_ROUTING_POLICY_ROOT, 'ai-execution-mode.policy.json'),
   operations: path.join(EXECUTION_ROUTING_POLICY_ROOT, 'ai-execution-mode-operation.policy.json'),
   routing: path.join(EXECUTION_ROUTING_POLICY_ROOT, 'ai-execution-routing.policy.json'),
-  capabilities: path.join(REPOSITORY_ROOT, 'artifacts', 'agent-loop', 'execution-preparation', 'tool-capability-resolution', 'policy', 'runtime-capability.policy.json'),
-  evidence: path.join(REPOSITORY_ROOT, 'artifacts', 'agent-loop', 'observation', 'reasoning-evidence-retention', 'policy', 'runtime-evidence.policy.json'),
-  modelPolicy: path.join(REPOSITORY_ROOT, 'artifacts', 'agent-loop', 'execution-preparation', 'tool-capability-resolution', 'policy', 'model-execution.policy.json'),
+  capabilities: path.join(
+    REPOSITORY_ROOT,
+    'artifacts',
+    'agent-loop',
+    'execution-preparation',
+    'tool-capability-resolution',
+    'policy',
+    'runtime-capability.policy.json',
+  ),
+  evidence: path.join(
+    REPOSITORY_ROOT,
+    'artifacts',
+    'agent-loop',
+    'observation',
+    'reasoning-evidence-retention',
+    'policy',
+    'runtime-evidence.policy.json',
+  ),
+  modelPolicy: path.join(
+    REPOSITORY_ROOT,
+    'artifacts',
+    'agent-loop',
+    'execution-preparation',
+    'tool-capability-resolution',
+    'policy',
+    'model-execution.policy.json',
+  ),
   openaiModels: path.join(
     REPOSITORY_ROOT,
     'artifacts',
@@ -157,11 +181,7 @@ const EXPECTED_ARCHITECTURE_MODE_COMPATIBILITY = Object.freeze({
     'session_control',
   ]),
   fan_out_fan_in: Object.freeze(['orchestration']),
-  expert_pool: Object.freeze([
-    'single_task',
-    'loop',
-    'orchestration',
-  ]),
+  expert_pool: Object.freeze(['single_task', 'loop', 'orchestration']),
   generator_validator: Object.freeze(['single_task', 'loop', 'orchestration']),
   supervisor: Object.freeze(['orchestration']),
   hierarchical_delegation: Object.freeze(['orchestration']),
@@ -495,9 +515,12 @@ function validateCatalogs(catalogs) {
   }
 
   const expectedSourceCatalogRefs = {
-    modes: 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json',
-    capabilities: 'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json',
-    evidence: 'artifacts/agent-loop/observation/reasoning-evidence-retention/policy/runtime-evidence.policy.json',
+    modes:
+      'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json',
+    capabilities:
+      'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json',
+    evidence:
+      'artifacts/agent-loop/observation/reasoning-evidence-retention/policy/runtime-evidence.policy.json',
     patterns:
       'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-pattern-selection-vocabulary.json',
   };
@@ -516,7 +539,8 @@ function validateCatalogs(catalogs) {
     issues.push(`mode operation routingPolicyRef must resolve to ${routingCatalogRef}`);
   }
   const expectedRoutingSourceCatalogRefs = {
-    modes: 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json',
+    modes:
+      'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json',
     operations: operationCatalogRef,
     patterns:
       'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-pattern-selection-vocabulary.json',

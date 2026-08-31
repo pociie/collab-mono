@@ -29,9 +29,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -49,9 +47,7 @@
       "equivalenceGroup": "complete-receipt",
       "input": {
         "observation": {
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "resourceSettlement": "complete",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "terminalReceiptRef": "evidence:terminal",
@@ -110,9 +106,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -188,9 +182,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -228,9 +220,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -268,9 +258,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -311,9 +299,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "invalid",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": true,
             "state": "finished",
@@ -354,9 +340,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": false,
             "state": "admitted_not_started",
@@ -397,9 +381,7 @@
           "terminalReceiptRef": "evidence:terminal",
           "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "resourceSettlement": "complete",
-          "settlementEvidenceRefs": [
-            "evidence:settlement"
-          ],
+          "settlementEvidenceRefs": ["evidence:settlement"],
           "operationAttempt": {
             "attempted": false,
             "state": "admitted_not_started",

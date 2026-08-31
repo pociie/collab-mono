@@ -8,10 +8,7 @@ const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const REPOSITORY_ROOT = path.resolve(PACKAGE_ROOT, '../../../../..');
 const WORK_ITEM_BINDING = JSON.parse(
   fs.readFileSync(
-    path.join(
-      PACKAGE_ROOT,
-      'examples/operation-order-lifecycle.phase-20-binding.example.json',
-    ),
+    path.join(PACKAGE_ROOT, 'examples/operation-order-lifecycle.phase-20-binding.example.json'),
     'utf8',
   ),
 );

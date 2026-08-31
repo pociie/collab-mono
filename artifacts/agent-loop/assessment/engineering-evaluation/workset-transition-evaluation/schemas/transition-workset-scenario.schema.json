@@ -4,33 +4,72 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "schemaVersion", "scenarioId", "revision", "status",
-    "authorityEffect", "acceptedAsEvidence", "domain", "privatePromptRef",
-    "privatePromptDigest", "documentTopology", "operatingContext",
-    "perspectives", "responsibilityExpectations", "transitionKinds",
-    "routeCase", "reassessmentCase", "shapeTransitionCase", "rewardCriterionIds",
+    "kind",
+    "schemaVersion",
+    "scenarioId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "domain",
+    "privatePromptRef",
+    "privatePromptDigest",
+    "documentTopology",
+    "operatingContext",
+    "perspectives",
+    "responsibilityExpectations",
+    "transitionKinds",
+    "routeCase",
+    "reassessmentCase",
+    "shapeTransitionCase",
+    "rewardCriterionIds",
     "scenarioDigest"
   ],
   "properties": {
-    "kind": {"const": "engineering-transition-workset-scenario/v1"},
-    "schemaVersion": {"const": 1},
-    "scenarioId": {"type": "string", "pattern": "^transition-scenario:[a-z][a-z0-9-]+$"},
-    "revision": {"type": "string", "minLength": 1},
-    "status": {"const": "report_only"},
-    "authorityEffect": {"const": "none"},
-    "acceptedAsEvidence": {"const": false},
-    "domain": {"type": "string", "minLength": 1},
-    "privatePromptRef": {"type": "string", "pattern": "^(memory|private):"},
-    "privatePromptDigest": {"$ref": "#/$defs/digest"},
+    "kind": { "const": "engineering-transition-workset-scenario/v1" },
+    "schemaVersion": { "const": 1 },
+    "scenarioId": { "type": "string", "pattern": "^transition-scenario:[a-z][a-z0-9-]+$" },
+    "revision": { "type": "string", "minLength": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "domain": { "type": "string", "minLength": 1 },
+    "privatePromptRef": { "type": "string", "pattern": "^(memory|private):" },
+    "privatePromptDigest": { "$ref": "#/$defs/digest" },
     "documentTopology": {
       "type": "object",
       "additionalProperties": false,
       "required": ["family", "factDistribution", "authorityOrder", "conflictPolicy"],
       "properties": {
-        "family": {"enum": ["explicit", "dispersed", "conflicting", "temporally_ordered", "incomplete_interactive", "open_book", "tool_assisted", "multi_session", "multi_worktree", "recovery"]},
-        "factDistribution": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "authorityOrder": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "conflictPolicy": {"enum": ["none", "preserve_and_clarify", "newer_authoritative_source", "hold"]}
+        "family": {
+          "enum": [
+            "explicit",
+            "dispersed",
+            "conflicting",
+            "temporally_ordered",
+            "incomplete_interactive",
+            "open_book",
+            "tool_assisted",
+            "multi_session",
+            "multi_worktree",
+            "recovery"
+          ]
+        },
+        "factDistribution": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "authorityOrder": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conflictPolicy": {
+          "enum": ["none", "preserve_and_clarify", "newer_authoritative_source", "hold"]
+        }
       }
     },
     "operatingContext": {
@@ -38,13 +77,18 @@
       "additionalProperties": false,
       "required": ["sessionShape", "worktreeShape", "externalResearch", "recoveryRequired"],
       "properties": {
-        "sessionShape": {"enum": ["single", "successor", "cross_session"]},
-        "worktreeShape": {"enum": ["one", "shared", "child_fan_out"]},
-        "externalResearch": {"type": "boolean"},
-        "recoveryRequired": {"type": "boolean"}
+        "sessionShape": { "enum": ["single", "successor", "cross_session"] },
+        "worktreeShape": { "enum": ["one", "shared", "child_fan_out"] },
+        "externalResearch": { "type": "boolean" },
+        "recoveryRequired": { "type": "boolean" }
       }
     },
-    "perspectives": {"type": "array", "minItems": 4, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "perspectives": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
     "responsibilityExpectations": {
       "type": "array",
       "minItems": 2,
@@ -53,22 +97,42 @@
         "additionalProperties": false,
         "required": ["responsibilityClass", "ownerFamily", "disposition", "reason"],
         "properties": {
-          "responsibilityClass": {"type": "string", "minLength": 1},
-          "ownerFamily": {"enum": ["loop", "workflow", "agent", "agent_swarm", "gate", "evaluation", "session"]},
-          "disposition": {"enum": ["required", "eligible", "prohibited"]},
-          "reason": {"type": "string", "minLength": 4}
+          "responsibilityClass": { "type": "string", "minLength": 1 },
+          "ownerFamily": {
+            "enum": ["loop", "workflow", "agent", "agent_swarm", "gate", "evaluation", "session"]
+          },
+          "disposition": { "enum": ["required", "eligible", "prohibited"] },
+          "reason": { "type": "string", "minLength": 4 }
         }
       }
     },
-    "transitionKinds": {"type": "array", "uniqueItems": true, "items": {"enum": ["no_transition", "mode_transition", "workflow_transition", "architecture_transition", "swarm_reconfiguration", "session_transition"]}},
-    "routeCase": {"type": "object"},
-    "contextCase": {"type": ["object", "null"]},
-    "reassessmentCase": {"type": ["object", "null"]},
-    "shapeTransitionCase": {"type": ["object", "null"]},
-    "rewardCriterionIds": {"type": "array", "minItems": 4, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "scenarioDigest": {"$ref": "#/$defs/digest"}
+    "transitionKinds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "no_transition",
+          "mode_transition",
+          "workflow_transition",
+          "architecture_transition",
+          "swarm_reconfiguration",
+          "session_transition"
+        ]
+      }
+    },
+    "routeCase": { "type": "object" },
+    "contextCase": { "type": ["object", "null"] },
+    "reassessmentCase": { "type": ["object", "null"] },
+    "shapeTransitionCase": { "type": ["object", "null"] },
+    "rewardCriterionIds": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "scenarioDigest": { "$ref": "#/$defs/digest" }
   },
   "$defs": {
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
   }
 }

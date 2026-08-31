@@ -11,17 +11,12 @@
     "targetRef": "artifacts/knowledge/operations/knowledge-reference-lifecycle-rubric.md",
     "targetRevision": "knowledge-reference-lifecycle-rubric/v1",
     "targetDigest": "sha256:375a09b6e12ab25cd1f116612d44bfd321fc7207a32c362eb11d876965a73516",
-    "knowledgeIds": [
-      "knowledge:operation:knowledge-reference-lifecycle-rubric"
-    ]
+    "knowledgeIds": ["knowledge:operation:knowledge-reference-lifecycle-rubric"]
   },
   "context": {
     "objectiveRef": "objective:knowledge-reference-rubric-operation",
     "purpose": "validation",
-    "consumerRefs": [
-      "consumer:knowledge-publication-owner",
-      "consumer:requester"
-    ],
+    "consumerRefs": ["consumer:knowledge-publication-owner", "consumer:requester"],
     "environmentRef": "environment:repository-markdown-knowledge-surfaces",
     "riskClass": "high",
     "constraintRefs": [
@@ -34,13 +29,8 @@
       "owner:knowledge-repository-policy",
       "owner:project-reference-wiki"
     ],
-    "feedbackRefs": [
-      "feedback:request:stage-bound-rubric"
-    ],
-    "biasConcernRefs": [
-      "bias:repository-selection",
-      "bias:missing-viewpoint"
-    ],
+    "feedbackRefs": ["feedback:request:stage-bound-rubric"],
+    "biasConcernRefs": ["bias:repository-selection", "bias:missing-viewpoint"],
     "validityWindow": {
       "openedAt": "2026-08-24T00:00:00Z",
       "expiresAt": "2026-11-22T00:00:00Z"
@@ -78,9 +68,7 @@
         "kind": "qualifying",
         "minimumEvidenceLevel": "E1",
         "question": "Does this target keep portable reusable knowledge distinct from the project-purpose reference projection?",
-        "basisRefs": [
-          "constraint:reusable-vs-reference-boundary"
-        ],
+        "basisRefs": ["constraint:reusable-vs-reference-boundary"],
         "expiresAt": "2026-11-22T00:00:00Z",
         "authorityEffect": "none"
       }
@@ -93,9 +81,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:knowledge-page-identity"
-      ],
+      "evidenceRefs": ["evidence:knowledge-page-identity"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -104,9 +90,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:claim-source-table"
-      ],
+      "evidenceRefs": ["evidence:claim-source-table"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -115,9 +99,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:non-authority-boundary"
-      ],
+      "evidenceRefs": ["evidence:non-authority-boundary"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -126,9 +108,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:unknowns-conflicts-section"
-      ],
+      "evidenceRefs": ["evidence:unknowns-conflicts-section"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -137,9 +117,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:digest-bound-fixture"
-      ],
+      "evidenceRefs": ["evidence:digest-bound-fixture"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -148,9 +126,7 @@
       "kind": "mandatory",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:report-only-disposition"
-      ],
+      "evidenceRefs": ["evidence:report-only-disposition"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -159,24 +135,16 @@
       "kind": "qualifying",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:source-authority-limitations"
-      ],
-      "counterevidenceRefs": [
-        "counterevidence:no-single-standard"
-      ],
-      "limitationRefs": [
-        "limitation:no-live-cohort"
-      ]
+      "evidenceRefs": ["evidence:source-authority-limitations"],
+      "counterevidenceRefs": ["counterevidence:no-single-standard"],
+      "limitationRefs": ["limitation:no-live-cohort"]
     },
     {
       "criterionId": "knowledge.context_facet_coverage",
       "kind": "qualifying",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:context-facet-section"
-      ],
+      "evidenceRefs": ["evidence:context-facet-section"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -185,22 +153,16 @@
       "kind": "qualifying",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:bias-observation-section"
-      ],
+      "evidenceRefs": ["evidence:bias-observation-section"],
       "counterevidenceRefs": [],
-      "limitationRefs": [
-        "limitation:no-historical-label-corpus"
-      ]
+      "limitationRefs": ["limitation:no-historical-label-corpus"]
     },
     {
       "criterionId": "knowledge.freshness_validity",
       "kind": "qualifying",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:review-cadence-invalidation"
-      ],
+      "evidenceRefs": ["evidence:review-cadence-invalidation"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     },
@@ -211,18 +173,14 @@
       "evidenceLevel": "E0",
       "evidenceRefs": [],
       "counterevidenceRefs": [],
-      "limitationRefs": [
-        "limitation:independent-review-pending"
-      ]
+      "limitationRefs": ["limitation:independent-review-pending"]
     },
     {
       "criterionId": "task.knowledge.project_context_distinction",
       "kind": "qualifying",
       "anchor": "supported",
       "evidenceLevel": "E1",
-      "evidenceRefs": [
-        "evidence:knowledge-reference-owner-split"
-      ],
+      "evidenceRefs": ["evidence:knowledge-reference-owner-split"],
       "counterevidenceRefs": [],
       "limitationRefs": []
     }
@@ -238,9 +196,7 @@
       "populationRef": "population:historical-knowledge-candidates",
       "windowRef": "window:pre-pilot",
       "evidenceRefs": [],
-      "limitationRefs": [
-        "limitation:no-independent-holdout"
-      ]
+      "limitationRefs": ["limitation:no-independent-holdout"]
     },
     {
       "metricId": "knowledge.rubric.assessor_disagreement",
@@ -252,9 +208,7 @@
       "populationRef": "population:historical-knowledge-candidates",
       "windowRef": "window:pre-pilot",
       "evidenceRefs": [],
-      "limitationRefs": [
-        "limitation:second-assessor-pending"
-      ]
+      "limitationRefs": ["limitation:second-assessor-pending"]
     }
   ],
   "roles": {
@@ -268,10 +222,7 @@
   "decision": {
     "disposition": "require_context",
     "recommendation": "request_context",
-    "rationaleCodes": [
-      "independent_review_unavailable",
-      "report_only_profile"
-    ],
+    "rationaleCodes": ["independent_review_unavailable", "report_only_profile"],
     "automaticPublication": false,
     "automaticSourceMutation": false,
     "automaticContextUse": false,

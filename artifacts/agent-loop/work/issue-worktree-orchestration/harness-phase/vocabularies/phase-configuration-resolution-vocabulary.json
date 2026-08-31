@@ -2,16 +2,8 @@
   "schemaVersion": 1,
   "status": "report_only",
   "purpose": "Resolve framework, project, and personal harness configuration without weakening hard guardrails or ownership boundaries.",
-  "priorityOrder": [
-    "framework_harness",
-    "project_harness",
-    "personal_harness_settings"
-  ],
-  "sourceValues": [
-    "framework_harness",
-    "project_harness",
-    "personal_harness_settings"
-  ],
+  "priorityOrder": ["framework_harness", "project_harness", "personal_harness_settings"],
+  "sourceValues": ["framework_harness", "project_harness", "personal_harness_settings"],
   "configurationKeys": [
     "architecture_pattern_vocabulary",
     "hard_guardrail",
@@ -53,10 +45,7 @@
       "reason",
       "evidenceRefs"
     ],
-    "interruptionRequiredFields": [
-      "interruptionKind",
-      "requiredNextAction"
-    ]
+    "interruptionRequiredFields": ["interruptionKind", "requiredNextAction"]
   },
   "allowedPersonalBehavior": [
     "select_default_agent_profile",

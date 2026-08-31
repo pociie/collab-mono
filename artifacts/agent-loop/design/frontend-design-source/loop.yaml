@@ -76,7 +76,8 @@ agentComposition:
       nonAuthority: [delegated_contract_reimplementation, product_direction, source_apply]
       delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [product_direction_change, cross_loop_contract_conflict, public_contract_break]
+      escalationTriggers:
+        [product_direction_change, cross_loop_contract_conflict, public_contract_break]
     - agentId: archive-curator
       responsibilityClass: specialist
       sourceLayer: loop_local
@@ -103,9 +104,11 @@ agentComposition:
       validatorAgentId: selector-modeler
       decisionScopes: [component_anatomy, information_slots, local_token_state_contract]
       nonAuthority: [product_behavior_invention, global_design_system_change, source_apply]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
       commitBoundary: assignment
-      escalationTriggers: [public_component_contract_change, selector_strategy_missing, product_behavior_change]
+      escalationTriggers:
+        [public_component_contract_change, selector_strategy_missing, product_behavior_change]
     - agentId: selector-modeler
       responsibilityClass: validator
       sourceLayer: loop_local
@@ -133,7 +136,8 @@ agentComposition:
       nonAuthority: [unmeasured_completion, product_direction, source_apply_approval]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: integration
-      escalationTriggers: [validation_owner_missing, unresolved_contract_gap, source_apply_approval_required]
+      escalationTriggers:
+        [validation_owner_missing, unresolved_contract_gap, source_apply_approval_required]
   humanGates: [product_direction, public_contract_break]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 

@@ -7,7 +7,9 @@ import { inspectGatePolicy } from './knowledge-repository-gate-policy-fitness.mj
 
 const policy = JSON.parse(
   readFileSync(
-    resolve('artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json'),
+    resolve(
+      'artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json',
+    ),
     'utf8',
   ),
 );

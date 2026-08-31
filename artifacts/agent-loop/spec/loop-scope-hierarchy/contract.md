@@ -80,10 +80,10 @@ not infer that a team is absent or grant a wider policy.
 
 ## Configuration Crosswalk
 
-| Scope       | Configuration layer                                            | Runtime projection                         |
-| ----------- | -------------------------------------------------------------- | ------------------------------------------ |
-| `framework` | `framework_default`                                            | selected common contract digests           |
-| `team`      | `project_profile` plus bounded `loop_local` specialization     | selected team/context package digests      |
+| Scope       | Configuration layer                                             | Runtime projection                          |
+| ----------- | --------------------------------------------------------------- | ------------------------------------------- |
+| `framework` | `framework_default`                                             | selected common contract digests            |
+| `team`      | `project_profile` plus bounded `loop_local` specialization      | selected team/context package digests       |
 | `personal`  | source-managed template plus `user_runtime_selection` narrowing | `.collab/memory/configuration/**` selection |
 
 `runtime_assignment` is an execution identity, not a fourth reusable scope.

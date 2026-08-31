@@ -31,7 +31,10 @@ test('native-owner fitness composes both semantic IR states without inherited pa
       'semantic_ir_candidate',
     ],
   );
-  assert.deepEqual(report.checks.flatMap(check => check.findings), []);
+  assert.deepEqual(
+    report.checks.flatMap(check => check.findings),
+    [],
+  );
   for (const checkId of ['semantic_ir_pending_baseline', 'semantic_ir_candidate']) {
     const semantic = report.checks.find(check => check.checkId === checkId);
     assert.equal(semantic.acceptedAsEvidence, true);

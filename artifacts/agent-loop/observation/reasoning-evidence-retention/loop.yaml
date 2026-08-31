@@ -34,13 +34,30 @@ agentComposition:
       outcomeContract: reasoning-evidence-retention-classified
       outputContract: reasoning-evidence-metadata/v1
       decisionScopes:
-        [provenance_classification, sensitivity_classification, retention_validation, audit_projection]
+        [
+          provenance_classification,
+          sensitivity_classification,
+          retention_validation,
+          audit_projection,
+        ]
       nonAuthority:
-        [content_capture, provider_access, custody_grant, retention_activation, source_mutation, acceptance]
+        [
+          content_capture,
+          provider_access,
+          custody_grant,
+          retention_activation,
+          source_mutation,
+          acceptance,
+        ]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers:
-        [unknown_provider_exposure, unknown_policy_key, missing_custodian, sensitive_content_boundary]
+        [
+          unknown_provider_exposure,
+          unknown_policy_key,
+          missing_custodian,
+          sensitive_content_boundary,
+        ]
   humanGates: []
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 

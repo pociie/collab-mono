@@ -51,7 +51,9 @@
   "componentBindings": [
     {
       "kind": "workflow_pattern_kernel",
-      "refs": ["artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json"],
+      "refs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json"
+      ],
       "reuseDisposition": "reuse_as_is"
     },
     {
@@ -61,16 +63,22 @@
     },
     {
       "kind": "skill",
-      "refs": ["artifacts/agent-loop/work/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md"],
+      "refs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md"
+      ],
       "reuseDisposition": "reuse_as_is"
     },
     {
       "kind": "tool_adapter",
-      "refs": ["artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"],
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+      ],
       "reuseDisposition": "compose_existing",
       "capabilityPolicy": {
         "selectionState": "conditional",
-        "allowedCapabilityRefs": ["artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json"],
+        "allowedCapabilityRefs": [
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json"
+        ],
         "approvalPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
         "trustPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md",
         "readbackRequired": true,
@@ -83,7 +91,9 @@
       "artifacts/agent-loop/management/loop-governance-management/governance.md",
       "artifacts/agents/spec/agent-configuration-governance.md"
     ],
-    "validationRefs": ["artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record.cjs"],
+    "validationRefs": [
+      "artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record.cjs"
+    ],
     "unresolvedFacts": []
   }
 }

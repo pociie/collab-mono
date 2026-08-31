@@ -31,29 +31,29 @@
           "agentSwarmRef": "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
         }
       ],
-    "requiredComponentOutputIds": [
-      "route-decision",
-      "mode-reasoning-control-decision",
-      "artifact-reuse-plan",
-      "dynamic-artifact-composition-plan",
-      "topology-requirement-decision",
-      "reusable-agent-swarm-candidates",
-      "selected-workflow-pattern",
-      "agentic-architecture-decision",
-      "topology-selection-decision",
-      "subject-operation-scope-binding",
-      "selected-agent-architecture",
-      "selected-agent-swarm",
-      "coordination-result",
-      "coordination-plan",
-      "swarm-agreement-decision",
-      "role-context-projection",
-      "workflow-orchestration-decision",
-      "execution-structure-admission-decision",
-      "reassessment-decision",
-      "topology-transition-decision",
-      "execution-shape-transition-decision"
-    ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
       "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
       "closureRequirement": "exact_topology_binding_and_coordination_closed",
       "failurePolicy": "hold"
@@ -124,9 +124,7 @@
       "toNodeId": "composition-operability-evidence",
       "toPortRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:working-memory-binding",
       "condition": "the exact namespace, session cursor, checkpoint, retention, invalidation, and digest binding is present",
-      "gateRefs": [
-        "artifacts/gates/execution-preparation/working-memory-boundary/gate.json"
-      ],
+      "gateRefs": ["artifacts/gates/execution-preparation/working-memory-boundary/gate.json"],
       "failurePolicy": "hold"
     }
   ],

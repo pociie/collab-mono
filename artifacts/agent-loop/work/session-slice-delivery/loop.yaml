@@ -86,7 +86,10 @@ workflow:
       failurePolicy: bounded_recovery
     - id: settle-delivery
       responsibility: Reconcile delivery, canonical lifecycle, resources, recovery, and final reporting.
-      outputContractRefs: [artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md]
+      outputContractRefs:
+        [
+          artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-accepted-contribution, to: integrate-and-read-back }

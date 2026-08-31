@@ -271,7 +271,8 @@ function buildCandidate(repoRoot, options = {}) {
   const sourcesByRef = new Map(sources.map(source => [source.ref, source]));
   const phase60 = buildPhase60Packet(repoRoot, catalog, sources, repositoryRuntime, options);
   const checkerModelDigest = resolvedContentDigest(repoRoot, CHECKER_MODEL_REF, options);
-  const owner = 'artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md';
+  const owner =
+    'artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md';
   const domainContracts = [
     {
       id: 'domain-contract:exact-target-identity',
@@ -297,7 +298,8 @@ function buildCandidate(repoRoot, options = {}) {
     },
     {
       id: 'domain-contract:state-axis-convergence',
-      ownerRef: 'artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md',
+      ownerRef:
+        'artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md',
       invariant:
         'Worktree, source, contribution, assignment, session, control-plane, effect, validation, settlement and memory observations never collapse into one done state.',
       providerNeutral: true,
@@ -337,7 +339,8 @@ function buildCandidate(repoRoot, options = {}) {
       id: 'adapter:git-cli-local',
       providerFamily: 'git',
       applicationPortIds: ['application-port:observe-source-state'],
-      implementationRef: 'artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md',
+      implementationRef:
+        'artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md',
       translationOwnerRef: 'owner:source-control',
       providerRevision: catalog.runtimeObservations.git.revision,
       providerVocabulary: ['branch', 'HEAD', 'worktree', 'commit'],
@@ -391,7 +394,8 @@ function buildCandidate(repoRoot, options = {}) {
       id: 'adapter:model-provider',
       providerFamily: 'model',
       applicationPortIds: ['application-port:resolve-tool-context'],
-      implementationRef: 'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution.policy.json',
+      implementationRef:
+        'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution.policy.json',
       translationOwnerRef: 'owner:model-execution-policy',
       providerRevision: catalog.runtimeObservations.model.revision,
       providerVocabulary: ['model_id', 'reasoning_effort', 'usage'],
@@ -406,7 +410,8 @@ function buildCandidate(repoRoot, options = {}) {
       id: 'adapter:github-provider',
       providerFamily: 'github',
       applicationPortIds: ['application-port:observe-effect-readback'],
-      implementationRef: 'artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md',
+      implementationRef:
+        'artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md',
       translationOwnerRef: 'owner:source-publication',
       providerRevision: catalog.runtimeObservations.github.revision,
       providerVocabulary: ['pull_request', 'check_status', 'repository'],

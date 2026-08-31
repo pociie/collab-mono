@@ -615,13 +615,7 @@
       "componentId": "work-pattern-context",
       "purpose": "Apply the selected domain/work-pattern rubric at the last responsible stage and project its evidence into reusable Workflow, topology, coordination, and residual-pattern-gap requirements.",
       "dependsOn": ["routing", "artifact-reuse"],
-      "activeWhenModes": [
-        "communication",
-        "investigation",
-        "single_task",
-        "loop",
-        "orchestration"
-      ],
+      "activeWhenModes": ["communication", "investigation", "single_task", "loop", "orchestration"],
       "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
       "failureDisposition": "require_context"
     },

@@ -1,13 +1,246 @@
 {
-  "kind":"architecture-algorithm-evaluation-cases/v1","schemaVersion":1,"componentId":"loop-architecture-component:work-queue-coordination",
-  "cases":[
-    {"id":"two-admitted-a","equivalenceGroup":"two-admitted","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":2,"activeClaims":[],"proposals":[{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"proposalId":"proposal-2","laneId":"lane-2","workerId":"worker-2","itemId":"item-2","priority":10,"sequence":2,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},"expectedSha256":"7e16ddcbcffedf0e1e727cd6e5a6530f16bc278069c01c3928cd944bd3354c41"},
-    {"id":"two-admitted-b","equivalenceGroup":"two-admitted","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":2,"activeClaims":[],"proposals":[{"proposalId":"proposal-2","laneId":"lane-2","workerId":"worker-2","itemId":"item-2","priority":10,"sequence":2,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},"expectedSha256":"7e16ddcbcffedf0e1e727cd6e5a6530f16bc278069c01c3928cd944bd3354c41"},
-    {"id":"active-capacity","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":2,"activeClaims":[{"laneId":"lane-9","workerId":"worker-9","itemId":"item-9"}],"proposals":[{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"proposalId":"proposal-2","laneId":"lane-2","workerId":"worker-2","itemId":"item-2","priority":10,"sequence":2,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},"expectedSha256":"af7dc5cb6bc756afa706ec78d96385cdff212a86ae9410373c21d9d3101eaeef"},
-    {"id":"stale-head","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":2,"activeClaims":[],"proposals":[{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]},"expectedSha256":"067475b556ed3a1fbf6096d21912e059615d886bb06d083c863434abde8d0269"},
-    {"id":"same-lane-conflict","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":2,"activeClaims":[],"proposals":[{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"proposalId":"proposal-2","laneId":"lane-1","workerId":"worker-2","itemId":"item-2","priority":10,"sequence":2,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},"expectedSha256":"2eca4e0963365a59d1c282c23d8ce1807deb622aea16cd85c71bd1b85f1ca09a"},
-    {"id":"priority-order","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":1,"activeClaims":[],"proposals":[{"proposalId":"proposal-1","laneId":"lane-1","workerId":"worker-1","itemId":"item-1","priority":10,"sequence":1,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"proposalId":"proposal-2","laneId":"lane-2","workerId":"worker-2","itemId":"item-2","priority":20,"sequence":2,"expectedQueueRevision":"queue-r1","expectedEventCursor":7,"expectedEventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},"expectedSha256":"baa09a500468c133135124e70220098529f61c4c4b9d3c155c66123cb5d02bea"},
-    {"id":"duplicate-active-lane","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":3,"activeClaims":[{"laneId":"lane-1","workerId":"worker-1","itemId":"item-1"},{"laneId":"lane-1","workerId":"worker-2","itemId":"item-2"}],"proposals":[]},"expectedError":{"type":"ValueError","message":"active claims must have unique laneId"}},
-    {"id":"active-over-capacity","input":{"queueId":"queue:hub","queueRevision":"queue-r1","eventCursor":7,"eventHeadSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","maxConcurrency":1,"activeClaims":[{"laneId":"lane-1","workerId":"worker-1","itemId":"item-1"},{"laneId":"lane-2","workerId":"worker-2","itemId":"item-2"}],"proposals":[]},"expectedError":{"type":"ValueError","message":"active claims exceed maxConcurrency"}}
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-queue-coordination",
+  "cases": [
+    {
+      "id": "two-admitted-a",
+      "equivalenceGroup": "two-admitted",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 2,
+        "activeClaims": [],
+        "proposals": [
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "proposalId": "proposal-2",
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "itemId": "item-2",
+            "priority": 10,
+            "sequence": 2,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "expectedSha256": "7e16ddcbcffedf0e1e727cd6e5a6530f16bc278069c01c3928cd944bd3354c41"
+    },
+    {
+      "id": "two-admitted-b",
+      "equivalenceGroup": "two-admitted",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 2,
+        "activeClaims": [],
+        "proposals": [
+          {
+            "proposalId": "proposal-2",
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "itemId": "item-2",
+            "priority": 10,
+            "sequence": 2,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "expectedSha256": "7e16ddcbcffedf0e1e727cd6e5a6530f16bc278069c01c3928cd944bd3354c41"
+    },
+    {
+      "id": "active-capacity",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 2,
+        "activeClaims": [{ "laneId": "lane-9", "workerId": "worker-9", "itemId": "item-9" }],
+        "proposals": [
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "proposalId": "proposal-2",
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "itemId": "item-2",
+            "priority": 10,
+            "sequence": 2,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "expectedSha256": "af7dc5cb6bc756afa706ec78d96385cdff212a86ae9410373c21d9d3101eaeef"
+    },
+    {
+      "id": "stale-head",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 2,
+        "activeClaims": [],
+        "proposals": [
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "expectedSha256": "067475b556ed3a1fbf6096d21912e059615d886bb06d083c863434abde8d0269"
+    },
+    {
+      "id": "same-lane-conflict",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 2,
+        "activeClaims": [],
+        "proposals": [
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "proposalId": "proposal-2",
+            "laneId": "lane-1",
+            "workerId": "worker-2",
+            "itemId": "item-2",
+            "priority": 10,
+            "sequence": 2,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "expectedSha256": "2eca4e0963365a59d1c282c23d8ce1807deb622aea16cd85c71bd1b85f1ca09a"
+    },
+    {
+      "id": "priority-order",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 1,
+        "activeClaims": [],
+        "proposals": [
+          {
+            "proposalId": "proposal-1",
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "itemId": "item-1",
+            "priority": 10,
+            "sequence": 1,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "proposalId": "proposal-2",
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "itemId": "item-2",
+            "priority": 20,
+            "sequence": 2,
+            "expectedQueueRevision": "queue-r1",
+            "expectedEventCursor": 7,
+            "expectedEventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "expectedSha256": "baa09a500468c133135124e70220098529f61c4c4b9d3c155c66123cb5d02bea"
+    },
+    {
+      "id": "duplicate-active-lane",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 3,
+        "activeClaims": [
+          { "laneId": "lane-1", "workerId": "worker-1", "itemId": "item-1" },
+          { "laneId": "lane-1", "workerId": "worker-2", "itemId": "item-2" }
+        ],
+        "proposals": []
+      },
+      "expectedError": { "type": "ValueError", "message": "active claims must have unique laneId" }
+    },
+    {
+      "id": "active-over-capacity",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "maxConcurrency": 1,
+        "activeClaims": [
+          { "laneId": "lane-1", "workerId": "worker-1", "itemId": "item-1" },
+          { "laneId": "lane-2", "workerId": "worker-2", "itemId": "item-2" }
+        ],
+        "proposals": []
+      },
+      "expectedError": { "type": "ValueError", "message": "active claims exceed maxConcurrency" }
+    }
   ]
 }

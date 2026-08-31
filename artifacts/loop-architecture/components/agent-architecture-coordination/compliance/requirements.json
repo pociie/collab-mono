@@ -12,7 +12,13 @@
     "topology-selection-decision",
     "swarm-agreement-snapshot"
   ],
-  "requiredOutputPortIds": ["coordination-plan", "coordination-result", "role-context-projection", "swarm-agreement-decision", "runtime-evidence"],
+  "requiredOutputPortIds": [
+    "coordination-plan",
+    "coordination-result",
+    "role-context-projection",
+    "swarm-agreement-decision",
+    "runtime-evidence"
+  ],
   "requiredArtifactPortIds": [
     "coordination-policy",
     "agent-architecture",

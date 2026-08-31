@@ -111,7 +111,12 @@
     "runtime": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["selectionLayer", "stateLocation", "artifactLocation", "runtimeInstanceReusable"],
+      "required": [
+        "selectionLayer",
+        "stateLocation",
+        "artifactLocation",
+        "runtimeInstanceReusable"
+      ],
       "properties": {
         "selectionLayer": {
           "enum": ["framework_default", "project_profile", "user_runtime_selection"]

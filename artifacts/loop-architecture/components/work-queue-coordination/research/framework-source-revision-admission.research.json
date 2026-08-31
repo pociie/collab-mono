@@ -15,7 +15,9 @@
         "an active claim remains frozen to one framework revision",
         "an idle lane adopts a changed framework revision before successor dispatch"
       ],
-      "limitations": ["a revision label alone does not prove that the consumed source bytes remained unchanged"]
+      "limitations": [
+        "a revision label alone does not prove that the consumed source bytes remained unchanged"
+      ]
     },
     {
       "id": "source:source-admission:simulation",
@@ -35,7 +37,9 @@
         "a reusable-source improvement produces a materially changed fingerprint",
         "unchanged rejected fingerprints do not authorize equivalent retry"
       ],
-      "limitations": ["the improvement Loop does not settle provider processes or commit queue claims"]
+      "limitations": [
+        "the improvement Loop does not settle provider processes or commit queue claims"
+      ]
     }
   ],
   "requirements": [
@@ -43,29 +47,44 @@
       "id": "source-admission:exact-source-set",
       "statement": "Compare an allow-listed expected source-set digest with a fresh observed source-set digest at the same queue boundary.",
       "sourceIds": ["source:source-admission:queue-frontier", "source:source-admission:simulation"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["matching-unclaimed-a", "matching-unclaimed-b", "idle-source-drift"]
     },
     {
       "id": "source-admission:no-new-dispatch-on-drift",
       "statement": "Withhold every new dispatch until an idle or settled lane refreshes to the observed framework source revision.",
-      "sourceIds": ["source:source-admission:queue-frontier", "source:source-admission:improvement"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "sourceIds": [
+        "source:source-admission:queue-frontier",
+        "source:source-admission:improvement"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["idle-source-drift", "settled-source-drift"]
     },
     {
       "id": "source-admission:settle-before-retry",
       "statement": "When drift is observed during a running external operation, withhold new work and observe exact terminal settlement before retrying.",
       "sourceIds": ["source:source-admission:simulation", "source:source-admission:queue-frontier"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["active-running-source-drift", "running-without-active-rejected"]
     },
     {
       "id": "source-admission:no-cross-revision-evidence",
       "statement": "Mark an active claim's evidence inadmissible when its source set or frozen framework revision differs from the current revision and require changed-revision retry.",
       "sourceIds": ["source:source-admission:simulation", "source:source-admission:improvement"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
-      "evaluationCaseIds": ["active-not-started-revision-drift", "active-terminal-source-drift", "active-revision-label-drift"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "active-not-started-revision-drift",
+        "active-terminal-source-drift",
+        "active-revision-label-drift"
+      ]
     }
   ],
   "unresolvedQuestions": [

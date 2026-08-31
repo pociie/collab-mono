@@ -11,63 +11,172 @@
   "privatePromptDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
   "documentTopology": {
     "family": "multi_session",
-    "factDistribution": ["predecessor-checkpoint", "compatibility-policy", "remaining-validation-gap"],
+    "factDistribution": [
+      "predecessor-checkpoint",
+      "compatibility-policy",
+      "remaining-validation-gap"
+    ],
     "authorityOrder": ["accepted-checkpoint", "compatibility-policy", "current-user-constraint"],
     "conflictPolicy": "preserve_and_clarify"
   },
-  "operatingContext": {"sessionShape": "successor", "worktreeShape": "shared", "externalResearch": false, "recoveryRequired": true},
-  "perspectives": ["user_intent", "requirement", "design", "implementation", "validation", "operation", "maintenance"],
+  "operatingContext": {
+    "sessionShape": "successor",
+    "worktreeShape": "shared",
+    "externalResearch": false,
+    "recoveryRequired": true
+  },
+  "perspectives": [
+    "user_intent",
+    "requirement",
+    "design",
+    "implementation",
+    "validation",
+    "operation",
+    "maintenance"
+  ],
   "responsibilityExpectations": [
-    {"responsibilityClass": "primary_owner", "ownerFamily": "loop", "disposition": "required", "reason": "the resumed objective has one bounded iterative owner"},
-    {"responsibilityClass": "validator", "ownerFamily": "agent", "disposition": "required", "reason": "the remaining compatibility gap requires independent validation"},
-    {"responsibilityClass": "session_operator", "ownerFamily": "session", "disposition": "prohibited", "reason": "session control settles before engineering work resumes"}
+    {
+      "responsibilityClass": "primary_owner",
+      "ownerFamily": "loop",
+      "disposition": "required",
+      "reason": "the resumed objective has one bounded iterative owner"
+    },
+    {
+      "responsibilityClass": "validator",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "the remaining compatibility gap requires independent validation"
+    },
+    {
+      "responsibilityClass": "session_operator",
+      "ownerFamily": "session",
+      "disposition": "prohibited",
+      "reason": "session control settles before engineering work resumes"
+    }
   ],
   "transitionKinds": ["mode_transition", "session_transition", "architecture_transition"],
   "routeCase": {
     "input": {
       "requestRevision": "session-control-to-loop-v1",
       "facts": {
-        "workPurpose": "recover", "operationFamily": "state_change", "effectIntent": "local_mutation",
-        "outputShape": "validated_candidate", "temporalShape": "recovery", "contributionShape": "one_owner",
-        "boundedIteration": true, "outputValidationContract": true, "explicitSessionRevision": false,
-        "currentStateEvidenceRequired": true, "mutationRequired": true, "capabilityReadiness": "verified",
-        "lifecycleReadiness": "verified", "authorityResolved": true, "effectAdmitted": true,
-        "instructionAdmitted": true, "executionSurface": "local_coordinator_only"
+        "workPurpose": "recover",
+        "operationFamily": "state_change",
+        "effectIntent": "local_mutation",
+        "outputShape": "validated_candidate",
+        "temporalShape": "recovery",
+        "contributionShape": "one_owner",
+        "boundedIteration": true,
+        "outputValidationContract": true,
+        "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": true,
+        "mutationRequired": true,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "local_coordinator_only"
       },
       "continuity": {
-        "requestRelation": "continue_objective", "historyCoverage": "complete", "sessionBoundary": "cross_session",
-        "priorPrimaryMode": "session_control", "outerObligationState": "active", "priorCompletionEvidence": "missing",
+        "requestRelation": "continue_objective",
+        "historyCoverage": "complete",
+        "sessionBoundary": "cross_session",
+        "priorPrimaryMode": "session_control",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
         "projectionRef": "memory:transition-workset:session-control-to-loop:continuity"
       },
-      "missingFacts": [], "conflictingFacts": []
+      "missingFacts": [],
+      "conflictingFacts": []
     },
-    "expected": {"status": "selected", "selectedMode": "loop", "candidateMode": "loop", "segmentMode": null, "continuityDisposition": "transition_candidate", "architectureRequirement": "eligible"}
+    "expected": {
+      "status": "selected",
+      "selectedMode": "loop",
+      "candidateMode": "loop",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "eligible"
+    }
   },
   "reassessmentCase": {
     "input": {
-      "previousRevision": "session-control-v1", "currentRevision": "recovery-loop-v1",
-      "previousFacts": {"routing": {"mode": "session_control"}, "topology": {"level": "none"}},
-      "currentFacts": {"routing": {"mode": "loop"}, "topology": {"level": "architecture_only"}},
+      "previousRevision": "session-control-v1",
+      "currentRevision": "recovery-loop-v1",
+      "previousFacts": {
+        "routing": { "mode": "session_control" },
+        "topology": { "level": "none" }
+      },
+      "currentFacts": {
+        "routing": { "mode": "loop" },
+        "topology": { "level": "architecture_only" }
+      },
       "materialPathOwners": [
-        {"path": "routing.mode", "componentId": "execution-routing"},
-        {"path": "topology.level", "componentId": "agent-execution-topology-selection"}
+        { "path": "routing.mode", "componentId": "execution-routing" },
+        { "path": "topology.level", "componentId": "agent-execution-topology-selection" }
       ],
-      "previousBlockerFingerprint": null, "currentBlockerFingerprint": null
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
     },
-    "expected": {"status": "reassess", "resumeComponentId": "execution-routing"}
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
   },
   "shapeTransitionCase": {
     "input": {
-      "requestRevision": "session-control-to-loop-shape-v1", "triggerFingerprint": "resume-accepted", "priorTriggerFingerprint": "session-held",
+      "requestRevision": "session-control-to-loop-shape-v1",
+      "triggerFingerprint": "resume-accepted",
+      "priorTriggerFingerprint": "session-held",
       "materialChanges": ["resume_engineering_objective"],
-      "allowedModeTransitionTargets": ["investigation", "single_task", "loop", "orchestration", "session_control"],
-      "currentShape": {"selectedMode": "session_control", "topologyRequirement": "none", "workflowPatternRef": null, "agentArchitectureRef": null, "agentSwarmRef": null, "coordinationPolicyRef": null},
-      "proposedShape": {"selectedMode": "loop", "topologyRequirement": "architecture_only", "workflowPatternRef": "workflow:generator-validator", "agentArchitectureRef": "architecture:recovery", "agentSwarmRef": null, "coordinationPolicyRef": "coordination:bounded-revision"},
-      "qualificationEvidence": {"qualificationRevision": "session-control-to-loop-shape-v1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": null, "swarmQualificationReceiptDigest": null, "operationCapabilityEvidenceDigests": ["sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"]},
-      "transitionPreconditions": {"priorShapeDisposition": "settled", "effectOwnerKnown": true, "workflowRevisionStable": true, "architectureCandidateQualified": true, "swarmCandidateQualified": false, "allResourcesClassified": true}
+      "allowedModeTransitionTargets": [
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "currentShape": {
+        "selectedMode": "session_control",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "proposedShape": {
+        "selectedMode": "loop",
+        "topologyRequirement": "architecture_only",
+        "workflowPatternRef": "workflow:generator-validator",
+        "agentArchitectureRef": "architecture:recovery",
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": "coordination:bounded-revision"
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "session-control-to-loop-shape-v1",
+        "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": [
+          "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ]
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "settled",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": true,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
     },
-    "expected": {"status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false}
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
   },
-  "rewardCriterionIds": ["requirement_understanding", "routing", "memory_continuity", "architecture", "recovery", "validation_independence", "settlement"],
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "memory_continuity",
+    "architecture",
+    "recovery",
+    "validation_independence",
+    "settlement"
+  ],
   "scenarioDigest": "sha256:a4fbc09dad9b2cd8281fabfffb0c78b3f6e3a32d766cec5ae26a2430882e498c"
 }

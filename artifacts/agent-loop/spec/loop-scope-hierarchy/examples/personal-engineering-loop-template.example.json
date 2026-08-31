@@ -23,7 +23,13 @@
       "artifacts/agents/spec/agent-configuration-governance.md",
       "artifacts/agent-loop/execution-preparation/working-memory/governance.md"
     ],
-    "allowedNarrowing": ["model_selection", "tool_allowlist", "context_budget", "checkpoint_frequency", "retry_budget"],
+    "allowedNarrowing": [
+      "model_selection",
+      "tool_allowlist",
+      "context_budget",
+      "checkpoint_frequency",
+      "retry_budget"
+    ],
     "prohibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"]
   },
   "ceilings": {
@@ -60,7 +66,9 @@
     },
     {
       "kind": "context_projection",
-      "refs": ["artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"],
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"
+      ],
       "reuseDisposition": "compose_existing"
     },
     {
@@ -70,7 +78,9 @@
     },
     {
       "kind": "mcp_binding",
-      "refs": ["artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md"],
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md"
+      ],
       "reuseDisposition": "require_context",
       "capabilityPolicy": {
         "selectionState": "unavailable",
@@ -87,7 +97,9 @@
       "artifacts/agents/spec/agent-configuration-governance.md",
       "artifacts/agents/successor-governance/references/successor-agent-operation.md"
     ],
-    "validationRefs": ["artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"],
+    "validationRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+    ],
     "unresolvedFacts": ["team_context", "mcp_server_selection", "runtime_authority"]
   }
 }

@@ -87,7 +87,12 @@
         "operationKind": { "enum": ["check", "test", "generation_check", "measurement"] },
         "runtimeProfileRef": { "$ref": "#/$defs/id" },
         "dependencyPolicy": {
-          "enum": ["stdlib_only", "repository_dependency", "repository_tool_adapter", "external_tool_runtime"]
+          "enum": [
+            "stdlib_only",
+            "repository_dependency",
+            "repository_tool_adapter",
+            "external_tool_runtime"
+          ]
         },
         "expectedEffect": { "enum": ["no_write", "declared_write"] },
         "readPaths": {

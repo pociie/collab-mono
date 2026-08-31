@@ -2,7 +2,8 @@ profile:
   version: 1
   lifecycle_status: report_only_candidate
   owner_ref: owner:evidence-governance
-  review_triggers: [output_contract_change, gap_vocabulary_change, recurring_misclassified_structure_gap]
+  review_triggers:
+    [output_contract_change, gap_vocabulary_change, recurring_misclassified_structure_gap]
   retirement: { replacement_ref: null, removal_gate: no_current_agent_architecture_binding }
 role:
   name: component-responsibility-diagnostician

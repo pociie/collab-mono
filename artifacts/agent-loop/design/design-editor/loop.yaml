@@ -61,9 +61,11 @@ agentComposition:
       outputContract: design-editor-run-synthesis
       decisionScopes: [workflow_dag, assignment_routing, bounded_fan_in]
       nonAuthority: [product_direction, unapproved_source_apply, cross_module_contract_change]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
       commitBoundary: integration
-      escalationTriggers: [product_direction_change, public_contract_break, source_apply_approval_required]
+      escalationTriggers:
+        [product_direction_change, public_contract_break, source_apply_approval_required]
     - agentId: context-curator
       responsibilityClass: specialist
       sourceLayer: project_profile

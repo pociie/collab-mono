@@ -8,16 +8,8 @@
     "objectiveRef": "objective:classify-artifact-architecture",
     "objectiveRevision": "objective-revision:artifact-architecture:r1",
     "scope": "artifacts_only",
-    "allowedWriteRoots": [
-      "artifacts/"
-    ],
-    "excludedWriteRoots": [
-      ".collab/",
-      "apps/",
-      "config/",
-      "docs/",
-      "governance/"
-    ],
+    "allowedWriteRoots": ["artifacts/"],
+    "excludedWriteRoots": [".collab/", "apps/", "config/", "docs/", "governance/"],
     "successCriteriaRefs": [
       "criteria:domain-coverage",
       "criteria:evidence-binding",
@@ -40,15 +32,10 @@
         "authorityClass": "framework_owner",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "boundary",
-          "research_basis"
-        ]
+        "roles": ["boundary", "research_basis"]
       },
       {
         "sourceRef": "artifacts/agent-loop/management/loop-governance-management/scripts/check_engineering_ubiquitous_language.py",
@@ -58,14 +45,10 @@
         "authorityClass": "deterministic_validator",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "validation_contract"
-        ]
+        "roles": ["validation_contract"]
       },
       {
         "sourceRef": "artifacts/knowledge/README.md",
@@ -75,14 +58,10 @@
         "authorityClass": "curated_secondary",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "research_basis"
-        ]
+        "roles": ["research_basis"]
       },
       {
         "sourceRef": "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md",
@@ -92,15 +71,10 @@
         "authorityClass": "package_owner",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "boundary",
-          "execution_contract"
-        ]
+        "roles": ["boundary", "execution_contract"]
       },
       {
         "sourceRef": "artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md",
@@ -110,15 +84,10 @@
         "authorityClass": "framework_owner",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "boundary",
-          "research_basis"
-        ]
+        "roles": ["boundary", "research_basis"]
       },
       {
         "sourceRef": "artifacts/agent-loop/spec/dynamic-loop-composition/scripts/check_dynamic_loop_blueprint.cjs",
@@ -128,14 +97,10 @@
         "authorityClass": "deterministic_validator",
         "observedAt": "2026-08-20T21:21:27+09:00",
         "freshnessStatus": "current",
-        "applicabilityScopeRefs": [
-          "objective:classify-artifact-architecture"
-        ],
+        "applicabilityScopeRefs": ["objective:classify-artifact-architecture"],
         "sensitivityClass": "internal",
         "accessClass": "internal",
-        "roles": [
-          "validation_contract"
-        ]
+        "roles": ["validation_contract"]
       }
     ],
     "snapshotDigest": "sha256:4b8e90917a6e0f8c8e7f4df393ead4f9fc83d9244335c9fde6222e7871d1f96c",
@@ -148,10 +113,7 @@
     {
       "domainId": "architecture_language_and_boundaries",
       "ownerRef": "owner:architecture-language-research",
-      "selectedObjectiveIds": [
-        "alb_term_identity",
-        "alb_responsibility_owner"
-      ],
+      "selectedObjectiveIds": ["alb_term_identity", "alb_responsibility_owner"],
       "evidenceRefs": [
         "artifacts/knowledge/governance/ubiquitous-language-governance.md",
         "artifacts/agent-loop/management/loop-governance-management/scripts/check_engineering_ubiquitous_language.py"
@@ -159,10 +121,7 @@
       "findings": [
         {
           "claimRef": "claim:canonical-identities-must-remain-distinct",
-          "objectiveIds": [
-            "alb_term_identity",
-            "alb_responsibility_owner"
-          ],
+          "objectiveIds": ["alb_term_identity", "alb_responsibility_owner"],
           "statement": "Goal, objective, phase, Task, workflow, loop, agent profile, assignment, evidence, receipt, contribution, and integration are separate identities with different owners and transition evidence.",
           "epistemicKind": "fact",
           "evidenceRefs": [
@@ -182,9 +141,7 @@
         {
           "dimensionId": "reusable_run_bound",
           "disposition": "balanced",
-          "evidenceRefs": [
-            "artifacts/knowledge/governance/ubiquitous-language-governance.md"
-          ],
+          "evidenceRefs": ["artifacts/knowledge/governance/ubiquitous-language-governance.md"],
           "rationale": "Tracked vocabulary defines reusable identities while Task, Dispatch, assignment, and receipt instances remain run-bound."
         }
       ],
@@ -212,11 +169,7 @@
       "findings": [
         {
           "claimRef": "claim:knowledge-requires-qualified-projection",
-          "objectiveIds": [
-            "kce_source_provenance",
-            "kce_conflict_unknown",
-            "kce_projection_fit"
-          ],
+          "objectiveIds": ["kce_source_provenance", "kce_conflict_unknown", "kce_projection_fit"],
           "statement": "Reusable research is consumed through source-bound claims, explicit conflicts and exclusions, a task-purpose Knowledge Projection, and a consumer-specific execution context.",
           "epistemicKind": "fact",
           "evidenceRefs": [
@@ -233,13 +186,9 @@
       "unknowns": [
         {
           "unknownRef": "unknown:live-consumer-projection",
-          "objectiveIds": [
-            "kce_projection_fit"
-          ],
+          "objectiveIds": ["kce_projection_fit"],
           "reason": "No live consumer, phase revision, or accepted context budget is part of this tracked example.",
-          "requiredEvidenceKinds": [
-            "observed_runtime_state"
-          ]
+          "requiredEvidenceKinds": ["observed_runtime_state"]
         }
       ],
       "conflicts": [],
@@ -265,11 +214,7 @@
     {
       "domainId": "workflow_loop_and_dynamic_composition",
       "ownerRef": "owner:loop-composition-research",
-      "selectedObjectiveIds": [
-        "wlc_reuse_coverage",
-        "wlc_phase_edges",
-        "wlc_dynamic_gap"
-      ],
+      "selectedObjectiveIds": ["wlc_reuse_coverage", "wlc_phase_edges", "wlc_dynamic_gap"],
       "evidenceRefs": [
         "artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md",
         "artifacts/agent-loop/spec/dynamic-loop-composition/scripts/check_dynamic_loop_blueprint.cjs"
@@ -277,11 +222,7 @@
       "findings": [
         {
           "claimRef": "claim:reuse-before-dynamic-loop",
-          "objectiveIds": [
-            "wlc_reuse_coverage",
-            "wlc_phase_edges",
-            "wlc_dynamic_gap"
-          ],
+          "objectiveIds": ["wlc_reuse_coverage", "wlc_phase_edges", "wlc_dynamic_gap"],
           "statement": "A new loop is justified only by a finite residual gap after registered workflow, loop, skill, and responsibility coverage is compared; dynamic composition remains ephemeral and report-only.",
           "epistemicKind": "fact",
           "evidenceRefs": [
@@ -364,33 +305,20 @@
       {
         "claimRef": "claim:canonical-identities-must-remain-distinct",
         "disposition": "accepted",
-        "reasonRefs": [
-          "alb_term_identity",
-          "alb_responsibility_owner"
-        ]
+        "reasonRefs": ["alb_term_identity", "alb_responsibility_owner"]
       },
       {
         "claimRef": "claim:knowledge-requires-qualified-projection",
         "disposition": "accepted",
-        "reasonRefs": [
-          "kce_source_provenance",
-          "kce_conflict_unknown",
-          "kce_projection_fit"
-        ]
+        "reasonRefs": ["kce_source_provenance", "kce_conflict_unknown", "kce_projection_fit"]
       },
       {
         "claimRef": "claim:reuse-before-dynamic-loop",
         "disposition": "accepted",
-        "reasonRefs": [
-          "wlc_reuse_coverage",
-          "wlc_phase_edges",
-          "wlc_dynamic_gap"
-        ]
+        "reasonRefs": ["wlc_reuse_coverage", "wlc_phase_edges", "wlc_dynamic_gap"]
       }
     ],
-    "unknownDispositionRefs": [
-      "unknown:live-consumer-projection"
-    ],
+    "unknownDispositionRefs": ["unknown:live-consumer-projection"],
     "dissentRefs": [],
     "limitations": [
       "The accepted claims describe reusable architecture contracts, not live execution evidence.",
@@ -418,11 +346,7 @@
         "patternId": "fan_out_fan_in",
         "selectionStatus": "selected_candidate",
         "activationEvidenceRefs": [],
-        "rejectedPatternIds": [
-          "expert_pool",
-          "supervisor",
-          "hierarchical_delegation"
-        ],
+        "rejectedPatternIds": ["expert_pool", "supervisor", "hierarchical_delegation"],
         "routeDecisionBinding": {
           "status": "required_external",
           "decisionRef": null,
@@ -439,17 +363,9 @@
       },
       "ownerRef": "owner:domain-research-execution",
       "validatorOwnerRef": "owner:domain-research-independent-validation",
-      "modelBackedConsumerRefs": [
-        "consumer:domain-researcher",
-        "consumer:domain-synthesizer"
-      ],
-      "inputRefs": [
-        "research-packet:artifact-architecture:r1"
-      ],
-      "outputRefs": [
-        "output:domain-finding-packets",
-        "output:cross-domain-fanin"
-      ],
+      "modelBackedConsumerRefs": ["consumer:domain-researcher", "consumer:domain-synthesizer"],
+      "inputRefs": ["research-packet:artifact-architecture:r1"],
+      "outputRefs": ["output:domain-finding-packets", "output:cross-domain-fanin"],
       "writePaths": [
         "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/outputs/domain-research-packet.json"
       ],
@@ -475,9 +391,7 @@
       "ownerContractRef": "artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:work-ownership-claim"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:work-ownership-claim"],
       "evidenceRefs": []
     },
     {
@@ -487,9 +401,7 @@
       "ownerContractRef": "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/contract.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:phase-transition"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:phase-transition"],
       "evidenceRefs": []
     },
     {
@@ -499,9 +411,7 @@
       "ownerContractRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:capability-lifecycle-probe"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:capability-lifecycle-probe"],
       "evidenceRefs": []
     },
     {
@@ -511,9 +421,7 @@
       "ownerContractRef": "artifacts/agent-loop/spec/ai-execution-envelope/contract-overview.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:effect-authorization"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:effect-authorization"],
       "evidenceRefs": []
     },
     {
@@ -523,9 +431,7 @@
       "ownerContractRef": "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:instruction-admission"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:instruction-admission"],
       "evidenceRefs": []
     },
     {
@@ -535,9 +441,7 @@
       "ownerContractRef": "artifacts/agent-loop/assessment/agent-review/contract.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:independent-candidate-validation"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:independent-candidate-validation"],
       "evidenceRefs": []
     },
     {
@@ -547,9 +451,7 @@
       "ownerContractRef": "artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md",
       "subjectRef": "work-application:artifact-domain-research",
       "subjectDigest": "sha256:7d9845e6903b1a772838751567568a6f930e983d85c3ef59ec7d274fe83aec4b",
-      "requiredEvidenceKindRefs": [
-        "evidence:resource-settlement"
-      ],
+      "requiredEvidenceKindRefs": ["evidence:resource-settlement"],
       "evidenceRefs": []
     }
   ],
@@ -563,11 +465,7 @@
         "promptContractRef": "prompt-contract:domain-researcher:r1",
         "promptContractDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "knowledgeProjectionRef": "knowledge-projection:domain-researcher:r1",
-        "methodIds": [
-          "direct_zero_shot",
-          "retrieval_grounding",
-          "structured_output"
-        ],
+        "methodIds": ["direct_zero_shot", "retrieval_grounding", "structured_output"],
         "budget": {
           "maxSamples": 1,
           "maxBranches": 1,
@@ -583,10 +481,7 @@
         "promptContractRef": "prompt-contract:domain-synthesizer:r1",
         "promptContractDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
         "knowledgeProjectionRef": "knowledge-projection:domain-synthesizer:r1",
-        "methodIds": [
-          "direct_zero_shot",
-          "structured_output"
-        ],
+        "methodIds": ["direct_zero_shot", "structured_output"],
         "budget": {
           "maxSamples": 1,
           "maxBranches": 1,

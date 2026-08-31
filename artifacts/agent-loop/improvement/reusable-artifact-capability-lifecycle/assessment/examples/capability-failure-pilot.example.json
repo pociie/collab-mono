@@ -57,11 +57,7 @@
   "validationRefs": [
     ".collab/artifacts/reusable-artifact-improvement-program/phase-20/qualification-summary.md"
   ],
-  "dispositions": [
-    "reject",
-    "require_context",
-    "retain_task_specific"
-  ],
+  "dispositions": ["reject", "require_context", "retain_task_specific"],
   "limitations": [
     "Failure paths are deterministic record simulations; no external server or tool was contacted."
   ],

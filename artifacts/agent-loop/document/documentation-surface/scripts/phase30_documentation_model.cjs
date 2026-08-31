@@ -13,16 +13,21 @@ const SOURCE_REFS = {
   rule: 'artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/examples/artifact-semantic-rule-responsibility-policy.candidate.json',
   lifecycle:
     'artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/examples/operation-order-lifecycle.candidate.json',
-  routing: 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json',
+  routing:
+    'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json',
   reportIndex: 'docs/report/README.md',
 };
 
 const OWNER_CONTRACTS = {
-  domain: 'artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md',
+  domain:
+    'artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md',
   rule: 'artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/contract.md',
-  lifecycle: 'artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/contract.md',
-  routing: 'artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md',
-  report: 'artifacts/agent-loop/execution-preparation/context-resolution/context-documentation-governance.md',
+  lifecycle:
+    'artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/contract.md',
+  routing:
+    'artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md',
+  report:
+    'artifacts/agent-loop/execution-preparation/context-resolution/context-documentation-governance.md',
 };
 
 function load(ref) {
@@ -463,7 +468,8 @@ function buildPhase30(surfaces, intentRoutes) {
     defaultRouter: {
       ref: 'artifacts/loop-architecture/README.md',
       generatedRouterRef: 'artifacts/loop-architecture/registry/by-reusable-artifact-kind.md',
-      exhaustiveRegistryRef: 'artifacts/loop-architecture/registry/reusable-artifact-inventory.json',
+      exhaustiveRegistryRef:
+        'artifacts/loop-architecture/registry/reusable-artifact-inventory.json',
       defaultSurfaceCount: surfaces.filter(surface => surface.defaultContext).length,
       exhaustiveCompatibilityOptIn: false,
       forbiddenDefaultRoots: ['artifacts/loop-architecture/evidence/', 'artifacts/review/'],

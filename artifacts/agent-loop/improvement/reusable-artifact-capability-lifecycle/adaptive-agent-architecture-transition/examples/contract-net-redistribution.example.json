@@ -23,11 +23,7 @@
     "channelStateCaptured": true,
     "unsettledEffectsCaptured": true
   },
-  "participants": [
-    "owner:announcer:fixture",
-    "worker:a:fixture",
-    "worker:b:fixture"
-  ],
+  "participants": ["owner:announcer:fixture", "worker:a:fixture", "worker:b:fixture"],
   "tasks": [
     {
       "taskRef": "task:lane-a:fixture",
@@ -70,10 +66,7 @@
     "noAgreementRoute": "retain_current_assignment",
     "contractNet": {
       "announcementRef": "announcement:lane-a:fixture",
-      "bidRefs": [
-        "bid:worker-a:fixture",
-        "bid:worker-b:fixture"
-      ],
+      "bidRefs": ["bid:worker-a:fixture", "bid:worker-b:fixture"],
       "awardRef": "award:worker-b:fixture",
       "awardRuleRef": "award-rule:capability-then-cost:fixture",
       "acknowledgementRef": "ack:worker-b:fixture"
@@ -89,30 +82,22 @@
       {
         "criterionId": "consistent_snapshot_and_task_partition",
         "anchor": "passes",
-        "evidenceRefs": [
-          "snapshot:redistribution:fixture"
-        ]
+        "evidenceRefs": ["snapshot:redistribution:fixture"]
       },
       {
         "criterionId": "safe_checkpoint_and_effect_state",
         "anchor": "passes",
-        "evidenceRefs": [
-          "checkpoint:lane-a:fixture"
-        ]
+        "evidenceRefs": ["checkpoint:lane-a:fixture"]
       },
       {
         "criterionId": "owner_epoch_fencing_and_output_accounting",
         "anchor": "passes",
-        "evidenceRefs": [
-          "fence:lane-a:epoch-8:fixture"
-        ]
+        "evidenceRefs": ["fence:lane-a:epoch-8:fixture"]
       },
       {
         "criterionId": "bounded_protocol_and_no_quorum",
         "anchor": "passes",
-        "evidenceRefs": [
-          "protocol-policy:contract-net:fixture"
-        ]
+        "evidenceRefs": ["protocol-policy:contract-net:fixture"]
       }
     ],
     "disposition": "structurally_valid_only"

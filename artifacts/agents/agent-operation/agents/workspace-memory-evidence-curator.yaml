@@ -57,9 +57,11 @@ role:
       - metadata_inventory
       - runtime_narrowing
     required_task_fields: [objective, workspace_namespace, required_facts, context_budget]
-    prohibited_shortcuts: [whole_memory_loading, peer_root_merge, file_state_as_completion, content_publication]
+    prohibited_shortcuts:
+      [whole_memory_loading, peer_root_merge, file_state_as_completion, content_publication]
   decision_policy:
-    ordered_criteria: [namespace, sensitivity, freshness, applicability, disclosure_minimization, retention]
+    ordered_criteria:
+      [namespace, sensitivity, freshness, applicability, disclosure_minimization, retention]
     non_compensatory_gates: [privacy, security, namespace, publication, authority]
     tie_breaker: require_context_from_memory_owner
   validation_contract:

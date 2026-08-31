@@ -49,7 +49,9 @@ LightRAG / route contract / context inspection / capability card 기반의 evide
 현재 [plan-dynamic-workflow-use-case.ts](../../../apps/components/core-domain/agent-runtime/application/use-cases/plan-dynamic-workflow-use-case.ts)는 다음 방식으로 역할을 고른다.
 
 ```ts
-if (includesAny(text, ['risk', '리스크', '검토', 'review', '위험', '보안', '권한', '삭제', '배포'])) {
+if (
+  includesAny(text, ['risk', '리스크', '검토', 'review', '위험', '보안', '권한', '삭제', '배포'])
+) {
   role = 'risk_reviewer';
 }
 

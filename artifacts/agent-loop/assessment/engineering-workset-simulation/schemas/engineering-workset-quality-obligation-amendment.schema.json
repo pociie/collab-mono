@@ -4,32 +4,63 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "schemaVersion", "amendmentId", "requestRevision", "subject",
-    "trigger", "obligations", "delivery", "revision", "status",
+    "kind",
+    "schemaVersion",
+    "amendmentId",
+    "requestRevision",
+    "subject",
+    "trigger",
+    "obligations",
+    "delivery",
+    "revision",
+    "status",
     "authorityEffect"
   ],
   "properties": {
-    "kind": {"const": "engineering-workset-quality-obligation-amendment/v1"},
-    "schemaVersion": {"const": 1},
-    "amendmentId": {"type": "string", "minLength": 1},
-    "requestRevision": {"type": "string", "minLength": 1},
+    "kind": { "const": "engineering-workset-quality-obligation-amendment/v1" },
+    "schemaVersion": { "const": 1 },
+    "amendmentId": { "type": "string", "minLength": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
     "subject": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "worksetRef", "trialFingerprint", "checkpoint", "selectedMode",
-        "workflowPatternRef", "agentArchitectureRef", "agentSwarmRef",
+        "worksetRef",
+        "trialFingerprint",
+        "checkpoint",
+        "selectedMode",
+        "workflowPatternRef",
+        "agentArchitectureRef",
+        "agentSwarmRef",
         "coordinationPolicyRef"
       ],
       "properties": {
-        "worksetRef": {"$ref": "#/$defs/ref"},
-        "trialFingerprint": {"$ref": "#/$defs/digest"},
-        "checkpoint": {"enum": ["route_resolution", "pre_execution", "topology_transition", "pre_aggregation", "recovery", "post_execution"]},
-        "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
-        "workflowPatternRef": {"$ref": "#/$defs/nullableRef"},
-        "agentArchitectureRef": {"$ref": "#/$defs/nullableRef"},
-        "agentSwarmRef": {"$ref": "#/$defs/nullableRef"},
-        "coordinationPolicyRef": {"$ref": "#/$defs/nullableRef"}
+        "worksetRef": { "$ref": "#/$defs/ref" },
+        "trialFingerprint": { "$ref": "#/$defs/digest" },
+        "checkpoint": {
+          "enum": [
+            "route_resolution",
+            "pre_execution",
+            "topology_transition",
+            "pre_aggregation",
+            "recovery",
+            "post_execution"
+          ]
+        },
+        "selectedMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "workflowPatternRef": { "$ref": "#/$defs/nullableRef" },
+        "agentArchitectureRef": { "$ref": "#/$defs/nullableRef" },
+        "agentSwarmRef": { "$ref": "#/$defs/nullableRef" },
+        "coordinationPolicyRef": { "$ref": "#/$defs/nullableRef" }
       }
     },
     "trigger": {
@@ -37,9 +68,9 @@
       "additionalProperties": false,
       "required": ["criterionIds", "gapClasses", "evidenceRefs"],
       "properties": {
-        "criterionIds": {"$ref": "#/$defs/nonEmptyStrings"},
-        "gapClasses": {"$ref": "#/$defs/nonEmptyStrings"},
-        "evidenceRefs": {"$ref": "#/$defs/nonEmptyRefs"}
+        "criterionIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "gapClasses": { "$ref": "#/$defs/nonEmptyStrings" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
       }
     },
     "obligations": {
@@ -48,13 +79,27 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["obligationId", "responsibilityOwnerRef", "requiredOutcome", "evidenceContractRef", "applyAtBoundary"],
+        "required": [
+          "obligationId",
+          "responsibilityOwnerRef",
+          "requiredOutcome",
+          "evidenceContractRef",
+          "applyAtBoundary"
+        ],
         "properties": {
-          "obligationId": {"type": "string", "minLength": 1},
-          "responsibilityOwnerRef": {"$ref": "#/$defs/ref"},
-          "requiredOutcome": {"type": "string", "minLength": 1},
-          "evidenceContractRef": {"$ref": "#/$defs/ref"},
-          "applyAtBoundary": {"enum": ["pre_execution", "topology_transition", "pre_aggregation", "recovery", "post_execution"]}
+          "obligationId": { "type": "string", "minLength": 1 },
+          "responsibilityOwnerRef": { "$ref": "#/$defs/ref" },
+          "requiredOutcome": { "type": "string", "minLength": 1 },
+          "evidenceContractRef": { "$ref": "#/$defs/ref" },
+          "applyAtBoundary": {
+            "enum": [
+              "pre_execution",
+              "topology_transition",
+              "pre_aggregation",
+              "recovery",
+              "post_execution"
+            ]
+          }
         }
       }
     },
@@ -63,9 +108,9 @@
       "additionalProperties": false,
       "required": ["recipientRoleIds", "acknowledgementRequired", "privateReasoningRequired"],
       "properties": {
-        "recipientRoleIds": {"$ref": "#/$defs/nonEmptyStrings"},
-        "acknowledgementRequired": {"const": true},
-        "privateReasoningRequired": {"const": false}
+        "recipientRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "acknowledgementRequired": { "const": true },
+        "privateReasoningRequired": { "const": false }
       }
     },
     "revision": {
@@ -73,19 +118,29 @@
       "additionalProperties": false,
       "required": ["baselineFingerprint", "candidateFingerprint", "invalidationConditions"],
       "properties": {
-        "baselineFingerprint": {"$ref": "#/$defs/digest"},
-        "candidateFingerprint": {"$ref": "#/$defs/digest"},
-        "invalidationConditions": {"$ref": "#/$defs/nonEmptyStrings"}
+        "baselineFingerprint": { "$ref": "#/$defs/digest" },
+        "candidateFingerprint": { "$ref": "#/$defs/digest" },
+        "invalidationConditions": { "$ref": "#/$defs/nonEmptyStrings" }
       }
     },
-    "status": {"const": "report_only"},
-    "authorityEffect": {"const": "none"}
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" }
   },
   "$defs": {
-    "ref": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
-    "nullableRef": {"oneOf": [{"$ref": "#/$defs/ref"}, {"type": "null"}]},
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "nonEmptyStrings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "nonEmptyRefs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}}
+    "ref": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "nullableRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
   }
 }

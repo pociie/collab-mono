@@ -15,25 +15,25 @@
 
 ### Aggregate 후보
 
-| 파일 | 현재 역할 | 목표 분류 | 진단 |
-|---|---|---|---|
-| `domain/channel/channel.ts` | 채널 mode/policy/status | Aggregate Root | `openedChannel`, `canAccept` 등 비즈니스 규칙이 있음 |
-| `domain/conversation/conversation.ts` | 메시지와 exchange 컬렉션 | Aggregate Root | 현재 컬렉션 변경 함수가 부족해 repository가 직접 배열을 조작함 |
-| `domain/thread/thread.ts` | thread replies/status | Aggregate Root | thread 내부 reply 추가 규칙 보유 |
-| `domain/execution/execution.ts` | single execution | Aggregate Root | 실행 생명주기와 terminal 판단 보유 |
-| `domain/execution/execution-plan.ts` | plan execution/step | Aggregate Root + Entity | plan/step 협력과 진행률 계산 보유 |
-| `domain/memory/memory.ts` | turn history/snapshot | Aggregate Root 또는 Snapshot VO | 저장 생명주기와 fork context 규칙 보유 |
+| 파일                                  | 현재 역할                | 목표 분류                       | 진단                                                           |
+| ------------------------------------- | ------------------------ | ------------------------------- | -------------------------------------------------------------- |
+| `domain/channel/channel.ts`           | 채널 mode/policy/status  | Aggregate Root                  | `openedChannel`, `canAccept` 등 비즈니스 규칙이 있음           |
+| `domain/conversation/conversation.ts` | 메시지와 exchange 컬렉션 | Aggregate Root                  | 현재 컬렉션 변경 함수가 부족해 repository가 직접 배열을 조작함 |
+| `domain/thread/thread.ts`             | thread replies/status    | Aggregate Root                  | thread 내부 reply 추가 규칙 보유                               |
+| `domain/execution/execution.ts`       | single execution         | Aggregate Root                  | 실행 생명주기와 terminal 판단 보유                             |
+| `domain/execution/execution-plan.ts`  | plan execution/step      | Aggregate Root + Entity         | plan/step 협력과 진행률 계산 보유                              |
+| `domain/memory/memory.ts`             | turn history/snapshot    | Aggregate Root 또는 Snapshot VO | 저장 생명주기와 fork context 규칙 보유                         |
 
 ### Entity / Value Object 후보
 
-| 파일 | 목표 분류 | 진단 |
-|---|---|---|
-| `domain/conversation/exchange.ts` | Entity | `ExchangeStatus` 생명주기와 ID가 있음 |
-| `domain/conversation/message.ts` | Value Object | 메시지 상태 변경보다 게시 시점의 값 생성 중심 |
-| `domain/input/*` | Value Object / Domain Policy | 입력 표면 분석과 모델 선택 규칙 보유 |
-| `domain/execution/workflow-control-surface.ts` | Value Object + Surface Factory | control surface variant 생성 규칙 보유 |
-| `domain/execution/adjustment-surface.ts` | Value Object | 조정 표면과 응답 값 |
-| `domain/events/workflow-adjustment-settled.ts` | Domain Event | 이벤트 payload 타입 |
+| 파일                                           | 목표 분류                      | 진단                                          |
+| ---------------------------------------------- | ------------------------------ | --------------------------------------------- |
+| `domain/conversation/exchange.ts`              | Entity                         | `ExchangeStatus` 생명주기와 ID가 있음         |
+| `domain/conversation/message.ts`               | Value Object                   | 메시지 상태 변경보다 게시 시점의 값 생성 중심 |
+| `domain/input/*`                               | Value Object / Domain Policy   | 입력 표면 분석과 모델 선택 규칙 보유          |
+| `domain/execution/workflow-control-surface.ts` | Value Object + Surface Factory | control surface variant 생성 규칙 보유        |
+| `domain/execution/adjustment-surface.ts`       | Value Object                   | 조정 표면과 응답 값                           |
+| `domain/events/workflow-adjustment-settled.ts` | Domain Event                   | 이벤트 payload 타입                           |
 
 ### 리팩토링 신호
 

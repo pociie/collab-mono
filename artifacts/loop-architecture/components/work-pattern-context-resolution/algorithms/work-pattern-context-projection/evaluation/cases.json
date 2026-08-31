@@ -20,12 +20,48 @@
           "rubricSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "applicationStage": "pre_topology_requirement",
           "criterionAssessments": [
-            {"criterionId": "domain.purpose_and_boundary", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "domain.business_outcome_and_invariants", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "domain.collaborators_language_and_evidence", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "work.contribution_dependency_and_ownership", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "work.validation_agreement_and_recovery", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "reuse.existing_structure_coverage", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["pattern:generator-validator"], "unknowns": []}
+            {
+              "criterionId": "domain.purpose_and_boundary",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.business_outcome_and_invariants",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.collaborators_language_and_evidence",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.contribution_dependency_and_ownership",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.validation_agreement_and_recovery",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "reuse.existing_structure_coverage",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["pattern:generator-validator"],
+              "unknowns": []
+            }
           ],
           "domainContext": {
             "purposeRefs": ["domain:payment-retry"],
@@ -103,12 +139,48 @@
           },
           "applicationStage": "pre_topology_requirement",
           "criterionAssessments": [
-            {"criterionId": "reuse.existing_structure_coverage", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["pattern:generator-validator"], "unknowns": []},
-            {"criterionId": "work.validation_agreement_and_recovery", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "work.contribution_dependency_and_ownership", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "domain.collaborators_language_and_evidence", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "domain.business_outcome_and_invariants", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []},
-            {"criterionId": "domain.purpose_and_boundary", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:requirements"], "unknowns": []}
+            {
+              "criterionId": "reuse.existing_structure_coverage",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["pattern:generator-validator"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.validation_agreement_and_recovery",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.contribution_dependency_and_ownership",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.collaborators_language_and_evidence",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.business_outcome_and_invariants",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.purpose_and_boundary",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:requirements"],
+              "unknowns": []
+            }
           ],
           "rubricSha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "rubricRef": "rubric:domain-work-pattern/v1",
@@ -137,12 +209,48 @@
           "rubricSha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "applicationStage": "pre_topology_requirement",
           "criterionAssessments": [
-            {"criterionId": "domain.purpose_and_boundary", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:task-2"], "unknowns": []},
-            {"criterionId": "domain.business_outcome_and_invariants", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:task-2"], "unknowns": []},
-            {"criterionId": "domain.collaborators_language_and_evidence", "applicationStage": "semantic_facts", "anchor": "supported", "evidenceRefs": ["evidence:task-2"], "unknowns": []},
-            {"criterionId": "work.contribution_dependency_and_ownership", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:task-2"], "unknowns": []},
-            {"criterionId": "work.validation_agreement_and_recovery", "applicationStage": "pre_topology_requirement", "anchor": "supported", "evidenceRefs": ["evidence:task-2"], "unknowns": []},
-            {"criterionId": "reuse.existing_structure_coverage", "applicationStage": "pre_topology_requirement", "anchor": "partially_supported", "evidenceRefs": ["evidence:task-2"], "unknowns": ["reuse.compatibility-gap"]}
+            {
+              "criterionId": "domain.purpose_and_boundary",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.business_outcome_and_invariants",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.collaborators_language_and_evidence",
+              "applicationStage": "semantic_facts",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.contribution_dependency_and_ownership",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.validation_agreement_and_recovery",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": []
+            },
+            {
+              "criterionId": "reuse.existing_structure_coverage",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "partially_supported",
+              "evidenceRefs": ["evidence:task-2"],
+              "unknowns": ["reuse.compatibility-gap"]
+            }
           ],
           "domainContext": {
             "purposeRefs": ["domain:compliance-review"],
@@ -195,12 +303,48 @@
           "rubricSha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
           "applicationStage": "semantic_facts",
           "criterionAssessments": [
-            {"criterionId": "domain.purpose_and_boundary", "applicationStage": "semantic_facts", "anchor": "unavailable", "evidenceRefs": [], "unknowns": ["business-purpose"]},
-            {"criterionId": "domain.business_outcome_and_invariants", "applicationStage": "semantic_facts", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "domain.collaborators_language_and_evidence", "applicationStage": "semantic_facts", "anchor": "partially_supported", "evidenceRefs": ["evidence:prompt-metadata"], "unknowns": ["domain-language"]},
-            {"criterionId": "work.contribution_dependency_and_ownership", "applicationStage": "pre_topology_requirement", "anchor": "unavailable", "evidenceRefs": [], "unknowns": ["contribution-owner"]},
-            {"criterionId": "work.validation_agreement_and_recovery", "applicationStage": "pre_topology_requirement", "anchor": "unavailable", "evidenceRefs": [], "unknowns": ["validation-boundary"]},
-            {"criterionId": "reuse.existing_structure_coverage", "applicationStage": "pre_topology_requirement", "anchor": "unavailable", "evidenceRefs": [], "unknowns": ["candidate-coverage"]}
+            {
+              "criterionId": "domain.purpose_and_boundary",
+              "applicationStage": "semantic_facts",
+              "anchor": "unavailable",
+              "evidenceRefs": [],
+              "unknowns": ["business-purpose"]
+            },
+            {
+              "criterionId": "domain.business_outcome_and_invariants",
+              "applicationStage": "semantic_facts",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.collaborators_language_and_evidence",
+              "applicationStage": "semantic_facts",
+              "anchor": "partially_supported",
+              "evidenceRefs": ["evidence:prompt-metadata"],
+              "unknowns": ["domain-language"]
+            },
+            {
+              "criterionId": "work.contribution_dependency_and_ownership",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "unavailable",
+              "evidenceRefs": [],
+              "unknowns": ["contribution-owner"]
+            },
+            {
+              "criterionId": "work.validation_agreement_and_recovery",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "unavailable",
+              "evidenceRefs": [],
+              "unknowns": ["validation-boundary"]
+            },
+            {
+              "criterionId": "reuse.existing_structure_coverage",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "unavailable",
+              "evidenceRefs": [],
+              "unknowns": ["candidate-coverage"]
+            }
           ],
           "domainContext": {
             "purposeRefs": [],
@@ -253,16 +397,76 @@
           "rubricSha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
           "applicationStage": "semantic_facts",
           "criterionAssessments": [
-            {"criterionId": "domain.purpose_and_boundary", "applicationStage": "semantic_facts", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "domain.business_outcome_and_invariants", "applicationStage": "semantic_facts", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "domain.collaborators_language_and_evidence", "applicationStage": "semantic_facts", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "work.contribution_dependency_and_ownership", "applicationStage": "pre_topology_requirement", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "work.validation_agreement_and_recovery", "applicationStage": "pre_topology_requirement", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []},
-            {"criterionId": "reuse.existing_structure_coverage", "applicationStage": "pre_topology_requirement", "anchor": "not_applicable", "evidenceRefs": [], "unknowns": []}
+            {
+              "criterionId": "domain.purpose_and_boundary",
+              "applicationStage": "semantic_facts",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.business_outcome_and_invariants",
+              "applicationStage": "semantic_facts",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "domain.collaborators_language_and_evidence",
+              "applicationStage": "semantic_facts",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.contribution_dependency_and_ownership",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "work.validation_agreement_and_recovery",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            },
+            {
+              "criterionId": "reuse.existing_structure_coverage",
+              "applicationStage": "pre_topology_requirement",
+              "anchor": "not_applicable",
+              "evidenceRefs": [],
+              "unknowns": []
+            }
           ],
-          "domainContext": {"purposeRefs": [], "boundedContextRefs": [], "actorRefs": [], "businessOutcomeRefs": [], "invariantRefs": [], "eventRefs": []},
-          "workRequirements": {"contributionShape": "one_owner", "dependencyShape": "none", "responsibilityClasses": [], "independentValidationRequired": false, "membershipShape": "none", "agreementRequirements": [], "recoveryRequirements": [], "handoffRequirements": [], "settlementRequirements": [], "workflowSignals": [], "topologySignals": [], "coordinationSignals": []},
-          "patternCoverage": {"disposition": "not_applicable", "existingPatternRefs": [], "candidateHypothesisRef": null},
+          "domainContext": {
+            "purposeRefs": [],
+            "boundedContextRefs": [],
+            "actorRefs": [],
+            "businessOutcomeRefs": [],
+            "invariantRefs": [],
+            "eventRefs": []
+          },
+          "workRequirements": {
+            "contributionShape": "one_owner",
+            "dependencyShape": "none",
+            "responsibilityClasses": [],
+            "independentValidationRequired": false,
+            "membershipShape": "none",
+            "agreementRequirements": [],
+            "recoveryRequirements": [],
+            "handoffRequirements": [],
+            "settlementRequirements": [],
+            "workflowSignals": [],
+            "topologySignals": [],
+            "coordinationSignals": []
+          },
+          "patternCoverage": {
+            "disposition": "not_applicable",
+            "existingPatternRefs": [],
+            "candidateHypothesisRef": null
+          },
           "evidenceRefs": ["evidence:not-applicable"],
           "unknowns": [],
           "conflicts": [],

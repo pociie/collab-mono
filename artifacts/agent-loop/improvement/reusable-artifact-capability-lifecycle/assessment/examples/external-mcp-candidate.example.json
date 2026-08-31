@@ -75,12 +75,8 @@
       "evidenceClassification": "unavailable",
       "evidenceRefs": []
     },
-    "capabilities": [
-      "tools, resources, or prompts remain unselected"
-    ],
-    "dependencies": [
-      "exact server package or endpoint remains unselected"
-    ],
+    "capabilities": ["tools, resources, or prompts remain unselected"],
+    "dependencies": ["exact server package or endpoint remains unselected"],
     "installMechanism": {
       "value": null,
       "evidenceClassification": "unavailable",

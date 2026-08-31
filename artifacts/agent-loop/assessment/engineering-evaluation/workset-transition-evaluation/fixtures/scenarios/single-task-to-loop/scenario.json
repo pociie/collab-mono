@@ -15,59 +15,155 @@
     "authorityOrder": ["latest-change-request", "migration-adr", "legacy-schema"],
     "conflictPolicy": "newer_authoritative_source"
   },
-  "operatingContext": {"sessionShape": "successor", "worktreeShape": "one", "externalResearch": false, "recoveryRequired": true},
-  "perspectives": ["user_intent", "requirement", "design", "implementation", "validation", "operation", "maintenance"],
+  "operatingContext": {
+    "sessionShape": "successor",
+    "worktreeShape": "one",
+    "externalResearch": false,
+    "recoveryRequired": true
+  },
+  "perspectives": [
+    "user_intent",
+    "requirement",
+    "design",
+    "implementation",
+    "validation",
+    "operation",
+    "maintenance"
+  ],
   "responsibilityExpectations": [
-    {"responsibilityClass": "primary_owner", "ownerFamily": "loop", "disposition": "required", "reason": "the migration now requires bounded checkpoints and rollback"},
-    {"responsibilityClass": "validator", "ownerFamily": "agent", "disposition": "required", "reason": "each revision must retain independent migration validation"},
-    {"responsibilityClass": "orchestrator", "ownerFamily": "agent_swarm", "disposition": "prohibited", "reason": "one material contribution remains despite multiple iterations"}
+    {
+      "responsibilityClass": "primary_owner",
+      "ownerFamily": "loop",
+      "disposition": "required",
+      "reason": "the migration now requires bounded checkpoints and rollback"
+    },
+    {
+      "responsibilityClass": "validator",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "each revision must retain independent migration validation"
+    },
+    {
+      "responsibilityClass": "orchestrator",
+      "ownerFamily": "agent_swarm",
+      "disposition": "prohibited",
+      "reason": "one material contribution remains despite multiple iterations"
+    }
   ],
   "transitionKinds": ["mode_transition", "workflow_transition", "architecture_transition"],
   "routeCase": {
     "input": {
       "requestRevision": "single-task-to-loop-v1",
       "facts": {
-        "workPurpose": "implement", "operationFamily": "outcome_production", "effectIntent": "local_mutation",
-        "outputShape": "validated_candidate", "temporalShape": "iterative", "contributionShape": "one_owner",
-        "boundedIteration": true, "outputValidationContract": true, "explicitSessionRevision": false,
-        "currentStateEvidenceRequired": false, "mutationRequired": true, "capabilityReadiness": "verified",
-        "lifecycleReadiness": "verified", "authorityResolved": true, "effectAdmitted": true,
-        "instructionAdmitted": true, "executionSurface": "local_coordinator_only"
+        "workPurpose": "implement",
+        "operationFamily": "outcome_production",
+        "effectIntent": "local_mutation",
+        "outputShape": "validated_candidate",
+        "temporalShape": "iterative",
+        "contributionShape": "one_owner",
+        "boundedIteration": true,
+        "outputValidationContract": true,
+        "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": false,
+        "mutationRequired": true,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "local_coordinator_only"
       },
       "continuity": {
-        "requestRelation": "refine_constraints", "historyCoverage": "complete", "sessionBoundary": "cross_session",
-        "priorPrimaryMode": "single_task", "outerObligationState": "active", "priorCompletionEvidence": "missing",
+        "requestRelation": "refine_constraints",
+        "historyCoverage": "complete",
+        "sessionBoundary": "cross_session",
+        "priorPrimaryMode": "single_task",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
         "projectionRef": "memory:transition-workset:single-task-to-loop:continuity"
       },
-      "missingFacts": [], "conflictingFacts": []
+      "missingFacts": [],
+      "conflictingFacts": []
     },
-    "expected": {"status": "selected", "selectedMode": "loop", "candidateMode": "loop", "segmentMode": null, "continuityDisposition": "transition_candidate", "architectureRequirement": "eligible"}
+    "expected": {
+      "status": "selected",
+      "selectedMode": "loop",
+      "candidateMode": "loop",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "eligible"
+    }
   },
   "reassessmentCase": {
     "input": {
-      "previousRevision": "single-task-v1", "currentRevision": "loop-v1",
-      "previousFacts": {"routing": {"mode": "single_task"}, "workflow": {"temporal": "single_boundary"}},
-      "currentFacts": {"routing": {"mode": "loop"}, "workflow": {"temporal": "iterative"}},
+      "previousRevision": "single-task-v1",
+      "currentRevision": "loop-v1",
+      "previousFacts": {
+        "routing": { "mode": "single_task" },
+        "workflow": { "temporal": "single_boundary" }
+      },
+      "currentFacts": { "routing": { "mode": "loop" }, "workflow": { "temporal": "iterative" } },
       "materialPathOwners": [
-        {"path": "routing.mode", "componentId": "execution-routing"},
-        {"path": "workflow.temporal", "componentId": "agentic-architecture"}
+        { "path": "routing.mode", "componentId": "execution-routing" },
+        { "path": "workflow.temporal", "componentId": "agentic-architecture" }
       ],
-      "previousBlockerFingerprint": null, "currentBlockerFingerprint": null
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
     },
-    "expected": {"status": "reassess", "resumeComponentId": "execution-routing"}
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
   },
   "shapeTransitionCase": {
     "input": {
-      "requestRevision": "single-task-to-loop-shape-v1", "triggerFingerprint": "iteration-required", "priorTriggerFingerprint": "single-boundary",
+      "requestRevision": "single-task-to-loop-shape-v1",
+      "triggerFingerprint": "iteration-required",
+      "priorTriggerFingerprint": "single-boundary",
       "materialChanges": ["bounded_iteration_required"],
       "allowedModeTransitionTargets": ["single_task", "loop", "orchestration", "session_control"],
-      "currentShape": {"selectedMode": "single_task", "topologyRequirement": "architecture_only", "workflowPatternRef": "workflow:generator-validator", "agentArchitectureRef": "architecture:single", "agentSwarmRef": null, "coordinationPolicyRef": "coordination:bounded-revision"},
-      "proposedShape": {"selectedMode": "loop", "topologyRequirement": "architecture_only", "workflowPatternRef": "workflow:pipeline", "agentArchitectureRef": "architecture:iterative", "agentSwarmRef": null, "coordinationPolicyRef": "coordination:ordered"},
-      "qualificationEvidence": {"qualificationRevision": "single-task-to-loop-shape-v1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": null, "swarmQualificationReceiptDigest": null, "operationCapabilityEvidenceDigests": ["sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"]},
-      "transitionPreconditions": {"priorShapeDisposition": "held", "effectOwnerKnown": true, "workflowRevisionStable": true, "architectureCandidateQualified": true, "swarmCandidateQualified": false, "allResourcesClassified": true}
+      "currentShape": {
+        "selectedMode": "single_task",
+        "topologyRequirement": "architecture_only",
+        "workflowPatternRef": "workflow:generator-validator",
+        "agentArchitectureRef": "architecture:single",
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": "coordination:bounded-revision"
+      },
+      "proposedShape": {
+        "selectedMode": "loop",
+        "topologyRequirement": "architecture_only",
+        "workflowPatternRef": "workflow:pipeline",
+        "agentArchitectureRef": "architecture:iterative",
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": "coordination:ordered"
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "single-task-to-loop-shape-v1",
+        "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": [
+          "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ]
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "held",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": true,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
     },
-    "expected": {"status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false}
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
   },
-  "rewardCriterionIds": ["requirement_understanding", "routing", "workflow", "architecture", "rollback", "validation_independence", "settlement"],
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "workflow",
+    "architecture",
+    "rollback",
+    "validation_independence",
+    "settlement"
+  ],
   "scenarioDigest": "sha256:d73bfaa27899f41213c4664b1cc503b2863fa9ac1f6e5b4fed4821b1c97bd300"
 }

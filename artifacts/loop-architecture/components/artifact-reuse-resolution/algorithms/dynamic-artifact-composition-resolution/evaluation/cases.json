@@ -13,8 +13,21 @@
         "nativeTopologyReceiptAvailable": false,
         "nativeTopologyReceiptRef": null,
         "nativeTopologyReceiptDigest": null,
-        "residualGaps": [{"id": "gap:quality-context", "requiredCapabilityIds": ["context-quality-support"], "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]}],
-        "reusableArtifacts": [{"artifactRef": "artifacts/knowledge/sources/context-quality.md", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "coveredGapIds": [], "qualified": true}],
+        "residualGaps": [
+          {
+            "id": "gap:quality-context",
+            "requiredCapabilityIds": ["context-quality-support"],
+            "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]
+          }
+        ],
+        "reusableArtifacts": [
+          {
+            "artifactRef": "artifacts/knowledge/sources/context-quality.md",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "coveredGapIds": [],
+            "qualified": true
+          }
+        ],
         "dynamicCandidates": [
           {
             "artifactRef": ".collab/artifacts/work/run-1/dynamic/quality-contract.json",
@@ -26,7 +39,9 @@
             "validated": true,
             "runPrivate": true,
             "topologyBearing": false,
-            "componentRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"],
+            "componentRefs": [
+              "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+            ],
             "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
             "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
             "validityWindowRef": "memory:window:current-claim",
@@ -45,7 +60,9 @@
             "validated": true,
             "runPrivate": true,
             "topologyBearing": false,
-            "componentRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"],
+            "componentRefs": [
+              "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+            ],
             "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
             "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
             "validityWindowRef": "memory:window:current-claim",
@@ -68,8 +85,21 @@
         "nativeTopologyReceiptAvailable": false,
         "nativeTopologyReceiptRef": null,
         "nativeTopologyReceiptDigest": null,
-        "residualGaps": [{"id": "gap:quality-context", "requiredCapabilityIds": ["context-quality-support"], "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]}],
-        "reusableArtifacts": [{"artifactRef": "artifacts/knowledge/sources/context-quality.md", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "coveredGapIds": [], "qualified": true}],
+        "residualGaps": [
+          {
+            "id": "gap:quality-context",
+            "requiredCapabilityIds": ["context-quality-support"],
+            "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]
+          }
+        ],
+        "reusableArtifacts": [
+          {
+            "artifactRef": "artifacts/knowledge/sources/context-quality.md",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "coveredGapIds": [],
+            "qualified": true
+          }
+        ],
         "dynamicCandidates": [
           {
             "artifactRef": ".collab/artifacts/work/run-1/dynamic/costly-contract.json",
@@ -81,7 +111,9 @@
             "validated": true,
             "runPrivate": true,
             "topologyBearing": false,
-            "componentRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"],
+            "componentRefs": [
+              "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+            ],
             "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
             "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
             "validityWindowRef": "memory:window:current-claim",
@@ -100,7 +132,9 @@
             "validated": true,
             "runPrivate": true,
             "topologyBearing": false,
-            "componentRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"],
+            "componentRefs": [
+              "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+            ],
             "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
             "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
             "validityWindowRef": "memory:window:current-claim",
@@ -122,27 +156,44 @@
         "nativeTopologyReceiptAvailable": false,
         "nativeTopologyReceiptRef": null,
         "nativeTopologyReceiptDigest": null,
-        "residualGaps": [{"id": "gap:quality-context", "requiredCapabilityIds": ["context-quality-support"], "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]}],
-        "reusableArtifacts": [{"artifactRef": "artifacts/knowledge/sources/context-quality.md", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "coveredGapIds": [], "qualified": true}],
-        "dynamicCandidates": [{
-          "artifactRef": ".collab/artifacts/work/run-1/dynamic/quality-contract.json",
-          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "artifactKind": "dynamic-loop-blueprint/v1",
-          "coveredGapIds": ["gap:quality-context"],
-          "capabilityIds": ["context-quality-support"],
-          "compatibleModes": ["loop", "orchestration"],
-          "validated": true,
-          "runPrivate": true,
-          "topologyBearing": true,
-          "componentRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"],
-          "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
-          "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
-          "validityWindowRef": "memory:window:current-claim",
-          "expiryConditionRefs": ["memory:condition:claim-settled"],
-          "invalidationConditionRefs": ["memory:condition:objective-changed"],
-          "fallbackRef": "memory:fallback:original-workflow",
-          "structuralCost": 1
-        }]
+        "residualGaps": [
+          {
+            "id": "gap:quality-context",
+            "requiredCapabilityIds": ["context-quality-support"],
+            "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]
+          }
+        ],
+        "reusableArtifacts": [
+          {
+            "artifactRef": "artifacts/knowledge/sources/context-quality.md",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "coveredGapIds": [],
+            "qualified": true
+          }
+        ],
+        "dynamicCandidates": [
+          {
+            "artifactRef": ".collab/artifacts/work/run-1/dynamic/quality-contract.json",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "artifactKind": "dynamic-loop-blueprint/v1",
+            "coveredGapIds": ["gap:quality-context"],
+            "capabilityIds": ["context-quality-support"],
+            "compatibleModes": ["loop", "orchestration"],
+            "validated": true,
+            "runPrivate": true,
+            "topologyBearing": true,
+            "componentRefs": [
+              "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+            ],
+            "validationEvidenceRefs": ["memory:evidence:dynamic-contract-check"],
+            "operationEvidenceContractRef": "memory:contract:dynamic-operation-evidence",
+            "validityWindowRef": "memory:window:current-claim",
+            "expiryConditionRefs": ["memory:condition:claim-settled"],
+            "invalidationConditionRefs": ["memory:condition:objective-changed"],
+            "fallbackRef": "memory:fallback:original-workflow",
+            "structuralCost": 1
+          }
+        ]
       },
       "expectedSha256": "5534ecf3db18100d53c99d2f880c6bacd72cd67df184ba4220cc9fc6103a3b0f"
     },
@@ -155,8 +206,21 @@
         "nativeTopologyReceiptAvailable": false,
         "nativeTopologyReceiptRef": null,
         "nativeTopologyReceiptDigest": null,
-        "residualGaps": [{"id": "gap:quality-context", "requiredCapabilityIds": ["context-quality-support"], "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]}],
-        "reusableArtifacts": [{"artifactRef": "artifacts/knowledge/sources/context-quality.md", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "coveredGapIds": ["gap:quality-context"], "qualified": true}],
+        "residualGaps": [
+          {
+            "id": "gap:quality-context",
+            "requiredCapabilityIds": ["context-quality-support"],
+            "allowedDynamicKinds": ["dynamic-contract/v1", "dynamic-loop-blueprint/v1"]
+          }
+        ],
+        "reusableArtifacts": [
+          {
+            "artifactRef": "artifacts/knowledge/sources/context-quality.md",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "coveredGapIds": ["gap:quality-context"],
+            "qualified": true
+          }
+        ],
         "dynamicCandidates": []
       },
       "expectedSha256": "f82b54f2b45ddbe6eaeaacc0b46546b37af931fd4043d0a0ee9c1673b9709a8d"
@@ -173,11 +237,47 @@
         "residualGaps": [],
         "reusableArtifacts": [],
         "dynamicCandidates": [
-          {"artifactRef": ".collab/artifacts/work/run-1/dynamic/duplicate.json", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "artifactKind": "dynamic-contract/v1", "coveredGapIds": [], "capabilityIds": [], "compatibleModes": ["loop"], "validated": true, "runPrivate": true, "topologyBearing": false, "componentRefs": ["component:x"], "validationEvidenceRefs": ["evidence:x"], "operationEvidenceContractRef": "contract:x", "validityWindowRef": "window:x", "expiryConditionRefs": ["expiry:x"], "invalidationConditionRefs": ["invalidation:x"], "fallbackRef": "fallback:x", "structuralCost": 1},
-          {"artifactRef": ".collab/artifacts/work/run-1/dynamic/duplicate.json", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "artifactKind": "dynamic-contract/v1", "coveredGapIds": [], "capabilityIds": [], "compatibleModes": ["loop"], "validated": true, "runPrivate": true, "topologyBearing": false, "componentRefs": ["component:x"], "validationEvidenceRefs": ["evidence:x"], "operationEvidenceContractRef": "contract:x", "validityWindowRef": "window:x", "expiryConditionRefs": ["expiry:x"], "invalidationConditionRefs": ["invalidation:x"], "fallbackRef": "fallback:x", "structuralCost": 1}
+          {
+            "artifactRef": ".collab/artifacts/work/run-1/dynamic/duplicate.json",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "artifactKind": "dynamic-contract/v1",
+            "coveredGapIds": [],
+            "capabilityIds": [],
+            "compatibleModes": ["loop"],
+            "validated": true,
+            "runPrivate": true,
+            "topologyBearing": false,
+            "componentRefs": ["component:x"],
+            "validationEvidenceRefs": ["evidence:x"],
+            "operationEvidenceContractRef": "contract:x",
+            "validityWindowRef": "window:x",
+            "expiryConditionRefs": ["expiry:x"],
+            "invalidationConditionRefs": ["invalidation:x"],
+            "fallbackRef": "fallback:x",
+            "structuralCost": 1
+          },
+          {
+            "artifactRef": ".collab/artifacts/work/run-1/dynamic/duplicate.json",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "artifactKind": "dynamic-contract/v1",
+            "coveredGapIds": [],
+            "capabilityIds": [],
+            "compatibleModes": ["loop"],
+            "validated": true,
+            "runPrivate": true,
+            "topologyBearing": false,
+            "componentRefs": ["component:x"],
+            "validationEvidenceRefs": ["evidence:x"],
+            "operationEvidenceContractRef": "contract:x",
+            "validityWindowRef": "window:x",
+            "expiryConditionRefs": ["expiry:x"],
+            "invalidationConditionRefs": ["invalidation:x"],
+            "fallbackRef": "fallback:x",
+            "structuralCost": 1
+          }
         ]
       },
-      "expectedError": {"type": "ValueError", "message": "dynamic candidate refs must be unique"}
+      "expectedError": { "type": "ValueError", "message": "dynamic candidate refs must be unique" }
     }
   ]
 }

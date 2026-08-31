@@ -15,39 +15,36 @@
     "ambientTopologyRequired"
   ],
   "properties": {
-    "requestRevision": {"type": "string", "minLength": 1},
-    "targetScope": {"enum": ["effective_primary", "segment"]},
-    "routeDecision": {"type": "object"},
-    "topologyRequirementDecision": {"type": "object"},
-    "topologySelectionDecision": {"type": ["object", "null"]},
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "routeDecision": { "type": "object" },
+    "topologyRequirementDecision": { "type": "object" },
+    "topologySelectionDecision": { "type": ["object", "null"] },
     "selectedSubjectTopology": {
-      "oneOf": [
-        {"$ref": "#/$defs/selectedSubjectTopology"},
-        {"type": "null"}
-      ]
+      "oneOf": [{ "$ref": "#/$defs/selectedSubjectTopology" }, { "type": "null" }]
     },
     "nonSubjectScopes": {
       "type": "array",
       "minItems": 3,
       "maxItems": 3,
-      "items": {"$ref": "#/$defs/nonSubjectScope"}
+      "items": { "$ref": "#/$defs/nonSubjectScope" }
     },
-    "coverageEvidenceRequired": {"type": "boolean"},
-    "ambientTopologyRequired": {"type": "boolean"}
+    "coverageEvidenceRequired": { "type": "boolean" },
+    "ambientTopologyRequired": { "type": "boolean" }
   },
   "$defs": {
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "nullableDigest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nullableDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
     "nonSubjectScope": {
       "type": "object",
       "additionalProperties": false,
       "required": ["scopeKind", "scopeId", "state", "ref", "digest"],
       "properties": {
-        "scopeKind": {"enum": ["coverage", "ambient", "controller"]},
-        "scopeId": {"type": ["string", "null"]},
-        "state": {"enum": ["present", "not_present", "unknown"]},
-        "ref": {"type": ["string", "null"]},
-        "digest": {"$ref": "#/$defs/nullableDigest"}
+        "scopeKind": { "enum": ["coverage", "ambient", "controller"] },
+        "scopeId": { "type": ["string", "null"] },
+        "state": { "enum": ["present", "not_present", "unknown"] },
+        "ref": { "type": ["string", "null"] },
+        "digest": { "$ref": "#/$defs/nullableDigest" }
       }
     },
     "selectedSubjectTopology": {
@@ -68,18 +65,18 @@
         "coordinationPolicyDigest"
       ],
       "properties": {
-        "scopeId": {"type": "string", "minLength": 1},
-        "bindingRef": {"type": "string", "minLength": 1},
-        "bindingDigest": {"$ref": "#/$defs/digest"},
-        "workflowPatternId": {"type": "string", "minLength": 1},
-        "workflowPatternRef": {"type": "string", "minLength": 1},
-        "workflowPatternDigest": {"$ref": "#/$defs/digest"},
-        "agentArchitectureRef": {"type": "string", "minLength": 1},
-        "agentArchitectureDigest": {"$ref": "#/$defs/digest"},
-        "agentSwarmRef": {"type": ["string", "null"]},
-        "agentSwarmDigest": {"$ref": "#/$defs/nullableDigest"},
-        "coordinationPolicyRef": {"type": "string", "minLength": 1},
-        "coordinationPolicyDigest": {"$ref": "#/$defs/digest"}
+        "scopeId": { "type": "string", "minLength": 1 },
+        "bindingRef": { "type": "string", "minLength": 1 },
+        "bindingDigest": { "$ref": "#/$defs/digest" },
+        "workflowPatternId": { "type": "string", "minLength": 1 },
+        "workflowPatternRef": { "type": "string", "minLength": 1 },
+        "workflowPatternDigest": { "$ref": "#/$defs/digest" },
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "agentArchitectureDigest": { "$ref": "#/$defs/digest" },
+        "agentSwarmRef": { "type": ["string", "null"] },
+        "agentSwarmDigest": { "$ref": "#/$defs/nullableDigest" },
+        "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "coordinationPolicyDigest": { "$ref": "#/$defs/digest" }
       }
     }
   }

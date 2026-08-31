@@ -44,7 +44,7 @@ template here defines content, not placement authority.
 | `source:sei:atam`                   | primary-external | [SEI ATAM collection](https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/)                       | observed 2026-08-12                         | `claim:adr:tradeoff-evidence`               | ATAM evaluation is broader than an ADR.                  |
 | `source:local:characteristics`      | owner-document   | [Architecture characteristics and tradeoffs](architecture-characteristics-and-tradeoffs.md)                                    | current page revision                       | `claim:adr:tradeoff-evidence`               | Evaluation guidance, not acceptance.                     |
 | `source:local:engineering-model`    | owner-document   | [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)                                       | current branch revision                     | `claim:adr:authority`                       | Project-specific.                                        |
-| `source:local:knowledge-governance` | owner-document   | [Knowledge Governance](../governance/knowledge-governance.md)                                                   | current branch revision                     | `claim:adr:authority`                       | Separates knowledge publication from decision authority. |
+| `source:local:knowledge-governance` | owner-document   | [Knowledge Governance](../governance/knowledge-governance.md)                                                                  | current branch revision                     | `claim:adr:authority`                       | Separates knowledge publication from decision authority. |
 
 ## Verification Record
 

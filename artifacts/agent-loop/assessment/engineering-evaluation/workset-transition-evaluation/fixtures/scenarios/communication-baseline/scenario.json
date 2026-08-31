@@ -82,6 +82,12 @@
   },
   "reassessmentCase": null,
   "shapeTransitionCase": null,
-  "rewardCriterionIds": ["requirement_understanding", "routing", "reasoning_control", "structural_cost", "outcome"],
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "reasoning_control",
+    "structural_cost",
+    "outcome"
+  ],
   "scenarioDigest": "sha256:dec9280acc2715944cd7852a667b89308c8ae48a02867bcc6048706c8bba00e5"
 }

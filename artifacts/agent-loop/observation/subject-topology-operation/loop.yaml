@@ -18,23 +18,67 @@ agentBindings:
   - roleId: operation-observer
     profileRef: artifacts/agents/evidence-governance/agents/structural-operability-observer.yaml
     responsibility: Project exact validated receipt states event families and limitations without creating or repairing Subject evidence.
-    nonAuthority: [subject_direction, packet_authorship, provider_effect, benchmark_interpretation, acceptance, source_effect]
-    outputPortRefs: [artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation]
+    nonAuthority:
+      [
+        subject_direction,
+        packet_authorship,
+        provider_effect,
+        benchmark_interpretation,
+        acceptance,
+        source_effect,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation,
+      ]
   - roleId: observation-validator
     profileRef: artifacts/agents/evidence-governance/agents/intervention-outcome-validator.yaml
     responsibility: Independently validate the observation against the exact content-bound receipt and retain any disagreement or unavailable evidence.
-    nonAuthority: [observation_repair, subject_execution, packet_authorship, acceptance, source_effect]
-    outputPortRefs: [artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation]
+    nonAuthority:
+      [observation_repair, subject_execution, packet_authorship, acceptance, source_effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation,
+      ]
 ports:
   inputs:
     - id: subject-topology-operation-receipt
       payloadKind: subject-topology-operation-receipt/v2
-      requiredFields: [receiptId, requestRef, requestDigest, activation, controller, packets, operation, workflowExecutionRecordRef, workflowExecutionRecordDigest, settlement, validation, status, authorityEffect]
+      requiredFields:
+        [
+          receiptId,
+          requestRef,
+          requestDigest,
+          activation,
+          controller,
+          packets,
+          operation,
+          workflowExecutionRecordRef,
+          workflowExecutionRecordDigest,
+          settlement,
+          validation,
+          status,
+          authorityEffect,
+        ]
       privacy: metadata_only
   outputs:
     - id: subject-topology-operation-observation
       payloadKind: subject-topology-operation-observation/v1
-      requiredFields: [receiptRef, receiptDigest, receiptValidation, activationStatus, operationStatus, observedEventFamilies, controllerExcluded, benchmarkVerifierExcluded, contentBound, limitationRefs, status, authorityEffect]
+      requiredFields:
+        [
+          receiptRef,
+          receiptDigest,
+          receiptValidation,
+          activationStatus,
+          operationStatus,
+          observedEventFamilies,
+          controllerExcluded,
+          benchmarkVerifierExcluded,
+          contentBound,
+          limitationRefs,
+          status,
+          authorityEffect,
+        ]
       privacy: metadata_only
 localWorkflow:
   entryStageId: bind-receipt
@@ -50,16 +94,22 @@ localWorkflow:
       failurePolicy: hold
     - id: project-operation-observation
       responsibility: Project validation activation operation event and limitation states without repair or semantic promotion.
-      outputPortRefs: [artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation,
+        ]
       failurePolicy: hold
     - id: settle-observation
       responsibility: Preserve observer validator disagreement and every unavailable or unresolved evidence owner.
-      outputPortRefs: [artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation,
+        ]
       failurePolicy: hold
   edges:
-    - {from: bind-receipt, to: validate-content-bound-operation}
-    - {from: validate-content-bound-operation, to: project-operation-observation}
-    - {from: project-operation-observation, to: settle-observation}
+    - { from: bind-receipt, to: validate-content-bound-operation }
+    - { from: validate-content-bound-operation, to: project-operation-observation }
+    - { from: project-operation-observation, to: settle-observation }
   checkpointStageIds: [validate-content-bound-operation]
   maxIterations: 1
   recoveryPolicy: no_retry_without_receipt_content_or_checker_revision_change
@@ -73,7 +123,10 @@ checkerBindings:
     evidenceKind: subject-topology-operation-receipt/v2
     failurePolicy: hold
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation,
+    ]
   settlementPolicy: preserve_exact_receipt_validation_operation_and_limitation_dispositions
   unresolvedPolicy: emit_unknown_or_unavailable_observation
 guardrails:

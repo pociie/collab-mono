@@ -6,10 +6,7 @@ const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(PACKAGE_ROOT, '../../../../..');
 const ADOPTION_BINDING = JSON.parse(
   fs.readFileSync(
-    path.join(
-      PACKAGE_ROOT,
-      'examples/knowledge-context-adoption.phase-40-binding.example.json',
-    ),
+    path.join(PACKAGE_ROOT, 'examples/knowledge-context-adoption.phase-40-binding.example.json'),
     'utf8',
   ),
 );
@@ -24,7 +21,8 @@ const PATHS = Object.freeze({
     'artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/examples/operation-order-lifecycle.candidate.json',
   phase30:
     'artifacts/agent-loop/document/documentation-surface/vocabularies/documentation-surface-policy.json',
-  routing: 'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json',
+  routing:
+    'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json',
   promptKnowledge: 'artifacts/knowledge/ai/prompt-design-and-quality-engineering.md',
   promptSchema:
     'artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json',

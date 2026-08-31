@@ -73,15 +73,15 @@ The registry provides reusable matching and composition material.
 
 Use this ownership split.
 
-| Concern | Location | Meaning |
-|---|---|---|
-| Common loop mechanics | `artifacts/loop-architecture/` | Package standard, lifecycle, hooks, scripts, common skills. |
-| Context-specific agent loop package | `artifacts/agents/<agent-context>/` | Reusable Loop package for an agent context, fixed agent composition, local skills, guardrails. |
-| Canonical reusable skills | `artifacts/**/skill/<skill-id>/` | `SKILL.md`, `references/`, `scripts/`, `agents/openai.yaml`. |
-| Project harness vocabulary and examples | `harness-phase-contract / harness-engineering/` | Report-only vocabulary, examples, and diagnostic scripts. |
-| Active or historical plans | `resources/plan/` | Work-context plans, evidence, gates, and handoff packets that bind artifact agent packages to a current slice. |
-| Personal artifact overlay | `.collab.artifact/agents/personal/` | User-scoped active profile, installed agent refs, and local runtime artifact state. |
-| Module projections | `conversation`, `chat-gateway`, `agent-runtime` | Read models, projections, and runtime-owned interpretation. |
+| Concern                                 | Location                                        | Meaning                                                                                                        |
+| --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Common loop mechanics                   | `artifacts/loop-architecture/`                  | Package standard, lifecycle, hooks, scripts, common skills.                                                    |
+| Context-specific agent loop package     | `artifacts/agents/<agent-context>/`             | Reusable Loop package for an agent context, fixed agent composition, local skills, guardrails.                 |
+| Canonical reusable skills               | `artifacts/**/skill/<skill-id>/`                | `SKILL.md`, `references/`, `scripts/`, `agents/openai.yaml`.                                                   |
+| Project harness vocabulary and examples | `harness-phase-contract / harness-engineering/` | Report-only vocabulary, examples, and diagnostic scripts.                                                      |
+| Active or historical plans              | `resources/plan/`                               | Work-context plans, evidence, gates, and handoff packets that bind artifact agent packages to a current slice. |
+| Personal artifact overlay               | `.collab.artifact/agents/personal/`             | User-scoped active profile, installed agent refs, and local runtime artifact state.                            |
+| Module projections                      | `conversation`, `chat-gateway`, `agent-runtime` | Read models, projections, and runtime-owned interpretation.                                                    |
 
 Do not make `resources/plan` the source of truth for agent or skill membership.
 Do not duplicate canonical `SKILL.md` content in the Loop registry.
@@ -279,11 +279,11 @@ Do not add extra fields to `SKILL.md` front matter to support Loop matching.
 
 `frameworkRefs` must be representable across the current modules without moving ownership.
 
-| Module | Responsibility | Allowed representation | Must not do |
-|---|---|---|---|
-| `conversation` | Interpret the user's request and route evidence to a Loop candidate. | Route expectation or coordination read model containing `loopRef`, `frameworkRefs`, and matching confidence. | Construct runtime packages, select concrete runtime agents, or evaluate tool grants. |
-| `chat-gateway` | Mediate prompt-run state and client-visible diagnostics. | Internal prompt-run projection containing `loopRef`, `frameworkRefs`, profile status, and interruption summary. | Change public socket payloads or recalculate route meaning. |
-| `agent-runtime` | Interpret runtime-owned Loop/Phase binding evidence. | Runtime read model containing fixed agent refs, skill refs, phase inference policy, communication mode, and dynamic discovery policy. | Publish socket payloads or classify user intent. |
+| Module          | Responsibility                                                       | Allowed representation                                                                                                                | Must not do                                                                          |
+| --------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `conversation`  | Interpret the user's request and route evidence to a Loop candidate. | Route expectation or coordination read model containing `loopRef`, `frameworkRefs`, and matching confidence.                          | Construct runtime packages, select concrete runtime agents, or evaluate tool grants. |
+| `chat-gateway`  | Mediate prompt-run state and client-visible diagnostics.             | Internal prompt-run projection containing `loopRef`, `frameworkRefs`, profile status, and interruption summary.                       | Change public socket payloads or recalculate route meaning.                          |
+| `agent-runtime` | Interpret runtime-owned Loop/Phase binding evidence.                 | Runtime read model containing fixed agent refs, skill refs, phase inference policy, communication mode, and dynamic discovery policy. | Publish socket payloads or classify user intent.                                     |
 
 `frameworkRefs` are references to reusable framework material.
 They are not executable runtime commands.
@@ -292,11 +292,11 @@ They are not executable runtime commands.
 
 `phaseInference` must be split by module responsibility.
 
-| Field | Owner | Meaning |
-|---|---|---|
-| `defaultCommunicationMode` | `agent-runtime` | Default communication mode used when inferred Phase evidence does not justify A2A. |
-| `a2a` | `agent-runtime` with `chat-gateway` projection | Runtime-owned A2A eligibility policy; gateway may only project waiting or diagnostic status. |
-| `profileDetail` | `agent-runtime` read model, plan profile report | Whether detailed Phase profile is inferred from plan evidence rather than stored in front matter. |
+| Field                      | Owner                                           | Meaning                                                                                           |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `defaultCommunicationMode` | `agent-runtime`                                 | Default communication mode used when inferred Phase evidence does not justify A2A.                |
+| `a2a`                      | `agent-runtime` with `chat-gateway` projection  | Runtime-owned A2A eligibility policy; gateway may only project waiting or diagnostic status.      |
+| `profileDetail`            | `agent-runtime` read model, plan profile report | Whether detailed Phase profile is inferred from plan evidence rather than stored in front matter. |
 
 `conversation` may expose that Phase inference is required.
 It must not choose Phase architecture patterns or concrete runtime collaboration policy.
@@ -305,12 +305,12 @@ It must not choose Phase architecture patterns or concrete runtime collaboration
 
 Dynamic discovery is allowed only at explicit Loop and Phase boundaries.
 
-| Field | Owner | Meaning |
-|---|---|---|
-| `allowedAt` | `agent-runtime`, with route evidence from `conversation` | Declares where extra agent or skill discovery may be attempted. |
-| `agentDiscovery` | `agent-runtime` | Allows searching registered agent profiles beyond the Loop's fixed set. |
-| `skillDiscovery` | `agent-runtime` | Allows searching registered artifact skills beyond an agent's fixed set. |
-| `constraints` | Framework and project harness, projected by all modules | Guardrails that discovery cannot weaken. |
+| Field            | Owner                                                    | Meaning                                                                  |
+| ---------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `allowedAt`      | `agent-runtime`, with route evidence from `conversation` | Declares where extra agent or skill discovery may be attempted.          |
+| `agentDiscovery` | `agent-runtime`                                          | Allows searching registered agent profiles beyond the Loop's fixed set.  |
+| `skillDiscovery` | `agent-runtime`                                          | Allows searching registered artifact skills beyond an agent's fixed set. |
+| `constraints`    | Framework and project harness, projected by all modules  | Guardrails that discovery cannot weaken.                                 |
 
 Allowed discovery boundaries:
 
@@ -374,20 +374,20 @@ interface ResolvedLoopBindingContext {
 
 Use these findings when resolving Loop registry bindings.
 
-| Finding | Meaning |
-|---|---|
-| `missing_loop_ref` | Plan front matter does not point to a Loop and discovery is not enabled. |
-| `unknown_loop_ref` | Plan front matter points to a missing Loop registry entry. |
-| `missing_fixed_agents` | Loop registry has no fixed agent set. |
-| `missing_agent_artifact_package` | A plan asks for an agent context but no matching `artifacts/agents/<context>/` package exists. |
-| `unknown_agent_ref` | Loop fixed agent is not present in the package or registered artifact set. |
-| `missing_fixed_skills` | Agent registry has no fixed skill set. |
-| `unknown_skill_ref` | Agent fixed skill cannot be resolved to a canonical artifact skill package. |
-| `personal_overlay_without_package` | `.collab.artifact` selects or installs an agent that has no canonical artifact package or explicit compatibility note. |
-| `framework_ref_not_projectable` | A framework ref cannot be represented as module read-model or projection evidence. |
-| `phase_inference_owned_by_wrong_module` | Conversation or gateway is trying to own runtime Phase inference. |
-| `dynamic_discovery_unbounded` | Dynamic discovery has no allowed boundary or constraints. |
-| `plan_frontmatter_too_specific` | Plan front matter contains implementation classification that belongs in registry or inference output. |
+| Finding                                 | Meaning                                                                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `missing_loop_ref`                      | Plan front matter does not point to a Loop and discovery is not enabled.                                               |
+| `unknown_loop_ref`                      | Plan front matter points to a missing Loop registry entry.                                                             |
+| `missing_fixed_agents`                  | Loop registry has no fixed agent set.                                                                                  |
+| `missing_agent_artifact_package`        | A plan asks for an agent context but no matching `artifacts/agents/<context>/` package exists.                         |
+| `unknown_agent_ref`                     | Loop fixed agent is not present in the package or registered artifact set.                                             |
+| `missing_fixed_skills`                  | Agent registry has no fixed skill set.                                                                                 |
+| `unknown_skill_ref`                     | Agent fixed skill cannot be resolved to a canonical artifact skill package.                                            |
+| `personal_overlay_without_package`      | `.collab.artifact` selects or installs an agent that has no canonical artifact package or explicit compatibility note. |
+| `framework_ref_not_projectable`         | A framework ref cannot be represented as module read-model or projection evidence.                                     |
+| `phase_inference_owned_by_wrong_module` | Conversation or gateway is trying to own runtime Phase inference.                                                      |
+| `dynamic_discovery_unbounded`           | Dynamic discovery has no allowed boundary or constraints.                                                              |
+| `plan_frontmatter_too_specific`         | Plan front matter contains implementation classification that belongs in registry or inference output.                 |
 
 ## Front Matter Validation
 

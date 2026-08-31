@@ -12,10 +12,7 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
           "exact_output_contract",
@@ -27,24 +24,14 @@
             "artifactRef": "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
             "architectureId": "agent-architecture:execution-preparation:focused-generator-validator",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
-            "responsibilityClasses": [
-              "builder",
-              "validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
+            "responsibilityClasses": ["builder", "validator"],
             "requiredSignals": [
               "one_bounded_preparation_output",
               "independent_validation_available"
             ],
-            "disqualifiers": [
-              "effect_authority_required"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop"
-            ],
+            "disqualifiers": ["effect_authority_required"],
+            "compatibleModes": ["single_task", "loop"],
             "availability": "available",
             "structuralCost": 1
           },
@@ -52,9 +39,7 @@
             "artifactRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
             "architectureId": "agent-architecture:requirement-realization-pipeline",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
             "responsibilityClasses": [
               "orchestrator",
               "domain_lead",
@@ -68,14 +53,8 @@
               "exact_output_contract",
               "independent_validation_boundary"
             ],
-            "disqualifiers": [
-              "multiple_independent_material_writers"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "disqualifiers": ["multiple_independent_material_writers"],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 4
           }
@@ -93,38 +72,24 @@
               "validator",
               "integration_owner"
             ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 2,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:pipeline",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               },
               {
                 "patternId": "generator_validator",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:generator-validator",
                 "agreementPolicySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:agent-swarm:functional-requirement-realization"
-            ]
+            "qualificationEvidenceRefs": ["evidence:agent-swarm:functional-requirement-realization"]
           }
         ],
         "topologyRequirementDecision": {
@@ -133,13 +98,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -157,28 +117,16 @@
               "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             },
             {
               "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
               "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -195,10 +143,7 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
           "exact_output_contract",
@@ -210,9 +155,7 @@
             "artifactRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
             "architectureId": "agent-architecture:requirement-realization-pipeline",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
             "responsibilityClasses": [
               "orchestrator",
               "domain_lead",
@@ -226,14 +169,8 @@
               "exact_output_contract",
               "independent_validation_boundary"
             ],
-            "disqualifiers": [
-              "multiple_independent_material_writers"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "disqualifiers": ["multiple_independent_material_writers"],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 4
           },
@@ -241,24 +178,14 @@
             "artifactRef": "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
             "architectureId": "agent-architecture:execution-preparation:focused-generator-validator",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
-            "responsibilityClasses": [
-              "builder",
-              "validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
+            "responsibilityClasses": ["builder", "validator"],
             "requiredSignals": [
               "one_bounded_preparation_output",
               "independent_validation_available"
             ],
-            "disqualifiers": [
-              "effect_authority_required"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop"
-            ],
+            "disqualifiers": ["effect_authority_required"],
+            "compatibleModes": ["single_task", "loop"],
             "availability": "available",
             "structuralCost": 1
           }
@@ -276,38 +203,24 @@
               "validator",
               "integration_owner"
             ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 2,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:pipeline",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               },
               {
                 "patternId": "generator_validator",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:generator-validator",
                 "agreementPolicySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:agent-swarm:functional-requirement-realization"
-            ]
+            "qualificationEvidenceRefs": ["evidence:agent-swarm:functional-requirement-realization"]
           }
         ],
         "topologyRequirementDecision": {
@@ -316,13 +229,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -340,28 +248,16 @@
               "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             },
             {
               "agentArchitectureRef": "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
               "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -377,10 +273,7 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder",
-          "security_reviewer"
-        ],
+        "requiredResponsibilityClasses": ["builder", "security_reviewer"],
         "observedSignals": [
           "ordered_dependency",
           "exact_output_contract",
@@ -392,23 +285,15 @@
             "artifactRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
             "architectureId": "agent-architecture:requirement-realization-pipeline",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
-            "responsibilityClasses": [
-              "orchestrator",
-              "builder",
-              "validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
+            "responsibilityClasses": ["orchestrator", "builder", "validator"],
             "requiredSignals": [
               "ordered_dependency",
               "exact_output_contract",
               "independent_validation_boundary"
             ],
             "disqualifiers": [],
-            "compatibleModes": [
-              "orchestration"
-            ],
+            "compatibleModes": ["orchestration"],
             "availability": "available",
             "structuralCost": 3
           }
@@ -418,29 +303,19 @@
             "artifactRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
             "swarmId": "agent-swarm:functional-requirement-realization",
             "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
-            "eligibleResponsibilityClasses": [
-              "orchestrator",
-              "builder",
-              "validator"
-            ],
-            "compatibleModes": [
-              "orchestration"
-            ],
+            "eligibleResponsibilityClasses": ["orchestrator", "builder", "validator"],
+            "compatibleModes": ["orchestration"],
             "availability": "available",
             "structuralCost": 2,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "orchestration"
-                ],
+                "compatibleModes": ["orchestration"],
                 "coordinationPolicyRef": "coordination:pipeline",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:agent-swarm:functional-requirement-realization"
-            ]
+            "qualificationEvidenceRefs": ["evidence:agent-swarm:functional-requirement-realization"]
           }
         ],
         "topologyRequirementDecision": {
@@ -449,13 +324,8 @@
           "selectedMode": "orchestration",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -473,14 +343,8 @@
               "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -496,13 +360,8 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "orchestrator",
-          "builder"
-        ],
-        "observedSignals": [
-          "ordered_dependency"
-        ],
+        "requiredResponsibilityClasses": ["orchestrator", "builder"],
+        "observedSignals": ["ordered_dependency"],
         "constraints": [],
         "architectureCandidates": [
           {
@@ -510,17 +369,10 @@
             "architectureId": "agent-architecture:a",
             "primaryPattern": "pipeline",
             "nestedPatterns": [],
-            "responsibilityClasses": [
-              "orchestrator",
-              "builder"
-            ],
-            "requiredSignals": [
-              "ordered_dependency"
-            ],
+            "responsibilityClasses": ["orchestrator", "builder"],
+            "requiredSignals": ["ordered_dependency"],
             "disqualifiers": [],
-            "compatibleModes": [
-              "orchestration"
-            ],
+            "compatibleModes": ["orchestration"],
             "availability": "available",
             "structuralCost": 1
           }
@@ -530,28 +382,19 @@
             "artifactRef": "swarm:a",
             "swarmId": "agent-swarm:a",
             "agentArchitectureRef": "architecture:a",
-            "eligibleResponsibilityClasses": [
-              "orchestrator",
-              "builder"
-            ],
-            "compatibleModes": [
-              "orchestration"
-            ],
+            "eligibleResponsibilityClasses": ["orchestrator", "builder"],
+            "compatibleModes": ["orchestration"],
             "availability": "available",
             "structuralCost": 1,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "orchestration"
-                ],
+                "compatibleModes": ["orchestration"],
                 "coordinationPolicyRef": "coordination:other",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:agent-swarm:a"
-            ]
+            "qualificationEvidenceRefs": ["evidence:agent-swarm:a"]
           }
         ],
         "topologyRequirementDecision": {
@@ -560,13 +403,8 @@
           "selectedMode": "orchestration",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -584,14 +422,8 @@
               "agentSwarmRef": "swarm:a",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -607,13 +439,8 @@
         "topologyRequirement": "architecture_only",
         "workflowPatternId": "generator_validator",
         "coordinationPolicyRef": "coordination:generator-validator",
-        "requiredResponsibilityClasses": [
-          "builder",
-          "validator"
-        ],
-        "observedSignals": [
-          "independent_validation_available"
-        ],
+        "requiredResponsibilityClasses": ["builder", "validator"],
+        "observedSignals": ["independent_validation_available"],
         "constraints": [],
         "architectureCandidates": [
           {
@@ -621,18 +448,10 @@
             "architectureId": "agent-architecture:bounded-change",
             "primaryPattern": "generator_validator",
             "nestedPatterns": [],
-            "responsibilityClasses": [
-              "builder",
-              "validator"
-            ],
-            "requiredSignals": [
-              "independent_validation_available"
-            ],
+            "responsibilityClasses": ["builder", "validator"],
+            "requiredSignals": ["independent_validation_available"],
             "disqualifiers": [],
-            "compatibleModes": [
-              "single_task",
-              "loop"
-            ],
+            "compatibleModes": ["single_task", "loop"],
             "availability": "available",
             "structuralCost": 1
           }
@@ -644,12 +463,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_only",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "static_role_separation"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["static_role_separation"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -667,14 +482,8 @@
               "agentSwarmRef": null,
               "workflowPatternId": "generator_validator",
               "coordinationPolicyRef": "coordination:generator-validator",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -694,12 +503,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_only",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "static_role_separation"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["static_role_separation"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -707,9 +512,7 @@
         },
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder"
-        ],
+        "requiredResponsibilityClasses": ["builder"],
         "observedSignals": [],
         "constraints": [],
         "architectureCandidates": [
@@ -718,14 +521,10 @@
             "architectureId": "agent-architecture:a",
             "primaryPattern": "pipeline",
             "nestedPatterns": [],
-            "responsibilityClasses": [
-              "builder"
-            ],
+            "responsibilityClasses": ["builder"],
             "requiredSignals": [],
             "disqualifiers": [],
-            "compatibleModes": [
-              "loop"
-            ],
+            "compatibleModes": ["loop"],
             "availability": "available",
             "structuralCost": 1
           }
@@ -743,14 +542,8 @@
               "agentSwarmRef": null,
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -769,9 +562,7 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder"
-        ],
+        "requiredResponsibilityClasses": ["builder"],
         "observedSignals": [],
         "constraints": [],
         "architectureCandidates": [
@@ -780,14 +571,10 @@
             "architectureId": "a",
             "primaryPattern": "pipeline",
             "nestedPatterns": [],
-            "responsibilityClasses": [
-              "builder"
-            ],
+            "responsibilityClasses": ["builder"],
             "requiredSignals": [],
             "disqualifiers": [],
-            "compatibleModes": [
-              "loop"
-            ],
+            "compatibleModes": ["loop"],
             "availability": "available",
             "structuralCost": 1
           },
@@ -796,14 +583,10 @@
             "architectureId": "b",
             "primaryPattern": "pipeline",
             "nestedPatterns": [],
-            "responsibilityClasses": [
-              "builder"
-            ],
+            "responsibilityClasses": ["builder"],
             "requiredSignals": [],
             "disqualifiers": [],
-            "compatibleModes": [
-              "loop"
-            ],
+            "compatibleModes": ["loop"],
             "availability": "available",
             "structuralCost": 2
           }
@@ -813,27 +596,19 @@
             "artifactRef": "swarm",
             "swarmId": "swarm:a",
             "agentArchitectureRef": "duplicate",
-            "eligibleResponsibilityClasses": [
-              "builder"
-            ],
-            "compatibleModes": [
-              "loop"
-            ],
+            "eligibleResponsibilityClasses": ["builder"],
+            "compatibleModes": ["loop"],
             "availability": "available",
             "structuralCost": 1,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "loop"
-                ],
+                "compatibleModes": ["loop"],
                 "coordinationPolicyRef": "coordination:pipeline",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:swarm:a"
-            ]
+            "qualificationEvidenceRefs": ["evidence:swarm:a"]
           }
         ],
         "topologyRequirementDecision": {
@@ -842,13 +617,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",
@@ -866,14 +636,8 @@
               "agentSwarmRef": "swarm",
               "workflowPatternId": "pipeline",
               "coordinationPolicyRef": "coordination:pipeline",
-              "compatibleModes": [
-                "single_task",
-                "loop",
-                "orchestration"
-              ],
-              "evidenceRefs": [
-                "evidence:native-subject-operation-adapter"
-              ]
+              "compatibleModes": ["single_task", "loop", "orchestration"],
+              "evidenceRefs": ["evidence:native-subject-operation-adapter"]
             }
           ],
           "authorityEffect": "none"
@@ -892,10 +656,7 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
-        "requiredResponsibilityClasses": [
-          "builder",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
           "exact_output_contract",
@@ -907,24 +668,14 @@
             "artifactRef": "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
             "architectureId": "agent-architecture:execution-preparation:focused-generator-validator",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
-            "responsibilityClasses": [
-              "builder",
-              "validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
+            "responsibilityClasses": ["builder", "validator"],
             "requiredSignals": [
               "one_bounded_preparation_output",
               "independent_validation_available"
             ],
-            "disqualifiers": [
-              "effect_authority_required"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop"
-            ],
+            "disqualifiers": ["effect_authority_required"],
+            "compatibleModes": ["single_task", "loop"],
             "availability": "available",
             "structuralCost": 1
           },
@@ -932,9 +683,7 @@
             "artifactRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
             "architectureId": "agent-architecture:requirement-realization-pipeline",
             "primaryPattern": "pipeline",
-            "nestedPatterns": [
-              "generator_validator"
-            ],
+            "nestedPatterns": ["generator_validator"],
             "responsibilityClasses": [
               "orchestrator",
               "domain_lead",
@@ -948,14 +697,8 @@
               "exact_output_contract",
               "independent_validation_boundary"
             ],
-            "disqualifiers": [
-              "multiple_independent_material_writers"
-            ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "disqualifiers": ["multiple_independent_material_writers"],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 4
           }
@@ -973,38 +716,24 @@
               "validator",
               "integration_owner"
             ],
-            "compatibleModes": [
-              "single_task",
-              "loop",
-              "orchestration"
-            ],
+            "compatibleModes": ["single_task", "loop", "orchestration"],
             "availability": "available",
             "structuralCost": 2,
             "workflowPatternBindings": [
               {
                 "patternId": "pipeline",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:pipeline",
                 "agreementPolicySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               },
               {
                 "patternId": "generator_validator",
-                "compatibleModes": [
-                  "single_task",
-                  "loop",
-                  "orchestration"
-                ],
+                "compatibleModes": ["single_task", "loop", "orchestration"],
                 "coordinationPolicyRef": "coordination:generator-validator",
                 "agreementPolicySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
               }
             ],
-            "qualificationEvidenceRefs": [
-              "evidence:agent-swarm:functional-requirement-realization"
-            ]
+            "qualificationEvidenceRefs": ["evidence:agent-swarm:functional-requirement-realization"]
           }
         ],
         "topologyRequirementDecision": {
@@ -1013,13 +742,8 @@
           "selectedMode": "loop",
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "dynamic_role_population"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["dynamic_role_population"],
           "blockers": [],
           "authorityEffect": "none",
           "targetScope": "effective_primary",

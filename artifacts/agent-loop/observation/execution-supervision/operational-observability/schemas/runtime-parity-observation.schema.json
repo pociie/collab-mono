@@ -146,10 +146,7 @@
       "items": { "$ref": "#/$defs/liveFact" }
     },
     "providerEvidence": {
-      "oneOf": [
-        { "$ref": "#/$defs/providerExact" },
-        { "$ref": "#/$defs/providerUnavailable" }
-      ]
+      "oneOf": [{ "$ref": "#/$defs/providerExact" }, { "$ref": "#/$defs/providerUnavailable" }]
     },
     "metricObservations": {
       "type": "array",
@@ -267,13 +264,7 @@
     "modeRow": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "modeId",
-        "requirementRef",
-        "requirementDigest",
-        "result",
-        "evidenceRefs"
-      ],
+      "required": ["modeId", "requirementRef", "requirementDigest", "result", "evidenceRefs"],
       "properties": {
         "modeId": {
           "enum": [
@@ -443,10 +434,7 @@
       "required": ["result", "evidenceRefs"],
       "properties": {
         "result": {
-          "enum": [
-            "provider_write_unavailable",
-            "provider_readback_unavailable"
-          ]
+          "enum": ["provider_write_unavailable", "provider_readback_unavailable"]
         },
         "evidenceRefs": { "$ref": "#/$defs/digests" }
       }
@@ -523,10 +511,7 @@
           "required": ["result"],
           "properties": {
             "result": {
-              "enum": [
-                "provider_write_unavailable",
-                "provider_readback_unavailable"
-              ]
+              "enum": ["provider_write_unavailable", "provider_readback_unavailable"]
             }
           }
         }

@@ -3,100 +3,173 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "requestRevision", "status", "mode", "workflowPatternId",
-    "agentArchitectureRef", "agentArchitectureDigest", "agentSwarmRef",
-    "agentSwarmDigest", "coordinationPolicyRef", "coordinationPolicyDigest",
-    "operationPlan", "roleContexts", "reasonCodes", "authorityEffect"
+    "kind",
+    "requestRevision",
+    "status",
+    "mode",
+    "workflowPatternId",
+    "agentArchitectureRef",
+    "agentArchitectureDigest",
+    "agentSwarmRef",
+    "agentSwarmDigest",
+    "coordinationPolicyRef",
+    "coordinationPolicyDigest",
+    "operationPlan",
+    "roleContexts",
+    "reasonCodes",
+    "authorityEffect"
   ],
   "properties": {
-    "kind": {"const": "role-context-projection-decision/v1"},
-    "requestRevision": {"type": "string", "minLength": 1},
-    "status": {"enum": ["ready", "hold"]},
-    "mode": {"enum": ["single_task", "loop", "orchestration"]},
-    "workflowPatternId": {"enum": ["pipeline", "generator_validator", "fan_out_fan_in", "expert_pool", "supervisor", "hierarchical_delegation"]},
-    "agentArchitectureRef": {"type": "string", "minLength": 1},
-    "agentArchitectureDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "agentSwarmRef": {"type": ["string", "null"]},
-    "agentSwarmDigest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
-    "coordinationPolicyRef": {"type": "string", "minLength": 1},
-    "coordinationPolicyDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "kind": { "const": "role-context-projection-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ready", "hold"] },
+    "mode": { "enum": ["single_task", "loop", "orchestration"] },
+    "workflowPatternId": {
+      "enum": [
+        "pipeline",
+        "generator_validator",
+        "fan_out_fan_in",
+        "expert_pool",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "agentArchitectureRef": { "type": "string", "minLength": 1 },
+    "agentArchitectureDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "agentSwarmRef": { "type": ["string", "null"] },
+    "agentSwarmDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+    "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+    "coordinationPolicyDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "operationPlan": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["scheduling", "executionWaves", "turns", "deliveryEdges", "omittedEdges", "feedbackEdges", "aggregateReplayRoleId"],
+      "required": [
+        "scheduling",
+        "executionWaves",
+        "turns",
+        "deliveryEdges",
+        "omittedEdges",
+        "feedbackEdges",
+        "aggregateReplayRoleId"
+      ],
       "properties": {
-        "scheduling": {"const": "dependency_waves"},
+        "scheduling": { "const": "dependency_waves" },
         "executionWaves": {
           "type": "array",
-          "items": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
         },
         "turns": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["turnOrdinal", "turnId", "waveOrdinal", "roleId", "turnKind", "requiredActorEmissions", "runtimeObservationFamilies"],
+            "required": [
+              "turnOrdinal",
+              "turnId",
+              "waveOrdinal",
+              "roleId",
+              "turnKind",
+              "requiredActorEmissions",
+              "runtimeObservationFamilies"
+            ],
             "properties": {
-              "turnOrdinal": {"type": "integer", "minimum": 0},
-              "turnId": {"type": "string", "minLength": 1},
-              "waveOrdinal": {"type": "integer", "minimum": 0},
-              "roleId": {"type": "string", "minLength": 1},
-              "turnKind": {"enum": ["operate", "aggregate"]},
+              "turnOrdinal": { "type": "integer", "minimum": 0 },
+              "turnId": { "type": "string", "minLength": 1 },
+              "waveOrdinal": { "type": "integer", "minimum": 0 },
+              "roleId": { "type": "string", "minLength": 1 },
+              "turnKind": { "enum": ["operate", "aggregate"] },
               "requiredActorEmissions": {
                 "type": "array",
                 "items": {
-                  "type": "object", "additionalProperties": false,
+                  "type": "object",
+                  "additionalProperties": false,
                   "required": ["eventFamily", "toRoleId", "state"],
                   "properties": {
-                    "eventFamily": {"enum": ["delegation_packet", "contribution_packet", "validation_packet", "aggregation", "handoff_packet"]},
-                    "toRoleId": {"type": ["string", "null"]},
-                    "state": {"enum": ["proposed", "acknowledged", "completed"]}
+                    "eventFamily": {
+                      "enum": [
+                        "delegation_packet",
+                        "contribution_packet",
+                        "validation_packet",
+                        "aggregation",
+                        "handoff_packet"
+                      ]
+                    },
+                    "toRoleId": { "type": ["string", "null"] },
+                    "state": { "enum": ["proposed", "acknowledged", "completed"] }
                   }
                 }
               },
               "runtimeObservationFamilies": {
-                "type": "array", "uniqueItems": true,
-                "items": {"enum": ["member_qualification", "assignment_acknowledgement", "resource_settlement"]}
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "member_qualification",
+                    "assignment_acknowledgement",
+                    "resource_settlement"
+                  ]
+                }
               }
             }
           }
         },
-        "deliveryEdges": {"type": "array", "items": {"type": "object"}},
-        "omittedEdges": {"type": "array", "items": {"type": "object"}},
-        "feedbackEdges": {"type": "array", "items": {"type": "object"}},
-        "aggregateReplayRoleId": {"type": ["string", "null"]}
+        "deliveryEdges": { "type": "array", "items": { "type": "object" } },
+        "omittedEdges": { "type": "array", "items": { "type": "object" } },
+        "feedbackEdges": { "type": "array", "items": { "type": "object" } },
+        "aggregateReplayRoleId": { "type": ["string", "null"] }
       }
     },
     "roleContexts": {
-      "type": "array", "uniqueItems": true,
+      "type": "array",
+      "uniqueItems": true,
       "items": {
         "type": "object",
-        "required": ["roleId", "responsibilityClass", "profileRef", "profileDigest", "roleSemantics", "architecture", "swarm", "coordination", "communication", "contextDigest"],
+        "required": [
+          "roleId",
+          "responsibilityClass",
+          "profileRef",
+          "profileDigest",
+          "roleSemantics",
+          "architecture",
+          "swarm",
+          "coordination",
+          "communication",
+          "contextDigest"
+        ],
         "properties": {
-          "roleId": {"type": "string", "minLength": 1},
-          "responsibilityClass": {"type": "string", "minLength": 1},
-          "profileRef": {"type": "string", "minLength": 1},
-          "profileDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "roleId": { "type": "string", "minLength": 1 },
+          "responsibilityClass": { "type": "string", "minLength": 1 },
+          "profileRef": { "type": "string", "minLength": 1 },
+          "profileDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
           "roleSemantics": {
             "type": "object",
             "additionalProperties": false,
             "required": ["author", "validator", "aggregator", "coordinator"],
             "properties": {
-              "author": {"type": "boolean"},
-              "validator": {"type": "boolean"},
-              "aggregator": {"type": "boolean"},
-              "coordinator": {"type": "boolean"}
+              "author": { "type": "boolean" },
+              "validator": { "type": "boolean" },
+              "aggregator": { "type": "boolean" },
+              "coordinator": { "type": "boolean" }
             }
           },
-          "architecture": {"type": "object"},
-          "swarm": {"type": ["object", "null"]},
-          "coordination": {"type": "object"},
-          "communication": {"type": "object"},
-          "contextDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+          "architecture": { "type": "object" },
+          "swarm": { "type": ["object", "null"] },
+          "coordination": { "type": "object" },
+          "communication": { "type": "object" },
+          "contextDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
         }
       }
     },
-    "reasonCodes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "authorityEffect": {"const": "none"}
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
   }
 }

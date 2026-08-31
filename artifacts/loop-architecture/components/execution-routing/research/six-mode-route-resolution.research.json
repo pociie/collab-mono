@@ -96,7 +96,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["delegated-single-writer", "multiple-material-contributions", "multi-contribution-research-promotes-orchestration"]
+      "evaluationCaseIds": [
+        "delegated-single-writer",
+        "multiple-material-contributions",
+        "multi-contribution-research-promotes-orchestration"
+      ]
     },
     {
       "id": "routing:separate-business-aggregation-from-contribution-aggregation",

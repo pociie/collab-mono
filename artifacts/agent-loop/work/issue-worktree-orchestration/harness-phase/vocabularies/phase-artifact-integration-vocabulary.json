@@ -2,11 +2,7 @@
   "schemaVersion": 1,
   "status": "report_only",
   "purpose": "Connect reusable artifact packages, local skills, and report-only fitness evidence to phase contracts without adding runtime behavior.",
-  "artifactSourceValues": [
-    "resources_artifacts",
-    "resources_harness",
-    "project_harness"
-  ],
+  "artifactSourceValues": ["resources_artifacts", "resources_harness", "project_harness"],
   "artifactKindValues": [
     "loop_package",
     "loop_hook",
@@ -16,12 +12,7 @@
     "example_candidate",
     "planning_document"
   ],
-  "fitnessStatusValues": [
-    "accepted",
-    "advisory_findings",
-    "missing_evidence",
-    "not_checked"
-  ],
+  "fitnessStatusValues": ["accepted", "advisory_findings", "missing_evidence", "not_checked"],
   "phaseArtifactBindingShape": {
     "requiredFields": [
       "artifactId",
@@ -31,11 +22,7 @@
       "purpose",
       "fitnessEvidence"
     ],
-    "fitnessRequiredFields": [
-      "status",
-      "evidenceRefs",
-      "checkedBy"
-    ],
+    "fitnessRequiredFields": ["status", "evidenceRefs", "checkedBy"],
     "disallowedFields": [
       "currentTaskStatus",
       "hiddenConversationMemory",

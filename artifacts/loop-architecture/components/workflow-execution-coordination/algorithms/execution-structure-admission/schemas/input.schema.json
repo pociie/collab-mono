@@ -2,37 +2,46 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "additionalProperties": false,
-  "required": ["workflowRef", "workflowRevision", "nodeId", "bindingScope", "topologyRequirement", "decisionBindings", "subjectOperationRequest", "controllerIntervention"],
+  "required": [
+    "workflowRef",
+    "workflowRevision",
+    "nodeId",
+    "bindingScope",
+    "topologyRequirement",
+    "decisionBindings",
+    "subjectOperationRequest",
+    "controllerIntervention"
+  ],
   "properties": {
-    "workflowRef": {"type": "string", "minLength": 1},
-    "workflowRevision": {"type": "string", "minLength": 1},
-    "nodeId": {"type": "string", "minLength": 1},
-    "bindingScope": {"enum": ["loop_operation", "subject_execution"]},
-    "topologyRequirement": {"enum": ["none", "architecture_only", "architecture_and_swarm"]},
+    "workflowRef": { "type": "string", "minLength": 1 },
+    "workflowRevision": { "type": "string", "minLength": 1 },
+    "nodeId": { "type": "string", "minLength": 1 },
+    "bindingScope": { "enum": ["loop_operation", "subject_execution"] },
+    "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
     "decisionBindings": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "route-decision": {"$ref": "#/$defs/decision"},
-        "mode-reasoning-control-decision": {"$ref": "#/$defs/decision"},
-        "artifact-reuse-plan": {"$ref": "#/$defs/decision"},
-        "dynamic-artifact-composition-plan": {"$ref": "#/$defs/decision"},
-        "topology-requirement-decision": {"$ref": "#/$defs/decision"},
-        "reusable-agent-swarm-candidates": {"$ref": "#/$defs/decision"},
-        "selected-workflow-pattern": {"$ref": "#/$defs/decision"},
-        "agentic-architecture-decision": {"$ref": "#/$defs/decision"},
-        "topology-selection-decision": {"$ref": "#/$defs/decision"},
-        "subject-operation-scope-binding": {"$ref": "#/$defs/decision"},
-        "selected-agent-architecture": {"$ref": "#/$defs/decision"},
-        "selected-agent-swarm": {"$ref": "#/$defs/decision"},
-        "coordination-result": {"$ref": "#/$defs/decision"},
-        "coordination-plan": {"$ref": "#/$defs/decision"},
-        "swarm-agreement-decision": {"$ref": "#/$defs/decision"},
-        "role-context-projection": {"$ref": "#/$defs/decision"},
-        "workflow-orchestration-decision": {"$ref": "#/$defs/decision"},
-        "reassessment-decision": {"$ref": "#/$defs/decision"},
-        "topology-transition-decision": {"$ref": "#/$defs/decision"},
-        "execution-shape-transition-decision": {"$ref": "#/$defs/decision"}
+        "route-decision": { "$ref": "#/$defs/decision" },
+        "mode-reasoning-control-decision": { "$ref": "#/$defs/decision" },
+        "artifact-reuse-plan": { "$ref": "#/$defs/decision" },
+        "dynamic-artifact-composition-plan": { "$ref": "#/$defs/decision" },
+        "topology-requirement-decision": { "$ref": "#/$defs/decision" },
+        "reusable-agent-swarm-candidates": { "$ref": "#/$defs/decision" },
+        "selected-workflow-pattern": { "$ref": "#/$defs/decision" },
+        "agentic-architecture-decision": { "$ref": "#/$defs/decision" },
+        "topology-selection-decision": { "$ref": "#/$defs/decision" },
+        "subject-operation-scope-binding": { "$ref": "#/$defs/decision" },
+        "selected-agent-architecture": { "$ref": "#/$defs/decision" },
+        "selected-agent-swarm": { "$ref": "#/$defs/decision" },
+        "coordination-result": { "$ref": "#/$defs/decision" },
+        "coordination-plan": { "$ref": "#/$defs/decision" },
+        "swarm-agreement-decision": { "$ref": "#/$defs/decision" },
+        "role-context-projection": { "$ref": "#/$defs/decision" },
+        "workflow-orchestration-decision": { "$ref": "#/$defs/decision" },
+        "reassessment-decision": { "$ref": "#/$defs/decision" },
+        "topology-transition-decision": { "$ref": "#/$defs/decision" },
+        "execution-shape-transition-decision": { "$ref": "#/$defs/decision" }
       }
     },
     "subjectOperationRequest": {
@@ -40,23 +49,35 @@
       "additionalProperties": false,
       "required": ["status", "ref", "sha256"],
       "properties": {
-        "status": {"enum": ["ready", "not_required", "hold"]},
-        "ref": {"type": ["string", "null"]},
-        "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+        "status": { "enum": ["ready", "not_required", "hold"] },
+        "ref": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
       }
     },
     "controllerIntervention": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "amendmentRef", "amendmentSha256", "baselineFingerprint", "candidateFingerprint", "independentValidationSha256", "roleAcknowledgementSha256s"],
+      "required": [
+        "status",
+        "amendmentRef",
+        "amendmentSha256",
+        "baselineFingerprint",
+        "candidateFingerprint",
+        "independentValidationSha256",
+        "roleAcknowledgementSha256s"
+      ],
       "properties": {
-        "status": {"enum": ["none", "admitted"]},
-        "amendmentRef": {"type": ["string", "null"]},
-        "amendmentSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
-        "baselineFingerprint": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
-        "candidateFingerprint": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
-        "independentValidationSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
-        "roleAcknowledgementSha256s": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        "status": { "enum": ["none", "admitted"] },
+        "amendmentRef": { "type": ["string", "null"] },
+        "amendmentSha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "baselineFingerprint": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "candidateFingerprint": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "independentValidationSha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "roleAcknowledgementSha256s": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
       }
     }
   },
@@ -66,8 +87,8 @@
       "additionalProperties": false,
       "required": ["sha256", "status"],
       "properties": {
-        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-        "status": {"enum": ["ready", "not_required", "hold"]}
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "status": { "enum": ["ready", "not_required", "hold"] }
       }
     }
   }

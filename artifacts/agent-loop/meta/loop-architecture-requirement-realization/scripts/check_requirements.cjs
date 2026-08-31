@@ -40,7 +40,8 @@ function add(issues, code, detail) {
 function requirementRefs() {
   return walk(
     agentLoopRoot,
-    file => file.includes(`${path.sep}requirements${path.sep}`) && file.endsWith('.requirement.json'),
+    file =>
+      file.includes(`${path.sep}requirements${path.sep}`) && file.endsWith('.requirement.json'),
   )
     .map(relative)
     .sort();
@@ -58,7 +59,8 @@ function checkPortRefs(record, field, issues) {
     add(issues, 'requirement_port_set_empty', `${record.id}:${field}`);
     return;
   }
-  if (new Set(refs).size !== refs.length) add(issues, 'requirement_port_duplicate', `${record.id}:${field}`);
+  if (new Set(refs).size !== refs.length)
+    add(issues, 'requirement_port_duplicate', `${record.id}:${field}`);
   for (const ref of refs) {
     if (!portable(ref) || !ref.startsWith(`${record.ownerLoopRef}#port:`))
       add(issues, 'requirement_port_owner_mismatch', `${record.id}:${field}:${ref}`);
@@ -66,7 +68,8 @@ function checkPortRefs(record, field, issues) {
 }
 
 function checkRequirements(requirements, issues = []) {
-  if (!requirements.length) add(issues, 'requirements_empty', 'artifacts/agent-loop/**/requirements');
+  if (!requirements.length)
+    add(issues, 'requirements_empty', 'artifacts/agent-loop/**/requirements');
   const ids = requirements.map(item => item.id);
   if (new Set(ids).size !== ids.length) add(issues, 'duplicate_requirement', 'native-requirements');
 
@@ -78,7 +81,10 @@ function checkRequirements(requirements, issues = []) {
       record.authorityEffect !== 'none'
     )
       add(issues, 'requirement_identity', record.id || 'missing-id');
-    if (!portable(record.ownerLoopRef) || !fs.existsSync(path.join(root, filePart(record.ownerLoopRef))))
+    if (
+      !portable(record.ownerLoopRef) ||
+      !fs.existsSync(path.join(root, filePart(record.ownerLoopRef)))
+    )
       add(issues, 'requirement_owner_missing', record.id || 'missing-id');
     if (typeof record.statement !== 'string' || record.statement.trim().length === 0)
       add(issues, 'requirement_statement_empty', record.id || 'missing-id');
@@ -120,7 +126,10 @@ function checkWorkflows(requirementsByRef, workflows, issues) {
     }
     const declared = [...(record.requirementRefs || [])].sort();
     const realized = [...nodeRequirementRefs].sort();
-    if (new Set(declared).size !== declared.length || JSON.stringify(declared) !== JSON.stringify(realized))
+    if (
+      new Set(declared).size !== declared.length ||
+      JSON.stringify(declared) !== JSON.stringify(realized)
+    )
       add(issues, 'workflow_requirement_coverage', ref);
   }
 }
@@ -138,9 +147,7 @@ function checkRepository() {
     summary: {
       requirements: requirementsByRef.size,
       workflows: workflows.length,
-      ownerPurposeClasses: new Set(
-        refs.map(ref => ref.split('/')[2]).filter(Boolean),
-      ).size,
+      ownerPurposeClasses: new Set(refs.map(ref => ref.split('/')[2]).filter(Boolean)).size,
     },
   };
 }

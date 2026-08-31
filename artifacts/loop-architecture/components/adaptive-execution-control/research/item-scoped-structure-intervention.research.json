@@ -15,7 +15,9 @@
         "a run-private candidate preserves source ownership and requires a changed fingerprint",
         "independent validation precedes Subject resumption"
       ],
-      "limitations": ["the specialized assessment Loop does not own framework-wide execution adaptation"]
+      "limitations": [
+        "the specialized assessment Loop does not own framework-wide execution adaptation"
+      ]
     },
     {
       "id": "source:intervention:material-change",
@@ -25,7 +27,9 @@
         "unchanged blockers cannot create equivalent retries",
         "an executing claim remains frozen while a changed successor is evaluated"
       ],
-      "limitations": ["material reassessment does not decide same-claim run-private intervention stages"]
+      "limitations": [
+        "material reassessment does not decide same-claim run-private intervention stages"
+      ]
     },
     {
       "id": "source:intervention:operation-plan",
@@ -36,7 +40,9 @@
         "an item hold cannot stop another item without shared failure evidence",
         "tracked source enrichment belongs to the current-session orchestrator after settlement"
       ],
-      "limitations": ["a selected plan describes the current evaluation operation rather than reusable runtime authority"]
+      "limitations": [
+        "a selected plan describes the current evaluation operation rather than reusable runtime authority"
+      ]
     }
   ],
   "requirements": [
@@ -44,28 +50,41 @@
       "id": "adaptation:no-gap-continue",
       "statement": "Continue the exact claim without intervention when no structural or operating gap is observed.",
       "sourceIds": ["source:intervention:material-change"],
-      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["no-gap"]
     },
     {
       "id": "adaptation:preserve-item-failure-scope",
       "statement": "Reduce an unproven lane or population failure to the exact observed item.",
       "sourceIds": ["source:intervention:operation-plan"],
-      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["unproven-population-scope", "shared-lane-scope"]
     },
     {
       "id": "adaptation:changed-candidate-admission",
       "statement": "Resume a structural item only after a changed candidate is independently validated and every affected role acknowledges it.",
       "sourceIds": ["source:intervention:specialized-loop", "source:intervention:material-change"],
-      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"],
-      "evaluationCaseIds": ["candidate-needs-ack", "candidate-resume", "candidate-resume-reordered", "unchanged-candidate"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "candidate-needs-ack",
+        "candidate-resume",
+        "candidate-resume-reordered",
+        "unchanged-candidate"
+      ]
     },
     {
       "id": "adaptation:finite-transient-retry",
       "statement": "A provider-transient failure may retry unchanged structure only inside a finite item budget.",
       "sourceIds": ["source:intervention:material-change", "source:intervention:operation-plan"],
-      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["transient-retry", "transient-budget-hold"]
     }
   ],

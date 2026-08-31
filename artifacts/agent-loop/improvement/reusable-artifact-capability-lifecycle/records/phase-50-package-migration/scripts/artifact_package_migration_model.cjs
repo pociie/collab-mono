@@ -442,7 +442,7 @@ function loopAdoption(text) {
     executionContext: contextRefs.length
       ? disposition('bound', 'loop-declares-context-contract-reference', contextRefs)
       : disposition('inherited', 'execution-context-is-runtime-consumer-specific', [
-        'artifacts/loop-architecture/package/knowledge-context-contract/README.md',
+          'artifacts/loop-architecture/package/knowledge-context-contract/README.md',
         ]),
     promptContract:
       promptRefs.length || text.includes('promptEngineeringContract')
@@ -458,7 +458,7 @@ function loopAdoption(text) {
     instructionAdmission: admissionRefs.length
       ? disposition('bound', 'loop-declares-instruction-admission-reference', admissionRefs)
       : disposition('inherited', 'runtime-execution-owner-applies-admission', [
-              'artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md',
+          'artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md',
         ]),
   };
 }

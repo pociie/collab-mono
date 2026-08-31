@@ -241,11 +241,11 @@ complete:
 Three policy-heavy core documents have completed native-owner migration and
 are removed rather than converted into Skills:
 
-| Former core concern                                | Canonical native owner                                                                                 | Why this is not Skill meaning                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| user understanding, individual/team context delivery, and persona governance | `agent-loop/meta/mode-aware-prompt-assistance/user-understanding`                       | schemas, evidence ceilings, exact consumer/digest/expiry bindings, timely rubrics, privacy, lifecycle, and non-authority policy are contract semantics |
-| distributed collaboration and consensus governance | `agent-loop/meta/agent-coordination-policy/distributed-collaboration`                                  | collaboration topology, owner epochs, fencing, dissent, and recovery are reusable contract semantics |
-| adaptive agent architecture transition governance  | `agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition` | transition state, redistribution policy, safety gates, and anti-oscillation are Loop-owned semantics |
+| Former core concern                                                          | Canonical native owner                                                                                 | Why this is not Skill meaning                                                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| user understanding, individual/team context delivery, and persona governance | `agent-loop/meta/mode-aware-prompt-assistance/user-understanding`                                      | schemas, evidence ceilings, exact consumer/digest/expiry bindings, timely rubrics, privacy, lifecycle, and non-authority policy are contract semantics |
+| distributed collaboration and consensus governance                           | `agent-loop/meta/agent-coordination-policy/distributed-collaboration`                                  | collaboration topology, owner epochs, fencing, dissent, and recovery are reusable contract semantics                                                   |
+| adaptive agent architecture transition governance                            | `agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition` | transition state, redistribution policy, safety gates, and anti-oscillation are Loop-owned semantics                                                   |
 
 Their native packages include records, policy vocabularies, fixtures, and
 deterministic validation. A future Skill is eligible only if repeated operation

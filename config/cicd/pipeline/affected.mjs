@@ -42,10 +42,14 @@ const GLOBAL_IMPACT_FILES = new Set([
 ]);
 
 /**
- * @param {{ cwd?: string, env?: NodeJS.ProcessEnv }} [options]
+ * @param {{ cwd?: string, env?: NodeJS.ProcessEnv, globalImpactMode?: 'expand' | 'preserve' }} [options]
  * @returns {AffectedResolution}
  */
-export function resolveAffectedContext({ cwd = process.cwd(), env = process.env } = {}) {
+export function resolveAffectedContext({
+  cwd = process.cwd(),
+  env = process.env,
+  globalImpactMode = 'expand',
+} = {}) {
   const head = resolveCommit('HEAD', cwd);
   if (!head) return fullContext('HEAD is not available');
 
@@ -53,7 +57,7 @@ export function resolveAffectedContext({ cwd = process.cwd(), env = process.env 
   if (explicitBase) {
     const base = mergeBase(explicitBase, head, cwd) ?? resolveCommit(explicitBase, cwd);
     return base
-      ? affectedContext(base, head, `CICD_BASE_REF=${explicitBase}`, cwd)
+      ? affectedContext(base, head, `CICD_BASE_REF=${explicitBase}`, cwd, globalImpactMode)
       : fullContext(`CICD_BASE_REF could not be resolved: ${explicitBase}`, head);
   }
 
@@ -61,13 +65,27 @@ export function resolveAffectedContext({ cwd = process.cwd(), env = process.env 
     const targetBranch = env.CI_COMMIT_TARGET_BRANCH || env.CI_COMMIT_BRANCH;
     for (const candidate of targetCandidates(targetBranch)) {
       const base = mergeBase(candidate, head, cwd);
-      if (base) return affectedContext(base, head, `pull request target ${candidate}`, cwd);
+      if (base) {
+        return affectedContext(
+          base,
+          head,
+          `pull request target ${candidate}`,
+          cwd,
+          globalImpactMode,
+        );
+      }
     }
 
     const firstParent = resolveCommit('HEAD^1', cwd);
     const secondParent = resolveCommit('HEAD^2', cwd);
     if (firstParent && secondParent) {
-      return affectedContext(firstParent, head, 'pull request merge candidate first parent', cwd);
+      return affectedContext(
+        firstParent,
+        head,
+        'pull request merge candidate first parent',
+        cwd,
+        globalImpactMode,
+      );
     }
 
     return fullContext('pull request merge base ancestry is unavailable', head);
@@ -76,12 +94,12 @@ export function resolveAffectedContext({ cwd = process.cwd(), env = process.env 
   const previousCommit = env.CI_PREV_COMMIT_SHA?.trim();
   if (previousCommit) {
     const base = resolveCommit(previousCommit, cwd);
-    if (base) return affectedContext(base, head, 'CI_PREV_COMMIT_SHA', cwd);
+    if (base) return affectedContext(base, head, 'CI_PREV_COMMIT_SHA', cwd, globalImpactMode);
   }
 
   const parent = resolveCommit('HEAD^', cwd);
   return parent
-    ? affectedContext(parent, head, 'HEAD parent fallback', cwd)
+    ? affectedContext(parent, head, 'HEAD parent fallback', cwd, globalImpactMode)
     : fullContext('no comparison base is available', head);
 }
 
@@ -101,15 +119,16 @@ function targetCandidates(targetBranch) {
  * @param {string} head
  * @param {string} reason
  * @param {string} cwd
+ * @param {'expand' | 'preserve'} globalImpactMode
  * @returns {AffectedResolution}
  */
-function affectedContext(base, head, reason, cwd) {
+function affectedContext(base, head, reason, cwd, globalImpactMode) {
   const changedFiles = gitLines(
     ['diff', '--name-only', '--diff-filter=ACMRTUXB', `${base}...${head}`, '--'],
     cwd,
   );
   const impact = classifyVerificationImpact(changedFiles);
-  if (impact.classification === 'global') {
+  if (impact.classification === 'global' && globalImpactMode === 'expand') {
     return fullContext(
       `global-impact change requires full verification: ${impact.reasons.join(', ')}`,
       head,

@@ -3,3 +3,21 @@
 **/.turbo/**
 **/*.lock
 package-lock.json
+
+# Runtime-private work, local memory, and generated verification output are not repository source.
+**/.collab/**
+**/.tmp/**
+**/.venv/**
+**/coverage/**
+
+# Python and policy runtime files are not supported Prettier inputs.
+**/__pycache__/**
+**/*.py[cod]
+**/*.rego
+
+# Exact generator outputs are compared byte-for-byte by governance fitness.
+**/reusable-artifact-inventory.json
+**/artifact-operation-historical-corpus.current.json
+**/artifact-operation-shadow-report.example.json
+**/artifact-portfolio.current.snapshot.json
+**/artifact-semantic-consumer-graph.current.json

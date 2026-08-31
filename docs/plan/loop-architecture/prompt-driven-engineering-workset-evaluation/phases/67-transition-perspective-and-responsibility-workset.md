@@ -23,16 +23,16 @@ claim that a Harbor trial, Architecture, or Swarm operated.
 
 ## Native Owners
 
-| Decision | Native owner |
-| --- | --- |
-| initial and effective six-mode route | Execution Routing Component |
-| earliest owner affected by material change | Adaptive Execution Control Component |
-| `none`, Architecture-only, or Architecture-and-Swarm transition | Adaptive Execution Control Component |
-| inter-Loop order, branch, join, recovery, and settlement frontier | Workflow |
-| stable role topology and ownership | Agent Architecture |
-| bounded dynamic membership, dispatch, aggregation, dissent, and reassignment | Agent Swarm |
-| perspective coverage, responsibility expectations, and criterion reduction | Engineering Evaluation Loop |
-| provider task construction and trial lifecycle | Engineering Workset Simulation Loop adapter |
+| Decision                                                                     | Native owner                                |
+| ---------------------------------------------------------------------------- | ------------------------------------------- |
+| initial and effective six-mode route                                         | Execution Routing Component                 |
+| earliest owner affected by material change                                   | Adaptive Execution Control Component        |
+| `none`, Architecture-only, or Architecture-and-Swarm transition              | Adaptive Execution Control Component        |
+| inter-Loop order, branch, join, recovery, and settlement frontier            | Workflow                                    |
+| stable role topology and ownership                                           | Agent Architecture                          |
+| bounded dynamic membership, dispatch, aggregation, dissent, and reassignment | Agent Swarm                                 |
+| perspective coverage, responsibility expectations, and criterion reduction   | Engineering Evaluation Loop                 |
+| provider task construction and trial lifecycle                               | Engineering Workset Simulation Loop adapter |
 
 Routing never grants capability, authority, approval, acceptance, effect, or
 settlement. A single primary owner never removes an independently required

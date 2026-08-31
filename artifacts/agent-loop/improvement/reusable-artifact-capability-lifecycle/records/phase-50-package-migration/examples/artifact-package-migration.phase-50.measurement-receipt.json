@@ -26,12 +26,7 @@
       "derivation": {
         "baseCommit": "e935166f969a0d39a287bfbad4bd1a636166c721",
         "targetCommit": "d4c59de9e975d70ca55f3f3322f04dc8adbf5a1a",
-        "scanRoots": [
-          "artifacts",
-          "config",
-          "docs",
-          "governance"
-        ],
+        "scanRoots": ["artifacts", "config", "docs", "governance"],
         "exactPathNeedles": [
           "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
           "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md"
@@ -108,12 +103,7 @@
       "derivation": {
         "baseCommit": "e935166f969a0d39a287bfbad4bd1a636166c721",
         "targetCommit": "d4c59de9e975d70ca55f3f3322f04dc8adbf5a1a",
-        "scanRoots": [
-          "artifacts",
-          "config",
-          "docs",
-          "governance"
-        ],
+        "scanRoots": ["artifacts", "config", "docs", "governance"],
         "exactPathNeedles": [
           "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json",
           "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.sha256",

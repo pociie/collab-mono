@@ -27,7 +27,10 @@ const RUBRIC = JSON.parse(
   fs.readFileSync(path.join(PACKAGE, 'vocabularies/adaptive-transition-rubric.json'), 'utf8'),
 );
 const METRICS = JSON.parse(
-  fs.readFileSync(path.join(PACKAGE, 'vocabularies/adaptive-transition-metric-policy.json'), 'utf8'),
+  fs.readFileSync(
+    path.join(PACKAGE, 'vocabularies/adaptive-transition-metric-policy.json'),
+    'utf8',
+  ),
 );
 const STRATEGIES = JSON.parse(
   fs.readFileSync(
@@ -72,7 +75,10 @@ function issue(id, reason, pointer = '$') {
 function canonicalDigest(record) {
   const value = structuredClone(record);
   if (value.integrity) delete value.integrity.digest;
-  return `sha256:${crypto.createHash('sha256').update(JSON.stringify(sortObject(value))).digest('hex')}`;
+  return `sha256:${crypto
+    .createHash('sha256')
+    .update(JSON.stringify(sortObject(value)))
+    .digest('hex')}`;
 }
 function sortObject(value) {
   if (Array.isArray(value)) return value.map(sortObject);
@@ -96,15 +102,27 @@ function schemaFindings(record) {
   );
   if (validate(record)) return [];
   return (validate.errors || []).map(error =>
-    issue('schema', error.message || 'schema violation', `$${error.instancePath.replaceAll('/', '.')}`),
+    issue(
+      'schema',
+      error.message || 'schema violation',
+      `$${error.instancePath.replaceAll('/', '.')}`,
+    ),
   );
 }
 function commonFindings(record) {
   const findings = [];
   if (record.status !== 'report_only' || record.authorityEffect !== 'none')
-    findings.push(issue('authority_effect', 'records must remain report_only with authorityEffect none'));
+    findings.push(
+      issue('authority_effect', 'records must remain report_only with authorityEffect none'),
+    );
   if (record.integrity?.digest !== canonicalDigest(record))
-    findings.push(issue('integrity_digest_mismatch', 'canonical SHA-256 digest does not match', '$.integrity.digest'));
+    findings.push(
+      issue(
+        'integrity_digest_mismatch',
+        'canonical SHA-256 digest does not match',
+        '$.integrity.digest',
+      ),
+    );
   const results = record.rubric?.results || [];
   const ids = results.map(row => row.criterionId);
   for (const duplicate of duplicates(ids))
@@ -113,7 +131,8 @@ function commonFindings(record) {
     if (!KNOWN_CRITERIA.has(id))
       findings.push(issue('unknown_rubric_criterion', id, '$.rubric.results'));
   const failedMandatory = results.some(
-    row => MANDATORY.has(row.criterionId) && ['fails_mandatory', 'unavailable'].includes(row.anchor),
+    row =>
+      MANDATORY.has(row.criterionId) && ['fails_mandatory', 'unavailable'].includes(row.anchor),
   );
   if (failedMandatory && !['invalid', 'blocked'].includes(record.rubric?.disposition))
     findings.push(
@@ -141,7 +160,9 @@ function diagnosticFindings(record) {
   const findings = [];
   const window = record.observationWindow;
   if (Date.parse(window.end) <= Date.parse(window.start))
-    findings.push(issue('invalid_observation_window', 'end must be after start', '$.observationWindow'));
+    findings.push(
+      issue('invalid_observation_window', 'end must be after start', '$.observationWindow'),
+    );
   const qualityReady =
     window.sampleCount >= window.minimumSampleCount &&
     window.criticalJoinCoverageRatio === 1 &&
@@ -170,9 +191,16 @@ function diagnosticFindings(record) {
         ),
       );
   }
-  if (record.persistence.windowsObserved < record.persistence.windowsRequired && record.persistence.persistent)
+  if (
+    record.persistence.windowsObserved < record.persistence.windowsRequired &&
+    record.persistence.persistent
+  )
     findings.push(
-      issue('persistence_window_mismatch', 'persistent cannot be true before required windows', '$.persistence'),
+      issue(
+        'persistence_window_mismatch',
+        'persistent cannot be true before required windows',
+        '$.persistence',
+      ),
     );
   for (const row of record.observations)
     if (!KNOWN_METRICS.has(row.metricId))
@@ -193,9 +221,18 @@ function redistributionFindings(record) {
         issue('dependency_outside_classified_closure', unknownDependencies.join(', '), pointer),
       );
     if (task.classification === 'completed_settled') {
-      if (task.effectState !== 'settled' || task.targetOwnerRef || task.targetEpoch || task.fencingTokenRef)
+      if (
+        task.effectState !== 'settled' ||
+        task.targetOwnerRef ||
+        task.targetEpoch ||
+        task.fencingTokenRef
+      )
         findings.push(
-          issue('completed_task_movement', 'completed settled work cannot be transferred or re-executed', pointer),
+          issue(
+            'completed_task_movement',
+            'completed settled work cannot be transferred or re-executed',
+            pointer,
+          ),
         );
     }
     if (task.classification === 'movable_checkpointed') {
@@ -253,10 +290,19 @@ function redistributionFindings(record) {
   }
   const moved = record.tasks.filter(row => row.targetOwnerRef).length;
   if (moved > record.protocol.maxTasksMoved)
-    findings.push(issue('moved_task_budget_exceeded', `${moved} > ${record.protocol.maxTasksMoved}`));
-  if (record.tasks.some(row => row.classification === 'blocked_unsettled') && record.terminal !== 'blocked')
     findings.push(
-      issue('blocked_task_not_fail_closed', 'blocked_unsettled task requires blocked terminal', '$.terminal'),
+      issue('moved_task_budget_exceeded', `${moved} > ${record.protocol.maxTasksMoved}`),
+    );
+  if (
+    record.tasks.some(row => row.classification === 'blocked_unsettled') &&
+    record.terminal !== 'blocked'
+  )
+    findings.push(
+      issue(
+        'blocked_task_not_fail_closed',
+        'blocked_unsettled task requires blocked terminal',
+        '$.terminal',
+      ),
     );
   return findings;
 }
@@ -267,7 +313,9 @@ function transitionFindings(record) {
   if (sameArchitecture)
     findings.push(issue('no_architecture_change', 'source and target architecture are identical'));
   if (record.ownership.targetEpoch <= record.ownership.sourceEpoch)
-    findings.push(issue('transition_epoch_not_increasing', 'target epoch must increase', '$.ownership'));
+    findings.push(
+      issue('transition_epoch_not_increasing', 'target epoch must increase', '$.ownership'),
+    );
   const targetStrategy = STRATEGIES.strategies.find(
     row => row.strategyId === record.targetArchitecture.strategyId,
   );
@@ -337,7 +385,10 @@ function transitionFindings(record) {
       );
   } else if (record.activation.activationReceiptRef)
     findings.push(
-      issue('preactivation_record_has_activation_receipt', 'pre-activation state cannot claim activation'),
+      issue(
+        'preactivation_record_has_activation_receipt',
+        'pre-activation state cannot claim activation',
+      ),
     );
   if (
     record.safePoint.policy === 'before_activation_only' &&
@@ -346,10 +397,18 @@ function transitionFindings(record) {
     )
   )
     findings.push(
-      issue('before_activation_only_crossed', 'before_activation_only cannot enter runtime transition states'),
+      issue(
+        'before_activation_only_crossed',
+        'before_activation_only cannot enter runtime transition states',
+      ),
     );
-  if (!record.antiOscillation.repeatedFingerprintSuppressed || !record.antiOscillation.previousTransitionSettled)
-    findings.push(issue('anti_oscillation_incomplete', 'transition churn controls must fail closed'));
+  if (
+    !record.antiOscillation.repeatedFingerprintSuppressed ||
+    !record.antiOscillation.previousTransitionSettled
+  )
+    findings.push(
+      issue('anti_oscillation_incomplete', 'transition churn controls must fail closed'),
+    );
   return findings;
 }
 function comparisonFindings(record) {
@@ -360,19 +419,26 @@ function comparisonFindings(record) {
   if (record.variants.filter(row => row.observationRole === 'baseline').length !== 1)
     findings.push(issue('comparison_baseline_cardinality', 'exactly one baseline is required'));
   if (record.variants.filter(row => row.effectful).length > 1)
-    findings.push(issue('multiple_effectful_variants', 'at most one comparison variant may be effectful'));
+    findings.push(
+      issue('multiple_effectful_variants', 'at most one comparison variant may be effectful'),
+    );
   const expected = [...variantIds].sort();
   for (const [index, gate] of record.mandatoryGates.entries())
     if (JSON.stringify(Object.keys(gate.variantResults).sort()) !== JSON.stringify(expected))
       findings.push(issue('gate_variant_mismatch', gate.gateId, `$.mandatoryGates.${index}`));
   const gateIds = new Set(record.mandatoryGates.map(row => row.gateId));
   for (const gate of REQUIRED_GATES)
-    if (!gateIds.has(gate)) findings.push(issue('missing_mandatory_gate', gate, '$.mandatoryGates'));
+    if (!gateIds.has(gate))
+      findings.push(issue('missing_mandatory_gate', gate, '$.mandatoryGates'));
   for (const [index, measurement] of record.measurements.entries()) {
     if (!KNOWN_METRICS.has(measurement.metricId))
-      findings.push(issue('unknown_transition_metric', measurement.metricId, `$.measurements.${index}`));
+      findings.push(
+        issue('unknown_transition_metric', measurement.metricId, `$.measurements.${index}`),
+      );
     if (JSON.stringify(Object.keys(measurement.variantValues).sort()) !== JSON.stringify(expected))
-      findings.push(issue('measurement_variant_mismatch', measurement.metricId, `$.measurements.${index}`));
+      findings.push(
+        issue('measurement_variant_mismatch', measurement.metricId, `$.measurements.${index}`),
+      );
   }
   if (record.disposition === 'candidate_eligible_report_only') {
     const gateFailed = record.mandatoryGates.some(gate =>
@@ -380,7 +446,10 @@ function comparisonFindings(record) {
     );
     if (gateFailed)
       findings.push(
-        issue('candidate_eligible_with_gate_failure', 'candidate eligibility requires every mandatory gate'),
+        issue(
+          'candidate_eligible_with_gate_failure',
+          'candidate eligibility requires every mandatory gate',
+        ),
       );
   }
   return findings;
@@ -428,7 +497,9 @@ function main(argv) {
     }
     return 0;
   }
-  const result = report(inputs.map(file => ({ ref: path.relative(REPOSITORY, file), record: loadJson(file) })));
+  const result = report(
+    inputs.map(file => ({ ref: path.relative(REPOSITORY, file), record: loadJson(file) })),
+  );
   process.stdout.write(`${JSON.stringify(result, null, argv.includes('--pretty') ? 2 : 0)}\n`);
   return result.acceptedAsStructuralEvidence ? 0 : 1;
 }

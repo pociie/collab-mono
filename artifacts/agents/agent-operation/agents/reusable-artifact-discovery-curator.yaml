@@ -56,10 +56,13 @@ role:
       - inventory_descriptor
       - bounded_candidate_evidence
       - task_objective
-    required_task_fields: [objective, capabilities, inventory_digest, scope, effect_intent, context_budget]
-    prohibited_shortcuts: [unbounded_scan, whole_source_loading, weighted_total, missing_fact_imputation]
+    required_task_fields:
+      [objective, capabilities, inventory_digest, scope, effect_intent, context_budget]
+    prohibited_shortcuts:
+      [unbounded_scan, whole_source_loading, weighted_total, missing_fact_imputation]
   decision_policy:
-    ordered_criteria: [mandatory_filter, direct_identity, relationship_distance, lexical_evidence, unresolved_gap]
+    ordered_criteria:
+      [mandatory_filter, direct_identity, relationship_distance, lexical_evidence, unresolved_gap]
     non_compensatory_gates: [identity, digest, authority, privacy, security, required_scope, effect]
     tie_breaker: stable_id_then_source_digest
   validation_contract:

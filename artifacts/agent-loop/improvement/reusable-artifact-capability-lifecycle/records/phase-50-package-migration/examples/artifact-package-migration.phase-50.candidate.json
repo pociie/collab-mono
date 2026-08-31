@@ -26,9 +26,7 @@
     "effectIntent": "local_mutation",
     "outputShape": "validated_candidate",
     "primaryPattern": "pipeline",
-    "nestedPatterns": [
-      "generator_validator"
-    ],
+    "nestedPatterns": ["generator_validator"],
     "executionSurface": "orca_orchestration_dispatched_worker",
     "selection": "selected",
     "activation": "writer_dispatch_observed_for-bounded-revision-4-replan-only",
@@ -1924,9 +1922,7 @@
           "reasonCode": "consuming-loop-owns-projection-selection",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -1934,9 +1930,7 @@
           "reasonCode": "consuming-loop-owns-execution-context",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -1970,9 +1964,7 @@
           "reasonCode": "consumer-specific-projection-resolves-at-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -1980,9 +1972,7 @@
           "reasonCode": "execution-context-is-runtime-consumer-specific",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -1990,9 +1980,7 @@
           "reasonCode": "loop-declares-prompt-contract-reference",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2000,9 +1988,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       },
@@ -2028,9 +2014,7 @@
           "reasonCode": "execution-context-is-runtime-consumer-specific",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2038,9 +2022,7 @@
           "reasonCode": "loop-declares-prompt-contract-reference",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2048,9 +2030,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       },
@@ -2060,9 +2040,7 @@
           "reasonCode": "common-ai-execution-envelope-remains-owner",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:b986cb7664c86c01"
-            ]
+            "revisionIds": ["revision:b986cb7664c86c01"]
           }
         },
         "knowledgeProjection": {
@@ -2070,9 +2048,7 @@
           "reasonCode": "consumer-specific-projection-resolves-at-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -2080,9 +2056,7 @@
           "reasonCode": "execution-context-is-runtime-consumer-specific",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2090,9 +2064,7 @@
           "reasonCode": "loop-declares-prompt-contract-reference",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2100,9 +2072,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       },
@@ -2112,9 +2082,7 @@
           "reasonCode": "common-ai-execution-envelope-remains-owner",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:b986cb7664c86c01"
-            ]
+            "revisionIds": ["revision:b986cb7664c86c01"]
           }
         },
         "knowledgeProjection": {
@@ -2122,9 +2090,7 @@
           "reasonCode": "loop-declares-knowledge-projection-reference",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -2132,9 +2098,7 @@
           "reasonCode": "loop-declares-context-contract-reference",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2142,9 +2106,7 @@
           "reasonCode": "material-model-stage-binds-contract-during-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2152,9 +2114,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       },
@@ -2172,9 +2132,7 @@
           "reasonCode": "consuming-loop-owns-projection-selection",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -2182,9 +2140,7 @@
           "reasonCode": "consuming-loop-owns-execution-context",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2192,9 +2148,7 @@
           "reasonCode": "material-model-consumer-binds-prompt-contract",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2296,9 +2250,7 @@
           "reasonCode": "common-ai-execution-envelope-remains-owner",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:b986cb7664c86c01"
-            ]
+            "revisionIds": ["revision:b986cb7664c86c01"]
           }
         },
         "knowledgeProjection": {
@@ -2306,9 +2258,7 @@
           "reasonCode": "consumer-specific-projection-resolves-at-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -2316,9 +2266,7 @@
           "reasonCode": "execution-context-is-runtime-consumer-specific",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2326,9 +2274,7 @@
           "reasonCode": "material-model-stage-binds-contract-during-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2336,9 +2282,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       },
@@ -2398,9 +2342,7 @@
           "reasonCode": "consumer-specific-projection-resolves-at-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "executionContext": {
@@ -2408,9 +2350,7 @@
           "reasonCode": "execution-context-is-runtime-consumer-specific",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4cd6ec05ccfc913a"
-            ]
+            "revisionIds": ["revision:4cd6ec05ccfc913a"]
           }
         },
         "promptContract": {
@@ -2418,9 +2358,7 @@
           "reasonCode": "material-model-stage-binds-contract-during-composition",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:4a70b091a17a6243"
-            ]
+            "revisionIds": ["revision:4a70b091a17a6243"]
           }
         },
         "instructionAdmission": {
@@ -2428,9 +2366,7 @@
           "reasonCode": "runtime-execution-owner-applies-admission",
           "evidence": {
             "subjectRevision": false,
-            "revisionIds": [
-              "revision:a5578224f2da93dd"
-            ]
+            "revisionIds": ["revision:a5578224f2da93dd"]
           }
         }
       }
@@ -2455,9 +2391,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "bounded-governance-delegate"
-          ]
+          "values": ["bounded-governance-delegate"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2484,9 +2418,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "work-orchestration-coordinator"
-          ]
+          "values": ["work-orchestration-coordinator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2508,19 +2440,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_and_integration"
-          ]
+          "values": ["coordination_and_integration"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "context-curator",
-            "plan-slicer",
-            "quality-reviewer",
-            "readiness-orchestrator"
-          ]
+          "values": ["context-curator", "plan-slicer", "quality-reviewer", "readiness-orchestrator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2547,9 +2472,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "plan-slicer"
-          ]
+          "values": ["plan-slicer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2571,9 +2494,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_and_integration"
-          ]
+          "values": ["coordination_and_integration"]
         },
         "roles": {
           "status": "bound",
@@ -2610,9 +2531,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "architecture-assurance-reviewer"
-          ]
+          "values": ["architecture-assurance-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2639,9 +2558,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "engineering-user-persona-curator"
-          ]
+          "values": ["engineering-user-persona-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2653,10 +2570,7 @@
         "modes": {
           "status": "bound",
           "reasonCode": "explicit-loop-mode-compatibility",
-          "values": [
-            "investigation",
-            "loop"
-          ]
+          "values": ["investigation", "loop"]
         },
         "patterns": {
           "status": "not_applicable",
@@ -2666,9 +2580,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -2684,9 +2596,7 @@
         "executionSurfaces": {
           "status": "bound",
           "reasonCode": "explicit-default-execution-surface",
-          "values": [
-            "local_coordinator_only"
-          ]
+          "values": ["local_coordinator_only"]
         }
       },
       "compatibility:176993281dc4539c": {
@@ -2708,9 +2618,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "front"
-          ]
+          "values": ["front"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2737,9 +2645,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "worktree-loop-delivery-owner"
-          ]
+          "values": ["worktree-loop-delivery-owner"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2751,12 +2657,7 @@
         "modes": {
           "status": "bound",
           "reasonCode": "explicit-loop-mode-compatibility",
-          "values": [
-            "investigation",
-            "loop",
-            "orchestration",
-            "single_task"
-          ]
+          "values": ["investigation", "loop", "orchestration", "single_task"]
         },
         "patterns": {
           "status": "not_applicable",
@@ -2766,9 +2667,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -2811,9 +2710,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "plan"
-          ]
+          "values": ["plan"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2840,9 +2737,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "test"
-          ]
+          "values": ["test"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2869,9 +2764,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "feature-service-surface-reviewer"
-          ]
+          "values": ["feature-service-surface-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2898,9 +2791,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "independent-knowledge-verifier"
-          ]
+          "values": ["independent-knowledge-verifier"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2922,9 +2813,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -2960,9 +2849,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "operation-order-lifecycle-curator"
-          ]
+          "values": ["operation-order-lifecycle-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -2984,9 +2871,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
@@ -3017,9 +2902,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3057,9 +2940,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "migration-compatibility-reviewer"
-          ]
+          "values": ["migration-compatibility-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3081,9 +2962,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3115,9 +2994,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
@@ -3157,9 +3034,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "external-tool-surface-curator"
-          ]
+          "values": ["external-tool-surface-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3181,17 +3056,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "evidence-reuse-orchestrator",
-            "source-evidence-reviewer"
-          ]
+          "values": ["evidence-reuse-orchestrator", "source-evidence-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3218,9 +3088,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "workspace-inventory-reviewer"
-          ]
+          "values": ["workspace-inventory-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3247,9 +3115,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "reviewer-eligibility-issuer"
-          ]
+          "values": ["reviewer-eligibility-issuer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3276,9 +3142,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "dynamic-loop-composition-validator"
-          ]
+          "values": ["dynamic-loop-composition-validator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3305,9 +3169,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "devops"
-          ]
+          "values": ["devops"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3334,9 +3196,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "data"
-          ]
+          "values": ["data"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3363,9 +3223,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "semantic-rule-responsibility-curator"
-          ]
+          "values": ["semantic-rule-responsibility-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3392,9 +3250,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "dynamic-loop-composition-designer"
-          ]
+          "values": ["dynamic-loop-composition-designer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3421,9 +3277,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "source-evidence-reviewer"
-          ]
+          "values": ["source-evidence-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3450,9 +3304,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "root-manifest-architect"
-          ]
+          "values": ["root-manifest-architect"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3474,9 +3326,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3514,9 +3364,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "architecture-domain-qualification-curator"
-          ]
+          "values": ["architecture-domain-qualification-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3538,9 +3386,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3581,9 +3427,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "web-tool-e2e-reviewer"
-          ]
+          "values": ["web-tool-e2e-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3610,9 +3454,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "managed-record-custody-verifier"
-          ]
+          "values": ["managed-record-custody-verifier"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3634,9 +3476,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3674,9 +3514,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "document-integration-owner"
-          ]
+          "values": ["document-integration-owner"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3703,9 +3541,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "dependency-ownership-reviewer"
-          ]
+          "values": ["dependency-ownership-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3732,9 +3568,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "loop-operation-model-inspector"
-          ]
+          "values": ["loop-operation-model-inspector"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3761,9 +3595,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "safety-assurance-reviewer"
-          ]
+          "values": ["safety-assurance-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3790,9 +3622,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "validation-coordinator"
-          ]
+          "values": ["validation-coordinator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3814,9 +3644,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -3858,9 +3686,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "execution-bottleneck-inspector"
-          ]
+          "values": ["execution-bottleneck-inspector"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3887,9 +3713,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "knowledge-role-validator"
-          ]
+          "values": ["knowledge-role-validator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3916,9 +3740,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "dynamic-agent-composition-designer"
-          ]
+          "values": ["dynamic-agent-composition-designer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3945,9 +3767,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "governance-fitness-reviewer"
-          ]
+          "values": ["governance-fitness-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -3974,9 +3794,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "knowledge-projection-curator"
-          ]
+          "values": ["knowledge-projection-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4003,9 +3821,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "bounded-source-implementer"
-          ]
+          "values": ["bounded-source-implementer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4027,16 +3843,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "human-decision-contract-specialist"
-          ]
+          "values": ["human-decision-contract-specialist"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4063,9 +3875,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "self-pilot-analysis-settlement-curator"
-          ]
+          "values": ["self-pilot-analysis-settlement-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4092,9 +3902,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "quality-reviewer"
-          ]
+          "values": ["quality-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4121,9 +3929,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "context-curator"
-          ]
+          "values": ["context-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4150,9 +3956,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "skill-router"
-          ]
+          "values": ["skill-router"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4179,9 +3983,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "semantic-integration-reviewer"
-          ]
+          "values": ["semantic-integration-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4203,18 +4005,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "quality-reviewer",
-            "source-handoff-coordinator",
-            "target-resume-coordinator"
-          ]
+          "values": ["quality-reviewer", "source-handoff-coordinator", "target-resume-coordinator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4243,18 +4039,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "delivery-orchestrator",
-            "integration-owner",
-            "quality-reviewer"
-          ]
+          "values": ["delivery-orchestrator", "integration-owner", "quality-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4276,9 +4066,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -4310,9 +4098,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -4351,9 +4137,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -4391,9 +4175,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "self-pilot-session-facilitator"
-          ]
+          "values": ["self-pilot-session-facilitator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4415,9 +4197,7 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "coordination_only"
-          ]
+          "values": ["coordination_only"]
         },
         "roles": {
           "status": "bound",
@@ -4449,16 +4229,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "engineering-gate-specialist"
-          ]
+          "values": ["engineering-gate-specialist"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4485,9 +4261,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "back"
-          ]
+          "values": ["back"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4514,9 +4288,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "representative-collection-readiness-curator"
-          ]
+          "values": ["representative-collection-readiness-curator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4543,9 +4315,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "design"
-          ]
+          "values": ["design"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4567,16 +4337,12 @@
         "coordinatorModes": {
           "status": "bound",
           "reasonCode": "explicit-loop-coordinator-mode",
-          "values": [
-            "local_owner"
-          ]
+          "values": ["local_owner"]
         },
         "roles": {
           "status": "bound",
           "reasonCode": "explicit-agent-composition-bindings",
-          "values": [
-            "engineering-optimization-specialist"
-          ]
+          "values": ["engineering-optimization-specialist"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4603,9 +4369,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "runtime-app-surface-reviewer"
-          ]
+          "values": ["runtime-app-surface-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4632,9 +4396,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "successor-activation-coordinator"
-          ]
+          "values": ["successor-activation-coordinator"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4661,9 +4423,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "config-infra-reviewer"
-          ]
+          "values": ["config-infra-reviewer"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -4690,9 +4450,7 @@
         "roles": {
           "status": "bound",
           "reasonCode": "declared-profile-role",
-          "values": [
-            "bounded-integration-owner"
-          ]
+          "values": ["bounded-integration-owner"]
         },
         "executionSurfaces": {
           "status": "not_applicable",
@@ -5908,114 +5666,84 @@
         "consumerId": "consumer:7de4fb42e7827a6e",
         "revisionId": "revision:3cf57d181d770309",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f0656b274c94fac0",
         "revisionId": "revision:d8fefde52c36e2f8",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:2af4db9311057ae8",
         "revisionId": "revision:950b3bb189bb26a8",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:e5b0f25edf4fbca6",
         "revisionId": "revision:7003fbfdf42d03ae",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:a1f8608b7f5c98c4",
         "revisionId": "revision:9e985a84c4ee6ec7",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:1cb0670d6154235d",
         "revisionId": "revision:cdbcbdda53241986",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d9f353df96cbb786",
         "revisionId": "revision:25a1d84d4506be51",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:e642ebfa64b1cf93",
         "revisionId": "revision:bfe05766eca54a6d",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:9684208b21753a1d",
         "revisionId": "revision:d1f61a5c4833d556",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:d98fd3d94f67ab40",
         "revisionId": "revision:969338cd6ce7265c",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:b290fcff5aec4cca",
         "revisionId": "revision:47a0aa18adc7f1a4",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:fca0ff3133a56c34",
         "revisionId": "revision:2f4e894b0670316f",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6032,399 +5760,301 @@
         "consumerId": "consumer:48bab2afb16b0622",
         "revisionId": "revision:bc44640122c853ec",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:e1ee9465ad31785a",
         "revisionId": "revision:027694fc17ed4b1e",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:673ca971cd534875",
         "revisionId": "revision:367370e3b8cbece6",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:07c4fcaa9ffaca63",
         "revisionId": "revision:21be3bcde19e5024",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:06efd4e036833e15",
         "revisionId": "revision:2825a5bd996871b6",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:cc545650eee0a6f5",
         "revisionId": "revision:e93994bdec58e72a",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:6f531cd899e2212b",
         "revisionId": "revision:a1e25578fbdef184",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:4fc2ede972221066",
         "revisionId": "revision:d20e0846b0b96098",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:4cb708c15935bb15",
         "revisionId": "revision:5e563afcd45048a7",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f2b3994325cb9af4",
         "revisionId": "revision:af1c739d4ec78437",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:9e1d85275f52b95f",
         "revisionId": "revision:9934acef0ac14761",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:92d0fb13adc0d93f",
         "revisionId": "revision:f2f0c27cb0259063",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f1b9e99218f47d62",
         "revisionId": "revision:a5c932e86984bbd9",
         "consumerClass": "loop_package",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:623b79ea7e0ec059",
         "revisionId": "revision:10450d35021dc9b4",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:67fb3df0ee06cca1",
         "revisionId": "revision:0e5f2014433a30a7",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:deecda734d2af8da",
         "revisionId": "revision:e3a97032994df9de",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:55ee248595e601ac",
         "revisionId": "revision:4205111a1141ad33",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:9519e29bb39506d5",
         "revisionId": "revision:28185b308343578c",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:2612f4008ef3eebe",
         "revisionId": "revision:38692c3971f1b55b",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:31a24cbddaa586f4",
         "revisionId": "revision:557a7a0c64373cb3",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f5ed3e25eb41a0be",
         "revisionId": "revision:ac76bfc64971c08d",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3bec947260f31e02",
         "revisionId": "revision:6b121b24a952cdff",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:87c241c13638edb4",
         "revisionId": "revision:d3042207cf3b5650",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:37cb48c8c165a10e",
         "revisionId": "revision:6a9050c890196b32",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:335ca4757e83bb75",
         "revisionId": "revision:b5d4d3692973ac9f",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:506ab1b8862eeb81",
         "revisionId": "revision:88055659975265b7",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d5e8e6b2d9992dd8",
         "revisionId": "revision:80d346214516988f",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:b9b51e8f27eeb35d",
         "revisionId": "revision:ec7c4dfbc88f44a5",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:2b27dde233e76c26",
         "revisionId": "revision:542ee4f5ed6d2c08",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:16acb930714e0bfc",
         "revisionId": "revision:07b1f723adf2daf2",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:57338eb567e66081",
         "revisionId": "revision:7a6b14adff481ac8",
         "consumerClass": "agent_profile_or_instruction",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:6f386c17a4b16982",
         "revisionId": "revision:d64b690afb7ec366",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3501032b12c5bf44",
         "revisionId": "revision:cf28314897fd5d96",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:e6c907ab828982f7",
         "revisionId": "revision:f5972f2b78eea72c",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:c23923a56b0b365f",
         "revisionId": "revision:9145d14b7945fd3b",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:6e3ae41af30f05e3",
         "revisionId": "revision:e767b30a18eec47d",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:ade543c2f1652800",
         "revisionId": "revision:e3c429b2cfdae58d",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:9aeed75342f0e2fc",
         "revisionId": "revision:945c7c674f028c2a",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:1e283a1fb7c20fc8",
         "revisionId": "revision:568aa285825ba112",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:bfebb0b4e18288d2",
         "revisionId": "revision:3e4340444b519397",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:0fb87929b4b705e5",
         "revisionId": "revision:a9102dfe4bb8d624",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:800cdaca18c4fc57",
         "revisionId": "revision:1b2b8dd754cf7b11",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-projection",
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:62f3c9969d74b397",
         "revisionId": "revision:aefa7d2ab7079fc9",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6474,167 +6104,126 @@
         "consumerId": "consumer:c8aa6d49ba371bed",
         "revisionId": "revision:14f43c0b42893af7",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:2b7c5bbb2c038088",
         "revisionId": "revision:cbfa6410a1d9a2a4",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:db58701645a1c8c3",
         "revisionId": "revision:4b96bdf5820c4476",
         "consumerClass": "reusable_knowledge",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3db8a1618191f879",
         "revisionId": "revision:a6720e819e7e9557",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:8b68c189b5efc842",
         "revisionId": "revision:53be32e144e47d81",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:1d53795f34eae3a8",
         "revisionId": "revision:3af275f77b1189f3",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:900ea14a7b6581d1",
         "revisionId": "revision:3b340b2c95b0f061",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:06ceaea0d522ac0d",
         "revisionId": "revision:bcb7ec118c5ec7d7",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:9615b1f9fb378aab",
         "revisionId": "revision:b25211d47876d5bd",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3912e8b36b178feb",
         "revisionId": "revision:127883c6a71ebdae",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:60a28c3b1ee46d3e",
         "revisionId": "revision:64b896b208be947a",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "execution-context",
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["execution-context", "project-knowledge-operation"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:c9e006ba55727ca5",
         "revisionId": "revision:fc423209929ccc84",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:8057dfe6fe795123",
         "revisionId": "revision:238e7e6eec5b3f96",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:82450d965e273a11",
         "revisionId": "revision:0667b657305a79e4",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:39c32f3c44f8e0e1",
         "revisionId": "revision:abdb51e2734875d8",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:98f7d961dd0a66f6",
         "revisionId": "revision:4ff35c9dc7bfa818",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:262069632b5ca6f1",
         "revisionId": "revision:f4f574437e1ce290",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:89aa40c24d8d0a33",
         "revisionId": "revision:0964885c1c107008",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6674,18 +6263,14 @@
         "consumerId": "consumer:aa9d9b645a698d3e",
         "revisionId": "revision:38ab4d4524716fbd",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:31e058ada65ccdc5",
         "revisionId": "revision:acf6294a0003955d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6715,9 +6300,7 @@
         "consumerId": "consumer:4b743ffbe14ed768",
         "revisionId": "revision:1c5b9617b6cab1be",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6754,18 +6337,14 @@
         "consumerId": "consumer:fe55222fdc809f06",
         "revisionId": "revision:1c515aed991cd4fc",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:ae23c2924f53ba42",
         "revisionId": "revision:eda55138b1d16906",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6786,158 +6365,119 @@
         "consumerId": "consumer:2ba8984d8c3b592f",
         "revisionId": "revision:a7d4d220362436d5",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:9f7c76c98d4415f8",
         "revisionId": "revision:433a0a1c24a9dc4a",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:96a5ae9e5488b0d3",
         "revisionId": "revision:25c7d1d18c08a17f",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:ec91ba4e2a0b8130",
         "revisionId": "revision:35a3541b9ed50c6d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:1e3349a85b97e084",
         "revisionId": "revision:5ae34ab8f5f4f812",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:451249c7fadbfe70",
         "revisionId": "revision:c70fc9cb7e9cbc97",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:baf4b953341f83c4",
         "revisionId": "revision:59c949f3a9734034",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:527ac6f26b1dece3",
         "revisionId": "revision:27056eb1a999953e",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:763add0fe038af91",
         "revisionId": "revision:9c0992cd91ddf197",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:eb093a473bc3df9a",
         "revisionId": "revision:9338fcf43da17e49",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:0ebce09f4a003666",
         "revisionId": "revision:950eb647f2d643e6",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:00e8b0e2924ef30f",
         "revisionId": "revision:a5578224f2da93dd",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d64662e010d1efd6",
         "revisionId": "revision:c591ae393a69314d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:817fbf7181e2fa16",
         "revisionId": "revision:948ec069a8ac0b2d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:e34c45e02244134f",
         "revisionId": "revision:8195c5fb3984cf85",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:17a078c9a278afa6",
         "revisionId": "revision:8a70607b6c3abd18",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:7dd1470400d27e21",
         "revisionId": "revision:60f4442797de260d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -6955,10 +6495,7 @@
         "consumerId": "consumer:bc273c94418797a9",
         "revisionId": "revision:378a7f25395f4069",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
@@ -6978,47 +6515,35 @@
         "consumerId": "consumer:03b2918a5f188d7b",
         "revisionId": "revision:6aea90ee93e20f3e",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:90c33b06b64404fb",
         "revisionId": "revision:bacc3e1c2dee3599",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:ff2625680246715d",
         "revisionId": "revision:435a51ca776de2ac",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:bc27724fc326c2af",
         "revisionId": "revision:53c5cf78e03cc0e0",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:6d291c0dcfb445e7",
         "revisionId": "revision:41f70df27b5badc2",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7038,103 +6563,77 @@
         "consumerId": "consumer:c444cc755d7281ec",
         "revisionId": "revision:8b41a93b802d8ef7",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:69321af044734965",
         "revisionId": "revision:c68066a498abd02c",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:36b3145a8e6734a5",
         "revisionId": "revision:a5a30ae489d19700",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:107bcd8805e61d52",
         "revisionId": "revision:4a70b091a17a6243",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d034e8458968bf02",
         "revisionId": "revision:3e68a05d00c7aa8d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:7dc3e7b6e2ea03a2",
         "revisionId": "revision:0ee9292381cfe912",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:ab225c660f1ef6f7",
         "revisionId": "revision:f14c32c5991a4e9f",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:1aad924fbb05c58b",
         "revisionId": "revision:fbb8d62b3e10875d",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:a8aff49e62c7b552",
         "revisionId": "revision:f4373eda166716f7",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["knowledge-projection", "prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:35fa85fd5bc0437a",
         "revisionId": "revision:64839be333714584",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:18cd95f3befd2b5a",
         "revisionId": "revision:fb8a19c943f400f8",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
@@ -7152,105 +6651,77 @@
         "consumerId": "consumer:07244538e4b3708d",
         "revisionId": "revision:cc7a32d7556d580c",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:772f9cdc3dfb029a",
         "revisionId": "revision:5e0a25d85e188146",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:82420b7e49a634fc",
         "revisionId": "revision:214738000a029437",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:6a1f3ccaf3a1d2ff",
         "revisionId": "revision:e1111ae0c4573d35",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:549959b371c9dab6",
         "revisionId": "revision:7aaef40424de2e4e",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:ded3c27f6c69b5bb",
         "revisionId": "revision:020ca213cce8317e",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["prompt-engineering-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:dd190088f9217650",
         "revisionId": "revision:4f0dcba6d6210f3a",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:06abca92b128b911",
         "revisionId": "revision:4a7411691bf5ec57",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:7df488c6f4f5c352",
         "revisionId": "revision:c5b5904e13c44099",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:1f9ff4493769beba",
         "revisionId": "revision:e819fdf828557189",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:22e7fae667197bf4",
         "revisionId": "revision:8762cb2ecfeb0af3",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7269,27 +6740,21 @@
         "consumerId": "consumer:3d4e806f4cf42563",
         "revisionId": "revision:118adb8ed75ee2b9",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:7efd7297881bf4f3",
         "revisionId": "revision:b1cd6d0bf6f361fd",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-projection"
-        ],
+        "matchedSignals": ["knowledge-projection"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:0778c5611bf05528",
         "revisionId": "revision:03324be764f4cc73",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7309,18 +6774,14 @@
         "consumerId": "consumer:de231e9bf7edac58",
         "revisionId": "revision:387ed03552d89e54",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d1caa804b65df26f",
         "revisionId": "revision:40fa3fdba8ac394e",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7339,18 +6800,14 @@
         "consumerId": "consumer:4657605928013142",
         "revisionId": "revision:0513751018a602fe",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f17cedd1b07ab4db",
         "revisionId": "revision:52e8529ef3390d8c",
         "consumerClass": "loop_contract_or_projection",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7391,10 +6848,7 @@
         "consumerId": "consumer:7f4b67e655b103a2",
         "revisionId": "revision:c04fcc5e10b7d349",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7412,98 +6866,70 @@
         "consumerId": "consumer:969509c02ac0aa90",
         "revisionId": "revision:9b2adedd38580b1a",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:de613990bf6b51fd",
         "revisionId": "revision:93d1ada966f2165e",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:12c0cee77a42e4ff",
         "revisionId": "revision:a64c3396b125d8eb",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:f6917cd4580aa797",
         "revisionId": "revision:c0561094d53576df",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:5715d85ecdda4c57",
         "revisionId": "revision:d91974e550ee532e",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3f3c5a2f2a68992e",
         "revisionId": "revision:ef7ca205c6dc16a1",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:efa290e717d2986e",
         "revisionId": "revision:4ec5b4632f1f5031",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:88fd31b2454f2e6a",
         "revisionId": "revision:4e8ce3eb3b1ec6d9",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:915e7c31afab79e2",
         "revisionId": "revision:4d2064b591aa93a9",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:c5e0d88f14d2fd60",
         "revisionId": "revision:95f488d36b134ac8",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7522,19 +6948,14 @@
         "consumerId": "consumer:b8b89fdccc54133a",
         "revisionId": "revision:bf0e8d08ff37fd89",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d141425b02c6bb9b",
         "revisionId": "revision:3d102a420ebe715e",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-context-contract"
-        ],
+        "matchedSignals": ["knowledge-context-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7563,10 +6984,7 @@
         "consumerId": "consumer:cac3cb9c44295915",
         "revisionId": "revision:b193996400fcd521",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7584,37 +7002,28 @@
         "consumerId": "consumer:1b656f919913d277",
         "revisionId": "revision:772fc8a3e7e09402",
         "consumerClass": "project_knowledge_projection",
-        "matchedSignals": [
-          "knowledge-projection",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-projection", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:87d423f14ab14f7f",
         "revisionId": "revision:d699e782059c2bec",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:41ae1eb926a6620d",
         "revisionId": "revision:29217abc39c43249",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "instruction-execution-admission-contract"
-        ],
+        "matchedSignals": ["instruction-execution-admission-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:d31d2e2d1636a850",
         "revisionId": "revision:5ca8fa858de9f55e",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -7643,129 +7052,98 @@
         "consumerId": "consumer:489d495adc18be6a",
         "revisionId": "revision:4e64e820eaddd79a",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:a8825fef613ac74d",
         "revisionId": "revision:18505bdc6d71e387",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:32b64804f6d99177",
         "revisionId": "revision:7146688feb84c9ea",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "agent-review-architecture",
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["agent-review-architecture", "project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:e398748b5c9ee243",
         "revisionId": "revision:bd464af91c0e3415",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:6d9fba5c0e2175c4",
         "revisionId": "revision:bfcd952ff71c7abf",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:fb15808bf76253f4",
         "revisionId": "revision:b54f6bb57a77b4ad",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:a6a429352485fb4f",
         "revisionId": "revision:0eb6f1e726bac517",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:c0880d705ca661d6",
         "revisionId": "revision:eddf39c451cc7e7a",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:c3d3dd61dc7c9604"
       },
       {
         "consumerId": "consumer:d90d89c9ac649dd0",
         "revisionId": "revision:8be6aea0d23ea99a",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:7a0a34d76060fbc9",
         "revisionId": "revision:fa944637bb8fc38a",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "prompt-engineering-contract"
-        ],
+        "matchedSignals": ["prompt-engineering-contract"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:a290ad94015752fa",
         "revisionId": "revision:1ba6335d4d1b269e",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "execution-context"
-        ],
+        "matchedSignals": ["execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:81c98d5d1232e626",
         "revisionId": "revision:0832c148eb16f0d5",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "agent-review-architecture"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "agent-review-architecture"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:ae92a71b3b699916",
         "revisionId": "revision:700808437228499d",
         "consumerClass": "report_evidence",
-        "matchedSignals": [
-          "project-knowledge-operation"
-        ],
+        "matchedSignals": ["project-knowledge-operation"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
         "consumerId": "consumer:3ffa48b3bfad7634",
         "revisionId": "revision:f748ee3113ad5986",
         "consumerClass": "governance_checker",
-        "matchedSignals": [
-          "knowledge-context-contract",
-          "execution-context"
-        ],
+        "matchedSignals": ["knowledge-context-contract", "execution-context"],
         "adoptionProjectionId": "adoption:6c5393079f4713b9"
       },
       {
@@ -8616,21 +7994,13 @@
       "compositionId": "phase-50-representative:communication",
       "mode": "communication",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:d20e0846b0b96098"
-        ],
-        "agents": [
-          "revision:519c4d45225f8ac2"
-        ],
+        "loops": ["revision:d20e0846b0b96098"],
+        "agents": ["revision:519c4d45225f8ac2"],
         "skills": [],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
+        "knowledge": ["revision:bab7289b09bc1788"],
         "tools": []
       },
-      "patternStack": [
-        "pipeline"
-      ],
+      "patternStack": ["pipeline"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -8645,27 +8015,13 @@
       "compositionId": "phase-50-representative:investigation",
       "mode": "investigation",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:950b3bb189bb26a8",
-          "revision:d20e0846b0b96098"
-        ],
-        "agents": [
-          "revision:3a7cd69b2c0a66e1",
-          "revision:eb8ae60b78e26525"
-        ],
-        "skills": [
-          "revision:da8f7ee0dc2f4ece"
-        ],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
-        "tools": [
-          "revision:b98b810fb1a919f9"
-        ]
+        "loops": ["revision:950b3bb189bb26a8", "revision:d20e0846b0b96098"],
+        "agents": ["revision:3a7cd69b2c0a66e1", "revision:eb8ae60b78e26525"],
+        "skills": ["revision:da8f7ee0dc2f4ece"],
+        "knowledge": ["revision:bab7289b09bc1788"],
+        "tools": ["revision:b98b810fb1a919f9"]
       },
-      "patternStack": [
-        "fan_out_fan_in"
-      ],
+      "patternStack": ["fan_out_fan_in"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -8680,28 +8036,13 @@
       "compositionId": "phase-50-representative:single_task",
       "mode": "single_task",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:d20e0846b0b96098"
-        ],
-        "agents": [
-          "revision:716689d531e1af8c",
-          "revision:eb8ae60b78e26525"
-        ],
-        "skills": [
-          "revision:bff15463040de8ee",
-          "revision:da8f7ee0dc2f4ece"
-        ],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
-        "tools": [
-          "revision:b98b810fb1a919f9"
-        ]
+        "loops": ["revision:d20e0846b0b96098"],
+        "agents": ["revision:716689d531e1af8c", "revision:eb8ae60b78e26525"],
+        "skills": ["revision:bff15463040de8ee", "revision:da8f7ee0dc2f4ece"],
+        "knowledge": ["revision:bab7289b09bc1788"],
+        "tools": ["revision:b98b810fb1a919f9"]
       },
-      "patternStack": [
-        "pipeline",
-        "generator_validator"
-      ],
+      "patternStack": ["pipeline", "generator_validator"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -8716,29 +8057,13 @@
       "compositionId": "phase-50-representative:loop",
       "mode": "loop",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:360ce8d461a093ba",
-          "revision:d20e0846b0b96098"
-        ],
-        "agents": [
-          "revision:716689d531e1af8c",
-          "revision:eb8ae60b78e26525"
-        ],
-        "skills": [
-          "revision:bff15463040de8ee",
-          "revision:da8f7ee0dc2f4ece"
-        ],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
-        "tools": [
-          "revision:b98b810fb1a919f9"
-        ]
+        "loops": ["revision:360ce8d461a093ba", "revision:d20e0846b0b96098"],
+        "agents": ["revision:716689d531e1af8c", "revision:eb8ae60b78e26525"],
+        "skills": ["revision:bff15463040de8ee", "revision:da8f7ee0dc2f4ece"],
+        "knowledge": ["revision:bab7289b09bc1788"],
+        "tools": ["revision:b98b810fb1a919f9"]
       },
-      "patternStack": [
-        "pipeline",
-        "generator_validator"
-      ],
+      "patternStack": ["pipeline", "generator_validator"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -8753,31 +8078,17 @@
       "compositionId": "phase-50-representative:orchestration",
       "mode": "orchestration",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:47a0aa18adc7f1a4",
-          "revision:d20e0846b0b96098"
-        ],
+        "loops": ["revision:47a0aa18adc7f1a4", "revision:d20e0846b0b96098"],
         "agents": [
           "revision:519c4d45225f8ac2",
           "revision:716689d531e1af8c",
           "revision:eb8ae60b78e26525"
         ],
-        "skills": [
-          "revision:6a9050c890196b32",
-          "revision:bff15463040de8ee"
-        ],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
-        "tools": [
-          "revision:6541cd2e1ca52548",
-          "revision:b98b810fb1a919f9"
-        ]
+        "skills": ["revision:6a9050c890196b32", "revision:bff15463040de8ee"],
+        "knowledge": ["revision:bab7289b09bc1788"],
+        "tools": ["revision:6541cd2e1ca52548", "revision:b98b810fb1a919f9"]
       },
-      "patternStack": [
-        "pipeline",
-        "generator_validator"
-      ],
+      "patternStack": ["pipeline", "generator_validator"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -8792,27 +8103,13 @@
       "compositionId": "phase-50-representative:session_control",
       "mode": "session_control",
       "selectedRevisionIds": {
-        "loops": [
-          "revision:78242a040d258185",
-          "revision:d20e0846b0b96098"
-        ],
-        "agents": [
-          "revision:519c4d45225f8ac2",
-          "revision:e151b829407f57ec"
-        ],
-        "skills": [
-          "revision:6a9050c890196b32"
-        ],
-        "knowledge": [
-          "revision:bab7289b09bc1788"
-        ],
-        "tools": [
-          "revision:6541cd2e1ca52548"
-        ]
+        "loops": ["revision:78242a040d258185", "revision:d20e0846b0b96098"],
+        "agents": ["revision:519c4d45225f8ac2", "revision:e151b829407f57ec"],
+        "skills": ["revision:6a9050c890196b32"],
+        "knowledge": ["revision:bab7289b09bc1788"],
+        "tools": ["revision:6541cd2e1ca52548"]
       },
-      "patternStack": [
-        "pipeline"
-      ],
+      "patternStack": ["pipeline"],
       "selectionRationaleCode": "representative-compatible-report-shape-for-exact-mode",
       "lifecycle": {
         "selection": "selected_for_report_only_evaluation",
@@ -9085,10 +8382,7 @@
           "limitation": "no bounded cold/warm execution receipt was collected for this static relocation"
         }
       ],
-      "relocationIds": [
-        "relocation:3642c130d541f341",
-        "relocation:e1e6635f1aa40868"
-      ]
+      "relocationIds": ["relocation:3642c130d541f341", "relocation:e1e6635f1aa40868"]
     },
     {
       "sliceId": "slice:project-knowledge-review-evidence",

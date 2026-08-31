@@ -31,12 +31,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -54,9 +50,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -129,13 +123,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_and_swarm",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation",
-            "agent_swarm_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation", "agent_swarm_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -153,9 +142,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": "artifacts/agent-swarms/example/swarm.json",
           "selectedAgreementPolicySha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -228,12 +215,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -251,9 +234,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -327,9 +308,7 @@
           "topologyRequirement": "none",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "requiredCapabilityClasses": [],
-          "reasonCodes": [
-            "test"
-          ],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -391,12 +370,8 @@
           "topologyRequirement": "none",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "requiredCapabilityClasses": [],
-          "reasonCodes": [
-            "mode_has_no_separate_execution_topology"
-          ],
-          "blockers": [
-            "no_topology_mode_has_multi_contribution_obligation"
-          ],
+          "reasonCodes": ["mode_has_no_separate_execution_topology"],
+          "blockers": ["no_topology_mode_has_multi_contribution_obligation"],
           "authorityEffect": "none"
         },
         "topologySelectionDecision": null,
@@ -456,12 +431,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -479,9 +450,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -554,12 +523,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -577,9 +542,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -652,12 +615,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -675,9 +634,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -750,12 +707,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -773,9 +726,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -835,12 +786,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -858,9 +805,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -934,12 +879,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -957,9 +898,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -1033,12 +972,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -1056,9 +991,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },
@@ -1134,12 +1067,8 @@
           "status": "selected",
           "topologyRequirement": "architecture_only",
           "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "requiredCapabilityClasses": [
-            "agent_architecture_operation"
-          ],
-          "reasonCodes": [
-            "test"
-          ],
+          "requiredCapabilityClasses": ["agent_architecture_operation"],
+          "reasonCodes": ["test"],
           "blockers": [],
           "authorityEffect": "none"
         },
@@ -1157,9 +1086,7 @@
           "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
           "selectedAgentSwarmRef": null,
           "selectedAgreementPolicySha256": null,
-          "requiredResponsibilityClasses": [
-            "builder"
-          ],
+          "requiredResponsibilityClasses": ["builder"],
           "rejectedPairs": [],
           "authorityEffect": "none"
         },

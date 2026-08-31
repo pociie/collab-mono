@@ -2,11 +2,7 @@
   "schemaVersion": 1,
   "status": "report_only",
   "purpose": "Describe phase agent role and capability binding without selecting concrete agent implementations.",
-  "ownerPriority": [
-    "framework_harness",
-    "project_harness",
-    "personal_harness_settings"
-  ],
+  "ownerPriority": ["framework_harness", "project_harness", "personal_harness_settings"],
   "roleCatalog": [
     {
       "id": "coordinator",
@@ -34,17 +30,8 @@
     }
   ],
   "capabilityRequirementShape": {
-    "requiredRoleFields": [
-      "role",
-      "responsibility",
-      "requiredCapabilities",
-      "outputContract"
-    ],
-    "capabilityKinds": [
-      "required",
-      "optional",
-      "forbidden"
-    ],
+    "requiredRoleFields": ["role", "responsibility", "requiredCapabilities", "outputContract"],
+    "capabilityKinds": ["required", "optional", "forbidden"],
     "disallowedConcreteBindingFields": [
       "concreteAgentProfile",
       "implementationPath",
@@ -60,27 +47,15 @@
       "resources_artifacts",
       "personal_harness_settings"
     ],
-    "requiredFields": [
-      "skillId",
-      "source",
-      "purpose"
-    ],
+    "requiredFields": ["skillId", "source", "purpose"],
     "notes": [
       "Skill binding identifies reusable capability material only.",
       "Skill binding does not grant tools or override project policy."
     ]
   },
   "toolGrantPolicy": {
-    "grantValues": [
-      "allowed",
-      "requires_approval",
-      "forbidden"
-    ],
-    "requiredFields": [
-      "toolId",
-      "grant",
-      "policyRef"
-    ],
+    "grantValues": ["allowed", "requires_approval", "forbidden"],
+    "requiredFields": ["toolId", "grant", "policyRef"],
     "notes": [
       "Personal settings may narrow tool use but cannot widen framework or project guardrails.",
       "Tool grants remain policy evidence until lifecycle hardening promotes a check."
@@ -94,11 +69,7 @@
       "on_interruption",
       "on_resume"
     ],
-    "requiredFields": [
-      "hookId",
-      "timing",
-      "purpose"
-    ]
+    "requiredFields": ["hookId", "timing", "purpose"]
   },
   "findingVocabulary": [
     {

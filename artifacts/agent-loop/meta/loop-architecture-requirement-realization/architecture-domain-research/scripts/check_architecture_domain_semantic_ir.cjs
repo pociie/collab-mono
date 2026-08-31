@@ -11,10 +11,7 @@ const Ajv2020 = require('ajv/dist/2020').default;
 const PACKAGE = path.resolve(__dirname, '..');
 const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../../..');
 const WORK_ITEM_BINDING = JSON.parse(
-  fs.readFileSync(
-    path.join(PACKAGE, 'examples/phase-05-semantic-ir-binding.example.json'),
-    'utf8',
-  ),
+  fs.readFileSync(path.join(PACKAGE, 'examples/phase-05-semantic-ir-binding.example.json'), 'utf8'),
 );
 const BASELINE_IR_PATH = path.join(
   PACKAGE,
@@ -45,10 +42,8 @@ const EXPECTED_PHASE_00_DIGEST = WORK_ITEM_BINDING.expectedPhase00Digest;
 const EXPECTED_RULE_SET_DIGEST = WORK_ITEM_BINDING.expectedRuleSetDigest;
 const EXPECTED_EDGE_SET_DIGEST = WORK_ITEM_BINDING.expectedEdgeSetDigest;
 const EXPECTED_PHASE_00_INVENTORY_DIGEST = WORK_ITEM_BINDING.expectedPhase00InventoryDigest;
-const EXPECTED_PHASE_05_AUTHORIZATION_DIGEST =
-  WORK_ITEM_BINDING.expectedPhase05AuthorizationDigest;
-const EXPECTED_PHASE_05_REASSESSMENT_DIGEST =
-  WORK_ITEM_BINDING.expectedPhase05ReassessmentDigest;
+const EXPECTED_PHASE_05_AUTHORIZATION_DIGEST = WORK_ITEM_BINDING.expectedPhase05AuthorizationDigest;
+const EXPECTED_PHASE_05_REASSESSMENT_DIGEST = WORK_ITEM_BINDING.expectedPhase05ReassessmentDigest;
 const EXPECTED_PHASE_05_TRANSITION_DIGEST = WORK_ITEM_BINDING.expectedPhase05TransitionDigest;
 const EXPECTED_CANDIDATE_RAW_DIGEST = WORK_ITEM_BINDING.expectedCandidateRawDigest;
 const EXPECTED_CANDIDATE_INTERNAL_DIGEST = WORK_ITEM_BINDING.expectedCandidateInternalDigest;

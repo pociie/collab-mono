@@ -10,7 +10,10 @@ try {
   const run = createVerificationRunner(createNodeVerificationEnvironment());
   run(parseVerificationActionId(requestedAction), {
     affected: argv.includes('--affected'),
-    args: argv.filter(argument => argument !== '--affected'),
+    globalImpactMode: argv.includes('--preserve-global-impact') ? 'preserve' : 'expand',
+    args: argv.filter(
+      argument => argument !== '--affected' && argument !== '--preserve-global-impact',
+    ),
   });
 } catch (error) {
   console.error(`[run-verification] ${errorMessage(error)}`);

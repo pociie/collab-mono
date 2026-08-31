@@ -13,11 +13,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2",
-          "item-3"
-        ],
+        "populationItemIds": ["item-1", "item-2", "item-3"],
         "activeClaims": [],
         "terminalReceipts": []
       },
@@ -29,11 +25,7 @@
       "input": {
         "terminalReceipts": [],
         "activeClaims": [],
-        "populationItemIds": [
-          "item-3",
-          "item-1",
-          "item-2"
-        ],
+        "populationItemIds": ["item-3", "item-1", "item-2"],
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "populationPlanRef": "evidence:population-plan",
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -52,11 +44,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2",
-          "item-3"
-        ],
+        "populationItemIds": ["item-1", "item-2", "item-3"],
         "activeClaims": [],
         "terminalReceipts": [
           {
@@ -85,11 +73,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2",
-          "item-3"
-        ],
+        "populationItemIds": ["item-1", "item-2", "item-3"],
         "activeClaims": [
           {
             "itemId": "item-2",
@@ -125,10 +109,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2"
-        ],
+        "populationItemIds": ["item-1", "item-2"],
         "activeClaims": [
           {
             "itemId": "item-2",
@@ -164,10 +145,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2"
-        ],
+        "populationItemIds": ["item-1", "item-2"],
         "activeClaims": [],
         "terminalReceipts": [
           {
@@ -209,9 +187,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1"
-        ],
+        "populationItemIds": ["item-1"],
         "activeClaims": [],
         "terminalReceipts": [
           {
@@ -243,10 +219,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-2"
-        ],
+        "populationItemIds": ["item-1", "item-2"],
         "activeClaims": [],
         "terminalReceipts": [
           {
@@ -291,9 +264,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1"
-        ],
+        "populationItemIds": ["item-1"],
         "activeClaims": [
           {
             "itemId": "item-1",
@@ -332,10 +303,7 @@
         "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "populationPlanRef": "evidence:population-plan",
         "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "populationItemIds": [
-          "item-1",
-          "item-1"
-        ],
+        "populationItemIds": ["item-1", "item-1"],
         "activeClaims": [],
         "terminalReceipts": []
       },

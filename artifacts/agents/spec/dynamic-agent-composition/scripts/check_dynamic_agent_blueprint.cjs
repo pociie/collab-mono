@@ -376,7 +376,6 @@ function semanticFindings(blueprint) {
             '$.instructions.sourceChain',
           ),
         );
-
   }
 
   if (blueprint.output?.contract !== blueprint.instructions?.taskLocal?.outputContract) {

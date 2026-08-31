@@ -4,26 +4,49 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "kind", "schemaVersion", "requestId", "requestRevision", "roleId",
-    "turnOrdinal", "turnKind",
-    "disposition", "summary", "evidence", "unknowns", "handoff",
-    "receivedPacketDigests", "emissions", "privateReasoningIncluded",
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "requestRevision",
+    "roleId",
+    "turnOrdinal",
+    "turnKind",
+    "disposition",
+    "summary",
+    "evidence",
+    "unknowns",
+    "handoff",
+    "receivedPacketDigests",
+    "emissions",
+    "privateReasoningIncluded",
     "authorityEffect"
   ],
   "properties": {
-    "kind": {"const": "subject-role-operation-result/v1"},
-    "schemaVersion": {"const": 1},
-    "requestId": {"type": "string", "minLength": 1},
-    "requestRevision": {"type": "string", "minLength": 1},
-    "roleId": {"type": "string", "minLength": 1},
-    "turnOrdinal": {"type": "integer", "minimum": 0},
-    "turnKind": {"enum": ["operate", "aggregate"]},
-    "disposition": {"enum": ["completed", "held", "dissenting", "require_context", "rejected"]},
-    "summary": {"type": "string", "minLength": 1},
-    "evidence": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "unknowns": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "handoff": {"type": "string"},
-    "receivedPacketDigests": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+    "kind": { "const": "subject-role-operation-result/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "type": "string", "minLength": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "roleId": { "type": "string", "minLength": 1 },
+    "turnOrdinal": { "type": "integer", "minimum": 0 },
+    "turnKind": { "enum": ["operate", "aggregate"] },
+    "disposition": { "enum": ["completed", "held", "dissenting", "require_context", "rejected"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "evidence": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "unknowns": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "handoff": { "type": "string" },
+    "receivedPacketDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/digest" }
+    },
     "emissions": {
       "type": "array",
       "uniqueItems": true,
@@ -32,17 +55,40 @@
         "additionalProperties": false,
         "required": ["eventFamily", "toRoleId", "state", "summary"],
         "properties": {
-          "eventFamily": {"enum": ["delegation_packet", "contribution_packet", "validation_packet", "dissent_packet", "aggregation", "handoff_packet", "reassignment", "recovery_packet"]},
-          "toRoleId": {"type": ["string", "null"]},
-          "state": {"enum": ["proposed", "acknowledged", "accepted", "rejected", "deferred", "completed", "dissenting", "reassigned", "recovered"]},
-          "summary": {"type": "string", "minLength": 1}
+          "eventFamily": {
+            "enum": [
+              "delegation_packet",
+              "contribution_packet",
+              "validation_packet",
+              "dissent_packet",
+              "aggregation",
+              "handoff_packet",
+              "reassignment",
+              "recovery_packet"
+            ]
+          },
+          "toRoleId": { "type": ["string", "null"] },
+          "state": {
+            "enum": [
+              "proposed",
+              "acknowledged",
+              "accepted",
+              "rejected",
+              "deferred",
+              "completed",
+              "dissenting",
+              "reassigned",
+              "recovered"
+            ]
+          },
+          "summary": { "type": "string", "minLength": 1 }
         }
       }
     },
-    "privateReasoningIncluded": {"const": false},
-    "authorityEffect": {"const": "none"}
+    "privateReasoningIncluded": { "const": false },
+    "authorityEffect": { "const": "none" }
   },
   "$defs": {
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
   }
 }

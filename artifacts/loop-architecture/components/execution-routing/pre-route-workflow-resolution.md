@@ -44,15 +44,15 @@ For every request:
    Swarm, and coordination only through the activated Components; an observed
    domain term or worker count never selects or promotes a pattern;
 10. bind the exact effective-primary or segment scope to the selected Subject
-   topology, while marking coverage, ambient orchestration, and Controller
-   topology as non-Subject scopes;
+    topology, while marking coverage, ambient orchestration, and Controller
+    topology as non-Subject scopes;
 11. bind the exact route, mode-state revision, and validated context Projection
     to a separate mode-reasoning Meta Loop envelope for the effective primary,
     each bounded segment, and each sequential successor;
 12. make separate ownership, phase, capability, instruction-admission, effect,
-   acceptance, and settlement decisions before material execution; and
+    acceptance, and settlement decisions before material execution; and
 13. invoke material-change reassessment on a successor revision when a governed
-   fact changes.
+    fact changes.
 
 Use the smallest eligible mode. Missing ownership, capability, lifecycle
 readiness, effect admission, or instruction admission is non-compensatory and
@@ -83,27 +83,27 @@ with the downstream Components named below.
 
 ## Native Owners
 
-| Concern                                                                                          | Canonical owner                                                                                                                   |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| normalized routing facts, request continuity, six-mode eligibility, blockers, and route decision | [Execution Routing](./README.md)                                                                                                  |
-| prompt request and reusable-candidate input envelopes                                            | [Default AI Execution Control schemas](../../compositions/default-ai-execution-control/README.md)                                 |
-| reusable artifact coverage and explicit capability gaps                                          | [Artifact Reuse Resolution](../artifact-reuse-resolution/README.md)                                                               |
-| rubric-bounded domain and work-pattern requirements, existing coverage, and residual hypotheses  | [Work Pattern Context Resolution](../work-pattern-context-resolution/README.md)                                                    |
-| Workflow-pattern qualification and simplest compatible pattern selection                         | [Agentic Architecture](../agentic-architecture/README.md)                                                                         |
-| Agent Architecture and Agent Swarm candidate qualification and selection                         | [Agent Execution Topology Selection](../agent-execution-topology-selection/README.md)                                             |
-| primary/segment Subject-operation binding and coverage/ambient/Controller exclusion              | [Agent Execution Topology Selection](../agent-execution-topology-selection/README.md)                                             |
-| selected topology, pattern-specific coordination plan, and coordination-policy closure           | [Agent Architecture Coordination](../agent-architecture-coordination/README.md)                                                   |
-| immutable Workflow graph frontier, holds, and convergence disposition                            | [Workflow Execution Coordination](../workflow-execution-coordination/README.md)                                                   |
-| stage order, port connections, mode activation, injected artifacts, and exposed outputs          | [Default AI Execution Control Composition](../../compositions/default-ai-execution-control/README.md)                             |
-| material-change comparison, compatible successor topology, and bounded work reallocation         | [Adaptive Execution Control](../adaptive-execution-control/README.md)                                                             |
-| actual Workflow-pattern lifecycle and output evidence                                            | [Workflow Pattern Execution Loop](../../../agent-loop/work/workflow-pattern-execution/loop.yaml)                                  |
-| delivery, acknowledgement, reconciliation, and final reporting                                   | [Session Slice Delivery Loop](../../../agent-loop/work/session-slice-delivery/loop.yaml)                                          |
-| completion and successor selection                                                               | [Successor Activation Contract](../../../agent-loop/work/successor-activation/contract.md)                                        |
-| multi-turn mode containment and transition evidence                                              | [Mode Composition Contract](../../../agent-loop/meta/mode-aware-prompt-assistance/mode-composition/contract.md)                   |
-| active-phase requirement document scope and reassessment obligation                              | [In-Flight Requirement Scope Contract](../../../agent-loop/document/plan-execution-readiness/inflight-requirement-scope/contract.md) |
-| consumer-specific in-flight Projection reuse/recomposition, examples, omissions, conflict and budget | [Context Resolution](../../../agent-loop/execution-preparation/context-resolution/governance.md)                                  |
-| exact primary/segment route-to-reasoning envelope lifecycle                                      | [Mode Reasoning Control](../mode-reasoning-control/README.md)                                                                     |
-| observations and cost/outcome joins                                                              | [Operational Observability Contract](../../../agent-loop/observation/execution-supervision/operational-observability/contract.md) |
+| Concern                                                                                              | Canonical owner                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| normalized routing facts, request continuity, six-mode eligibility, blockers, and route decision     | [Execution Routing](./README.md)                                                                                                     |
+| prompt request and reusable-candidate input envelopes                                                | [Default AI Execution Control schemas](../../compositions/default-ai-execution-control/README.md)                                    |
+| reusable artifact coverage and explicit capability gaps                                              | [Artifact Reuse Resolution](../artifact-reuse-resolution/README.md)                                                                  |
+| rubric-bounded domain and work-pattern requirements, existing coverage, and residual hypotheses      | [Work Pattern Context Resolution](../work-pattern-context-resolution/README.md)                                                      |
+| Workflow-pattern qualification and simplest compatible pattern selection                             | [Agentic Architecture](../agentic-architecture/README.md)                                                                            |
+| Agent Architecture and Agent Swarm candidate qualification and selection                             | [Agent Execution Topology Selection](../agent-execution-topology-selection/README.md)                                                |
+| primary/segment Subject-operation binding and coverage/ambient/Controller exclusion                  | [Agent Execution Topology Selection](../agent-execution-topology-selection/README.md)                                                |
+| selected topology, pattern-specific coordination plan, and coordination-policy closure               | [Agent Architecture Coordination](../agent-architecture-coordination/README.md)                                                      |
+| immutable Workflow graph frontier, holds, and convergence disposition                                | [Workflow Execution Coordination](../workflow-execution-coordination/README.md)                                                      |
+| stage order, port connections, mode activation, injected artifacts, and exposed outputs              | [Default AI Execution Control Composition](../../compositions/default-ai-execution-control/README.md)                                |
+| material-change comparison, compatible successor topology, and bounded work reallocation             | [Adaptive Execution Control](../adaptive-execution-control/README.md)                                                                |
+| actual Workflow-pattern lifecycle and output evidence                                                | [Workflow Pattern Execution Loop](../../../agent-loop/work/workflow-pattern-execution/loop.yaml)                                     |
+| delivery, acknowledgement, reconciliation, and final reporting                                       | [Session Slice Delivery Loop](../../../agent-loop/work/session-slice-delivery/loop.yaml)                                             |
+| completion and successor selection                                                                   | [Successor Activation Contract](../../../agent-loop/work/successor-activation/contract.md)                                           |
+| multi-turn mode containment and transition evidence                                                  | [Mode Composition Contract](../../../agent-loop/meta/mode-aware-prompt-assistance/mode-composition/contract.md)                      |
+| active-phase requirement document scope and reassessment obligation                                  | [In-Flight Requirement Scope Contract](../../../agent-loop/document/plan-execution-readiness/inflight-requirement-scope/contract.md) |
+| consumer-specific in-flight Projection reuse/recomposition, examples, omissions, conflict and budget | [Context Resolution](../../../agent-loop/execution-preparation/context-resolution/governance.md)                                     |
+| exact primary/segment route-to-reasoning envelope lifecycle                                          | [Mode Reasoning Control](../mode-reasoning-control/README.md)                                                                        |
+| observations and cost/outcome joins                                                                  | [Operational Observability Contract](../../../agent-loop/observation/execution-supervision/operational-observability/contract.md)    |
 
 Components own cohesive report-only decisions. The Composition owns their
 order, mode-conditioned activation, connections, injections, and outputs.

@@ -10,9 +10,7 @@
         "selectedMode": "single_task",
         "contributionShape": "one_owner",
         "executionSurface": "local_coordinator_only",
-        "requiredResponsibilityClasses": [
-          "implementer"
-        ],
+        "requiredResponsibilityClasses": ["implementer"],
         "separableRoleCount": 1,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": false,
@@ -93,10 +91,7 @@
         "selectedMode": "loop",
         "contributionShape": "multiple_dependent",
         "executionSurface": "delegated_single_writer",
-        "requiredResponsibilityClasses": [
-          "implementer",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["implementer", "validator"],
         "separableRoleCount": 2,
         "independentValidationRequired": true,
         "dynamicMembershipRequired": false,
@@ -137,10 +132,7 @@
         "selectedMode": "loop",
         "contributionShape": "multiple_dependent",
         "executionSurface": "delegated_single_writer",
-        "requiredResponsibilityClasses": [
-          "validator",
-          "implementer"
-        ],
+        "requiredResponsibilityClasses": ["validator", "implementer"],
         "separableRoleCount": 2,
         "independentValidationRequired": true,
         "dynamicMembershipRequired": false,
@@ -180,10 +172,7 @@
         "selectedMode": "loop",
         "contributionShape": "dynamic",
         "executionSurface": "multiple_workers",
-        "requiredResponsibilityClasses": [
-          "coordinator",
-          "worker"
-        ],
+        "requiredResponsibilityClasses": ["coordinator", "worker"],
         "separableRoleCount": 2,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": true,
@@ -223,11 +212,7 @@
         "selectedMode": "orchestration",
         "contributionShape": "multiple_independent",
         "executionSurface": "multiple_workers",
-        "requiredResponsibilityClasses": [
-          "coordinator",
-          "worker",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["coordinator", "worker", "validator"],
         "separableRoleCount": 3,
         "independentValidationRequired": true,
         "dynamicMembershipRequired": false,
@@ -267,10 +252,7 @@
         "selectedMode": "single_task",
         "contributionShape": "one_owner",
         "executionSurface": "local_coordinator_only",
-        "requiredResponsibilityClasses": [
-          "implementer",
-          "validator"
-        ],
+        "requiredResponsibilityClasses": ["implementer", "validator"],
         "separableRoleCount": 2,
         "independentValidationRequired": true,
         "dynamicMembershipRequired": false,
@@ -310,10 +292,7 @@
         "selectedMode": "orchestration",
         "contributionShape": "multiple_independent",
         "executionSurface": "multiple_workers",
-        "requiredResponsibilityClasses": [
-          "coordinator",
-          "worker"
-        ],
+        "requiredResponsibilityClasses": ["coordinator", "worker"],
         "separableRoleCount": 2,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": false,
@@ -393,9 +372,7 @@
         "selectedMode": "loop",
         "contributionShape": "one_owner",
         "executionSurface": "local_coordinator_only",
-        "requiredResponsibilityClasses": [
-          "implementer"
-        ],
+        "requiredResponsibilityClasses": ["implementer"],
         "separableRoleCount": 0,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": false,
@@ -438,9 +415,7 @@
         "selectedMode": "single_task",
         "contributionShape": "one_owner",
         "executionSurface": "delegated_single_writer",
-        "requiredResponsibilityClasses": [
-          "implementer"
-        ],
+        "requiredResponsibilityClasses": ["implementer"],
         "separableRoleCount": 1,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": false,
@@ -480,9 +455,7 @@
         "selectedMode": "loop",
         "contributionShape": "one_owner",
         "executionSurface": "local_coordinator_only",
-        "requiredResponsibilityClasses": [
-          "implementer"
-        ],
+        "requiredResponsibilityClasses": ["implementer"],
         "separableRoleCount": 1,
         "independentValidationRequired": false,
         "dynamicMembershipRequired": false,

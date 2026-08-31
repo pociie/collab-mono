@@ -23,10 +23,7 @@
     "channelStateCaptured": true,
     "unsettledEffectsCaptured": true
   },
-  "participants": [
-    "worker:busy:fixture",
-    "worker:idle:fixture"
-  ],
+  "participants": ["worker:busy:fixture", "worker:idle:fixture"],
   "tasks": [
     {
       "taskRef": "task:ready-leaf:fixture",
@@ -60,9 +57,7 @@
       "stealSizePolicyRef": "steal-size:max-two:fixture",
       "affinityPolicyRef": "affinity:dependency-capability-first:fixture",
       "duplicateSuppressionRef": "duplicate:epoch-and-fence:fixture",
-      "attemptReceiptRefs": [
-        "steal-attempt:1:fixture"
-      ]
+      "attemptReceiptRefs": ["steal-attempt:1:fixture"]
     }
   },
   "terminal": "allocation_proposed",
@@ -73,30 +68,22 @@
       {
         "criterionId": "consistent_snapshot_and_task_partition",
         "anchor": "passes",
-        "evidenceRefs": [
-          "snapshot:work-stealing:fixture"
-        ]
+        "evidenceRefs": ["snapshot:work-stealing:fixture"]
       },
       {
         "criterionId": "safe_checkpoint_and_effect_state",
         "anchor": "passes",
-        "evidenceRefs": [
-          "checkpoint:ready-leaf:fixture"
-        ]
+        "evidenceRefs": ["checkpoint:ready-leaf:fixture"]
       },
       {
         "criterionId": "owner_epoch_fencing_and_output_accounting",
         "anchor": "passes",
-        "evidenceRefs": [
-          "fence:ready-leaf:epoch-4:fixture"
-        ]
+        "evidenceRefs": ["fence:ready-leaf:epoch-4:fixture"]
       },
       {
         "criterionId": "bounded_protocol_and_no_quorum",
         "anchor": "passes",
-        "evidenceRefs": [
-          "protocol-policy:bounded-work-stealing:fixture"
-        ]
+        "evidenceRefs": ["protocol-policy:bounded-work-stealing:fixture"]
       }
     ],
     "disposition": "structurally_valid_only"

@@ -23,7 +23,9 @@
     "entrypoint": "resolve",
     "implementationRole": "decision_engine",
     "implementationStatus": "qualified",
-    "validationRefs": ["artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/tests/test_implementation.py"]
+    "validationRefs": [
+      "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/tests/test_implementation.py"
+    ]
   },
   "fallbackDisposition": "require_context",
   "runtimeStateStored": false

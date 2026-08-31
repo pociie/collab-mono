@@ -33,22 +33,22 @@ runtime parity.
 
 ## Remote Functional-Intent Ledger
 
-| Remote contract family | Current semantic owners | Static disposition | Missing operational evidence |
-| --- | --- | --- | --- |
-| six-mode routing, execution mode composition/transition, follow-up routing | `components/execution-routing`, execution-preparation Workflow, mode-aware and HITL Loops | `partial` | deterministic minimum-question plan, continuity situation binding, runtime reassessment |
-| prompt engineering, How-context, user-understanding projection, instruction admission | prompt-assistance, prompt-how-context and mode-aware assistance Loops; prompt knowledge | `partial` | prompt-driven continuity journey and accept/decline/cancel presentation evidence |
-| Agent capability, dynamic Agent, review Architecture, authority and reviewer competence | `artifacts/agents/**`, assurance and agent-review Loops | `owned` | runtime identity, capability, independence, delivery, and settlement receipts |
-| Agent coordination, distributed collaboration, adaptive Architecture transition | coordination and adaptive Components, Agent Architecture and Agent Swarm specs | `partial` | fairness/backpressure/deadlock, latency/capacity, live topology transition evidence |
-| Workflow Pattern registry and Loop scope/hierarchy | native Pattern units, Workflow spec, Loop spec | `owned` | generated discovery still reports every scope unresolved |
-| operation order/lifecycle, phase, work binding/objective change, successor activation | Workflow spec; work, supervision, reconciliation, and successor Loops | `partial` | one composable engineering-continuity Workflow and end-to-end convergence evidence |
-| workspace memory operation and runtime Artifact bundle | working-memory, session-handoff, runtime memory knowledge, runtime-artifact governance | `partial` | same-worktree successor-session and cross-worktree accepted handoff composition |
-| reusable Artifact assessment/discovery/lifecycle/package migration | reusable-artifact lifecycle Loop, reuse Component, generated inventory | `partial` | lifecycle Loop is not composable by Workflow v2; 245 inventory members remain unresolved |
-| tool adapter and external capability | external Artifact family, tool-capability Loop, reusable lifecycle Loop | `partial` | provider adapter invocation/read-back/runtime capability evidence |
-| knowledge context/graph/store/offline evaluation/progressive acquisition | knowledge Artifacts and research/knowledge Loops | `owned` | current knowledge freshness and runtime retrieval acceptance remain consumer-owned |
-| engineering gate/evaluation/calibration/optimization/rubric algorithms | assessment/improvement Loops, Gate family, interoperability rubric | `partial` | Loop Architecture Component breadth/narrowness profile and user-journey operability criteria |
-| human decision, HITL feedback, assurance/control transition | human-decision and HITL Loops, assurance Gates | `owned` | interaction adapter and real decline/cancel/resume evidence |
-| documentation surface, semantic rule/reconciliation, GitHub/team admission | document, work, management, and project-management owners | `owned` | external effects and consumer acceptance remain outside Loop Architecture |
-| operational observability and harness engineering | execution-supervision Loop and harness-engineering support boundary | `partial` | supervision Loop is not in a high-level continuity Workflow; progress UX not evaluated end to end |
+| Remote contract family                                                                  | Current semantic owners                                                                   | Static disposition | Missing operational evidence                                                                      |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| six-mode routing, execution mode composition/transition, follow-up routing              | `components/execution-routing`, execution-preparation Workflow, mode-aware and HITL Loops | `partial`          | deterministic minimum-question plan, continuity situation binding, runtime reassessment           |
+| prompt engineering, How-context, user-understanding projection, instruction admission   | prompt-assistance, prompt-how-context and mode-aware assistance Loops; prompt knowledge   | `partial`          | prompt-driven continuity journey and accept/decline/cancel presentation evidence                  |
+| Agent capability, dynamic Agent, review Architecture, authority and reviewer competence | `artifacts/agents/**`, assurance and agent-review Loops                                   | `owned`            | runtime identity, capability, independence, delivery, and settlement receipts                     |
+| Agent coordination, distributed collaboration, adaptive Architecture transition         | coordination and adaptive Components, Agent Architecture and Agent Swarm specs            | `partial`          | fairness/backpressure/deadlock, latency/capacity, live topology transition evidence               |
+| Workflow Pattern registry and Loop scope/hierarchy                                      | native Pattern units, Workflow spec, Loop spec                                            | `owned`            | generated discovery still reports every scope unresolved                                          |
+| operation order/lifecycle, phase, work binding/objective change, successor activation   | Workflow spec; work, supervision, reconciliation, and successor Loops                     | `partial`          | one composable engineering-continuity Workflow and end-to-end convergence evidence                |
+| workspace memory operation and runtime Artifact bundle                                  | working-memory, session-handoff, runtime memory knowledge, runtime-artifact governance    | `partial`          | same-worktree successor-session and cross-worktree accepted handoff composition                   |
+| reusable Artifact assessment/discovery/lifecycle/package migration                      | reusable-artifact lifecycle Loop, reuse Component, generated inventory                    | `partial`          | lifecycle Loop is not composable by Workflow v2; 245 inventory members remain unresolved          |
+| tool adapter and external capability                                                    | external Artifact family, tool-capability Loop, reusable lifecycle Loop                   | `partial`          | provider adapter invocation/read-back/runtime capability evidence                                 |
+| knowledge context/graph/store/offline evaluation/progressive acquisition                | knowledge Artifacts and research/knowledge Loops                                          | `owned`            | current knowledge freshness and runtime retrieval acceptance remain consumer-owned                |
+| engineering gate/evaluation/calibration/optimization/rubric algorithms                  | assessment/improvement Loops, Gate family, interoperability rubric                        | `partial`          | Loop Architecture Component breadth/narrowness profile and user-journey operability criteria      |
+| human decision, HITL feedback, assurance/control transition                             | human-decision and HITL Loops, assurance Gates                                            | `owned`            | interaction adapter and real decline/cancel/resume evidence                                       |
+| documentation surface, semantic rule/reconciliation, GitHub/team admission              | document, work, management, and project-management owners                                 | `owned`            | external effects and consumer acceptance remain outside Loop Architecture                         |
+| operational observability and harness engineering                                       | execution-supervision Loop and harness-engineering support boundary                       | `partial`          | supervision Loop is not in a high-level continuity Workflow; progress UX not evaluated end to end |
 
 ## Current Facts That Invalidate Broad Completion Claims
 
@@ -78,16 +78,16 @@ journeys. The appropriate current disposition is `partial` or
 
 ## User-Experience Acceptance Surface
 
-| Journey | Required Loop owners | Workflow responsibility | User-visible evidence |
-| --- | --- | --- | --- |
-| one prompt, one session | routing, context, memory, tool capability | preparation then admitted work | acknowledgement, selected mode/Workflow, missing facts |
-| successor session in same worktree | runtime context, working memory, handoff/resume | bind accepted capsule before work | source session, cursor, stale/conflicting facts, resume result |
-| simultaneous child worktrees | runtime context, shared-worktree coordination, supervision | claims before writes; fan-in after settlement | owner, HEAD, writer claim, conflict, per-resource settlement |
-| memory divergence | working memory and handoff/resume | preserve source namespaces before selection | conflicting variants, selection/hold, no implicit merge |
-| reusable Artifact demand | reusable lifecycle and reuse resolution | discover/admit before external/build fallback | selected/rejected candidates, residual gap, evidence freshness |
-| long/background work | execution supervision | progress checkpoints and terminal reconciliation | acknowledgement, progress cursor, wake condition, cancel/resume |
-| no progress or unchanged blocker | execution supervision and change-impact | hold/replan branch | stable fingerprint, cause, next trigger; no duplicate work |
-| cancel or decline | human decision and supervision | distinct branch then settlement | recorded outcome, effects stopped where authorized, residual state |
+| Journey                            | Required Loop owners                                       | Workflow responsibility                          | User-visible evidence                                              |
+| ---------------------------------- | ---------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| one prompt, one session            | routing, context, memory, tool capability                  | preparation then admitted work                   | acknowledgement, selected mode/Workflow, missing facts             |
+| successor session in same worktree | runtime context, working memory, handoff/resume            | bind accepted capsule before work                | source session, cursor, stale/conflicting facts, resume result     |
+| simultaneous child worktrees       | runtime context, shared-worktree coordination, supervision | claims before writes; fan-in after settlement    | owner, HEAD, writer claim, conflict, per-resource settlement       |
+| memory divergence                  | working memory and handoff/resume                          | preserve source namespaces before selection      | conflicting variants, selection/hold, no implicit merge            |
+| reusable Artifact demand           | reusable lifecycle and reuse resolution                    | discover/admit before external/build fallback    | selected/rejected candidates, residual gap, evidence freshness     |
+| long/background work               | execution supervision                                      | progress checkpoints and terminal reconciliation | acknowledgement, progress cursor, wake condition, cancel/resume    |
+| no progress or unchanged blocker   | execution supervision and change-impact                    | hold/replan branch                               | stable fingerprint, cause, next trigger; no duplicate work         |
+| cancel or decline                  | human decision and supervision                             | distinct branch then settlement                  | recorded outcome, effects stopped where authorized, residual state |
 
 ## Responsibility-Cohesion Rubric
 
@@ -123,18 +123,18 @@ and can be replaced without changing Loop lifecycle or Workflow order.
 
 ## Ten-Cycle Trace
 
-| Cycle | Finding addressed | Target artifact/evidence | Initial status |
-| --- | --- | --- | --- |
-| 01 | remote intent not explicitly mapped | this parity ledger | complete |
-| 02 | broad/narrow Component decision implicit | shared interoperability rubric | in progress |
-| 03 | same-worktree session gap | composable runtime-context/handoff ports | pending |
-| 04 | child-worktree coordination gap | composable worktree ports and fixtures | pending |
-| 05 | memory/reuse disconnected | composable memory/reuse ports and fixtures | pending |
-| 06 | progress/cancel UX implicit | supervision interaction obligations | pending |
-| 07 | no situation-aware selector | operational-continuity Component | pending |
-| 08 | no continuity Workflow | `artifacts/workflows/**` composition | pending |
-| 09 | no representative end-to-end eval | journey fixtures and repeatability | pending |
-| 10 | broad completion wording | final parity and remaining-risk audit | pending |
+| Cycle | Finding addressed                        | Target artifact/evidence                   | Initial status |
+| ----- | ---------------------------------------- | ------------------------------------------ | -------------- |
+| 01    | remote intent not explicitly mapped      | this parity ledger                         | complete       |
+| 02    | broad/narrow Component decision implicit | shared interoperability rubric             | in progress    |
+| 03    | same-worktree session gap                | composable runtime-context/handoff ports   | pending        |
+| 04    | child-worktree coordination gap          | composable worktree ports and fixtures     | pending        |
+| 05    | memory/reuse disconnected                | composable memory/reuse ports and fixtures | pending        |
+| 06    | progress/cancel UX implicit              | supervision interaction obligations        | pending        |
+| 07    | no situation-aware selector              | operational-continuity Component           | pending        |
+| 08    | no continuity Workflow                   | `artifacts/workflows/**` composition       | pending        |
+| 09    | no representative end-to-end eval        | journey fixtures and repeatability         | pending        |
+| 10    | broad completion wording                 | final parity and remaining-risk audit      | pending        |
 
 ## Non-Authority Boundary
 

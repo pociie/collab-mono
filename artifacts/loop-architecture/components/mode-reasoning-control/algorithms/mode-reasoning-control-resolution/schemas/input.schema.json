@@ -16,10 +16,10 @@
     "runtimeSelectionOwnerRef"
   ],
   "properties": {
-    "kind": {"const": "mode-reasoning-control-request/v1"},
-    "requestRevision": {"type": "string", "minLength": 1},
-    "routeDecision": {"type": "object"},
-    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "kind": { "const": "mode-reasoning-control-request/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "routeDecision": { "type": "object" },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
     "boundary": {
       "enum": [
         "route_resolution",
@@ -31,15 +31,15 @@
         "post_execution"
       ]
     },
-    "modeStateRevision": {"type": "string", "minLength": 1},
+    "modeStateRevision": { "type": "string", "minLength": 1 },
     "envelope": {
       "type": "object",
       "additionalProperties": false,
       "required": ["state", "modeId", "modeStateRevision"],
       "properties": {
-        "state": {"enum": ["absent", "eligible", "stale", "superseded", "incompatible"]},
-        "modeId": {"type": ["string", "null"]},
-        "modeStateRevision": {"type": ["string", "null"]}
+        "state": { "enum": ["absent", "eligible", "stale", "superseded", "incompatible"] },
+        "modeId": { "type": ["string", "null"] },
+        "modeStateRevision": { "type": ["string", "null"] }
       }
     },
     "materialChanges": {
@@ -61,7 +61,7 @@
         ]
       }
     },
-    "consumerRef": {"type": "string", "minLength": 1},
-    "runtimeSelectionOwnerRef": {"type": "string", "minLength": 1}
+    "consumerRef": { "type": "string", "minLength": 1 },
+    "runtimeSelectionOwnerRef": { "type": "string", "minLength": 1 }
   }
 }

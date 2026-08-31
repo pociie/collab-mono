@@ -25,7 +25,9 @@
         "agent workflows may pass a narrow query or selected result rather than entire state",
         "handoff filters exclude system messages reasoning traces and irrelevant tool calls"
       ],
-      "limitations": ["Inspect behavior is external framework evidence rather than repository authority"]
+      "limitations": [
+        "Inspect behavior is external framework evidence rather than repository authority"
+      ]
     },
     {
       "id": "source:role-context:harbor-custom-agent",
@@ -35,64 +37,104 @@
         "a Harbor custom Agent owns its run method and populates AgentContext",
         "the provider interface does not define local Agent Architecture or Swarm semantics"
       ],
-      "limitations": ["Harbor custom-Agent execution does not prove role cooperation without local content-bound evidence"]
+      "limitations": [
+        "Harbor custom-Agent execution does not prove role cooperation without local content-bound evidence"
+      ]
     }
   ],
   "requirements": [
     {
       "id": "role-context:exact-descriptor-lineage",
       "statement": "Bind every projected role context to the exact Architecture optional Swarm coordination policy and profile digests.",
-      "sourceIds": ["source:role-context:local-orchestration", "source:role-context:harbor-custom-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:local-orchestration",
+        "source:role-context:harbor-custom-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "architecture-only-b"]
     },
     {
       "id": "role-context:least-context",
       "statement": "Project the selected role binding and active inbound or outbound edges while keeping omitted roles explicit and excluding unrelated role state.",
-      "sourceIds": ["source:role-context:inspect-multi-agent", "source:role-context:local-orchestration"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:inspect-multi-agent",
+        "source:role-context:local-orchestration"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "architecture-only-b"]
     },
     {
       "id": "role-context:active-edge-closure",
       "statement": "Fail closed on roles outside the selected Architecture, profile or class mismatch, duplicate or unknown edges, inactive coordinator, and incompatible Swarm mode Pattern policy Architecture or member bounds.",
       "sourceIds": ["source:role-context:local-orchestration"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["swarm-pattern-mismatch"]
     },
     {
       "id": "role-context:dependency-wave-operation",
       "statement": "Derive stable dependency waves and provider-neutral per-turn actor-emission and runtime-observation obligations from exact active Architecture edges.",
-      "sourceIds": ["source:role-context:local-orchestration", "source:role-context:inspect-multi-agent", "source:role-context:harbor-custom-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:local-orchestration",
+        "source:role-context:inspect-multi-agent",
+        "source:role-context:harbor-custom-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "architecture-only-b"]
     },
     {
       "id": "role-context:bounded-aggregation-replay",
       "statement": "When a later active role returns evidence to an aggregation owner that already operated, append one finite aggregation turn so the owner can consume the addressed result without restarting the pipeline.",
-      "sourceIds": ["source:role-context:local-orchestration", "source:role-context:inspect-multi-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:local-orchestration",
+        "source:role-context:inspect-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a"]
     },
     {
       "id": "role-context:explicit-role-semantics",
       "statement": "Derive author validator aggregator and coordinator meaning from exact Architecture and Swarm fields, never from task-specific responsibility wording or list position.",
-      "sourceIds": ["source:role-context:local-orchestration", "source:role-context:inspect-multi-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:local-orchestration",
+        "source:role-context:inspect-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "architecture-only-b"]
     },
     {
       "id": "role-context:independent-validation-order",
       "statement": "Keep validator roles independent and schedule them after author contributions and any required aggregation replay while retaining exact delivery evidence.",
-      "sourceIds": ["source:role-context:local-orchestration", "source:role-context:inspect-multi-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:local-orchestration",
+        "source:role-context:inspect-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "architecture-only-b"]
     },
     {
       "id": "role-context:non-authority",
       "statement": "Keep context projection separate from actor creation dispatch acceptance private reasoning and provider effect.",
-      "sourceIds": ["source:role-context:harbor-custom-agent", "source:role-context:inspect-multi-agent"],
-      "implementedBy": ["artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"],
+      "sourceIds": [
+        "source:role-context:harbor-custom-agent",
+        "source:role-context:inspect-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["architecture-only-a", "no-topology-mode-rejected"]
     }
   ],

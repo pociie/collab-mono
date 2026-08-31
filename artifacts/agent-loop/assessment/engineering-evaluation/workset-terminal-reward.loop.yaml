@@ -18,31 +18,106 @@ agentBindings:
   - roleId: orchestrator
     profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
     responsibility: Bind the settled simulation, final evaluation, frozen rubric, Artifact lifecycle observations, and reward profile before running the deterministic terminal reducer.
-    nonAuthority: [provider_operation, workset_reopen, candidate_mutation, acceptance, integration, promotion, effect]
-    outputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+    nonAuthority:
+      [
+        provider_operation,
+        workset_reopen,
+        candidate_mutation,
+        acceptance,
+        integration,
+        promotion,
+        effect,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
     responsibility: Independently validate evaluation-before-reward ordering, protected-gate precedence, lifecycle coverage, dynamic-composition evidence, calibration, and reducer parity.
-    nonAuthority: [assessment_repair, provider_retry, workset_reopen, candidate_mutation, acceptance, integration, promotion, effect]
-    outputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+    nonAuthority:
+      [
+        assessment_repair,
+        provider_retry,
+        workset_reopen,
+        candidate_mutation,
+        acceptance,
+        integration,
+        promotion,
+        effect,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+      ]
 ports:
   inputs:
     - id: simulation-evidence
       payloadKind: engineering-workset-simulation-evidence/v1
-      requiredFields: [scope, workingMemory, provider, population, environment, oracle, trials, outcomes, failures, privacy, settlement, digest]
+      requiredFields:
+        [
+          scope,
+          workingMemory,
+          provider,
+          population,
+          environment,
+          oracle,
+          trials,
+          outcomes,
+          failures,
+          privacy,
+          settlement,
+          digest,
+        ]
       privacy: metadata_only
     - id: evaluation-report
       payloadKind: engineering-simulation-evidence-assessment/v1
-      requiredFields: [subject, outcome, artifact, architecture, failureOwners, evidence, limitations, disagreement, disposition]
+      requiredFields:
+        [
+          subject,
+          outcome,
+          artifact,
+          architecture,
+          failureOwners,
+          evidence,
+          limitations,
+          disagreement,
+          disposition,
+        ]
       privacy: metadata_only
     - id: terminal-reward-assessment
       payloadKind: workset-terminal-reward-assessment/v1
-      requiredFields: [assessmentId, workset, bindings, roles, freeze, artifactLifecycle, criterionObservations, dimensionThresholds, calibration, settlement, declaredDecision, integrity]
+      requiredFields:
+        [
+          assessmentId,
+          workset,
+          bindings,
+          roles,
+          freeze,
+          artifactLifecycle,
+          criterionObservations,
+          dimensionThresholds,
+          calibration,
+          settlement,
+          declaredDecision,
+          integrity,
+        ]
       privacy: metadata_only
   outputs:
     - id: terminal-reward-decision
       payloadKind: workset-terminal-reward-decision/v1
-      requiredFields: [useClass, disposition, primaryReward, diagnosticReward, dimensionRewards, reasonCodes, findings, improvementTargetCriterionIds, promotionEligible]
+      requiredFields:
+        [
+          useClass,
+          disposition,
+          primaryReward,
+          diagnosticReward,
+          dimensionRewards,
+          reasonCodes,
+          findings,
+          improvementTargetCriterionIds,
+          promotionEligible,
+        ]
       privacy: metadata_only
 localWorkflow:
   entryStageId: bind-terminal-evidence
@@ -58,21 +133,30 @@ localWorkflow:
       failurePolicy: hold
     - id: reduce-terminal-reward
       responsibility: Apply workset-terminal-reward-reduction/v1 once after final evaluation, preserving protected gates, active dimensions, noncompensatory findings, and diagnostic reward separately.
-      outputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+        ]
       failurePolicy: bounded_recovery
     - id: independently-validate-terminal-reward
       responsibility: Validate exact current-source rubric and reducer bindings, item-scoped population disposition, reducer parity, evaluator calibration, reward-hacking fences, finding ownership, and the prohibition on promotion or reopening the settled Workset.
-      outputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+        ]
       failurePolicy: hold
     - id: settle-terminal-reward
       responsibility: Emit one terminal report-only reward decision and route any improvement targets to a separate successor invocation.
-      outputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+        ]
       failurePolicy: hold
   edges:
-    - {from: bind-terminal-evidence, to: validate-artifact-lifecycle-evidence}
-    - {from: validate-artifact-lifecycle-evidence, to: reduce-terminal-reward}
-    - {from: reduce-terminal-reward, to: independently-validate-terminal-reward}
-    - {from: independently-validate-terminal-reward, to: settle-terminal-reward}
+    - { from: bind-terminal-evidence, to: validate-artifact-lifecycle-evidence }
+    - { from: validate-artifact-lifecycle-evidence, to: reduce-terminal-reward }
+    - { from: reduce-terminal-reward, to: independently-validate-terminal-reward }
+    - { from: independently-validate-terminal-reward, to: settle-terminal-reward }
   checkpointStageIds: [validate-artifact-lifecycle-evidence, reduce-terminal-reward]
   maxIterations: 2
   recoveryPolicy: rerun_only_after_terminal_evaluation_profile_rubric_evaluator_artifact_lifecycle_or_settlement_fingerprint_change
@@ -83,7 +167,10 @@ gateBindings:
     timing: after
     subjectRef: artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision,
+    ]
   settlementPolicy: preserve_exact_workset_simulation_evaluation_artifact_lifecycle_dynamic_composition_protected_dimension_finding_limitation_and_resource_settlement_evidence
   unresolvedPolicy: emit_report_only_gap
 guardrails:

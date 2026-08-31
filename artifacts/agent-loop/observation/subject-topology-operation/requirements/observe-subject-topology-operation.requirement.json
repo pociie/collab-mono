@@ -6,8 +6,12 @@
   "authorityEffect": "none",
   "ownerLoopRef": "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml",
   "statement": "Validate and project one content-bound Subject topology operation receipt without becoming its operation evaluation acceptance or effect owner.",
-  "inputPortRefs": ["artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-receipt"],
-  "outputPortRefs": ["artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation"],
+  "inputPortRefs": [
+    "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-receipt"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation"
+  ],
   "acceptanceCriteria": [
     "the exact receipt request decision descriptor profile packet runtime-attestation Workflow-record and settlement content is checked",
     "Controller provider adapter and benchmark verifier identities remain excluded from Subject operation",
@@ -15,6 +19,15 @@
     "unknown unavailable or failed validation is not converted to not-operated or operated truth",
     "the observation remains metadata-only report-only and authority-neutral"
   ],
-  "failureDispositions": ["emit_failed_validation_observation", "emit_unavailable_observation", "route_exact_evidence_gap_owner"],
-  "invalidationTriggers": ["receipt_or_bound_content_change", "checker_or_profile_change", "provider_attestation_qualification_change", "settlement_change"]
+  "failureDispositions": [
+    "emit_failed_validation_observation",
+    "emit_unavailable_observation",
+    "route_exact_evidence_gap_owner"
+  ],
+  "invalidationTriggers": [
+    "receipt_or_bound_content_change",
+    "checker_or_profile_change",
+    "provider_attestation_qualification_change",
+    "settlement_change"
+  ]
 }

@@ -15,7 +15,9 @@
         "Harbor tasks combine instruction environment files and verifier evidence rather than one uniform prompt fixture",
         "external harness patterns do not automatically implement local Architecture Swarm coordination or settlement semantics"
       ],
-      "limitations": ["provider operation does not own task-domain truth or local pattern promotion"]
+      "limitations": [
+        "provider operation does not own task-domain truth or local pattern promotion"
+      ]
     },
     {
       "id": "source:ddd-strategic",
@@ -46,7 +48,9 @@
         "criterion anchors require exact evidence and bounded unknowns at the stage where the judgment is needed",
         "new engineering patterns remain task-local until structural recurrence and counterexamples are observed"
       ],
-      "limitations": ["criterion assessment is report-only and does not select or promote a pattern"]
+      "limitations": [
+        "criterion assessment is report-only and does not select or promote a pattern"
+      ]
     },
     {
       "id": "source:rubric-operation",
@@ -56,7 +60,9 @@
         "semantic and multi-dimensional decisions should use a rubric at the last responsible point where evidence is available",
         "rubric assessment and deterministic state or contract validation must remain separate"
       ],
-      "limitations": ["rubric output is report-only and cannot select or promote a reusable pattern"]
+      "limitations": [
+        "rubric output is report-only and cannot select or promote a reusable pattern"
+      ]
     }
   ],
   "requirements": [
@@ -64,35 +70,45 @@
       "id": "work-pattern-context:rubric-algorithm-separation",
       "statement": "Semantic domain and work-pattern assessment must be performed by a bounded rubric before an exact deterministic projection consumes it.",
       "sourceIds": ["source:ddd-strategic", "source:rubric-operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
       "evaluationCaseIds": ["existing-pattern-a", "existing-pattern-b", "route-mismatch"]
     },
     {
       "id": "work-pattern-context:lossless-projection",
       "statement": "The projection must preserve domain refs work requirements signals evidence unknowns conflicts and coverage without inventing missing meaning.",
       "sourceIds": ["source:workset-frameworks", "source:ddd-strategic"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
       "evaluationCaseIds": ["existing-pattern-a", "existing-pattern-b", "material-unknown"]
     },
     {
       "id": "work-pattern-context:criterion-level-evidence",
       "statement": "Each applied domain or work-pattern criterion must preserve its stage anchor evidence and unknowns; rubric identity alone cannot establish domain understanding or reusable coverage.",
       "sourceIds": ["source:criterion-level-domain-work-pattern", "source:rubric-operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
       "evaluationCaseIds": ["existing-pattern-a", "existing-pattern-b", "material-unknown"]
     },
     {
       "id": "work-pattern-context:reuse-before-candidate",
       "statement": "Existing Workflow Architecture Swarm coordination and dynamic composition coverage must remain distinct from any residual task-local or reusable pattern candidate.",
       "sourceIds": ["source:workflow-pattern-selection", "source:rubric-operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
       "evaluationCaseIds": ["existing-pattern-a", "candidate-hypothesis"]
     },
     {
       "id": "work-pattern-context:non-authority",
       "statement": "The projected context is report-only and grants no pattern selection runtime operation acceptance or promotion authority.",
       "sourceIds": ["source:workset-frameworks", "source:rubric-operation"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
       "evaluationCaseIds": ["existing-pattern-a"]
     }
   ],

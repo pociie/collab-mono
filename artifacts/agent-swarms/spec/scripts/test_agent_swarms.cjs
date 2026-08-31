@@ -55,9 +55,7 @@ test('v3 Swarm rejects an embedded semantic-context policy', () => {
     'artifacts/agent-swarms/evidence-governance/persistent-engineering-workset-lanes/swarm.json';
   const record = JSON.parse(fs.readFileSync(path.join(root, ref), 'utf8'));
   record.memberSemanticPolicy = { contextMapRef: 'architecture-specific-context-map' };
-  assert.ok(
-    validateSwarm(record, ref).some(issue => issue.includes('schema')),
-  );
+  assert.ok(validateSwarm(record, ref).some(issue => issue.includes('schema')));
 });
 
 test('Swarm coordinator cannot replace an objective-owning subject', () => {

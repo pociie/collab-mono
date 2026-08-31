@@ -21,6 +21,17 @@
     "diagnostic reward remains report-only and cannot compensate for a protected failure",
     "the decision grants no acceptance, integration, promotion, or effect authority"
   ],
-  "failureDispositions": ["blocked", "require_context", "not_eligible_report_only", "eligible_report_only"],
-  "invalidationTriggers": ["simulation_change", "assessment_change", "profile_or_threshold_change", "evaluator_or_calibration_change", "settlement_change"]
+  "failureDispositions": [
+    "blocked",
+    "require_context",
+    "not_eligible_report_only",
+    "eligible_report_only"
+  ],
+  "invalidationTriggers": [
+    "simulation_change",
+    "assessment_change",
+    "profile_or_threshold_change",
+    "evaluator_or_calibration_change",
+    "settlement_change"
+  ]
 }

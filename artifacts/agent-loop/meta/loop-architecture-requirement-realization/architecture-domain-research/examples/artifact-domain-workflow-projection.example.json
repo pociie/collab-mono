@@ -16,9 +16,7 @@
       "claim:knowledge-requires-qualified-projection",
       "claim:reuse-before-dynamic-loop"
     ],
-    "unresolvedRefs": [
-      "unknown:live-consumer-projection"
-    ]
+    "unresolvedRefs": ["unknown:live-consumer-projection"]
   },
   "routeBinding": {
     "status": "required_external",
@@ -38,17 +36,12 @@
     "candidateRef": "workflow-candidate:artifact-domain-research:r1",
     "candidateDigest": "sha256:07ffeeb37c71d2b51b05f25084afa1a0be2ee7985c084a5a221f75fd6abee888",
     "primaryPattern": "fan_out_fan_in",
-    "nestedPatterns": [
-      "generator_validator"
-    ],
+    "nestedPatterns": ["generator_validator"],
     "inputEvidenceKinds": [
       "architecture-domain-research-packet/v1",
       "architecture-domain-coverage-index/v1"
     ],
-    "outputContractKinds": [
-      "output:domain-finding-packets",
-      "output:cross-domain-fanin"
-    ],
+    "outputContractKinds": ["output:domain-finding-packets", "output:cross-domain-fanin"],
     "requiredArtifactRefs": [
       "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-architecture-research-packet.example.json",
       "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-coverage-index.json"
@@ -80,10 +73,7 @@
       "independent_validation",
       "settlement"
     ],
-    "promptConsumerRefs": [
-      "consumer:domain-researcher",
-      "consumer:domain-synthesizer"
-    ],
+    "promptConsumerRefs": ["consumer:domain-researcher", "consumer:domain-synthesizer"],
     "budgetRef": "budget:artifact-domain-research:r1"
   },
   "adoption": {

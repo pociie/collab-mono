@@ -98,7 +98,9 @@
       {
         "id": "scope_binding",
         "status": "pass",
-        "evidenceRefs": ["memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648:binding"]
+        "evidenceRefs": [
+          "memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648:binding"
+        ]
       },
       {
         "id": "reusable_artifact_selection",
@@ -108,7 +110,9 @@
       {
         "id": "workflow_operation",
         "status": "pass",
-        "evidenceRefs": ["artifacts/workflows/loop-assurance/memory-backed-composition-operability/workflow.json"]
+        "evidenceRefs": [
+          "artifacts/workflows/loop-assurance/memory-backed-composition-operability/workflow.json"
+        ]
       },
       {
         "id": "architecture_swarm_operation",

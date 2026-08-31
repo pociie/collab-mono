@@ -25,5 +25,12 @@
     "the decision neither reopens the completed Workset nor grants acceptance, source mutation, integration, promotion, or effect authority"
   ],
   "failureDispositions": ["blocked", "require_context", "failed", "passed"],
-  "invalidationTriggers": ["simulation_change", "evaluation_report_change", "artifact_lifecycle_change", "profile_rubric_or_threshold_change", "evaluator_source_or_calibration_change", "population_item_or_settlement_change"]
+  "invalidationTriggers": [
+    "simulation_change",
+    "evaluation_report_change",
+    "artifact_lifecycle_change",
+    "profile_rubric_or_threshold_change",
+    "evaluator_source_or_calibration_change",
+    "population_item_or_settlement_change"
+  ]
 }

@@ -43,42 +43,74 @@
       "id": "population-settlement:frozen-plan-binding",
       "statement": "Bind aggregate accounting to one exact population-plan ref and digest.",
       "sourceIds": ["source:population-settlement:frozen-plan"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["all-pending-a", "all-pending-b", "duplicate-population-rejected"]
     },
     {
       "id": "population-settlement:item-scoped-terminality",
       "statement": "Accept a terminal disposition only as one unique item-bound receipt inside the frozen population.",
       "sourceIds": ["source:population-settlement:item-receipt"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
-      "evaluationCaseIds": ["one-terminal", "receipt-outside-population-rejected", "receipt-reuse-rejected"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "one-terminal",
+        "receipt-outside-population-rejected",
+        "receipt-reuse-rejected"
+      ]
     },
     {
       "id": "population-settlement:derived-pending-frontier",
       "statement": "Derive pending items as population minus exact active and terminal items rather than accepting a caller-supplied aggregate count.",
-      "sourceIds": ["source:population-settlement:frozen-plan", "source:population-settlement:item-receipt"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
+      "sourceIds": [
+        "source:population-settlement:frozen-plan",
+        "source:population-settlement:item-receipt"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["all-pending-a", "active-and-terminal", "only-active-remains"]
     },
     {
       "id": "population-settlement:no-sample-generalization",
       "statement": "Do not infer shard or population completion from a representative observation; completion requires one receipt per exact item.",
-      "sourceIds": ["source:population-settlement:operation-plan", "source:population-settlement:item-receipt"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
-      "evaluationCaseIds": ["one-terminal", "population-complete", "active-terminal-overlap-rejected"]
+      "sourceIds": [
+        "source:population-settlement:operation-plan",
+        "source:population-settlement:item-receipt"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "one-terminal",
+        "population-complete",
+        "active-terminal-overlap-rejected"
+      ]
     },
     {
       "id": "population-settlement:terminal-item-does-not-stop-pending",
       "statement": "After one item reaches any terminal status, keep every distinct unclaimed frozen item pending and return continue_claiming; broader stopping requires separately owned shared-precondition evidence.",
-      "sourceIds": ["source:population-settlement:operation-plan", "source:population-settlement:item-receipt"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
+      "sourceIds": [
+        "source:population-settlement:operation-plan",
+        "source:population-settlement:item-receipt"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["one-terminal"]
     },
     {
       "id": "population-settlement:execution-disposition-separation",
       "statement": "Derive population disposition completion and operation-attempt completion independently, retaining exact held-without-attempt identities and wake evidence.",
-      "sourceIds": ["source:population-settlement:operation-plan", "source:population-settlement:item-receipt"],
-      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"],
+      "sourceIds": [
+        "source:population-settlement:operation-plan",
+        "source:population-settlement:item-receipt"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py#resolve"
+      ],
       "evaluationCaseIds": ["population-complete", "one-terminal"]
     }
   ],

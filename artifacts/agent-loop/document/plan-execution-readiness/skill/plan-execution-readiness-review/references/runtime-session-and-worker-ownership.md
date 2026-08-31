@@ -108,4 +108,3 @@ The readiness artifact stores the proposed binding and policy. Live
 heartbeats, claim renewals, event offsets, metrics, tool results, and lifecycle
 transitions belong to `.collab/memory`. The plan and review reference those
 facts by stable id; they do not duplicate the live session ledger.
-

@@ -737,9 +737,7 @@ function buildSharedResponsibility([
       recordKind: 'responsibility_binding',
       owner: boundOwner('owner:loop-architecture'),
       sourceRef: null,
-      locations: [
-        WORK_ITEM_BINDING.phasePlanRef,
-      ],
+      locations: [WORK_ITEM_BINDING.phasePlanRef],
       projectionKind: 'contract_authored',
     }),
     payload,

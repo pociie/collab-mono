@@ -41,13 +41,13 @@ Use the rubric owned by
 `artifacts/loop-architecture/components/work-pattern-context-resolution/`.
 Apply only the criteria required at the current boundary:
 
-| Stage | Question answered | Prohibited shortcut |
-| --- | --- | --- |
-| `semantic_facts` | What purpose, bounded scope, actors, outcomes, policies, invariants, language, evidence, conflicts, and unknowns define this task? | inferring business truth from filenames, framework terms, or the Agent's first plan |
-| `pre_topology_requirement` | What contribution, dependency, responsibility, validation, agreement, recovery, reassignment, and settlement shape is actually required? | selecting a mode, Architecture, or Swarm from worker count or domain label |
-| `pre_subject_binding` | What minimum obligations and evidence must each selected responsibility receive, and what task-local dynamic Artifact closes any residual gap? | copying the whole context or treating an amendment as a reusable pattern |
-| `in_execution_adaptation` | Does observed responsibility, dependency, handoff, agreement, recovery, and dynamic-Artifact use still conform to the declared operation, and what bounded response is needed? | hard-coding a new selector, rewriting an active attempt's frozen revision, or promoting one deviation |
-| `post_outcome_observation` | Which domain invariants and required outcomes held, and is a failure execution-specific or a recurring representation gap? | turning a score or one successful trial into promotion evidence |
+| Stage                      | Question answered                                                                                                                                                              | Prohibited shortcut                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `semantic_facts`           | What purpose, bounded scope, actors, outcomes, policies, invariants, language, evidence, conflicts, and unknowns define this task?                                             | inferring business truth from filenames, framework terms, or the Agent's first plan                   |
+| `pre_topology_requirement` | What contribution, dependency, responsibility, validation, agreement, recovery, reassignment, and settlement shape is actually required?                                       | selecting a mode, Architecture, or Swarm from worker count or domain label                            |
+| `pre_subject_binding`      | What minimum obligations and evidence must each selected responsibility receive, and what task-local dynamic Artifact closes any residual gap?                                 | copying the whole context or treating an amendment as a reusable pattern                              |
+| `in_execution_adaptation`  | Does observed responsibility, dependency, handoff, agreement, recovery, and dynamic-Artifact use still conform to the declared operation, and what bounded response is needed? | hard-coding a new selector, rewriting an active attempt's frozen revision, or promoting one deviation |
+| `post_outcome_observation` | Which domain invariants and required outcomes held, and is a failure execution-specific or a recurring representation gap?                                                     | turning a score or one successful trial into promotion evidence                                       |
 
 Each criterion applies its declared `unknownDisposition` only at the affected
 item and stage. A missing closed route fact, failed mandatory criterion, or

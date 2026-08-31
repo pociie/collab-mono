@@ -9,7 +9,8 @@ actions:
   ci-definition:
     steps:
       - command: [node, config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs]
-      - command: [node, config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs, --strict]
+      - command:
+          [node, config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs, --strict]
   quality:
     steps:
       - program: repository-quality

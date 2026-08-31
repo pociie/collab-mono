@@ -63,7 +63,7 @@ dynamic-agent-composition-contract/
    in the current `.collab/artifacts/**` bundle, and materialize instructions
    only in a private runtime assignment under `.collab/memory/**`.
 10. Expire, revise, quarantine, or propose promotion after evidence is captured
-   through the composition improvement review.
+    through the composition improvement review.
 
 The source-managed contract and sanitized fixtures live here. Run-specific
 sanitized blueprints and validation artifacts belong under

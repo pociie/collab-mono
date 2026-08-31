@@ -208,9 +208,7 @@ function validateArchitecture(record, file, mappedProfiles) {
     add(issues, file, 'aggregation owner must reference one role');
   if (!(record.settlement?.requiredStates || []).includes('settled'))
     add(issues, file, 'settlement.requiredStates must include settled');
-  if (
-    ['agent-architecture-profile/v2', 'agent-architecture-profile/v3'].includes(record.kind)
-  ) {
+  if (['agent-architecture-profile/v2', 'agent-architecture-profile/v3'].includes(record.kind)) {
     const policy =
       record.kind === 'agent-architecture-profile/v3'
         ? record.subjectPolicy || {}
@@ -228,7 +226,10 @@ function validateArchitecture(record, file, mappedProfiles) {
         continue;
       const profile = readYaml(role.profileRef);
       const agencyRef = profile?.role?.agency_contract_ref;
-      if (!['agent-profile/v3', 'agent-profile/v4'].includes(profile?.profile?.schema) || !agencyRef)
+      if (
+        !['agent-profile/v3', 'agent-profile/v4'].includes(profile?.profile?.schema) ||
+        !agencyRef
+      )
         add(issues, file, `objective subject ${roleId} must use agent-profile/v3 or v4`);
       else if (!listedAgencyRefs.has(agencyRef))
         add(issues, file, `Agency contract for objective subject ${roleId} is not declared`);
@@ -236,7 +237,6 @@ function validateArchitecture(record, file, mappedProfiles) {
     for (const ref of listedAgencyRefs)
       if (!portable(ref) || !fs.existsSync(path.join(root, filePart(ref))))
         add(issues, file, `missing or nonportable Architecture subject Agency ref ${ref}`);
-
   }
   return issues;
 }

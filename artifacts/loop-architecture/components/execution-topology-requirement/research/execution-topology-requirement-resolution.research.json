@@ -53,28 +53,55 @@
       "id": "topology-requirement:mode-boundary",
       "statement": "The topology level must consume an exact route digest and explicit effective-primary or segment scope, then respect six-mode boundaries without giving routing ownership of reusable Agent artifacts; contradictory multi-contribution, dynamic-membership, or independently accountable validation obligations on a no-topology mode remain explicit blockers, while responsibility vocabulary alone does not create an Agent owner.",
       "sourceIds": ["source:six-mode-route", "source:shape-transition"],
-      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
-      "evaluationCaseIds": ["communication-none", "orchestration-operable", "route-scope-mismatch", "investigation-multi-contribution-hold"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "communication-none",
+        "orchestration-operable",
+        "route-scope-mismatch",
+        "investigation-multi-contribution-hold"
+      ]
     },
     {
       "id": "topology-requirement:least-structure",
       "statement": "single_task and loop must select none unless observable independently accountable responsibility separation or dynamic membership requires more structure; responsibility labels, delegation, or worker surface alone are insufficient.",
-      "sourceIds": ["source:six-mode-route", "source:agent-role-composition", "source:artifact-composition"],
-      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
-      "evaluationCaseIds": ["single-owner-none", "delegated-single-writer-none", "static-architecture", "static-architecture-reordered", "dynamic-swarm"]
+      "sourceIds": [
+        "source:six-mode-route",
+        "source:agent-role-composition",
+        "source:artifact-composition"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "single-owner-none",
+        "delegated-single-writer-none",
+        "static-architecture",
+        "static-architecture-reordered",
+        "dynamic-swarm"
+      ]
     },
     {
       "id": "topology-requirement:operation-capability",
       "statement": "A required Architecture or Swarm capability must be operable rather than merely selected.",
       "sourceIds": ["source:agent-role-composition", "source:artifact-composition"],
-      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
-      "evaluationCaseIds": ["static-capability-hold", "orchestration-capability-hold", "invalid-role-count"]
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "static-capability-hold",
+        "orchestration-capability-hold",
+        "invalid-role-count"
+      ]
     },
     {
       "id": "topology-requirement:non-authority",
       "statement": "The requirement decision is report-only and cannot create workers, assignment, approval, or execution authority.",
       "sourceIds": ["source:artifact-composition"],
-      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"
+      ],
       "evaluationCaseIds": ["single-owner-none"]
     }
   ],

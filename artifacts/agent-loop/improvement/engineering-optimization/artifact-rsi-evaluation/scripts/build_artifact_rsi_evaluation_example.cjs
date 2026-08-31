@@ -15,7 +15,8 @@ const {
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(PACKAGE_ROOT, '../../../../..');
 const OUTPUT = path.join(PACKAGE_ROOT, 'examples/artifact-rsi-evaluation.current.json');
-const SUBJECT_REF = 'artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md';
+const SUBJECT_REF =
+  'artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md';
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));

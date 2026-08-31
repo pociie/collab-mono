@@ -52,10 +52,7 @@
     {
       "id": "workflow:project-explicit-phase-completion-boundary",
       "statement": "Project one exact terminal node stop condition and checkpoint policy for a Workflow revision before routing treats multi-phase work as bounded.",
-      "sourceIds": [
-        "source:workflow:convergence-owner",
-        "source:routing:completion-boundary"
-      ],
+      "sourceIds": ["source:workflow:convergence-owner", "source:routing:completion-boundary"],
       "implementedBy": [
         "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
       ],
@@ -64,10 +61,7 @@
     {
       "id": "workflow:bind-completion-to-runtime-evidence",
       "statement": "Require digest-bound source inputs and terminal settlement evidence rather than treating provider success as completion.",
-      "sourceIds": [
-        "source:harbor:reward-and-verifier",
-        "source:workflow:frontier-settlement"
-      ],
+      "sourceIds": ["source:harbor:reward-and-verifier", "source:workflow:frontier-settlement"],
       "implementedBy": [
         "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
       ],
@@ -76,10 +70,7 @@
     {
       "id": "workflow:keep-completion-authority-neutral",
       "statement": "Emit only a report-only completion contract; actual terminal settlement remains an independently observed Workflow lifecycle event.",
-      "sourceIds": [
-        "source:workflow:convergence-owner",
-        "source:routing:completion-boundary"
-      ],
+      "sourceIds": ["source:workflow:convergence-owner", "source:routing:completion-boundary"],
       "implementedBy": [
         "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
       ],

@@ -6,13 +6,22 @@
   "authorityEffect": "none",
   "ownerLoopRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml",
   "statement": "Realize one accepted requirement composition as an exact candidate through a bounded Workflow pattern.",
-  "inputPortRefs": ["artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:coverage-disposition"],
-  "outputPortRefs": ["artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:realized-candidate"],
+  "inputPortRefs": [
+    "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:coverage-disposition"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:realized-candidate"
+  ],
   "acceptanceCriteria": [
     "the exact subject identity revision and digest are preserved",
     "the output contains evidence references and explicit unresolved facts",
     "the result grants no runtime acceptance integration or effect authority"
   ],
   "failureDispositions": ["hold", "emit_report_only_gap", "route_to_named_owner"],
-  "invalidationTriggers": ["subject_revision_change", "evidence_change", "owner_change", "policy_change"]
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "evidence_change",
+    "owner_change",
+    "policy_change"
+  ]
 }

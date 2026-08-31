@@ -131,7 +131,10 @@ workflow:
       failurePolicy: bounded_recovery
     - id: settle-context
       responsibility: Report sufficient, insufficient, conflicting, or stale context without inventing facts.
-      outputContractRefs: [artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md]
+      outputContractRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-context-demand, to: discover-and-admit-context }

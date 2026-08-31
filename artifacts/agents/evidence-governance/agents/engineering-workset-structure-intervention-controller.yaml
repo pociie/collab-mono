@@ -8,7 +8,8 @@ profile:
     - dynamic_artifact_composition_contract_change
     - recurring_unresolved_operability_gap
     - recurring_controller_subject_boundary_violation
-  retirement: { replacement_ref: null, removal_gate: no_current_structure_intervention_architecture_binding }
+  retirement:
+    { replacement_ref: null, removal_gate: no_current_structure_intervention_architecture_binding }
 role:
   name: engineering-workset-structure-intervention-controller
   responsibility:

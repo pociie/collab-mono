@@ -99,7 +99,12 @@
               "minItems": 1,
               "items": {
                 "type": "object",
-                "required": ["patternId", "compatibleModes", "coordinationPolicyRef", "agreementPolicy"],
+                "required": [
+                  "patternId",
+                  "compatibleModes",
+                  "coordinationPolicyRef",
+                  "agreementPolicy"
+                ],
                 "properties": {
                   "patternId": { "type": "string", "minLength": 1 },
                   "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
@@ -148,9 +153,31 @@
     "agreementPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mechanism", "participantRoleIds", "requiredRoleIds", "decisionOwnerRoleId", "minimumApprovals", "vetoRoleIds", "abstentionPolicy", "evidenceRequired", "dissentDisposition", "timeoutDisposition"],
+      "required": [
+        "mechanism",
+        "participantRoleIds",
+        "requiredRoleIds",
+        "decisionOwnerRoleId",
+        "minimumApprovals",
+        "vetoRoleIds",
+        "abstentionPolicy",
+        "evidenceRequired",
+        "dissentDisposition",
+        "timeoutDisposition"
+      ],
       "properties": {
-        "mechanism": { "enum": ["not_required", "all_required", "quorum_with_veto", "consent_no_material_objection", "evidence_adjudication", "owner_decides_after_advice", "negotiated_revision", "human_mediation"] },
+        "mechanism": {
+          "enum": [
+            "not_required",
+            "all_required",
+            "quorum_with_veto",
+            "consent_no_material_objection",
+            "evidence_adjudication",
+            "owner_decides_after_advice",
+            "negotiated_revision",
+            "human_mediation"
+          ]
+        },
         "participantRoleIds": { "$ref": "#/$defs/requiredStrings" },
         "requiredRoleIds": { "$ref": "#/$defs/requiredStrings" },
         "decisionOwnerRoleId": { "type": ["string", "null"], "minLength": 1 },

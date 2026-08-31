@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   OPERATING_SHAPE_MISSING_CONTEXT_KINDS,
   OPERATING_SHAPE_PRECEDENCE,
-  OperatingShapeSelectionError,
   SESSION_CONTROL_ACTIONS,
   selectOperatingShape,
+  type OperatingShapeSelectionError,
   type OperatingShapeSelectionInput,
 } from '../domain/execution-routing/index.js';
 

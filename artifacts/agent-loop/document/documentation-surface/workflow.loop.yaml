@@ -7,21 +7,34 @@ domain: loop-architecture-requirement-realization
 purposeClass: document
 purpose: Project the realized requirement, evidence boundaries, settlement, and improvement disposition into a durable documentation handoff.
 governanceRef: artifacts/agent-loop/document/documentation-surface/governance.md
-requirementRefs: [artifacts/agent-loop/document/documentation-surface/requirements/document-functional-requirement.requirement.json]
-policyRefs: [artifacts/agent-loop/document/documentation-surface/policy/documentation-handoff.policy.json]
-skillRefs: [artifacts/agent-loop/document/documentation-surface/skill/document-functional-requirement/SKILL.md]
+requirementRefs:
+  [
+    artifacts/agent-loop/document/documentation-surface/requirements/document-functional-requirement.requirement.json,
+  ]
+policyRefs:
+  [artifacts/agent-loop/document/documentation-surface/policy/documentation-handoff.policy.json]
+skillRefs:
+  [
+    artifacts/agent-loop/document/documentation-surface/skill/document-functional-requirement/SKILL.md,
+  ]
 agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
 agentBindings:
   - roleId: orchestrator
     profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
     responsibility: Coordinate the local stages and emit the exact functional-requirement-documentation-handoff/v1 output without semantic or acceptance authority.
     nonAuthority: [semantic_truth, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+      ]
   - roleId: validator
     profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
     responsibility: Independently validate the frozen functional-requirement-documentation-handoff/v1 result without repairing or accepting it.
     nonAuthority: [candidate_repair, acceptance, integration, effect]
-    outputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+      ]
 ports:
   inputs:
     - id: improvement-disposition
@@ -31,7 +44,8 @@ ports:
   outputs:
     - id: documentation-handoff
       payloadKind: functional-requirement-documentation-handoff/v1
-      requiredFields: [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
       privacy: repository
 localWorkflow:
   entryStageId: bind-subject
@@ -43,15 +57,24 @@ localWorkflow:
       failurePolicy: hold
     - id: produce-output
       responsibility: Produce the bounded functional-requirement-documentation-handoff/v1 candidate under the local policy.
-      outputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+        ]
       failurePolicy: bounded_recovery
     - id: validate-output
       responsibility: Validate the exact output independently and preserve typed failures and gaps.
-      outputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+        ]
       failurePolicy: hold
     - id: settle-output
       responsibility: Emit the output or one terminal held or report-only gap disposition.
-      outputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+      outputPortRefs:
+        [
+          artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+        ]
       failurePolicy: hold
   edges:
     - { from: bind-subject, to: produce-output }
@@ -67,7 +90,10 @@ gateBindings:
     timing: after
     subjectRef: artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff
 completion:
-  requiredOutputPortRefs: [artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff]
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff,
+    ]
   settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
   unresolvedPolicy: emit_report_only_gap
 guardrails:

@@ -33,7 +33,18 @@
                     "patternId": "pipeline",
                     "compatibleModes": ["loop", "orchestration"],
                     "coordinationPolicyRef": "coordination:pipeline",
-                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["coordinator", "builder", "validator"],
+                      "requiredRoleIds": ["coordinator", "validator"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
                   }
                 ],
                 "responsibilityClasses": ["orchestrator", "builder", "validator"],
@@ -91,7 +102,18 @@
                     "patternId": "pipeline",
                     "compatibleModes": ["loop", "orchestration"],
                     "coordinationPolicyRef": "coordination:pipeline",
-                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["validator", "builder", "coordinator"], "requiredRoleIds": ["validator", "coordinator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["validator", "builder", "coordinator"],
+                      "requiredRoleIds": ["validator", "coordinator"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
                   }
                 ],
                 "responsibilityClasses": ["validator", "builder", "orchestrator"],
@@ -148,7 +170,18 @@
                     "patternId": "pipeline",
                     "compatibleModes": ["orchestration"],
                     "coordinationPolicyRef": "coordination:pipeline",
-                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["coordinator", "builder"],
+                      "requiredRoleIds": ["coordinator", "builder"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
                   }
                 ],
                 "responsibilityClasses": ["orchestrator", "builder"],
@@ -204,7 +237,18 @@
                     "patternId": "pipeline",
                     "compatibleModes": ["orchestration"],
                     "coordinationPolicyRef": "coordination:pipeline",
-                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["coordinator", "builder"],
+                      "requiredRoleIds": ["coordinator", "builder"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
                   }
                 ],
                 "responsibilityClasses": ["orchestrator", "builder"],
@@ -256,7 +300,23 @@
               "topologyCompatibility": {
                 "compatibleModes": ["loop"],
                 "workflowPatternBindings": [
-                  { "patternId": "pipeline", "compatibleModes": ["loop"], "coordinationPolicyRef": "coordination:pipeline", "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"} }
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["loop"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["coordinator", "builder"],
+                      "requiredRoleIds": ["coordinator", "builder"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
+                  }
                 ],
                 "responsibilityClasses": ["orchestrator", "builder"],
                 "requiredSignals": ["ordered_dependency"],
@@ -290,7 +350,23 @@
               "topologyCompatibility": {
                 "compatibleModes": ["loop"],
                 "workflowPatternBindings": [
-                  { "patternId": "pipeline", "compatibleModes": ["loop"], "coordinationPolicyRef": "coordination:pipeline", "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"} }
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["loop"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {
+                      "mechanism": "not_required",
+                      "participantRoleIds": ["coordinator", "builder"],
+                      "requiredRoleIds": ["coordinator", "builder"],
+                      "decisionOwnerRoleId": "coordinator",
+                      "minimumApprovals": 0,
+                      "vetoRoleIds": [],
+                      "abstentionPolicy": "exclude",
+                      "evidenceRequired": false,
+                      "dissentDisposition": "preserve",
+                      "timeoutDisposition": "hold"
+                    }
+                  }
                 ],
                 "responsibilityClasses": ["orchestrator", "builder"],
                 "requiredSignals": ["ordered_dependency"],

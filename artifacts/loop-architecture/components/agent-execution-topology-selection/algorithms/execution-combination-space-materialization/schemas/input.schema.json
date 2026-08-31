@@ -3,23 +3,160 @@
   "$id": "https://collab.local/loop-architecture/algorithms/execution-combination-space-materialization/input.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["worksetRef", "worksetRevision", "worksetSha256", "modes", "architectures", "agreementPolicies", "expectedSwarmRefs", "swarmCandidates", "selectedCombination"],
+  "required": [
+    "worksetRef",
+    "worksetRevision",
+    "worksetSha256",
+    "modes",
+    "architectures",
+    "agreementPolicies",
+    "expectedSwarmRefs",
+    "swarmCandidates",
+    "selectedCombination"
+  ],
   "properties": {
-    "worksetRef": {"$ref":"#/$defs/ref"}, "worksetRevision": {"$ref":"#/$defs/ref"}, "worksetSha256": {"$ref":"#/$defs/digest"},
-    "modes": {"type":"array","minItems":6,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["modeId","qualification","reasonCodes"],"properties":{"modeId":{"$ref":"#/$defs/mode"},"qualification":{"$ref":"#/$defs/qualification"},"reasonCodes":{"$ref":"#/$defs/refs"}}}},
-    "architectures": {"type":"array","minItems":6,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["architectureRef","architectureSha256","patternId","compatibleModes","qualification","reasonCodes"],"properties":{"architectureRef":{"$ref":"#/$defs/ref"},"architectureSha256":{"$ref":"#/$defs/digest"},"patternId":{"$ref":"#/$defs/pattern"},"compatibleModes":{"$ref":"#/$defs/modes"},"qualification":{"$ref":"#/$defs/qualification"},"reasonCodes":{"$ref":"#/$defs/refs"}}}},
-    "agreementPolicies": {"type":"array","minItems":6,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["policyRef","policySha256","patternId","agreementMechanism","compatibleModes","qualification","reasonCodes"],"properties":{"policyRef":{"$ref":"#/$defs/ref"},"policySha256":{"$ref":"#/$defs/digest"},"patternId":{"$ref":"#/$defs/pattern"},"agreementMechanism":{"$ref":"#/$defs/ref"},"compatibleModes":{"$ref":"#/$defs/modes"},"qualification":{"$ref":"#/$defs/qualification"},"reasonCodes":{"$ref":"#/$defs/refs"}}}},
-    "expectedSwarmRefs": {"$ref":"#/$defs/refs"},
-    "swarmCandidates": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["swarmRef","swarmSha256","compatibleArchitectureRefs","compatiblePolicyRefs","compatibleModes","qualification","reasonCodes"],"properties":{"swarmRef":{"$ref":"#/$defs/ref"},"swarmSha256":{"$ref":"#/$defs/digest"},"compatibleArchitectureRefs":{"$ref":"#/$defs/refs"},"compatiblePolicyRefs":{"$ref":"#/$defs/refs"},"compatibleModes":{"$ref":"#/$defs/modes"},"qualification":{"$ref":"#/$defs/qualification"},"reasonCodes":{"$ref":"#/$defs/refs"}}}},
-    "selectedCombination": {"oneOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["modeId","architectureRef","policyRef","swarmRef"],"properties":{"modeId":{"$ref":"#/$defs/mode"},"architectureRef":{"$ref":"#/$defs/ref"},"policyRef":{"$ref":"#/$defs/ref"},"swarmRef":{"oneOf":[{"$ref":"#/$defs/ref"},{"type":"null"}]}}}]}
+    "worksetRef": { "$ref": "#/$defs/ref" },
+    "worksetRevision": { "$ref": "#/$defs/ref" },
+    "worksetSha256": { "$ref": "#/$defs/digest" },
+    "modes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["modeId", "qualification", "reasonCodes"],
+        "properties": {
+          "modeId": { "$ref": "#/$defs/mode" },
+          "qualification": { "$ref": "#/$defs/qualification" },
+          "reasonCodes": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "architectures": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "architectureRef",
+          "architectureSha256",
+          "patternId",
+          "compatibleModes",
+          "qualification",
+          "reasonCodes"
+        ],
+        "properties": {
+          "architectureRef": { "$ref": "#/$defs/ref" },
+          "architectureSha256": { "$ref": "#/$defs/digest" },
+          "patternId": { "$ref": "#/$defs/pattern" },
+          "compatibleModes": { "$ref": "#/$defs/modes" },
+          "qualification": { "$ref": "#/$defs/qualification" },
+          "reasonCodes": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "agreementPolicies": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policyRef",
+          "policySha256",
+          "patternId",
+          "agreementMechanism",
+          "compatibleModes",
+          "qualification",
+          "reasonCodes"
+        ],
+        "properties": {
+          "policyRef": { "$ref": "#/$defs/ref" },
+          "policySha256": { "$ref": "#/$defs/digest" },
+          "patternId": { "$ref": "#/$defs/pattern" },
+          "agreementMechanism": { "$ref": "#/$defs/ref" },
+          "compatibleModes": { "$ref": "#/$defs/modes" },
+          "qualification": { "$ref": "#/$defs/qualification" },
+          "reasonCodes": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "expectedSwarmRefs": { "$ref": "#/$defs/refs" },
+    "swarmCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "swarmRef",
+          "swarmSha256",
+          "compatibleArchitectureRefs",
+          "compatiblePolicyRefs",
+          "compatibleModes",
+          "qualification",
+          "reasonCodes"
+        ],
+        "properties": {
+          "swarmRef": { "$ref": "#/$defs/ref" },
+          "swarmSha256": { "$ref": "#/$defs/digest" },
+          "compatibleArchitectureRefs": { "$ref": "#/$defs/refs" },
+          "compatiblePolicyRefs": { "$ref": "#/$defs/refs" },
+          "compatibleModes": { "$ref": "#/$defs/modes" },
+          "qualification": { "$ref": "#/$defs/qualification" },
+          "reasonCodes": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "selectedCombination": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modeId", "architectureRef", "policyRef", "swarmRef"],
+          "properties": {
+            "modeId": { "$ref": "#/$defs/mode" },
+            "architectureRef": { "$ref": "#/$defs/ref" },
+            "policyRef": { "$ref": "#/$defs/ref" },
+            "swarmRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          }
+        }
+      ]
+    }
   },
   "$defs": {
-    "ref":{"type":"string","minLength":1,"pattern":"^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\).+$"},
-    "refs":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},
-    "digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},
-    "mode":{"enum":["communication","investigation","single_task","loop","orchestration","session_control"]},
-    "modes":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/mode"}},
-    "pattern":{"enum":["pipeline","generator_validator","fan_out_fan_in","expert_pool","supervisor","hierarchical_delegation"]},
-    "qualification":{"enum":["eligible","rejected","not_applicable","require_context"]}
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "modes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/mode" } },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "generator_validator",
+        "fan_out_fan_in",
+        "expert_pool",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "qualification": { "enum": ["eligible", "rejected", "not_applicable", "require_context"] }
   }
 }

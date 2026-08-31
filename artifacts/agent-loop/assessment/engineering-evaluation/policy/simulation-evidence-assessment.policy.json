@@ -13,5 +13,11 @@
     "do not compensate mandatory failures with scalar reward diagnostic criteria agent count or model confidence",
     "emit report-only blocked require_context or eligible disposition without acceptance or source effect"
   ],
-  "invalidationTriggers": ["subject_change", "evidence_change", "method_or_rubric_change", "independent_review_change", "settlement_change"]
+  "invalidationTriggers": [
+    "subject_change",
+    "evidence_change",
+    "method_or_rubric_change",
+    "independent_review_change",
+    "settlement_change"
+  ]
 }

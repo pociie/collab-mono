@@ -11,10 +11,7 @@
     "work-pattern-context-decision"
   ],
   "requiredOutputPortIds": ["topology-requirement-decision"],
-  "requiredArtifactPortIds": [
-    "topology-requirement-algorithm",
-    "topology-requirement-validator"
-  ],
+  "requiredArtifactPortIds": ["topology-requirement-algorithm", "topology-requirement-validator"],
   "localAlgorithmRefs": [
     "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json"
   ],

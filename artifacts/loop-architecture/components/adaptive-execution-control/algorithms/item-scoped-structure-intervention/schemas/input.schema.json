@@ -3,64 +3,130 @@
   "$id": "item-scoped-structure-intervention-input.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["kind", "schemaVersion", "requestRevision", "claim", "observation", "candidate", "budget"],
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "claim",
+    "observation",
+    "candidate",
+    "budget"
+  ],
   "properties": {
-    "kind": {"const": "item-scoped-structure-intervention-request/v1"},
-    "schemaVersion": {"const": 1},
-    "requestRevision": {"type": "string", "minLength": 1},
+    "kind": { "const": "item-scoped-structure-intervention-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
     "claim": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["identityDigest", "laneId", "queueRevision", "activeStructureFingerprint"],
       "properties": {
-        "identityDigest": {"$ref": "#/$defs/digest"},
-        "laneId": {"type": "string", "minLength": 1},
-        "queueRevision": {"type": "string", "minLength": 1},
-        "activeStructureFingerprint": {"$ref": "#/$defs/digest"}
+        "identityDigest": { "$ref": "#/$defs/digest" },
+        "laneId": { "type": "string", "minLength": 1 },
+        "queueRevision": { "type": "string", "minLength": 1 },
+        "activeStructureFingerprint": { "$ref": "#/$defs/digest" }
       }
     },
     "observation": {
-      "type": "object", "additionalProperties": false,
-      "required": ["observed", "stage", "failureClass", "scope", "gapClasses", "evidenceRefs", "sharedPreconditionEvidenceRefs", "affectedRoleIds"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed",
+        "stage",
+        "failureClass",
+        "scope",
+        "gapClasses",
+        "evidenceRefs",
+        "sharedPreconditionEvidenceRefs",
+        "affectedRoleIds"
+      ],
       "properties": {
-        "observed": {"type": "boolean"},
-        "stage": {"enum": ["context_projection", "routing", "artifact_resolution", "workflow_resolution", "topology_resolution", "subject_binding", "execution", "reward", "settlement"]},
-        "failureClass": {"type": ["string", "null"]},
-        "scope": {"enum": ["item", "lane", "population"]},
-        "gapClasses": {"type": "array", "uniqueItems": true, "items": {"enum": ["context_gap", "routing_gap", "artifact_gap", "workflow_gap", "architecture_gap", "swarm_gap", "coordination_gap", "provider_transient", "provider_capability_gap", "reward_gap", "settlement_gap"]}},
-        "evidenceRefs": {"$ref": "#/$defs/stringArray"},
-        "sharedPreconditionEvidenceRefs": {"$ref": "#/$defs/stringArray"},
-        "affectedRoleIds": {"$ref": "#/$defs/stringArray"}
+        "observed": { "type": "boolean" },
+        "stage": {
+          "enum": [
+            "context_projection",
+            "routing",
+            "artifact_resolution",
+            "workflow_resolution",
+            "topology_resolution",
+            "subject_binding",
+            "execution",
+            "reward",
+            "settlement"
+          ]
+        },
+        "failureClass": { "type": ["string", "null"] },
+        "scope": { "enum": ["item", "lane", "population"] },
+        "gapClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "context_gap",
+              "routing_gap",
+              "artifact_gap",
+              "workflow_gap",
+              "architecture_gap",
+              "swarm_gap",
+              "coordination_gap",
+              "provider_transient",
+              "provider_capability_gap",
+              "reward_gap",
+              "settlement_gap"
+            ]
+          }
+        },
+        "evidenceRefs": { "$ref": "#/$defs/stringArray" },
+        "sharedPreconditionEvidenceRefs": { "$ref": "#/$defs/stringArray" },
+        "affectedRoleIds": { "$ref": "#/$defs/stringArray" }
       }
     },
     "candidate": {
-      "type": "object", "additionalProperties": false,
-      "required": ["status", "interventionKind", "targetGapClasses", "ref", "digest", "changedFingerprint", "validationStatus", "validationEvidenceRefs", "acknowledgedRoleIds", "residualGapClasses"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "interventionKind",
+        "targetGapClasses",
+        "ref",
+        "digest",
+        "changedFingerprint",
+        "validationStatus",
+        "validationEvidenceRefs",
+        "acknowledgedRoleIds",
+        "residualGapClasses"
+      ],
       "properties": {
-        "status": {"enum": ["absent", "proposed"]},
-        "interventionKind": {"type": "string"},
-        "targetGapClasses": {"$ref": "#/$defs/stringArray"},
-        "ref": {"type": ["string", "null"]},
-        "digest": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
-        "changedFingerprint": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
-        "validationStatus": {"enum": ["not_run", "passed", "failed", "unknown"]},
-        "validationEvidenceRefs": {"$ref": "#/$defs/stringArray"},
-        "acknowledgedRoleIds": {"$ref": "#/$defs/stringArray"},
-        "residualGapClasses": {"$ref": "#/$defs/stringArray"}
+        "status": { "enum": ["absent", "proposed"] },
+        "interventionKind": { "type": "string" },
+        "targetGapClasses": { "$ref": "#/$defs/stringArray" },
+        "ref": { "type": ["string", "null"] },
+        "digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "changedFingerprint": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "validationStatus": { "enum": ["not_run", "passed", "failed", "unknown"] },
+        "validationEvidenceRefs": { "$ref": "#/$defs/stringArray" },
+        "acknowledgedRoleIds": { "$ref": "#/$defs/stringArray" },
+        "residualGapClasses": { "$ref": "#/$defs/stringArray" }
       }
     },
     "budget": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["interventionsUsed", "maxInterventions", "retryCount", "maxTransientRetries"],
       "properties": {
-        "interventionsUsed": {"type": "integer", "minimum": 0},
-        "maxInterventions": {"type": "integer", "minimum": 0},
-        "retryCount": {"type": "integer", "minimum": 0},
-        "maxTransientRetries": {"type": "integer", "minimum": 0}
+        "interventionsUsed": { "type": "integer", "minimum": 0 },
+        "maxInterventions": { "type": "integer", "minimum": 0 },
+        "retryCount": { "type": "integer", "minimum": 0 },
+        "maxTransientRetries": { "type": "integer", "minimum": 0 }
       }
     }
   },
   "$defs": {
-    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-    "stringArray": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "stringArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
   }
 }

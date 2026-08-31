@@ -22,7 +22,13 @@
       "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
       "artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json"
     ],
-    "allowedNarrowing": ["requirement_scope", "concern_set", "agent_bindings", "capability_set", "retry_budget"],
+    "allowedNarrowing": [
+      "requirement_scope",
+      "concern_set",
+      "agent_bindings",
+      "capability_set",
+      "retry_budget"
+    ],
     "prohibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"]
   },
   "ceilings": {
@@ -51,7 +57,9 @@
   "componentBindings": [
     {
       "kind": "agent_architecture",
-      "refs": ["artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json"],
+      "refs": [
+        "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json"
+      ],
       "reuseDisposition": "compose_existing"
     }
   ],

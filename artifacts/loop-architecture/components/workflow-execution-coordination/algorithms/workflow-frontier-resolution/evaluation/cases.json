@@ -17,26 +17,17 @@
           },
           {
             "id": "local",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           },
           {
             "id": "external",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "orient"
-        ],
-        "terminalNodeIds": [
-          "local",
-          "external"
-        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["local", "external"],
         "joins": [],
         "observations": [
           {
@@ -81,9 +72,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:local"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
           },
           {
             "nodeId": "external",
@@ -95,9 +84,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:external"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
           }
         ]
       },
@@ -112,9 +99,7 @@
         "nodes": [
           {
             "id": "external",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           },
           {
@@ -124,19 +109,12 @@
           },
           {
             "id": "local",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "orient"
-        ],
-        "terminalNodeIds": [
-          "external",
-          "local"
-        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["external", "local"],
         "joins": [],
         "observations": [
           {
@@ -169,9 +147,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:external"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
           },
           {
             "nodeId": "local",
@@ -183,9 +159,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:local"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
           },
           {
             "nodeId": "orient",
@@ -221,28 +195,17 @@
           },
           {
             "id": "synthesize",
-            "predecessorIds": [
-              "local",
-              "external"
-            ],
+            "predecessorIds": ["local", "external"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "local",
-          "external"
-        ],
-        "terminalNodeIds": [
-          "synthesize"
-        ],
+        "entryNodeIds": ["local", "external"],
+        "terminalNodeIds": ["synthesize"],
         "joins": [
           {
             "nodeId": "synthesize",
             "policy": "all_required",
-            "requiredPredecessorIds": [
-              "local",
-              "external"
-            ]
+            "requiredPredecessorIds": ["local", "external"]
           }
         ],
         "observations": [
@@ -276,9 +239,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:local"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
           },
           {
             "nodeId": "external",
@@ -290,9 +251,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:external"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
           },
           {
             "nodeId": "synthesize",
@@ -304,9 +263,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:synthesize"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:synthesize"]
           }
         ]
       },
@@ -324,12 +281,8 @@
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "research"
-        ],
-        "terminalNodeIds": [
-          "research"
-        ],
+        "entryNodeIds": ["research"],
+        "terminalNodeIds": ["research"],
         "joins": [],
         "observations": [
           {
@@ -368,12 +321,8 @@
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "external"
-        ],
-        "terminalNodeIds": [
-          "external"
-        ],
+        "entryNodeIds": ["external"],
+        "terminalNodeIds": ["external"],
         "joins": [],
         "observations": [
           {
@@ -394,9 +343,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:external"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
           }
         ]
       },
@@ -415,18 +362,12 @@
           },
           {
             "id": "validate",
-            "predecessorIds": [
-              "research"
-            ],
+            "predecessorIds": ["research"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "research"
-        ],
-        "terminalNodeIds": [
-          "validate"
-        ],
+        "entryNodeIds": ["research"],
+        "terminalNodeIds": ["validate"],
         "joins": [],
         "observations": [
           {
@@ -453,9 +394,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:research"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:research"]
           },
           {
             "nodeId": "validate",
@@ -481,25 +420,17 @@
         "nodes": [
           {
             "id": "a",
-            "predecessorIds": [
-              "b"
-            ],
+            "predecessorIds": ["b"],
             "required": true
           },
           {
             "id": "b",
-            "predecessorIds": [
-              "a"
-            ],
+            "predecessorIds": ["a"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "a"
-        ],
-        "terminalNodeIds": [
-          "b"
-        ],
+        "entryNodeIds": ["a"],
+        "terminalNodeIds": ["b"],
         "joins": [],
         "observations": [],
         "topologyBindings": []
@@ -522,26 +453,17 @@
           },
           {
             "id": "local",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           },
           {
             "id": "external",
-            "predecessorIds": [
-              "orient"
-            ],
+            "predecessorIds": ["orient"],
             "required": true
           }
         ],
-        "entryNodeIds": [
-          "orient"
-        ],
-        "terminalNodeIds": [
-          "local",
-          "external"
-        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["local", "external"],
         "joins": [],
         "observations": [
           {
@@ -586,9 +508,7 @@
             "topologySelectionDecisionSha256": null,
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:local"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
           },
           {
             "nodeId": "external",
@@ -600,9 +520,7 @@
             "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
             "operationState": "qualified",
-            "operationQualificationEvidenceRefs": [
-              "memory:qualification:external"
-            ]
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
           }
         ]
       },

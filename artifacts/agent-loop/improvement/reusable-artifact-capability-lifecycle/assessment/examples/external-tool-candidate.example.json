@@ -86,9 +86,7 @@
       "bounded metric dimensions",
       "trace-linked evidence refs"
     ],
-    "dependencies": [
-      "exact SDK and collector remain unselected"
-    ],
+    "dependencies": ["exact SDK and collector remain unselected"],
     "installMechanism": {
       "value": null,
       "evidenceClassification": "unavailable",

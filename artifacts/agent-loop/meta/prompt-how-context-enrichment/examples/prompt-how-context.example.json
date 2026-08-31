@@ -8,10 +8,7 @@
   "input": {
     "requestRef": "runtime-private:request:example",
     "objectiveRef": "claim:example:improve-prompt-how-context",
-    "nonScopeRefs": [
-      "claim:example:no-mode-selection",
-      "claim:example:no-prompt-body-storage"
-    ],
+    "nonScopeRefs": ["claim:example:no-mode-selection", "claim:example:no-prompt-body-storage"],
     "consumerRef": "consumer:single-task:artifact-author",
     "preRouteDecisionRef": "mode-decision:example:single-task",
     "sourceRevisionRef": "source-revision:example:v1",
@@ -42,14 +39,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "target_or_artifact",
-        "mechanism"
-      ],
+      "decisionImpacts": ["target_or_artifact", "mechanism"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "owner-doc:current-loop-architecture"
-      ]
+      "requiredEvidenceRefs": ["owner-doc:current-loop-architecture"]
     },
     {
       "facetId": "background",
@@ -68,13 +60,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "tradeoff"
-      ],
+      "decisionImpacts": ["tradeoff"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "runtime-private:user-request:background"
-      ]
+      "requiredEvidenceRefs": ["runtime-private:user-request:background"]
     },
     {
       "facetId": "target",
@@ -93,14 +81,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "target_or_artifact",
-        "verification_or_success"
-      ],
+      "decisionImpacts": ["target_or_artifact", "verification_or_success"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "runtime-private:user-request:target"
-      ]
+      "requiredEvidenceRefs": ["runtime-private:user-request:target"]
     },
     {
       "facetId": "constraints",
@@ -119,14 +102,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "mechanism",
-        "effect_or_risk"
-      ],
+      "decisionImpacts": ["mechanism", "effect_or_risk"],
       "contextNeed": "project_context_required",
-      "requiredEvidenceRefs": [
-        "owner-doc:runtime-retention-policy"
-      ]
+      "requiredEvidenceRefs": ["owner-doc:runtime-retention-policy"]
     },
     {
       "facetId": "considerations",
@@ -145,14 +123,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "mechanism",
-        "tradeoff"
-      ],
+      "decisionImpacts": ["mechanism", "tradeoff"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "runtime-private:user-request:considerations"
-      ]
+      "requiredEvidenceRefs": ["runtime-private:user-request:considerations"]
     },
     {
       "facetId": "execution_expectation",
@@ -171,15 +144,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "target_or_artifact",
-        "effect_or_risk",
-        "verification_or_success"
-      ],
+      "decisionImpacts": ["target_or_artifact", "effect_or_risk", "verification_or_success"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "runtime-private:user-request:execution-expectation"
-      ]
+      "requiredEvidenceRefs": ["runtime-private:user-request:execution-expectation"]
     },
     {
       "facetId": "evidence",
@@ -198,13 +165,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "verification_or_success"
-      ],
+      "decisionImpacts": ["verification_or_success"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "owner-doc:validation-policy"
-      ]
+      "requiredEvidenceRefs": ["owner-doc:validation-policy"]
     },
     {
       "facetId": "avoidance",
@@ -223,14 +186,9 @@
         }
       ],
       "conflictRefs": [],
-      "decisionImpacts": [
-        "mechanism",
-        "verification_or_success"
-      ],
+      "decisionImpacts": ["mechanism", "verification_or_success"],
       "contextNeed": "none",
-      "requiredEvidenceRefs": [
-        "runtime-private:user-request:avoidance"
-      ]
+      "requiredEvidenceRefs": ["runtime-private:user-request:avoidance"]
     }
   ],
   "gaps": [
@@ -238,10 +196,7 @@
       "gapId": "gap:example:runtime-retention-boundary",
       "facetId": "constraints",
       "materiality": "high",
-      "decisionImpacts": [
-        "mechanism",
-        "effect_or_risk"
-      ],
+      "decisionImpacts": ["mechanism", "effect_or_risk"],
       "plausibleBranchCount": 2,
       "branchSignatureRefs": [
         "signature:runtime-private-ephemeral",
@@ -286,20 +241,14 @@
         "selected": false
       }
     ],
-    "selectedQuestionRefs": [
-      "question:retention-owner-policy"
-    ],
+    "selectedQuestionRefs": ["question:retention-owner-policy"],
     "stopReason": "question_selected"
   },
   "assumptions": [],
   "rubric": {
     "definitionRef": "artifacts/agent-loop/meta/prompt-how-context-enrichment/policy/ephemeral-how-rubric.policy.json",
     "policyRef": "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/engineering-rubric-operation-governance.md",
-    "profileLayers": [
-      "universal",
-      "project",
-      "task"
-    ],
+    "profileLayers": ["universal", "project", "task"],
     "createdAt": "2026-08-24T09:00:00+09:00",
     "expiresAt": "2026-08-26T09:00:00+09:00",
     "aggregateScoreAllowed": false,
@@ -308,120 +257,91 @@
         "criterionId": "goal_fidelity",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "claim:example:improve-prompt-how-context"
-        ],
+        "evidenceRefs": ["claim:example:improve-prompt-how-context"],
         "nextActionRef": null
       },
       {
         "criterionId": "no_invented_user_context",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "observation:background:1",
-          "observation:target:1"
-        ],
+        "evidenceRefs": ["observation:background:1", "observation:target:1"],
         "nextActionRef": null
       },
       {
         "criterionId": "authority_privacy_boundary",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "claim:example:no-raw-prompt-or-private-reasoning"
-        ],
+        "evidenceRefs": ["claim:example:no-raw-prompt-or-private-reasoning"],
         "nextActionRef": null
       },
       {
         "criterionId": "material_gap_disposition",
         "kind": "mandatory",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "gap:example:runtime-retention-boundary"
-        ],
+        "evidenceRefs": ["gap:example:runtime-retention-boundary"],
         "nextActionRef": "action:resolve-project-retention-policy"
       },
       {
         "criterionId": "provenance_traceability",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "source-revision:example:v1"
-        ],
+        "evidenceRefs": ["source-revision:example:v1"],
         "nextActionRef": null
       },
       {
         "criterionId": "non_scope_preservation",
         "kind": "mandatory",
         "anchor": "supported",
-        "evidenceRefs": [
-          "claim:example:no-mode-selection",
-          "claim:example:no-prompt-body-storage"
-        ],
+        "evidenceRefs": ["claim:example:no-mode-selection", "claim:example:no-prompt-body-storage"],
         "nextActionRef": null
       },
       {
         "criterionId": "actionable_how_context",
         "kind": "qualifying",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "gap:example:runtime-retention-boundary"
-        ],
+        "evidenceRefs": ["gap:example:runtime-retention-boundary"],
         "nextActionRef": "action:resolve-project-retention-policy"
       },
       {
         "criterionId": "consideration_balance",
         "kind": "qualifying",
         "anchor": "supported",
-        "evidenceRefs": [
-          "observation:considerations:1"
-        ],
+        "evidenceRefs": ["observation:considerations:1"],
         "nextActionRef": null
       },
       {
         "criterionId": "evidence_contract_sufficiency",
         "kind": "qualifying",
         "anchor": "supported",
-        "evidenceRefs": [
-          "observation:evidence:1",
-          "observation:avoidance:1"
-        ],
+        "evidenceRefs": ["observation:evidence:1", "observation:avoidance:1"],
         "nextActionRef": null
       },
       {
         "criterionId": "six_mode_compatibility",
         "kind": "qualifying",
         "anchor": "supported",
-        "evidenceRefs": [
-          "mode-decision:example:single-task"
-        ],
+        "evidenceRefs": ["mode-decision:example:single-task"],
         "nextActionRef": null
       },
       {
         "criterionId": "prompt_economy",
         "kind": "qualifying",
         "anchor": "partially_supported",
-        "evidenceRefs": [
-          "projection:example:how-context"
-        ],
+        "evidenceRefs": ["projection:example:how-context"],
         "nextActionRef": "action:measure-projection-growth"
       },
       {
         "criterionId": "question_expected_value",
         "kind": "comparative",
         "anchor": "supported",
-        "evidenceRefs": [
-          "question:retention-owner-policy"
-        ],
+        "evidenceRefs": ["question:retention-owner-policy"],
         "nextActionRef": null
       },
       {
         "criterionId": "clarification_burden",
         "kind": "comparative",
         "anchor": "supported",
-        "evidenceRefs": [
-          "question:retention-owner-policy"
-        ],
+        "evidenceRefs": ["question:retention-owner-policy"],
         "nextActionRef": null
       },
       {
@@ -460,9 +380,7 @@
       "facet:evidence",
       "facet:avoidance"
     ],
-    "omittedFacetRefs": [
-      "facet:constraints"
-    ],
+    "omittedFacetRefs": ["facet:constraints"],
     "protectedClaimRefs": [
       "claim:example:improve-prompt-how-context",
       "claim:example:no-mode-selection",
@@ -485,9 +403,7 @@
         "denominator": 8,
         "populationRef": "population:example:material-facets",
         "windowRef": "window:example:current-record",
-        "limitationRefs": [
-          "limit:coverage-not-truth"
-        ]
+        "limitationRefs": ["limit:coverage-not-truth"]
       },
       {
         "metricId": "how_context.material_gap_resolution",
@@ -498,9 +414,7 @@
         "denominator": 1,
         "populationRef": "population:example:opened-material-gaps",
         "windowRef": "window:example:current-record",
-        "limitationRefs": [
-          "limit:terminal-not-outcome"
-        ]
+        "limitationRefs": ["limit:terminal-not-outcome"]
       },
       {
         "metricId": "how_context.unsupported_user_inference",
@@ -511,9 +425,7 @@
         "denominator": 5,
         "populationRef": "population:example:user-specific-observations",
         "windowRef": "window:example:current-record",
-        "limitationRefs": [
-          "limit:independent-user-specific-label-needed"
-        ]
+        "limitationRefs": ["limit:independent-user-specific-label-needed"]
       },
       {
         "metricId": "how_context.key_question_rate",
@@ -524,9 +436,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:no-independent-question-label"
-        ]
+        "limitationRefs": ["limit:no-independent-question-label"]
       },
       {
         "metricId": "how_context.turn_discounted_key_question_rate",
@@ -537,9 +447,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:no-independent-question-label"
-        ]
+        "limitationRefs": ["limit:no-independent-question-label"]
       },
       {
         "metricId": "how_context.clarification_burden",
@@ -550,9 +458,7 @@
         "denominator": null,
         "populationRef": "population:example:settled-record",
         "windowRef": "window:example:current-record",
-        "limitationRefs": [
-          "limit:burden-not-quality"
-        ]
+        "limitationRefs": ["limit:burden-not-quality"]
       },
       {
         "metricId": "how_context.projection_token_growth",
@@ -563,9 +469,7 @@
         "denominator": null,
         "populationRef": "population:example:projection",
         "windowRef": "window:example:current-record",
-        "limitationRefs": [
-          "limit:provider-dependent-estimate"
-        ]
+        "limitationRefs": ["limit:provider-dependent-estimate"]
       },
       {
         "metricId": "how_context.false_proceed",
@@ -576,9 +480,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:no-independent-holdout"
-        ]
+        "limitationRefs": ["limit:no-independent-holdout"]
       },
       {
         "metricId": "how_context.false_ask",
@@ -589,9 +491,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:no-independent-holdout"
-        ]
+        "limitationRefs": ["limit:no-independent-holdout"]
       },
       {
         "metricId": "how_context.user_correction",
@@ -602,9 +502,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:correction-window-open"
-        ]
+        "limitationRefs": ["limit:correction-window-open"]
       },
       {
         "metricId": "how_context.downstream_rework",
@@ -615,9 +513,7 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:no-accepted-outcome-attribution"
-        ]
+        "limitationRefs": ["limit:no-accepted-outcome-attribution"]
       },
       {
         "metricId": "how_context.accepted_outcome_join_coverage",
@@ -628,24 +524,18 @@
         "denominator": null,
         "populationRef": null,
         "windowRef": null,
-        "limitationRefs": [
-          "limit:outcome-not-yet-available"
-        ]
+        "limitationRefs": ["limit:outcome-not-yet-available"]
       }
     ],
     "acceptedOutcomeJoin": {
       "state": "unavailable",
       "outcomeRef": null,
-      "limitationRefs": [
-        "limit:pre-execution-record"
-      ]
+      "limitationRefs": ["limit:pre-execution-record"]
     }
   },
   "terminal": {
     "disposition": "needs_project_context",
-    "unresolvedGapRefs": [
-      "gap:example:runtime-retention-boundary"
-    ],
+    "unresolvedGapRefs": ["gap:example:runtime-retention-boundary"],
     "assumptionRefs": [],
     "nextOwnerRef": "owner:project-context",
     "nextActionRef": "action:resolve-project-retention-policy"

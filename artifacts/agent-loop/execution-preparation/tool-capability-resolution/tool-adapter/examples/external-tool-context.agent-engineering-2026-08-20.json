@@ -27,7 +27,10 @@
       "evidenceSources": [
         { "class": "reusable_knowledge", "ref": "knowledge:tool:orca-cli" },
         { "class": "version_matched_owner", "ref": "owner-guide:orca-cli:installed-1.4.185" },
-        { "class": "installed_observation", "ref": "observation:orca-status-and-agent-context:2026-08-20" },
+        {
+          "class": "installed_observation",
+          "ref": "observation:orca-status-and-agent-context:2026-08-20"
+        },
         { "class": "project_owner", "ref": "governance:tool-integration-and-worktree-lifecycle" }
       ],
       "freshness": {
@@ -57,19 +60,19 @@
       "selectedSurface": "mcp",
       "selectedKnowledgeId": "knowledge:tool:github",
       "knowledgeRevision": "official-mcp-toolset-guidance-observed-2026-08-20;local-gh-2.96.0",
-      "requiredCapabilities": [
-        "mcp_toolset_narrowing",
-        "tool_input_output_schema_discovery"
-      ],
-      "observedCapabilities": [
-        "mcp_toolset_narrowing",
-        "tool_input_output_schema_discovery"
-      ],
+      "requiredCapabilities": ["mcp_toolset_narrowing", "tool_input_output_schema_discovery"],
+      "observedCapabilities": ["mcp_toolset_narrowing", "tool_input_output_schema_discovery"],
       "missingCapabilities": [],
       "evidenceSources": [
         { "class": "reusable_knowledge", "ref": "knowledge:tool:github" },
-        { "class": "official_owner", "ref": "official:github-mcp-toolset-configuration:observed-2026-08-20" },
-        { "class": "installed_observation", "ref": "observation:github-cli-2.96.0-not-mcp-parity-evidence" },
+        {
+          "class": "official_owner",
+          "ref": "official:github-mcp-toolset-configuration:observed-2026-08-20"
+        },
+        {
+          "class": "installed_observation",
+          "ref": "observation:github-cli-2.96.0-not-mcp-parity-evidence"
+        },
         { "class": "project_owner", "ref": "governance:github-organization-and-integration-flow" }
       ],
       "freshness": {

@@ -10,13 +10,13 @@ authority grant.
 
 The specification has five source forms:
 
-| Form               | Canonical shape                                    | Owns                                                                                                                                                                         |
-| ------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent Profile      | `schemas/agent-profile.schema.json`                | one purpose, output, evidence, skill, stop, reporting, lifecycle, and bounded instruction/decision behavior                                                                  |
-| Agent Agency       | `agency/schemas/agent-agency-envelope.schema.json` | one bounded objective subject, self-directed judgment, evidence, dissent, limitations, accountability, and material-change signaling without planning, capability, or delegation structure |
-| Agent Persona      | `persona/schemas/agent-persona-envelope.schema.json` | goal-conditioned stance, communication, epistemic/collaboration posture, correction, adaptation, and drift behavior inside effective Agency |
-| Agent Architecture | `schemas/agent-architecture.schema.json`           | role topology, parent/validator relations, handoff, aggregation, independence, dissent, and per-role settlement                                                              |
-| Agent Context      | `schemas/agent-context.schema.json`                | one cohesive profile/architecture namespace and references to supporting Loop, Workflow, Agent Swarm, Gate set, manifest, knowledge, Skill, Tool, MCP, or external artifacts |
+| Form               | Canonical shape                                      | Owns                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Agent Profile      | `schemas/agent-profile.schema.json`                  | one purpose, output, evidence, skill, stop, reporting, lifecycle, and bounded instruction/decision behavior                                                                                |
+| Agent Agency       | `agency/schemas/agent-agency-envelope.schema.json`   | one bounded objective subject, self-directed judgment, evidence, dissent, limitations, accountability, and material-change signaling without planning, capability, or delegation structure |
+| Agent Persona      | `persona/schemas/agent-persona-envelope.schema.json` | goal-conditioned stance, communication, epistemic/collaboration posture, correction, adaptation, and drift behavior inside effective Agency                                                |
+| Agent Architecture | `schemas/agent-architecture.schema.json`             | role topology, parent/validator relations, handoff, aggregation, independence, dissent, and per-role settlement                                                                            |
+| Agent Context      | `schemas/agent-context.schema.json`                  | one cohesive profile/architecture namespace and references to supporting Loop, Workflow, Agent Swarm, Gate set, manifest, knowledge, Skill, Tool, MCP, or external artifacts               |
 
 These shapes are project-level reusable source specifications. Each Agent
 Profile owns its responsibility through its purpose, evidence, output, stops,

@@ -24,11 +24,11 @@ design loops must not invent or directly write the runtime memory layout.
 
 ## Packages
 
-| Package                                                                                                    | Use                                                                                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [frontend-design-source](./frontend-design-source/frontend-design-source-governance-structure.md)          | Promote frontend design archives, screenshots, prototypes, component audits, and editor requirements into stable design briefs, component contracts, selector coverage, and editable model intent.    |
+| Package                                                                                                    | Use                                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [frontend-design-source](./frontend-design-source/frontend-design-source-governance-structure.md)          | Promote frontend design archives, screenshots, prototypes, component audits, and editor requirements into stable design briefs, component contracts, selector coverage, and editable model intent.                  |
 | [design-editor](./design-editor/design-editor-governance-structure.md)                                     | Operate design-editor run evidence, source apply readiness, preview validation, and editable model readiness while keeping generated runtime artifacts under `.collab/artifacts/<work>/<run>/tools/design-editor/`. |
-| [visual-parity-remediation](./visual-parity-remediation/visual-parity-remediation-governance-structure.md) | Operate a target-reference visual parity loop with component contracts, scorecards, subpart matrices, dispatch queues, and bounded subagent remediation packets.                                      |
+| [visual-parity-remediation](./visual-parity-remediation/visual-parity-remediation-governance-structure.md) | Operate a target-reference visual parity loop with component contracts, scorecards, subpart matrices, dispatch queues, and bounded subagent remediation packets.                                                    |
 
 ## Relationship To Common Loop Architecture
 

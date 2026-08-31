@@ -201,10 +201,10 @@ export function createCicdQualityExecutionSteps({ affected = false } = {}) {
       ),
     ),
   ];
-  const formatSteps =
-    affectedContext?.mode === 'affected'
-      ? prettierChecks(affectedContext.changedFiles)
-      : [commandCheck('format', ['npm', 'run', 'format:check'])];
+  const formatCandidatePaths = selectFormatCandidatePaths({ affected, affectedContext });
+  const formatSteps = formatCandidatePaths
+    ? prettierChecks(formatCandidatePaths)
+    : [commandCheck('format', ['npm', 'run', 'format:check'])];
 
   return Object.freeze([
     ...patchSteps,
@@ -221,6 +221,19 @@ export function createCicdQualityExecutionSteps({ affected = false } = {}) {
       return Object.freeze({ kind: 'passed', id: 'quality-policy' });
     }),
   ]);
+}
+
+/**
+ * Full verification broadens behavioral checks, but formatting remains a
+ * changed-subject invariant whenever an exact comparison supplied that
+ * subject. An unresolved comparison falls back to the repository-wide check.
+ *
+ * @param {{ readonly affected: boolean, readonly affectedContext: import('./affected.mjs').AffectedResolution | null }} input
+ * @returns {readonly string[] | null}
+ */
+export function selectFormatCandidatePaths(input) {
+  if (!input.affected || !input.affectedContext) return null;
+  return input.affectedContext.changedFiles.length > 0 ? input.affectedContext.changedFiles : null;
 }
 
 /**

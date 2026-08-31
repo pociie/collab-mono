@@ -891,9 +891,9 @@ test('candidate path fence accepts selected docs and artifacts', () => {
 
 test('Phase 10 fence rejects successor-only agent-review paths', () => {
   assert.deepEqual(
-    evaluateChangedPaths([
-      'artifacts/agent-loop/assessment/agent-review/contract.md',
-    ]).map(item => item.id),
+    evaluateChangedPaths(['artifacts/agent-loop/assessment/agent-review/contract.md']).map(
+      item => item.id,
+    ),
     ['unknown_candidate_path'],
   );
 });

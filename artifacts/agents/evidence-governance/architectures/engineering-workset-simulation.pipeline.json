@@ -47,12 +47,36 @@
     }
   ],
   "edges": [
-    {"from": "coordinator", "to": "provider-curator", "handoffContract": "provider-capability-qualification-handoff/v1"},
-    {"from": "coordinator", "to": "population-curator", "handoffContract": "population-freeze-handoff/v1"},
-    {"from": "provider-curator", "to": "coordinator", "handoffContract": "provider-readiness-handoff/v1"},
-    {"from": "population-curator", "to": "coordinator", "handoffContract": "population-readiness-handoff/v1"},
-    {"from": "coordinator", "to": "validator", "handoffContract": "simulation-observation-validation-handoff/v1"},
-    {"from": "validator", "to": "coordinator", "handoffContract": "simulation-evidence-settlement-handoff/v1"}
+    {
+      "from": "coordinator",
+      "to": "provider-curator",
+      "handoffContract": "provider-capability-qualification-handoff/v1"
+    },
+    {
+      "from": "coordinator",
+      "to": "population-curator",
+      "handoffContract": "population-freeze-handoff/v1"
+    },
+    {
+      "from": "provider-curator",
+      "to": "coordinator",
+      "handoffContract": "provider-readiness-handoff/v1"
+    },
+    {
+      "from": "population-curator",
+      "to": "coordinator",
+      "handoffContract": "population-readiness-handoff/v1"
+    },
+    {
+      "from": "coordinator",
+      "to": "validator",
+      "handoffContract": "simulation-observation-validation-handoff/v1"
+    },
+    {
+      "from": "validator",
+      "to": "coordinator",
+      "handoffContract": "simulation-evidence-settlement-handoff/v1"
+    }
   ],
   "aggregation": {
     "ownerRoleId": "coordinator",
@@ -71,8 +95,19 @@
     "incompletePolicy": "retain the exact trial container task provider and wake condition"
   },
   "selection": {
-    "requiredSignals": ["revision_bound_workset", "external_simulation_needed", "closed_population_rule", "separate_verifier_and_evidence_review"],
-    "disqualifiers": ["provider_as_architecture_owner", "license_or_revision_gap", "reward_as_artifact_quality", "unbounded_cost_or_population", "missing_cleanup_owner"]
+    "requiredSignals": [
+      "revision_bound_workset",
+      "external_simulation_needed",
+      "closed_population_rule",
+      "separate_verifier_and_evidence_review"
+    ],
+    "disqualifiers": [
+      "provider_as_architecture_owner",
+      "license_or_revision_gap",
+      "reward_as_artifact_quality",
+      "unbounded_cost_or_population",
+      "missing_cleanup_owner"
+    ]
   },
   "nonAuthority": [
     "provider execution does not define reusable Artifact meaning",

@@ -25,16 +25,16 @@ after current capability and cost preflight. Failure to establish an effective
 value produces `require_context` or an item-scoped hold; it does not silently
 substitute a weaker value:
 
-| Concern | Selected value | Meaning |
-| --- | --- | --- |
-| population | every dataset identity visible in the frozen Harbor Hub inventory | population admission, not an assertion that every task has executed |
-| logical work shards | `5` | stable neutral population partitions; no shard owns a routing mode |
-| configured Agent ceiling | `12` | ceiling across the selected hierarchy and its nested Subject/evaluation actors; it does not promise twelve simultaneous provider sessions |
-| Subject model | `gpt-5.6-luna` | requested and effective model identities are retained separately |
-| Subject reasoning effort | `max` | requested and effective effort are retained separately; no private reasoning is stored |
-| effective Subject timeout | `3600` seconds | each admitted task freezes its native timeout and exact override or multiplier producing this ceiling |
-| provider | Harbor | Simulation adapter only; no semantic Architecture or Artifact ownership |
-| terminal evaluation | one Workset Terminal Reward Round per executed item | outcome, process, Artifact lifecycle, dynamic composition, and architecture findings are settled together |
+| Concern                   | Selected value                                                    | Meaning                                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| population                | every dataset identity visible in the frozen Harbor Hub inventory | population admission, not an assertion that every task has executed                                                                       |
+| logical work shards       | `5`                                                               | stable neutral population partitions; no shard owns a routing mode                                                                        |
+| configured Agent ceiling  | `12`                                                              | ceiling across the selected hierarchy and its nested Subject/evaluation actors; it does not promise twelve simultaneous provider sessions |
+| Subject model             | `gpt-5.6-luna`                                                    | requested and effective model identities are retained separately                                                                          |
+| Subject reasoning effort  | `max`                                                             | requested and effective effort are retained separately; no private reasoning is stored                                                    |
+| effective Subject timeout | `3600` seconds                                                    | each admitted task freezes its native timeout and exact override or multiplier producing this ceiling                                     |
+| provider                  | Harbor                                                            | Simulation adapter only; no semantic Architecture or Artifact ownership                                                                   |
+| terminal evaluation       | one Workset Terminal Reward Round per executed item               | outcome, process, Artifact lifecycle, dynamic composition, and architecture findings are settled together                                 |
 
 The current Hub page reports 287 datasets on the selection date. Because the
 registry is mutable, the operation freezes the exact discovered identities,
@@ -154,7 +154,7 @@ Each lane controller:
    evaluates the finished item in the same round, and atomically settles or
    holds its queue claim before claiming the next item; and
 10. writes only runtime-private state or sanitized generated evidence. It does
-   not edit reusable tracked source.
+    not edit reusable tracked source.
 
 The Controller amendment is not Subject output. Architecture and Swarm reward
 remain unavailable unless the native Subject-operation receipt binds the exact

@@ -64,7 +64,8 @@ agentComposition:
       outputContract: loop-operation-model-report/v1
       parentAgentId: loop-operation-model-inspection-coordinator
       validatorAgentId: quality-reviewer
-      decisionScopes: [document_graph_inspection, affected_candidate_query, phase_candidate_evaluation]
+      decisionScopes:
+        [document_graph_inspection, affected_candidate_query, phase_candidate_evaluation]
       nonAuthority:
         [source_write, phase_transition, authority_grant, approval, acceptance, integration_commit]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
@@ -95,10 +96,17 @@ agentComposition:
       parentAgentId: loop-operation-model-inspection-coordinator
       decisionScopes: [portable_report_integrity, report_handoff, source_package_settlement]
       nonAuthority:
-        [candidate_mutation, phase_transition, candidate_acceptance, source_commit, runtime_integration]
+        [
+          candidate_mutation,
+          phase_transition,
+          candidate_acceptance,
+          source_commit,
+          runtime_integration,
+        ]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [report_unvalidated, source_path_present, target_drift, settlement_unknown]
+      escalationTriggers:
+        [report_unvalidated, source_path_present, target_drift, settlement_unknown]
   humanGates:
     [authority_expansion, public_contract_break, product_direction, unresolved_user_intent]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution

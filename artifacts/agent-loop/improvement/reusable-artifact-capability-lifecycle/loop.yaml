@@ -62,10 +62,26 @@ agentComposition:
       outcomeContract: reusable-artifact-capability-lifecycle-settled
       outputContract: reusable-artifact-capability-lifecycle-report
       decisionScopes: [intake_ordering, bounded_evidence_routing, fan_in_routing, settlement]
-      nonAuthority: [specialist_finding, external_adoption, internal_construction, source_mutation, independent_validation, acceptance, promotion, retirement]
+      nonAuthority:
+        [
+          specialist_finding,
+          external_adoption,
+          internal_construction,
+          source_mutation,
+          independent_validation,
+          acceptance,
+          promotion,
+          retirement,
+        ]
       delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 9, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [inventory_drift, required_fact_unavailable, effect_boundary_unresolved, candidate_set_unbounded]
+      escalationTriggers:
+        [
+          inventory_drift,
+          required_fact_unavailable,
+          effect_boundary_unresolved,
+          candidate_set_unbounded,
+        ]
     - agentId: context-curator
       responsibilityClass: specialist
       sourceLayer: project_profile
@@ -107,7 +123,8 @@ agentComposition:
       parentAgentId: reusable-artifact-capability-lifecycle-orchestrator
       validatorAgentId: source-evidence-reviewer
       decisionScopes: [metadata_inventory, source_namespace, freshness_and_sensitivity]
-      nonAuthority: [memory_content_read, peer_root_merge, publication, completion_inference, acceptance]
+      nonAuthority:
+        [memory_content_read, peer_root_merge, publication, completion_inference, acceptance]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [namespace_unknown, sensitivity_unknown, publication_requested]
@@ -122,10 +139,12 @@ agentComposition:
       parentAgentId: reusable-artifact-capability-lifecycle-orchestrator
       validatorAgentId: source-evidence-reviewer
       decisionScopes: [inventory_binding, candidate_selection, residual_gap]
-      nonAuthority: [source_mutation, external_search_effect, internal_construction, acceptance, promotion]
+      nonAuthority:
+        [source_mutation, external_search_effect, internal_construction, acceptance, promotion]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
-      escalationTriggers: [inventory_digest_mismatch, missing_exact_artifact, required_fact_unavailable]
+      escalationTriggers:
+        [inventory_digest_mismatch, missing_exact_artifact, required_fact_unavailable]
     - agentId: skill-router
       responsibilityClass: specialist
       sourceLayer: project_profile
@@ -167,7 +186,16 @@ agentComposition:
       parentAgentId: reusable-artifact-capability-lifecycle-orchestrator
       validatorAgentId: source-evidence-reviewer
       decisionScopes: [mandatory_gates, alternatives, advisory_disposition]
-      nonAuthority: [candidate_mutation, self_validation, installation, execution, acceptance, promotion, retirement]
+      nonAuthority:
+        [
+          candidate_mutation,
+          self_validation,
+          installation,
+          execution,
+          acceptance,
+          promotion,
+          retirement,
+        ]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [mandatory_failure, evidence_conflict, lifecycle_owner_missing]
@@ -181,7 +209,15 @@ agentComposition:
       outputContract: source-evidence-review-report
       parentAgentId: reusable-artifact-capability-lifecycle-orchestrator
       decisionScopes: [digest_and_containment, rubric_conformance, output_contract]
-      nonAuthority: [candidate_mutation, specialist_finding, installation, effect, integration, lifecycle_acceptance]
+      nonAuthority:
+        [
+          candidate_mutation,
+          specialist_finding,
+          installation,
+          effect,
+          integration,
+          lifecycle_acceptance,
+        ]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [digest_mismatch, privacy_failure, self_validation, mandatory_gate_masked]
@@ -194,11 +230,27 @@ agentComposition:
       outputContract: reusable-artifact-lifecycle-evidence-handoff-report
       parentAgentId: reusable-artifact-capability-lifecycle-orchestrator
       decisionScopes: [frozen_packet_integrity, validated_evidence_set, lifecycle_owner_handoff]
-      nonAuthority: [candidate_mutation, source_commit, external_adoption, tool_effect, acceptance, promotion, retirement]
+      nonAuthority:
+        [
+          candidate_mutation,
+          source_commit,
+          external_adoption,
+          tool_effect,
+          acceptance,
+          promotion,
+          retirement,
+        ]
       delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
       commitBoundary: none
       escalationTriggers: [validation_missing, packet_digest_mismatch, lifecycle_owner_missing]
-  humanGates: [credential_or_secret_access, destructive_operation, public_contract_break, authority_policy_activation, out_of_envelope_risk_acceptance]
+  humanGates:
+    [
+      credential_or_secret_access,
+      destructive_operation,
+      public_contract_break,
+      authority_policy_activation,
+      out_of_envelope_risk_acceptance,
+    ]
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 phaseInference:
@@ -237,7 +289,8 @@ workflow:
       failurePolicy: bounded_recovery
     - id: settle-coverage-disposition
       responsibility: Preserve selected, rejected, conflicting, unavailable, and residual-gap evidence.
-      outputContractRefs: [artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md]
+      outputContractRefs:
+        [artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md]
       failurePolicy: hold
   edges:
     - { from: bind-request-and-inventory, to: resolve-reusable-coverage }
