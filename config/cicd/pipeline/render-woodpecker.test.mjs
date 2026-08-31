@@ -78,10 +78,7 @@ test('pipeline profiles keep PR and promotion evidence requirements distinct', (
   assert.ok(fitnessTask);
   assert.equal(coverageTask.globalImpactExecution, 'changed-packages');
   assert.equal(taskById('test')?.globalImpactExecution, 'full');
-  assert.equal(
-    taskUsesAffectedExecution(coverageTask, ciPipeline.profiles.promotion),
-    true,
-  );
+  assert.equal(taskUsesAffectedExecution(coverageTask, ciPipeline.profiles.promotion), true);
   assert.equal(taskUsesAffectedExecution(buildTask, ciPipeline.profiles.promotion), false);
   assert.equal(
     taskUsesAffectedExecution(coverageTask, ciPipeline.profiles.promotion, 'full'),

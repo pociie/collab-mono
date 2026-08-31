@@ -256,9 +256,7 @@ export function taskUsesAffectedExecution(task, profile, executionModeOverride) 
   if (!task.affected) return false;
   if (executionModeOverride === 'affected') return true;
   if (executionModeOverride === 'full') return false;
-  return (
-    profile.executionMode === 'affected' || task.globalImpactExecution === 'changed-packages'
-  );
+  return profile.executionMode === 'affected' || task.globalImpactExecution === 'changed-packages';
 }
 
 /** @param {ProfileId} [profileId] */
