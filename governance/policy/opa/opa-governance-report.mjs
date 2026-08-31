@@ -8,6 +8,7 @@ import {
   governanceToolBinaryPath,
   governanceToolPathEnv,
 } from '../../toolchain/governance-policy-tool-paths.mjs';
+import { ciPipeline, taskById, taskCommand } from '../../../config/cicd/pipeline/definition.mjs';
 
 const projectRoot = resolve('.');
 const toolEnv = {
@@ -246,6 +247,10 @@ function buildCicdInput() {
   const workflowText = readTextIfPresent(governanceWorkflowPath);
   const governancePolicyRunnerCommand = 'node config/cicd/scripts/pipeline/run-task.mjs governance';
   const usesGovernancePolicyRunner = workflowText?.includes(governancePolicyRunnerCommand) ?? false;
+  const governanceTask = taskById('governance');
+  const promotionRequiresLiveOpenSsf =
+    governanceTask !== null &&
+    taskCommand(governanceTask, ciPipeline.profiles.promotion).includes('--require-live-openssf');
   const governanceEvidenceSequence = commandSequenceEvidence(workflowText, [
     governancePolicyRunnerCommand,
   ]);
@@ -263,7 +268,7 @@ function buildCicdInput() {
       path: governanceWorkflowPath,
       present: Boolean(workflowText),
       usesWoodpecker: true,
-      hasOpenSsfLiveEnv: workflowText?.includes("GOVERNANCE_RUN_OPENSSF: '1'") ?? false,
+      promotionRequiresLiveOpenSsf,
       hasPolicyCliEnv: workflowText?.includes("GOVERNANCE_REQUIRE_POLICY_CLI: '1'") ?? false,
       hasGithubTokenSecret: workflowText?.includes('from_secret: github_token') ?? false,
       hasGovernanceToolchainPath:
@@ -509,7 +514,10 @@ function evaluateCicd(cicd) {
   const missing = [];
   for (const [field, message] of [
     ['present', 'governance workflow must exist'],
-    ['hasOpenSsfLiveEnv', 'governance workflow must request live OpenSSF evidence'],
+    [
+      'promotionRequiresLiveOpenSsf',
+      'governance promotion profile must request live OpenSSF evidence',
+    ],
     ['hasPolicyCliEnv', 'governance workflow must require policy CLI mode'],
     ['hasGithubTokenSecret', 'governance workflow must inject github_token secret'],
     ['hasGovernanceToolchainPath', 'governance workflow must use governance toolchain bins'],
