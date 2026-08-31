@@ -107,7 +107,7 @@ export function computeBudgetReport(
     usedByKind[item.kind] = (usedByKind[item.kind] ?? 0) + Math.max(0, item.chars);
   }
   const exceededKinds = (Object.keys(usedByKind) as ContextBudgetKind[]).filter(
-    kind => (usedByKind[kind] ?? 0) > budget[kind],
+    kind => (usedByKind[kind] as number) > budget[kind],
   );
   return { usedByKind, exceededKinds };
 }

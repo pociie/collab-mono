@@ -159,7 +159,7 @@ steps:
   - name: governance
     image: node:22.22.0-bookworm
     depends_on:
-      - install
+      - build
     failure: ignore
     environment:
       TURBO_TOKEN:

@@ -125,6 +125,7 @@ export const ciPipeline = Object.freeze({
       globalImpactExecution: 'changed-packages',
     }),
     task('governance', ['node', 'governance/ci/run-governance-policy-tooling.mjs'], {
+      dependsOn: ['build'],
       githubToken: true,
       profileArgs: {
         pr: ['--woodpecker'],
