@@ -132,7 +132,7 @@ function evaluateWithOpa(binaryPath, query) {
       ok: false,
       status: result.status,
       value: null,
-      error: result.stderr.trim() || `OPA exited with ${result.status}`,
+      error: result.stderr.trim() || result.stdout.trim() || `OPA exited with ${result.status}`,
     };
   }
   const parsed = parseJsonContract(result.stdout, opaEvaluationSchema, 'OPA evaluation');

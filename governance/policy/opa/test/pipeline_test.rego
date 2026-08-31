@@ -145,6 +145,14 @@ test_merge_admission_allows_complete_subject_bound_evidence if {
 	count(decision.denials) == 0
 }
 
+test_null_affected_context_is_not_global_impact if {
+	original := valid_pr_input.evidence.tasks.build
+	original.input.affectedContext == null
+	decision := merge_admission with input as valid_pr_input
+	decision.allow
+	not "required task build did not escalate global impact to full verification" in decision.denials
+}
+
 test_promotion_admission_allows_complete_fresh_evidence if {
 	decision := promotion_admission with input as valid_promotion_input
 	decision.allow
@@ -214,6 +222,27 @@ test_denies_global_impact_that_did_not_escalate_to_full if {
 	decision := merge_admission with input as candidate
 	not decision.allow
 	"required task build did not escalate global impact to full verification" in decision.denials
+}
+
+test_allows_changed_package_coverage_for_global_impact if {
+	original := valid_pr_input.evidence.tasks.coverage
+	affected_input := object.union(original.input, {
+		"command": [
+			"node",
+			"config/cicd/scripts/core/run-verification.mjs",
+			"coverage",
+			"--affected",
+			"--preserve-global-impact",
+		],
+		"affectedContext": {"impact": {"classification": "global"}},
+	})
+	affected := object.union(original, {"input": affected_input})
+	tasks := object.union(valid_pr_input.evidence.tasks, {"coverage": affected})
+	evidence := object.union(valid_pr_input.evidence, {"tasks": tasks})
+	candidate := object.union(valid_pr_input, {"evidence": evidence})
+	decision := merge_admission with input as candidate
+	decision.allow
+	count(decision.denials) == 0
 }
 
 test_denies_missing_branch_flow_observation if {

@@ -249,9 +249,23 @@ denial contains message if {
 	some task_id in required_evidence_ids
 	evidence := object.get(task_evidence, task_id, {})
 	is_object(evidence)
-	object.get(object.get(object.get(evidence, "input", {}), "affectedContext", {}), "impact", {}).classification == "global"
+	task_input := object.get(evidence, "input", null)
+	is_object(task_input)
+	affected_context := object.get(task_input, "affectedContext", null)
+	is_object(affected_context)
+	impact := object.get(affected_context, "impact", null)
+	is_object(impact)
+	object.get(impact, "classification", "") == "global"
+	not global_impact_preservation_allowed(task_id, task_input)
 	evidence.input.resolvedExecutionMode != "full"
 	message := sprintf("required task %s did not escalate global impact to full verification", [task_id])
+}
+
+global_impact_preservation_allowed(task_id, task_input) if {
+	task_id == "coverage"
+	command := object.get(task_input, "command", [])
+	is_array(command)
+	"--preserve-global-impact" in command
 }
 
 denial contains message if {
