@@ -94,19 +94,7 @@ test('keeps formatting bound to the exact changed subject during full-impact ver
     impact: { classification: 'global', reasons: ['config/cicd/'] },
   };
 
-  assert.deepEqual(
-    selectFormatCandidatePaths({ affected: true, affectedContext: globallyExpandedContext }),
-    changedFiles,
-  );
-  assert.equal(
-    selectFormatCandidatePaths({
-      affected: true,
-      affectedContext: { ...globallyExpandedContext, changedFiles: [] },
-    }),
-    null,
-  );
-  assert.equal(
-    selectFormatCandidatePaths({ affected: false, affectedContext: globallyExpandedContext }),
-    null,
-  );
+  assert.deepEqual(selectFormatCandidatePaths(globallyExpandedContext), changedFiles);
+  assert.equal(selectFormatCandidatePaths({ ...globallyExpandedContext, changedFiles: [] }), null);
+  assert.equal(selectFormatCandidatePaths(null), null);
 });
