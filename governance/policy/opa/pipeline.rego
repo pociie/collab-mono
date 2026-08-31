@@ -227,18 +227,26 @@ denial contains message if {
 	evidence := object.get(task_evidence, task_id, {})
 	is_object(evidence)
 	task_input := object.get(evidence, "input", {})
-	not task_input_valid(task_input)
+	not task_input_valid(task_id, task_input)
 	message := sprintf("required task %s execution input is invalid", [task_id])
 }
 
-task_input_valid(task_input) if {
+task_input_valid(_, task_input) if {
 	regex.match("^[a-f0-9]{64}$", task_input.digest)
 	task_input.declaredExecutionMode == input.contract.declaredExecutionMode
 	input.contract.declaredExecutionMode == "full"
 	task_input.resolvedExecutionMode == "full"
 }
 
-task_input_valid(task_input) if {
+task_input_valid(task_id, task_input) if {
+	regex.match("^[a-f0-9]{64}$", task_input.digest)
+	task_input.declaredExecutionMode == input.contract.declaredExecutionMode
+	input.contract.declaredExecutionMode == "full"
+	task_input.resolvedExecutionMode == "affected"
+	global_impact_preservation_allowed(task_id, task_input)
+}
+
+task_input_valid(_, task_input) if {
 	regex.match("^[a-f0-9]{64}$", task_input.digest)
 	task_input.declaredExecutionMode == input.contract.declaredExecutionMode
 	input.contract.declaredExecutionMode == "affected"

@@ -133,6 +133,10 @@ fail-closed migration fallback.
   exact `coverage` script invoked by `turbo run coverage`, and requires visible
   thresholds. A `test:coverage` alias alone is not accepted as proof that the
   coverage lane executes it.
+- Coverage's explicit changed-package policy applies under the promotion
+  profile's full default as well as under PR affected execution. An explicit
+  `CICD_EXECUTION_MODE=full` operator override still forces the full coverage
+  package set.
 - Package-level `typecheck` has identical semantics in all profiles. The full
   TypeScript project-reference check is a separate promotion/local task, so PR
   and promotion evidence are not mislabeled as the same check.

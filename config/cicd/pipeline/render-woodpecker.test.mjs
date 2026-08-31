@@ -7,6 +7,7 @@ import {
   requiredTaskIds,
   taskById,
   taskCommand,
+  taskUsesAffectedExecution,
   validatePipelineDefinition,
 } from './definition.mjs';
 import { renderWoodpeckerPipeline } from './render-woodpecker.mjs';
@@ -69,8 +70,25 @@ test('pipeline profiles keep PR and promotion evidence requirements distinct', (
     '--woodpecker',
     '--require-live-openssf',
   ]);
-  assert.equal(taskById('coverage')?.globalImpactExecution, 'changed-packages');
+  const coverageTask = taskById('coverage');
+  const buildTask = taskById('build');
+  const fitnessTask = taskById('fitness');
+  assert.ok(coverageTask);
+  assert.ok(buildTask);
+  assert.ok(fitnessTask);
+  assert.equal(coverageTask.globalImpactExecution, 'changed-packages');
   assert.equal(taskById('test')?.globalImpactExecution, 'full');
+  assert.equal(taskUsesAffectedExecution(coverageTask, ciPipeline.profiles.promotion), true);
+  assert.equal(taskUsesAffectedExecution(buildTask, ciPipeline.profiles.promotion), false);
+  assert.equal(
+    taskUsesAffectedExecution(coverageTask, ciPipeline.profiles.promotion, 'full'),
+    false,
+  );
+  assert.equal(
+    taskUsesAffectedExecution(buildTask, ciPipeline.profiles.promotion, 'affected'),
+    true,
+  );
+  assert.equal(taskUsesAffectedExecution(fitnessTask, ciPipeline.profiles.pr), false);
 });
 
 test('pipeline definition rejects duplicate ids and unknown dependencies', () => {
